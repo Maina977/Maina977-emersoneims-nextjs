@@ -1933,8 +1933,9 @@ export function middleware(request: NextRequest) {
      * connection to Google on every page before any consent choice.
      * /aquascan-pro-v3 used to @import Inter from fonts.googleapis.com via
      * external/borehole-ai-engine/src/styles.css; that @import was removed on
-     * 2026-11-28 (c6df97a4) and the page now uses the self-hosted Inter, so no
-     * page fetches Google Fonts.
+     * 2026-11-28 (c6df97a4). Since 2026-12-14 (CA-56) the page self-hosts the same
+     * Inter faces (app/aquascan-pro-v3/inter-self-hosted.css, public/fonts/inter-v20/)
+     * so Greek and latin-ext glyphs keep Inter. No page fetches Google Fonts.
      */
   ];
 
