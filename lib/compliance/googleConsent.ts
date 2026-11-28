@@ -93,6 +93,8 @@ interface HaltRecord {
   purgedConfigs: unknown[];
   /** A dataLayer.push the library tried to install while stopped (ignored until a re-accept). */
   capturedPush?: ((...items: unknown[]) => number) | null;
+  /** True until a same-tab re-accept undoes this stop. */
+  active: boolean;
 }
 
 const tagWindow = (): TagWindow | null => (typeof window === 'undefined' ? null : (window as unknown as TagWindow));
@@ -252,6 +254,7 @@ export function haltGoogleTransmission(): void {
     restore: [],
     dropped,
     purgedConfigs,
+    active: true,
   };
   // window.gtag stays a plain writable property: the inline script declares
   // gtag as a global function, which makes window.gtag non-configurable, so it
@@ -266,7 +269,20 @@ export function haltGoogleTransmission(): void {
       // in this tab can restore the original.
       // The push the library tried to install is kept (never called while
       // stopped), so a re-accept in this tab hands the queue back to it.
-      const noopPush = () => dl.length;
+      //
+      // The getter's function drops items ONLY while this stop is in force.
+      // A library that loads during the stop wraps whatever push it reads
+      // (this function) and appends through it; after a re-accept in this tab
+      // the same function appends normally again, so the library's wrapper
+      // sees the grant and configs. Measured on real gtag.js (run 4 pre-check,
+      // 28 Nov): with a plain no-op here, a re-accept after a mid-load stop
+      // sent 0 collect calls.
+      const noopPush = function (this: unknown, ...items: unknown[]): number {
+        // Dropped while THIS stop is in force, and also during any later stop
+        // (a library keeps the reference it wrapped after a re-accept).
+        if (record.active || w.__eimsGtagHalt) return dl.length;
+        return Array.prototype.push.apply(dl, items);
+      };
       Object.defineProperty(dl, 'push', {
         get: () => noopPush,
         set: (v: unknown) => { if (typeof v === 'function') record.capturedPush = v as HaltRecord['push']; },
@@ -347,6 +363,7 @@ function resumeGoogleTransmission(): unknown[] {
   w.__eimsGtagBlocked = false;
   const record = w.__eimsGtagHalt;
   if (!record) return [];
+  record.active = false;
   record.restore.reverse().forEach((undo) => { try { undo(); } catch { /* best effort */ } });
   const dl = w.dataLayer;
   if (dl) {

@@ -353,6 +353,56 @@ describe('CA-53 review finding 1: withdrawal while gtag/js is still downloading'
     expect(pushed.filter((a) => a[0] === 'config').map((a) => a[1])).toEqual(IDS);
   });
 
+  it('re-review note C (measured on real gtag.js): a library that WRAPS the push it reads during the stop measures again after a same-tab Accept', async () => {
+    await downloadingTab();
+    otherTabStores('withdrawn');
+    // Like gtag.js/GTM: read the current push, install a wrapper that appends
+    // through it and then processes the newly appended array entries.
+    const dl = w.dataLayer!;
+    const processed: unknown[][] = [];
+    let next = dl.length;
+    const base = dl.push;
+    (dl as unknown as { push: unknown }).push = function (...a: unknown[]) {
+      const r = base.apply(dl, a);
+      for (; next < dl.length; next++) processed.push(Array.from(dl[next] as ArrayLike<unknown>));
+      return r;
+    };
+    w.google_tag_data = {};
+    // While stopped: nothing is appended, nothing is processed.
+    w.dataLayer!.push(['event', 'while-stopped']);
+    expect(processed).toEqual([]);
+    applyConsentChoice('accepted');
+    const grantAt = processed.findIndex((a) => a[0] === 'consent' && a[1] === 'update' && (a[2] as Record<string, string>).analytics_storage === 'granted');
+    expect(grantAt).toBeGreaterThanOrEqual(0);
+    expect(processed.filter((a) => a[0] === 'config').map((a) => a[1])).toEqual(IDS);
+    expect(processed.findIndex((a) => a[0] === 'config')).toBeGreaterThan(grantAt);
+    expect(processed.some((a) => a[1] === 'while-stopped')).toBe(false);
+    // ...and a later page_view goes through.
+    w.gtag!('event', 'page_view', { page_path: '/after' });
+    expect(processed.at(-1)).toEqual(['event', 'page_view', { page_path: '/after' }]);
+
+    // A SECOND stop after the re-accept works (new record): nothing reaches
+    // the library, through the wrapper or through the base push it holds.
+    otherTabStores('rejected');
+    expect(w.__eimsGtagHalt).toBeDefined();
+    const n = processed.length;
+    w.gtag!('event', 'page_view', { page_path: '/second-stop' });
+    w.dataLayer!.push(['event', 'direct']);
+    base.call(dl, ['event', 'via-held-base']); // a reference the library kept from the first stop
+    expect(processed.length).toBe(n);
+    expect(dl.some((x) => Array.from(x as ArrayLike<unknown>)[1] === 'via-held-base')).toBe(false);
+  });
+
+  it('the pass-through push drops everything while the stop is in force, even when called directly', async () => {
+    await downloadingTab();
+    otherTabStores('withdrawn');
+    const held = w.dataLayer!.push;
+    const n = w.dataLayer!.length;
+    held.call(w.dataLayer, ['config', 'G-LEAK']);
+    held.apply(w.dataLayer, [['event', 'x'], ['event', 'y']]);
+    expect(w.dataLayer!.length).toBe(n);
+  });
+
   it('re-review note B: a non-configurable library push does not make a later same-tab Accept throw', async () => {
     await downloadingTab();
     const libPush = function (this: unknown, ...a: unknown[]) { return a.length; };
