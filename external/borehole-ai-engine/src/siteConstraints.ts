@@ -30,11 +30,27 @@ export const CONTAMINATION_KINDS = [
   { key: 'septic-tank', label: 'Septic tank' },
   { key: 'soak-pit', label: 'Soak pit' },
   { key: 'cattle-dip', label: 'Cattle dip' },
+  { key: 'livestock-pen', label: 'Livestock pen or kraal' },
   { key: 'fuel-storage', label: 'Fuel storage' },
   { key: 'waste-dump', label: 'Waste dump' },
   { key: 'graveyard', label: 'Graveyard' },
 ] as const;
 export type ContaminationKind = typeof CONTAMINATION_KINDS[number]['key'];
+
+/**
+ * Why each source matters, in plain words (Phase 2, 2026-12-03). Qualitative only: the kind of
+ * pollution each source releases. No separation distance or concentration is stated here.
+ */
+export const CONTAMINATION_HAZARD: Record<ContaminationKind, string> = {
+  'pit-latrine': 'Human waste in a pit latrine releases bacteria (faecal coliforms) and nitrate that can seep down through soil and cracked rock into the water a borehole draws.',
+  'septic-tank': 'A septic tank and its drain field release household wastewater with bacteria and nitrate into the ground, especially if it leaks or overflows.',
+  'soak-pit': 'A soak pit is designed to let wastewater soak into the ground: its bacteria, nitrate and detergents move towards groundwater.',
+  'cattle-dip': 'Cattle dips hold acaricides (pesticides against ticks) that are toxic; spills and emptied dip wash can reach groundwater.',
+  'livestock-pen': 'Manure and urine in a livestock pen or kraal release bacteria and nitrate, and trampled wet ground lets them soak in.',
+  'fuel-storage': 'Petrol, diesel or oil from leaking tanks or spills makes water undrinkable at very small amounts and is hard to clean up.',
+  'waste-dump': 'Rain through a waste dump produces leachate carrying chemicals, metals and bacteria into the ground.',
+  'graveyard': 'Decomposition in a graveyard releases bacteria and nitrate that can move down to groundwater.',
+};
 
 export interface Checklist {
   powerLines: Answer<'none' | 'nearby' | 'over-working-area' | 'unsure'>;
@@ -75,14 +91,14 @@ export function constraintsFrom(c: Checklist): { findings: Finding[]; unanswered
   const need = (k: keyof typeof CHECKLIST_QUESTIONS, v: string) => { if (!v) unanswered.push(CHECKLIST_QUESTIONS[k].q); };
   need('powerLines', c.powerLines.value); need('structures', c.structures.value); need('slope', c.slope.value);
   need('flooding', c.flooding.value); need('access', c.access.value); need('existingWells', c.existingWells.value);
-  if (!c.contaminationNoneSeen && !c.contamination.length) unanswered.push('Contamination sources nearby (pit latrine, septic tank, soak pit, cattle dip, fuel storage, waste dump, graveyard)');
+  if (!c.contaminationNoneSeen && !c.contamination.length) unanswered.push('Contamination sources nearby (pit latrine, septic tank, soak pit, cattle dip, livestock pen, fuel storage, waste dump, graveyard)');
 
   if (c.powerLines.value === 'over-working-area') f.push({ id: 'power-over', severity: 'constraint', title: 'Overhead power line at the drilling spot', photo: c.powerLines.photo ?? null, basis: 'Your checklist answer', explanation: `A drilling rig raises a mast several metres high; near an overhead line it can touch or arc to it, which can kill.${ph(c.powerLines.photo)} The clearance needed is set by the power utility (clearance requirement per Kenya Power wayleave guidance — NOT VERIFIED): a professional must check before any rig is brought in, or choose another spot.` });
   if (c.powerLines.value === 'nearby') f.push({ id: 'power-near', severity: 'check', title: 'Power line visible nearby', photo: c.powerLines.photo ?? null, basis: 'Your checklist answer', explanation: `A line is visible but not over the spot${ph(c.powerLines.photo)}. The rig's route and mast position must keep clear of it; the driller must confirm on site.` });
   if (c.structures.value === 'within-working-area') f.push({ id: 'structures', severity: 'constraint', title: 'Buildings or structures within the working area', photo: c.structures.photo ?? null, basis: 'Your checklist answer', explanation: `A rig, its compressor and the mud pits need clear, level space around the borehole (working-area dimension — NOT VERIFIED, depends on the rig)${ph(c.structures.photo)}. Structures inside it can block setting up or be damaged.` });
   for (const s of c.contamination) {
     const label = CONTAMINATION_KINDS.find((k) => k.key === s.kind)?.label ?? s.kind;
-    f.push({ id: `contamination-${s.kind}`, severity: 'constraint', title: `${label} nearby`, photo: s.photo ?? null, basis: 'Your checklist answer', explanation: `${label} ${distTxt(s.distanceM)}${ph(s.photo)}. Waste from it can pollute groundwater drawn by a nearby borehole. The minimum separation is a regulatory and hydrogeological matter (${DISTANCE_NOT_VERIFIED}): a professional must check this distance before this spot is chosen.` });
+    f.push({ id: `contamination-${s.kind}`, severity: 'constraint', title: `${label} nearby`, photo: s.photo ?? null, basis: 'Your checklist answer', explanation: `${label} ${distTxt(s.distanceM)}${ph(s.photo)}. ${CONTAMINATION_HAZARD[s.kind] ?? 'Waste from it can pollute groundwater drawn by a nearby borehole.'} The minimum separation is a regulatory and hydrogeological matter (${DISTANCE_NOT_VERIFIED}): a professional must check this distance before this spot is chosen.` });
   }
   if (c.slope.value === 'steep') f.push({ id: 'slope', severity: 'constraint', title: 'Steep ground', photo: c.slope.photo ?? null, basis: 'Your checklist answer', explanation: `A rig must stand level and stable; steep ground may need levelling or make the spot unsafe${ph(c.slope.photo)}.` });
   if (c.flooding.value === 'signs') f.push({ id: 'flooding', severity: 'constraint', title: 'Signs of flooding or standing water', photo: c.flooding.photo ?? null, basis: 'Your checklist answer', explanation: `Flood water can enter a borehole head and carry surface pollution into it, and soft ground can trap the rig${ph(c.flooding.photo)}. A professional must judge whether the spot can be protected.` });
