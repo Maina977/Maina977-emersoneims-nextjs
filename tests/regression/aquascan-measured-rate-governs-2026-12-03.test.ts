@@ -28,7 +28,7 @@ import { BoreholeAnalyzer } from '@/external/borehole-ai-engine/src/boreholeAnal
 import { validateSurvey, validatePumpingTest } from '@/external/borehole-ai-engine/src/fieldEvidence';
 import { generatePDFReport } from '@/external/borehole-ai-engine/src/reportGenerator';
 import { auditCrossEngineReconciliation } from '@/external/borehole-ai-engine/src/reportAuditor';
-import { computeWellDesign } from '@/external/borehole-ai-engine/src/wellDesignEngine';
+import { computeWellDesign, MIN_GOVERNING_TEST_HOURS } from '@/external/borehole-ai-engine/src/wellDesignEngine';
 import dalem from '../fixtures/dalem.json';
 
 const NEUTRAL = { metadata: {}, terrainType: 'unknown', vegetationDensity: 0.3, soilColor: 'brown', rockExposure: false, waterBodies: false, classifications: [], pixelAnalysis: {}, vegetationScore: 0.3, waterProbability: 0.3, isReliableTerrainImage: false, locationMethod: 'none', locationContext: {}, gpsSource: 'none', predictions: [] };
@@ -71,36 +71,108 @@ function dalemPumpTest() {
 
 const cross = (r: any) => auditCrossEngineReconciliation(r);
 
-describe('a measured high-rate pumping test governs the design and is not blocked (published Dalem test + survey)', () => {
+describe('published Dalem test (7.99 h) + survey: not blocked; the tested rate is too short to govern, so the aquifer cap applies and both figures are stated (review B1)', () => {
   let r: any;
   beforeAll(async () => { r = await run({ ...SURVEY, pumpTest: dalemPumpTest() }); });
-  const Q = dalem.Q_m3d / 24; // 31.7 m³/h, as pumped
+  const Q = dalem.Q_m3d / 24; // 31.7 m³/h, as pumped for 8 hours
 
-  it('executive yield, drill decision and the pump/well design all use the measured tested rate', () => {
-    expect(r.estimatedYield).toBeCloseTo(Q, 1);
-    expect(r.drillDecision.expectedYield_m3hr).toBeCloseTo(Q, 1);
-    expect(r.wellDesign.drawdown.designPumpingRate_m3hr).toBeCloseTo(Q, 6); // was 19.19 (modelled cap)
-    expect(r.wellDesign.pump.designFlow_m3hr).toBeCloseTo(Q, 6);
+  it('the 8-hour (7.99 h) test does not meet the 24 h criterion (Kruseman & de Ridder 1994, section 2.7): the design is the aquifer-limited rate', () => {
+    const gov = r.wellDesign.drawdown.measuredRateGovernance;
+    expect(MIN_GOVERNING_TEST_HOURS).toBe(24);
+    expect(gov.testedRate_m3hr).toBeCloseTo(Q, 6);
+    expect(gov.testDuration_h).toBeCloseTo(8, 0);
+    expect(gov.governs).toBe(false);
+    expect(gov.reason).toMatch(/less than the 24 h needed/);
+    const dr = r.wellDesign.drawdown.designPumpingRate_m3hr;
+    expect(dr).toBeLessThan(Q);
+    expect(dr).toBeGreaterThan(19.19); // the measured T now feeds the model (was 19.19 with the satellite T)
+    expect(r.wellDesign.pump.designFlow_m3hr).toBe(dr);
+    // one governing figure: executive and drill decision follow the design rate
+    expect(r.estimatedYield).toBe(dr);
+    expect(r.drillDecision.expectedYield_m3hr).toBe(dr);
   });
 
-  it('the design uses T and S analysed from the readings (not the satellite model) and the measured static level', () => {
+  it('both figures are stated and labelled: tested rate (measured, short test) and design rate (modelled aquifer limit)', () => {
+    expect(r.governingYieldNote).toMatch(/^Tested rate 31\.7\d* m³\/h \(measured, short test, not a long-term design rate\)/);
+    expect(r.governingYieldNote).toMatch(/Design yield [\d.]+ m³\/h \(modelled aquifer limit\)/);
+    expect(r.wellDesign.designNotes.join(' ')).toMatch(/TESTED RATE NOT USED AS THE DESIGN RATE: the test lasted 7\.99 h, less than the 24 h/);
+    expect(r.wellDesign.designNotes.join(' ')).toMatch(/Kruseman & de Ridder 1994, section 2\.7/);
+  });
+
+  it('the design uses T and S analysed from the readings (not the satellite model); the static level is not taken from the observation well', () => {
     const prov = r.wellDesign.dataProvenance as { parameter: string; source: string; note: string }[];
-    const T = prov.find((p) => p.parameter === 'Transmissivity')!;
-    expect(T.source).toBe('field_measured');
-    expect(r.wellDesign.drawdown.reconciledTransmissivity_m2day).toBeCloseTo(r.pumpTestTimeSeries.transmissivity.value_m2d, 2);
+    expect(prov.find((p) => p.parameter === 'Transmissivity')!.source).toBe('field_measured');
     const Y = prov.find((p) => p.parameter === 'Estimated yield')!;
     expect(Y.source).toBe('field_measured');
-    expect(Y.note).toMatch(/^Measured: 31\.7\d* m³\/h tested in the field pumping test/);
+    expect(Y.note).toMatch(/^Measured: 31\.7\d* m³\/h tested in the field pumping test .*for 7\.99 h/);
+    expect(Y.note).toMatch(/confirm the borehole ID on the test record/);
     expect(Y.note).not.toMatch(/image analysis|satellite/i);
+    // the main record is an observation well at 90 m: its level is not the pumped well's
+    // (network is off in the test, so the stated half-depth planning assumption is used instead)
+    expect(r.pumpHeadAssumption).toMatch(/half the planned depth/);
   });
 
-  it('the report auditor passes the cross-engine check, and the full PDF is produced with section 27', async () => {
+  it('the auditor passes and the full PDF is produced, with the leaky-results note', async () => {
     expect(cross(r).severity).not.toBe('FAIL');
     pdfText.length = 0;
-    await generatePDFReport(r, 'professional'); // threw AuditBlockError before the fix
+    await generatePDFReport(r, 'professional'); // threw AuditBlockError before 3c9b75dd
     const pdf = pdfText.join('\n');
     expect(pdf).toContain('27. Pump Test Analysis (Theis / Cooper-Jacob / Hantush-Jacob leaky)');
-    expect(pdf).toContain('Leakage through a confining layer was diagnosed (4 observation wells together)');
+    expect(pdf).toContain('Leakage through a confining layer was diagnosed (4 observation wells together); the leaky-aquifer results are used');
+  });
+});
+
+describe('a short high-rate summary test (2 h at 30 m³/h): capped, both figures shown, not blocked', () => {
+  let r: any;
+  beforeAll(async () => {
+    const v = (validatePumpingTest as any)({ source: 'TEST Drillers', date: '2026-11-10', method: 'constant-rate test', reference: 'TEST-PT-SHORT', testType: 'constant-rate', durationHrs: 2, rateM3h: 30, staticLevelM: 18, dynamicLevelM: 30, recoveryLevelM: 19, recoveryHrs: 2 }, NOW);
+    if (!v.ok) throw new Error(v.errors.join(' '));
+    r = await run({ ...SURVEY, ...v.value });
+  });
+  it('the tested 30 m³/h does not govern; the governing yield is the design rate and the note gives both', () => {
+    const gov = r.wellDesign.drawdown.measuredRateGovernance;
+    expect(gov.governs).toBe(false);
+    expect(gov.testDuration_h).toBe(2);
+    expect(gov.pumpingWellDrawdown_m).toBe(12); // measured in the pumped well (30 - 18)
+    const dr = r.wellDesign.drawdown.designPumpingRate_m3hr;
+    if (dr < 30) {
+      expect(r.estimatedYield).toBe(dr);
+      expect(r.governingYieldNote).toMatch(/^Tested rate 30 m³\/h \(measured, short test, not a long-term design rate\): the test lasted 2 h/);
+    } else {
+      expect(r.wellDesign.designNotes.join(' ')).toMatch(/the tested rate, within the modelled aquifer limit/);
+    }
+    expect(cross(r).severity).not.toBe('FAIL');
+  });
+});
+
+describe('S4: the PDF lead note follows what was used ("not determined" and "possible")', () => {
+  const one = (k: 'P90' | 'P60') => {
+    const v = validatePumpingTest({
+      source: 'Kruseman & de Ridder (1994), Table 4.2 (published test, not EmersonEIMS data)', date: '1961-01-01', method: 'constant-rate test, corrected drawdowns', reference: 'KdR-1994-T4.2',
+      testType: 'time-series', staticLevelM: 0,
+      timeSeries: { rateM3h: dalem.Q_m3d / 24, valuesAre: 'drawdown', readings: day((d as any)[k].readings_t_days_s_m), rateChanges: [], pumpingStoppedMin: null, recovery: [], observationDistanceM: (d as any)[k].r_m, pumpIntakeDepthM: null },
+    } as any, NOW);
+    if (!v.ok) throw new Error(v.errors.join(' '));
+    return v.value.pumpTest;
+  };
+  it('90 m alone (diagnosed, T not determined): the note says no transmissivity is given', async () => {
+    const r = await run({ ...SURVEY, pumpTest: one('P90') });
+    expect(r.pumpTestTimeSeries.leakage.diagnosed).toBe(true);
+    expect(r.pumpTestTimeSeries.leakage.usable).toBe(false);
+    pdfText.length = 0;
+    await generatePDFReport(r, 'professional');
+    const pdf = pdfText.join('\n');
+    expect(pdf).toContain('Leakage through a confining layer was diagnosed (from the main record), but the leaky-aquifer fit does not determine transmissivity within the stated tolerance, so no transmissivity is given');
+    expect(pdf).not.toContain('the leaky-aquifer results are used');
+  });
+  it('60 m alone (possible, not confirmed): the note says so and that the confined values may be overstated', async () => {
+    const r = await run({ ...SURVEY, pumpTest: one('P60') });
+    expect(r.pumpTestTimeSeries.leakage.possible).toBe(true);
+    pdfText.length = 0;
+    await generatePDFReport(r, 'professional');
+    const pdf = pdfText.join('\n');
+    expect(pdf).toContain('Leakage through a confining layer is possible but not confirmed (see the warning below); the confined-model values are reported and may be overstated.');
+    expect(pdf).not.toContain('none was diagnosed');
   });
 });
 
@@ -144,20 +216,54 @@ describe('genuine contradictions are still blocked', () => {
   });
 });
 
-describe('well-design engine: the measured rate is never capped by a modelled limit', () => {
+describe('well-design engine: a tested rate governs only after a test of at least 24 h with drawdown within the available drawdown (review B1)', () => {
   const inp = (over: any) => ({
-    recommendedDepth_m: 60, estimatedYield_m3hr: 30, staticWaterLevel_m: 20, aquiferType: 'unconfined', primaryRockType: 'sandstone', soilType: 'sand',
-    transmissivity_m2day: 5, storativity: 0.05, hasPumpTestData: true, isFieldValidated: true, ...over,
+    recommendedDepth_m: 60, estimatedYield_m3hr: 30, staticWaterLevel_m: 20, aquiferType: 'basement', primaryRockType: 'granite', soilType: 'clay',
+    transmissivity_m2day: 5, storativity: 0.001, hasPumpTestData: true, isFieldValidated: true, measuredTestedRate_m3hr: 30, ...over,
   });
-  it('low modelled T: the design keeps the 30 m³/h pumped and says the model gives less', () => {
-    const wd = computeWellDesign(inp({ measuredTestedRate_m3hr: 30 }) as any);
-    expect(wd.drawdown.designPumpingRate_m3hr).toBe(30);
-    expect(wd.designNotes.join(' ')).toMatch(/MEASURED RATE GOVERNS: .* below the 30 m³\/hr actually pumped in the field test/);
-    expect(wd.designNotes.join(' ')).not.toMatch(/AQUIFER-LIMITED YIELD/);
-  });
-  it('no measured rate (desktop): the aquifer-limited cap still applies', () => {
-    const wd = computeWellDesign(inp({ hasPumpTestData: false, isFieldValidated: false }) as any);
+  const notes = (wd: any) => wd.designNotes.join(' ');
+
+  it('Basement, 2 h at 30 m³/h: capped at the modelled aquifer limit, both figures stated', () => {
+    const wd: any = computeWellDesign(inp({ measuredTestDuration_h: 2, measuredPumpingWellDrawdown_m: 12 }));
     expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThan(30);
-    expect(wd.designNotes.join(' ')).toMatch(/AQUIFER-LIMITED YIELD/);
+    expect(wd.drawdown.measuredRateGovernance.governs).toBe(false);
+    expect(notes(wd)).toMatch(/TESTED RATE NOT USED AS THE DESIGN RATE: the test lasted 2 h, less than the 24 h needed/);
+    expect(notes(wd)).toMatch(/Tested rate 30 m³\/hr \(measured, short test, not a long-term design rate\); design rate [\d.]+ m³\/hr \(modelled aquifer limit\)/);
+    expect(notes(wd)).toMatch(/AQUIFER-LIMITED YIELD/);
+  });
+
+  it('unknown duration: does not govern', () => {
+    const wd: any = computeWellDesign(inp({ measuredTestDuration_h: null }));
+    expect(wd.drawdown.measuredRateGovernance.governs).toBe(false);
+    expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThan(30);
+  });
+
+  it('24 h test, drawdown within the available drawdown: the measured rate governs and the lower model figure is stated', () => {
+    const wd: any = computeWellDesign(inp({ measuredTestDuration_h: 24, measuredPumpingWellDrawdown_m: 20 }));
+    expect(wd.drawdown.designPumpingRate_m3hr).toBe(30);
+    expect(wd.drawdown.measuredRateGovernance.governs).toBe(true);
+    expect(notes(wd)).toMatch(/MEASURED RATE GOVERNS: .* below the 30 m³\/hr actually pumped in the field test/);
+    expect(notes(wd)).not.toMatch(/AQUIFER-LIMITED YIELD/);
+  });
+
+  it('24 h test but the measured drawdown exceeds the available drawdown: capped', () => {
+    const wd: any = computeWellDesign(inp({ measuredTestDuration_h: 48, measuredPumpingWellDrawdown_m: 50 }));
+    expect(wd.drawdown.measuredRateGovernance.governs).toBe(false);
+    expect(wd.drawdown.measuredRateGovernance.reason).toMatch(/measured drawdown in the pumped well \(50 m\) exceeds the [\d.]+ m available/);
+    expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThan(30);
+  });
+
+  it('desktop run (no test): the aquifer-limited cap applies, no governance record', () => {
+    const wd: any = computeWellDesign(inp({ hasPumpTestData: false, isFieldValidated: false, measuredTestedRate_m3hr: undefined }));
+    expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThan(30);
+    expect(wd.drawdown.measuredRateGovernance).toBeNull();
+    expect(notes(wd)).toMatch(/AQUIFER-LIMITED YIELD/);
+  });
+
+  it('auditor: a design that lets a short test govern is blocked', () => {
+    const c = cross({ estimatedYield: 30, drillDecision: { expectedYield_m3hr: 30 }, fieldData: { pumpTest: { sustainableYieldM3Hr: 30 } },
+      wellDesign: { drawdown: { designPumpingRate_m3hr: 30, measuredRateGovernance: { testedRate_m3hr: 30, testDuration_h: 2, governs: true } }, dataProvenance: [{ parameter: 'Estimated yield', source: 'field_measured', note: 'Measured: 30 m³/h tested' }] } });
+    expect(c.severity).toBe('FAIL');
+    expect(c.details).toMatch(/the test lasted 2 h \(at least 24 h needed\)/);
   });
 });

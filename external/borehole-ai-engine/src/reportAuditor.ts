@@ -991,6 +991,11 @@ export function auditCrossEngineReconciliation(result: AnalysisResult): AuditChe
       );
     }
   }
+  // A tested rate may govern the design only after a long-enough test (review B1, 2026-12-03).
+  const gov = r.wellDesign?.drawdown?.measuredRateGovernance;
+  if (gov?.governs === true && !(Number(gov.testDuration_h) >= 24)) {
+    violations.push(`The design uses the tested rate ${gov.testedRate_m3hr} m³/hr as the long-term rate, but the test lasted ${gov.testDuration_h ?? 'an unknown time'} h (at least 24 h needed). The aquifer-limited design rate must govern until a long-enough test exists.`);
+  }
   // Two MEASURED values that disagree: the stored tested rate vs the rate in its own timed record.
   const tsRate = Number(pt?.timeSeries?.rate_m3h ?? NaN);
   if (hasMeasured && Number.isFinite(tsRate) && tsRate > 0 && Math.abs(tsRate - measuredRate) / Math.min(tsRate, measuredRate) > 0.05) {

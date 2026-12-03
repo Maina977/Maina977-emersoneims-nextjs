@@ -424,7 +424,12 @@ export function propagateGoverningValues(result: any): void {
     result.assessmentType === 'FIELD_VALIDATED' ||
     !!result.pumpTestProtocol?.isRealPumpTest ||
     !!result.fieldData?.pumpTest;
-  if (fieldValidated) return;
+  // ...unless the test was too short (or its drawdown too large) for the tested rate to govern
+  // (review B1, 2026-12-03): then the governing yield is the capped design rate, and the
+  // modelled briefs and annex figures must follow it like any desktop result.
+  const shortTestCapped = result.wellDesign?.drawdown?.measuredRateGovernance?.governs === false
+    && Number(result.estimatedYield) < Number(result.wellDesign.drawdown.measuredRateGovernance.testedRate_m3hr);
+  if (fieldValidated && !shortTestCapped) return;
 
   // ── Pump-test protocol (the "Planned" analyzer protocol) — step rates are
   //    fractions of the GOVERNING yield, never the raw ensemble yield. ──

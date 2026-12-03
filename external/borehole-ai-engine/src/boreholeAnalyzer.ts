@@ -3556,8 +3556,21 @@ export class BoreholeAnalyzer {
       const measuredRate = Number(fieldPT?.sustainableYieldM3Hr);
       const hasMeasuredRate = !!fieldPT && Number.isFinite(measuredRate) && measuredRate > 0;
       const tsA = (result as any).pumpTestTimeSeries as TimeSeriesAnalysis | undefined;
-      const measuredT = Number(fieldPT?.transmissivityM2Day ?? tsA?.transmissivity?.value_m2d);
-      const measuredS = Number(fieldPT?.storativity ?? tsA?.storativity?.value);
+      // T and S: analysed from the entered readings first, then as reported by the contractor
+      // (review N2, 2026-12-03); when both exist and differ by more than 2x, both are stated.
+      const analysedT = Number(tsA?.transmissivity?.value_m2d), reportedT = Number(fieldPT?.transmissivityM2Day);
+      const measuredT = Number.isFinite(analysedT) && analysedT > 0 ? analysedT : reportedT;
+      const measuredS = Number(tsA?.storativity?.value ?? fieldPT?.storativity);
+      const tSourcesNote = Number.isFinite(analysedT) && analysedT > 0 && Number.isFinite(reportedT) && reportedT > 0 && Math.max(analysedT, reportedT) / Math.min(analysedT, reportedT) > 2
+        ? `TRANSMISSIVITY SOURCES DISAGREE: ${Math.round(analysedT)} m²/day analysed by AquaScan from the timed readings, ${reportedT} m²/day reported with the test (${(Math.max(analysedT, reportedT) / Math.min(analysedT, reportedT)).toFixed(1)}x apart). The analysed value is used for the design; check the test report.`
+        : null;
+      // Pumped-well facts for the design (review B1/N3): the tested rate only governs a test of
+      // at least 24 h, and the drawdown and static level are the PUMPED well's only when the
+      // readings were taken in it (a summary test, or a time series without an observation distance).
+      const inPumpedWell = !!fieldPT && (!fieldPT.timeSeries || fieldPT.timeSeries.observationDistance_m == null);
+      const testDurH = Number(fieldPT?.testDurationHrs);
+      const pumpedDD = Number(fieldPT?.drawdownM);
+      (result as any)._tSourcesNote = tSourcesNote;
       result.wellDesign = computeWellDesign({
         recommendedDepth_m: calibratedDepth,
         // Planning yield sits between the cautious floor and the typical yield of real
@@ -3565,13 +3578,15 @@ export class BoreholeAnalyzer {
         // A measured tested rate is used as measured: never clamped to a regional band.
         estimatedYield_m3hr: hasMeasuredRate ? measuredRate : evidenceBand ? Math.min(Math.max(calibratedYield, evidenceBand.lo), Math.max(evidenceBand.lo, evidenceBand.typical || calibratedYield)) : calibratedYield,
         measuredTestedRate_m3hr: hasMeasuredRate ? measuredRate : undefined,
+        measuredTestDuration_h: hasMeasuredRate && Number.isFinite(testDurH) && testDurH > 0 ? testDurH : null,
+        measuredPumpingWellDrawdown_m: hasMeasuredRate && inPumpedWell && Number.isFinite(pumpedDD) && pumpedDD > 0 ? pumpedDD : null,
         // Pump head and solar size follow from this. Measured levels near the site
         // first; with none, half the planned depth as a stated planning assumption
         // (audit 2026-10-31: 30% of the depth read 45 m in central Nairobi, where
         // about 100 m is common, and was printed as modelled).
         staticWaterLevel_m: await (async () => {
           const m = Number(fieldPT?.staticWaterLevelM);
-          if (fieldPT && Number.isFinite(m) && m >= 0) return m; // measured at the tested borehole
+          if (inPumpedWell && Number.isFinite(m) && m >= 0) return m; // measured in the pumped borehole (review N3)
           const f = Number(fieldData?.stepDrawdownTest?.staticWaterLevel_m ?? fieldData?.gprSurvey?.waterTableDepthM);
           if (Number.isFinite(f) && f > 0) return f;
           if (effectiveLat != null && effectiveLon != null) {
@@ -3625,7 +3640,7 @@ export class BoreholeAnalyzer {
         waterQualityPH: labWQ?.pH ?? wqRemote?.pH,
         // The measured rate carries its own source text, never the model's (2026-12-03).
         yieldSource: hasMeasuredRate
-          ? `Measured: ${measuredRate} m³/h tested in the field pumping test${fieldPT?.provenance?.reference ? ` (${fieldPT.provenance.source ?? 'contractor'}, ref. ${fieldPT.provenance.reference})` : ''}${tsA?.transmissivity ? `; transmissivity ${Math.round(tsA.transmissivity.value_m2d)} m²/day analysed from the timed readings (${tsA.transmissivity.method})` : ''}.`
+          ? `Measured: ${measuredRate} m³/h tested in the field pumping test${fieldPT?.provenance?.reference ? ` (${fieldPT.provenance.source ?? 'contractor'}, ref. ${fieldPT.provenance.reference})` : ''}${Number.isFinite(testDurH) ? ` for ${testDurH} h` : ''}${tsA?.transmissivity ? `; transmissivity ${Math.round(tsA.transmissivity.value_m2d)} m²/day analysed from the timed readings (${tsA.transmissivity.method})` : ''}. The test is taken to be from this borehole: confirm the borehole ID on the test record.`
           : yieldSource,
         // v3: comprehensive engineering inputs
         elevation_m: remoteSensing?.elevation?.elevation,
@@ -3653,6 +3668,30 @@ export class BoreholeAnalyzer {
         isRemoteSite: fieldData?.isRemoteSite ?? false,
       });
     } catch (e) { console.warn('[Pipeline] Well Design engine failed:', e); }
+
+    // ─── MEASURED RATE THAT DOES NOT GOVERN (review B1, 2026-12-03) ───
+    // A short test (under 24 h) or one whose drawdown exceeds the available drawdown keeps the
+    // aquifer cap. The design rate then governs the executive figure too, and the tested rate is
+    // stated beside it, labelled, so no section advertises a rate the design does not support.
+    try {
+      const gov = (result as any).wellDesign?.drawdown?.measuredRateGovernance;
+      const dr = Number(result.wellDesign?.drawdown?.designPumpingRate_m3hr);
+      if (gov && gov.governs === false && dr > 0 && dr < gov.testedRate_m3hr) {
+        result.estimatedYield = dr;
+        if (result.drillDecision) {
+          result.drillDecision.expectedYield_m3hr = dr;
+          if ((result.drillDecision as any).sustainableYield_m3hr != null) (result.drillDecision as any).sustainableYield_m3hr = dr;
+        }
+        if (result.uncertainty) result.uncertainty.yieldRange = [Math.round(dr * 0.7 * 100) / 100, Math.round(gov.testedRate_m3hr * 100) / 100];
+        (result as any).governingYieldNote = `Tested rate ${gov.testedRate_m3hr} m³/h (measured, short test, not a long-term design rate): ${gov.reason}. Design yield ${dr} m³/h (modelled aquifer limit), used for the executive figure, the pump and the costs. A constant-rate test of at least 24 hours settles the long-term rate.`;
+      }
+    } catch (e) { console.warn('[Pipeline] Measured-rate governance failed:', e); }
+    try {
+      const tNote = (result as any)._tSourcesNote as string | null;
+      if (tNote && Array.isArray((result as any).wellDesign?.designNotes)) (result as any).wellDesign.designNotes.push(tNote);
+      if (tNote) (result as any).transmissivitySourcesNote = tNote;
+      delete (result as any)._tSourcesNote;
+    } catch { /* note optional */ }
 
     // ─── GOVERNING YIELD: the ONE number every client-facing section obeys ───
     // The well-design engine reconciled transmissivity against the published
