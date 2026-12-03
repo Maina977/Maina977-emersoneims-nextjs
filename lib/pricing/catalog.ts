@@ -45,24 +45,54 @@ const VOLTKA_GENERATORS: PriceItem[] = VOLTKA_CONFIRMED_PRICES.map((p) => {
 
 const ASOF = '2026-06';
 
+// ── Market re-basing of equipment (owner decision 2026-11-29) ──────────────────
+// Where the Kenya market reference has a COMPARABLE row and the company figure
+// lies outside its range, the item shows the market range (row × the item's own
+// rating) with the indicative label. Comparable classes, exactly as the
+// reference defines them:
+//   C1 mono PV module 550–620 W (17–30 KES per W)
+//   C2 hybrid inverter 5 kW single-phase 48 V (65,000–125,000 each)
+//   C4 LiFePO4 48/51.2 V about 5 kWh, taken as 4.8–5.12 kWh (17,000–30,000 per kWh)
+// Not comparable, company figure kept: modules under 550 W (incl. 545 W, just
+// below the reference class); 3 kW inverters (C3 has a single typical figure,
+// no range); grid-tie and 8–12 kW inverters (not priced); batteries of other
+// sizes and lead-acid; submersible pumps (B13 is budget marketplace 1.5 HP
+// listings and the reference itself notes branded pumps run KES 50,000–200,000,
+// so it is not comparable with the branded ranges in lib/data/pumpPricing.ts).
+// The source data (lib/solar-data.ts) is not changed: it feeds the solar tools'
+// equipment library, which is gated by lib/solar/sizing.ts pricesVerified().
+type Rebase = { refId: string; qty: number } | null;
+function rebased(item: PriceItem, price: number, r: Rebase): PriceItem {
+  if (!r) return item;
+  const row = priced(r.refId);
+  const lo = Math.round((row.lowKes as number) * r.qty), hi = Math.round((row.highKes as number) * r.qty);
+  if (price >= lo && price <= hi) return item; // inside the market range: company figure stands
+  return { ...item, priceFromKes: lo, priceToKes: hi, asOf: MARKET_ACCESS_DATE.slice(0, 7), marketRef: r.refId, note: marketPriceNote(row) };
+}
+export const panelRebase = (watts: number): Rebase => (watts >= 550 && watts <= 620 ? { refId: 'C1', qty: watts } : null);
+export const inverterRebase = (i: { power: number; type: string; voltage: number }): Rebase =>
+  (i.power === 5000 && i.type === 'Hybrid' && i.voltage === 48 ? { refId: 'C2', qty: 1 } : null);
+export const batteryRebase = (b: { capacity: number; chemistry: string }): Rebase =>
+  (b.chemistry === 'LiFePO4' && b.capacity >= 4.8 && b.capacity <= 5.12 ? { refId: 'C4', qty: b.capacity } : null);
+
 // ── Solar panels / inverters / batteries — from lib/solar-data.ts (real data) ──
-const SOLAR_PANEL_ITEMS: PriceItem[] = SOLAR_PANELS.map((p) => ({
+const SOLAR_PANEL_ITEMS: PriceItem[] = SOLAR_PANELS.map((p) => rebased({
   id: `panel-${slug(p.brand)}-${slug(p.model)}`,
   category: 'solar', brand: p.brand, name: `${p.brand} ${p.model} ${p.watts}W solar panel`,
   spec: `${p.watts}W`, priceFromKes: p.price, unit: 'each', indicative: true, asOf: ASOF, source: 'repo-seed',
-}));
+}, p.price, panelRebase(p.watts)));
 
-const INVERTER_ITEMS: PriceItem[] = INVERTERS.map((i) => ({
+const INVERTER_ITEMS: PriceItem[] = INVERTERS.map((i) => rebased({
   id: `inverter-${slug(i.brand)}-${slug(i.model)}`,
   category: 'inverter', brand: i.brand, name: `${i.brand} ${i.model} ${(i.power / 1000)}kW ${i.type} inverter`,
   spec: `${(i.power / 1000)}kW`, priceFromKes: i.price, unit: 'each', indicative: true, asOf: ASOF, source: 'repo-seed',
-}));
+}, i.price, inverterRebase(i)));
 
-const BATTERY_ITEMS: PriceItem[] = BATTERIES.map((b) => ({
+const BATTERY_ITEMS: PriceItem[] = BATTERIES.map((b) => rebased({
   id: `battery-${slug(b.brand)}-${slug(b.model)}`,
   category: 'battery', brand: b.brand, name: `${b.brand} ${b.model} ${b.capacity}kWh ${b.chemistry}`,
   spec: `${b.capacity}kWh`, priceFromKes: b.price, unit: 'each', indicative: true, asOf: ASOF, source: 'repo-seed',
-}));
+}, b.price, batteryRebase(b)));
 
 // ── Borehole pumps — from lib/data/pumpPricing.ts (real indicative ranges) ─────
 const PUMP_ITEMS: PriceItem[] = PUMP_PRICING.map((row) => {

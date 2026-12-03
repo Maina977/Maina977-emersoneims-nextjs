@@ -78,6 +78,8 @@ export interface PriceRow {
    * guide page shows the indicative label and VAT basis with it.
    */
   marketRef?: string;
+  /** Quantity the reference row's per-unit range is multiplied by (e.g. 500 kWp x C7). */
+  marketQty?: number;
   /** True for a government fee the client pays to the authority: never an EmersonEIMS price. */
   governmentFee?: boolean;
 }
@@ -86,6 +88,12 @@ export interface PriceRow {
 const marketRow = (refId: string, item: string, o: Partial<PriceRow> = {}): PriceRow => ({
   item, price: rangeText(priced(refId)), marketRef: refId, ...o,
 });
+/** A row priced at a reference row's per-unit range times a stated quantity (e.g. kWp). */
+const marketScaledRow = (refId: string, qty: number, item: string, o: Partial<PriceRow> = {}): PriceRow => {
+  const r = priced(refId);
+  const k = (n: number) => Math.round(n * qty).toLocaleString('en-KE');
+  return { item, price: `KES ${k(r.lowKes as number)} – ${k(r.highKes as number)}`, marketRef: refId, marketQty: qty, ...o };
+};
 /** A row the market reference could not price. */
 const quoteRow = (item: string, o: Partial<PriceRow> = {}): PriceRow => ({ item, price: REQUEST_A_QUOTATION, ...o });
 /** Government fee: guidance only, paid by the client to the authority (owner position 2026-11-29). */
@@ -191,7 +199,20 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
       { item: '5 kWp residential rooftop, no battery', price: 'KES 600,000 – 800,000', note: 'Saves ≈ KES 120,000 a year · 5–6 year payback. Self-consumption only', popular: true },
       { item: '10 kWh battery retrofit to an existing grid-tied array', price: 'KES 700,000 – 1,100,000', note: 'Evening self-consumption and diesel displaced during outages' },
       { item: '20 kWp + 30 kWh battery — small office', price: 'KES 3,500,000 – 4,500,000', note: 'Saves ≈ KES 720,000 a year · 5 year payback. Replaces ~70% of utility and diesel' },
-      { item: '500 kWp commercial rooftop — supermarket', price: 'KES 45,000,000 – 55,000,000', note: 'Saves ≈ KES 11,000,000 a year · 4–5 year payback. Demand-charge reduction is key' },
+      /*
+       * Market comparison (owner decision 2026-11-29). Only the 500 kWp commercial
+       * rooftop is comparable with a reference row: C7, commercial grid-tied PV
+       * installed, no battery, KES 70,000–90,000 per kWp (derived from a 200 kW
+       * example). 500 kWp x C7 = KES 35,000,000–45,000,000; the company figure
+       * (KES 45,000,000–55,000,000) was above it, so the row shows the market range
+       * and its payback is restated on the same KES 11,000,000 a year saving.
+       * Not comparable, company figures kept: the overall range; the 5 kWp
+       * residential rooftop (C7 is commercial scale, C8 has no source URL); the
+       * battery retrofit and 20 kWp + 30 kWh office (installed systems with
+       * storage; C4 is battery equipment only); the 5 MWp ground-mount IPP
+       * (utility scale, outside C7's commercial-rooftop basis).
+       */
+      marketScaledRow('C7', 500, '500 kWp commercial rooftop — supermarket', { note: 'Saves ≈ KES 11,000,000 a year · about 3–4 year payback at this range. Demand-charge reduction is key' }),
       { item: '5 MWp ground-mount IPP', price: 'KES 450,000,000 – 550,000,000', note: 'PPA-driven · 6–8 year payback' },
     ],
     drivers: [
@@ -225,6 +246,11 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
     intro:
       'We price the pump, the power source and the protection separately, because those are the three decisions that actually move the number.',
     rows: [
+      // Market comparison (owner decision 2026-11-29): the dry-run and phase
+      // protection retrofit (25,000–60,000) is inside B15 (25,000–80,000), kept.
+      // Not comparable, kept: the solar-direct 5.5 kW installation (B17 is a pump
+      // + panel kit excluding installation, piping and tank), the 18.5 kW
+      // submersible (B13 is a 1.5 HP pump), rehabilitation and VSD (not priced).
       { item: 'Borehole pump work — overall range', price: 'KES 35,000 – 1,500,000+', note: 'From a straightforward replacement to a full solar-powered installation' },
       { item: '5.5 kW solar-direct borehole pump, off-grid farm', price: 'KES 750,000 – 1,100,000', note: 'Saves ≈ KES 220,000 a year against diesel pumping · 4–5 year payback', popular: true },
       { item: 'Borehole rehabilitation', price: 'KES 250,000 – 600,000', note: 'Against KES 1,500,000 – 3,000,000+ to drill a new borehole' },
@@ -263,6 +289,7 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
     intro:
       'UPS pricing is dominated by runtime, not by kVA. Doubling the minutes usually costs more than doubling the load rating.',
     rows: [
+      // Market comparison (2026-11-29): the reference prices no UPS item; company figures kept.
       { item: 'UPS supply and installation — overall range', price: 'KES 8,000 – 5,000,000+', note: 'Desktop units through to three-phase systems' },
       { item: '10 kVA online UPS, server room, 15 minute runtime', price: 'KES 350,000 – 550,000', note: 'Avoided downtime ≈ KES 1,200,000 a year · pays back on the first incident', popular: true },
       { item: '160 kVA modular UPS (N+1), small data centre', price: 'KES 6,000,000 – 9,000,000', note: 'SLA-credit avoidance ≈ KES 4,000,000 a year · 2–3 year payback' },
@@ -301,6 +328,23 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
       'A borehole is not one price, it is a sequence of them. Most quotations in this market give a single lump sum, which is why two quotes for the same site can differ by a million shillings and neither can be checked. This is the schedule we quote from, item by item, so you can see exactly what you are paying for and compare like with like.',
     howToRead:
       'Work down the stages in order — they happen in that order on site. Drilling is charged per drilled metre and the rate depends on diameter and on what the drill meets; nobody can know the rock profile for certain until the hole is down, which is why the geophysical survey and the drilling prognosis come first and why an honest quote gives a rate, not a guess at the total.',
+    /*
+     * Market comparison (owner decision 2026-11-29), row by row against the
+     * Kenya market reference. Inside the market range, company rate kept:
+     * survey 65,000 and VES 45,000 (B1 35,000–120,000); mobilisation within
+     * 50 km 100,000 (B2 30,000–120,000); 6″ soft 6,000, medium 7,500 (B3
+     * 4,500–9,500); 6″ hard 9,500 (B4 7,500–11,000); uPVC 6″ casing 3,200 (B5
+     * 1,800–4,500); steel 6″ 4,800 (B6 2,500–9,000); sanitary seal 18,000 (B12
+     * 15,000–35,000); 24 h test 65,000 (B9 35,000–80,000); step test 45,000
+     * (B10 20,000–45,000); three-phase panel 28,500 and star-delta 45,000 (B15
+     * 25,000–80,000). Outside the range, re-based: wellhead cap, 48 h test,
+     * full lab analysis, single-phase panel (below). Not comparable, kept:
+     * mobilisation beyond 50 km (B2 covers ~100 km of Nairobi only); 8″ and 10″
+     * drilling, ODEX, 4.5″ and 8″ casing, steel 10″/12″, uPVC screen (B7 is
+     * stainless); gravel per tonne (B8 is per bag and not converted); basic
+     * potability panel (B11 is full potability); development, CCTV,
+     * chlorination, tanks, towers, pipe, civil works (not priced).
+     */
     rows: [
       // Stage 1 — before anything is drilled.
       { group: 'Survey & documentation', item: 'Hydrogeological survey & report (WRA-compliant)', price: 'KES 65,000', unit: 'per job', note: 'Desk study, site geology, groundwater potential, recommended depth and diameter', popular: true },
@@ -538,6 +582,7 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
     intro:
       'AC is priced by cooling capacity, not by room. A unit sized by guesswork either short-cycles and never dehumidifies, or runs flat out and fails early — so the figures below are grouped by BTU and tonnage, which is what an engineer actually specifies against.',
     rows: [
+      // Market comparison (2026-11-29): the reference prices no air-conditioning item; company figures kept.
       { item: 'Wall-mounted split, 9,000–36,000 BTU (0.75–3 ton)', price: 'KES 35,000 – 180,000', note: 'Offices, shops, homes', popular: true },
       { item: 'Installation of a split unit', price: 'KES 15,000 – 25,000', note: 'Mounting, piping, commissioning' },
       { item: 'Cassette, ceiling-mounted, 18,000–60,000 BTU (1.5–5 ton)', price: 'KES 120,000 – 450,000', note: 'Open-plan floors' },
@@ -590,6 +635,8 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
     intro:
       'Electrical faults are priced by what it takes to find them, not by the part that finally gets replaced. A loose bond and a failed cable can present identically at the board; the difference is hours of testing. The bands below carry the time estimate for that reason.',
     rows: [
+      // Market comparison (2026-11-29): the reference prices no electrical repair item
+      // (only the statutory wage floor, which is not a price); company figures kept.
       { item: 'Missing earth continuity', price: 'KES 2,000 – 20,000', note: '1–4 hours · critical', popular: true },
       { item: 'Earth fault — insulation breakdown', price: 'KES 5,000 – 50,000', note: '2–8 hours' },
       { item: 'Bonding missing or inadequate', price: 'KES 5,000 – 30,000', note: '2–6 hours' },
@@ -701,7 +748,7 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
 
   {
     slug: 'incinerator-price-kenya',
-    cardNote: 'Installation from KES 300,000',
+    cardNote: 'Quoted for your site',
     title: 'Incinerator Price in Kenya (2026)',
     h1: 'Incinerator prices in Kenya',
     description:
@@ -712,8 +759,11 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
     intro:
       'Incinerator pricing is driven by throughput and by compliance. A unit that cannot hold the required chamber temperature will fail inspection regardless of what it cost, so the specification matters more here than in almost any other line we quote.',
     rows: [
-      { item: 'Incinerator installation', price: 'KES 300,000 – 2,000,000', note: '1–2 weeks', popular: true },
-      { item: 'Incinerator maintenance & repair', price: 'KES 50,000 – 300,000', note: '2–5 days' },
+      // This guide restates /pricing, where these lines now read "Request a
+      // quotation" (owner decision 2026-11-29: no source, no market row).
+      // Were KES 300,000 – 2,000,000 and 50,000 – 300,000 (git show a079b614:lib/pricing/publishedPrices.ts).
+      quoteRow('Incinerator installation', { note: '1–2 weeks', popular: true }),
+      quoteRow('Incinerator maintenance & repair', { note: '2–5 days' }),
     ],
     drivers: [
       'Throughput in kg per hour — the single biggest determinant of size and therefore cost.',

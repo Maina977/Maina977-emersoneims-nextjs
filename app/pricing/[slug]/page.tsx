@@ -165,11 +165,12 @@ export default async function PricingGuidePage({ params }: Props) {
           </p>
         ) : (
           <p className="mt-4 max-w-3xl text-sm text-white/50">
-            Every figure below is already published on{' '}
+            {guide.rows.some((r) => r.marketRef) ? 'Our other figures below are published on' : 'Every figure below is already published on'}{' '}
             <Link href={guide.source} className="text-amber-400 underline underline-offset-4">
               {guide.sourceLabel}
             </Link>
             . We put it here so it can be found by the question you actually asked.
+            {guide.rows.some((r) => r.marketRef) && ' Figures marked as an indicative market price come from the Kenya market price reference listed under the table.'}
           </p>
         )}
 

@@ -111,12 +111,18 @@ describe('/pricing: every displayed price maps to a reference row with a source 
 describe('price guides', () => {
   it('every market row in a guide shows its reference range; government fees carry no KES amount as a price', () => {
     for (const g of PRICE_GUIDES) for (const r of g.rows) {
-      if (r.marketRef) { hasSourceAndDate(r.marketRef); expect(r.price, `${g.slug} ${r.item}`).toBe(rangeText(priced(r.marketRef))); }
+      if (r.marketRef) {
+        const m = hasSourceAndDate(r.marketRef);
+        const want = r.marketQty
+          ? `KES ${Math.round((m.lowKes as number) * r.marketQty).toLocaleString('en-KE')} – ${Math.round((m.highKes as number) * r.marketQty).toLocaleString('en-KE')}`
+          : rangeText(m);
+        expect(r.price, `${g.slug} ${r.item}`).toBe(want);
+      }
       if (r.governmentFee) { expect(r.price).not.toMatch(/\d/); expect(r.note).toMatch(/Not part of EmersonEIMS prices/); }
     }
   });
   it('the guides that restate /pricing carry only market rows, quotations, or VOLTKA', () => {
-    for (const slug of ['generator-service-cost-kenya', 'motor-rewinding-cost-kenya']) {
+    for (const slug of ['generator-service-cost-kenya', 'motor-rewinding-cost-kenya', 'incinerator-price-kenya']) {
       const g = PRICE_GUIDES.find((x) => x.slug === slug)!;
       for (const r of g.rows) expect(!!r.marketRef || r.price === REQUEST_A_QUOTATION, `${slug} ${r.item}`).toBe(true);
     }
@@ -134,6 +140,27 @@ describe('catalog: generator and motor services', () => {
       expect(i.note).toMatch(/VAT/);
       expect(SEED_CATALOG).toContainEqual(i);
     }
+  });
+});
+
+describe('catalog: equipment re-based only where a comparable row exists and the company figure is outside it', () => {
+  it('panels 550-620 W (C1), 5 kW 48 V hybrids (C2), ~5 kWh LiFePO4 (C4)', () => {
+    const rebasedIds = SEED_CATALOG.filter((i) => i.marketRef && ['C1', 'C2', 'C4'].includes(i.marketRef)).map((i) => i.id).sort();
+    // By hand: Risen 590 W at 21,000 = 35.6/W > 30; Victron 5 kW 185,000 > 125,000; Felicity IVP5048 55,000 < 65,000;
+    // BYD 5.12 kWh 185,000 > 153,600; Felicity 48100 85,000 < 87,040; Freedom Won 5.0 kWh 175,000 > 150,000.
+    expect(rebasedIds).toEqual([
+      'battery-byd-b-box-premium-hvs-5-1', 'battery-felicity-fl-lt48100', 'battery-freedom-won-lite-home-5-4',
+      'inverter-felicity-solar-fl-ivp5048', 'inverter-victron-multiplus-ii-48-5000-70-50', 'panel-risen-energy-rsm120-8-590m',
+    ]);
+    const risen = SEED_CATALOG.find((i) => i.id === 'panel-risen-energy-rsm120-8-590m')!;
+    expect([risen.priceFromKes, risen.priceToKes]).toEqual([590 * 17, 590 * 30]);
+    expect(risen.note).toContain(MARKET_PRICE_LABEL);
+    // Inside the range: company figure kept, no market label.
+    const deye = SEED_CATALOG.find((i) => i.id === 'inverter-deye-sun-5k-sg03lp1-eu')!;
+    expect(deye.priceFromKes).toBe(110000);
+    expect(deye.marketRef).toBeUndefined();
+    // Pumps are not re-based (B13 not comparable with branded ranges).
+    expect(SEED_CATALOG.filter((i) => i.category === 'pump' && i.marketRef)).toHaveLength(0);
   });
 });
 
