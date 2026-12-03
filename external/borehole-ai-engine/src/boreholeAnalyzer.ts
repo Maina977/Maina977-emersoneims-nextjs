@@ -3545,16 +3545,33 @@ export class BoreholeAnalyzer {
         return undefined; // wellDesignEngine will use defaults
       };
 
+      // MEASURED EVIDENCE GOVERNS THE DESIGN (2026-12-03). With a field pumping test the
+      // design used to run on the satellite-model T and S, cap the TESTED rate with that
+      // modelled aquifer limit, ignore the measured static level and label the measured
+      // yield "image analysis only"; the auditor then (rightly) blocked the report as a
+      // contradiction (published Dalem test: 31.7 m³/h tested, 19.19 designed). Now the
+      // tested rate, the measured static level and the T and S analysed from the readings
+      // feed the design, and the model is only used where nothing was measured.
+      const fieldPT = fieldData?.pumpTest;
+      const measuredRate = Number(fieldPT?.sustainableYieldM3Hr);
+      const hasMeasuredRate = !!fieldPT && Number.isFinite(measuredRate) && measuredRate > 0;
+      const tsA = (result as any).pumpTestTimeSeries as TimeSeriesAnalysis | undefined;
+      const measuredT = Number(fieldPT?.transmissivityM2Day ?? tsA?.transmissivity?.value_m2d);
+      const measuredS = Number(fieldPT?.storativity ?? tsA?.storativity?.value);
       result.wellDesign = computeWellDesign({
         recommendedDepth_m: calibratedDepth,
         // Planning yield sits between the cautious floor and the typical yield of real
         // boreholes for this site — never below the floor, never above typical (2026-10-20).
-        estimatedYield_m3hr: evidenceBand ? Math.min(Math.max(calibratedYield, evidenceBand.lo), Math.max(evidenceBand.lo, evidenceBand.typical || calibratedYield)) : calibratedYield,
+        // A measured tested rate is used as measured: never clamped to a regional band.
+        estimatedYield_m3hr: hasMeasuredRate ? measuredRate : evidenceBand ? Math.min(Math.max(calibratedYield, evidenceBand.lo), Math.max(evidenceBand.lo, evidenceBand.typical || calibratedYield)) : calibratedYield,
+        measuredTestedRate_m3hr: hasMeasuredRate ? measuredRate : undefined,
         // Pump head and solar size follow from this. Measured levels near the site
         // first; with none, half the planned depth as a stated planning assumption
         // (audit 2026-10-31: 30% of the depth read 45 m in central Nairobi, where
         // about 100 m is common, and was printed as modelled).
         staticWaterLevel_m: await (async () => {
+          const m = Number(fieldPT?.staticWaterLevelM);
+          if (fieldPT && Number.isFinite(m) && m >= 0) return m; // measured at the tested borehole
           const f = Number(fieldData?.stepDrawdownTest?.staticWaterLevel_m ?? fieldData?.gprSurvey?.waterTableDepthM);
           if (Number.isFinite(f) && f > 0) return f;
           if (effectiveLat != null && effectiveLon != null) {
@@ -3579,9 +3596,10 @@ export class BoreholeAnalyzer {
         hasPumpTestData: isFieldValidated && !!fieldData?.pumpTest,
         precipitation_mm_yr: historicalData?.weather?.averageAnnualPrecipitation,
         isFieldValidated,
-        // v2: real field data pass-through
-        fieldTransmissivity_m2day: fieldData?.pumpTest?.transmissivityM2Day,
-        fieldStorativity: fieldData?.pumpTest?.storativity,
+        // v2: real field data pass-through. T and S as reported with the test, else as
+        // analysed by AquaScan from the entered readings (time series), never modelled.
+        fieldTransmissivity_m2day: Number.isFinite(measuredT) && measuredT > 0 ? measuredT : undefined,
+        fieldStorativity: Number.isFinite(measuredS) && measuredS > 0 ? measuredS : undefined,
         sieveAnalysis: fieldData?.sieveAnalysis,
         stepDrawdownTest: fieldData?.stepDrawdownTest,
         geologicalLayers: subsurfaceModel?.lithologicalColumn?.layers?.map((l: any) => ({
@@ -3605,7 +3623,10 @@ export class BoreholeAnalyzer {
           : (result.clientLocation?.countryCode
              ?? (result.clientLocation?.country?.slice(0, 2)?.toUpperCase())),
         waterQualityPH: labWQ?.pH ?? wqRemote?.pH,
-        yieldSource,
+        // The measured rate carries its own source text, never the model's (2026-12-03).
+        yieldSource: hasMeasuredRate
+          ? `Measured: ${measuredRate} m³/h tested in the field pumping test${fieldPT?.provenance?.reference ? ` (${fieldPT.provenance.source ?? 'contractor'}, ref. ${fieldPT.provenance.reference})` : ''}${tsA?.transmissivity ? `; transmissivity ${Math.round(tsA.transmissivity.value_m2d)} m²/day analysed from the timed readings (${tsA.transmissivity.method})` : ''}.`
+          : yieldSource,
         // v3: comprehensive engineering inputs
         elevation_m: remoteSensing?.elevation?.elevation,
         elevationIsFieldMeasured: false, // SRTM DEM is satellite-derived, never a field measurement

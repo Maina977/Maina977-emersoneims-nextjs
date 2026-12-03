@@ -263,6 +263,12 @@ export interface WellDesignInput {
   meanGrainSize_mm?: number;
   uniformityCoeff?: number;
   hasPumpTestData: boolean;
+  /**
+   * The rate actually pumped in the field test (m³/h), when one was entered (2026-12-03).
+   * It is measured: the design rate is never capped below it by a modelled aquifer limit;
+   * a lower model limit is stated as a note, and the measured rate governs.
+   */
+  measuredTestedRate_m3hr?: number;
   /** Published regional tested-yield band [lo,hi] m³/hr for the aquifer province
    *  (e.g. Kenya BASEMENT [0.5,3]). Used to reconcile a low/high-outlier desktop
    *  transmissivity to a value consistent with real drilled outcomes, so yield,
@@ -1124,10 +1130,19 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
     qMaxSustainable_m3hr = band[1];
   }
 
-  // Design rate = min(requested, aquifer-limited)
-  const aquiferLimited = yield_m3hr > qMaxSustainable_m3hr * 1.02;
-  const designQ_m3hr = aquiferLimited ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr;
+  // Design rate = min(requested, aquifer-limited) — unless the rate was MEASURED: a rate that
+  // was pumped in the field test cannot be "unsustainable" by a model of the same aquifer
+  // (2026-12-03). The measured rate governs; a lower model limit is stated, not applied.
+  const measuredQ = input.hasPumpTestData && input.measuredTestedRate_m3hr && input.measuredTestedRate_m3hr > 0 ? input.measuredTestedRate_m3hr : null;
+  const modelBelowMeasured = measuredQ != null && qMaxSustainable_m3hr * 1.02 < measuredQ;
+  const aquiferLimited = measuredQ == null && yield_m3hr > qMaxSustainable_m3hr * 1.02;
+  const designQ_m3hr = measuredQ != null ? measuredQ : aquiferLimited ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr;
   const designQ_m3day = designQ_m3hr * 24;
+  if (modelBelowMeasured) {
+    notes.push(
+      `MEASURED RATE GOVERNS: the design model (transmissivity ${T_recon.toFixed(1)} m²/day${hasFieldT ? ', from the pumping test' : ', modelled'}, empirical well loss, ${availDD.toFixed(1)} m available drawdown) gives about ${qMaxSustainable_m3hr.toFixed(2)} m³/hr, below the ${measuredQ} m³/hr actually pumped in the field test. The measured rate is used for the pump and well design; the model figure is shown for comparison only. A step-drawdown test measures the real well loss.`,
+    );
+  }
   if (aquiferLimited) {
     notes.push(
       `AQUIFER-LIMITED YIELD: transmissivity ${T_recon.toFixed(1)} m²/day sustains ~${qMaxSustainable_m3hr.toFixed(2)} m³/hr within the borehole's available drawdown (${availDD.toFixed(1)} m). Design rate set to ${designQ_m3hr} m³/hr. CONFIRM with a constant-rate pump test before selecting the pump.`,
