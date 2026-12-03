@@ -48,6 +48,11 @@ export function numbersIn(...texts: Array<string | null | undefined>): number[] 
   return out;
 }
 
+/** The line with its prohibition clauses ("no flames near fuel", "never crank") removed. */
+export function withoutProhibitions(line: string): string {
+  return line.replace(PROHIBITION, ' ');
+}
+
 /** True when the line asks for a running, cranking or live-circuit step (prohibitions removed first). */
 export function isRunningStep(line: string): boolean {
   const rest = line.replace(PROHIBITION, ' ');

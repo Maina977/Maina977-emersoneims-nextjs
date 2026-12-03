@@ -24,7 +24,7 @@ import {
 } from '@/lib/generator-oracle/local-ai';
 import { safeAnswer, answerToText, type SafeAnswer, type SafeStop } from './safeAnswer';
 import { detectStops } from './stopTriggers';
-import { guardLines, numbersIn, withheldNotes, type GuardedLines } from './outputGuard';
+import { guardLines, isConditionalStop, numbersIn, withoutProhibitions, withheldNotes, type WithheldWhy } from './outputGuard';
 
 export type GenerativeSurface = 'expert_chat' | 'visual_diagnose';
 
@@ -36,7 +36,8 @@ export interface GuardedModelResult {
   safetyNotes: string[];
   evidenceMissing: string[];
   confidence: DiagnosisOutput['confidence'];
-  withheld: GuardedLines['withheld'];
+  /** Why lines were withheld. The withheld text itself is never sent to the user. */
+  withheld: Array<{ why: WithheldWhy }>;
   notes: string[];
   textModel?: string;
 }
@@ -74,7 +75,10 @@ function rb(answer: SafeAnswer, reason: string): GenerativeAnswer {
 /** Guards one model output against the rules above. Exported for tests. */
 export function guardModelOutput(out: DiagnosisOutput, userText: string[]): { stop: SafeAnswer | null; result: GuardedModelResult } {
   // A STOP the model itself recognised (verdict or safety notes) is raised deterministically.
-  const raised = detectStops(out.verdict, ...(out.safetyNotes ?? []));
+  // Conditional or refused stops ("do not shut down unless …") are withheld below, not read as the model naming a STOP.
+  const stated = [out.verdict, ...(out.safetyNotes ?? [])].flatMap((t) => String(t ?? '').split(/(?<=[.!?;])\s+/)).filter((t) => t && !isConditionalStop(t));
+  // A precaution ("no flames near fuel") names a hazard, not an observed STOP condition: prohibitions are not read.
+  const raised = detectStops(...stated.map(withoutProhibitions));
   const ctx = { allowedNumbers: numbersIn(...userText) };
   const g = (x: unknown) => guardLines(x, ctx);
   const verdict = g([out.verdict]);
@@ -83,10 +87,10 @@ export function guardModelOutput(out: DiagnosisOutput, userText: string[]): { st
   const result: GuardedModelResult = {
     verdict: verdict.kept[0] ?? VERDICT_WITHHELD,
     userSafeChecks: parts.u.kept, technicianOnlyActions: parts.t.kept, nextChecks: parts.n.kept, safetyNotes: parts.s.kept, evidenceMissing: parts.e.kept,
-    confidence: out.confidence, withheld, notes: withheldNotes(withheld),
+    confidence: out.confidence, withheld: withheld.map((w) => ({ why: w.why })), notes: withheldNotes(withheld),
   };
   if (raised.messages.length) {
-    const stop = safeAnswer({ text: [...userText, out.verdict, ...(out.safetyNotes ?? [])] });
+    const stop = safeAnswer({ text: [...userText, ...stated.map(withoutProhibitions)] });
     if (stop.stopActive) return { stop, result };
   }
   return { stop: null, result };

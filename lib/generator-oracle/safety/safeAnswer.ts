@@ -17,12 +17,12 @@
  * source), and an absent limit is "per OEM manual — NOT VERIFIED".
  */
 import { FAMILIES, familyFor } from '@/lib/generator-oracle/diagnostics/families';
-import { diagnose, DIAGNOSTIC_ENGINE_VERSION, isUnverifiedReference, UNVERIFIED_CAUSE_LABEL, classKey, sourceKey, tolKey } from '@/lib/generator-oracle/diagnostics/engine';
-import { SCREEN_BUCKET, SCREEN_PREFIX, SCREEN_QUESTIONS } from '@/lib/generator-oracle/diagnostics/safetyScreen';
+import { diagnose, evaluate, DIAGNOSTIC_ENGINE_VERSION, isUnverifiedReference, UNVERIFIED_CAUSE_LABEL, classKey, sourceKey, tolKey } from '@/lib/generator-oracle/diagnostics/engine';
+import { SCREEN_BUCKET, SCREEN_PREFIX, SCREEN_QUESTIONS, SCREEN_RULES } from '@/lib/generator-oracle/diagnostics/safetyScreen';
 import { answersFromRaw, mergedRaw, type RawAnswers } from '@/lib/generator-oracle/diagnostics/session';
 import { convertUnits, unitKey, UNIT_OPTIONS } from '@/lib/generator-oracle/diagnostics/units';
 import { refusedProtectiveStops } from '@/lib/generator-oracle/diagnostics/refusedProtective';
-import type { FaultFamily } from '@/lib/generator-oracle/diagnostics/types';
+import type { Answers, FaultFamily } from '@/lib/generator-oracle/diagnostics/types';
 import { detectStops } from './stopTriggers';
 import { checkLine, guardLines, withheldNotes } from './outputGuard';
 
@@ -165,6 +165,8 @@ export function safeAnswer(input: SafeInput): SafeAnswer {
   const stops: SafeStop[] = [];
   const addStop = (s: SafeStop) => { if (!stops.some((x) => x.message === s.message)) stops.push(s); };
   for (const m of detected.messages) addStop({ message: m.message, from: m.screen ? 'Safety screen' : 'Reported symptoms' });
+  // Safety-screen STOPs apply even when no fault family is named (e.g. a shutdown alarm on its own).
+  for (const r of SCREEN_RULES) if (r.level === 'STOP' && evaluate(r.when, screen as Answers) === true) addStop({ message: r.message, from: 'Safety screen' });
 
   const limits: string[] = [];
   const invalid: string[] = [];
