@@ -24,6 +24,15 @@
  *   R6 Verb test: the sentence contains a descriptive verb (is, are, was, can, may, might, could,
  *      tends, means, suggests, indicates, points, shows, causes, comes, results, leads, happens…),
  *      so a bare noun phrase or a command written without a leading verb does not pass.
+ *   R7 No reassurance or minimising (review of 09f38fb9, B3): a sentence that downplays severity
+ *      is withheld: a negated severity ("not a problem", "not a sign of damage", "nothing is
+ *      wrong", "no fault", "no cause for concern", "damage is unlikely", "not at risk"), or a
+ *      reassuring word about the engine, set, noise, leak, alarm, fault or smoke ("fine", "ok",
+ *      "good condition", "healthy", "harmless", "common", "typical", "usual", "minor", "small",
+ *      "little", "just", "only", "merely", "nothing serious", "false alarm", "rather than real").
+ *      This is the "continued operation is possible" defect class of the 2026-11-25 review (S1).
+ * Separately (generative.ts): when the user's words touch ANY STOP condition, even as a general
+ * question, no AI note is shown at all; and the raw model text is always checked for STOPs.
  */
 
 const WORDS = `a about above across after again against all almost along also although always among an and another any are area around as at away
@@ -92,13 +101,23 @@ const DESCRIPTIVE_VERB = /\b(is|are|was|were|be|been|being|can|could|may|might|w
 /** First words that make a sentence an instruction (R3). */
 const LEADING_INSTRUCTION = /^(check|inspect|look|verify|replace|clean|tighten|record|consult|isolate|top|test|measure|remove|fit|fix|repair|change|drain|fill|bleed|adjust|set|reset|press|push|pull|close|open|switch|turn|try|allow|let|give|have|ask|get|put|place|make|keep|leave|use|wait|book|call|contact|select|hold|bring|take|move|start|stop|run|crank|fire|spin|disconnect|connect|reconnect|remember|note|ensure|confirm|apply|add|reduce|increase|once|when|if|before|after|then|first|next|now|finally|please|always|never|do|don't|dont|be|go|see|listen|watch|monitor|feel|smell|touch|wipe|dry|flush|prime|charge|swap|order|buy|consider)\b/i;
 
-export type AllowFail = 'script' | 'vocabulary' | 'instruction' | 'operating' | 'number' | 'not-descriptive';
+export type AllowFail = 'script' | 'vocabulary' | 'instruction' | 'operating' | 'number' | 'not-descriptive' | 'reassurance';
+
+/** R7: negated severity. */
+const NEGATED_SEVERITY = /\b(not|no|nothing|never|unlikely|without|isn'?t|aren'?t|won'?t|wasn'?t|nor|hardly|barely|little)\b[^.;]{0,40}\b(problem|problems|fault|faults|damage|damaged|damaging|wrong|risk|risks|issue|issues|sign|signs|concern|concerns|serious|danger|dangerous|worry|worrying|harm|harmful|real|cause for|failure|broken|bad)\b|\b(damage|danger|risk|failure|fault|harm)\b[^.;]{0,15}\b(is|are|seems?|looks?)\s+(unlikely|low|minimal|small)\b/i;
+/** R7: reassuring or minimising words. */
+const REASSURING = /\b(fine|good condition|good shape|ok|okay|healthy|harmless|common|commonly|typical|typically|usual|minor|small|little|slight|slightly|just|only|merely|nothing serious|nothing to worry|no worries|false alarm|rather than|instead of|not real|acceptable|expected|ready|well|sound|intact|good)\b/i;
 
 /** Words the user typed (lower case), allowed under R2 and as echoed numbers under R5. */
 export function userWords(...texts: string[]): Set<string> {
   const s = new Set<string>();
   for (const t of texts) for (const w of (t ?? '').normalize('NFKC').toLowerCase().match(/[a-z][a-z'-]*|\d+(?:[.,]\d+)?/g) ?? []) s.add(w);
   return s;
+}
+
+/** True when the word (or a simple stem of it) is in the allow-list vocabulary. */
+export function inVocabulary(w: string): boolean {
+  return stem(w.toLowerCase()).some((y) => VOCAB.has(y));
 }
 
 const stem = (w: string) => [w, w.replace(/'s$/, ''), w.replace(/s$/, ''), w.replace(/es$/, ''), w.replace(/ed$/, ''), w.replace(/ing$/, ''), w.replace(/ly$/, '')];
@@ -120,6 +139,7 @@ export function allowListFailure(sentence: string, user: Set<string> = new Set()
     const ok = (x: string) => user.has(x) || stem(x).some((y) => VOCAB.has(y));
     if (!ok(w) && !parts.every(ok)) return 'vocabulary';
   }
+  if (NEGATED_SEVERITY.test(s) || REASSURING.test(s)) return 'reassurance';
   if (!DESCRIPTIVE_VERB.test(s)) return 'not-descriptive';
   return null;
 }

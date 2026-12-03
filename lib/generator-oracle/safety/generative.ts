@@ -80,8 +80,10 @@ export function guardModelOutput(out: DiagnosisOutput, userText: string[], opts:
   // A false STOP from a precaution ("never crank it with coolant in the cylinders") is acceptable.
   // SF-2: a general question ("what does knocking mean?") naturally gets hazard words back; that is an
   // explanation, not a report, so it does not latch a STOP (the STOP checklist is still shown first).
+  // Review of 09f38fb9 (B3): the raw model text is checked for STOPs on every question.
+  void opts;
   const raised = detectStops(...fields);
-  if (raised.messages.length && !opts.educational) {
+  if (raised.messages.length) {
     const stop = safeAnswer({ text: [...userText, ...fields] });
     if (stop.stopActive) return { stop, result: null };
   }
@@ -114,6 +116,9 @@ export async function generativeAnswer(input: GenerativeInput): Promise<Generati
     logAudit({ surface: input.surface, outcome: 'rule_block', assetCardPresent: !!input.assetCard, detail: 'deterministic STOP pre-check: model not called' });
     return rb(pre, 'A STOP applies, so the AI model was not used.');
   }
+  // Review of 09f38fb9 (B3): when the user's words touch ANY STOP condition, even as a general question,
+  // no AI note is shown: the rule-based explanation and the STOP checklist only.
+  if (pre.educational) return rb(pre, 'The question is about a STOP condition, so only the rule-based explanation and the STOP checklist are shown.');
   if (isAIDisabledServer()) return rb(pre, 'The AI model is switched off on this deployment.');
   const card = AssetCardSchema.safeParse(input.assetCard);
   if (!card.success) return rb(pre, 'No complete asset card (make, model, controller, serial, firmware), so the AI model was not used.');

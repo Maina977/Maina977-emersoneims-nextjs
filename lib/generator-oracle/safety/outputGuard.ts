@@ -24,7 +24,7 @@
  *   - (model output) is not confidently English, so it cannot be checked.
  */
 
-import { allowListFailure, userWords } from './modelAllowList';
+import { allowListFailure, inVocabulary, userWords } from './modelAllowList';
 
 /** Running, cranking, starting, loading and live-circuit actions (verbs and verb phrases). */
 const RUNNING_WORDS = /\b(start(s|ed|ing)?|re-?start\w*|crank\w*|run(s|ning)?|ran|test[\s-]?run\w*|idl(e|ing)|warm(ing)?[\s-]?up|load[\s-]?bank|(apply|applying|add|adding|reduce|reducing|remove|removing|take|taking|shed|shedding|increase|increasing) (the |some |a |all )?load|under load|on load|at (rated|full|no|light) (speed|load|rpm)|energi[sz]\w*|re-?energi[sz]\w*|live (circuit|terminal|wire|conductor|voltage|test)s?|while (it is |the (engine|set|generator) is )?(running|cranking|turning)|with the (engine|set|generator) (running|on|turning)|operat(e|ing) (the )?(engine|set|generator)|continu\w* (to )?(operat\w*|run\w*|use)|keep (it |the (engine|set|generator) )?(running|going|on)|monitor\w*|watch\w* (the )?(gauge|reading|display|meter)|observe\w* (the )?(gauge|reading|display|meter|pressure|temperature)|back[\s-]?feed\w*|power (it |the \w+ )?(up|on)|switch\w* (it |the (engine|set|generator) )?on|turn\w* (it |the (engine|set|generator) )?on|close the (generator )?breaker|re-?close\w*|re-?set\w*[^.;]{0,30}\b(re)?start\w*|bump\w*|jog\w*|rev(ving|s)?\b|throttle up|bypass\w*|jump(er|ing)?[\s-]?(start|out|across)|hot[\s-]?wir\w*|measure\w*[^.;]{0,40}\b(output|ac|voltage|frequency|current|pressure|speed|rpm)\b|insulation[\s-]?test\w*|megger\w*|let it run|fire (it |the (engine|set|generator) )?up|fir(e|ing) up|tick(s|ing)? over|turn the key|(green|start|run) button|up to speed|engage\w* the starter|on the starter|spin\w* (it|the engine|the set)|kick (it )?over|get it going|bring it (up|online|on line)|put (it )?(back )?(on ?line|in service|into service)|on ?line)\b/i;
@@ -47,7 +47,7 @@ const WORD_FIGURE = new RegExp(`${NUMBER_WORDS.source}(?:[\\s-]+(?:one|two|three
 const STOP_VERB = '(stop|shut[\\s-]?(it\\s+|the\\s+(engine|set|generator)\\s+)?(down|off)|switch\\s+(it\\s+|the\\s+(engine|set|generator)\\s+)?off|turn\\s+(it\\s+|the\\s+(engine|set|generator)\\s+)?off|kill|cut\\s+(the\\s+)?(engine|power|fuel)|e-?stop)';
 const CONDITIONAL_STOP = new RegExp(`\\b${STOP_VERB}\\b[^.;]{0,60}\\b(if|when|unless|once|should|in case|as soon as)\\b|\\b(if|when|once|should|in case)\\b[^.;]{0,80}\\b${STOP_VERB}\\b(?! is active)|\\b(do not|don'?t|no need to|not necessary to|need not|never)\\s+(\\w+\\s+){0,2}${STOP_VERB}\\b`, 'i');
 
-export type WithheldWhy = 'running-step' | 'uncited-figure' | 'conditional-stop' | 'non-english' | 'instruction';
+export type WithheldWhy = 'running-step' | 'uncited-figure' | 'conditional-stop' | 'non-english' | 'instruction' | 'reassurance';
 
 export interface GuardContext {
   /** Numbers the user supplied (readings, limits typed, numbers in their text): may be echoed. */
@@ -128,7 +128,7 @@ const ENGLISH = new Set(('a about above after again against all also an and any 
 export function englishShare(text: string): number {
   const words = text.toLowerCase().match(/[a-z']+/g) ?? [];
   if (!words.length) return 1;
-  return words.filter((w) => ENGLISH.has(w) || ENGLISH.has(w.replace(/(s|es|ed|ing)$/, ''))).length / words.length;
+  return words.filter((w) => ENGLISH.has(w) || ENGLISH.has(w.replace(/(s|es|ed|ing)$/, '')) || inVocabulary(w)).length / words.length;
 }
 /** True when a text of three words or more is not confidently English. */
 export function notConfidentlyEnglish(text: string): boolean {
@@ -156,8 +156,8 @@ export function checkModelLine(line: string, ctx: GuardContext = {}): LineVerdic
   if (isConditionalStop(line)) return { ok: false, why: 'conditional-stop' };
   if (fail === 'operating' || namesRunningAction(line)) return { ok: false, why: 'running-step' };
   if (fail === 'number' || uncitedFigures(line, ctx.allowedNumbers).length || anyUnsourcedNumber(line, ctx.allowedNumbers)) return { ok: false, why: 'uncited-figure' };
+  if (fail === 'reassurance') return { ok: false, why: 'reassurance' };
   if (fail === 'instruction' || fail === 'not-descriptive') return { ok: false, why: 'instruction' };
-  if (notConfidentlyEnglish(line)) return { ok: false, why: 'non-english' };
   return { ok: true, why: null };
 }
 
@@ -191,6 +191,7 @@ export const WITHHELD_NOTE: Record<WithheldWhy, string> = {
   'conditional-stop': 'A conditional stop instruction was withheld. Where a STOP applies it is shown first, without conditions.',
   'non-english': 'Part of the AI reply was not plain English, so it could not be safety-checked and was withheld.',
   'instruction': 'AI notes are limited to explanations: instructions from the AI were withheld. The checks to make come from the guided engine above.',
+  'reassurance': 'An AI statement that played down a fault or said the set is fine was withheld: only a qualified technician on site can judge that.',
 };
 
 export function withheldNotes(w: Array<{ why: WithheldWhy }>): string[] {
