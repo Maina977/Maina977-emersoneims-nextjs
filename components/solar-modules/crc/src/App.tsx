@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 // HashRouter used instead of BrowserRouter so the Solar SPA can mount inside Next.js
 // without conflicting with the host app's URL/routing. All internal nav uses #/...
-import { HashRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import styled, { createGlobalStyle } from 'styled-components';
 import { FiMenu, FiX, FiBarChart2, FiGrid, FiBox, FiTrendingUp, FiSettings, FiStar, FiClipboard, FiTool, FiCpu, FiZap, FiAlertTriangle, FiLayout, FiEye, FiActivity, FiCheckSquare, FiGlobe, FiBell, FiUser, FiChevronsLeft, FiChevronsRight } from 'react-icons/fi';
 
@@ -10,6 +10,7 @@ import { FiMenu, FiX, FiBarChart2, FiGrid, FiBox, FiTrendingUp, FiSettings, FiSt
 // download together with this file, so the same promise is reused here.
 import { PAGE_LOADERS } from './routes';
 import { recoveryReload } from '@/lib/loading/resilientImport';
+import { createHashRouteViewTracker } from '@/lib/analytics/hashRouteViews';
 const page = (p: string) => React.lazy(PAGE_LOADERS[p]);
 const DashboardPage = page('/dashboard');
 const CalculatorPage = page('/calculator');
@@ -411,6 +412,13 @@ const App: React.FC = () => {
 
   const location = useLocation();
   const navigate = useNavigate();
+
+  // CA-54: one GA4 page_view per hash-route change (GA4 ignores fragment-only
+  // changes; see lib/analytics/hashRouteViews.ts). Consent-gated there.
+  const navigationType = useNavigationType();
+  const [hashViews] = useState(() => createHashRouteViewTracker());
+  useEffect(() => () => hashViews.dispose(), [hashViews]);
+  useEffect(() => { hashViews.observe(navigationType === 'REPLACE'); }, [hashViews, location.pathname, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
   // ------------------------------------------------------------------

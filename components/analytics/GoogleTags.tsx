@@ -140,6 +140,9 @@ export default function GoogleTags() {
     // Every GA4 property (gtag reports to each independently), then Ads. Queued
     // once: at page load for a returning accepted visitor, or right after the
     // grant when a visitor presses Accept All.
+    // CA-54: send_page_view:true is the ONE landing page_view per property.
+    // Later App Router navigations are counted by GA4's own history tracking
+    // (on for both properties), hash routes by lib/analytics/hashRouteViews.ts.
     'function config(){if(cfg)return;cfg=true;',
     ...GA4_IDS.map((id) => `gtag('config','${id}',{send_page_view:true});`),
     GOOGLE_ADS_ID ? `gtag('config','${GOOGLE_ADS_ID}');` : '',

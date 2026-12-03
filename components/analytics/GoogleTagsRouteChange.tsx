@@ -1,52 +1,40 @@
 'use client';
 
 /**
- * Sends a GA4 page_view when an App Router navigation changes the path.
+ * The client-side half of GoogleTags.tsx, mounted on every page.
  *
  * WHY IT IS SEPARATE FROM GoogleTags.tsx
  * That file has to be a server component so its <script> tags land in the HTML
  * before hydration — see the long note there. Only this one small piece needs
  * to be a client component, so only this piece is.
  *
- * WHY IT IS NEEDED AT ALL
- * App Router navigations do not reload the document, so the page_view that
- * gtag sends on load fires once and never again. GA4 Enhanced Measurement can
- * catch history changes, but that is a checkbox inside the GA interface rather
- * than something this repository controls, so the event is sent explicitly.
+ * WHAT IT DOES NOW: installs the CA-53 cross-tab consent sync (a withdrawal,
+ * Reject All or Essential Only in another tab stops Google sends here at once).
  *
- * The first render is skipped: gtag('config') above already sends a page_view
- * for the landing page, and sending another here would count every entry
- * twice.
+ * WHAT IT NO LONGER DOES (CA-54, 29 Nov 2026): send a page_view on App Router
+ * navigations. Until this date it sent gtag('event', 'page_view') on every
+ * pathname change, on the assumption that GA4 Enhanced Measurement's history
+ * tracking was off. It is on, for both GA4 properties: the live gtag
+ * containers carry "vtp_enableHistoryEvents":true (fetched 29 Nov 2026 from
+ * www.googletagmanager.com/gtag/destination?id=G-1YQPD7PN51 and
+ * ?id=G-ZHLF2TQH7N). Every client-side navigation was therefore counted twice
+ * per property. GA4's own history page_view stays (it cannot be switched off
+ * from code; send_page_view does not affect it), and this one is withdrawn.
+ * Hash-route changes, which GA4 does not count, are sent by
+ * lib/analytics/hashRouteViews.ts. Full reasoning there.
  *
- * usePathname and NOT useSearchParams. Reading search params this high in the
- * tree opts every page into client-side rendering unless wrapped in Suspense,
- * and the query string adds nothing to a page_view on this site.
+ * If the GA4 admin setting "Page changes based on browser history events" is
+ * ever switched off, App Router navigations stop being counted: restore an
+ * explicit sender here at the same time (and only then).
  */
 
-import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
-import { installCrossTabConsentSync, isConsentGranted } from '@/lib/compliance/googleConsent';
+import { useEffect } from 'react';
+import { installCrossTabConsentSync } from '@/lib/compliance/googleConsent';
 
 export default function GoogleTagsRouteChange() {
-  const pathname = usePathname();
-  const first = useRef(true);
-
   // CA-53: a withdrawal, Reject All or Essential Only in another tab stops
   // Google sends in this tab at once (idempotent; see googleConsent.ts).
   useEffect(() => { installCrossTabConsentSync(); }, []);
-
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    const w = window as unknown as { gtag?: (...a: unknown[]) => void };
-    if (typeof w.gtag !== 'function') return;
-    // Privacy correction 2026-11-27: nothing is sent, or even queued, unless
-    // the visitor's current choice is Accept All (and not withdrawn since).
-    if (!isConsentGranted()) return;
-    w.gtag('event', 'page_view', { page_path: pathname });
-  }, [pathname]);
 
   return null;
 }
