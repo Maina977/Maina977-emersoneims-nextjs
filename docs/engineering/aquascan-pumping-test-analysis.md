@@ -76,10 +76,11 @@ $$s' = \frac{2.303\,Q}{4\pi T}\log_{10}\frac{t}{t'},\qquad t = t_p + t'$$
 ### 2.3a Leakage diagnosis: Hantush and Jacob (1955) (S40 / CA-11, 2026-11-26)
 
 - **Mechanism.** In a leaky aquifer, water leaks through the aquitard, so the late drawdown rises more slowly than Theis and approaches a steady state (Kruseman & de Ridder 1994, section 4.2.1). A confined-model fit then sees a flatter curve and **overstates T**.
-- **Model.** s = Q/(4πT) · W(u, r/L), with W(u, β) = ∫_u^∞ (1/y)·exp(−y − β²/(4y)) dy and L the leakage factor. β = 0 is Theis exactly. W is computed by Simpson's rule in ln y (`hantushW`); it is tested against Theis W(u) as β → 0, the steady state 2·K₀(β) and the identity W(u, β) + W(β²/4u, β) = 2·K₀(β).
+- **Model.** s = Q/(4πT) · W(u, r/L), with W(u, β) = ∫_u^∞ (1/y)·exp(−y − β²/(4y)) dy and L the leakage factor. β = 0 is Theis exactly. W is computed by Simpson's rule in ln y (`hantushW`); it is tested against Theis W(u) as β → 0, the steady state 2·K₀(β) and the identity W(u, β) + W(β²/4u, β) = 2·K₀(β). Since 2026-11-29 it is also checked against **Hantush's (1956) published table** as reprinted in Kruseman & de Ridder Annex 4.2 (pp. 298–299): 232 transcribed entries, u = 1e-4 to 4 and r/L = 0.005 to 6, all within one unit of the last printed digit (worst 0.70 of a unit); the book's worked value W(0.02, 0.15) = 3.11 (Example 4.4) is reproduced (3.116); and an independent fine quadrature agrees to better than 1e-5 relative (fixture `tests/fixtures/hantush-w-annex-4-2.json`).
 - **Fit.** Least squares on (ln T, ln r²S, ln β), seeded from the Theis fit, with a linearised 95 % fit interval on T.
-- **Diagnosis: both conditions must hold.**
+- **Diagnosis: all three conditions must hold** (model comparison by two independent criteria since 2026-11-29).
   1. The leaky model fits significantly better: extra-sum-of-squares F test for one added parameter, at the 1 % level. The critical value is F(0.01; 1, n−3).
+  1a. The small-sample Akaike criterion also favours it: AICc(Theis, k = 2) − AICc(leaky, k = 3) > 2 (Hurvich & Tsai 1989). The AICc values, their difference and the Akaike weight of the leaky model are reported.
   2. The last quarter of the readings (at least 3) lie on average **below** the Theis curve. That is the late-time flattening. A barrier boundary steepens the curve instead, so it cannot pass.
 - **When leakage is diagnosed:**
   - Theis, Cooper-Jacob and Theis recovery are marked "Not used". Their values stay on screen for comparison.
@@ -87,7 +88,17 @@ $$s' = \frac{2.303\,Q}{4\pi T}\log_{10}\frac{t}{t'},\qquad t = t_p + t'$$
   - Otherwise the result is INSUFFICIENT EVIDENCE and **no T is given**. The screen says why.
   - The planning projection is withheld, because the straight line does not describe a leaky aquifer.
   - The statement is shown as a Warning row and a "Leakage (Hantush-Jacob)" row, and the plot shows the leaky fit.
+- **Leakage possible (warning only, 2026-11-29).** When the AICc favours the leaky model and the late readings flatten, but the 1 % F test does not confirm it, the result is unchanged and a "LEAKAGE POSSIBLE, not confirmed" warning states that the confined T may be overstated, gives the leaky-fit T for comparison, and asks for further observation wells.
+- **Reported when diagnosed (2026-11-29):** T, S, r/L (r/B), leakage factor L, aquitard resistance c = L²/T (days) and leakance K'/D' = 1/c (per day), each with its linearised 95 % fit interval where defined, R², RMS and largest residual. All are labelled [Modelled estimate]. In the pumping well r/L is apparent, so L, c and the leakance are not reported. If T fails the ±10 % tolerance, none of these is reported ("not determined").
 - **Not modelled:** aquitard storage (Hantush 1960).
+
+### 2.3b Several observation wells together (2026-11-29, CA-11)
+
+- **Entry.** Up to 5 further observation wells, each with its measured distance and timed readings (and its own static level when water levels are entered). Each is validated like the main record; distances must differ.
+- **Joint fits.** One T and S (Theis), or one T, S and L (Hantush-Jacob), fitted to every observation-well record at once; r/L differs between wells by their distances, which fixes L much better than one record can. Grid seed, then Nelder-Mead, with linearised 95 % intervals on T, S and L.
+- **Diagnosis.** The same three conditions as 2.3a on the pooled residuals.
+- **Use.** With two or more observation-well records the joint result is the reported T and S: the joint leaky fit when leakage is diagnosed and T is within ±10 %, otherwise the joint Theis fit (R² ≥ 0.98). Leakage diagnosed in any record or jointly makes every confined method "Not used". The main record may be the pumping well; S then comes from the observation wells.
+- **Display.** One [Measured] row per well; joint Theis, joint leakage, model comparison and the leaky parameter rows; a measured-against-modelled table for every reading.
 
 ### 2.4 Reported transmissivity and uncertainty
 
@@ -96,6 +107,7 @@ $$s' = \frac{2.303\,Q}{4\pi T}\log_{10}\frac{t}{t'},\qquad t = t_p + t'$$
   - Observation-well test: the **Theis fit**, because it uses every reading.
   - Each falls back to the next valid method.
   - When leakage is diagnosed (section 2.3a), only the leaky fit is used, within the ±10 % tolerance, or no T is given.
+  - With two or more observation wells (section 2.3b) the joint fit is the primary method.
 - **Uncertainty reported.** The range between all valid methods, as a spread in % of the reported value, plus the segment sensitivity and the Theis 95 % fit interval.
   - A spread over 30 % gives a warning: "treat T as an order of magnitude".
 - **No valid method.** The result is INSUFFICIENT EVIDENCE, with no T, no S and no projection.
@@ -257,6 +269,27 @@ Every value in both files was compared with the text layer of the book's Table 3
 
 The two piezometers give the same T (1 %) and the same L (3 %), as one aquifer should. The confined-model values (Theis 480, Cooper-Jacob 542 for H30) are no longer reported as T on this record. Results 1 and 2 above are unchanged and kept as the record of the confined-model comparison.
 
+**Result 4 (CA-11, 2026-11-29): H30 and H90 fitted together.** Leakage diagnosed (F = 194 against 7.1; AICc difference 92.5). Joint leaky T **376 m²/d** (95 % interval 363–390), **−3.6 %** from the book's 390 and inside its 370–431 range; S 2.21e-4 (book 1.7e-4, +30 %; the book gives no leaky-fit S for this test); L 618 m; c 1015 d. The joint Theis T would be 463 m²/d (+19 %).
+
+### 5b. Second published leaky case: "Dalem" (Kruseman & de Ridder, section 4.2.1) (CA-11, 2026-11-29)
+
+- **Data.** Table 4.2 (p. 84): corrected drawdowns of piezometers at 30, 60, 90 and 120 m, Q = 761 m³/d, 8 hours (51 readings). Machine-readable copy: timflow (MIT), checked value by value against the PDF text layer; one time differs (p120: timflow 0.230 d, book 0.250 d) and the book value is used. Fixture `tests/fixtures/dalem.json`.
+- **Published answers.** Walton type curve at 90 m (Example 4.3): KD 1731 m²/d, r/L 0.1, L 900 m, c 468 d. Hantush inflection point at 90 m (Example 4.4): KD 1665, L 600, S 1.7e-3. Inflection point, all piezometers (Example 4.5): KD 1883, L 1043, S 1.6e-3. Independent least squares of the same model and data (timflow notebook): KD 1677 m²/d, S 1.76e-3, c 331 d.
+- **Test:** `tests/regression/aquascan-pumptest-hantush-ca11-2026-11-29.test.ts`. Not tuned to these values.
+
+| Quantity | AquaScan, four wells together | Reference | Difference |
+|---|---|---|---|
+| Leakage | diagnosed: F = 25.0 (1 % critical 7.19); AICc difference 19.1; late readings 4.6 mm below joint Theis | book: leaky aquifer | — |
+| T | **1675 m²/d** (95 % interval 1593–1762) | least squares 1677; book 1665 / 1731 / 1883 | −0.1 %; +0.6 % / −3.2 % / −11 % |
+| S | 1.77e-3 (1.56e-3 to 2.00e-3) | least squares 1.76e-3; book 1.6e-3 to 1.9e-3 | +0.3 % |
+| L | 741 m (584–941) | book 600 to 1043 | inside |
+| c | 328 d | least squares 331 d; book 216 to 578 | −1.0 % |
+| r/L at 90 m | 0.121 | book 0.10 (Walton), 0.15 (inflection) | between |
+
+The joint Theis T would be 1823 m²/d (+9 %), so the confined model again overstates T. The result is the same whichever well is entered as the main record (< 0.5 %).
+
+**One piezometer at a time (recorded).** 90 m: leakage diagnosed (F 12.2 vs 10.6), leaky T 1662 m²/d (−0.9 % on least squares) but its 95 % interval (1470–1879) is wider than ±10 %, so no T is given. 30, 60 and 120 m: one 8-hour record of 12–14 readings does not show leakage at the 1 % level, and the Theis T (2005–2041 m²/d) is 17–18 % above the book's Walton 1731. At 60 m the AICc favours the leaky model (difference 3.2), so the "LEAKAGE POSSIBLE" warning is given. Entering the observation wells together (section 2.3b) resolves this case fully; the panel now accepts them.
+
 **Known gap (as found before S40; resolved by Result 3): leakage was not flagged.** The tool did not warn about leakage on this record. Its methods spread is 13 %, below the 30 % warning level. The flattening check (late slope 0.23 against 0.30 m per log cycle, ratio 0.77) is just above its 0.75 threshold and runs only for the planning estimate. The threshold was deliberately not lowered to fit this case. Recorded as limitation L12. Resolved by mechanism, not by the threshold: the Hantush-Jacob diagnosis (section 2.3a). The flattening check on the planning path is unchanged.
 
 **Code fix found by this case.** The Cooper-Jacob segment iteration oscillated on H30 and ended on a segment that failed its own u < 0.01 check. It now falls back to the earliest self-consistent segment (start 4 min). All earlier tests are unchanged.
@@ -276,8 +309,10 @@ The two piezometers give the same T (1 %) and the same L (3 %), as one aquifer s
 | L4 | S only with an observation well; no well-radius-based S | A pumping-well-only test gives T only, by design | — |
 | L5 | No hydraulic conductivity (thickness not measured) | — | Add once a measured screened or saturated thickness is entered |
 | L6 | Planning estimate: one horizon (365 d), straight-line extrapolation, no recharge, interference or seasonal decline | Labelled planning figure; not a yield | The hydrogeologist sets the permit yield |
-| L7 | One published example (Oude Korendijk, section 5a). The confined-model T is 11-41 % above the book's values; since 2026-11-26 the leaky fit is used there instead and is +6.6 % (H30) and +7.9 % (H90) from the book's 390 m²/d | Agreement on leaky data rests on one published case | Add a second published leaky case and a non-leaky published case |
-| L12 | RESOLVED 2026-11-26 (S40 / CA-11). It was: leakage not flagged on the Oude Korendijk record (flattening ratio 0.77 vs threshold 0.75; checked only on the planning path). Now the Hantush-Jacob diagnosis (F test at 1 % plus late-time flattening) flags it on both piezometers | A leaky test is flagged; T comes from the leaky fit within ±10 %, or no T is given | Test the diagnosis on more published leaky tests (see L7) |
+| L7 | RESOLVED for leaky data 2026-11-29 (CA-11): two published leaky cases. Oude Korendijk (5a): leaky T +6.6 % (H30), +7.9 % (H90), −3.6 % jointly. Dalem (5b): joint T −0.1 % on least squares, −3.2 % on the book's Walton value | A published non-leaky time-series case is not yet in the repository (the confined path is checked against TTim synthetic fixtures and the book's arithmetic) | Add a published confined case when a machine-readable copy is available |
+| L12 | RESOLVED 2026-11-26 (S40 / CA-11); completed 2026-11-29 (AICc, published W table, S/r/L/L/c/leakance reported, joint multi-well fits, Dalem). It was: leakage not flagged on the Oude Korendijk record (flattening ratio 0.77 vs threshold 0.75; checked only on the planning path). Now the Hantush-Jacob diagnosis (F test at 1 % plus late-time flattening) flags it on both piezometers | A leaky test is flagged; T comes from the leaky fit within ±10 %, or no T is given | Test the diagnosis on more published leaky tests (see L7) |
+| L13 | One short observation-well record can hide leakage (Dalem 30/60/120 m alone, section 5b) | Confined T may be overstated by up to ~18 % on such a record; a "LEAKAGE POSSIBLE" warning is given when the AICc favours leakage | Enter every observation well read during the test (section 2.3b): jointly the case is diagnosed and T agrees to 0.1 % |
+| L14 | RESOLVED 2026-11-29 (CA-40): `analyzePumpTest` counted rows, so six copies of one reading produced T. It now needs 6 distinct pumping times with a changing drawdown; the time-series entry refuses a constant drawdown | — | — |
 | L8 | Synthetic benchmarks only; no field validation | No claim of field accuracy | Pilot per `aquascan-evidence-package.md` |
 | L9 | Dry or suction-break readings (drawdown below the intake) are rejected rather than truncated | A record with a pump failure must be cut to its valid part before entry | — |
 | L10 | Units fixed to minutes and metres; no conversion | Data in hours or feet must be converted first | — |
@@ -289,6 +324,9 @@ The two piezometers give the same T (1 %) and the same L (3 %), as one aquifer s
 - Cooper, H.H. and Jacob, C.E. (1946). A generalized graphical method for evaluating formation constants and summarizing well-field history. *Trans. AGU* 27(4): 526–534. doi:10.1029/TR027i004p00526
 - Kruseman, G.P. and de Ridder, N.A. (1990/1994). *Analysis and Evaluation of Pumping Test Data*, 2nd ed. ILRI Publication 47, Wageningen. Ch. 3: Theis 3.2.1, Jacob 3.2.2, Theis recovery 3.2.3. https://research.wur.nl/en/publications/analysis-and-evaluation-of-pumping-test-data-2/
 - Hantush, M.S. and Jacob, C.E. (1955). Non-steady radial flow in an infinite leaky aquifer. *Trans. AGU* 36(1): 95–100. Leaky model, section 2.3a; Kruseman & de Ridder section 4.2.1.
+- Hantush, M.S. (1956). Analysis of data from pumping tests in leaky aquifers. *Trans. AGU* 37(6): 702–714. W(u, r/L) tables (via Kruseman & de Ridder Annex 4.2).
+- Hurvich, C.M. and Tsai, C.-L. (1989). Regression and time series model selection in small samples. *Biometrika* 76(2): 297–307 (AICc).
+- timflow (MIT licence, timflow-org): machine-readable Oude Korendijk and Dalem data and the independent least-squares Dalem fit (`leaky1_dalem.ipynb`).
 - Abramowitz, M. and Stegun, I.A. (1964). *Handbook of Mathematical Functions*, NBS AMS 55, eqs 5.1.53 and 5.1.56 (the independent E₁ in the tests) and 26.7.5 (Student t quantile for the leakage F test).
 - Bakker, M. TTim 0.8 (MIT licence): the synthetic fixtures, via `scripts/benchmarks/pumptest_benchmark.py`.
 
