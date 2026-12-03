@@ -16,7 +16,7 @@ export const metadata: Metadata = {
    */
   title: 'Service Prices & Costs in Kenya (2026)',
   description:
-    'What our work costs in Kenya: generator servicing, solar, borehole pumps, motor rewinding and more. Indicative KES ranges from current Kenyan market prices; quotations after a site assessment.',
+    'Indicative KES prices from current Kenyan market rates: generator servicing, solar, borehole pumps, rewinding and more. Final quote after a site assessment.',
   alternates: {
     canonical: 'https://www.emersoneims.com/pricing',
   },
