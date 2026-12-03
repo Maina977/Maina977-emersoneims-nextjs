@@ -255,7 +255,7 @@ describe('solar', () => {
     expect(inv(5)).toMatchObject({ refId: 'C2', lowKes: 65000, typicalKes: 114000, highKes: 125000 });
     expect(inv(8).item).toMatch(/derived pro rata/);
   });
-  it('S1: no VAT is added on market-reference lines in the Solar Genius BOQs', () => {
+  it('S1: no VAT is added on market-reference lines in the Solar Genius BOQs', async () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { pricedBoq } = require('../../lib/solar-genius/server/engineering-extras.js');
     const noVat = pricedBoq({ systemKw: 5, batteryKwh: 10, vatPct: 0 });
@@ -271,7 +271,8 @@ describe('solar', () => {
     expect(own.lineItems.every((l: any) => !l.marketPrice)).toBe(true);
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { pricedBoqFx } = require('../../lib/solar-genius/server/engineering-pro.js');
-    const fx = pricedBoqFx({ systemKw: 5, batteryKwh: 10, vatPct: 16, fxKesPerUsd: 130 });
+    // pricedBoqFx is async since the data-licence branch (live FX lookup); a supplied rate skips the lookup.
+    const fx = await pricedBoqFx({ systemKw: 5, batteryKwh: 10, vatPct: 16, fxKesPerUsd: 130 });
     const fxNonMarket = fx.lineItems.filter((l: any) => !l.marketPrice).reduce((s: number, l: any) => s + l.subtotalKes, 0);
     expect(fx.totals.vatKes).toBeCloseTo(fxNonMarket * 1.05 * 1.18 * 0.16, 0);
     expect(read('components/solar-modules/crc/src/pages/QuoteCheckerPage.tsx')).not.toMatch(/All references are before VAT/);
