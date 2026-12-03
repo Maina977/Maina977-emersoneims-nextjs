@@ -4,6 +4,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
+// Also by the '@/' alias: when vitest runs from a lower-case drive path (c:/...), the relative
+// specifier alone does not match the engine's import of './localData' and the real loader runs
+// (fetch fails in node, GRACE falls back). Root cause of the 6 failures on 2026-12-03.
+vi.mock('@/external/borehole-ai-engine/src/localData', () => ({
+  loadLocalJson: async (p: string) => JSON.parse(readFileSync(join(process.cwd(), 'public', p), 'utf8')),
+}));
 vi.mock('../../external/borehole-ai-engine/src/localData', () => ({
   loadLocalJson: async (p: string) => JSON.parse(readFileSync(join(process.cwd(), 'public', p), 'utf8')),
 }));
