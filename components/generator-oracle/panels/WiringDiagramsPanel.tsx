@@ -65,6 +65,11 @@ import {
   type ControllerSourceEntry,
 } from '@/lib/generator-oracle/controllerSources';
 import OracleSafetyWithdrawnNotice from '../OracleSafetyWithdrawnNotice';
+// Restored 2026-11-29 (review S7): the Diagnostics view is the guided Interactive Troubleshoot
+// (safety screen first, any STOP ends it); the old flows stay in the unimported WiringDiagnosticFlows.tsx.
+import dynamic from 'next/dynamic';
+import { useRestoredSurfaces } from '../restored/useRestoredSurfaces';
+const InteractiveTroubleshootPanel = dynamic(() => import('../restored/InteractiveTroubleshootPanel'), { ssr: false });
 
 /**
  * Renders the OEM source provenance / unsupported-reason for a controller.
@@ -3153,6 +3158,7 @@ export default function WiringDiagramsPanel() {
   const [userHasChosen, setUserHasChosen] = useState(false);
   const [selectedCircuit, setSelectedCircuit] = useState('power');
   const [viewMode, setViewMode] = useState<'schematic' | 'diagnostics' | 'pinout' | 'colors'>('schematic');
+  const restoredOn = useRestoredSurfaces();
 
   const brands = [...new Set(CONTROLLERS.map(c => c.brand))];
   const brandControllers = CONTROLLERS.filter(c => c.brand === selectedBrand);
@@ -3523,7 +3529,9 @@ export default function WiringDiagramsPanel() {
                 transition={{ duration: 0.3 }}
                 className="p-6 bg-slate-900/50 rounded-xl border border-slate-700/50"
               >
-                <OracleSafetyWithdrawnNotice surface="wiring-diagnostics-flows" />
+                {restoredOn
+                  ? <InteractiveTroubleshootPanel surface="wiring-diagnostics" screenName="Wiring > Diagnostics" />
+                  : <OracleSafetyWithdrawnNotice surface="wiring-diagnostics-flows" />}
               </motion.div>
             )}
 
