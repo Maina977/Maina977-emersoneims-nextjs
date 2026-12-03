@@ -11,7 +11,7 @@ import { applySiteHandoff, browserStore, prefillSource, replaceWithHandoff, take
 import { proposalRevisionHash, APPROVAL_LOCKED_NOTICE } from '@/lib/solar/design/proposalApproval';
 import { MOUNTINGS, MOUNTING_INFO, DC_CABLE_ROUTES, DC_CABLE_ROUTE_LABEL, designTemperatures, dcCableAmbient, weatherTemperatureDefaults, MODULE_TEMPERATURE_BASIS } from '@/lib/solar/design/moduleTemperature';
 import {
-  applyWeatherTemperatureDefaults, thermalFromForm, buildHourlyInput, buildHybridInput, formToProposalInput, horizonFromForm, hybridRequested, lastFullYear, parseLoadCsv, sldPreviewFromForm,
+  applyWeatherTemperatureDefaults, temperatureModelled, thermalFromForm, buildHourlyInput, buildHybridInput, formToProposalInput, horizonFromForm, hybridRequested, lastFullYear, parseLoadCsv, sldPreviewFromForm,
   cableRunCount, cableRunPrefix, removeCableRun, MAX_CABLE_RUNS,
   EMPTY_BOM_ROW, LOSSES_SOURCE, LOSSES_SOURCE_WITH_HORIZON, WORKED_EXAMPLE_BOM, WORKED_EXAMPLE_FORM, WORKED_EXAMPLE_PRODUCTION,
   type BomRow, type ProposalForm, type WeatherOk,
@@ -550,6 +550,7 @@ function ModuleTemperaturePanel({ f, weather }: { f: ProposalForm; weather: Weat
         <div>Cold (record low {lo} °C, dawn): module {r1(d.coldModuleC)} °C · hot ({hi} °C, 1000 W/m²): module {r1(d.hotModuleC)} °C. DC cable ambient: {DC_CABLE_ROUTES.map((r) => `${DC_CABLE_ROUTE_LABEL[r]} ${dcCableAmbient(r, hi, t).ambientC} °C`).join(' · ')}.</div>
       ) : <div style={{ color: '#94a3b8' }}>Enter the record low and high (or fetch the weather to fill them) to see the modelled module temperatures.</div>}
       {w ? <div style={{ color: '#94a3b8' }}>Weather year (modelled default): lowest hour {w.recordLowC} °C, hottest daylight hour {w.maxAmbientC} °C.</div> : null}
+      {temperatureModelled(f, 't.recordLowC') || temperatureModelled(f, 't.maxAmbientC') ? <div style={{ color: '#fbbf24' }}>The {[temperatureModelled(f, 't.recordLowC') ? 'record low' : null, temperatureModelled(f, 't.maxAmbientC') ? 'high' : null].filter(Boolean).join(' and ')} above came from the weather year, not a station record: a string close to its voltage limit is shown as WARN until you enter the station value.</div> : null}
       <div style={{ fontSize: 11, color: '#94a3b8' }}>{MODULE_TEMPERATURE_BASIS}. Wind cooling ignored (conservative).</div>
     </div>
   );
@@ -605,7 +606,7 @@ function ProposalView({ p, stale }: { p: Proposal; stale: boolean }) {
 
       <h3 style={h2}>Temperatures (modelled)</h3>
       <div style={{ fontSize: 12 }} aria-label="Modelled temperatures">
-        Site design temperatures: record low {p.temperature.recordLowC} °C, high {p.temperature.maxAmbientC} °C ({p.temperature.source}).
+        Site design temperatures: record low {p.temperature.recordLowC} °C{p.temperature.recordLowModelled ? ' (MODELLED weather-year default)' : ''}, high {p.temperature.maxAmbientC} °C{p.temperature.maxAmbientModelled ? ' (MODELLED weather-year default)' : ''} ({p.temperature.source}).
         <div>Mounting: {p.temperature.mountingLabel}{p.temperature.mountingAssumed ? ' (ASSUMED: choose the mounting to confirm)' : ''} · U_c {p.temperature.ucWm2K} W/m²K · η {p.temperature.efficiency}</div>
         <div>Modelled module temperature: {p.temperature.coldModuleC} °C at the record low (dawn), {p.temperature.hotModuleC} °C at the high in full sun (1000 W/m²).</div>
         <div style={{ color: '#94a3b8' }}>{p.temperature.basis}. Energy simulation: {p.temperature.productionModel ?? 'model not stated by the production result'}</div>
