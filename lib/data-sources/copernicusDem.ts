@@ -33,7 +33,7 @@
 import { inflateSync } from 'node:zlib';
 
 export const COPDEM_BASE_URL = 'https://copernicus-dem-30m.s3.amazonaws.com';
-export const COPDEM_SOURCE = 'Copernicus DEM GLO-30 (30 m), AWS Open Data copy';
+export const COPDEM_SOURCE = 'Copernicus DEM GLO-30 (30-metre grid), AWS Open Data copy';
 // Credit text lives in a zlib-free module so browser code (reports) can import it.
 import { COPDEM_ATTRIBUTION, COPDEM_LIABILITY } from './copernicusDemCredit';
 export { COPDEM_ATTRIBUTION, COPDEM_LIABILITY };
@@ -298,7 +298,7 @@ export async function copernicusElevations(points: { lat: number; lon: number }[
     const v = tile[(row % header.tileHeight) * header.tileWidth + (col % header.tileWidth)];
     return plausible(v) ? Math.round(v * 10) / 10 : null;
   }));
-  return { elevations, source: COPDEM_SOURCE, attribution: COPDEM_ATTRIBUTION, resolution: '30 m (1 arc-second)' };
+  return { elevations, source: COPDEM_SOURCE, attribution: COPDEM_ATTRIBUTION, resolution: '30-metre grid (1 arc-second)' };
 }
 
 /** One point. Null when the DEM could not be read for it. */

@@ -1,6 +1,6 @@
 /**
  * REAL Elevation API
- * Copernicus DEM GLO-30 (30 m), read from the public AWS Open Data copy; no key.
+ * Copernicus DEM GLO-30 (30-metre grid), read from the public AWS Open Data copy; no key.
  */
 
 import { NextRequest, NextResponse } from 'next/server';

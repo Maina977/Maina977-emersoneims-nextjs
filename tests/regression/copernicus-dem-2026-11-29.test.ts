@@ -144,7 +144,7 @@ describe('AquaScan elevationService → server route', () => {
   it('posts to /api/terrain/elevation (no browser call to a third-party host) and returns heights', async () => {
     const spy = vi.fn(async (_u: string, init?: RequestInit) => {
       const pts = JSON.parse(String(init?.body)).points as unknown[];
-      return new Response(JSON.stringify({ elevations: pts.map((_, i) => 1600 + i), source: 'Copernicus DEM GLO-30 (30 m), AWS Open Data copy' }), { status: 200 });
+      return new Response(JSON.stringify({ elevations: pts.map((_, i) => 1600 + i), source: 'Copernicus DEM GLO-30 (30-metre grid), AWS Open Data copy' }), { status: 200 });
     });
     vi.stubGlobal('fetch', spy);
     const { fetchElevations } = await import('@/external/borehole-ai-engine/src/elevationService');

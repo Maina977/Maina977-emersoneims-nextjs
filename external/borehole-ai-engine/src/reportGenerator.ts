@@ -4279,7 +4279,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     const dem = (result as any).demHydrology;
     const lin = (result as any).lineamentAnalysis;
     const demRows: string[][] = [
-      ['Elevation', `${dem.elevation_m}m ASL`, 'Copernicus DEM GLO-30 (30 m), AWS Open Data copy'],
+      ['Elevation', `${dem.elevation_m}m ASL`, 'Copernicus DEM GLO-30 (30-metre grid), AWS Open Data copy'],
       ['Slope', `${sf(dem.slope_degrees, 2)} deg`, "Horn's method (3x3 kernel)"],
       ['Aspect', `${dem.aspect_degrees}?`, 'Compass bearing of steepest descent'],
       ['Topographic Wetness Index', `${sf(dem.twi, 2)} (${dem.twiClass.replace('_', ' ')})`, 'ln(upslope_area / tan(slope))'],
@@ -6820,7 +6820,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       ['Depth Estimation', 'Weighted towards drilled depths of productive boreholes within 20 km, else the county profile (estimates); terrain adjusts it', 'Shipped field borehole records + county drilling records + SRTM', 'Measured: inside the drilled band ~40% of the time (northern Kenya); ERT survey before drilling'],
       ['Risk Assessment', '5-dimensional: geological, contamination, depth, financial, technical', 'Multi-source fusion scoring', 'Modelled risk scores (uncalibrated); field validation needed'],
       ['Financial Analysis', 'NPV = -C0 + sum[(R_t - C_t)/(1+r)^t]; IRR via bisection', 'Kenya contractor surveys (2024), $0.80/m³ rural tariff', 'Base case; sensitivity analysis included'],
-      ['Elevation', 'Copernicus DEM GLO-30 (30 m)', 'Copernicus DEM, AWS Open Data copy', 'about 4-10m vertical'],
+      ['Elevation', 'Copernicus DEM GLO-30 (30-metre grid)', 'Copernicus DEM, AWS Open Data copy', 'about 4-10 metres vertical'],
       ['Climate Data', 'Temperature, precipitation, ET, aridity index', 'Open-Meteo API (ERA5 reanalysis)', 'about +/-5-10% for monthly averages'],
       ['Soil Moisture', 'ERA5-Land reanalysis at 4 depth layers', 'ECMWF via Open-Meteo (9km resolution)', 'about +/-15%; 92-day running average'],
       ['Soil-moisture storage proxy', 'NASA POWER GWETPROF root-zone wetness, used only where GRACE does not cover the site', 'NASA POWER API', 'Soil moisture, not groundwater; indicative only'],
@@ -7762,7 +7762,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     }
     if (rs.elevation) {
       const el = rs.elevation;
-      if (el.elevation != null) rsRows.push(['Elevation', `${el.elevation} m`, el.source ?? 'Copernicus DEM GLO-30 (30 m), AWS Open Data copy']);
+      if (el.elevation != null) rsRows.push(['Elevation', `${el.elevation} m`, el.source ?? 'Copernicus DEM GLO-30 (30-metre grid), AWS Open Data copy']);
     }
     if (rs.climate) {
       const cl = rs.climate;
@@ -8114,7 +8114,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     ['3', 'Visual Geo-Estimation', result.geoEstimate?.estimates?.length ? 'COMPLETED' : 'SKIPPED', 'Image-based location intelligence from terrain/climate cues (not used: photos are not analysed)'],
     ['4', 'Image Forensic ID', result.imageForensicId ? 'COMPLETED' : 'SKIPPED', 'EXIF, pHash, camera provenance extraction'],
     ['5', 'Remote Sensing (SoilGrids)', result.remoteSensing ? 'COMPLETED' : 'SKIPPED', 'ISRIC SoilGrids clay/sand/silt/pH/SOC/BD/CEC'],
-    ['6', 'Elevation (DEM)', (result.remoteSensing as any)?.elevation ? 'COMPLETED' : 'SKIPPED', 'Copernicus DEM GLO-30 (30 m)'],
+    ['6', 'Elevation (DEM)', (result.remoteSensing as any)?.elevation ? 'COMPLETED' : 'SKIPPED', 'Copernicus DEM GLO-30 (30-metre grid)'],
     ['7', 'Climate Data', (result.remoteSensing as any)?.climate ? 'COMPLETED' : 'SKIPPED', 'Open-Meteo precipitation, temperature, aridity'],
     ['8', 'Historical Weather (20yr)', result.historicalData ? 'COMPLETED' : 'SKIPPED', 'NASA POWER precipitation, temperature, drought analysis'],
     ['9', 'GLDAS Soil Moisture', result.gldasGroundwater ? 'COMPLETED' : 'SKIPPED', '4-layer soil moisture, water budget, recharge estimate'],
@@ -8245,7 +8245,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         ['Latitude', si.coordinates.lat.toFixed(si.coordinates.decimals), gpsIsReal ? `${si.coordinates.datum} (${si.coordinates.decimals} decimal places)` : 'ESTIMATE — NOT measured'],
         ['Longitude', si.coordinates.lon.toFixed(si.coordinates.decimals), gpsIsReal ? `${si.coordinates.datum} (${si.coordinates.decimals} decimal places)` : 'ESTIMATE — NOT measured'],
         ['Coordinate System', si.coordinateSystem, 'Standard geodetic datum'],
-        ['Elevation', si.elevation_masl != null ? `${si.elevation_masl} m a.s.l.` : 'Not computed: DEM unavailable', gpsIsReal ? 'Copernicus DEM GLO-30 (30 m)' : 'DEM at ESTIMATED coordinates — indicative only'],
+        ['Elevation', si.elevation_masl != null ? `${si.elevation_masl} m a.s.l.` : 'Not computed: DEM unavailable', gpsIsReal ? 'Copernicus DEM GLO-30 (30-metre grid)' : 'DEM at ESTIMATED coordinates — indicative only'],
         ['Location precision (GPS; not a verification grade)', `${si.locationConfidenceGrade}`, si.verificationMethod],
         ...(si.boundaryArea_ha ? [['Site Boundary', `${si.boundaryArea_ha} ha`, 'User-defined polygon']] : []),
       ],

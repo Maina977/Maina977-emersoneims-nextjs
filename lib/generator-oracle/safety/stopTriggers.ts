@@ -63,7 +63,7 @@ export const STOP_CHECKLIST: readonly string[] = [
   'fuel leaking or spraying',
   'a hot, swollen or strongly gassing battery',
   'a shock or tingle from the frame or canopy, or an earth-fault alarm',
-  'metal in the oil or filter, or milky oil',
+  'metal in the oil or filter, milky oil, or oil in the coolant',
   'white smoke with coolant loss',
   'the engine is seized or will not turn by hand',
   'oil or fumes blowing from the dipstick or breather',
@@ -100,6 +100,8 @@ export function normaliseForDetection(raw: string): string {
 export const LOW_OIL_STOP = 'STOP: low or lost oil pressure is reported. Stop the engine and do not restart it until the cause has been found: running without oil pressure can ruin the bearings within minutes.';
 /** Wording recommended by the independent review of e6cf26cc (2026-12-03): unconditional, no cool-down run. */
 export const OVERHEAT_STOP = 'STOP: the engine is reported as overheating. Take the load off and stop the engine now. Do not keep it running to cool it down: a cool-down run is for a qualified technician on site to decide under the OEM procedure for this engine. If the controller is running its own automatic cool-down after the alarm, do not restart or override it. Keep clear of the radiator and hoses, never open the radiator or expansion-tank cap while hot, and do not restart until the cause has been found.';
+
+export const OIL_IN_COOLANT_STOP = 'STOP: oil in the coolant means oil and coolant are mixing inside the engine (oil cooler, head gasket or liner seals are the usual sources). Stop the engine and do not restart it until a qualified technician has found the leak; check the oil for coolant too, and never open the radiator or expansion-tank cap while hot.';
 
 const S = (q: string, value = 'yes') => ({ q, value });
 const FUEL_SW = '(?:mafuta|dizeli|disel|diseli|diesel|petroli|oili|oil|fueli|fuel)';
@@ -196,6 +198,13 @@ export const TEXT_TRIGGERS: TextTrigger[] = [
     re: /over\s?-?h\w*t\w*|\bover[\s-]?temp\w*|\b(high|rising|hot)\s+(engine\s+|coolant\s+|water\s+|jacket\s+water\s+)?(coolant|water|engine|jacket)?\s*temp\w*|\btemp\w*\b[^.]{0,30}\b(high|red|alarm|warning|hot|rising|climb\w*|shut\w*|trip\w*|max\w*|too)\b|\b(too|very|getting|running|extremely|really|so|super)\s+hot\b|\b(hct|het|hwt|hcta|hwta)\b|\bin the red\b|\b(radiator|coolant|engine|water)\b[^.]{0,20}\bboil\w*|\bboil\w* over\b|\bsteam\w*\b[^.]{0,30}\b(radiator|engine|coolant|header|expansion|bonnet|canopy)\b/i,
     more: /\bboiling hot\b|\bsteam\w*\b[^.]{0,30}\b(radiator|rad|engine|coolant|motor|genset|generator)\b|\b(radiator|rad|engine|coolant|motor|genset|generator)\b[^.]{0,30}\b(steam\w*|spitting|spewing)\b|\bheat(s|ing)?\s+(up\s+)?(a lot|too much|badly|fast|quickly|very much|so much)\b|\bheating up\b|\b(engine|motor|genset|generator|set)\s+(is\s+|getting\s+|running\s+)?(hot|very warm|too warm)\b(?!\s+(standby|water tap))|\b(coolant|temp\w*|water)\b[^.]{0,40}\b(climb\w*|going up|keeps? rising|keeps? going up)\b/i,
     sw: /\bjoto\b|\b\w*chemk\w*|\b\w*chemsh\w*|\binjini\b[^.]{0,25}\bmoto\b|\bmoto sana\b|\bina-?overh\w*|\bime-?overh\w*/i,
+  },
+  // 2026-12-03 (r2 gate): "oil in the coolant" was not recognised. Oil reaching the cooling system means an
+  // internal leak (oil cooler, head gasket, liner seals), the same family as milky oil; general service practice.
+  {
+    id: 'oilInCoolant', message: OIL_IN_COOLANT_STOP,
+    re: /\b(oil|oily|diesel)\b[^.]{0,25}\bin (the )?(coolant|radiator|expansion tank|header tank|cooling system|rad)\b|\b(coolant|radiator|expansion tank|header tank|rad)\b[^.]{0,30}\b(oily|oil film|oil on (the )?top|oil floating|full of oil|has oil|with oil|black sludge|sludge)\b|\b(oil|coolant)\b[^.]{0,15}\b(and|&)\s+(coolant|oil)\b[^.]{0,20}\b(mix\w*|mixing|mixed)\b/i,
+    sw: /\b(oili|mafuta)\b[^.]{0,25}\b(kwa|ndani ya|kwenye)\s+(maji ya )?(radiator|rejeta|coolant)\b|\b(radiator|rejeta|coolant|maji ya radiator|maji ya rejeta)\b[^.]{0,30}\b(ina|iko na|yana|kuna)\s+(oili|mafuta)\b/i,
   },
 ];
 

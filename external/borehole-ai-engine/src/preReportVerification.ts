@@ -202,7 +202,7 @@ export async function runPreReportVerification(result: any): Promise<Verificatio
             apiRequeriesMatched++;
             checks.push(pass('API-ELEV', 'API_REQUERY', 'Elevation Re-query',
               `DEM elevation verified: cached ${cachedElev}m, fresh query ${freshVal}m (±${TOL.elevation_m}m tolerance)`,
-              'Copernicus DEM GLO-30 (30 m)'));
+              'Copernicus DEM GLO-30 (30-metre grid)'));
           } else {
             checks.push(fail('API-ELEV', 'API_REQUERY', 'Elevation Re-query',
               `Elevation drift: cached ${cachedElev}m vs fresh query ${freshVal}m — exceeds ±${TOL.elevation_m}m tolerance`,

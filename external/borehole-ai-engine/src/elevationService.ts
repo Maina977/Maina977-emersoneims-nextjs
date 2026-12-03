@@ -2,7 +2,7 @@
  * Terrain elevations for one or more points.
  *
  * 2026-11-29: heights come from the site's own server route
- * /api/terrain/elevation, which reads the Copernicus DEM GLO-30 (30 m) from
+ * /api/terrain/elevation, which reads the Copernicus DEM GLO-30 (30-metre grid) from
  * the public AWS Open Data copy (lib/data-sources/copernicusDem.ts). The two
  * browser calls it replaces could not be used commercially: Open-Meteo's
  * free elevation API is non-commercial (the licence gate answered it 451
@@ -43,7 +43,7 @@ export async function fetchElevations(
       const el = data?.elevations;
       if (!Array.isArray(el) || el.length !== chunk.length || !el.every((v) => typeof v === 'number' && isFinite(v))) return null;
       out.push(...(el as number[]));
-      source = typeof data.source === 'string' ? data.source : 'Copernicus DEM GLO-30 (30 m)';
+      source = typeof data.source === 'string' ? data.source : 'Copernicus DEM GLO-30 (30-metre grid)';
     }
     return { elevations: out, source };
   } catch {

@@ -1,4 +1,4 @@
-﻿import { inKenya } from './kenyaLand';
+import { inKenya } from './kenyaLand';
 import { evidenceGate, evidenceChecklist, gated, DEPTH_NEEDS, YIELD_NEEDS, COST_NEEDS } from './evidenceGate';
 import { costSourcing, costLineText } from './costSources';
 import { PRICE_STATE, PRICING_CATEGORY_LABEL, COST_ITEMS, COST_ITEM_LABEL, REFERENCE_QUOTATION_TEXT, ENTRY_LABEL, USER_ENTERED_LABEL, projectPricingOf, validateQuotation, fmtKES } from './projectPricing';
@@ -7355,7 +7355,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
                       <tr><td><strong>Latitude</strong></td><td>{si.coordinates.lat.toFixed(si.coordinates.decimals)}</td><td>{si.coordinates.datum}</td></tr>
                       <tr><td><strong>Longitude</strong></td><td>{si.coordinates.lon.toFixed(si.coordinates.decimals)}</td><td>{si.coordinates.datum}</td></tr>
                       <tr><td><strong>Coordinate System</strong></td><td>{si.coordinateSystem}</td><td>Standard geodetic</td></tr>
-                      <tr><td><strong>Elevation</strong></td><td>{si.elevation_masl != null ? `${si.elevation_masl} m a.s.l.` : 'Not computed: DEM unavailable'}</td><td>Copernicus DEM GLO-30 (30 m)</td></tr>
+                      <tr><td><strong>Elevation</strong></td><td>{si.elevation_masl != null ? `${si.elevation_masl} m a.s.l.` : 'Not computed: DEM unavailable'}</td><td>Copernicus DEM GLO-30 (30-metre grid)</td></tr>
                       <tr><td><strong>Location precision (GPS; not a verification grade)</strong></td><td style={{color: si.locationConfidenceGrade <= 'B' ? '#16a34a' : si.locationConfidenceGrade === 'C' ? '#d97706' : '#dc2626', fontWeight:'bold'}}>Grade {si.locationConfidenceGrade}</td><td>{si.verificationMethod}</td></tr>
                     </tbody>
                   </table>

@@ -83,7 +83,7 @@ function getSolarSuitability(slope: number, aspect: number, latitude: number): '
 }
 
 /** REQ-27: the answering source is reported with the value, so a pre-filled elevation can name its source. */
-const ELEVATION_SOURCE = `${COPDEM_SOURCE}, value of the 30 m cell at the coordinates`;
+const ELEVATION_SOURCE = `${COPDEM_SOURCE}, value of the 30-metre grid cell at the coordinates`;
 
 async function fetchElevationWithSource(lat: number, lon: number, signal?: AbortSignal): Promise<{ elevation: number; source: string } | null> {
   const v = (await copernicusElevations([{ lat, lon }], { signal })).elevations[0];
