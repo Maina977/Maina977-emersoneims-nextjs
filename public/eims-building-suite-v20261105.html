@@ -7436,7 +7436,7 @@ const PRO_CATALOG = [
 
   /* -------- QS+ -------- */
   {id:'qs_fx', grp:'QS+', title:'Live FX rates', mth:'GET',
-    ep:'/api/global/fx/rates', refs:['exchangerate.host','open.er-api.com'], f:[]},
+    ep:'/api/global/fx/rates', refs:['ECB reference rates (Frankfurter)','CBK indicative rates (KES, link only)'], f:[]},
   {id:'qs_mat', grp:'QS+', title:'Materials price index (live)', mth:'GET',
     ep:'/api/materials/index', refs:['BLS','Eurostat'],
     f:[{k:'region',type:'select',opts:['US','EU'],def:'US',l:'Region',qs:true}]},
@@ -7952,12 +7952,15 @@ function proFilterTable(input, tableId){
 function proRender_FX(main){
   const rates = main.foreign_to_usd || main.rates || {};
   const entries = Object.entries(rates).sort((a,b)=>a[0].localeCompare(b[0]));
-  return `<div style="font-size:11px;color:#7986cb;margin-bottom:8px">Base: <b style="color:#64b5f6">${main.base||'USD'}</b> · ${entries.length} currencies · <i>1 unit of currency → USD</i></div>
+  return `<div style="font-size:11px;color:#7986cb;margin-bottom:8px">Base: <b style="color:#64b5f6">${main.base||'USD'}</b> · ${entries.length} currencies · <i>units of each currency per 1 USD</i>${main.date?` · ECB reference date ${proEscape(main.date)}`:''}</div>
+    ${main.note?`<div style="font-size:11px;color:#ffb74d;margin-bottom:8px">${proEscape(main.note)}</div>`:''}
+    ${main.unavailable&&main.unavailable.KES?`<div style="font-size:11px;color:#ffb74d;margin-bottom:8px">${proEscape(main.unavailable.KES)}</div>`:''}
     <input type="text" placeholder="🔍 Search currency (e.g. EUR, GBP, JPY)" oninput="proFilterTable(this,'fxT')" style="width:100%;margin-bottom:8px;padding:6px 8px;background:#0a0e27;border:1px solid #1e2560;border-radius:4px;color:#e0e0e0;font-size:12px"/>
     <table id="fxT" style="width:100%;border-collapse:collapse;font-size:11px">
-      <thead><tr style="background:rgba(100,181,246,.08);color:#7986cb"><th style="padding:6px;text-align:left">Currency</th><th style="padding:6px;text-align:right">Rate → USD</th></tr></thead>
+      <thead><tr style="background:rgba(100,181,246,.08);color:#7986cb"><th style="padding:6px;text-align:left">Currency</th><th style="padding:6px;text-align:right">Per 1 USD</th></tr></thead>
       <tbody>${entries.map(([c,r])=>`<tr><td style="padding:4px 6px;border-bottom:1px solid #1e2560;font-family:monospace;color:#a5b4fc">${c}</td><td style="padding:4px 6px;border-bottom:1px solid #1e2560;text-align:right;color:#90caf9">${r.toFixed(6)}</td></tr>`).join('')}</tbody>
-    </table>`;
+    </table>
+    ${main.dataSources&&main.dataSources.line?`<div style="font-size:10px;color:#7986cb;margin-top:8px">${proEscape(main.dataSources.line)}</div>`:''}`;
 }
 function proRender_PaletteAnchors(main){
   const a=main.anchors||[];

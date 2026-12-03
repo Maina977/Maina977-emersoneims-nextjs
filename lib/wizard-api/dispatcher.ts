@@ -21,6 +21,8 @@ import { fetchOsmSite } from '@/lib/site/osmSite';
 import { fetchNasaSun, DAYS_IN_MONTH } from '@/lib/solar/nasa';
 import { poaMonthly } from '@/lib/solar/poa';
 import * as calcs from './buildingCalcs';
+import { fetchUsdRates, convertAmount, KES_UNAVAILABLE_MESSAGE } from '@/lib/data-sources/fx';
+import { dataSources } from '@/lib/data-sources/attribution';
 
 /** Run a calculator: 400 naming the missing/invalid input, else ok(). */
 // Option values index lookup tables, where "constructor" finds a built-in and
@@ -303,18 +305,19 @@ function sustainEmissionFactors() {
   };
 }
 
-/** Live FX rates from ECB (free, authoritative). 1-hour cache. */
+/**
+ * Live FX rates: ECB euro reference rates via Frankfurter (free, no key; 1-hour cache).
+ * 2026-11-29: replaced exchangerate.host, whose free tier is non-commercial and
+ * key-only (lib/data-sources/fx.ts). KES is not an ECB currency: it is listed
+ * under `unavailable` with the reason, never a guessed rate.
+ */
 async function globalFxRates() {
-  try {
-    const r = await fetch('https://api.exchangerate.host/latest?base=USD', {
-      next: { revalidate: 3600 },
-    });
-    if (r.ok) {
-      const j = await r.json();
-      return { base: j.base, date: j.date, rates: j.rates, source: 'exchangerate.host (ECB upstream)' };
-    }
-  } catch {}
-  return { base: 'USD', rates: {}, note: 'FX provider unreachable' };
+  const credit = dataSources(['ecbFx']);
+  const fx = await fetchUsdRates();
+  if (fx) {
+    return { base: fx.base, date: fx.date, rates: fx.rates, source: fx.source, unavailable: { KES: KES_UNAVAILABLE_MESSAGE }, dataSources: credit };
+  }
+  return { base: 'USD', rates: {}, note: 'FX provider unreachable (ECB reference rates via Frankfurter did not answer)', unavailable: { KES: KES_UNAVAILABLE_MESSAGE }, dataSources: credit };
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -493,13 +496,9 @@ export async function dispatch(req: NextRequest, segments: string[], prefix: str
     const amount = num(url.searchParams.get('amount'), 0);
     const from = url.searchParams.get('from') || 'USD';
     const to = url.searchParams.get('to') || 'USD';
-    const fx = await globalFxRates();
-    const rates = (fx as { rates?: Record<string, number> }).rates || {};
-    const fromRate = from === 'USD' ? 1 : rates[from];
-    const toRate = to === 'USD' ? 1 : rates[to];
-    if (!fromRate || !toRate) return ok({ converted: null, note: 'Rate unavailable for one of the currencies' });
-    const converted = (amount / fromRate) * toRate;
-    return ok({ amount, from, to, converted: +converted.toFixed(4), source: 'exchangerate.host (ECB upstream)' });
+    const c = await convertAmount(amount, from, to);
+    if (!c.available) return ok({ ...c, note: c.message, dataSources: dataSources(['ecbFx']) });
+    return ok({ ...c, dataSources: dataSources(['ecbFx']) });
   }
 
   // Solar engineering — REAL where deterministic
