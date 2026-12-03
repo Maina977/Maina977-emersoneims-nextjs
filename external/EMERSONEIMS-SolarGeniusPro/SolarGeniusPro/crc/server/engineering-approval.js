@@ -440,7 +440,7 @@ function cableAmpacityDerated({
   // ----- Ambient temperature correction (IEC 60364-5-52 Table B.52.14) -----
   // PVC 70°C insulation:
   const ambientPvc = { 10:1.22, 15:1.17, 20:1.12, 25:1.06, 30:1.00, 35:0.94, 40:0.87, 45:0.79, 50:0.71, 55:0.61, 60:0.50 };
-  const ambientXlpe = { 10:1.15, 15:1.12, 20:1.08, 25:1.04, 30:1.00, 35:0.96, 40:0.91, 45:0.87, 50:0.82, 55:0.76, 60:0.71, 65:0.65, 70:0.58, 75:0.50 };
+  const ambientXlpe = { 10:1.15, 15:1.12, 20:1.08, 25:1.04, 30:1.00, 35:0.96, 40:0.91, 45:0.87, 50:0.82, 55:0.76, 60:0.71, 65:0.65, 70:0.58, 75:0.50, 80:0.41 }; // 80 °C row added 2026-12-03 (review of 1ff774d8, S2)
   const ambTable = insulationType === 'PVC' ? ambientPvc : ambientXlpe;
   // round to nearest tabulated 5°C
   const tk = Math.max(10, Math.min(75, Math.round(ambientC / 5) * 5));
