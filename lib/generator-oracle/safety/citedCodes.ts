@@ -104,11 +104,15 @@ const SPEED_SIGNAL_FAULT = new Set([2, 3, 4, 5, 8, 10, 12, 19]);
 export function parseJ1939(q: string): { spn: number; fmi: number | null } | null {
   const s = q.trim();
   // Review e6cf26cc S-4: either order ("FMI 1 SPN 100" as well as "SPN 100 FMI 1").
-  const rev = /\bFMI\s*[:#]?\s*(\d{1,2})\b\s*[/,\-–]?\s*SPN\s*[:#]?\s*(\d{1,6})\b/i.exec(s);
+  // Re-review of 1da39764 SF-1: compact and dashed forms too ("spn100fmi1", "SPN-100-FMI-1", "SPN_100 FMI:1").
+  const rev = /(?:^|[^a-z])FMI[\s:#_.-]*(\d{1,2})(?!\d)[\s/,_.–-]*SPN[\s:#_.-]*(\d{1,6})(?!\d)/i.exec(s);
   if (rev) return { spn: Number(rev[2]), fmi: Number(rev[1]) };
-  let m =/\bSPN\s*[:#]?\s*(\d{1,6})\b(?:\s*[/,\-–]?\s*FMI\s*[:#]?\s*(\d{1,2})\b)?/i.exec(s);
+  let m = /(?:^|[^a-z])SPN[\s:#_.-]*(\d{1,6})(?!\d)(?:[\s/,_.–-]*FMI[\s:#_.-]*(\d{1,2})(?!\d))?/i.exec(s);
   if (m) return { spn: Number(m[1]), fmi: m[2] !== undefined ? Number(m[2]) : null };
   m = /^\s*(?:J1939[\s-]*)?(\d{1,6})\s*[-/.:]\s*(\d{1,2})\s*$/i.exec(s);
+  if (m) return { spn: Number(m[1]), fmi: Number(m[2]) };
+  // "code 100/1 on the panel": a pair after a code word.
+  m = /\b(?:code|fault|dtc|j1939|alarm|error|err)\b[^0-9]{0,12}(\d{1,6})\s*[/-]\s*(\d{1,2})(?!\d)/i.exec(s);
   if (m) return { spn: Number(m[1]), fmi: Number(m[2]) };
   return null;
 }
