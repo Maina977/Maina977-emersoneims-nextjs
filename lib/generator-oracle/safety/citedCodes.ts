@@ -66,6 +66,8 @@ const LOW = new Set([1, 17, 18]);
 
 /** Guided family that covers an SPN (null when no family does). */
 function familyForSpn(spn: number, fmi: number | null): string | null {
+  // Review e6cf26cc S-4: high oil temperature is an overheating condition.
+  if (spn === 175 && fmi !== null && HIGH.has(fmi)) return 'overheating';
   if ([100, 98, 175, 104].includes(spn)) return 'low-oil-pressure';
   if ([110, 111, 109].includes(spn)) return 'overheating';
   if (spn === 190) return fmi !== null && HIGH.has(fmi) ? 'overspeed' : 'frequency-hunting';
@@ -77,7 +79,7 @@ function familyForSpn(spn: number, fmi: number | null): string | null {
 }
 
 /** Symptom words and observation answers a code's meaning implies (fed to the engine, never shown as advice). */
-function implied(spn: number, fmi: number | null): { text: string[]; familyAnswers?: SafeAnswerInputFamily; shutdown: boolean } {
+function implied(spn: number, fmi: number | null): { text: string[]; familyAnswers?: SafeAnswerInputFamily; shutdown: boolean; stops?: string[] } {
   const hi = fmi !== null && HIGH.has(fmi);
   const lo = fmi !== null && LOW.has(fmi);
   if (spn === 100 && lo) return { text: ['low oil pressure'], shutdown: false };
@@ -87,14 +89,24 @@ function implied(spn: number, fmi: number | null): { text: string[]; familyAnswe
   if (spn === 190 && hi) return { text: ['overspeed'], shutdown: false };
   if (spn === 101 && hi) return { text: ['crankcase pressure high'], shutdown: false };
   if (spn === 1110) return { text: [], shutdown: true };
+  // Review e6cf26cc S-4.
+  if (spn === 175 && hi) return { text: ['overheating'], shutdown: false, stops: [OIL_TEMP_STOP] };
+  if (spn === 190 && fmi !== null && SPEED_SIGNAL_FAULT.has(fmi)) return { text: [], shutdown: false, stops: [SPEED_SIGNAL_STOP] };
   return { text: [], shutdown: false };
 }
 type SafeAnswerInputFamily = Record<string, Record<string, string>>;
+export const OIL_TEMP_STOP = 'STOP: the engine reports high oil temperature (SPN 175). Take the load off and stop the engine: hot, thin oil can starve the bearings. Do not restart until the cause has been found by a qualified technician.';
+/** A faulty engine-speed signal can leave the overspeed protection without its input. */
+export const SPEED_SIGNAL_STOP = 'STOP: the engine-speed signal is reported faulty (SPN 190). Overspeed protection may not work without it. Do not run the set until the speed sensing has been checked by a qualified technician.';
+const SPEED_SIGNAL_FAULT = new Set([2, 3, 4, 5, 8, 10, 12, 19]);
 
 /** Parses "SPN 100 FMI 1", "SPN100-FMI1", "100-1", "100/1", "J1939-SPN100-FMI1". */
 export function parseJ1939(q: string): { spn: number; fmi: number | null } | null {
   const s = q.trim();
-  let m = /\bSPN\s*[:#]?\s*(\d{1,6})\b(?:\s*[/,\-–]?\s*FMI\s*[:#]?\s*(\d{1,2})\b)?/i.exec(s);
+  // Review e6cf26cc S-4: either order ("FMI 1 SPN 100" as well as "SPN 100 FMI 1").
+  const rev = /\bFMI\s*[:#]?\s*(\d{1,2})\b\s*[/,\-–]?\s*SPN\s*[:#]?\s*(\d{1,6})\b/i.exec(s);
+  if (rev) return { spn: Number(rev[2]), fmi: Number(rev[1]) };
+  let m =/\bSPN\s*[:#]?\s*(\d{1,6})\b(?:\s*[/,\-–]?\s*FMI\s*[:#]?\s*(\d{1,2})\b)?/i.exec(s);
   if (m) return { spn: Number(m[1]), fmi: m[2] !== undefined ? Number(m[2]) : null };
   m = /^\s*(?:J1939[\s-]*)?(\d{1,6})\s*[-/.:]\s*(\d{1,2})\s*$/i.exec(s);
   if (m) return { spn: Number(m[1]), fmi: Number(m[2]) };
@@ -170,6 +182,7 @@ export function lookupCited(query: string, opts: LookupOptions = {}): LookupResu
   let familyAnswers: SafeAnswerInputFamily | undefined;
   let shutdown = !!opts.shutdown;
   let familyHint: string | null = null;
+  const codeStops: string[] = [];
   const p = parseJ1939(q);
   if (p) {
     const r = j1939Code(p.spn, p.fmi);
@@ -178,6 +191,7 @@ export function lookupCited(query: string, opts: LookupOptions = {}): LookupResu
       const imp = implied(p.spn, p.fmi);
       text.push(...imp.text);
       familyAnswers = imp.familyAnswers;
+      codeStops.push(...(imp.stops ?? []));
       shutdown ||= imp.shutdown;
       familyHint = r.code.familyHint;
     }
@@ -194,11 +208,12 @@ export function lookupCited(query: string, opts: LookupOptions = {}): LookupResu
   }
   if (!codes.length && !message) message = UNKNOWN_CODE(q);
   const answer = safeAnswer({
-    text,
+    // Review e6cf26cc S-2: the words typed are checked for STOPs too ("low oil pressure shutdown").
+    text: [q, ...text],
     familyHint,
     ...(familyAnswers ? { familyAnswers } : {}),
     ...(shutdown ? { safetyScreen: { alarm: 'shutdown' } } : {}),
-    extraStops: opts.extraStops,
+    extraStops: [...codeStops.map((m) => ({ message: m, from: 'Fault code' })), ...(opts.extraStops ?? [])],
   });
   if (codes.some((c) => c.title.includes('PROTECTIONS DISABLED'))) answer.safety.unshift(codes.find((c) => c.title.includes('PROTECTIONS DISABLED'))!.meaning);
   return { query: q, found: codes.length > 0, codes, message, answer };
