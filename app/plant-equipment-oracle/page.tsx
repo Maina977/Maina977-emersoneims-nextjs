@@ -19,7 +19,7 @@ import { getSpaceCoverage, CODE_SPACES } from '@/lib/plant-oracle/codeSpaces';
  * for exactly this reason — client apps with no body text.
  */
 
-export const revalidate = 86400;
+export const revalidate = false; // static until the next deploy (Vercel cost audit 2026-12-03)
 
 /** Deterministic thousands separator — never toLocaleString(). */
 function fmt(n: number): string {

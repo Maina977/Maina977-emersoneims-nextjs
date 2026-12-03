@@ -110,7 +110,7 @@ async function baseMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Enable ISR for non-priority pages
-export const revalidate = 86400; // 24 hours
+export const revalidate = false; // static until the next deploy (Vercel cost audit 2026-12-03)
 export const dynamicParams = true;
 
 export default async function BrandLocationPage({ params }: Props) {

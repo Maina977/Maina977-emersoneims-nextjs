@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.emersoneims.com/site-directory' },
 };
 
-export const revalidate = 3600;
+export const revalidate = false; // static until the next deploy (Vercel cost audit 2026-12-03)
 
 /**
  * Sector pages deliberately mirror app/sitemap.ts: only sectors with NO

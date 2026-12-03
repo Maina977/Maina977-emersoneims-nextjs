@@ -439,4 +439,4 @@ export default async function BlogArticlePage({ params }: Props) {
   );
 }
 
-export const revalidate = 86400; // Revalidate every 24 hours
+export const revalidate = false; // static until the next deploy (Vercel cost audit 2026-12-03)

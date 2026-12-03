@@ -752,7 +752,7 @@ function ConstituencyServicePage({
 }
 
 // Revalidate the curated static pages once a day.
-export const revalidate = 86400;
+export const revalidate = false; // static until the next deploy (Vercel cost audit 2026-12-03)
 // dynamicParams = false: any /kenya/* URL not in generateStaticParams (i.e.
 // not in the curated indexable set) returns a clean 404 instead of being
 // generated on-demand. This is what stops the ~300k thin doorway pages that

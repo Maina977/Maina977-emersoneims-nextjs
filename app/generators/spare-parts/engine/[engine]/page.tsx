@@ -26,7 +26,7 @@ import PartsDeliveryNationwide from '@/components/parts/PartsDeliveryNationwide'
 const BASE = 'https://www.emersoneims.com';
 
 export const dynamicParams = false;
-export const revalidate = 86400;
+export const revalidate = false; // static until the next deploy (Vercel cost audit 2026-12-03)
 
 export async function generateStaticParams() {
   return getEngineIndex().map((e) => ({ engine: e.slug }));

@@ -122,7 +122,7 @@ async function baseMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Enable ISR
-export const revalidate = 86400;
+export const revalidate = false; // static until the next deploy (Vercel cost audit 2026-12-03)
 
 /**
  * SOFT-404 FIX (audit 2026-07-21). This was `true`, which made this

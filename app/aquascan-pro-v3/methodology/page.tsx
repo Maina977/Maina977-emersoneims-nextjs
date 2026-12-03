@@ -4,7 +4,7 @@ import Link from 'next/link';
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.emersoneims.com';
 const URL = `${SITE}/aquascan-pro-v3/methodology`;
 
-export const revalidate = 600;
+export const revalidate = false; // static until the next deploy (Vercel cost audit 2026-12-03)
 
 export const metadata: Metadata = {
   title: 'AquaScan Pro Methodology & Validation',

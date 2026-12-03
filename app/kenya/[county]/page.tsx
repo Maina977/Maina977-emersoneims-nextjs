@@ -465,4 +465,4 @@ export default async function CountyPage({ params }: Props) {
   );
 }
 
-export const revalidate = 86400;
+export const revalidate = false; // static until the next deploy (Vercel cost audit 2026-12-03)
