@@ -20,6 +20,7 @@
  */
 import { validateTimeSeries, analyzeTimeSeriesPumpTest, cooperJacobT, TS_REFERENCES, type PumpTestTimeSeries, type TimeSeriesAnalysis, type RateChange, type DrawdownReading, type RecoveryReading } from './pumpTestTimeSeries';
 import type { EvidenceStatus } from './evidenceRegister';
+import { reviewCounts } from './reviewerWorkflow';
 
 export const PUMP_TEST_INTERPRETATION_VERSION = 'aquascan-pumptest-interpretation 1.0.0 (2026-12-03)';
 
@@ -197,8 +198,13 @@ export function parsePumpTestCsv(text: string): CsvImport {
   if (!lines.length) { out.errors.push('The file is empty.'); return out; }
   const sepOf = (l: string) => (l.includes('\t') ? '\t' : l.includes(';') ? ';' : ',');
   const head = lines[0].split(sepOf(lines[0])).map((c) => c.trim().toLowerCase());
-  if (head[0] !== 'phase') { out.errors.push(`The first line must be the header "${PUMP_CSV_HEADER}".`); return out; }
-  if (FOREIGN_UNITS.test(lines[0].replace(/[_()[\]]/g, ' '))) { out.errors.push(`The header "${lines[0]}" names a unit other than minutes, metres and m³/h. Convert before importing.`); return out; }
+  // Review finding 4 (2026-12-03): the whole header must match, units included; a "time_s" or
+  // "rate_m3d" column would otherwise import silently with errors of up to 60x or 24x.
+  const want = PUMP_CSV_HEADER.split(',');
+  if (head.length !== want.length || head.some((c, i) => c !== want[i])) {
+    out.errors.push(`The first line must be exactly "${PUMP_CSV_HEADER}" (time in minutes, drawdown in metres, rate in m³/h). Found "${lines[0].slice(0, 120)}".${FOREIGN_UNITS.test(lines[0].replace(/[_()[\]]/g, ' ')) || /_(s|h|hr|d|cm|ft|ls|lps|m3d|lpm)\b/i.test(lines[0]) ? ' It names other units: convert the readings before importing.' : ''} Nothing was imported.`);
+    return out;
+  }
   const stepRows: { t: number; s: number; q: number }[] = [];
   const constRows: { t: number; s: number; q: number }[] = [];
   lines.slice(1).forEach((l, k) => {
@@ -338,14 +344,16 @@ export function interpretPumpTest(rec: PumpTestRecord): PumpTestInterpretation {
   let sustainable = notDetermined;
   const r = rec.recommendation;
   if (r && fin(r.rate_m3h) && r.rate_m3h >= 0) {
-    const status: EvidenceStatus = r.reviewVerified ? 'Professionally assessed' : 'Indicative';
+    // Review finding 2: the flag is customer-side data until the reviewer workflow exists.
+    const reviewed = reviewCounts(r.reviewVerified);
+    const status: EvidenceStatus = reviewed ? 'Professionally assessed' : 'Indicative';
     const extra = [
       fin(r.hoursPerDay) ? `${r.hoursPerDay} h per day` : '', fin(r.pumpSetting_m) ? `pump set at ${r.pumpSetting_m} m` : '',
     ].filter(Boolean).join(', ');
     const above = fin(q) && r.rate_m3h > q ? ` Warning: the recommended rate is above the tested rate (${q} m³/h); this test does not support it.` : '';
     sustainable = {
       status, value: `${r.rate_m3h} m³/h${extra ? ` (${extra})` : ''}`,
-      basis: `${r.reviewVerified ? 'Hydrogeologist recommendation, reviewed by a verified reviewer' : 'Hydrogeologist recommendation as entered by the customer; NOT verified (Indicative until a verified reviewer approves it)'}: ${r.reviewer || 'reviewer not named'}, report ${r.reportReference || 'not referenced'}, ${r.date || 'date not entered'}.${permit.sufficient ? '' : ` The test is ${INSUFFICIENT_FOR_PERMIT.toLowerCase()}.`}${above}`,
+      basis: `${reviewed ? 'Hydrogeologist recommendation, reviewed by a verified reviewer' : 'Hydrogeologist recommendation as entered by the customer; NOT verified (Indicative until a verified reviewer approves it)'}: ${r.reviewer || 'reviewer not named'}, report ${r.reportReference || 'not referenced'}, ${r.date || 'date not entered'}.${permit.sufficient ? '' : ` The test is ${INSUFFICIENT_FOR_PERMIT.toLowerCase()}.`}${above}`,
     };
   }
   rows.push(['Sustainable yield', sustainable.value, `${tag(sustainable.status)}${sustainable.basis}`]);

@@ -16,10 +16,11 @@ import { VISION_STATUS } from './siteVision';
 import { siteCheck } from './kenyaLand';
 import type { RegionalGuidance } from './regionalGuidance';
 import { lookupLocationEvidence, currentEvidence, evidenceRows, investigationFlag, sharedRecordNotes, NOT_A_WATER_RANKING, EVIDENCE_NOT_FROM_PHOTOS } from './locationEvidence';
-import { DATA_LOSS_WARNING, exportProject, importProject, encryptProject, decryptProject, isEncryptedProject, indexedDbStore, readFileText, MIN_PASSPHRASE, type AsyncStore } from './projectFile';
+import { DATA_LOSS_WARNING, exportProject, importProject, encryptProject, decryptProject, isEncryptedProject, indexedDbStore, readFileText, sanitiseStoredProperty, MAX_PROJECT_FILE_BYTES, MIN_PASSPHRASE, type AsyncStore } from './projectFile';
 import { buildProjectReport, buildPumpTestReport, reportCsv, reportJson } from './projectReport';
 import { PumpTestPanel } from './PumpTestPanel';
 import { CompletionRecordPanel } from './CompletionRecordPanel';
+import { SurveyReportPanel, type PdfReader } from './SurveyReportPanel';
 
 const inp: CSSProperties = { width: '100%', padding: 4, borderRadius: 4, border: '1px solid var(--border)', background: 'var(--bg-secondary)', color: 'var(--text-primary)', boxSizing: 'border-box' };
 const box: CSSProperties = { border: '1px solid var(--border)', borderRadius: 8, padding: 10, marginBottom: 10, minWidth: 0 };
@@ -32,8 +33,10 @@ const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const browserStore = (): KV | null => { try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; } };
 const coord = (s: string): number | null => { const t = s.trim().replace(',', '.'); if (!t) return null; const v = Number(t); return Number.isFinite(v) ? v : NaN; };
 
-export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () => new Date(), guidance, projectStore }: {
+export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () => new Date(), guidance, projectStore, readPdf }: {
   decode?: Decoder; storage?: KV | null; now?: () => Date;
+  /** PDF text reader for survey reports (default: pdfjs in the browser). */
+  readPdf?: PdfReader;
   /** Regional guidance lookup (default: the shipped records on this site's server). */
   guidance?: (lat: number, lon: number) => Promise<RegionalGuidance | null>;
   /** Project store (default: IndexedDB in a browser when no `storage` is given). */
@@ -41,7 +44,8 @@ export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () =>
 }) {
   const store = storage === undefined ? browserStore() : storage;
   const idb = useMemo<AsyncStore | null>(() => (projectStore !== undefined ? projectStore : storage === undefined ? indexedDbStore() : null), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [prop, setProp] = useState<Property>(() => load(store) ?? addLocation(newProperty(), now()));
+  // Review finding 2: browser storage is customer-side data: read back through the import sanitiser.
+  const [prop, setProp] = useState<Property>(() => sanitiseStoredProperty(load(store)) ?? addLocation(newProperty(), now()));
   const [msgs, setMsgs] = useState<Record<string, string[]>>({});
   const [saveNote, setSaveNote] = useState<string>('');
   const [gpsText, setGpsText] = useState<Record<string, { lat: string; lon: string }>>({});
@@ -53,6 +57,7 @@ export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () =>
   const [evMsg, setEvMsg] = useState<Record<string, string>>({});
   const [showTests, setShowTests] = useState(false);
   const [showRecords, setShowRecords] = useState(false);
+  const [showSurveys, setShowSurveys] = useState(false);
   const [pass, setPass] = useState('');
   const [importPass, setImportPass] = useState('');
   const [fileMsg, setFileMsg] = useState<string[]>([]);
@@ -69,7 +74,7 @@ export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () =>
     let live = true;
     idb.get().then((raw) => {
       if (!live) return;
-      try { const p = raw ? JSON.parse(raw) as Property : null; if (p && Array.isArray(p.locations) && latest.current === initial.current) setProp(p); } catch { /* keep the current record */ }
+      try { const p = raw ? sanitiseStoredProperty(JSON.parse(raw)) : null; if (p && latest.current === initial.current) setProp(p); } catch { /* keep the current record */ }
       idbReady.current = true;
       setProp((p) => ({ ...p }));
     }).catch(() => { idbReady.current = true; setProp((p) => ({ ...p })); });
@@ -164,6 +169,7 @@ export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () =>
     } catch (e) { setFileMsg([(e as Error).message]); }
   };
   const importFile = async (file: File) => {
+    if (file.size > MAX_PROJECT_FILE_BYTES) { setFileMsg([`${file.name} is larger than ${MAX_PROJECT_FILE_BYTES / 1024 / 1024} MB: not an AquaScan project file this page can open.`]); return; }
     let text = await readFileText(file);
     try { if (isEncryptedProject(text)) text = await decryptProject(text, importPass); } catch (e) { setFileMsg([(e as Error).message]); return; }
     const r = importProject(text);
@@ -249,14 +255,14 @@ export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () =>
                 </div>
               ))}
               <div style={{ fontSize: 12, fontWeight: 700, marginTop: 6 }}>Contamination sources nearby</div>
-              <label style={{ fontSize: 12 }}><input type="checkbox" checked={c.contaminationNoneSeen} onChange={(e) => setCheck(loc.id, { contaminationNoneSeen: e.target.checked, contamination: e.target.checked ? [] : c.contamination })} />{` ${loc.label}: none seen`}</label>
+              <label style={{ fontSize: 12 }}><input type="checkbox" data-testid={`${loc.label}-contamination-none`} checked={c.contaminationNoneSeen} onChange={(e) => setCheck(loc.id, { contaminationNoneSeen: e.target.checked, contamination: e.target.checked ? [] : c.contamination })} />{` ${loc.label}: none seen`}</label>
               <div style={grid}>
                 {CONTAMINATION_KINDS.map((k) => {
                   const entry = c.contamination.find((x) => x.kind === k.key);
                   return (
                     <div key={k.key} style={{ fontSize: 12 }}>
-                      <label><input type="checkbox" checked={!!entry} onChange={(e) => setCheck(loc.id, { contaminationNoneSeen: false, contamination: e.target.checked ? [...c.contamination, { kind: k.key as ContaminationKind, distanceM: null }] : c.contamination.filter((x) => x.kind !== k.key) })} />{` ${loc.label}: ${k.label}`}</label>
-                      {entry && <label style={{ display: 'block' }}>{`${loc.label} ${k.label} distance (m, your estimate)`}<input style={inp} type="number" min="0" value={entry.distanceM ?? ''} onChange={(e) => setCheck(loc.id, { contamination: c.contamination.map((x) => (x.kind === k.key ? { ...x, distanceM: e.target.value === '' ? null : Number(e.target.value) } : x)) })} /></label>}
+                      <label><input type="checkbox" data-testid={`${loc.label}-contamination-${k.key}`} checked={!!entry} onChange={(e) => setCheck(loc.id, { contaminationNoneSeen: false, contamination: e.target.checked ? [...c.contamination, { kind: k.key as ContaminationKind, distanceM: null }] : c.contamination.filter((x) => x.kind !== k.key) })} />{` ${loc.label}: ${k.label}`}</label>
+                      {entry && <label style={{ display: 'block' }}>{`${loc.label} ${k.label} distance (m, your estimate)`}<input style={inp} type="number" data-testid={`${loc.label}-contamination-${k.key}-distance`} min="0" value={entry.distanceM ?? ''} onChange={(e) => setCheck(loc.id, { contamination: c.contamination.map((x) => (x.kind === k.key ? { ...x, distanceM: e.target.value === '' ? null : Number(e.target.value) } : x)) })} /></label>}
                     </div>
                   );
                 })}
@@ -338,6 +344,12 @@ export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () =>
           </table>
         </div>
         {shared.map((s) => <p key={s} style={{ fontSize: 12 }}>{s}</p>)}
+      </div>
+
+      <div style={box}>
+        <h4 style={{ margin: '0 0 6px' }}>Hydrogeologist's survey report and drilling-cost estimate</h4>
+        <button type="button" className="btn btn-secondary" style={{ fontSize: 12 }} aria-expanded={showSurveys} onClick={() => setShowSurveys((v) => !v)}>{showSurveys ? 'Hide survey reports' : `Survey reports (${(prop.surveyReports ?? []).length})`}</button>
+        {showSurveys && <SurveyReportPanel prop={prop} setProp={setProp} now={now} {...(readPdf ? { readPdf } : {})} />}
       </div>
 
       <div style={box}>

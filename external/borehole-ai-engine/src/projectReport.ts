@@ -13,6 +13,8 @@ import { currentEvidence, evidenceRows, investigationFlag, sharedRecordNotes, NO
 import { interpretPumpTest, INSUFFICIENT_FOR_PERMIT, PUMP_TEST_INTERPRETATION_VERSION, type PumpTestInterpretation } from './pumpTestInterpretation';
 import { completionRows, validateCompletionRecord, COMPLETION_STATUS_LABEL } from './completionRecord';
 import { DATA_LOSS_WARNING } from './projectFile';
+import { surveyReportRows, validateSurveyReport, targetMetres, REPORTED_TARGET_LABEL } from './surveyReport';
+import { drillingCostEstimate, estimateRows } from './drillingCostEstimate';
 import { EVIDENCE_STATUSES, EVIDENCE_STATUS_MEANING, NOT_YET_SUPPLIED } from './evidenceRegister';
 
 export const PROJECT_REPORT_VERSION = 'aquascan-project-report 1.0.0 (2026-12-03)';
@@ -42,6 +44,27 @@ export function completionSections(p: Property): ReportSection[] {
   });
 }
 
+/** Survey reports (slot B, UNVERIFIED) with their indicative cost estimate and the statutory fees. */
+export function surveySections(p: Property): ReportSection[] {
+  return (p.surveyReports ?? []).map((r) => {
+    const g = p.locations.find((l) => l.id === r.locationId)?.gps ?? p.gps;
+    const est = drillingCostEstimate(r, g ? { lat: g.latitude, lon: g.longitude } : null);
+    const errs = validateSurveyReport(r);
+    const rows: [string, string, string][] = [
+      ...surveyReportRows(r),
+      ...(errs.length ? [['Problems in the report as entered', String(errs.length), errs.join(' ')] as [string, string, string]] : []),
+      ...estimateRows(est).map(([a, b, c, d]): [string, string, string] => [a, [b, c].filter(Boolean).join(': '), d]),
+      ...est.notes.map((n): [string, string, string] => ['Note', '', n]),
+    ];
+    return { title: `Survey report: ${r.reportReference || r.hydrogeologist || 'not referenced'} (${locLabel(p, r.locationId)}, UNVERIFIED)`, rows, photos: [], sheet: `Survey ${r.reportReference || r.id}`.slice(0, 31) };
+  });
+}
+
+export function drillTargetB(p: Property): string {
+  const n = (p.surveyReports ?? []).filter((r) => targetMetres(r)).length;
+  return n ? `B. ${REPORTED_TARGET_LABEL}: ${n} customer-supplied survey report${n === 1 ? '' : 's'}, Professionally assessed (document unverified). Not a guaranteed depth.` : DRILL_TARGET_B;
+}
+
 /** The comparative report: photos and observations per location, each location's own evidence, flags, tests, records. */
 export function buildProjectReport(p: Property, when = new Date()): SitePhotoReport {
   const base = buildSitePhotoReport(p, when);
@@ -63,7 +86,7 @@ export function buildProjectReport(p: Property, when = new Date()): SitePhotoRep
     };
   });
   const pt = pumpTestSections(p);
-  sections.push(...pt.sections, ...completionSections(p));
+  sections.push(...pt.sections, ...completionSections(p), ...surveySections(p));
 
   const byLabel = new Map(p.locations.map((l, i) => [l.label, i]));
   const rows = cmp.order.map((r) => {
@@ -83,7 +106,7 @@ export function buildProjectReport(p: Property, when = new Date()): SitePhotoRep
       ...base.property,
       ['Coordinates confirmed by the customer', p.coordsConfirmedAt ? p.coordsConfirmedAt.replace('T', ' ').slice(0, 16) : 'not confirmed'],
       ['Pumping tests', String((p.pumpTests ?? []).length)], ['Completion records', String((p.completionRecords ?? []).length)],
-      ['Drilling-depth target', DRILL_TARGET_B],
+      ['Drilling-depth target', drillTargetB(p)],
     ],
     sections,
     comparison: {
@@ -91,7 +114,7 @@ export function buildProjectReport(p: Property, when = new Date()): SitePhotoRep
       rows,
       note: [cmp.summary, NOT_A_GROUNDWATER_RANKING, NOT_A_WATER_RANKING, ...shared].filter(Boolean).join(' '),
     },
-    notes: [...base.notes, DRILL_TARGET_B, ...statusNotes(), DATA_LOSS_WARNING, `${PROJECT_REPORT_VERSION} · EmersonEIMS`],
+    notes: [...base.notes, drillTargetB(p), ...statusNotes(), DATA_LOSS_WARNING, `${PROJECT_REPORT_VERSION} · EmersonEIMS`],
   };
 }
 

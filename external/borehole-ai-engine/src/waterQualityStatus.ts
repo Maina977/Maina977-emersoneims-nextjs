@@ -21,6 +21,22 @@ export interface WaterQualityStatus {
 
 export const WQ_NEEDS_LAB = 'Not known: needs a laboratory test of a water sample';
 
+/**
+ * Review finding 5 (2026-12-03): the core panel without which drinking-water suitability is not
+ * established, microbiology included. Interim rule until the WHO-based Phase 3 assessment.
+ */
+export const CORE_PANEL: readonly { key: string; name: string }[] = [
+  { key: 'pH', name: 'pH' }, { key: 'tds', name: 'TDS' }, { key: 'fluoride', name: 'fluoride' }, { key: 'nitrate', name: 'nitrate' },
+  { key: 'arsenic', name: 'arsenic' }, { key: 'iron', name: 'iron' }, { key: 'turbidity', name: 'turbidity' }, { key: 'coliform', name: 'coliform bacteria (microbiology)' },
+];
+export const NOT_ESTABLISHED = 'Drinking-water suitability not established';
+
+/** Core-panel parameters the laboratory result does not give (all of them without a lab result). */
+export function corePanelMissing(result: any): string[] {
+  const lab = result?.fieldData?.labWaterAnalysis;
+  return CORE_PANEL.filter((p) => !(lab && typeof lab[p.key] === 'number' && Number.isFinite(lab[p.key]))).map((p) => p.name);
+}
+
 export function waterQualityStatus(result: any): WaterQualityStatus {
   if (!hasLabWaterResult(result)) {
     return { known: false, potability: WQ_NEEDS_LAB, treatment: 'NOT KNOWN', treatmentNote: 'Needs a laboratory test of a water sample (modelled water quality only)', safeToDrink: 'NOT KNOWN (needs a laboratory test)' };

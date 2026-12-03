@@ -6,7 +6,7 @@
  * without field evidence) no depth or yield. Photographs cannot give groundwater figures.
  */
 import type { AnalysisResult } from './types';
-import { evidenceGate, DEPTH_NEEDS, YIELD_NEEDS, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
+import { evidenceGate, drillingTargetDisplay, DEPTH_NEEDS, YIELD_NEEDS, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
 import { probabilityBand } from './governingSummary';
 
 export const PHOTO_ONLY_NO_CHANCE = 'Not estimated: the location came only from the photo. Enter the coordinates of the site.';
@@ -26,7 +26,8 @@ export function compareCardFigures(r: AnalysisResult): { chance: string; depth: 
   const g = evidenceGate(r);
   return {
     chance: chanceText(r),
-    depth: g.drillTarget ? `${r.recommendedDepth.toFixed(0)}m` : g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS,
+    // Review finding 3 (2026-12-03): the target itself, never the modelled recommendedDepth.
+    depth: drillingTargetDisplay(r)?.text ?? (g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS),
     yield: g.yield ? `${r.estimatedYield.toFixed(1)} m³/h` : YIELD_NEEDS,
   };
 }
@@ -38,7 +39,8 @@ export function compareVerdictSentence(r: AnalysisResult, name: string, score: n
   // Integrated release (S46, b187d03b): the uncalibrated score is never worded as a chance; same wording as compareGate.
   if (!photoOnlyLocation(r)) parts.push(`Its modelled success score: ${probabilityBand(r.probability)}.`);
   if (g.yield) parts.push(`Estimated yield ${r.estimatedYield.toFixed(1)} m³/h.`);
-  if (g.drillTarget) parts.push(`Drilling-depth target ${r.recommendedDepth.toFixed(0)} m.`);
+  const dt = drillingTargetDisplay(r);
+  if (dt) parts.push(`Drilling-depth target ${dt.text}.`);
   if (!g.drillTarget || !g.yield) parts.push('Depth and yield need a geophysical survey and a pumping test; photographs cannot give them.');
   return parts.join(' ');
 }

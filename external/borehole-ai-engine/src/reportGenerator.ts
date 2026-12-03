@@ -19,11 +19,12 @@
  */
 
 import { finalVerdict, salinityEvidence, salinityFromWaterQuality, modelledSalinityLabel, labSourceLabel, nearbyProvenance, chemEvidence, chemFromWaterQuality, chemCell, modelledChemLabel, labWaterResult, type ChemRisk } from './verdict';
-import { evidenceGate, provenanceText, DRILL_TARGET_NOT_SUPPLIED, DRILL_TARGET_NEEDS } from './evidenceGate';
+import { evidenceGate, provenanceText, drillingTargetDisplay, DRILL_TARGET_NOT_SUPPLIED, DRILL_TARGET_NEEDS } from './evidenceGate';
 import { displayDepth } from './displayFigures';
 import { sectionStatus } from './sectionStatus';
 import { withholdModelFigures } from './figureGate';
 import { evidenceRegister, evidenceRegisterRows, threeDepths, threeDepthRows, customerGuidance, customerGuidanceLines } from './evidenceRegister';
+import { osmWaterPointsLine } from './evidenceCards';
 import { generateScreeningPdf, generateScreeningDocx, generateScreeningXlsx, screeningRows, screeningContent } from './screeningReport';
 import { locationStatusText, waterCheckStatusText, photoGpsConflictText } from './locationStatus';
 import { waterQualityStatus } from './waterQualityStatus';
@@ -1383,7 +1384,8 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       // Not a calibrated probability: no drilled outcomes have been used to check it
       // (P0 audit 2026-11-13, directive §5).
       { lbl: 'MODELLED SUCCESS SCORE', val: scoreOutOf100(result.probability), sub: `MODELLED, uncalibrated, not a probability${u ? ` · range ${(u.probabilityRange[0] * 100).toFixed(0)}-${(u.probabilityRange[1] * 100).toFixed(0)}/100` : ''}`, c: fv.color },
-      { lbl: _briefG.drillTarget ? 'DRILLING DEPTH (HYDROGEOLOGIST TARGET)' : 'DRILLING-DEPTH TARGET', val: _briefG.drillTarget ? `${fmt(result.recommendedDepth, 0)} m` : 'Not yet supplied', sub: _briefG.citations.depth ? `survey = productive formation, not a drilling depth: ${_cite(_briefG.citations.depth)}` : 'set by a hydrogeologist after the geophysical survey', c: [56, 189, 248] as [number, number, number] },
+      // Review finding 3 (2026-12-03): the target itself (reviewed, or reported and verification pending), never the modelled depth.
+      { lbl: _briefG.drillTarget ? 'DRILLING DEPTH (HYDROGEOLOGIST TARGET)' : drillingTargetDisplay(result) ? 'REPORTED DRILLING TARGET (VERIFICATION PENDING)' : 'DRILLING-DEPTH TARGET', val: drillingTargetDisplay(result) ? (drillingTargetDisplay(result)!.verified ? drillingTargetDisplay(result)!.text : drillingTargetDisplay(result)!.text.split(' (')[0]) : 'Not yet supplied', sub: _briefG.citations.depth ? `survey = productive formation, not a drilling depth: ${_cite(_briefG.citations.depth)}` : 'set by a hydrogeologist after the geophysical survey', c: [56, 189, 248] as [number, number, number] },
       { lbl: _briefG.citations.yield ? 'YIELD (PUMPING TEST)' : 'EXPECTED YIELD', val: `${fmt(result.estimatedYield, 1)} m³/hr`, sub: _briefG.citations.yield ? `from ${_cite(_briefG.citations.yield)} (see Field evidence)` : u ? `range ${u.yieldRange[0]}-${u.yieldRange[1]} m³/hr` : 'satellite-only estimate', c: [34, 197, 94] as [number, number, number] },
       // One water table, with what it rests on (2026-10-25 audit).
       { lbl: 'WATER TABLE', val: wtDepth != null ? `${fmt(wtDepth, 0)} m` : 'Not measured', sub: briefR.waterTableKind === 'field' ? 'measured on site' : briefR.waterTableKind === 'nearby' ? 'median of nearby boreholes' : 'confirm with ERT or drilling', c: [129, 140, 248] as [number, number, number] },
@@ -1495,7 +1497,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       if (wellsB.length === 0) {
         doc.text('RECORDED WATER POINTS NEARBY: NONE FOUND IN THE REGISTRIES', margin + 4, y + 6);
         doc.setFontSize(7); doc.setFont('helvetica', 'normal'); doc.setTextColor(60, 90, 110);
-        doc.text(doc.splitTextToSize('No verified water-point records were found within the search radius (WPDx, UNESCO IHP-WINS, WRA, OSM). Confidence is reduced accordingly -- never faked with invented wells. WRA completion records for this area can close this gap.', pw - 8), margin + 4, y + 11);
+        doc.text(doc.splitTextToSize(`No verified water-point records were found within the search radius (WPDx, UNESCO IHP-WINS, WRA). ${osmWaterPointsLine((result as any).osmWaterPoints)} Confidence is reduced accordingly -- never faked with invented wells. WRA completion records for this area can close this gap.`, pw - 8), margin + 4, y + 11);
       } else {
         const _totalRecs = nwB.sampleSize ?? wellsB.length;
         const _usedRecs = Math.min(wellsB.length, 100);
@@ -2130,7 +2132,8 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     { label: 'Success score', value: scoreOutOf100(result.probability), color: result.probability > 0.7 ? [34,197,94] : result.probability > 0.5 ? [251,191,36] : [239,68,68] },
     { label: 'Yield', value: `${fmt(result.estimatedYield, 1)} m³/h`, color: result.estimatedYield > 2 ? [34,197,94] : result.estimatedYield > 1 ? [251,191,36] : [239,68,68] },
     { label: `Risk (${riskLabel(result.risk?.overallRisk).toLowerCase()})`, value: pct(result.risk?.overallRisk), color: riskColor(result.risk?.overallRisk) },
-    { label: 'Drilling depth', value: displayDepth(result).shown ? `${fmt(result.recommendedDepth, 0)}m` : 'Not yet supplied', color: !displayDepth(result).shown ? [100,116,139] : result.recommendedDepth < 50 ? [34,197,94] : result.recommendedDepth < 100 ? [251,191,36] : [239,68,68] },
+    // Review finding 3 (2026-12-03): the target (displayDepth value), never result.recommendedDepth.
+    ((dd, rt) => ({ label: dd.shown ? 'Drilling depth' : rt ? 'Reported target (verification pending)' : 'Drilling depth', value: dd.shown ? `${fmt(dd.value, 0)}m` : rt ? rt.text.split(' (')[0] : 'Not yet supplied', color: (!dd.shown ? [100,116,139] : dd.value < 50 ? [34,197,94] : dd.value < 100 ? [251,191,36] : [239,68,68]) as number[] }))(displayDepth(result) as any, drillingTargetDisplay(result)),
     { label: 'Confidence', value: result.confidenceMetrics ? `${result.confidenceMetrics.overall}%` : 'N/A', color: (result.confidenceMetrics?.overall ?? 0) > 60 ? [34,197,94] : (result.confidenceMetrics?.overall ?? 0) > 40 ? [251,191,36] : [239,68,68] },
   ];
   const stripW = (pageW - margin * 2) / dashMetrics.length;
@@ -3821,7 +3824,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         ?? (result.recommendedDepth * 0.3);
       const bhDiagram = renderBoreholeColumn(
         lc.layers,
-        displayDepth(result).shown ? result.recommendedDepth : NaN,
+        ((dd) => (dd.shown ? dd.value : NaN))(displayDepth(result) as any),
         wtDepth,
         400, 500,
       );

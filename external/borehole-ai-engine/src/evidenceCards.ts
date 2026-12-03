@@ -15,8 +15,25 @@
 export const DASH = '—';
 export const MSG_SERVICE_UNAVAILABLE = 'Not available right now — try again later';
 export const MSG_NO_DATA = 'No mapped value at this point';
+/**
+ * OpenStreetMap water points (management, 2026-12-03): a failed lookup is never "none found",
+ * and an empty answer is never evidence about groundwater. The same two sentences on every
+ * screen and export (osmWaterPointsLine).
+ */
+export const OSM_NOT_CHECKED = 'OpenStreetMap water points: not checked (source unavailable)';
+export const OSM_NONE_MAPPED = 'No mapped water points in OpenStreetMap near this site. Most Kenyan boreholes are not mapped, so this is not evidence of no groundwater.';
 export const msgNoMatch = (radiusKm: number | string) =>
-  `No water points are mapped in OpenStreetMap within ${radiusKm} km — that does not mean there are none; ask the Water Resources Authority for completion records`;
+  `${OSM_NONE_MAPPED} Searched within ${radiusKm} km; ask the Water Resources Authority for completion records.`;
+
+export type OsmLookupStatus = 'found' | 'none' | 'unavailable';
+export interface OsmWaterPointsRecord { status: OsmLookupStatus; count: number; radiusKm: number }
+
+/** The one line for screens and exports. No record (a result saved before the check existed) is "not checked" too. */
+export function osmWaterPointsLine(r: OsmWaterPointsRecord | null | undefined): string {
+  if (!r || r.status === 'unavailable') return r ? OSM_NOT_CHECKED : 'OpenStreetMap water points: not checked (no record of the lookup in this result)';
+  if (r.status === 'none' || !(r.count > 0)) return OSM_NONE_MAPPED;
+  return `OpenStreetMap water points: ${r.count} mapped within ${r.radiusKm} km (volunteer-mapped points, not measurements; most Kenyan boreholes are not mapped).`;
+}
 
 export const NEARBY_RADIUS_KM = 5;
 export const NEARBY_MAX_ROWS = 8;
@@ -101,7 +118,7 @@ export interface NearbyCard {
 }
 
 const unavailableNearby = (radiusKm: number): NearbyCard => ({
-  status: 'SERVICE UNAVAILABLE', message: MSG_SERVICE_UNAVAILABLE, radiusKm, count: null, rows: [],
+  status: 'SERVICE UNAVAILABLE', message: OSM_NOT_CHECKED, radiusKm, count: null, rows: [],
   pointsWithDepth: null, pointsWithYield: null, limitations: [], dataSources: [],
 });
 

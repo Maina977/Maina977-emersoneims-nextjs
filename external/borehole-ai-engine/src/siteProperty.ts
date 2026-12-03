@@ -9,6 +9,7 @@ import { assessLocation, compareLocations, emptyChecklist, type Checklist, type 
 import type { LocationEvidence } from './locationEvidence';
 import type { PumpTestRecord } from './pumpTestInterpretation';
 import type { CompletionRecord } from './completionRecord';
+import type { SurveyReportRecord } from './surveyReport';
 
 export interface StoredPhoto { id: string; facts: PhotoFacts; checks: PhotoCheck[]; dataUrl: string | null; addedAt: string }
 export interface Revision { at: string; outcome: string; reasons: string[]; photos: string[]; checklist: Checklist }
@@ -29,6 +30,8 @@ export interface Property {
   /** Phase 2: pumping tests and completion records of boreholes on this property. */
   pumpTests?: PumpTestRecord[];
   completionRecords?: CompletionRecord[];
+  /** Phase 2 part 2: customer-supplied survey reports (output B), always UNVERIFIED. */
+  surveyReports?: SurveyReportRecord[];
 }
 
 export const STORAGE_KEY = 'aquascan.sitePhotos.v1';

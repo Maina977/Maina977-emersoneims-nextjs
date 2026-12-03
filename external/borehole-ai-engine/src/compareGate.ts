@@ -10,7 +10,7 @@
  * count in the score, only where evidenceGate allows them.
  */
 import type { AnalysisResult } from './types';
-import { evidenceGate, DEPTH_NEEDS, YIELD_NEEDS, COST_NEEDS, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
+import { evidenceGate, drillingTargetDisplay, DEPTH_NEEDS, YIELD_NEEDS, COST_NEEDS, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
 import { probabilityBand } from './governingSummary';
 
 /** Composite score 0-100. Yield and depth count only when the evidence gate allows them; the weights used are rescaled to 100. */
@@ -35,7 +35,8 @@ export function compareCardFigures(r: AnalysisResult): { chance: string; depth: 
   const g = evidenceGate(r);
   return {
     chance: probabilityBand(r.probability),
-    depth: g.drillTarget ? `${r.recommendedDepth.toFixed(0)}m` : g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS,
+    // Review finding 3 (2026-12-03): the target itself, never the modelled recommendedDepth.
+    depth: drillingTargetDisplay(r)?.text ?? (g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS),
     yield: g.yield ? `${r.estimatedYield.toFixed(1)} m³/h` : YIELD_NEEDS,
   };
 }
@@ -45,7 +46,8 @@ export function compareVerdictSentence(r: AnalysisResult, name: string, score: n
   const g = evidenceGate(r);
   const parts = [`${name} has the highest composite score (${score}/100), from desktop data. Its modelled success score: ${probabilityBand(r.probability)}.`];
   if (g.yield) parts.push(`Estimated yield ${r.estimatedYield.toFixed(1)} m³/h (pumping test).`);
-  if (g.drillTarget) parts.push(`Drilling-depth target ${r.recommendedDepth.toFixed(0)} m (hydrogeologist, reviewed).`);
+  const dt = drillingTargetDisplay(r);
+  if (dt) parts.push(dt.verified ? `Drilling-depth target ${dt.text} (hydrogeologist, reviewed).` : `Drilling-depth target ${dt.text}.`);
   if (!g.drillTarget || !g.yield) parts.push('Depth and yield need a geophysical survey and a pumping test at the site, and the drilling depth the hydrogeologist\'s target; they are not shown.');
   return parts.join(' ');
 }

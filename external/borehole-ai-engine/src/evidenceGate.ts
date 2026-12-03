@@ -150,6 +150,21 @@ export function drillingDepthTargetM(result: { siteEvidence?: AnalysisResult['si
   return evidenceGate(result as any).drillTarget && t && Number(t.drillingDepthM) > 0 ? Number(t.drillingDepthM) : null;
 }
 
+/**
+ * The drilling-depth target to DISPLAY (review finding 3, 2026-12-03): the reviewed target, or a
+ * customer-supplied reported target labelled "Reported drilling target — verification pending"
+ * (management Option A). Never the modelled recommendedDepth. null when neither exists.
+ */
+export function drillingTargetDisplay(result: { siteEvidence?: AnalysisResult['siteEvidence']; fieldData?: FieldValidationData | null } | null | undefined): { depthM: number; verified: boolean; text: string } | null {
+  const t = result?.fieldData?.professionalDrillingTarget;
+  const reviewed = drillingDepthTargetM(result);
+  if (reviewed != null) return { depthM: reviewed, verified: true, text: `${Math.round(reviewed)} m` };
+  const d = Number(t?.drillingDepthM);
+  if (!t || !(d > 0)) return null;
+  const iv = Number(t.fromM) > 0 && Number(t.toM) >= Number(t.fromM) ? `${Math.round(Number(t.fromM))}-${Math.round(Number(t.toM))} m` : `${Math.round(d)} m`;
+  return { depthM: d, verified: false, text: `${iv} (Reported drilling target — verification pending)` };
+}
+
 /** Show a figure only when its evidence exists; otherwise the evidence it needs. */
 export function gated(ok: boolean, value: string, needs: string): string {
   return ok ? value : needs;

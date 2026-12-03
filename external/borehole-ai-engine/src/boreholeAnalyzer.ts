@@ -32,6 +32,7 @@ import {
   type EnsembleInput,
 } from './advancedHydroEngine';
 import { realGraceAt } from './advancedHydroEngine';
+import { osmWaterPointsLine, type OsmWaterPointsRecord } from './evidenceCards';
 import { classifyRockType, estimateWeatheringProfile, ROCK_PROPERTIES, type RockClassification } from './rockClassifier';
 import { advancedRockMapping } from './advancedRockMapper';
 import { applyLearningCorrections } from './feedbackLearningLoop';
@@ -284,6 +285,10 @@ export class BoreholeAnalyzer {
     clientLocation?: ClientLocation,
     fieldData?: FieldValidationData,
   ): Promise<AnalysisResult> {
+    // Phase 2 part 2 (2026-12-03, safeguard 1): this public page has no reviewer workflow, so a
+    // survey report reaching the engine is customer-supplied and stays UNVERIFIED, whatever the
+    // input says. Only a future, separately approved reviewer path may set reviewVerified.
+    if (fieldData?.professionalDrillingTarget) fieldData = { ...fieldData, professionalDrillingTarget: { ...fieldData.professionalDrillingTarget, reviewVerified: false } };
     // Coordinates-only run: the page sends a neutral grey placeholder. Its
     // "terrain" and "vegetation" are not evidence and must not vote
     // (2026-10-27 audit: it gave 66% at Garissa and Nakuru at 15% weight).
@@ -557,6 +562,8 @@ export class BoreholeAnalyzer {
     let realTimeWaterData: any = undefined;
     let graceData: any = undefined;
     let nearbyWells: any = undefined;
+    // OpenStreetMap water-point lookup outcome (2026-12-03): "not queried" until the lookup answers.
+    const osmSink: { status: 'found' | 'none' | 'unavailable' | 'not queried'; count: number; radiusKm: number } = { status: 'not queried', count: 0, radiusKm: 0 };
     let demHydrology: any = undefined;
     let vegetationGWProxy: any = undefined;
     let satelliteVegetation: any = undefined;
@@ -596,7 +603,7 @@ export class BoreholeAnalyzer {
         timed('gldas', fetchGLDASGroundwaterData(effectiveLat!, effectiveLon!)),
         timed('realTimeWater', fetchRealTimeWaterData(effectiveLat!, effectiveLon!)),
         timed('grace', fetchGRACETWSData(effectiveLat!, effectiveLon!)),
-        timed('nearbyWells', fetchNearbyBoreholeData(effectiveLat!, effectiveLon!)),
+        timed('nearbyWells', fetchNearbyBoreholeData(effectiveLat!, effectiveLon!, { osmSink })),
         timed('demHydro', computeDEMHydrology(effectiveLat!, effectiveLon!)),
         timed('vegGW', analyzeVegetationGroundwater(effectiveLat!, effectiveLon!)),
         timed('satVeg', fetchSatelliteVegetationIndex(effectiveLat!, effectiveLon!)),
@@ -857,7 +864,7 @@ export class BoreholeAnalyzer {
       // BGS, OSM) returns nothing, the verifiable truth is "no verified
       // boreholes on record within the search radius" — and the uncertainty
       // machinery correctly widens without a wells anchor.
-      fallbacksUsed.push('Nearby wells: no verified borehole records found within 25 km (WRA/WPDx/USGS/BGS/OSM all empty or unreachable) — analysis proceeds WITHOUT a wells anchor; confidence reduced accordingly');
+      fallbacksUsed.push(`Nearby wells: no verified borehole records found within 25 km (WRA/WPDx/USGS/BGS registries empty or unreachable; ${osmWaterPointsLine(osmSink.status === 'not queried' || osmSink.status === 'unavailable' ? { status: 'unavailable', count: 0, radiusKm: 0 } : osmSink as OsmWaterPointsRecord)}) — analysis proceeds WITHOUT a wells anchor; confidence reduced accordingly`);
       nearbyWells = {
         nearbyWells: [],
         averageDepth: undefined,
@@ -2744,6 +2751,8 @@ export class BoreholeAnalyzer {
       // Advanced hydro engine data
       graceData: graceData ?? undefined,
       nearbyWells: nearbyWells ?? undefined,
+      // A lookup that never answered (timeout, every server down) is "unavailable", never "none".
+      osmWaterPoints: { status: osmSink.status === 'not queried' ? 'unavailable' : osmSink.status, count: osmSink.count, radiusKm: osmSink.radiusKm },
       demHydrology: demHydrology ?? undefined,
       lineamentAnalysis: lineamentAnalysis ?? undefined,
       vegetationGWProxy: vegetationGWProxy ?? undefined,

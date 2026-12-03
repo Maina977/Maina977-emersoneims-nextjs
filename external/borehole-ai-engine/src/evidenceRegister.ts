@@ -15,12 +15,15 @@
  * Excel, CSV, JSON) and the full exports.
  */
 import type { AnalysisResult } from './types';
+import { osmWaterPointsLine, type OsmWaterPointsRecord } from './evidenceCards';
+import { reviewCounts } from './reviewerWorkflow';
+import { corePanelMissing, NOT_ESTABLISHED } from './waterQualityStatus';
 import { evidenceGate } from './evidenceGate';
 import { salinityEvidence, chemEvidence, finalVerdict } from './verdict';
 import { waterQualityStatus } from './waterQualityStatus';
 import { screeningIndicator } from './successScore';
 import type { DataTier, DataCategory } from './engineerConfidenceEngine';
-import { rangeValueText, rangeBasisText, NOT_A_DRILLING_INSTRUCTION, REGIONAL_MIN_N, REGIONAL_RADII_KM, type RegionalGuidance, type RegionalRange } from './regionalGuidance';
+import { rangeValueText, rangeBasisText, dryText, NOT_A_DRILLING_INSTRUCTION, REGIONAL_MIN_N, REGIONAL_RADII_KM, type RegionalGuidance, type RegionalRange } from './regionalGuidance';
 
 const REGIONAL_MAX_KM = REGIONAL_RADII_KM[REGIONAL_RADII_KM.length - 1];
 
@@ -100,7 +103,8 @@ export function threeDepths(result: AnalysisResult | null | undefined): DepthTri
   // Phase 2 (2026-12-03): the completion record entered by the customer gives slot C,
   // Measured, with "document not verified" until a verification workflow checks it.
   const cr = fd?.completionRecord;
-  const crSrc = cr ? `Completion record${cr.referenceNo ? ` ${cr.referenceNo}` : ''} as entered (${cr.documentVerified ? 'document verified' : COMPLETION_UNVERIFIED})` : '';
+  // Review finding 2: a customer-side "verified" flag never counts until the reviewer workflow exists.
+  const crSrc = cr ? `Completion record${cr.referenceNo ? ` ${cr.referenceNo}` : ''} as entered (${reviewCounts(cr.documentVerified) ? 'document verified' : COMPLETION_UNVERIFIED})` : '';
   const crDepth = n(cr?.totalDepthM), crRwl = n(cr?.restWaterLevelM);
   const crStrikes = Array.isArray(cr?.waterStrikesM) ? cr!.waterStrikesM!.filter((x) => n(x) !== null && x > 0) : [];
   const waterC: DepthSlot = swl != null && (pt || sd)
@@ -122,8 +126,16 @@ export function threeDepths(result: AnalysisResult | null | undefined): DepthTri
     ? { slot: 'B', title: SLOT_TITLES.B, status: 'Indicative', value: ert?.aquiferDepthM ? `${Math.round(ert.aquiferDepthM)}${n(ert.aquiferThicknessM) ? `-${Math.round(ert.aquiferDepthM + Number(ert.aquiferThicknessM))}` : ''} m (interpreted aquifer)` : seis?.fractureZoneDepthM ? `${Math.round(seis.fractureZoneDepthM)} m (fracture zone)` : 'as cited', basis: `Geophysical survey as entered (not a reviewed professional assessment; not a drilling depth): ${g.citations.depth}` }
     : notYet('B', 'a geophysical survey (VES/ERT) at the drilling point, interpreted by a qualified hydrogeologist.');
   const t = fd?.professionalDrillingTarget;
+  // Phase 2 part 2 (management Option A, 2026-12-03): a target from a customer-supplied survey
+  // report fills slot B as "Reported drilling target — verification pending", Professionally
+  // assessed with the document unverified. It does not open the drilling-depth or cost gates
+  // (evidenceGate still needs reviewVerified, which only a reviewer workflow can set).
+  const tDepth = n(t?.drillingDepthM);
+  const tInterval = n(t?.fromM) != null && n(t?.toM) != null ? `${Math.round(t!.fromM!)}-${Math.round(t!.toM!)} m` : tDepth != null ? `${Math.round(tDepth)} m` : '';
   const drillB: DepthSlot = g.drillTarget && t
     ? { slot: 'B', title: SLOT_TITLES.B, status: 'Professionally assessed', value: `${Math.round(t.drillingDepthM)} m (drilling-depth target)`, basis: `${t.source}, ${t.date}, report ${t.reportReference}; approved by a verified reviewer` }
+    : t && tDepth != null && tDepth > 0 && t.reviewVerified !== true
+      ? { slot: 'B', title: SLOT_TITLES.B, status: 'Professionally assessed', value: `${tInterval} (Reported drilling target — verification pending)`, basis: `Professionally assessed (document unverified): survey report supplied by the customer, ${t.hydrogeologist || t.source}${t.registrationNo ? ` (registration ${t.registrationNo}, as typed, not checked)` : ''}${t.company ? `, ${t.company}` : ''}, ${t.date || 'date not entered'}, report ${t.reportReference}. UNVERIFIED until checked against the original. Not a guaranteed depth.` }
     : notYet('B', `the hydrogeologist's recommended drilling depth from a documented, reviewed survey report.${g.depth ? ' The survey entered gives the depth to the productive formation, which is not the drilling depth.' : ''}`);
 
   return [
@@ -203,6 +215,15 @@ export function evidenceRegister(result: AnalysisResult | null | undefined): Evi
     out.push({ topic: 'Yield', finding: 'Unknown', status: 'Unknown', source: '—', coverage: '—', date: '—', assumptions: `${REGIONAL_NOT_RUN} Only a pumping test gives the yield at the plot.` });
   }
 
+  // 5b. OpenStreetMap water points (2026-12-03): a failed lookup is "not checked", never "none";
+  // an empty answer is not evidence about groundwater.
+  {
+    const osm = r.osmWaterPoints as OsmWaterPointsRecord | undefined;
+    out.push({ topic: 'OpenStreetMap water points', finding: osmWaterPointsLine(osm), status: osm?.status === 'found' ? 'Indicative' : 'Unknown',
+      source: 'OpenStreetMap contributors (ODbL 1.0), via the Overpass API', coverage: osm && osm.status !== 'unavailable' ? `Within ${osm.radiusKm} km of the site` : 'Not checked', date: 'This run',
+      assumptions: 'Volunteer-mapped points: most Kenyan boreholes are not mapped, and tagged depths or yields are not measurements. Neither a mapped point nor its absence says whether there is groundwater at this site.' });
+  }
+
   // 6. BGS map classes: continental context.
   if (rg?.bgs) {
     const b = rg.bgs;
@@ -219,9 +240,16 @@ export function evidenceRegister(result: AnalysisResult | null | undefined): Evi
     out.push({ topic: c.name, finding: c.value, status: statusFromChemBasis(c.basis), source: c.source, coverage: c.basis === 'lab' ? 'This borehole' : c.basis === 'nearby' ? 'Boreholes within 25 km' : c.basis === 'modelled' ? 'Regional model' : '—', date: c.basis === 'lab' ? 'As entered' : '—', assumptions: c.sentence });
   }
   const wqs = waterQualityStatus(result);
-  out.push({ topic: 'Drinking-water suitability', finding: wqs.known ? wqs.potability : 'Drinking-water suitability not established', status: wqs.known ? 'Measured' : 'Unknown',
+  // Review finding 5 (2026-12-03): a passing result is a finding only with the full core panel,
+  // microbiology included; a laboratory failure (treatment required) is a measured finding.
+  const missing = corePanelMissing(result);
+  const failed = wqs.known && wqs.treatment === 'YES';
+  const established = wqs.known && (failed || missing.length === 0);
+  out.push({ topic: 'Drinking-water suitability', finding: established ? wqs.potability : NOT_ESTABLISHED, status: established ? 'Measured' : 'Unknown',
     source: wqs.known ? 'Laboratory result entered' : '—', coverage: wqs.known ? 'The parameters the laboratory tested' : '—', date: wqs.known ? String(fd.labWaterAnalysis?.sampleDate ?? 'as entered') : '—',
-    assumptions: wqs.known ? 'Only the parameters tested; untested parameters are not certified. WHO-based guidance, not certification against Kenyan standards.' : 'Needs an accredited laboratory analysis of a sample from the borehole (chemistry and bacteria).' });
+    assumptions: established
+      ? 'Only the parameters tested; untested parameters are not certified. WHO-based guidance, not certification against Kenyan standards.'
+      : wqs.known ? `Not tested: ${missing.join(', ')}. The core panel (chemistry and microbiology) is needed before suitability can be stated.` : 'Needs an accredited laboratory analysis of a sample from the borehole (chemistry and bacteria).' });
 
   // 8. The uncalibrated screening score.
   if (n(r.probability) !== null) {
@@ -278,7 +306,7 @@ export function customerGuidance(result: AnalysisResult | null | undefined): Cus
   if (rg) {
     found.push(rg.availability.status === 'Unknown' ? `${rg.availability.statement}` : rg.availability.statement);
     for (const x of [rg.depthToWater, rg.drillingDepth, rg.yield]) {
-      if (x.status === 'Regional estimate') found.push(`${x.label}: other boreholes within ${x.radiusKm} km mostly fall between ${rangeValueText(x).split(' (')[0]} (${x.n} records). This is the area, not your plot.`);
+      if (x.status === 'Regional estimate') found.push(`${x.label}: other boreholes within ${x.radiusKm} km mostly fall between ${rangeValueText(x).split(' (')[0]} (${x.n} records${x.quantity === 'yield' && x.dryOrFailed != null ? `; ${dryText(x.dryOrFailed, x.n)}, counted at 0 m³/h` : ''}). This is the area, not your plot.`);
     }
     if (rg.bgs?.productivity) found.push(`The continental groundwater map (BGS) puts this area in the "${rg.bgs.productivity}" aquifer productivity class: background only.`);
   } else {
@@ -292,7 +320,8 @@ export function customerGuidance(result: AnalysisResult | null | undefined): Cus
   const evidence = EVIDENCE_STATUSES.filter((s) => counts.get(s)).map((s) => `${s}: ${counts.get(s)} finding${counts.get(s) === 1 ? '' : 's'}. ${EVIDENCE_STATUS_MEANING[s]}`);
 
   const unknown = reg.filter((f) => f.status === 'Unknown').map((f) => (f.finding === 'Unknown' ? `${f.topic}: not known yet` : f.finding.startsWith(f.topic) ? f.finding : `${f.topic}: ${f.finding}`));
-  if (!g.depth) unknown.push('The depth to drill at your plot: set by a hydrogeologist after a geophysical survey.');
+  // Review finding 6: a survey gives the productive formation, not the drilling depth.
+  if (!g.drillTarget) unknown.push('The depth to drill at your plot: set by a hydrogeologist after a geophysical survey.');
   if (!g.yield) unknown.push('How much water a borehole at your plot will give: known only after drilling and a pumping test.');
 
   const o = rg?.outcomes;

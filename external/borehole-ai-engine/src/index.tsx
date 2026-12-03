@@ -32,6 +32,7 @@ import { wellKind, displayOutcome, cleanWellsForDisplay } from './wellDisplay';
 import { invertVES, type VESInversionResult, type VESDataPoint } from './vesInversionEngine';
 import { installReliableFetch } from './reliableFetch';
 import EvidenceCards from './EvidenceCardsView';
+import { osmWaterPointsLine } from './evidenceCards';
 import EvidenceRegisterView, { TabStatusLine } from './EvidenceRegisterView';
 import { FieldEvidencePanel } from './FieldEvidencePanel';
 import { PumpTestTimeSeriesView } from './PumpTestTimeSeriesView';
@@ -1861,6 +1862,14 @@ const AIBoreholeAnalyzer: React.FC = () => {
                         <label style={{fontSize:11}}>Rest water level on the record (m)<input type="number" step="0.1" min="0" disabled={!fieldDataInput.completionRecord} style={{width:'100%',padding:4,borderRadius:4,border:'1px solid var(--border)',background:'var(--bg-secondary)',color:'var(--text-primary)'}} onChange={e=>{const v=parseFloat(e.target.value);setFieldDataInput((p: any)=>p.completionRecord?({...p,completionRecord:{...p.completionRecord,restWaterLevelM:v>=0?v:undefined,documentVerified:false}}):p)}}/></label>
                       </div>
                       {fieldDataInput.completionRecord && <div style={{fontSize:10,color:'var(--text-secondary)',marginTop:4}}>Completion-record figures are shown as "Measured, document not verified" until the document is checked.</div>}
+                      {/* Phase 2 part 2 (Option A, 2026-12-03): output B from the hydrogeologist's survey report: "Reported drilling target — verification pending", never verified here. */}
+                      <div style={{fontSize:11,fontWeight:700,color:'#22c55e',margin:'8px 0 4px'}}>Survey report: reported drilling target (UNVERIFIED until checked)</div>
+                      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:8}}>
+                        {([['drillingDepthM','Reported drilling target (m)','number'],['hydrogeologist','Hydrogeologist (as printed)','text'],['registrationNo','Registration no. (as printed)','text'],['reportReference','Survey report reference','text'],['date','Report date','date'],['company','Company','text']] as const).map(([k,label,type])=>(
+                          <label key={k} style={{fontSize:11}}>{label}<input type={type} style={{width:'100%',padding:4,borderRadius:4,border:'1px solid var(--border)',background:'var(--bg-secondary)',color:'var(--text-primary)'}} onChange={e=>{const raw=e.target.value;setFieldDataInput((p: any)=>{const cur=p.professionalDrillingTarget||{drillingDepthM:NaN,source:'',reportReference:'',date:''};const next={...cur,[k]:k==='drillingDepthM'?parseFloat(raw):raw,reviewVerified:false};next.source=next.hydrogeologist||next.company||'survey report (customer supplied)';return{...p,professionalDrillingTarget:next};})}}/></label>
+                        ))}
+                      </div>
+                      {fieldDataInput.professionalDrillingTarget && <div style={{fontSize:10,color:'var(--text-secondary)',marginTop:4}}>Shown as "Reported drilling target — verification pending" (Professionally assessed, document unverified). Not a guaranteed depth; the drilling-cost and depth figures stay withheld until the report is verified.</div>}
                     </div>
                   </fieldset>
 
@@ -3076,6 +3085,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
               {nearby.length > 0 && (
                 <>
                 <h4 className="tab-title" style={{marginTop:24}}>{'\u{1F5FA}\uFE0F'} Nearby Wells ({nearby.length} found within {result.nearbyWells?.searchRadius_km ?? 50}km)</h4>
+                <div data-testid="osm-water-points-line" style={{fontSize:11,color:'var(--text-secondary)',marginBottom:8}}>{osmWaterPointsLine(result.osmWaterPoints)}</div>
 
                 {/* ── Borehole Density Analysis Panel ── */}
                 {(result.nearbyWells as any)?.densityAnalysis && (
@@ -3244,7 +3254,8 @@ const AIBoreholeAnalyzer: React.FC = () => {
               {nearby.length === 0 && (result.gpsSource!=='none' || result.locationMethod==='filename-geocode' || result.locationMethod==='iptc-geocode' || result.locationMethod==='visual-estimate') && (
                 <div style={{marginTop:16,padding:12,background:'var(--bg-elevated)',borderRadius:8,color:'var(--text-muted)',textAlign:'center',border:'1px solid var(--border)'}}>
                   <div style={{fontSize:20,marginBottom:8}}>🔍</div>
-                  No nearby wells found within 25km in WPDx (Water Point Data Exchange), the IHP-WINS field records or OpenStreetMap. This does not mean no wells exist — it means no digital records were found in open databases for this area.
+                  <div data-testid="osm-water-points-line" style={{fontWeight:600,marginBottom:6}}>{osmWaterPointsLine(result.osmWaterPoints)}</div>
+                  No nearby wells found within 25km in WPDx (Water Point Data Exchange) or the IHP-WINS field records. This does not mean no wells exist — it means no digital records were found in open databases for this area.
                 </div>
               )}
               {result.gpsSource==='none' && result.locationMethod!=='filename-geocode' && result.locationMethod!=='iptc-geocode' && result.locationMethod!=='visual-estimate' && (

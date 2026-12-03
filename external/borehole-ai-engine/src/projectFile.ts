@@ -14,8 +14,10 @@
 import { checkPhoto, SITE_PHOTO_THRESHOLDS, type PhotoFacts } from './sitePhotoChecks';
 import { emptyChecklist, CONTAMINATION_KINDS, type Checklist, type ContaminationKind } from './siteConstraints';
 import type { Property, CandidateLocation, StoredPhoto } from './siteProperty';
+import type { LocationEvidence } from './locationEvidence';
 import { emptyPumpTest, importRecommendation, type PumpTestRecord } from './pumpTestInterpretation';
 import { normaliseCompletionRecord } from './completionRecord';
+import { normaliseSurveyReport } from './surveyReport';
 
 export const PROJECT_FORMAT = 'aquascan-project';
 export const PROJECT_ENCRYPTED_FORMAT = 'aquascan-project-encrypted';
@@ -23,12 +25,18 @@ export const PROJECT_FILE_VERSION = 1;
 export const PBKDF2_ITERATIONS = 600_000;
 
 export const DATA_LOSS_WARNING = 'Your project is kept only in this browser on this device. It is lost if you clear the browser\'s data (history, cookies or site data), use private browsing, or change device or browser. Download a project file to keep a copy, and import it to restore the project.';
-export const IMPORT_NOTE = 'On import, photo checks are measured again, groundwater records are checked again for each location\'s coordinates, and nothing in the file can mark a document or review as verified.';
+export const IMPORT_NOTE = 'On import, photo checks are measured again, groundwater records are checked again for each location\'s coordinates, and nothing in the file can mark a document or review as verified (survey reports stay UNVERIFIED).';
 
 /** A chosen file's text (Blob.text where available, else FileReader). Read in the browser only. */
 export function readFileText(f: Blob): Promise<string> {
   if (typeof (f as any).text === 'function') return (f as any).text();
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result ?? '')); r.onerror = () => rej(r.error); r.readAsText(f); });
+}
+
+/** A chosen file's bytes (Blob.arrayBuffer where available, else FileReader). */
+export function readFileBytes(f: Blob): Promise<ArrayBuffer> {
+  if (typeof (f as any).arrayBuffer === 'function') return (f as any).arrayBuffer();
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result as ArrayBuffer); r.onerror = () => rej(r.error); r.readAsArrayBuffer(f); });
 }
 
 /* ───────────────────────── export / import ───────────────────────── */
@@ -61,14 +69,18 @@ function checklistOf(c: unknown): Checklist {
   return {
     powerLines: ans(c.powerLines, e.powerLines), structures: ans(c.structures, e.structures), slope: ans(c.slope, e.slope), flooding: ans(c.flooding, e.flooding), access: ans(c.access, e.access), existingWells: ans(c.existingWells, e.existingWells),
     contaminationNoneSeen: c.contaminationNoneSeen === true,
-    contamination: Array.isArray(c.contamination) ? c.contamination.filter(isObj).filter((x) => CONTAMINATION_KINDS.some((k) => k.key === x.kind)).map((x) => ({ kind: x.kind as ContaminationKind, distanceM: fin(x.distanceM) ? x.distanceM : null, photo: fin(x.photo) ? x.photo : null })) : [],
+    contamination: Array.isArray(c.contamination) ? c.contamination.slice(0, 20).filter(isObj).filter((x) => CONTAMINATION_KINDS.some((k) => k.key === x.kind)).map((x) => ({ kind: x.kind as ContaminationKind, distanceM: fin(x.distanceM) ? x.distanceM : null, photo: fin(x.photo) ? x.photo : null })) : [],
   };
 }
 
 export type ImportResult = { ok: true; property: Property; notes: string[] } | { ok: false; errors: string[] };
 
 /** Parses a (decrypted) project file. Refuses anything that is not a project; rebuilds every part. */
-export function importProject(text: string): ImportResult {
+/** Review finding 7: project files above this size are refused (four photos per location fit easily). */
+export const MAX_PROJECT_FILE_BYTES = 50 * 1024 * 1024;
+
+export function importProject(text: string, opts: { keepEvidence?: boolean } = {}): ImportResult {
+  if (typeof text !== 'string' || text.length > MAX_PROJECT_FILE_BYTES) return { ok: false, errors: [`The file is larger than ${MAX_PROJECT_FILE_BYTES / 1024 / 1024} MB: not an AquaScan project file this page can open.`] };
   let o: any;
   try { o = JSON.parse(text); } catch { return { ok: false, errors: ['The file is not a project file (not JSON).'] }; }
   if (isObj(o) && o.format === PROJECT_ENCRYPTED_FORMAT) return { ok: false, errors: ['This project file is encrypted: enter its passphrase.'] };
@@ -90,7 +102,8 @@ export function importProject(text: string): ImportResult {
       id: str(l.id, 100) || `loc-${i}`, label: `Location ${String.fromCharCode(65 + i)}`, description: str(l.description), gps: gpsOf(l.gps), photos,
       checklist: checklistOf(l.checklist),
       history: (Array.isArray(l.history) ? l.history : []).filter(isObj).slice(0, 200).map((r: any) => ({ at: str(r.at, 40), outcome: str(r.outcome, 60), reasons: Array.isArray(r.reasons) ? r.reasons.map((x: unknown) => str(x)) : [], photos: Array.isArray(r.photos) ? r.photos.map((x: unknown) => str(x, 200)) : [], checklist: checklistOf(r.checklist) })),
-      createdAt: str(l.createdAt, 40), evidence: null,
+      // Imports drop the records check (checked again); a reload from this browser's own storage keeps a well-formed one.
+      createdAt: str(l.createdAt, 40), evidence: opts.keepEvidence ? evidenceOf(l.evidence) : null,
     };
   });
   const pumpTests: PumpTestRecord[] = (Array.isArray(p.pumpTests) ? p.pumpTests : []).filter(isObj).slice(0, 50).map((t: any, i: number) => {
@@ -100,7 +113,7 @@ export function importProject(text: string): ImportResult {
       stepTest: isObj(t.stepTest) && Array.isArray(t.stepTest.steps) ? { staticWaterLevel_m: Number(t.stepTest.staticWaterLevel_m), steps: t.stepTest.steps.filter(isObj).slice(0, 20).map((s: any) => ({ rate_m3h: Number(s.rate_m3h), duration_min: Number(s.duration_min), endDrawdown_m: Number(s.endDrawdown_m) })) } : null,
       constantRate: isObj(t.constantRate) && Array.isArray(t.constantRate.readings) ? {
         rate_m3h: Number(t.constantRate.rate_m3h), staticWaterLevel_m: Number(t.constantRate.staticWaterLevel_m),
-        rateChanges: (Array.isArray(t.constantRate.rateChanges) ? t.constantRate.rateChanges : []).filter(isObj).map((c: any) => ({ t_min: Number(c.t_min), rate_m3h: Number(c.rate_m3h) })),
+        rateChanges: (Array.isArray(t.constantRate.rateChanges) ? t.constantRate.rateChanges : []).filter(isObj).slice(0, 50).map((c: any) => ({ t_min: Number(c.t_min), rate_m3h: Number(c.rate_m3h) })),
         readings: t.constantRate.readings.filter(isObj).slice(0, 2000).map((r: any) => ({ t_min: Number(r.t_min), s_m: Number(r.s_m) })),
         recovery: (Array.isArray(t.constantRate.recovery) ? t.constantRate.recovery : []).filter(isObj).slice(0, 2000).map((r: any) => ({ tPrime_min: Number(r.tPrime_min), sResidual_m: Number(r.sResidual_m) })),
         pumpingStopped_min: fin(t.constantRate.pumpingStopped_min) ? t.constantRate.pumpingStopped_min : null,
@@ -116,12 +129,33 @@ export function importProject(text: string): ImportResult {
     };
   });
   const completionRecords = (Array.isArray(p.completionRecords) ? p.completionRecords : []).filter(isObj).slice(0, 50).map((r: any, i: number) => normaliseCompletionRecord(r, str(r.id, 100) || `cr-${i}`));
+  // Survey reports: always UNVERIFIED on import, whatever the file says.
+  const surveyReports = (Array.isArray(p.surveyReports) ? p.surveyReports : []).filter(isObj).slice(0, 50).map((r: any, i: number) => normaliseSurveyReport(r, str(r.id, 100) || `sr-${i}`));
   const property: Property = {
     name: str(p.name), county: str(p.county, 100), gps: gpsOf(p.gps), locations, updatedAt: new Date().toISOString(),
     coordsConfirmedAt: typeof p.coordsConfirmedAt === 'string' && gpsOf(p.gps) ? p.coordsConfirmedAt.slice(0, 40) : null,
-    pumpTests, completionRecords,
+    pumpTests, completionRecords, surveyReports,
   };
   return { ok: true, property, notes };
+}
+
+/** A stored records check, kept only when every field has the expected type (no status beyond the two regional ones). */
+function evidenceOf(e: unknown): LocationEvidence | null {
+  if (!isObj(e) || !gpsOf(e.for) || typeof e.at !== 'string' || typeof e.checked !== 'boolean' || !['Regional estimate', 'Unknown'].includes(e.availabilityStatus) || !Array.isArray(e.ranges)) return null;
+  const ranges = e.ranges.filter(isObj).slice(0, 8).map((r: any) => ({ label: str(r.label), status: r.status === 'Regional estimate' ? 'Regional estimate' as const : 'Unknown' as const, value: str(r.value), radiusKm: fin(r.radiusKm) ? r.radiusKm : null }));
+  const o = isObj(e.outcomes) && [e.outcomes.radiusKm, e.outcomes.n, e.outcomes.successOrModerate, e.outcomes.failed, e.outcomes.notRecorded].every(fin) ? { radiusKm: e.outcomes.radiusKm, n: e.outcomes.n, successOrModerate: e.outcomes.successOrModerate, failed: e.outcomes.failed, notRecorded: e.outcomes.notRecorded } : null;
+  return { for: gpsOf(e.for)!, at: str(e.at, 40), version: str(e.version, 100), checked: e.checked, availabilityStatus: e.availabilityStatus, availability: str(e.availability, 1000), nextInvestigation: str(e.nextInvestigation, 1000), ranges, radiusKm: fin(e.radiusKm) ? e.radiusKm : null, outcomes: o, bgs: typeof e.bgs === 'string' ? str(e.bgs) : null, unavailableSources: Array.isArray(e.unavailableSources) ? e.unavailableSources.slice(0, 10).map((x: unknown) => str(x)) : [] };
+}
+
+/**
+ * Review finding 2: a project read back from this browser's storage (IndexedDB or
+ * localStorage) goes through the same sanitiser as an imported file, so editing browser
+ * storage cannot set a review, a verification or a photo-check result.
+ */
+export function sanitiseStoredProperty(raw: unknown): Property | null {
+  if (!isObj(raw)) return null;
+  const r = importProject(JSON.stringify({ format: PROJECT_FORMAT, version: PROJECT_FILE_VERSION, property: raw }), { keepEvidence: true });
+  return r.ok ? { ...r.property, updatedAt: typeof raw.updatedAt === 'string' ? str(raw.updatedAt, 40) : r.property.updatedAt } : null;
 }
 
 /* ───────────────────────── encryption (Web Crypto) ───────────────────────── */

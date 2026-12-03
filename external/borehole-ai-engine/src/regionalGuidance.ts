@@ -163,13 +163,15 @@ function govBoreholes(gov: unknown, lat: number, lon: number): { rows: Array<{ k
   return { rows, ok: valid.length > 0, generated: typeof g.generated === 'string' ? g.generated : null };
 }
 
-function measuredRows(measured: unknown, lat: number, lon: number): { rows: Array<{ km: number; r: any[]; source: string }>; ok: boolean; generated: string | null } {
+function measuredRows(measured: unknown, lat: number, lon: number): { rows: Array<{ km: number; r: any[]; source: string; approx: boolean }>; ok: boolean; generated: string | null } {
   const f = measured as { records?: unknown; sources?: unknown; generated?: unknown } | null;
   if (!f || !Array.isArray(f.records) || !Array.isArray(f.sources)) return { rows: [], ok: false, generated: null };
   const sources = f.sources as unknown[];
-  const rows = (f.records as unknown[])
-    .filter((r): r is any[] => Array.isArray(r) && fin(r[0]) !== null && fin(r[1]) !== null)
-    .map((r) => ({ km: haversineKm(lat, lon, r[0], r[1]), r, source: typeof sources[r[11]] === 'string' ? String(sources[r[11]]) : 'UNESCO IHP-WINS measured dataset' }))
+  const valid = (f.records as unknown[]).filter((r): r is any[] => Array.isArray(r) && fin(r[0]) !== null && fin(r[1]) !== null);
+  // Review finding 8 (2026-12-03): the same town-centre check as the other record files.
+  const shared = sharedCounts(valid.map((r) => [r[0], r[1]]));
+  const rows = valid
+    .map((r) => ({ km: haversineKm(lat, lon, r[0], r[1]), r, source: typeof sources[r[11]] === 'string' ? String(sources[r[11]]) : 'UNESCO IHP-WINS measured dataset', approx: (shared.get(key4(r[0], r[1])) ?? 0) >= APPROX_SHARED }))
     .filter((x) => x.km <= REGIONAL_RADII_KM[REGIONAL_RADII_KM.length - 1]);
   return { rows, ok: rows.length > 0 || (f.records as unknown[]).length > 0, generated: typeof f.generated === 'string' ? f.generated : null };
 }
@@ -248,11 +250,11 @@ export function computeRegionalGuidance(lat: number, lon: number, data: Regional
   // Depth to water: rest water level measured at boreholes.
   const swl: Rec[] = meas.rows
     .filter((x) => { const v = fin(x.r[8]); return v !== null && v >= 0 && v <= 300; })
-    .map((x) => ({ km: x.km, value: x.r[8], source: x.source, approx: false }));
+    .map((x) => ({ km: x.km, value: x.r[8], source: x.source, approx: x.approx }));
   // Depth to productive formation: first water strike recorded while drilling.
   const strike: Rec[] = meas.rows
     .filter((x) => { const v = fin(x.r[9]); return v !== null && v > 0 && v <= 400; })
-    .map((x) => ({ km: x.km, value: x.r[9], source: x.source, approx: false }));
+    .map((x) => ({ km: x.km, value: x.r[9], source: x.source, approx: x.approx }));
   // Drilling depth: completed boreholes, plus registry boreholes not already in the completion records.
   const wraKeys = new Set(wra.rows.map((x) => key4(x.r.lat, x.r.lon)));
   const drilled: Rec[] = [
@@ -262,9 +264,11 @@ export function computeRegionalGuidance(lat: number, lon: number, data: Regional
       .map((x) => ({ km: x.km, value: x.depth, source: 'UNESCO IHP-WINS Kenya registry (mWater)', approx: x.approx })),
   ];
   // Yield: recorded yields; a "Fail" record with 0 is a dry hole, a 0 elsewhere is a missing value.
+  // Review finding 1 (2026-12-03): a "Fail" record with NO yield value is a dry or failed hole too,
+  // counted at 0 m³/h; leaving it out hid the dry holes from the range.
   const yields: Rec[] = wra.rows
-    .filter((x) => { const y = fin(x.r.yield_m3h); return y !== null && y >= 0 && y <= 100 && (y > 0 || x.r.outcome === 'Fail'); })
-    .map((x) => ({ km: x.km, value: x.r.yield_m3h, source: stripField(x.r.source), approx: x.approx, dry: x.r.outcome === 'Fail' }));
+    .filter((x) => { const y = fin(x.r.yield_m3h); return x.r.outcome === 'Fail' ? (y === null || (y >= 0 && y <= 100)) : (y !== null && y > 0 && y <= 100); })
+    .map((x) => ({ km: x.km, value: x.r.outcome === 'Fail' ? (fin(x.r.yield_m3h) ?? 0) : x.r.yield_m3h, source: stripField(x.r.source), approx: x.approx, dry: x.r.outcome === 'Fail' }));
 
   const both = (a: boolean, b: boolean) => a || b;
   const r = {
@@ -332,9 +336,14 @@ const fmtN = (v: number | null, unit: string) => (v == null ? '—' : `${unit ==
 
 /** "25-48 m (median 36 m; 41 records within 25 km)" or "Unknown". */
 export function rangeValueText(r: RegionalRange): string {
-  if (r.status !== 'Regional estimate') return 'Unknown';
+  if (r.status !== 'Regional estimate') return r.quantity === 'yield' && r.dryOrFailed != null && r.nWithinMaxRadius > 0 ? `Unknown (${dryText(r.dryOrFailed, r.nWithinMaxRadius)} of the records within ${REGIONAL_RADII_KM[REGIONAL_RADII_KM.length - 1]} km)` : 'Unknown';
   const u = r.unit;
-  return `${fmtN(r.p25, u)}-${fmtN(r.p75, u)} ${u} (median ${fmtN(r.median, u)} ${u}; ${r.n} records within ${r.radiusKm} km)`;
+  return `${fmtN(r.p25, u)}-${fmtN(r.p75, u)} ${u} (median ${fmtN(r.median, u)} ${u}; ${r.n} records within ${r.radiusKm} km${r.quantity === 'yield' && r.dryOrFailed != null ? `; ${dryText(r.dryOrFailed, r.n)}` : ''})`;
+}
+
+/** Review finding 1: the dry or failed count and share, stated on every yield row. */
+export function dryText(dry: number, n: number): string {
+  return `${dry} of ${n} recorded dry or failed (${n > 0 ? Math.round((dry / n) * 100) : 0} %)`;
 }
 
 /** Source, coverage, dates and method in one line, for reports. */
@@ -345,7 +354,7 @@ export function rangeBasisText(r: RegionalRange): string {
     `Dates: ${r.recordDates}`,
     `Method: ${r.method}`,
     ...(r.status === 'Regional estimate' && r.min != null ? [`Full spread of the records: ${fmtN(r.min, r.unit)}-${fmtN(r.max, r.unit)} ${r.unit}`] : []),
-    ...(r.dryOrFailed ? [`${r.dryOrFailed} of the records used are recorded dry or failed (0 m³/h)`] : []),
+    ...(r.quantity === 'yield' && r.dryOrFailed != null ? [`Dry or failed holes are counted at 0 m³/h: ${dryText(r.dryOrFailed, r.status === 'Regional estimate' ? r.n : r.nWithinMaxRadius)}`] : []),
     ...r.excluded,
     ...r.limitations,
     ...(r.nextInvestigation ? [`Next: ${r.nextInvestigation}`] : []),

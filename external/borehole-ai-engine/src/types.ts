@@ -528,6 +528,8 @@ export interface AnalysisResult {
     dataSource: string;
     period: string;
   };
+  /** OpenStreetMap water-point lookup outcome (2026-12-03): unavailable is never reported as "none". */
+  osmWaterPoints?: import('./evidenceCards').OsmWaterPointsRecord;
   nearbyWells?: {
     nearbyWells: { id: string; distance_km: number; depth_m: number; yield_m3h?: number; waterLevel_m?: number; aquiferType?: string; lithology?: string; outcome?: 'Success' | 'Moderate' | 'Fail' | 'Unknown'; source: string }[];
     averageDepth: number;
@@ -1039,6 +1041,12 @@ export interface FieldValidationData {
     date: string;
     /** Set only by the Phase 2 reviewer workflow, never by the customer. */
     reviewVerified: boolean;
+    /** Phase 2 part 2: a reported interval, and the names as typed (not checked). */
+    fromM?: number;
+    toM?: number;
+    hydrogeologist?: string;
+    registrationNo?: string;
+    company?: string;
   };
   /** ERT/Seismic survey results */
   ertSurvey?: {
