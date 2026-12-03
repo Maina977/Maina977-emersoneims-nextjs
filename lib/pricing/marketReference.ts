@@ -39,7 +39,15 @@ export interface MarketRow {
   confidence: 'high' | 'medium' | 'low';
   /** Gazette / notice reference of an official schedule; null when not official. */
   officialRef?: string | null;
+  /** Brands named in the row's sources (equipment rows): a brand-specific item may only be re-based to a row that names its brand. */
+  brands?: string[];
   note?: string;
+}
+
+/** True when the row's sources name this brand (e.g. "Felicity Solar" matches "Felicity", "Must Solar" matches "MUST"). */
+export function rowCoversBrand(r: MarketRow, brand: string): boolean {
+  const b = brand.trim().toLowerCase();
+  return (r.brands ?? []).some((x) => b === x.toLowerCase() || b.startsWith(`${x.toLowerCase()} `));
 }
 
 export const MARKET_REFERENCE = data as unknown as {

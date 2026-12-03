@@ -2,7 +2,7 @@ import type { PriceItem } from './types';
 import { VOLTKA_CONFIRMED_PRICES, VOLTKA_PRICES_AS_OF } from '@/lib/pricing/voltkaConfirmedPrices';
 import { SOLAR_PANELS, INVERTERS, BATTERIES } from '@/lib/solar-data';
 import { PUMP_PRICING } from '@/lib/data/pumpPricing';
-import { priced, marketPriceNote, MARKET_ACCESS_DATE } from '@/lib/pricing/marketReference';
+import { priced, marketPriceNote, rowCoversBrand, MARKET_ACCESS_DATE } from '@/lib/pricing/marketReference';
 
 // Parse 'KES 500,000' → 500000
 const toKes = (s: string): number => Number(String(s).replace(/[^\d]/g, '')) || 0;
@@ -59,12 +59,17 @@ const ASOF = '2026-06';
 // sizes and lead-acid; submersible pumps (B13 is budget marketplace 1.5 HP
 // listings and the reference itself notes branded pumps run KES 50,000–200,000,
 // so it is not comparable with the branded ranges in lib/data/pumpPricing.ts).
+// Brand rule (review S2, 2026-12-03): a branded item is re-based only when the
+// reference row's own sources name that brand (row.brands). A brand the
+// reference does not cover (e.g. Victron, BYD, Freedom Won, Risen) keeps the
+// company price: a generic budget/mid-market class range says nothing about it.
 // The source data (lib/solar-data.ts) is not changed: it feeds the solar tools'
 // equipment library, which is gated by lib/solar/sizing.ts pricesVerified().
 type Rebase = { refId: string; qty: number } | null;
 function rebased(item: PriceItem, price: number, r: Rebase): PriceItem {
   if (!r) return item;
   const row = priced(r.refId);
+  if (!item.brand || !rowCoversBrand(row, item.brand)) return item;
   const lo = Math.round((row.lowKes as number) * r.qty), hi = Math.round((row.highKes as number) * r.qty);
   if (price >= lo && price <= hi) return item; // inside the market range: company figure stands
   return { ...item, priceFromKes: lo, priceToKes: hi, asOf: MARKET_ACCESS_DATE.slice(0, 7), marketRef: r.refId, note: marketPriceNote(row) };
