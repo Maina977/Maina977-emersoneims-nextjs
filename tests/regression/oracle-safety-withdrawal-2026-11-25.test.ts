@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -167,6 +167,11 @@ const ROUTES = [
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
 
 describe('Oracle safety withdrawal 2026-11-25: withdrawn API routes answer 503 before any work', () => {
+  // Restored 2026-11-29 (owner decision): the routes serve the corrected implementation by default;
+  // the kill switch ORACLE_RESTORED_SURFACES=off must still give exactly this withdrawal.
+  // The default (on) state is covered in tests/regression/oracle-restore-2026-11-29/.
+  beforeAll(() => { process.env.ORACLE_RESTORED_SURFACES = 'off'; });
+  afterAll(() => { delete process.env.ORACLE_RESTORED_SURFACES; });
   it('the shared notice is the exact management wording', () => {
     expect(ORACLE_SAFETY_WITHDRAWN_MESSAGE).toBe(NOTICE);
   });
