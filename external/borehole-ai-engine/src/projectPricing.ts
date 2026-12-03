@@ -28,8 +28,14 @@
  *     their own indicative rate ("indicative — not a binding offer"), or the
  *     line has its own cited non-tender source (the IRENA solar benchmark).
  *
+ *  8. (Owner decision 2026-11-29) A private project line with no quotation is
+ *     priced at the current Kenyan market price (MARKET_ITEM_ROWS), labelled
+ *     indicative, from the dated market reference. Government fees (permits)
+ *     are never in an EmersonEIMS price or total; they are guidance only.
+ *
  * No price in this file is invented: the only amounts are the reference
- * record's own figures, copied from the quotation.
+ * record's own figures, copied from the quotation; market figures come from
+ * data/pricing/market-reference-2026-11.json.
  */
 import { EIMS_RATES_KES } from './costModel';
 
@@ -67,6 +73,30 @@ export const COST_ITEM_LABEL: Record<CostItemKey, string> = {
   defluoridation: 'Defluoridation',
 };
 
+/**
+ * Market reference (owner decision 2026-11-29): for a PRIVATE project, the
+ * items below are priced from the Kenya market price reference, Nov 2026
+ * (data/pricing/market-reference-2026-11.json), labelled indicative, when no
+ * project quotation is entered. A government tender keeps its own tender rates
+ * and BOQ. Items with no reference row stay "Request a quotation".
+ * Permits are NOT here: government fees are the client's dealings with WRA,
+ * NEMA and the county (owner position 2026-11-29) and are shown as guidance only.
+ */
+export const MARKET_ITEM_ROWS: Partial<Record<CostItemKey, string[]>> = {
+  survey: ['B1'],
+  mobilisation: ['B2'],          // within about 100 km of Nairobi only
+  drilling: ['B3', 'B4'],        // soft / hard rock (unknown ground: hard rock, a pricing assumption)
+  casing: ['B6'],                // 6-inch steel, as the design's blind casing
+  screen: ['B7'],
+  testPumping: ['B9'],
+  labTest: ['B11'],
+  capFinishing: ['B12a', 'B12b'],
+  pump: ['B13'],                 // only for a pump up to 1.1 kW (1.5 HP)
+  installation: ['B14'],         // labour only; the rising main is quoted
+};
+/** Items the reference could not price: always "Request a quotation" for a private project. */
+export const MARKET_NOT_PRICED: CostItemKey[] = ['gravelPack', 'development', 'treatment', 'defluoridation'];
+
 /** The wording of each price state, the same on the screen and in every export. */
 export const PRICE_STATE = {
   REQUEST: 'Request a quotation',
@@ -74,6 +104,7 @@ export const PRICE_STATE = {
   VERIFIED: 'verified project quotation',
   INDICATIVE: 'indicative — not a binding offer',
   TENDER: 'government tender rate',
+  CLIENT_FEE: 'Government fees: paid by the client to WRA, NEMA and the county (not in our price)',
 } as const;
 
 export type PriceState = 'verified' | 'tender' | 'indicative' | 'request';

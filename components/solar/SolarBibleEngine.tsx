@@ -21,6 +21,7 @@ import { KENYA_CLIMATE,
   findOptimalSystem,
   type SolarPanel, type BatteryUnit, type Inverter
 } from './SolarEquipmentDatabase';
+import { marketReferenceLines } from '@/lib/solar/marketLines';
 import { pricesVerified, REQUEST_QUOTATION, REQUEST_QUOTATION_NOTE, BATTERY_DOD, DISCHARGE_PATH_EFFICIENCY } from '@/lib/solar/sizing';
 
 // Price policy (management decision 2026-11-13): the cost analysis is built on
@@ -1023,6 +1024,29 @@ ${systemDesign.batteries[0] ? `            <tr>
                 <div className="p-4 bg-gray-800/50 rounded-xl mb-6">
                   <h4 className="text-lg font-bold text-white mb-2">Cost and payback: {REQUEST_QUOTATION}</h4>
                   <p className="text-sm text-gray-400">{REQUEST_QUOTATION_NOTE} The ROI calculator works out payback from your own quotation and tariff.</p>
+                  {(() => {
+                    // Owner decision 2026-11-29: sourced component prices from the
+                    // Kenya market reference (lib/solar/sizing.ts marketReferenceLines).
+                    const panel = systemDesign.panels[0];
+                    const m = marketReferenceLines({
+                      systemType: systemDesign.totalBatteryCapacity > 0 ? (gridConnected ? 'hybrid' : 'off-grid') : 'grid-tied',
+                      pvKwp: Math.round(systemDesign.totalPanelWattage / 10) / 100,
+                      panels: panel?.quantity ?? 0, panelWatt: panel?.panel.wattage ?? 0,
+                      inverterKw: systemDesign.inverter.ratedPower, batteryKwh: Math.round(systemDesign.totalBatteryCapacity * 10) / 10,
+                    });
+                    return (
+                      <div className="mt-4" aria-label="Indicative market prices">
+                        <h5 className="text-sm font-bold text-white mb-1">Indicative market guide</h5>
+                        <ul className="text-sm text-gray-300 space-y-1">
+                          {m.lines.map((l) => (
+                            <li key={l.refId}>{l.item}: {l.lowKes != null && l.highKes != null ? `KES ${l.lowKes.toLocaleString('en-KE')} – ${l.highKes.toLocaleString('en-KE')}` : `KES ${(l.typicalKes ?? l.lowKes ?? 0).toLocaleString('en-KE')}`} ({l.note})</li>
+                          ))}
+                          {m.notPriced.map((n) => <li key={n}>{n}: {REQUEST_QUOTATION}</li>)}
+                        </ul>
+                        <p className="mt-2 text-xs text-gray-500">{m.label} {m.vat}.</p>
+                      </div>
+                    );
+                  })()}
                   {costAnalysis.warning && <p className="mt-3 text-sm text-amber-400">⚠ {costAnalysis.warning}</p>}
                 </div>
               )}

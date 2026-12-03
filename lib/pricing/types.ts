@@ -32,7 +32,11 @@ export interface PriceItem {
   /** Upper bound (KES), if a range. */
   priceToKes?: number;
   /** Pricing unit. */
-  unit?: 'each' | 'per month' | 'per day' | 'per week' | 'per metre' | 'per kW' | 'per kWh';
+  unit?: 'each' | 'per month' | 'per day' | 'per week' | 'per metre' | 'per kW' | 'per kWh' | 'per visit' | 'per year';
+  /** Market reference row (data/pricing/market-reference-2026-11.json), when the price comes from it. */
+  marketRef?: string;
+  /** Price label + VAT basis shown with the price (market-referenced items). */
+  note?: string;
   /** True = ballpark/guide price; the binding figure comes from the ERP quote. */
   indicative: boolean;
   /** YYYY-MM the price was last confirmed. */

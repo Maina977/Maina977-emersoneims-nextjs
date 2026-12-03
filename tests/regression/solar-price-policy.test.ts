@@ -16,9 +16,14 @@ const root = join(__dirname, '..', '..');
 const src = (f: string) => readFileSync(join(root, f), 'utf8');
 
 describe('price basis', () => {
-  it('the current rates are recorded as unverified (no source, no date)', () => {
-    expect(PRICE_BASIS.source).toBeNull();
-    expect(PRICE_BASIS.verifiedOn).toBeNull();
+  // 2026-11-29 (owner decision): the panel, battery and hybrid-inverter rates now
+  // come from the dated market reference; the installed total still uses
+  // unsourced rates (mounting, labour, other inverters), so it is not shown.
+  it('the basis is the dated market reference; the installed total stays unverified while unsourced rates remain', () => {
+    expect(PRICE_BASIS.basis).toBe('market reference, owner-approved 2026-11-29');
+    expect(PRICE_BASIS.source).toMatch(/market price reference, Nov 2026/);
+    expect(PRICE_BASIS.verifiedOn).toBe('2026-11-29');
+    expect(PRICE_BASIS.unsourced.length).toBeGreaterThan(0);
     expect(pricesVerified()).toBe(false);
     expect(PRICE_BASIS.currency).toBe('KES');
     expect(PRICE_BASIS.vat).toMatch(/VAT/);

@@ -23,7 +23,7 @@ import { evidenceGate, provenanceText } from './evidenceGate';
 import { generateScreeningPdf, generateScreeningDocx, generateScreeningXlsx, screeningRows, screeningContent } from './screeningReport';
 import { locationStatusText, waterCheckStatusText, photoGpsConflictText } from './locationStatus';
 import { waterQualityStatus } from './waterQualityStatus';
-import { costSourcing, costLineText } from './costSources';
+import { costSourcing, costLineText, privateAssumptionRows } from './costSources';
 import { PRICE_STATE, TENDER_RATE_SOURCE, REFERENCE_QUOTATION_TEXT, fmtKES, PRICING_CATEGORY_LABEL } from './projectPricing';
 import { governingSummary, last12Months, scoreOutOf100, SCORE_NOT_PROBABILITY } from './governingSummary';
 import { AuditBlockError, VerificationBlockError, runPrePublishAudit, setCustomerDetails, getCustomerDetails, computeCanonicalEconomics } from './reportShared';
@@ -10375,7 +10375,11 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         ['Survey, approvals, lab test', 'Survey KSh 85,000; WRA 80,000 + abstraction 30,000 + county 25,000 (+ NEMA 105,000 at 5 m3/h or more); lab KSh 28,000', TENDER_RATE_SOURCE, PRICE_STATE.TENDER],
         ['Mobilisation', 'About $3/km beyond 50 km of Nairobi; at least KSh 240,000 beyond 100 km', TENDER_RATE_SOURCE, PRICE_STATE.TENDER],
       ] : [
-        ['Survey, permits, drilling, casing, gravel pack, development, test pumping, lab test, mobilisation', `${PRICE_STATE.REQUEST} (private project), unless the user enters their own indicative rate for this project (entered by the user, not verified by EmersonEIMS). ${REFERENCE_QUOTATION_TEXT}`, 'Pricing policy 2026-11-26', PRICING_CATEGORY_LABEL.private],
+        // Review B1 (2026-12-03): the private rows come from the same market-reference
+        // lines as the cost table (costSources.privateAssumptionRows), so they agree.
+        // Was one row "... Request a quotation (private project)" under "Pricing policy 2026-11-26"
+        // (git show a079b614:external/borehole-ai-engine/src/reportGenerator.ts).
+        ...privateAssumptionRows(computeCanonicalEconomics(result) as any),
       ]),
       ['Solar pump system', '$1,500/kW', 'IRENA Renewable Power Generation Costs (2023)', 'Peer-reviewed'],
       ['Water tariff', '$0.80/m\u00B3 (base case)', 'WHO/UNICEF JMP rural Africa range; see 3-scenario comparison', 'Regional est.'],

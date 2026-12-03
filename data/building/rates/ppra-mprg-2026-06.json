@@ -1,7 +1,7 @@
 {
   "format": "building-suite-pro/rates",
   "version": 2,
-  "dataset": "Indicative market rates: PPRA Market Price Reference Guide June 2026 (national averages) and one retailer price; retrieved 2026-11-25",
+  "dataset": "Indicative market rates: PPRA Market Price Reference Guide June 2026 (national averages) and one retailer price; retrieved 2026-11-25. Gaps sand, 20 mm conduit and WC suite filled 2026-11-29 from the Kenya market price reference Nov 2026 (rows D7-D9; market reference, owner-approved 2026-11-29); PPRA values unchanged",
   "licence": "PPRA guide: Kenyan government publication (PPADA 2015 s.54(3)), site states 'All Rights Reserved'; individual values cited with attribution, document not copied. Retailer price cited with attribution. INDICATIVE ONLY: not EmersonEIMS selling prices, not a quotation.",
   "records": [
     { "code": "PPRA001-51", "kind": "material", "description": "Cement, ordinary", "specification": "50 kg bag", "unit": "bag", "currency": "KES", "value": 868.09,
@@ -56,21 +56,21 @@
       "publicationDate": "not stated", "retrievalDate": "2026-11-25", "geography": "Kenya: online retailer, location of supply not stated",
       "vat": "not stated", "delivery": "not stated", "basis": "materials-only", "confidence": "low", "status": "indicative",
       "note": "Single retailer, no price date; page gives two different voltage ratings. Use only for a preliminary budget." },
-    { "code": "GAP-SAND", "kind": "material", "description": "River sand", "specification": "per tonne or m³ delivered", "unit": "m³", "currency": "KES", "value": null,
-      "source": { "title": "No defensible public source found (not in PPRA June 2026; KNBS CIPI Q3 2026 gives an index only)", "url": "https://www.knbs.or.ke/reports/construction-input-price-indices-third-quarter-2026/" },
-      "publicationDate": "not stated", "retrievalDate": "2026-11-25", "geography": "Kenya", "vat": "not stated", "delivery": "not stated", "basis": "materials-only", "confidence": "low", "status": "unverified",
-      "note": "Quotation required." },
-    { "code": "GAP-CONDUIT20", "kind": "material", "description": "PVC conduit", "specification": "20 mm, 3 m length", "unit": "length", "currency": "KES", "value": null,
-      "source": { "title": "No defensible public source found (not in PPRA June 2026)", "url": "https://ppra.go.ke/market-price-index/" },
-      "publicationDate": "not stated", "retrievalDate": "2026-11-25", "geography": "Kenya", "vat": "not stated", "delivery": "not stated", "basis": "materials-only", "confidence": "low", "status": "unverified",
-      "note": "Quotation required." },
-    { "code": "GAP-WC", "kind": "material", "description": "WC suite", "specification": "close-coupled, vitreous china", "unit": "No", "currency": "KES", "value": null,
-      "source": { "title": "No defensible public source found (not in PPRA June 2026; KNBS gives a sanitary-fittings index only)", "url": "https://www.knbs.or.ke/reports/construction-input-price-indices-third-quarter-2026/" },
-      "publicationDate": "not stated", "retrievalDate": "2026-11-25", "geography": "Kenya", "vat": "not stated", "delivery": "not stated", "basis": "materials-only", "confidence": "low", "status": "unverified",
-      "note": "Quotation required." },
+    { "code": "GAP-SAND", "kind": "material", "description": "River sand", "specification": "delivered, Nairobi area, per tonne (about 18 t lorry)", "unit": "t", "currency": "KES", "value": 1900,
+      "source": { "title": "Kenya market price reference Nov 2026, row D7 (BeyondForest, Construction Kenya, Kenyans Consult): per lorry 29,000 / 34,000 / 45,000, about 1,600 / 1,900 / 2,500 per t; market reference, owner-approved 2026-11-29", "url": "https://www.constructionkenya.com/6017/sand-prices-kenya/" },
+      "publicationDate": "not stated", "retrievalDate": "2026-11-29", "geography": "Kenya: Nairobi area, delivered", "vat": "not stated", "delivery": "delivered by lorry (about 18 t), Nairobi area", "basis": "materials-only", "confidence": "medium", "status": "indicative",
+      "note": "Filled 2026-11-29 from market reference row D7 (typical; range 1,600-2,500 per t). Was unpriced (unit m³, quotation required); the source prices by the lorry/tonne, so the unit is now t. Indicative, current Kenyan market prices, Nov 2026; final quotation after site assessment." },
+    { "code": "GAP-CONDUIT20", "kind": "material", "description": "PVC conduit", "specification": "20 mm, 2.9 m length", "unit": "length", "currency": "KES", "value": 200,
+      "source": { "title": "Kenya market price reference Nov 2026, row D8 (Mtech 190 ex tax; Rapidtech Tronic 200 ex VAT); market reference, owner-approved 2026-11-29", "url": "https://rapidtech.co.ke/tronic-conduit-pvc-pipe-20mm" },
+      "publicationDate": "not stated", "retrievalDate": "2026-11-29", "geography": "Kenya: online retailers", "vat": "exclusive", "delivery": "not stated", "basis": "materials-only", "confidence": "medium", "status": "indicative",
+      "note": "Filled 2026-11-29 from market reference row D8 (typical; low 190). The sources sell a 2.9 m length, so the specification now says 2.9 m (was 3 m, unpriced). Indicative, current Kenyan market prices, Nov 2026; final quotation after site assessment." },
+    { "code": "GAP-WC", "kind": "material", "description": "WC suite", "specification": "close-coupled, vitreous china", "unit": "No", "currency": "KES", "value": 20000,
+      "source": { "title": "Kenya market price reference Nov 2026, row D9 (CTM EKOS 11,999-27,000; Ideal Standard Connect 49,800); market reference, owner-approved 2026-11-29", "url": "https://ctm.co.ke/bathroom/toilets/toilet-suites-category.html" },
+      "publicationDate": "not stated", "retrievalDate": "2026-11-29", "geography": "Kenya: retailers", "vat": "not stated", "delivery": "not stated", "basis": "materials-only", "confidence": "medium", "status": "indicative",
+      "note": "Filled 2026-11-29 from market reference row D9 (typical; range 12,000-50,000). Indicative, current Kenyan market prices, Nov 2026; final quotation after site assessment." },
     { "code": "GAP-LAB-ELEC", "kind": "labour", "description": "Electrician", "specification": "skilled, per hour", "unit": "h", "currency": "KES", "value": null,
       "source": { "title": "No defensible public source found (PPRA guides have no labour; KNBS CIPI gives labour indices only)", "url": "https://www.knbs.or.ke/reports/construction-input-price-indices-third-quarter-2026/" },
       "publicationDate": "not stated", "retrievalDate": "2026-11-25", "geography": "Kenya", "vat": "not stated", "delivery": "not applicable", "basis": "labour", "confidence": "low", "status": "unverified",
-      "note": "Use the company's labour rate or a wage-order source. Quotation required." }
+      "note": "Use the company's labour rate or a wage-order source. Quotation required. Market reference 2026-11-29 (row D10) found no published market rate: only the statutory floor of KES 366.96/h (Artisan Grade I, city, LN 95 of 2026), which is a legal minimum, not a price, so this record stays unpriced." }
   ]
 }

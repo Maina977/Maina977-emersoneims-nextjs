@@ -106,13 +106,15 @@ export const GRID_CO2_KG_PER_KWH = 0.213;
 /** Diesel pump price (KES/L) when the client gives none: an assumption, shown with every
  *  result, and one value for every solar tool (2026-10-27 audit: 175, 195 and 210 were used). */
 export const DEFAULT_DIESEL_KES_PER_LITRE = 175;
-/** LiFePO4 EQUIPMENT price per kWh (KES, mid-2026 typical retail 25–32k).
+/** LiFePO4 EQUIPMENT price per kWh (KES). Market reference row C4, typical
+ *  (17,000 / 22,000 / 30,000 per kWh; market reference, owner-approved
+ *  2026-11-29). Was 30,000 ("mid-2026 typical retail 25–32k", no source).
  *  One constant for every tool — the calculator said 48k and the quote checker 36k.
  *  2026-10-25 audit: it was described as "installed" while costKes added the
  *  12% installation factor on top, and the quote checker compared
  *  equipment-only battery lines with it. It is the equipment price; costKes
  *  adds installation once. */
-export const BATTERY_KES_PER_KWH = 30_000;
+export const BATTERY_KES_PER_KWH = 22_000;
 /** Smallest practical string (see sizeSolar). */
 export const MIN_PANELS = 4;
 /** Grid-tied array-to-inverter ratio. */
@@ -123,7 +125,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const nextStandardInverter = (kw: number) => STANDARD_INVERTERS_KW.find((s) => s >= kw) ?? Math.ceil(kw / 50) * 50;
 
-/** Typical Kenyan installed prices (KES), mid-2026, before VAT, stated as a ±15% range. Every solar tool uses this basis (2026-10-27 audit). */
+/** Typical Kenyan installed prices (KES), stated as a ±15% range; VAT basis per rate in VAT_NOTE below. Every solar tool uses this basis (2026-10-27 audit). */
 /**
  * Tiered (marginal) rates: each band's rate applies only to the kW inside it,
  * so a bigger system never costs less (2026-10-27 audit: 10 kWp = KES 1.51M
@@ -139,48 +141,79 @@ function tiered(kw: number, bands: [number, number][]): number {
   return cost;
 }
 // ONE price list for every solar tool (2026-10-30 audit: panels were priced at
-// KES 7.5k, 11.8k, 12.5k, 14k and 15k in different tools). KES, mid-2026,
-// before VAT. Tiers are marginal: [up to kW, KES per kW].
-/** Panel equipment alone, KES per watt (a 550 W panel ≈ KES 11,800). */
-export const PANEL_KES_PER_W = 21.5;
-/** PV array installed on the roof: panels, mounting and DC cabling, per kWp. */
+// KES 7.5k, 11.8k, 12.5k, 14k and 15k in different tools). KES; VAT basis per
+// rate in VAT_NOTE (market listing rows are not ex-VAT). Tiers are marginal: [up to kW, KES per kW].
+/** Panel equipment alone, KES per watt (a 550 W panel ≈ KES 11,550). Market
+ *  reference row C1, typical (17 / 21 / 30 per W). Was 21.5 (no source). */
+export const PANEL_KES_PER_W = 21;
+/** PV array installed on the roof: panels, mounting and DC cabling, per kWp. NO market source (mounting and labour not priced). */
 export const PV_KES_PER_KWP_BANDS: [number, number][] = [[10, 70_000], [50, 60_000], [Infinity, 52_000]];
+/** NO market source (grid-tie string inverters not priced in the reference). */
 export const INVERTER_GRID_TIE_BANDS: [number, number][] = [[10, 20_000], [Infinity, 15_000]];
-export const INVERTER_HYBRID_BANDS: [number, number][] = [[10, 35_000], [Infinity, 28_000]];
+/** Hybrid inverters per kW. Up to 10 kW: market reference row C2 (5 kW unit
+ *  65,000 / 114,000 / 125,000), typical 114,000 ÷ 5 kW = 22,800 per kW; was
+ *  35,000 (no source). Above 10 kW: NO market source (28,000 unchanged). */
+export const INVERTER_HYBRID_BANDS: [number, number][] = [[10, 22_800], [Infinity, 28_000]];
 /** Off-grid-only inverters (no grid export) cost less than hybrids (about KES 15-20k/kW). */
 export const INVERTER_OFF_GRID_BANDS: [number, number][] = [[10, 20_000], [Infinity, 15_000]];
 /** Installation, AC cabling and protection, on top of the equipment. */
 export const INSTALLATION_FACTOR = 1.12;
 /**
- * PRICE POLICY (management decision 2026-11-13). Customers see only prices
- * backed by an identifiable source, a verification date, the currency and the
- * VAT status. The rates above are typical mid-2026 market figures with NO
- * identifiable source, so they are NOT shown: every tool shows "Request a
- * quotation" instead, or uses the customer's own cost and tariff, labelled as
- * user-provided assumptions. The public price policy stays "confirmed VOLTKA
- * prices only" unless management widens it. To switch these rates on, record
- * the source (supplier quotation or price list) and the date here.
+ * PRICE POLICY (management decision 2026-11-13; owner decision 2026-11-29).
+ * Customers see only prices backed by an identifiable source, a date, the
+ * currency and the VAT status. Since 2026-11-29 the panel, battery and
+ * hybrid-inverter (to 10 kW) rates above come from the Kenya market price
+ * reference, Nov 2026 (data/pricing/market-reference-2026-11.json rows C1, C4,
+ * C2; market reference, owner-approved 2026-11-29), and the grid-tied installed
+ * rate per kWp from row C7. The installed-system estimate (costKes) still also
+ * uses rates the reference could not price (PV mounting and DC cabling per kWp,
+ * grid-tie and off-grid inverters, hybrid inverters above 10 kW, installation
+ * factor), so `verified` stays false: no tool shows an installed total built on
+ * those. What is sourced is shown per component by marketReferenceLines()
+ * (lib/solar/marketLines.ts), with
+ * the market label; the rest reads "Request a quotation".
  */
-export const PRICE_BASIS: { verified: boolean; source: string | null; verifiedOn: string | null; currency: 'KES'; vat: string } = {
+export const PRICE_BASIS: {
+  verified: boolean; basis: string; source: string | null; verifiedOn: string | null; currency: 'KES'; vat: string;
+  referencedRows: string[]; unsourced: string[];
+} = {
   verified: false,
-  source: null,
-  verifiedOn: null,
+  // Must equal data/pricing/market-reference-2026-11.json (basis, accessDate); a test checks it.
+  basis: 'market reference, owner-approved 2026-11-29',
+  source: 'Kenya market price reference, Nov 2026 (EmersonEIMS-proposals/MARKET-PRICE-REFERENCE-2026-11-29.md; data/pricing/market-reference-2026-11.json rows C1, C2, C4, C7)',
+  verifiedOn: '2026-11-29',
   currency: 'KES',
-  vat: 'before VAT',
+  vat: 'VAT not settled for solar equipment (Finance Act 2026 sources conflict): marketplace prices taken as VAT-inclusive unless the listing says ex VAT; VAT shown separately on the quotation',
+  referencedRows: ['C1', 'C2', 'C4', 'C7'],
+  unsourced: ['PV mounting and DC cabling per kWp (PV_KES_PER_KWP_BANDS)', 'grid-tie inverters (INVERTER_GRID_TIE_BANDS)', 'off-grid inverters (INVERTER_OFF_GRID_BANDS)', 'hybrid inverters above 10 kW', 'installation labour (INSTALLATION_FACTOR)'],
 };
+
 export function pricesVerified(): boolean {
   return PRICE_BASIS.verified && !!PRICE_BASIS.source && !!PRICE_BASIS.verifiedOn;
 }
 export const REQUEST_QUOTATION = 'Request a quotation';
-export const REQUEST_QUOTATION_NOTE = 'We do not show estimated prices: ask us for a quotation for your site. To see payback now, enter a quoted cost and your own tariff; those are your assumptions.';
+export const REQUEST_QUOTATION_NOTE = 'We do not show an installed total yet: ask us for a quotation for your site. Components with a current Kenyan market price are shown separately as an indicative guide. To see payback now, enter a quoted cost and your own tariff; those are your assumptions.';
 /** A customer-entered rate as a number, or null when blank or not positive. */
 export function customerRate(v: unknown): number | null {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/** VAT policy: every price in the solar tools is BEFORE VAT; VAT on solar equipment depends on the Finance Act in force. */
-export const VAT_NOTE = 'Prices are before VAT: VAT on solar equipment depends on the Finance Act in force, so ask the installer to show it separately.';
+/**
+ * VAT basis of the solar rates (review S1, 2026-12-03), row by row:
+ *  - panels (PANEL_KES_PER_W, C1) and batteries (BATTERY_KES_PER_KWH, C4):
+ *    marketplace and retail listing prices, taken as VAT-inclusive where VAT
+ *    applies; solar VAT under the Finance Act 2026 is unsettled. No VAT is
+ *    ever added on top of them.
+ *  - hybrid inverters to 10 kW (C2): the source states no VAT basis for the
+ *    typical figure (one listing is ex VAT); no VAT is added on top either.
+ *  - every other rate (PV mounting and cabling, grid-tie, off-grid and large
+ *    hybrid inverters, installation): EmersonEIMS estimates before VAT.
+ * Was: "every price in the solar tools is BEFORE VAT" (git show a079b614:lib/solar/sizing.ts).
+ */
+export const VAT_NOTE = 'VAT basis: panel and battery prices are Kenyan market listing prices (VAT-inclusive where VAT applies; solar VAT under the Finance Act 2026 is unsettled); the hybrid-inverter market figure states no VAT basis; other rates are our estimates before VAT. Your quotation shows VAT separately.';
+/** Rates that come from market listings: VAT must never be added on top of them. */
+export const MARKET_RATES_NO_VAT_ON_TOP = ['panels (C1)', 'batteries (C4)', 'hybrid inverters to 10 kW (C2)'] as const;
 export function tieredKes(kw: number, bands: [number, number][]): number { return tiered(kw, bands); }
 export function inverterBands(type: SystemType): [number, number][] {
   return type === 'grid-tied' ? INVERTER_GRID_TIE_BANDS : type === 'off-grid' ? INVERTER_OFF_GRID_BANDS : INVERTER_HYBRID_BANDS;
@@ -381,7 +414,7 @@ export function sizeSolar(input: SizingInput): SizingResult {
     ? 'NOT WORTHWHILE: with these inputs the system saves nothing (no use while the sun is up). Check the daytime share, or choose hybrid.'
     : `NOT WORTHWHILE: the saving would take ${paybackYears} years to repay the system, longer than the panels' 25-year life. For very small use a solar home kit is usually the better buy.`);
   if (annualSavingKes > 0) assumptions.push(`Payback range: ${round1(cost.lowKes / annualSavingKes)}-${round1(cost.highKes / annualSavingKes)} years across the price range, longer if less of the solar is used on site.`);
-  assumptions.push('Prices are typical Kenyan installed ranges (mid-2026), before VAT, not a quotation. A site survey fixes the real price.');
+  assumptions.push(`Prices are typical Kenyan installed ranges, not a quotation. ${VAT_NOTE} A site survey fixes the real price.`);
   if (batteryKwh > 0) assumptions.push('LiFePO4 batteries usually need replacing after 10–12 years; that cost is not in the payback.');
 
   return {

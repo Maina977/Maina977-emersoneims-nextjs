@@ -112,9 +112,14 @@ describe('C + B: worked cost examples, by hand from the code\'s own rate tables,
     //  survey    the user's own rate TEST-Q-17 (2026-11-20; stored as "verified", read as user-entered: MAJOR-3)  60,000
     //  drilling  the user's own indicative rate TEST-OWN-1 (2026-11-21)    700,000  (indicative — not a binding offer)
     //  solar     own cited source: IRENA 2023, 1.0 kW x $1,500 x 129       193,500  (indicative)
-    //  permits, mobilisation, casing, screen, gravel pack, development, test pumping, lab test, cap,
-    //  pump, installation: "Request a quotation" (the tender's rates are not used for a private project)
-    //  subtotal  953,500;  contingency 25% (pricing assumption: ground conditions unknown) = 238,375;  total 1,191,875
+    //  Owner decision 2026-11-29: the other lines use the Nov 2026 market reference (typical), indicative:
+    //  casing    blind 80 m x 6,000 (B6, 6-inch steel)                     480,000
+    //  screen    20 m x 10,000 (B7, stainless)                            200,000
+    //  test pumping (B9) 60,000; lab test (B11) 60,000; cap 14,000 + seal 25,000 (B12) = 39,000
+    //  pump      0.59 kW <= 1.1 kW: 1.5 HP submersible (B13)               26,500
+    //  installation labour (B14)                                          40,000
+    //  gravel pack, development: "Request a quotation" (no market price); permits: government fees, paid by the client
+    //  subtotal  1,859,000;  contingency 25% (pricing assumption: ground conditions unknown) = 464,750;  total 2,323,750
     const pricing = { category: 'private', quotations: [
       { item: 'survey', amountKES: 60000, reference: 'TEST-Q-17', date: '2026-11-20', label: 'verified project quotation' },
       { item: 'drilling', amountKES: 700000, reference: 'TEST-OWN-1', date: '2026-11-21', label: 'indicative rate entered by the user' },
@@ -126,23 +131,45 @@ describe('C + B: worked cost examples, by hand from the code\'s own rate tables,
     expect(kesOf(cs, 'drilling').kes).toBe(700000);
     expect(costLineText(kesOf(cs, 'drilling')).basis).toBe('indicative — not a binding offer: entered by the user, not verified by EmersonEIMS (TEST-OWN-1, dated 2026-11-21). Applies to this project only');
     expect(kesOf(cs, 'solar').kes).toBe(193500);
-    for (const k of ['permits', 'casing', 'screen', 'gravelPack', 'development', 'testPumping', 'labTest', 'capFinishing', 'pump', 'installation']) {
+    for (const k of ['gravelPack', 'development']) {
       expect(kesOf(cs, k).kes, k).toBeNull();
       expect(kesOf(cs, k).priceText, k).toBe(PRICE_STATE.REQUEST);
     }
-    expect(cs.sourcedSubtotalKES).toBe(953500);
-    expect(cs.sourcedContingencyKES).toBe(238375);
-    expect(cs.sourcedTotalKES).toBe(1191875);
+    expect(kesOf(cs, 'permits').kes).toBeNull();
+    expect(kesOf(cs, 'permits').priceText).toBe(PRICE_STATE.CLIENT_FEE);
+    const market: Record<string, number> = { casing: 480000, screen: 200000, testPumping: 60000, labTest: 60000, capFinishing: 39000, pump: 26500, installation: 40000 };
+    for (const [k, v] of Object.entries(market)) {
+      expect(kesOf(cs, k).kes, k).toBe(v);
+      expect(kesOf(cs, k).state, k).toBe('indicative');
+      expect(costLineText(kesOf(cs, k)).basis, k).toMatch(/^indicative — not a binding offer: Indicative, Kenyan market prices Nov 2026; final quotation after site assessment: .*market reference B\d/);
+    }
+    expect(cs.sourcedSubtotalKES).toBe(1859000);
+    expect(cs.sourcedContingencyKES).toBe(464750);
+    expect(cs.sourcedTotalKES).toBe(2323750);
     expect(cs.totalLabel).toBe(`TOTAL of the priced items (the rest: to quote) (${PRICE_STATE.INDICATIVE})`);
     expect(JSON.stringify(cs.lines)).not.toMatch(/signed tender|Baringo|6,800|4,200|10,500/);
   });
 
-  it('a PRIVATE project with no entries: every tender-rated item reads "Request a quotation"', () => {
+  it('a PRIVATE project with no entries: no tender rate; market-reference lines, government fees outside the total', () => {
+    // Owner decision 2026-11-29 (was: every item "Request a quotation"). 100 m, unknown rock:
+    //  survey B1 60,000; drilling 100 m x 9,500 (B4, hard-rock rate as a pricing assumption) = 950,000;
+    //  casing 480,000; screen 200,000; test pumping 60,000; lab 60,000; cap+seal 39,000; pump 26,500;
+    //  installation labour 40,000; solar (IRENA) 193,500  ->  subtotal 2,109,000; 25% = 527,250; total 2,636,250
     const cs = costSourcing(computeCanonicalEconomics(site({ depth: 100 })));
     expect(cs.category).toBe('private');
-    for (const l of cs.lines) if (l.key !== 'solar') { expect(l.kes, l.key).toBeNull(); expect(l.priceText, l.key).toBe(PRICE_STATE.REQUEST); }
-    expect(cs.sourcedSubtotalKES).toBe(193500); // the IRENA-cited solar line only
-    expect(cs.totalLabel).toBe('Total: request a quotation (only the solar benchmark is priced)');
+    expect(kesOf(cs, 'survey').kes).toBe(60000);
+    expect(kesOf(cs, 'drilling').kes).toBe(950000);
+    expect(costLineText(kesOf(cs, 'drilling')).basis).toMatch(/pricing assumption: no rock type classified/);
+    expect(kesOf(cs, 'permits').kes).toBeNull();
+    expect(cs.quotationItems).toEqual(['Gravel pack', 'Borehole development']);
+    expect(cs.sourcedSubtotalKES).toBe(2109000);
+    expect(cs.sourcedContingencyKES).toBe(527250);
+    expect(cs.sourcedTotalKES).toBe(2636250);
+    expect(cs.totalLabel).toBe(`TOTAL of the priced items (the rest: to quote) (${PRICE_STATE.INDICATIVE})`);
+    // Government fees: guidance only, from the official schedule rows, never in the total.
+    const notes = cs.notes.join(' ');
+    expect(notes).toContain('Payable by the client to the Water Resources Authority (WRA); current official schedule: assessment KSh 20,000, issuance KSh 25,000, renewal KSh 45,000 (LN 58 of 2025, Second Schedule). Not part of EmersonEIMS prices.');
+    expect(notes).toMatch(/NEMA.*Gazette Notice 13211 of 2013/);
     expect(JSON.stringify(cs)).not.toMatch(/signed tender|Baringo/);
   });
 });
@@ -195,7 +222,9 @@ describe('C: pricing policy rules', () => {
     const priv = costSourcing(computeCanonicalEconomics(site({ depth: 120, rock: 'basalt' })));
     const privText = JSON.stringify(priv.lines.filter((l) => l.key === 'survey' || l.key === 'permits'));
     expect(privText).not.toMatch(/85,000|135,000|240,000|80,000/);
-    expect(priv.lines.find((l) => l.key === 'survey')!.kes).toBeNull();
+    // Owner decision 2026-11-29: a private survey is the market reference B1 figure, not the tender's.
+    expect(priv.lines.find((l) => l.key === 'survey')!.kes).toBe(60000);
+    expect(priv.lines.find((l) => l.key === 'survey')!.source).toMatch(/market reference B1/);
     // NEMA case (yield >= 5) also stays a quotation for a private project.
     const nema = costSourcing(computeCanonicalEconomics({ ...site({ depth: 120, rock: 'basalt' }), estimatedYield: 6 }));
     expect(nema.lines.find((l) => l.key === 'permits')!.kes).toBeNull();
@@ -217,13 +246,16 @@ describe('C: pricing policy rules', () => {
     expect(s.state).toBe('indicative');
     expect(s.kes).toBe(60000);
     expect(s.source).toBe(`${PRICE_STATE.INDICATIVE}: entered by the user, not verified by EmersonEIMS (TEST-Q-17, dated 2026-11-20). Applies to this project only`);
-    expect(cs.sourcedSubtotalKES).toBe(60000 + 193500); // the user's survey rate + the IRENA-cited solar line
+    // The user's survey rate + the market-reference lines (2026-11-29) + the IRENA-cited solar line:
+    // 60,000 + drilling 950,000 + casing 480,000 + screen 200,000 + 60,000 + 60,000 + 39,000 + 26,500 + 40,000 + 193,500
+    expect(cs.sourcedSubtotalKES).toBe(2109000);
     // The verified-quotation code path still works when given directly (no public path sets it).
     const ver = costSourcing({ ...computeCanonicalEconomics(site({ depth: 100 })), pricing: { category: 'private', quotations: [{ ...(q as any).value, label: 'verified project quotation' }] } } as any);
     expect(ver.lines.find((l) => l.key === 'survey')!.state).toBe('verified');
     // Another project (no quotation on its result) is not affected.
     const other = costSourcing(computeCanonicalEconomics(site({ depth: 100 })));
-    expect(other.lines.find((l) => l.key === 'survey')!.kes).toBeNull();
+    expect(other.lines.find((l) => l.key === 'survey')!.kes).toBe(60000); // market reference B1, not the other project's entry
+    expect(other.lines.find((l) => l.key === 'survey')!.source).not.toMatch(/TEST-Q-17/);
     // Refused entries.
     expect(validateQuotation({ item: 'survey', amountKES: 0, reference: 'x', date: '2026-11-20' }).ok).toBe(false);
     expect(validateQuotation({ item: 'survey', amountKES: 5, reference: '', date: '2026-11-20' }).ok).toBe(false);
@@ -271,7 +303,7 @@ describe('C: pricing policy rules', () => {
   it('C7 every preliminary figure on a private project is a verified quotation or labelled "indicative — not a binding offer"', () => {
     const cs = costSourcing(computeCanonicalEconomics(site({ depth: 120, rock: 'basalt' })));
     for (const l of cs.lines) {
-      if (l.kes == null) expect(l.priceText).toBe(PRICE_STATE.REQUEST);
+      if (l.kes == null) expect(l.priceText).toBe(l.key === 'permits' ? PRICE_STATE.CLIENT_FEE : PRICE_STATE.REQUEST);
       else if (l.state !== 'verified') expect(costLineText(l).basis, l.key).toMatch(/^indicative — not a binding offer/);
       expect(String(l.source), l.key).not.toMatch(/signed tender|Baringo/);
       expect(l.state, l.key).not.toBe('tender');
@@ -283,7 +315,9 @@ describe('C: pricing policy rules', () => {
     const j: any = jsonReportData(r);
     if (j.fieldEvidence) {
       const lines = j.fieldEvidence.cost.lines;
-      expect(lines.find((l: any) => /^Hydrogeological survey/.test(l.item)).price).toBe(PRICE_STATE.REQUEST);
+      // 2026-11-29: the private survey is the market reference B1 figure (indicative); development stays a quotation.
+      expect(lines.find((l: any) => /^Hydrogeological survey/.test(l.item)).price).toBe('KSh 60,000');
+      expect(lines.find((l: any) => /^Borehole development/.test(l.item)).price).toBe(PRICE_STATE.REQUEST);
     }
   });
 });

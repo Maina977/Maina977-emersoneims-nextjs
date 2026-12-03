@@ -31,13 +31,16 @@ describe('AquaScan cost lines: only sourced rates are priced', () => {
     expect(c.sourcedTotalKES).toBe(2730200);
     expect(QUOTATION_TEXT).toBe('Request a quotation');
   });
-  it('a private project: no line uses the tender rates; every item is "Request a quotation"', () => {
+  it('a private project: no line uses the tender rates; market-reference lines (2026-11-29); permits are government fees', () => {
     const c = costSourcing(eco({ pricing: { category: 'private', quotations: [] } }));
-    expect(c.quotationItems.slice(0, 2)).toEqual([expect.stringMatching(/^Hydrogeological survey/), expect.stringMatching(/^Permits and approvals/)]);
-    // No tender rate on any line of a private project (management 2026-11-26), and no solar here: nothing priced.
-    expect(c.sourcedSubtotalKES).toBe(0);
-    expect(c.totalLabel).toBe('Total: request a quotation');
-    expect(c.lines.every((l) => l.kes == null && l.priceText === 'Request a quotation')).toBe(true);
+    // Survey B1 60,000 + drilling 120 m x 9,500 (B4, basalt) 1,140,000 + casing 100 m x 6,000 (B6) 600,000
+    // + test pumping 60,000 + lab 60,000 + cap and seal 39,000 + installation labour 40,000 = 1,999,000.
+    // Screen (no length given) and pump (no rating given): no market quantity, so "Request a quotation".
+    expect(c.sourcedSubtotalKES).toBe(1999000);
+    expect(c.quotationItems).toEqual(['Well screen', 'Gravel pack', 'Borehole development', 'Pump and motor']);
+    expect(c.lines.find((l) => l.key === 'permits')!.kes).toBeNull();
+    expect(c.lines.some((l) => l.state === 'tender')).toBe(false);
+    expect(JSON.stringify(c.lines)).not.toMatch(/10,500|4,200|signed tender/);
   });
   it('every priced line names its source; treatment from a measurement is still unpriced', () => {
     const c = costSourcing(eco({ wqTreatmentCost: 900, defluoridationCost: 400, solarCost: 3000, solarKW: 2 }));
