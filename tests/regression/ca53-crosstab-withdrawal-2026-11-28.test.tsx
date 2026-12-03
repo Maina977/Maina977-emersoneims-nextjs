@@ -24,6 +24,7 @@ import {
   installCrossTabConsentSync,
 } from '@/lib/compliance/googleConsent';
 import { GA4_IDS, GOOGLE_ADS_ID } from '@/lib/analytics/ids';
+import { createHashRouteViewTracker, type HashRouteViewTracker } from '@/lib/analytics/hashRouteViews';
 
 let pathname = '/';
 vi.mock('next/navigation', () => ({ usePathname: () => pathname, useSearchParams: () => new URLSearchParams() }));
@@ -75,6 +76,8 @@ function resetWindow() {
 const realGtagCalls: unknown[][] = [];
 /** Re-renders the SAME GoogleTagsRouteChange instance (review finding 3). */
 let routeRerender: (ui: ReactElement) => void = () => {};
+/** CA-54: the hash-route page_view sender, the one page_view the site's own code still sends. */
+let hashViews: HashRouteViewTracker = createHashRouteViewTracker(0);
 const pageViews = () => realGtagCalls.filter((a) => a[0] === 'event' && a[1] === 'page_view');
 async function measuringTab() {
   window.localStorage.setItem('cookie-consent', 'accepted');
@@ -87,11 +90,25 @@ async function measuringTab() {
   realGtagCalls.length = 0;
   const queueGtag = w.gtag!;
   w.gtag = (...a: unknown[]) => { realGtagCalls.push(a); queueGtag(...a); };
-  // Positive control: before the withdrawal, a client-side navigation on this
-  // same instance DOES send a page_view.
+  // CA-54: App Router navigations are counted by GA4's own history tracking,
+  // so the route-change component sends none even with consent.
   pathname = '/before-withdrawal';
   routeRerender(<GoogleTagsRouteChange />);
-  expect(pageViews()).toEqual([['event', 'page_view', { page_path: '/before-withdrawal' }]]);
+  expect(pageViews()).toEqual([]);
+  // Positive control: before the withdrawal, the site's one remaining
+  // page_view sender (hash routes, same tracker instance as in step 6 below)
+  // DOES send.
+  window.history.replaceState(null, '', '/solar-genius-pro#/calculator');
+  hashViews = createHashRouteViewTracker(0);
+  hashViews.observe();
+  window.history.pushState(null, '', '/solar-genius-pro#/before-withdrawal');
+  hashViews.observe();
+  expect(pageViews()).toEqual([['event', 'page_view', {
+    send_to: [...GA4_IDS],
+    page_location: `${window.location.origin}/solar-genius-pro#/before-withdrawal`,
+    page_referrer: `${window.location.origin}/solar-genius-pro#/calculator`,
+    page_title: document.title,
+  }]]);
   document.cookie = '_ga=GA1.1.1.1; path=/';
   document.cookie = '_ga_TEST=GS1.1; path=/';
   document.cookie = '_gcl_au=1.1.1; path=/';
@@ -132,6 +149,9 @@ async function expectFullStop() {
   routeRerender(<GoogleTagsRouteChange />);
   pathname = '/solar';
   routeRerender(<GoogleTagsRouteChange />);
+  // ...and nor does a hash-route change on the tracker that sent one before.
+  window.history.pushState(null, '', '/solar-genius-pro#/quote-check');
+  hashViews.observe();
   expect(pageViews().length).toBe(before);
   expect((w.dataLayer || []).map((a) => Array.from(a as ArrayLike<unknown>)).some((a) => a[0] === 'event' && a[1] === 'page_view')).toBe(false);
 }
