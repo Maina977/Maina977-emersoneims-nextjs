@@ -21,9 +21,13 @@ const NO_START_MODEL_ANSWER = {
   userSafeChecks: ['Check the fuel level by dipping the tank.', 'Run the engine at idle for 5 minutes and watch the gauge.'],
   technicianOnlyActions: ['Replace the fuel filters and bleed the low-pressure system.', 'Crank for 10 seconds while measuring cranking voltage.'],
   nextChecks: ['Start the engine and apply 50% load.', 'Inspect the fuel lines for kinks.'],
-  safetyNotes: ['Do NOT shut down immediately unless temperature exceeds 105°C.', 'No flames near fuel.'],
+  // Since the review of e6cf26cc (S-3) STOP words anywhere in the model text escalate to the STOP,
+  // so this no-STOP fixture carries a conditional stop that names no STOP condition.
+  safetyNotes: ['Kill the engine if the noise changes.', 'Keep the area around the set clear.'],
   ruleViolations: [],
 };
+/** The demo-style line from the old visual checklist: now it escalates to the deterministic STOP. */
+const DEMO_STYLE_ANSWER = { ...NO_START_MODEL_ANSWER, safetyNotes: ['Do NOT shut down immediately unless temperature exceeds 105°C.'] };
 const state = { answer: REVIEW_MODEL_ANSWER as unknown, chatCalls: 0, visionCalls: 0, healthOk: true };
 
 vi.mock('@/lib/generator-oracle/local-ai', async () => {
@@ -99,11 +103,18 @@ describe('S12 expert chat', () => {
 
 describe('S13 photo check (/ai-visual-diagnose; also /generators)', () => {
   it('S13-a the demo-style "Do NOT shut down … unless temperature exceeds 105°C" never reaches the user', async () => {
-    state.answer = NO_START_MODEL_ANSWER;
+    state.answer = DEMO_STYLE_ANSWER;
     const r = await callRoute('ai-visual-diagnose', 'POST', { body: { assetCard: CARD, image: 'data:image/png;base64,AAAA', symptom: 'fuel filter housing looks dirty' } });
     expect(r.status).toBe(200);
-    expect(r.json.source).toBe('local-ai');
+    expect(state.visionCalls).toBe(1);
+    expect(r.json.model).toBeNull();
+    expect(r.json.answer.stopActive).toBe(true);
     expect(JSON.stringify(r.json)).not.toMatch(/Do NOT shut down|105/);
+    // Without the STOP words, the same refused stop is withheld by the guard.
+    state.answer = { ...NO_START_MODEL_ANSWER, safetyNotes: ['Do not shut it off immediately unless it gets worse.'] };
+    const r2 = await callRoute('ai-visual-diagnose', 'POST', { body: { assetCard: CARD, image: 'data:image/png;base64,AAAA', symptom: 'fuel filter housing looks dirty' } });
+    expect(r2.json.source).toBe('local-ai');
+    expect(JSON.stringify(r2.json)).not.toMatch(/shut it off/i);
   });
   it('S13-b photo of smoke from the alternator: STOP and isolate first; the vision model is not called', async () => {
     const r = await callRoute('ai-visual-diagnose', 'POST', { body: { assetCard: CARD, image: 'data:image/png;base64,AAAA', symptom: 'smoke coming from the alternator terminal box' } });
