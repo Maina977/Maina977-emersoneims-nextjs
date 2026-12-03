@@ -225,3 +225,42 @@ export function guardedCardUpdate(card: Pick<JobCard, 'findings' | 'readings'> &
   void _structured; // set on the card by the recordGuidedSafety action, never through a card edit
   return u;
 }
+
+/**
+ * Re-enabled surfaces (2026-11-29, review section 5 steps 1-3): every Oracle screen that gives
+ * instructions adds its STOPs to this one browser record, and reads it before answering, so a
+ * STOP raised on any screen holds Guided Diagnosis, the job card and every other screen until a
+ * clearance is recorded in Guided Diagnosis. A safety-screen STOP is keyed exactly as Guided
+ * Diagnosis keys it (`__screen|<message>`), so both screens see one STOP, not two.
+ */
+export type ExternalLatch = { message: string; from: string; label?: string; screen?: boolean };
+export const latchKeyFor = (s: ExternalLatch) => (s.screen ? `${SCREEN_BUCKET}|${s.message}` : `oracle-surface|${s.message}`);
+
+/** Adds STOPs to the record. Returns false when the browser refused storage or the record is unreadable (it is never overwritten then). */
+export function addLatchedStops(stops: ExternalLatch[], now: string = new Date().toISOString()): boolean {
+  if (!stops.length) return true;
+  const s = readStore();
+  if (s.blocked || s.unreadable) return false;
+  const open = s.latched.filter((l) => !s.cleared.some((c) => sameStop(c, l)));
+  const add: StoredLatched[] = stops
+    .filter((x) => x && typeof x.message === 'string' && x.message.trim())
+    .map((x) => ({ key: latchKeyFor(x), message: x.message, from: x.from || 'Generator Oracle', since: now, ...(x.label ? { label: x.label } : {}) }))
+    // One STOP, one entry: a message already latched under any key (e.g. by Guided Diagnosis) is not added twice.
+    .filter((x, i, all) => !open.some((l) => l.key === x.key || l.message === x.message) && all.findIndex((y) => y.message === x.message) === i);
+  if (!add.length) return true;
+  try {
+    // A re-raised STOP whose earlier latch was cleared is a new STOP (new `since`); the clearance stays on record.
+    localStorage.setItem(GD_STORE, JSON.stringify({ v: 2, raw: s.raw ?? {}, equipment: s.equipment ?? {}, latched: [...open, ...add], cleared: s.cleared }));
+    return true;
+  } catch { return false; }
+}
+
+/**
+ * The STOPs every screen must show first: each latched STOP with no recorded clearance; an
+ * unreadable record gives its STOP; blocked storage gives the SAFETY HOLD (as a STOP-level hold).
+ */
+export function openLatchedStops(s: StoreRead = readStore()): Array<{ message: string; from: string; label?: string }> {
+  if (s.blocked) return [{ message: SAFETY_HOLD_TEXT, from: HOLD_FROM }];
+  if (s.unreadable) { const u = UNREADABLE_STOP(); return [{ message: u.message, from: u.from }]; }
+  return s.latched.filter((l) => !s.cleared.some((c) => sameStop(c, l))).map((l) => { const label = labelFor(l); return { message: l.message, from: l.from, ...(label ? { label } : {}) }; });
+}

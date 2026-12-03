@@ -110,13 +110,13 @@ const FMI: FmiDef[] = [
   { fmi: 14, label: 'Special instructions', meaning: 'A manufacturer-specific condition; the OEM manual defines it.', severity: 'warning', kind: 'device',
     causes: ['Condition defined by the engine manufacturer rather than the standard'],
     remedies: ['Refer to the OEM service documentation for this SPN and FMI combination', 'Do not assume a generic meaning for this failure mode'] },
-  { fmi: 15, label: 'Above normal — least severe', meaning: 'Trustworthy measurement above normal, at the least severe level. An early warning.', severity: 'info', kind: 'range',
+  { fmi: 15, label: 'Above normal — least severe', meaning: 'Trustworthy measurement above normal, at the least severe level.', severity: 'info', kind: 'range',
     causes: ['Early drift above the normal band', 'Operating condition approaching a limit'],
     remedies: ['Record and trend the value rather than reacting immediately', 'Investigate at the next scheduled service if the trend continues'] },
   { fmi: 16, label: 'Above normal — moderately severe', meaning: 'Trustworthy measurement above normal, at a moderate level.', severity: 'warning', kind: 'range',
     causes: ['Sustained operation above the normal band', 'Developing restriction, overload or cooling deficiency'],
     remedies: ['Reduce load and investigate before the condition escalates', 'Verify the value independently, then address the system cause'] },
-  { fmi: 17, label: 'Below normal — least severe', meaning: 'Trustworthy measurement below normal, at the least severe level. An early warning.', severity: 'info', kind: 'range',
+  { fmi: 17, label: 'Below normal — least severe', meaning: 'Trustworthy measurement below normal, at the least severe level.', severity: 'info', kind: 'range',
     causes: ['Early drift below the normal band', 'Level or supply beginning to fall'],
     remedies: ['Record and trend the value', 'Check levels and supply at the next scheduled service'] },
   { fmi: 18, label: 'Below normal — moderately severe', meaning: 'Trustworthy measurement below normal, at a moderate level.', severity: 'warning', kind: 'range',
@@ -611,3 +611,10 @@ export const J1939_FAULT_CODES: J1939FaultCode[] = build();
 export const J1939_FAULT_CODE_COUNT = J1939_FAULT_CODES.length;
 export const J1939_SPN_COUNT = SPN.length;
 export const J1939_FMI_COUNT = FMI.length;
+
+/**
+ * The FMI failure modes in our own words (label + meaning), for the cited fault-code lookup
+ * (lib/generator-oracle/safety/citedCodes.ts, 2026-11-29). Each FMI number is traced to public
+ * sources in data/generator-oracle/references/j1939-public-sources-2026-11-29.json.
+ */
+export const J1939_FMI_TEXT: ReadonlyArray<{ fmi: number; label: string; meaning: string }> = FMI.map(({ fmi, label, meaning }) => ({ fmi, label, meaning }));

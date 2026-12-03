@@ -1,23 +1,24 @@
 /**
- * SAFETY WITHDRAWAL (management rule, 2026-11-25; independent withdrawal review R2).
+ * chat stream (R2): withdrawn 2026-11-25 (ORACLE-SURFACES-REVIEW.md), corrected and restored 2026-11-29.
  *
- * Withdrawn: a generic streaming Claude chat whose prompt asked it to "provide basic
- * technical support", with no STOP guard (same class as S12 expert-chat). It stays
- * unavailable until it is corrected and independently re-verified. Every method answers
- * HTTP 503 with { error: 'temporarily_unavailable', message } before doing any work; no
- * model client is imported here.
+ * Default: the corrected implementation in lib/generator-oracle/restored/routes.ts ("ai-chat-stream"):
+ * every answer goes through the guided engine, STOP first and nothing after a STOP, no
+ * running/cranking/live-circuit step, no figure without a cited source, unknown codes said plainly.
+ * Kill switch: ORACLE_RESTORED_SURFACES=off answers HTTP 503 { error: 'temporarily_unavailable',
+ * message } for every method before any work, exactly as during the withdrawal.
  *
- * The previous implementation is at commit fa565ab1:
+ * The implementation before the withdrawal is at commit fa565ab1:
  *   git show fa565ab1:app/api/ai/chat/stream/route.ts
  */
-import { withdrawnRouteResponse } from '@/lib/generator-oracle/safety/withdrawal';
+import { gatedHandlers } from '@/lib/generator-oracle/safety/withdrawal';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() { return withdrawnRouteResponse(); }
-export async function POST() { return withdrawnRouteResponse(); }
-export async function PUT() { return withdrawnRouteResponse(); }
-export async function PATCH() { return withdrawnRouteResponse(); }
-export async function DELETE() { return withdrawnRouteResponse(); }
-export async function HEAD() { return withdrawnRouteResponse(); }
-export async function OPTIONS() { return withdrawnRouteResponse(); }
+const h = gatedHandlers('ai-chat-stream');
+export const GET = h.GET;
+export const POST = h.POST;
+export const PUT = h.PUT;
+export const PATCH = h.PATCH;
+export const DELETE = h.DELETE;
+export const HEAD = h.HEAD;
+export const OPTIONS = h.OPTIONS;

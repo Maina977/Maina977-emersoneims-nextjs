@@ -13,6 +13,12 @@ import {
   type ControllerManual,
 } from '@/lib/generator-oracle/controller-repair-manuals';
 import OracleSafetyWithdrawnNotice from '../OracleSafetyWithdrawnNotice';
+// Restored 2026-11-29 (review S8): Repair Procedures = safety first + the OEM procedure applies +
+// cited facts only; Common Faults = the cited fault-code lookup (STOP first). The withdrawn data and
+// sections stay in the unimported ControllerRepairManualsWithdrawnSections.tsx.
+import { useRestoredSurfaces } from '../restored/useRestoredSurfaces';
+import RepairProceduresRestored from '../restored/RepairProceduresRestored';
+import CitedFaultLookupPanel from '../restored/CitedFaultLookupPanel';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // TYPES
@@ -208,6 +214,7 @@ function SparePartsSection({ manual }: { manual: ControllerManual }) {
 export default function ControllerRepairManualsPanel() {
   const [selectedController, setSelectedController] = useState<ControllerManual | null>(null);
   const [activeSection, setActiveSection] = useState<ManualSection>('overview');
+  const restoredOn = useRestoredSurfaces();
 
   const sections: { id: ManualSection; label: string; icon: string }[] = [
     { id: 'overview', label: 'Overview', icon: '📋' },
@@ -416,9 +423,9 @@ export default function ControllerRepairManualsPanel() {
                 </div>
               )}
 
-              {activeSection === 'repair' && <OracleSafetyWithdrawnNotice surface="repair-manuals-procedures" />}
+              {activeSection === 'repair' && (restoredOn ? <RepairProceduresRestored brand={selectedController.brand} models={selectedController.models} /> : <OracleSafetyWithdrawnNotice surface="repair-manuals-procedures" />)}
 
-              {activeSection === 'faults' && <OracleSafetyWithdrawnNotice surface="repair-manuals-common-faults" />}
+              {activeSection === 'faults' && (restoredOn ? <CitedFaultLookupPanel surface="repair-manuals-common-faults" /> : <OracleSafetyWithdrawnNotice surface="repair-manuals-common-faults" />)}
 
               {activeSection === 'maintenance' && (
                 <div className="space-y-4">

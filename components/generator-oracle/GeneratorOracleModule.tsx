@@ -90,13 +90,26 @@ import ErrorBoundary from './ErrorBoundary';
 //              rule-based assistant). S7 (Wiring > Diagnostics flows) and S8 (Repair Manuals >
 //              Repair Procedures / Fault Codes) are withdrawn inside their panels.
 import OracleSafetyWithdrawnNotice from './OracleSafetyWithdrawnNotice';
+// RESTORED 2026-11-29 (owner decision): the withdrawn screens come back as corrected panels built on
+// the guided engine (components/generator-oracle/restored, lib/generator-oracle/safety): STOP first,
+// nothing after a STOP, no running steps, no uncited figures, unknown codes said plainly. The legacy
+// modules above stay unimported. Kill switch ORACLE_RESTORED_SURFACES=off shows the notice again.
+import { useRestoredSurfaces } from './restored/useRestoredSurfaces';
+const DiagnosticAssistantPanel = resilient(() => import('./restored/DiagnosticAssistantPanel'), { name: 'Diagnostic Assistant', variant: 'panel' });
+const CitedFaultLookupPanel = resilient(() => import('./restored/CitedFaultLookupPanel'), { name: 'Fault Code Lookup', variant: 'panel' });
+const WorkedExamplePanel = resilient(() => import('./restored/WorkedExamplePanel'), { name: 'Worked Example', variant: 'panel' });
+const InteractiveTroubleshootPanel = resilient(() => import('./restored/InteractiveTroubleshootPanel'), { name: 'Interactive Troubleshoot', variant: 'panel' });
 // SAFETY WITHDRAWAL (management decision P3, 2026-11-25). The Technician Assistant used
 // invented thresholds (coolant > 95 °C, oil pressure < 20 PSI) and listed running-engine
 // steps before its STOP (independent safety review, finding P3). It is withdrawn until its
 // corrections pass independent review: the panel module is no longer imported anywhere,
 // so its code is not in the build and no saved state, link or direct call can run it.
 export const TECHNICIAN_ASSISTANT_UNAVAILABLE = 'Technician Assistant is temporarily unavailable while safety checks are being updated. Please consult the applicable OEM service manual and a qualified technician.';
+// Restored 2026-11-29: the Assistant tab is the guarded Diagnostic Assistant (STOP first, shared latch);
+// the old panels/TechnicianAssistantPanel.tsx stays unimported. Kill switch off → this notice.
 function TechnicianAssistantPanel() {
+  const restoredOn = useRestoredSurfaces();
+  if (restoredOn) return <DiagnosticAssistantPanel mode="symptoms" />;
   return (
     <div role="status" data-testid="technician-assistant-withdrawn" className="rounded-xl border border-amber-500/60 bg-amber-950/40 p-4 text-sm text-amber-100">
       {TECHNICIAN_ASSISTANT_UNAVAILABLE}
@@ -919,6 +932,7 @@ export default function GeneratorOracleModule() {
   const [wiringSubTab, setWiringSubTab] = useState<'diagrams' | 'allwiring' | 'manuals'>('diagrams');
   const [monitoringSubTab, setMonitoringSubTab] = useState<'realtime' | 'canbus' | 'obd' | 'recording' | 'predictive' | 'remote'>('realtime');
   const [toolsSubTab, setToolsSubTab] = useState<'reports' | 'history' | 'parts' | 'techinput' | 'assistant' | 'settings' | 'alerts'>('reports');
+  const restoredOn = useRestoredSurfaces();
 
   // Controller type for simulator
   type ControllerType = keyof typeof CONTROLLER_TYPES;
@@ -1337,8 +1351,10 @@ export default function GeneratorOracleModule() {
                     />
 
                     {/* Sub-Tab Content */}
-                    {/* Safety withdrawal 2026-11-25: S1, S10-S13 */}
-                    <OracleSafetyWithdrawnNotice surface={`diagnostic-assistant-${aiSubTab}`} />
+                    {/* Withdrawn 2026-11-25 (S1, S10-S13); restored 2026-11-29 on the guided engine. */}
+                    {restoredOn
+                      ? <DiagnosticAssistantPanel key={aiSubTab} mode={aiSubTab === 'expert' ? 'symptoms' : aiSubTab === 'visual' ? 'visual' : 'readings'} />
+                      : <OracleSafetyWithdrawnNotice surface={`diagnostic-assistant-${aiSubTab}`} />}
                   </motion.div>
                 )}
 
@@ -1372,10 +1388,10 @@ export default function GeneratorOracleModule() {
 
                     {/* Sub-Tab Content */}
                     {/* Safety withdrawal 2026-11-25: S2/S3 lookup, S4 worked example, S5 troubleshoot */}
-                    {faultsSubTab === 'lookup' && <OracleSafetyWithdrawnNotice surface="fault-code-lookup" />}
+                    {faultsSubTab === 'lookup' && (restoredOn ? <CitedFaultLookupPanel /> : <OracleSafetyWithdrawnNotice surface="fault-code-lookup" />)}
                     {faultsSubTab === 'guided' && <GuidedDiagnosisPanel />}
-                    {faultsSubTab === 'analysis' && <OracleSafetyWithdrawnNotice surface="worked-example" />}
-                    {faultsSubTab === 'troubleshoot' && <OracleSafetyWithdrawnNotice surface="interactive-troubleshoot" />}
+                    {faultsSubTab === 'analysis' && (restoredOn ? <WorkedExamplePanel /> : <OracleSafetyWithdrawnNotice surface="worked-example" />)}
+                    {faultsSubTab === 'troubleshoot' && (restoredOn ? <InteractiveTroubleshootPanel /> : <OracleSafetyWithdrawnNotice surface="interactive-troubleshoot" />)}
                   </motion.div>
                 )}
 
@@ -1545,7 +1561,7 @@ export default function GeneratorOracleModule() {
                         </div>
                       </HolographicGlassPanel>
                     )}
-                    {toolsSubTab === 'techinput' && <OracleSafetyWithdrawnNotice surface="tech-input" />}
+                    {toolsSubTab === 'techinput' && (restoredOn ? <DiagnosticAssistantPanel mode="techinput" /> : <OracleSafetyWithdrawnNotice surface="tech-input" />)}
                     {toolsSubTab === 'assistant' && <TechnicianAssistantPanel />}
                     {toolsSubTab === 'settings' && (
                       <HolographicGlassPanel title="Settings" subtitle="Configure Your Preferences" icon="⚙️" accentColor="purple" variant="glow">

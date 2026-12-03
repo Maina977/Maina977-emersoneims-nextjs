@@ -1,25 +1,24 @@
 /**
- * SAFETY WITHDRAWAL (management rule, 2026-11-25).
+ * S15 legacy lookup/search/analyze: withdrawn 2026-11-25 (ORACLE-SURFACES-REVIEW.md), corrected and restored 2026-11-29.
  *
- * Withdrawn: S15: legacy lookup/search/analyze endpoint ("analyze" dropped the safety lines).
- * The independent review of 2026-11-25 (ORACLE-SURFACES-REVIEW.md) found that
- * it gave running, cranking or live-circuit steps under STOP conditions, used
- * invented thresholds, or omitted STOPs. It stays unavailable until it is
- * corrected and independently re-verified. Every method answers HTTP 503 with
- * { error: 'temporarily_unavailable', message } before doing any work; no
- * diagnostic module is imported here.
+ * Default: the corrected implementation in lib/generator-oracle/restored/routes.ts ("ai-diagnose-legacy"):
+ * every answer goes through the guided engine, STOP first and nothing after a STOP, no
+ * running/cranking/live-circuit step, no figure without a cited source, unknown codes said plainly.
+ * Kill switch: ORACLE_RESTORED_SURFACES=off answers HTTP 503 { error: 'temporarily_unavailable',
+ * message } for every method before any work, exactly as during the withdrawal.
  *
- * The previous implementation is at commit fa565ab1:
+ * The implementation before the withdrawal is at commit fa565ab1:
  *   git show fa565ab1:app/api/ai/diagnose/route.ts
  */
-import { withdrawnRouteResponse } from '@/lib/generator-oracle/safety/withdrawal';
+import { gatedHandlers } from '@/lib/generator-oracle/safety/withdrawal';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() { return withdrawnRouteResponse(); }
-export async function POST() { return withdrawnRouteResponse(); }
-export async function PUT() { return withdrawnRouteResponse(); }
-export async function PATCH() { return withdrawnRouteResponse(); }
-export async function DELETE() { return withdrawnRouteResponse(); }
-export async function HEAD() { return withdrawnRouteResponse(); }
-export async function OPTIONS() { return withdrawnRouteResponse(); }
+const h = gatedHandlers('ai-diagnose-legacy');
+export const GET = h.GET;
+export const POST = h.POST;
+export const PUT = h.PUT;
+export const PATCH = h.PATCH;
+export const DELETE = h.DELETE;
+export const HEAD = h.HEAD;
+export const OPTIONS = h.OPTIONS;
