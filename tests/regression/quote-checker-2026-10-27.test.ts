@@ -27,8 +27,9 @@ describe('quote checker, 2026-10-27', () => {
     expect(parseTotals(q2).vat).toBe(20000);
   });
   it('balance of system follows the calculator rates', () => {
-    // 5.5 kWp: 70k/kWp less panels at 21.5/W = 48.5k/kWp, plus 12% of equipment.
-    expect(bosReferenceKes(5.5, 500000)).toBe(Math.round(5.5 * 48500 + 60000));
+    // 5.5 kWp: 70k/kWp less panels at 21/W (market reference C1 since
+    // 2026-11-29; was 21.5) = 49k/kWp, plus 12% of equipment.
+    expect(bosReferenceKes(5.5, 500000)).toBe(Math.round(5.5 * 49000 + 60000));
     expect(bosReferenceKes(20, 0)).toBeGreaterThan(bosReferenceKes(10, 0));
   });
 });

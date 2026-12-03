@@ -15,7 +15,9 @@ describe('sizeSolar', () => {
     // 2026-10-25: battery priced as equipment (installation added once) and a
     // 3.6 kW inverter instead of an automatic 5 kW: ~KES 740k, inside the
     // typical Kenyan range for 3-4 kWp + ~9 kWh LiFePO4 installed.
-    expect(r.cost.midKes).toBeGreaterThan(650_000);
+    // 2026-11-29: battery 22,000/kWh and hybrid inverter 22,800/kW to 10 kW from
+    // the market reference (were 30,000 and 35,000): about KES 623k now.
+    expect(r.cost.midKes).toBeGreaterThan(550_000);
     expect(r.cost.midKes).toBeLessThan(1_150_000);
     expect(r.paybackYears!).toBeGreaterThan(5);
     expect(r.paybackYears!).toBeLessThan(9);

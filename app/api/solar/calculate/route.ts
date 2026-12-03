@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sizeSolar, publicSizing, KENYA_TOWNS, type SystemType, type RoofType } from '@/lib/solar/sizing';
+import { marketReferenceLines } from '@/lib/solar/marketLines';
 import { fetchNasaSun } from '@/lib/solar/nasa';
 
 /**
@@ -174,6 +175,9 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({
       ...r,
+      // Owner decision 2026-11-29: sourced component prices (market reference,
+      // Nov 2026), each with its reference row and the indicative label.
+      pricing: { ...r.pricing, marketReference: marketReferenceLines(r) },
       location: locationName,
       lat,
       lon,
