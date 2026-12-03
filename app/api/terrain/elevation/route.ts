@@ -13,7 +13,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { limitPaidKeyRoute } from '@/lib/security/requestGuard';
-import { copernicusElevations } from '@/lib/data-sources/copernicusDem';
+import { copernicusElevations, batchTooWide } from '@/lib/data-sources/copernicusDem';
 import { dataSources } from '@/lib/data-sources/attribution';
 
 export const runtime = 'nodejs';
@@ -39,6 +39,9 @@ export async function POST(req: NextRequest) {
     }
     points.push({ lat, lon });
   }
+  // Points far apart would pull many 1-3 MB tiles (review S1): callers ask for a few km.
+  const wide = batchTooWide(points);
+  if (wide) return NextResponse.json({ error: wide }, { status: 400 });
   const r = await copernicusElevations(points);
   if (r.elevations.every((v) => v === null)) {
     return NextResponse.json({ error: 'The Copernicus DEM could not be read for these points (service unavailable, or open sea).', available: false }, { status: 503 });

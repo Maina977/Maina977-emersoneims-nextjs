@@ -4,7 +4,8 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { copernicusElevation, copernicusElevations, COPDEM_SOURCE } from '@/lib/data-sources/copernicusDem';
+import { copernicusElevation, copernicusElevations, COPDEM_SOURCE, DEM_DEADLINE_MS } from '@/lib/data-sources/copernicusDem';
+import { ipHeaders, limitPaidKeyRoute } from '@/lib/security/requestGuard';
 import { dataSources } from '@/lib/data-sources/attribution';
 
 interface ElevationRequest {
@@ -32,7 +33,7 @@ interface ElevationResponse {
 
 // Get elevations at a 3 x 3 grid (0.001° ≈ 111 m spacing) to calculate slope.
 // Returns [] when any of the nine heights is missing, so slope is not computed from gaps.
-async function getElevationGrid(lat: number, lng: number, resolution: number = 0.001): Promise<number[][]> {
+async function getElevationGrid(lat: number, lng: number, resolution: number = 0.001, signal?: AbortSignal): Promise<number[][]> {
   const points = [
     [lat - resolution, lng - resolution],
     [lat - resolution, lng],
@@ -44,7 +45,7 @@ async function getElevationGrid(lat: number, lng: number, resolution: number = 0
     [lat + resolution, lng],
     [lat + resolution, lng + resolution],
   ];
-  const { elevations: e } = await copernicusElevations(points.map(([la, lo]) => ({ lat: la, lon: lo })));
+  const { elevations: e } = await copernicusElevations(points.map(([la, lo]) => ({ lat: la, lon: lo })), { signal });
   if (e.some((v) => v === null)) return [];
   const v = e as number[];
   return [
@@ -96,11 +97,14 @@ function classifyTerrain(elevation: number, slope: number): string {
 }
 
 export async function POST(request: NextRequest) {
+  // Nine DEM reads per call: per-IP limit like building/climate and building/flood (review N5, 2026-12-03).
+  const limited = limitPaidKeyRoute(request, 'building-elevation', 60);
+  if (limited) return limited;
   try {
     const body: ElevationRequest = await request.json();
     const { latitude, longitude } = body;
 
-    if (typeof latitude !== 'number' || typeof longitude !== 'number') {
+    if (typeof latitude !== 'number' || typeof longitude !== 'number' || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
       return NextResponse.json(
         { success: false, error: 'Invalid coordinates' },
         { status: 400 }
@@ -110,8 +114,10 @@ export async function POST(request: NextRequest) {
     console.log(`[Elevation API] Fetching for ${latitude}, ${longitude}`);
 
     // One read of the 3 x 3 grid gives both the site height (centre cell) and the slope.
-    const grid = await getElevationGrid(latitude, longitude);
-    const elevation = grid.length ? grid[1][1] : await copernicusElevation(latitude, longitude);
+    // One deadline for every DEM read of this request (review S2).
+    const demSignal = AbortSignal.timeout(DEM_DEADLINE_MS);
+    const grid = await getElevationGrid(latitude, longitude, 0.001, demSignal);
+    const elevation = grid.length ? grid[1][1] : await copernicusElevation(latitude, longitude, { signal: demSignal });
     const source = COPDEM_SOURCE;
 
     // Measured or nothing (2026-11-14): the "Regional Estimate" was
@@ -167,7 +173,7 @@ export async function GET(request: NextRequest) {
   const mockRequest = new Request(request.url, {
     method: 'POST',
     body: JSON.stringify({ latitude: parseFloat(lat), longitude: parseFloat(lng) }),
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...ipHeaders(request) },
   });
 
   return POST(mockRequest as NextRequest);

@@ -14,7 +14,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ipHeaders, limitPaidKeyRoute } from '@/lib/security/requestGuard';
-import { copernicusElevations, COPDEM_SOURCE } from '@/lib/data-sources/copernicusDem';
+import { copernicusElevations, COPDEM_SOURCE, DEM_DEADLINE_MS } from '@/lib/data-sources/copernicusDem';
 import { dataSources } from '@/lib/data-sources/attribution';
 
 interface ElevationRequest {
@@ -85,14 +85,14 @@ function getSolarSuitability(slope: number, aspect: number, latitude: number): '
 /** REQ-27: the answering source is reported with the value, so a pre-filled elevation can name its source. */
 const ELEVATION_SOURCE = `${COPDEM_SOURCE}, value of the 30 m cell at the coordinates`;
 
-async function fetchElevationWithSource(lat: number, lon: number): Promise<{ elevation: number; source: string } | null> {
-  const v = (await copernicusElevations([{ lat, lon }])).elevations[0];
+async function fetchElevationWithSource(lat: number, lon: number, signal?: AbortSignal): Promise<{ elevation: number; source: string } | null> {
+  const v = (await copernicusElevations([{ lat, lon }], { signal })).elevations[0];
   return v === null ? null : { elevation: v, source: ELEVATION_SOURCE };
 }
 
-async function fetchElevation(lat: number, lon: number): Promise<number | null> {
+async function fetchElevation(lat: number, lon: number, signal?: AbortSignal): Promise<number | null> {
   // The four slope neighbours sit in the same DEM tile, which is cached after the centre read.
-  return (await copernicusElevations([{ lat, lon }])).elevations[0];
+  return (await copernicusElevations([{ lat, lon }], { signal })).elevations[0];
 }
 
 export async function POST(request: NextRequest) {
@@ -113,7 +113,9 @@ export async function POST(request: NextRequest) {
     console.log(`[Elevation] Fetching data for ${latitude}, ${longitude}`);
 
     // Fetch center point elevation
-    const center = await fetchElevationWithSource(latitude, longitude);
+    // One deadline for every DEM read of this request (review S2).
+    const demSignal = AbortSignal.timeout(DEM_DEADLINE_MS);
+    const center = await fetchElevationWithSource(latitude, longitude, demSignal);
     const centerElevation = center ? center.elevation : null;
 
     if (centerElevation === null) {
@@ -158,10 +160,10 @@ export async function POST(request: NextRequest) {
       const offset = gridSize / 111000;
 
       const [northElev, southElev, eastElev, westElev] = await Promise.all([
-        fetchElevation(latitude + offset, longitude),
-        fetchElevation(latitude - offset, longitude),
-        fetchElevation(latitude, longitude + offset),
-        fetchElevation(latitude, longitude - offset),
+        fetchElevation(latitude + offset, longitude, demSignal),
+        fetchElevation(latitude - offset, longitude, demSignal),
+        fetchElevation(latitude, longitude + offset, demSignal),
+        fetchElevation(latitude, longitude - offset, demSignal),
       ]);
 
       if (northElev !== null && southElev !== null && eastElev !== null && westElev !== null) {

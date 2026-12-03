@@ -14,6 +14,8 @@ export interface SyntheticCogOptions {
   tileSize?: number;
   /** Height in metres at pixel (row, col). */
   value: (row: number, col: number) => number;
+  /** Write GTRasterTypeGeoKey = PixelIsPoint (as the real Copernicus files do): the tie point is then a pixel centre. */
+  pixelIsPoint?: boolean;
 }
 
 function encodeTile(vals: Float32Array, w: number, h: number): Buffer {
@@ -47,6 +49,7 @@ export function buildSyntheticCog(o: SyntheticCogOptions): Uint8Array {
     [256, 3, 1, W], [257, 3, 1, H], [258, 3, 1, 32], [259, 3, 1, 8], [262, 3, 1, 1], [277, 3, 1, 1],
     [317, 3, 1, 3], [322, 3, 1, T], [323, 3, 1, T], [324, 4, n, []], [325, 4, n, []], [339, 3, 1, 3],
     [33550, 12, 3, []], [33922, 12, 6, []],
+    ...(o.pixelIsPoint ? [[34735, 3, 8, []] as [number, number, number, number[]]] : []),
   ];
   const ifdAt = 8;
   const ifdSize = 2 + entries.length * 12 + 4;
@@ -55,6 +58,7 @@ export function buildSyntheticCog(o: SyntheticCogOptions): Uint8Array {
   const countsPos = extra; extra += n * 4;
   const scalePos = extra; extra += 24;
   const tiePos = extra; extra += 48;
+  const geoKeyPos = extra; if (o.pixelIsPoint) extra += 16;
   const dataStart = extra;
   const total = dataStart + tiles.reduce((s, t) => s + t.length, 0);
   const buf = new Uint8Array(total);
@@ -68,6 +72,7 @@ export function buildSyntheticCog(o: SyntheticCogOptions): Uint8Array {
     else if (tag === 325) dv.setUint32(e + 8, countsPos, true);
     else if (tag === 33550) dv.setUint32(e + 8, scalePos, true);
     else if (tag === 33922) dv.setUint32(e + 8, tiePos, true);
+    else if (tag === 34735) dv.setUint32(e + 8, geoKeyPos, true);
     else if (type === 3) dv.setUint16(e + 8, val as number, true);
     else dv.setUint32(e + 8, val as number, true);
   });
@@ -79,7 +84,9 @@ export function buildSyntheticCog(o: SyntheticCogOptions): Uint8Array {
     buf.set(t, at); at += t.length;
   });
   dv.setFloat64(scalePos, 1 / W, true); dv.setFloat64(scalePos + 8, 1 / H, true); dv.setFloat64(scalePos + 16, 0, true);
+  // PixelIsPoint: the tie point (pixel 0,0) is the centre of the NW pixel, at the whole degree.
   [0, 0, 0, o.lonFloor, o.latFloor + 1, 0].forEach((x, k) => dv.setFloat64(tiePos + 8 * k, x, true));
+  if (o.pixelIsPoint) [1, 1, 0, 1, 1025, 0, 1, 2].forEach((x, k) => dv.setUint16(geoKeyPos + 2 * k, x, true));
   return buf;
 }
 

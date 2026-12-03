@@ -70,16 +70,44 @@ export interface DemHeader {
 }
 
 type Fetch = typeof fetch;
-export interface DemOptions { fetchImpl?: Fetch; timeoutMs?: number }
+export interface DemOptions {
+  fetchImpl?: Fetch;
+  /** One deadline for every read of a request (review S2, 2026-12-03). */
+  signal?: AbortSignal;
+  /** Used to make that deadline when no signal is given. */
+  deadlineMs?: number;
+}
+
+/** Whole-request deadline: header + tile reads must finish well inside the 30 s function limit. */
+export const DEM_DEADLINE_MS = 13000;
+/** At most this many distinct internal tiles (1024 x 1024 px, ~1-3 MB each) per request (review S1). */
+export const MAX_SUBTILES_PER_REQUEST = 4;
+/** A compressed tile larger than this is refused (real ones are ~1-3 MB). */
+export const MAX_TILE_BYTES = 8 * 1024 * 1024;
+/** Widest batch accepted on either axis, degrees (callers ask for a few km). */
+export const MAX_BATCH_SPAN_DEG = 0.25;
+/** Most distinct 1° DEM files one batch may touch. */
+export const MAX_FILES_PER_REQUEST = 4;
+
+/** Why a batch is too spread out to serve, or null when it is fine. */
+export function batchTooWide(points: { lat: number; lon: number }[]): string | null {
+  if (points.length === 0) return null;
+  const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
+  if (Math.max(...lats) - Math.min(...lats) > MAX_BATCH_SPAN_DEG || Math.max(...lons) - Math.min(...lons) > MAX_BATCH_SPAN_DEG) {
+    return `points must lie within ${MAX_BATCH_SPAN_DEG}° of each other in latitude and longitude`;
+  }
+  const files = new Set(points.map((p) => tileFor(p.lat, p.lon).name));
+  if (files.size > MAX_FILES_PER_REQUEST) return `points touch ${files.size} DEM tiles; at most ${MAX_FILES_PER_REQUEST} per request`;
+  return null;
+}
 
 async function rangeGet(url: string, start: number, length: number, o: DemOptions): Promise<Uint8Array | 'missing' | null> {
   const f = o.fetchImpl ?? fetch;
   try {
     const r = await f(url, {
       headers: { Range: `bytes=${start}-${start + length - 1}` },
-      // Covers the body too: a 1-3 MB tile over a slow link must still finish
-      // inside the 30 s function limit (vercel.json) with the header read.
-      signal: AbortSignal.timeout(o.timeoutMs ?? 20000),
+      // One deadline for the whole request, body included (review S2).
+      signal: o.signal ?? AbortSignal.timeout(o.deadlineMs ?? DEM_DEADLINE_MS),
     });
     if (r.status === 404 || r.status === 403) return 'missing';
     // 200 would mean the range was ignored and the whole file (~40 MB) is coming.
@@ -127,11 +155,23 @@ export function parseHeader(buf: Uint8Array): Omit<DemHeader, 'tileOffsets' | 't
   if (!off || !cnt) throw new Error('not a tiled TIFF');
   const scale = doubles(33550);
   const tie = doubles(33922);
+  // GTRasterTypeGeoKey (1025): 2 = PixelIsPoint, as in the Copernicus DEM files
+  // (read 3 Dec 2026). The tie point is then a pixel CENTRE, so the grid corner
+  // is half a pixel further out (review N1).
+  let pixelIsPoint = false;
+  const gk = tags.get(34735);
+  if (gk && gk.type === 3 && gk.count >= 4) {
+    const k = (i: number) => dv.getUint16(gk.pos + 2 * i, le);
+    for (let i = 1; i <= k(3) && 4 * i + 3 < gk.count; i++) {
+      if (k(4 * i) === 1025 && k(4 * i + 1) === 0) pixelIsPoint = k(4 * i + 3) === 2;
+    }
+  }
+  const half = pixelIsPoint ? 0.5 : 0;
   return {
     width: scalar(256), height: scalar(257),
     tileWidth: scalar(322), tileHeight: scalar(323),
     compression: scalar(259, 1), predictor: scalar(317, 1), littleEndian: le,
-    originLon: tie[3] - tie[0] * scale[0], originLat: tie[4] + tie[1] * scale[1],
+    originLon: tie[3] - (tie[0] + half) * scale[0], originLat: tie[4] + (tie[1] + half) * scale[1],
     scaleX: scale[0], scaleY: scale[1],
     offsetsAt: { pos: off.pos, count: off.count, type: off.type },
     countsAt: { pos: cnt.pos, count: cnt.count, type: cnt.type },
@@ -148,7 +188,8 @@ function readArray(buf: Uint8Array, at: { pos: number; count: number; type: numb
 /** Decompresses one tile and undoes the predictor. Returns heights row by row. */
 export function decodeTile(raw: Uint8Array, h: Pick<DemHeader, 'tileWidth' | 'tileHeight' | 'compression' | 'predictor' | 'littleEndian'>): Float32Array {
   let bytes: Uint8Array;
-  if (h.compression === 8 || h.compression === 32946) bytes = new Uint8Array(inflateSync(raw));
+  // Output capped at the tile's own size: a hostile or corrupt stream cannot inflate further (review S1).
+  if (h.compression === 8 || h.compression === 32946) bytes = new Uint8Array(inflateSync(raw, { maxOutputLength: h.tileWidth * h.tileHeight * 4 }));
   else if (h.compression === 1) bytes = raw;
   else throw new Error(`TIFF compression ${h.compression} not supported`);
   const w = h.tileWidth, rows = h.tileHeight, rowBytes = w * 4;
@@ -181,7 +222,7 @@ export function decodeTile(raw: Uint8Array, h: Pick<DemHeader, 'tileWidth' | 'ti
 const headerCache = new Map<string, Promise<DemHeader | 'missing' | null>>();
 const tileCache = new Map<string, Promise<Float32Array | null>>();
 const MAX_HEADERS = 64;
-const MAX_TILES = 6;
+const MAX_TILES = 8; // above MAX_SUBTILES_PER_REQUEST, so one request's tiles are not evicted while in flight
 export function _resetCopernicusDemForTests() { headerCache.clear(); tileCache.clear(); }
 
 function remember<T>(m: Map<string, Promise<T>>, key: string, max: number, make: () => Promise<T>, keep: (v: T) => boolean): Promise<T> {
@@ -231,7 +272,9 @@ export interface DemLookup {
 }
 
 /** Heights (m above the EGM2008 geoid) for up to `maxPoints` points. */
-export async function copernicusElevations(points: { lat: number; lon: number }[], o: DemOptions = {}): Promise<DemLookup> {
+export async function copernicusElevations(points: { lat: number; lon: number }[], opts: DemOptions = {}): Promise<DemLookup> {
+  const o: DemOptions = { ...opts, signal: opts.signal ?? AbortSignal.timeout(opts.deadlineMs ?? DEM_DEADLINE_MS) };
+  const subtiles = new Set<string>();
   const elevations = await Promise.all(points.map(async ({ lat, lon }) => {
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
     const ref = tileFor(lat, lon);
@@ -242,8 +285,11 @@ export async function copernicusElevations(points: { lat: number; lon: number }[
     const across = Math.ceil(header.width / header.tileWidth);
     const t = Math.floor(row / header.tileHeight) * across + Math.floor(col / header.tileWidth);
     const offset = header.tileOffsets[t], length = header.tileByteCounts[t];
-    if (offset === undefined || !length) return null;
-    const tile = await remember(tileCache, `${ref.url}#${t}`, MAX_TILES, async () => {
+    if (offset === undefined || !length || length > MAX_TILE_BYTES) return null;
+    const key = `${ref.url}#${t}`;
+    if (!subtiles.has(key) && subtiles.size >= MAX_SUBTILES_PER_REQUEST) return null;
+    subtiles.add(key);
+    const tile = await remember(tileCache, key, MAX_TILES, async () => {
       const raw = await rangeGet(ref.url, offset, length, o);
       if (!(raw instanceof Uint8Array)) return null;
       try { return decodeTile(raw, header); } catch { return null; }
