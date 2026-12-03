@@ -2,6 +2,7 @@ import type { PriceItem } from './types';
 import { VOLTKA_CONFIRMED_PRICES, VOLTKA_PRICES_AS_OF } from '@/lib/pricing/voltkaConfirmedPrices';
 import { SOLAR_PANELS, INVERTERS, BATTERIES } from '@/lib/solar-data';
 import { PUMP_PRICING } from '@/lib/data/pumpPricing';
+import { priced, marketPriceNote, MARKET_ACCESS_DATE } from '@/lib/pricing/marketReference';
 
 // Parse 'KES 500,000' → 500000
 const toKes = (s: string): number => Number(String(s).replace(/[^\d]/g, '')) || 0;
@@ -75,6 +76,31 @@ const PUMP_ITEMS: PriceItem[] = PUMP_PRICING.map((row) => {
   };
 });
 
+// ── Generator and motor services — Kenya market price reference, Nov 2026 ──────
+// Owner decision 2026-11-29: current market prices, labelled indicative, from
+// data/pricing/market-reference-2026-11.json rows E1–E5. Items the reference
+// could not price (alternator rewinding, emergency call-out, commissioning and
+// load-bank testing, 100 A ATS) have no entry: "Request a quotation".
+const marketItem = (id: string, refId: string, category: PriceItem['category'], name: string, unit: PriceItem['unit']): PriceItem => {
+  const r = priced(refId);
+  const from = r.lowKes ?? r.typicalKes ?? undefined;
+  const to = r.highKes ?? undefined;
+  return {
+    id, category, name, spec: r.label,
+    ...(from != null ? { priceFromKes: from } : {}),
+    ...(to != null && to !== from ? { priceToKes: to } : {}),
+    unit, indicative: true, asOf: MARKET_ACCESS_DATE.slice(0, 7), source: 'repo-seed',
+    marketRef: refId, note: marketPriceNote(r),
+  };
+};
+export const MARKET_SERVICE_ITEMS: PriceItem[] = [
+  marketItem('service-generator-50-100kva', 'E1', 'service', 'Generator routine service, 50–100 kVA (labour; parts extra)', 'per visit'),
+  marketItem('service-generator-over-100kva', 'E2', 'service', 'Generator routine service, above 100 kVA (labour; parts extra)', 'per visit'),
+  marketItem('service-generator-annual-60-100kva', 'E3', 'service', 'Annual generator service contract, 60–100 kVA, 4 visits', 'per year'),
+  marketItem('service-motor-rewind-5-10hp', 'E4', 'service', 'Motor rewinding, 5–10 HP', 'each'),
+  marketItem('ats-3phase-125-200a', 'E5', 'spare-part', 'Automatic transfer switch, 3-phase, 125–200 A (switch unit only)', 'each'),
+];
+
 export const SEED_CATALOG: PriceItem[] = [
   // ── New generators — VOLTKA, owner-confirmed sizes only ─────────────────────
   ...VOLTKA_GENERATORS,
@@ -83,6 +109,9 @@ export const SEED_CATALOG: PriceItem[] = [
   { id: 'used-generator-entry', category: 'generator-used', name: 'Used / refurbished generator', spec: 'from 20 kVA', priceFromKes: 200_000, unit: 'each', indicative: true, asOf: ASOF, source: 'repo-seed' },
 
   // ── Solar, inverters, batteries, pumps — all from the site's real data ────────
+  // Generator and motor services, ATS: market reference E1-E5 (2026-11-29)
+  ...MARKET_SERVICE_ITEMS,
+
   ...SOLAR_PANEL_ITEMS,
   ...INVERTER_ITEMS,
   ...BATTERY_ITEMS,
