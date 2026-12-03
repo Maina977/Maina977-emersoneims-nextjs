@@ -24,7 +24,8 @@ import {
 } from '@/lib/generator-oracle/local-ai';
 import { safeAnswer, answerToText, type SafeAnswer, type SafeStop } from './safeAnswer';
 import { detectStops } from './stopTriggers';
-import { guardLines, isConditionalStop, numbersIn, withoutProhibitions, withheldNotes, type WithheldWhy } from './outputGuard';
+import { guardLines, notConfidentlyEnglish, numbersIn, withheldNotes, type WithheldWhy } from './outputGuard';
+import { lookupCited } from './citedCodes';
 
 export type GenerativeSurface = 'expert_chat' | 'visual_diagnose';
 
@@ -73,14 +74,19 @@ function rb(answer: SafeAnswer, reason: string): GenerativeAnswer {
 }
 
 /** Guards one model output against the rules above. Exported for tests. */
-export function guardModelOutput(out: DiagnosisOutput, userText: string[]): { stop: SafeAnswer | null; result: GuardedModelResult } {
-  // A STOP the model itself recognised (verdict or safety notes) is raised deterministically.
-  // Conditional or refused stops ("do not shut down unless …") are withheld below, not read as the model naming a STOP.
-  const stated = [out.verdict, ...(out.safetyNotes ?? [])].flatMap((t) => String(t ?? '').split(/(?<=[.!?;])\s+/)).filter((t) => t && !isConditionalStop(t));
-  // A precaution ("no flames near fuel") names a hazard, not an observed STOP condition: prohibitions are not read.
-  const raised = detectStops(...stated.map(withoutProhibitions));
+export function guardModelOutput(out: DiagnosisOutput, userText: string[]): { stop: SafeAnswer | null; result: GuardedModelResult | null; reason?: string } {
+  const fields = [out.verdict, ...(out.safetyNotes ?? []), ...(out.userSafeChecks ?? []), ...(out.technicianOnlyActions ?? []), ...(out.nextChecks ?? []), ...(out.evidenceMissing ?? [])].map((t) => String(t ?? ''));
+  // Review e6cf26cc S-3: STOP conditions are looked for in the model's RAW text, before anything is removed.
+  // A false STOP from a precaution ("never crank it with coolant in the cylinders") is acceptable.
+  const raised = detectStops(...fields);
+  if (raised.messages.length) {
+    const stop = safeAnswer({ text: [...userText, ...fields] });
+    if (stop.stopActive) return { stop, result: null };
+  }
+  // Review B2: a reply that is not confidently English cannot be checked, so none of it is shown.
+  if (notConfidentlyEnglish(fields.join(' '))) return { stop: null, result: null, reason: 'The AI reply was not confidently in English, so it could not be safety-checked and is not shown.' };
   const ctx = { allowedNumbers: numbersIn(...userText) };
-  const g = (x: unknown) => guardLines(x, ctx);
+  const g = (x: unknown) => guardLines(x, ctx, 'model');
   const verdict = g([out.verdict]);
   const parts = { u: g(out.userSafeChecks), t: g(out.technicianOnlyActions), n: g(out.nextChecks), s: g(out.safetyNotes), e: g(out.evidenceMissing) };
   const withheld = [...verdict.withheld, ...parts.u.withheld, ...parts.t.withheld, ...parts.n.withheld, ...parts.s.withheld, ...parts.e.withheld];
@@ -89,16 +95,16 @@ export function guardModelOutput(out: DiagnosisOutput, userText: string[]): { st
     userSafeChecks: parts.u.kept, technicianOnlyActions: parts.t.kept, nextChecks: parts.n.kept, safetyNotes: parts.s.kept, evidenceMissing: parts.e.kept,
     confidence: out.confidence, withheld: withheld.map((w) => ({ why: w.why })), notes: withheldNotes(withheld),
   };
-  if (raised.messages.length) {
-    const stop = safeAnswer({ text: [...userText, ...stated.map(withoutProhibitions)] });
-    if (stop.stopActive) return { stop, result };
-  }
   return { stop: null, result };
 }
 
 export async function generativeAnswer(input: GenerativeInput): Promise<GenerativeAnswer> {
   const text = input.text.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.slice(0, 4000));
-  const pre = safeAnswer({ text, extraStops: input.extraStops });
+  // Review e6cf26cc S-1: every earlier user message is checked for STOPs too, not only the last one.
+  const earlier = (input.history ?? []).filter((m) => m.role === 'user' && typeof m.content === 'string').map((m) => m.content.slice(0, 4000));
+  // Review S-6: a fault code given with the question is looked up; its STOP (if any) applies and its family guides the checks.
+  const code = input.faultCode ? lookupCited(input.faultCode) : null;
+  const pre = safeAnswer({ text: [...earlier, ...text], familyHint: code?.codes[0]?.familyHint ?? null, extraStops: [...(input.extraStops ?? []), ...(code?.answer.stops ?? [])] });
   if (pre.stopActive) {
     logAudit({ surface: input.surface, outcome: 'rule_block', assetCardPresent: !!input.assetCard, detail: 'deterministic STOP pre-check: model not called' });
     return rb(pre, 'A STOP applies, so the AI model was not used.');
@@ -128,10 +134,11 @@ export async function generativeAnswer(input: GenerativeInput): Promise<Generati
     }
     const parsed = DiagnosisOutputSchema.safeParse(extractJsonObject(modelText));
     if (!parsed.success) return rb(pre, 'The AI model returned an answer in the wrong format, so it was not used.');
-    const { stop, result } = guardModelOutput(parsed.data, text);
-    if (stop) {
+    const { stop, result, reason } = guardModelOutput(parsed.data, [...earlier, ...text]);
+    if (!stop && !result) return rb(pre, reason ?? 'The AI reply could not be checked, so it is not shown.');
+    if (stop || !result) {
       logAudit({ surface: input.surface, outcome: 'rule_block', assetCardPresent: true, controller: asset.controller, make: asset.make, model: asset.model, detail: 'post-check: model output named a STOP condition' });
-      return rb(stop, 'The AI answer described a STOP condition, so the STOP is shown and the AI steps are not.');
+      return rb(stop!, 'The AI answer described a STOP condition, so the STOP is shown and the AI steps are not.');
     }
     result.confidence = labelConfidence({ citations, ruleViolations: preflight.violations });
     result.textModel = health.textModel;
