@@ -105,7 +105,11 @@ const InteractiveTroubleshootPanel = resilient(() => import('./restored/Interact
 // corrections pass independent review: the panel module is no longer imported anywhere,
 // so its code is not in the build and no saved state, link or direct call can run it.
 export const TECHNICIAN_ASSISTANT_UNAVAILABLE = 'Technician Assistant is temporarily unavailable while safety checks are being updated. Please consult the applicable OEM service manual and a qualified technician.';
+// Restored 2026-11-29: the Assistant tab is the guarded Diagnostic Assistant (STOP first, shared latch);
+// the old panels/TechnicianAssistantPanel.tsx stays unimported. Kill switch off → this notice.
 function TechnicianAssistantPanel() {
+  const restoredOn = useRestoredSurfaces();
+  if (restoredOn) return <DiagnosticAssistantPanel mode="symptoms" />;
   return (
     <div role="status" data-testid="technician-assistant-withdrawn" className="rounded-xl border border-amber-500/60 bg-amber-950/40 p-4 text-sm text-amber-100">
       {TECHNICIAN_ASSISTANT_UNAVAILABLE}
