@@ -9,7 +9,8 @@
  *   decomposition  Erbs et al. (1982), as pvlib.irradiance.erbs (kt ≤ 1, cos z ≥ 0.065, z ≤ 87°)
  *   extraterrestrial Spencer (1971), solar constant 1366.1 W/m²
  *   transposition  isotropic sky + ground reflection (albedo)
- *   cell temp      NOCT (Ross) model
+ *   cell temp      PVsyst / Faiman U-value model for the mounting when array.thermal
+ *                  is given (moduleTemperature.ts); otherwise NOCT (Ross), open rack
  *   DC             PVWatts: P = Pdc0 · G/1000 · (1 + γ (Tc − 25)), then system losses
  *   AC             PVWatts inverter efficiency curve, clipped at the AC rating
  * Input weather: hourly GHI (W/m², hour-average) and air temperature (°C), with
@@ -18,6 +19,7 @@
  */
 import { pvwattsInverterDetail, type Losses } from './production';
 import { solarPosition } from './sunPosition';
+import { thermalCellC, thermalText, type ThermalModel } from './moduleTemperature';
 import { horizonErrors, hourBlockedFraction, ShadingAccumulator, type HorizonProfile, type ShadingSummary } from './shading';
 
 export const HOURLY_ENGINE_VERSION = 'solar-hourly 1.0.0 (2026-11-14)';
@@ -48,7 +50,8 @@ export interface HourlyInput {
   /** ISO time of the FIRST value, middle of the hour, UTC (e.g. 2026-01-01T00:30:00Z). */
   start: string;
   ghiWm2: number[]; tempC: number[]; weatherSource: string;
-  array: { dcKw: number; gammaPmaxPct: number; noctC: number };
+  /** thermal (2026-11-29): the mounting's U-value model; absent = NOCT model (open rack). */
+  array: { dcKw: number; gammaPmaxPct: number; noctC: number; thermal?: ThermalModel };
   inverter: { acKw: number; nominalEfficiency: number };
   losses: Losses; lossesSource: string;
   /** Optional horizon / obstruction profile (shading.ts). Only the beam is blocked; see that file. */
@@ -62,7 +65,13 @@ export interface HourlyResult {
   assumptions: string[]; engineVersion: string;
   /** Present only when a horizon was given: annualKwh and monthlyKwh are then the SHADED results. */
   shading?: ShadingSummary;
+  /** The module temperature model used (2026-11-29); absent on results from the NOCT model. */
+  temperatureModel?: TemperatureModelUsed;
+  /** Energy lost to module temperature above 25 °C, % of the DC energy at 25 °C (2026-11-29). */
+  temperatureLossPct?: number;
 }
+export interface TemperatureModelUsed { mounting: ThermalModel['mounting']; mountingAssumed: boolean; ucWm2K: number; efficiency: number; text: string }
+export const temperatureModelUsed = (t: ThermalModel): TemperatureModelUsed => ({ mounting: t.mounting, mountingAssumed: t.mountingAssumed, ucWm2K: t.ucWm2K, efficiency: t.efficiency, text: thermalText(t) });
 
 export function simulateHourly(i: HourlyInput): HourlyResult {
   const e: string[] = [];
@@ -84,9 +93,11 @@ export function simulateHourly(i: HourlyInput): HourlyResult {
   const shade = horizon ? new ShadingAccumulator() : null;
   const monthly = Array(12).fill(0);
   const hourlyAc: number[] = new Array(n).fill(0);
-  let clipped = 0, poaSum = 0;
+  let clipped = 0, poaSum = 0, dcAt25 = 0, dcHot = 0;
+  const thermal = i.array.thermal;
+  const cellC = (tAmb: number, poa: number) => (thermal ? thermalCellC(thermal, tAmb, poa) : tAmb + ((i.array.noctC - 20) / 800) * poa);
   const acOf = (poa: number, tAmb: number) => {
-    const tc = tAmb + ((i.array.noctC - 20) / 800) * poa;
+    const tc = cellC(tAmb, poa);
     const pdc = i.array.dcKw * (poa / 1000) * (1 + (i.array.gammaPmaxPct / 100) * (tc - 25)) * (1 - sysLoss);
     return pvwattsInverterDetail(pdc, pdc0Inv, i.inverter.nominalEfficiency);
   };
@@ -105,6 +116,7 @@ export function simulateHourly(i: HourlyInput): HourlyResult {
     // Horizon: only the beam is blocked (shading.ts); poaSum stays the unshaded plane-of-array irradiation.
     const f = horizon && beam > 0 ? hourBlockedFraction(horizon, t, i.site.latDeg, i.site.lonDeg) : 0;
     const inv = acOf(poa - beam * f, i.tempC[h]);
+    { const g = poa - beam * f; dcAt25 += i.array.dcKw * g / 1000; dcHot += i.array.dcKw * (g / 1000) * (1 + (i.array.gammaPmaxPct / 100) * (cellC(i.tempC[h], g) - 25)); }
     if (shade) shade.add(month, { beamPoaWm2: beam, blockedFraction: f, skyDiffusePoaWm2: skyDiffuse, poaUnshadedWm2: poa, acUnshadedKwh: f > 0 ? acOf(poa, i.tempC[h]).ac : inv.ac, acShadedKwh: inv.ac });
     monthly[month] += inv.ac;
     hourlyAc[h] = inv.ac;
@@ -122,7 +134,7 @@ export function simulateHourly(i: HourlyInput): HourlyResult {
     assumptions: [
       `Weather: ${i.weatherSource} (${n} hours). Losses: ${i.lossesSource}.`,
       'Hourly simulation: clear-sky peaks and inverter clipping are represented (unlike the monthly mean-day method).',
-      'Cell temperature: NOCT model (open rack); roof-mounted arrays run hotter.',
+      thermal ? thermalText(thermal) : 'Cell temperature: NOCT model (open rack); roof-mounted arrays run hotter.',
       'Simulation only: agreement with pvlib does not show agreement with a real installation\'s output.',
       ...(shading ? [
         `Horizon shading (${shading.engineVersion}): computed from the horizon profile (source: ${shading.horizon.source}); annual AC energy loss ${shading.annual.energyLossPct ?? 0} % (beam loss ${shading.annual.beamLossPct ?? 0} %). Energy and specific yield are after this loss; the plane-of-array irradiation and the performance ratio's reference are unshaded, so the PR includes it.`,
@@ -132,5 +144,6 @@ export function simulateHourly(i: HourlyInput): HourlyResult {
     ],
     engineVersion: HOURLY_ENGINE_VERSION,
     ...(shading ? { shading } : {}),
+    ...(thermal ? { temperatureModel: temperatureModelUsed(thermal), temperatureLossPct: dcAt25 > 0 ? Math.round((1 - dcHot / dcAt25) * 1000) / 10 : 0 } : {}),
   };
 }

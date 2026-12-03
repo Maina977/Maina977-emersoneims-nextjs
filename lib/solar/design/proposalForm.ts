@@ -9,7 +9,7 @@
  * labelled as such.
  */
 import { importModule, importInverter, importBattery, verify, type LibraryEntry } from './datasheet';
-import { CABLE_CONDUCTORS, RCD_TYPES, type Module, type Inverter, type Battery, type CableRun, type AcProtection } from './validate';
+import { CABLE_CONDUCTORS, CABLE_INSULATIONS, RCD_TYPES, type Module, type Inverter, type Battery, type CableRun, type AcProtection } from './validate';
 import type { HourlyInput, HourlyResult } from './hourly';
 import type { HybridInput, HybridResult } from './hybrid';
 import type { ProposalInput, PricedLine, Sourced, SiteDetails, LoadDetails, SiteFieldProvenance } from './proposal';
@@ -17,6 +17,7 @@ import { prefillEntry } from './siteHandoff';
 import { PVWATTS_DEFAULT_LOSSES, type Losses } from './production';
 import { parseHorizonText, type HorizonProfile } from './shading';
 import { buildSld, type SldConnections, type SldModel } from './sld';
+import { resolveThermal, weatherTemperatureDefaults, isMounting, isDcCableRoute, WEATHER_DEFAULT_MARK, type ThermalModel } from './moduleTemperature';
 
 export type ProposalForm = Record<string, string>;
 export interface BomRow { item: string; model: string; quantity: string; unit: string; rate: string; rateSource: string; rateDate: string }
@@ -108,6 +109,56 @@ export function dcKwp(f: ProposalForm): number {
   return Math.round(strings * num(f, 'd.modulesPerString') * num(f, 'm.pmaxW')) / 1000;
 }
 
+/**
+ * The module thermal model from the form (2026-11-29): the mounting chosen in
+ * t.mounting, else assumed from s.mounting (ground = open rack, otherwise roof
+ * with an air gap), with η from the module Pmax and dimensions when entered.
+ * The same rule as buildProposal, so the energy and the checks agree.
+ */
+export function thermalFromForm(f: ProposalForm): ThermalModel {
+  const m = str(f, 't.mounting'), site = str(f, 's.mounting').toLowerCase();
+  const opt = (k: string) => (Number.isFinite(num(f, k)) ? num(f, k) : undefined);
+  return resolveThermal({ mounting: isMounting(m) ? m : undefined, siteMounting: site === 'roof' || site === 'ground' ? site : undefined, module: { pmaxW: opt('m.pmaxW'), lengthMm: opt('m.lengthMm'), widthMm: opt('m.widthMm') } });
+}
+const mountingError = (f: ProposalForm, errors: string[]) => { if (!blank(f, 't.mounting') && !isMounting(str(f, 't.mounting'))) errors.push('Module mounting must be open-rack, roof-gap or flush (or blank to assume it from the site)'); };
+
+/**
+ * Fill the BLANK site temperature fields from the fetched weather year
+ * (lowest hourly and highest daylight-hour air temperature), with a source
+ * that says they are modelled defaults, not a station record. Fields the
+ * designer typed are never changed. Returns the form and the keys filled.
+ */
+export function applyWeatherTemperatureDefaults(f: ProposalForm, w: WeatherOk): { form: ProposalForm; filled: string[] } {
+  const d = weatherTemperatureDefaults(w);
+  if (!d) return { form: f, filled: [] };
+  const out: ProposalForm = { ...f }, filled: string[] = [];
+  const low = blank(f, 't.recordLowC'), high = blank(f, 't.maxAmbientC');
+  // t.recordLowModelled / t.maxAmbientModelled hold the value that was filled: while the
+  // field still shows that value it counts as modelled (temps.recordLowModelled etc.).
+  if (low) { out['t.recordLowC'] = String(d.recordLowC); out['t.recordLowModelled'] = String(d.recordLowC); filled.push('t.recordLowC'); }
+  if (high) { out['t.maxAmbientC'] = String(d.maxAmbientC); out['t.maxAmbientModelled'] = String(d.maxAmbientC); filled.push('t.maxAmbientC'); }
+  if (filled.length) {
+    // Review of 1ff774d8, B1: the source ALWAYS says which values are modelled, even when the
+    // designer had typed a source (it then keeps their text and adds ours; an older note of ours is replaced).
+    // A value filled by an earlier fetch and still unchanged stays named (its note is replaced below).
+    const lowM = low || temperatureModelled(f, 't.recordLowC'), highM = high || temperatureModelled(f, 't.maxAmbientC');
+    const which = [lowM ? `record low ${out['t.recordLowC']} °C (lowest hourly air temperature)` : null, highM ? `high ${out['t.maxAmbientC']} °C (hottest daylight-hour air temperature)` : null].filter(Boolean).join(' and ');
+    const note = `${WEATHER_DEFAULT_MARK}: ${which}, ${w.source}. One year of gridded reanalysis, not a station record: replace ${lowM && highM ? 'them' : 'it'} with the station record where known.`;
+    const typed = str(f, 't.source');
+    const own = typed.includes(WEATHER_DEFAULT_MARK) ? typed.slice(0, typed.indexOf(WEATHER_DEFAULT_MARK)).replace(/[\s.;—-]+$/u, '') : typed;
+    out['t.source'] = own ? `${own}. ${note}` : note;
+    filled.push('t.source');
+  }
+  return { form: out, filled };
+}
+
+/** Whether a site temperature field still holds the weather-year value it was filled with (B1 / S1). */
+export function temperatureModelled(f: ProposalForm, key: 't.recordLowC' | 't.maxAmbientC'): boolean {
+  const mark = str(f, key === 't.recordLowC' ? 't.recordLowModelled' : 't.maxAmbientModelled');
+  return mark !== '' && !blank(f, key) && Number(mark) === num(f, key);
+}
+const modelledFlags = (f: ProposalForm) => ({ ...(temperatureModelled(f, 't.recordLowC') ? { recordLowModelled: true } : {}), ...(temperatureModelled(f, 't.maxAmbientC') ? { maxAmbientModelled: true } : {}) });
+
 export interface WeatherOk { status: 'OK'; start: string; ghiWm2: number[]; tempC: number[]; hours: number; source: string; notes?: string[] }
 
 /** Input for simulateHourly from the form and a fetched weather year; losses are PVWatts v5 defaults, labelled. */
@@ -119,12 +170,13 @@ export function buildHourlyInput(f: ProposalForm, w: WeatherOk): { input: Hourly
   if (!errors.length && !(dc > 0)) errors.push('The array has no DC capacity (check the array design)');
   const hz = horizonFromForm(f);
   errors.push(...hz.errors);
+  mountingError(f, errors);
   if (errors.length) return { input: null, errors };
   return {
     input: {
       site: { latDeg: num(f, 'c.lat'), lonDeg: num(f, 'c.lon'), tiltDeg: num(f, 'd.tilt'), azimuthDeg: num(f, 'd.azimuth'), ...(blank(f, 'd.albedo') ? {} : { albedo: num(f, 'd.albedo') }) },
       start: w.start, ghiWm2: w.ghiWm2, tempC: w.tempC, weatherSource: w.source,
-      array: { dcKw: dc, gammaPmaxPct: num(f, 'm.gammaPmaxPct'), noctC: num(f, 'm.noctC') },
+      array: { dcKw: dc, gammaPmaxPct: num(f, 'm.gammaPmaxPct'), noctC: num(f, 'm.noctC'), thermal: thermalFromForm(f) },
       inverter: { acKw: num(f, 'i.acKw') * num(f, 'd.inverterCount'), nominalEfficiency: num(f, 'i.nominalEfficiency') },
       ...(hz.profile ? { losses: LOSSES_WITH_HORIZON, lossesSource: LOSSES_SOURCE_WITH_HORIZON, horizon: hz.profile } : { losses: PVWATTS_DEFAULT_LOSSES, lossesSource: LOSSES_SOURCE }),
     },
@@ -262,7 +314,7 @@ export function sldPreviewFromForm(f: ProposalForm): { model: SldModel | null; e
     model: buildSld({
       reference: str(f, 'ref') || '(no reference yet)', module: module.data, inverter: inverter.data,
       design: { modulesPerString: num(f, 'd.modulesPerString'), stringsPerMppt: parseStrings(str(f, 'd.stringsPerMppt')) },
-      inverterCount: num(f, 'd.inverterCount'), temps: { recordLowC: num(f, 't.recordLowC'), maxAmbientC: num(f, 't.maxAmbientC') },
+      inverterCount: num(f, 'd.inverterCount'), temps: { recordLowC: num(f, 't.recordLowC'), maxAmbientC: num(f, 't.maxAmbientC'), thermal: thermalFromForm(f), ...modelledFlags(f) },
       ...(battery && Number.isFinite(units) ? { battery: { data: battery.data, units, ...(Number.isFinite(need) ? { requiredUsableAcKwh: need } : {}) } } : {}),
       cables, ...(acProtection && !acErrors.length ? { acProtection } : {}), ...(conn ? { connections: conn } : {}),
     }),
@@ -312,7 +364,7 @@ const CABLE_KEYS = ['name', 'lengthM', 'csaMm2', 'designCurrentA', 'systemV', 't
 /** REQ-05: every run in the form also states its route, installation method and conductor. */
 export const CABLE_RUN_REQUIRED = [...CABLE_KEYS, 'from', 'to', 'method', 'conductor'];
 /** Every field of one run (form key suffixes). */
-export const CABLE_RUN_FIELDS = ['name', 'from', 'to', 'kind', 'mppt', 'stringFuseA', 'invertersCarried', 'lengthM', 'method', 'conductor', 'csaMm2', 'designCurrentA', 'systemV', 'tabulatedAmpacityA', 'ambientFactor', 'groupingFactor', 'maxDropPct'];
+export const CABLE_RUN_FIELDS = ['name', 'from', 'to', 'kind', 'mppt', 'stringFuseA', 'invertersCarried', 'lengthM', 'method', 'conductor', 'csaMm2', 'designCurrentA', 'systemV', 'tabulatedAmpacityA', 'ambientFactor', 'groupingFactor', 'maxDropPct', 'route', 'insulation'];
 /** REQ-05: up to MAX_CABLE_RUNS runs; 'k.' is run 1 (kept so saved drafts still open), then 'k2.', 'k3.', … */
 export const MAX_CABLE_RUNS = 8;
 export const cableRunPrefix = (n: number) => (n === 1 ? 'k.' : `k${n}.`);
@@ -363,6 +415,10 @@ export function cablesFromForm(f: ProposalForm, errors: string[]): CableRun[] {
     if (kindTxt && !['dc-pv', 'dc-string', 'dc-battery', 'ac'].includes(kindTxt)) errors.push(`Cable run ${label}: kind must be dc-pv, dc-string, dc-battery or ac`);
     if (!blank(f, `${p}mppt`) && !(Number.isInteger(num(f, `${p}mppt`)) && num(f, `${p}mppt`) >= 1)) errors.push(`Cable run ${label}: MPPT must be a whole number, 1 or more`);
     if (!blank(f, `${p}stringFuseA`) && !(num(f, `${p}stringFuseA`) > 0)) errors.push(`Cable run ${label}: string fuse rating must be a positive number of A`);
+    // 2026-11-29: DC cable route and insulation (optional; both needed for the cable temperature check).
+    const route = str(f, `${p}route`), insulation = str(f, `${p}insulation`).toLowerCase();
+    if (route && !isDcCableRoute(route)) errors.push(`Cable run ${label}: route must be in-array, roof-surface or clear-of-roof`);
+    if (insulation && !(CABLE_INSULATIONS as readonly string[]).includes(insulation)) errors.push(`Cable run ${label}: insulation must be pvc or xlpe`);
     if (str(f, `${p}name`) && out.some((c) => c.name === str(f, `${p}name`))) errors.push(`Cable run ${label}: another run has the same name (names must be unique)`);
     // Review M1: inverters carried, a whole number from 1 to the inverter count.
     const nInv = num(f, 'd.inverterCount'), carried = num(f, `${p}invertersCarried`);
@@ -373,6 +429,8 @@ export function cablesFromForm(f: ProposalForm, errors: string[]): CableRun[] {
       lengthM: num(f, `${p}lengthM`), csaMm2: num(f, `${p}csaMm2`), designCurrentA: num(f, `${p}designCurrentA`), systemV: num(f, `${p}systemV`), tabulatedAmpacityA: num(f, `${p}tabulatedAmpacityA`), ambientFactor: num(f, `${p}ambientFactor`), groupingFactor: num(f, `${p}groupingFactor`), maxDropPct: num(f, `${p}maxDropPct`),
       ...cableKindFromForm(f, p),
       ...(blank(f, `${p}invertersCarried`) ? {} : { invertersCarried: carried }),
+      ...(isDcCableRoute(route) ? { route } : {}),
+      ...((CABLE_INSULATIONS as readonly string[]).includes(insulation) ? { insulation: insulation as CableRun['insulation'] } : {}),
     });
   });
   return out;
@@ -453,6 +511,7 @@ export function formToProposalInput(f: ProposalForm, bomRows: BomRow[], producti
   // Review Q4: units in series of 2.5 or 0 was silently replaced by 1.
   if (!blank(f, 'b.seriesPerString') && !(Number.isInteger(num(f, 'b.seriesPerString')) && num(f, 'b.seriesPerString') >= 1)) errors.push('Battery units in series per string must be a whole number, 1 or more (or blank for 1)');
   const load = loadFromForm(f, errors);
+  mountingError(f, errors);
 
   const cables = cablesFromForm(f, errors);
   const acProtection = acProtectionFromForm(f, cables, errors);
@@ -471,7 +530,7 @@ export function formToProposalInput(f: ProposalForm, bomRows: BomRow[], producti
     ...(battery ? { battery: { entry: battery, units: num(f, 'b.units'), requiredUsableAcKwh: num(f, 'b.requiredUsableAcKwh'), ...(Number.isInteger(num(f, 'b.seriesPerString')) && num(f, 'b.seriesPerString') >= 1 ? { seriesPerString: num(f, 'b.seriesPerString') } : {}) } } : {}),
     design: { modulesPerString: num(f, 'd.modulesPerString'), stringsPerMppt: parseStrings(str(f, 'd.stringsPerMppt')) },
     inverterCount: num(f, 'd.inverterCount'),
-    temps: { recordLowC: num(f, 't.recordLowC'), maxAmbientC: num(f, 't.maxAmbientC'), source: str(f, 't.source') },
+    temps: { recordLowC: num(f, 't.recordLowC'), maxAmbientC: num(f, 't.maxAmbientC'), source: str(f, 't.source'), ...(isMounting(str(f, 't.mounting')) ? { mounting: str(f, 't.mounting') as ThermalModel['mounting'] } : {}), ...modelledFlags(f) },
     cables,
     ...(acProtection ? { acProtection } : {}),
     ...(connectionsFromForm(f) ? { connections: connectionsFromForm(f) } : {}),

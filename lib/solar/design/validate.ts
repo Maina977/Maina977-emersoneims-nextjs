@@ -11,7 +11,10 @@
  * reads from IEC 60364-5-52 for the installation method; it is not built in.
  */
 
-export const SOLAR_DESIGN_ENGINE_VERSION = 'solar-design 1.0.0 (2026-11-14)';
+import { resolveThermal, thermalCellC, thermalText, isMounting, isDcCableRoute, dcCableAmbient, HOT_DESIGN_IRRADIANCE, MODULE_TEMPERATURE_BASIS, MODELLED_TEMPERATURE_MARGIN_PCT, DC_CABLE_ROUTES, DC_CABLE_ROUTE_LABEL, type Mounting, type ThermalModel, type DcCableRoute } from './moduleTemperature';
+import { ambientFactorPvcAir, ambientFactorXlpeAir, AMBIENT_AIR_PVC, AMBIENT_AIR_XLPE } from '../cableCorrections';
+
+export const SOLAR_DESIGN_ENGINE_VERSION = 'solar-design 1.1.0 (2026-11-29)'; // 1.1.0: module temperature by mounting (moduleTemperature.ts)
 
 export interface Module {
   model: string;
@@ -80,6 +83,22 @@ export interface SiteTemps {
   recordLowC: number;
   /** Highest ambient while generating (°C), for hot Vmp. */
   maxAmbientC: number;
+  /**
+   * Module mounting (moduleTemperature.ts), 2026-11-29. Given (or a resolved
+   * `thermal`): the hot cell temperature comes from the PVsyst / Faiman
+   * U-value model for that mounting. Neither given: the datasheet NOCT model
+   * (open rack), as before, for callers that predate the mounting input.
+   */
+  mounting?: Mounting;
+  /** The resolved thermal model (wins over `mounting`), e.g. with an assumed mounting flagged. */
+  thermal?: ThermalModel;
+  /**
+   * Review of 1ff774d8, S1: the record low / high is the weather-year default
+   * (gridded reanalysis), not a station record. A cold-Voc or hot-Vmp PASS
+   * with less than MODELLED_TEMPERATURE_MARGIN_PCT margin is then a WARN.
+   */
+  recordLowModelled?: boolean;
+  maxAmbientModelled?: boolean;
 }
 
 export interface ArrayDesign {
@@ -129,7 +148,18 @@ export interface CableRun {
    * AC checks to pass when the design has more than one inverter.
    */
   invertersCarried?: number;
+  /**
+   * 2026-11-29, DC PV cable (kind dc-pv, dc-string or not stated): where it runs
+   * (moduleTemperature.ts DC_CABLE_ROUTES) and its insulation. With both, the
+   * entered Ca is checked against the Table B.52.14 factor at the MODELLED
+   * cable ambient (check cable-temperature-<name>).
+   */
+  route?: DcCableRoute;
+  insulation?: CableInsulation;
 }
+
+export const CABLE_INSULATIONS = ['pvc', 'xlpe'] as const;
+export type CableInsulation = typeof CABLE_INSULATIONS[number];
 
 export const CABLE_CONDUCTORS = ['copper', 'aluminium'] as const;
 export type CableConductor = typeof CABLE_CONDUCTORS[number];
@@ -168,6 +198,14 @@ export interface Check {
 }
 
 const r2 = (x: number) => Math.round(x * 100) / 100;
+const r4 = (x: number) => Math.round(x * 10000) / 10000;
+
+/** The thermal model of a design: the resolved one, else from the stated mounting, else null (NOCT model). */
+export function thermalOf(module: Pick<Module, 'pmaxW' | 'lengthMm' | 'widthMm'>, temps: SiteTemps): ThermalModel | null {
+  if (temps.thermal) return temps.thermal;
+  if (isMounting(temps.mounting)) return resolveThermal({ mounting: temps.mounting, module });
+  return null;
+}
 const margin = (value: number, limit: number, upper: boolean) => r2(((upper ? limit - value : value - limit) / limit) * 100);
 
 /** IEC 61215/61853 practice: NOCT cell model at 1000 W/m² (conservative for hot Vmp). */
@@ -203,6 +241,7 @@ export function validateStrings(module: Module, inverter: Inverter, design: Arra
   const errors = invalid(module, inverter, design);
   if (!(temps.recordLowC > -60 && temps.recordLowC < 50)) errors.push('Site record low must be a real temperature (°C)');
   if (!(temps.maxAmbientC > temps.recordLowC && temps.maxAmbientC < 60)) errors.push('Maximum ambient must be above the record low and below 60 °C');
+  if (temps.mounting !== undefined && !isMounting(temps.mounting)) errors.push('Mounting must be open-rack, roof-gap or flush');
   if (errors.length) return { valid: false, errors, checks: [], kWp: 0, engineVersion: SOLAR_DESIGN_ENGINE_VERSION };
 
   const n = design.modulesPerString;
@@ -212,15 +251,33 @@ export function validateStrings(module: Module, inverter: Inverter, design: Arra
   // Cold Voc against the lower of the inverter and module maximum.
   const vocCold = module.vocV * (1 + (module.betaVocPct / 100) * (temps.recordLowC - 25)) * n;
   const vMax = Math.min(inverter.maxDcV, module.maxSystemV);
-  checks.push({ id: 'cold-voc', title: 'String Voc at the site record low', verdict: vocCold <= vMax ? 'PASS' : 'REFUSE', value: r2(vocCold), limit: vMax, unit: 'V', marginPct: margin(vocCold, vMax, true),
-    formula: `Voc × (1 + β_Voc × (T_min − 25)) × N = ${module.vocV} × (1 + ${module.betaVocPct}/100 × (${temps.recordLowC} − 25)) × ${n}`, reference: IEC62548,
-    note: vMax === module.maxSystemV && module.maxSystemV < inverter.maxDcV ? 'Limited by the module maximum system voltage' : undefined });
+  // S1: a thin margin on a modelled (reanalysis) record low is not yet a PASS.
+  const coldThin = vocCold <= vMax && !!temps.recordLowModelled && margin(vocCold, vMax, true) < MODELLED_TEMPERATURE_MARGIN_PCT;
+  checks.push({ id: 'cold-voc', title: 'String Voc at the site record low', verdict: vocCold <= vMax ? (coldThin ? 'WARN' : 'PASS') : 'REFUSE', value: r2(vocCold), limit: vMax, unit: 'V', marginPct: margin(vocCold, vMax, true),
+    formula: `Voc × (1 + β_Voc × (T_min − 25)) × N = ${module.vocV} × (1 + ${module.betaVocPct}/100 × (${temps.recordLowC} − 25)) × ${n}; module at the record low ${temps.recordLowC} °C (dawn, no sun)`, reference: IEC62548,
+    note: [vMax === module.maxSystemV && module.maxSystemV < inverter.maxDcV ? 'Limited by the module maximum system voltage' : null, vocCold > vMax ? `Over-voltage on a cold morning: ${r2(vocCold)} V exceeds ${vMax} V (lower of the inverter ${inverter.maxDcV} V and the module ${module.maxSystemV} V); use fewer modules in series` : null,
+      coldThin ? `Only ${margin(vocCold, vMax, true)} % below the limit, and the record low ${temps.recordLowC} °C is the weather-year default, not a station record. A real record low a few degrees colder would push the string over ${vMax} V: confirm the record low from the nearest weather station, or use one module fewer in series` : null].filter(Boolean).join('. ') || undefined });
 
   // Hot Vmp against MPPT minimum, cold Vmp against MPPT maximum.
-  const tCellHot = cellTemperature(temps.maxAmbientC, module.noctC);
+  // 2026-11-29: with a mounting, T_cell is the PVsyst / Faiman U-value model
+  // for that mounting (moduleTemperature.ts); without one, the datasheet NOCT
+  // (open rack) model as before.
+  const thermal = thermalOf(module, temps);
+  const tCellHot = thermal ? thermalCellC(thermal, temps.maxAmbientC, HOT_DESIGN_IRRADIANCE) : cellTemperature(temps.maxAmbientC, module.noctC);
+  const tCellText = thermal
+    ? `T_cell = T_max + α × G × (1 − η) ÷ U_c = ${temps.maxAmbientC} + ${thermal.alpha} × ${HOT_DESIGN_IRRADIANCE} × (1 − ${r4(thermal.efficiency)}) ÷ ${thermal.ucWm2K} = ${r2(tCellHot)} °C (modelled, ${thermal.mounting})`
+    : `T_cell = T_amb + (NOCT − 20)/800 × 1000 = ${r2(tCellHot)} °C (NOCT model, open rack; mounting not given)`;
   const vmpHot = module.vmpV * (1 + (module.betaVmpPct / 100) * (tCellHot - 25)) * n;
-  checks.push({ id: 'hot-vmp', title: 'String Vmp at the hottest cell temperature', verdict: vmpHot >= inverter.mpptMinV ? 'PASS' : 'REFUSE', value: r2(vmpHot), limit: inverter.mpptMinV, unit: 'V', marginPct: margin(vmpHot, inverter.mpptMinV, false),
-    formula: `Vmp × (1 + β_Vmp × (T_cell − 25)) × N; T_cell = T_amb + (NOCT − 20)/800 × 1000 = ${r2(tCellHot)} °C`, reference: IEC62548 });
+  if (thermal) {
+    checks.push({ id: 'module-temperature', title: 'Modelled module temperature at the record high (1000 W/m²)', verdict: thermal.mountingAssumed ? 'WARN' : 'PASS', value: r2(tCellHot), limit: NaN, unit: '°C', marginPct: NaN,
+      formula: tCellText, reference: MODULE_TEMPERATURE_BASIS,
+      note: `${thermalText(thermal)} Cold checks use T_module = record low ${temps.recordLowC} °C (dawn, no sun).${thermal.mountingAssumed ? ' The mounting was not chosen: choose it to confirm the hot-voltage check, the energy estimate and the DC cable rating.' : ''}` });
+  }
+  const hotThin = vmpHot >= inverter.mpptMinV && !!temps.maxAmbientModelled && margin(vmpHot, inverter.mpptMinV, false) < MODELLED_TEMPERATURE_MARGIN_PCT;
+  checks.push({ id: 'hot-vmp', title: 'String Vmp at the hottest cell temperature', verdict: vmpHot >= inverter.mpptMinV ? (hotThin ? 'WARN' : 'PASS') : 'REFUSE', value: r2(vmpHot), limit: inverter.mpptMinV, unit: 'V', marginPct: margin(vmpHot, inverter.mpptMinV, false),
+    formula: `Vmp × (1 + β_Vmp × (T_cell − 25)) × N = ${module.vmpV} × (1 + ${module.betaVmpPct}/100 × (${r2(tCellHot)} − 25)) × ${n}; ${tCellText}`, reference: IEC62548,
+    ...(vmpHot < inverter.mpptMinV ? { note: `At ${r2(tCellHot)} °C the string falls below the MPPT minimum and the inverter can lose the power point on hot afternoons: add modules in series${thermal ? ' or improve ventilation behind the array' : ''}` }
+      : hotThin ? { note: `Only ${margin(vmpHot, inverter.mpptMinV, false)} % above the MPPT minimum, and the high ${temps.maxAmbientC} °C is the weather-year default, not a station record. A hotter real afternoon would take the string below ${inverter.mpptMinV} V: confirm the record high from the nearest weather station, or add a module in series` } : {}) });
   const vmpCold = module.vmpV * (1 + (module.betaVmpPct / 100) * (temps.recordLowC - 25)) * n;
   checks.push({ id: 'cold-vmp', title: 'String Vmp at the site record low', verdict: vmpCold <= inverter.mpptMaxV ? 'PASS' : 'REFUSE', value: r2(vmpCold), limit: inverter.mpptMaxV, unit: 'V', marginPct: margin(vmpCold, inverter.mpptMaxV, true),
     formula: `Vmp × (1 + β_Vmp × (T_min − 25)) × N`, reference: IEC62548 });
@@ -301,6 +358,46 @@ export function checkCable(c: CableRun): { checks: Check[]; errors: string[] } {
       ...(notes.length ? { note: notes.join('. ') } : {}) };
   }
   return { errors, checks: [ampacity, vdrop] };
+}
+
+const isDcPv = (c: CableRun) => c.kind === undefined || c.kind === 'dc-pv' || c.kind === 'dc-string';
+
+/**
+ * 2026-11-29: a DC PV cable's ambient factor against its MODELLED temperature.
+ * Cable ambient by route (moduleTemperature.ts dcCableAmbient: behind the
+ * modules = the modelled module temperature at T_max and 1000 W/m²; on a sunlit
+ * roof = T_max + 33 °C; clear of the roof = T_max); Ca from IEC 60364-5-52
+ * Table B.52.14 for the insulation (next tabulated temperature at or above).
+ * The entered Ca above that factor: REFUSE (the capacity check used a rating
+ * the cable does not have there). Route or insulation not stated: WARN, not
+ * checked, with the modelled values for each route. Non-PV cables, and runs
+ * with no kind, route or insulation (possibly legacy AC runs): no check.
+ */
+export function cableTemperatureCheck(c: CableRun, temps: SiteTemps, thermal: ThermalModel): Check | null {
+  if (!isDcPv(c)) return null;
+  // Review of 1ff774d8, N3: a run with no kind and no route or insulation may be a legacy AC
+  // run; it gets no PV cable-temperature check (a PV run states its kind or its route).
+  if (c.kind === undefined && c.route === undefined && c.insulation === undefined) return null;
+  const id = `cable-temperature-${c.name}`, title = `${c.name}: Ca at the modelled cable temperature`;
+  const reference = 'IEC 60364-5-52 Table B.52.14 (ambient correction); cable temperature modelled (moduleTemperature.ts)';
+  const caAt = (ins: CableInsulation, t: number) => (ins === 'pvc' ? ambientFactorPvcAir(t) : ambientFactorXlpeAir(t));
+  if (!isDcCableRoute(c.route) || !(CABLE_INSULATIONS as readonly string[]).includes(c.insulation as string)) {
+    const each = DC_CABLE_ROUTES.map((r) => `${DC_CABLE_ROUTE_LABEL[r]} ${dcCableAmbient(r, temps.maxAmbientC, thermal).ambientC} °C`).join('; ');
+    return { id, title, verdict: 'WARN', value: NaN, limit: NaN, unit: '', marginPct: NaN, formula: 'not checked', reference,
+      note: `${!isDcCableRoute(c.route) ? 'Cable route' : 'Insulation (pvc or xlpe)'} not stated: the entered Ca ${c.ambientFactor} is NOT checked against the cable's temperature. Modelled cable ambient by route: ${each}` };
+  }
+  const amb = dcCableAmbient(c.route, temps.maxAmbientC, thermal);
+  const ins = c.insulation as CableInsulation;
+  const need = caAt(ins, amb.ambientC);
+  if (need === undefined) {
+    const top = Math.max(...Object.keys(ins === 'pvc' ? AMBIENT_AIR_PVC : AMBIENT_AIR_XLPE).map(Number));
+    return { id, title, verdict: 'REFUSE', value: amb.ambientC, limit: top, unit: '°C', marginPct: margin(amb.ambientC, top, true),
+      formula: amb.text, reference, note: `${ins.toUpperCase()} has no tabulated rating at the modelled ${amb.ambientC} °C: route the cable clear of the modules and roof, or use a cable rated for it with the maker's factor` };
+  }
+  const ok = c.ambientFactor <= need + 1e-9;
+  return { id, title, verdict: ok ? 'PASS' : 'REFUSE', value: c.ambientFactor, limit: need, unit: '', marginPct: margin(c.ambientFactor, need, true),
+    formula: `${amb.text}; Ca(${ins.toUpperCase()}, ${amb.ambientC} °C) = ${need}; entered Ca ${c.ambientFactor}`, reference,
+    ...(ok ? {} : { note: `The capacity check used Ca ${c.ambientFactor}; at the modelled ${amb.ambientC} °C the table gives ${need}. Re-rate the cable with Ca ${need}` }) };
 }
 
 /** Review A3: the copper ρ is cited as a value to be confirmed (the Annex G value has not been read). */

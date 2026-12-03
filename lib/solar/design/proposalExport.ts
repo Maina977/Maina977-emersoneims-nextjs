@@ -16,6 +16,20 @@ import { SLD_FONT, sldRows, TBS } from './sld';
 import { shadingRows, SHADING_HEAD } from './shading';
 export { shadingRows };
 
+/** Site and MODELLED module temperatures (2026-11-29), one source for the Excel sheet and the PDF table. */
+export function temperatureRows(p: Proposal): Array<[string, string]> {
+  const t = p.temperature;
+  if (!t) return [['Temperatures', 'not stated by this proposal (built before 2026-11-29)']];
+  return [
+    ['Site record low (°C)', `${t.recordLowC}${t.recordLowModelled ? ' (modelled: weather-year default, not a station record)' : ''}`], ['Site high while generating (°C)', `${t.maxAmbientC}${t.maxAmbientModelled ? ' (modelled: weather-year default, not a station record)' : ''}`], ['Source of the site temperatures', t.source],
+    ['Module mounting', `${t.mountingLabel}${t.mountingAssumed ? ' (ASSUMED, not chosen)' : ''}`], ['Why this mounting', t.mountingBasis],
+    ['Thermal loss factor U_c (W/m²K)', `${t.ucWm2K}`], ['Module efficiency η', `${t.efficiency} (${t.efficiencySource})`],
+    ['Module temperature at the record low (°C, modelled)', `${t.coldModuleC} (dawn, no sun)`], ['Module temperature at the high, 1000 W/m² (°C, modelled)', `${t.hotModuleC}`],
+    ['Model', t.basis], ['Energy simulation temperature model', t.productionModel ?? 'not stated by the production result'],
+    ['Note', 'Modelled values, not measurements. Wind cooling is ignored (conservative).'],
+  ];
+}
+
 /**
  * jsPDF's built-in Helvetica covers only the WinAnsi character set. A character
  * outside it (≥, ≤, −, →, Greek letters...) corrupts the rest of that text run,
@@ -51,6 +65,8 @@ export async function proposalToXlsx(p: Proposal): Promise<Buffer> {
     ['Client', p.client.name], ['Site', p.client.siteAddress], ['Coordinates', `${p.client.lat}, ${p.client.lon}`],
     ['Mounting', p.site?.mounting ?? 'not entered'], ['Elevation (m)', p.site?.elevationM ?? 'not entered'], ['Usable area (m²)', p.site?.usableAreaM2 ?? 'not entered'], ['Site details source', p.site?.source || '—'], ['Site details provenance', p.site ? siteProvenanceText(p.site) : '—'], [],
     ['DC capacity (kWp)', p.system.dcKwp], ['AC capacity (kW)', p.system.acKw], ['Modules', p.system.modules], ['Strings', p.system.strings], ['Battery (kWh nominal)', p.system.batteryKwh ?? '—'], [],
+    ['Module mounting', p.temperature ? `${p.temperature.mountingLabel}${p.temperature.mountingAssumed ? ' (assumed)' : ''}` : 'not stated'],
+    ['Modelled module temperature (°C)', p.temperature ? `${p.temperature.coldModuleC} at the record low, ${p.temperature.hotModuleC} at the high in full sun (modelled)` : 'not stated'], [],
     ['Year-1 energy (kWh)', p.energy.year1Kwh], ['Used on site, year 1 (kWh)', p.energy.usefulYear1Kwh ?? 'unknown'], ['Exported, year 1 (kWh)', p.energy.exportYear1Kwh], ['Clipped (kWh)', p.energy.clippedKwh], ['Specific yield (kWh/kWp)', p.energy.specificYield], ['Performance ratio', p.energy.performanceRatio], ['Energy source', p.energy.source], [],
     ['Capital cost', kes(p.costing.capexKes)],
     ['NPV', p.finance ? kes(p.finance.npvKes) : '—'], ['IRR (%)', p.finance?.irrPct ?? '—'], ['Simple payback (years)', p.finance?.simplePaybackYears ?? '—'], ['LCOE (KES/kWh)', p.finance?.lcoeKesPerKwh ?? '—'], [],
@@ -63,8 +79,11 @@ export async function proposalToXlsx(p: Proposal): Promise<Buffer> {
   sum.getRow(2).font = { bold: true, color: { argb: issued(p) ? 'FF1B7F3A' : 'FFB00020' } };
 
   const chk = wb.addWorksheet('Design checks');
-  chk.addRow(['Check', 'Verdict', 'Value', 'Limit', 'Unit', 'Margin %', 'Formula', 'Reference']);
-  p.checks.forEach((c) => chk.addRow([c.title, c.verdict, c.value, c.limit, c.unit, c.marginPct, c.formula, c.reference]));
+  chk.addRow(['Check', 'Verdict', 'Value', 'Limit', 'Unit', 'Margin %', 'Formula', 'Reference', 'Note']);
+  p.checks.forEach((c) => chk.addRow([c.title, c.verdict, c.value, c.limit, c.unit, c.marginPct, c.formula, c.reference, c.note ?? '']));
+  // 2026-11-29: the site and modelled module temperatures the checks used, under the checks (sheet list unchanged).
+  chk.addRow([]); chk.addRow(['Temperatures (modelled)']).font = { bold: true };
+  temperatureRows(p).forEach((r) => chk.addRow(r));
 
   const sch = wb.addWorksheet('Equipment & costs');
   sch.addRow(['Item', 'Model', 'Qty', 'Unit', 'Rate (KES)', 'Rate source', 'Rate date', 'Amount (KES)']);
@@ -114,6 +133,7 @@ export function proposalToPdf(p: Proposal): Uint8Array {
     ['Year-1 energy', `${p.energy.year1Kwh.toLocaleString('en-KE')} kWh (specific yield ${p.energy.specificYield} kWh/kWp, PR ${p.energy.performanceRatio})`], ['Used on site, year 1', p.energy.usefulYear1Kwh === null ? 'unknown' : `${p.energy.usefulYear1Kwh.toLocaleString('en-KE')} kWh`],
     ['Capital cost', kes(p.costing.capexKes)], ['NPV / IRR', p.finance ? `${kes(p.finance.npvKes)} / ${p.finance.irrPct ?? '—'} %` : '—'], ['Simple payback', p.finance?.simplePaybackYears != null ? `${p.finance.simplePaybackYears} years` : '—'], ['LCOE', p.finance ? `KES ${p.finance.lcoeKesPerKwh}/kWh` : '—'],
   ]), styles: { fontSize: 9 } });
+  autoTable(doc, { head: [['Temperatures (modelled)', '']], body: safeRows(temperatureRows(p)), styles: { fontSize: 8 } });
   autoTable(doc, { head: [['Design check', 'Verdict', 'Value', 'Limit', 'Reference']], body: safeRows(p.checks.map((c) => [c.title, c.verdict, `${c.value} ${c.unit}`, `${c.limit} ${c.unit}`, c.reference])), styles: { fontSize: 8 } });
   autoTable(doc, { head: [['Item', 'Model', 'Qty', 'Rate', 'Source / date', 'Amount']], body: safeRows(p.costing.lines.map((l) => [l.item, l.model, `${l.quantity} ${l.unit}`, l.rate ? kes(l.rate.valueKes) : REQUEST_QUOTATION, l.rate ? `${l.rate.source}, ${l.rate.date}` : '', kes(l.amountKes)])), styles: { fontSize: 8 } });
   if (p.shading) {

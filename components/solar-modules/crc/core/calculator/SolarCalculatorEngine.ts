@@ -16,7 +16,7 @@ import {
   PANEL_KES_PER_W, PV_KES_PER_KWP_BANDS, BATTERY_KES_PER_KWH, INSTALLATION_FACTOR,
   tieredKes, inverterBands, pricesVerified, type SizingResult, type SystemType,
 } from '@/lib/solar/sizing';
-import { resolveConditions, cableBasisText, type CableConditions } from '@/lib/solar/cableCorrections';
+import { resolveConditions, cableBasisText, type CableConditions, type PvCableConditions } from '@/lib/solar/cableCorrections';
 
 // ==================== TYPES ====================
 
@@ -177,7 +177,17 @@ const breakerFor = (designA: number) => BREAKERS_A.find((b) => b >= designA) ?? 
 
 // ==================== ENGINE ====================
 
+/** Shown with the PV string size when no mounting or cable route was chosen (2026-11-29). */
+export const PV_CABLE_AIR_ONLY_NOTE = 'Rated at the air temperature only: choose the array mounting and the PV cable route to rate it at the modelled rooftop / behind-module temperature, which is usually hotter.';
+
 export class SolarCalculatorEngine {
+  /**
+   * PV string cable route and array mounting (2026-11-29). Set: the PV string cable is rated at
+   * the modelled cable ambient (lib/solar/design/moduleTemperature.ts) with the 90 °C XLPE factor.
+   * Not set: rated at the site air temperature, as before, and the basis says so.
+   */
+  pvCable?: PvCableConditions;
+
   /** Daily energy and a simultaneous peak (largest load plus half of the others). */
   calculateLoadProfile(appliances: Appliance[]): LoadProfile {
     const bad = appliances.find((a) => !(a.wattage > 0 && a.wattage <= 50_000) || !(a.dailyHours >= 0 && a.dailyHours <= 24) || !(Number.isInteger(a.quantity) && a.quantity >= 1 && a.quantity <= 500));
@@ -220,8 +230,12 @@ export class SolarCalculatorEngine {
   }
 
   /** Wiring for a 48 V battery system: string, battery and AC cables. */
-  generateWiringSpecs(s: SizingResponse, conditions: CableConditions = {}): WiringSpec[] {
+  generateWiringSpecs(s: SizingResponse, conditionsIn: CableConditions = {}): WiringSpec[] {
     const specs: WiringSpec[] = [];
+    // The PV cable conditions apply to the PV string only; battery and AC cables stay at the air temperature.
+    const { pvCable: pvGiven, ...conditions } = conditionsIn;
+    const pvRoute = pvGiven ?? this.pvCable;
+    const pvConditions: CableConditions = pvRoute ? { ...conditions, pvCable: pvRoute } : conditions;
     // 550 W module: Isc about 14 A, Vmp about 41.6 V. Up to 9 in series keeps
     // Voc at 10 °C under a typical 500 V MPPT input.
     const perString = Math.min(9, Math.max(s.panels >= 4 ? 4 : s.panels, Math.ceil(s.panels / Math.ceil(s.panels / 9))));
@@ -233,7 +247,7 @@ export class SolarCalculatorEngine {
     // above the module's maximum series fuse (typically 25-30 A).
     const stringFuse = BREAKERS_A.find((b) => b >= 14 * 1.5) ?? 25;
     const pvIn = Math.max(stringA, stringFuse);
-    const pvSized = sizeConductor(pvIn, 25, perString * 41.6, 1.5, conditions);
+    const pvSized = sizeConductor(pvIn, 25, perString * 41.6, 1.5, pvConditions);
     // Never below 4 mm² for PV strings: state the rating of the size actually shown.
     const pvMin = AMPACITY_A.find(([mm2]) => mm2 === 4)![1];
     const pv = pvSized && pvSized.mm2 < 4 ? { ...pvSized, mm2: 4, izTabA: pvMin, izA: pvMin * pvSized.ca * pvSized.cg } : pvSized;
@@ -242,7 +256,7 @@ export class SolarCalculatorEngine {
       cableSize: pv ? String(pv.mm2) : '—', cableType: 'PV1-F / H1Z2Z2-K solar cable', colors: ['Red (+)', 'Black (−)'],
       breaker: strings > 2 ? `${stringFuse} A gPV fuse per string (≥ 1.5 × Isc; check the module's maximum series fuse)` : 'DC isolator', disconnect: true,
       notes: 'UV-rated cable, MC4 connectors of one make; DC isolator at the inverter',
-      sizingBasis: conductorBasis(pv, pvIn, conditions),
+      sizingBasis: conductorBasis(pv, pvIn, pvConditions) + (pvRoute ? '' : ` ${PV_CABLE_AIR_ONLY_NOTE}`),
     });
     if (s.batteryKwh > 0) {
       const battA = ((s.inverterKw * 1000) / (48 * 0.9)) * 1.25;

@@ -3,6 +3,7 @@ import SolarCalculatorEngine, { Location, Appliance, CalculationResult, SizingRe
 import { core } from '../../src/services/api';
 import { KENYA_TOWNS, REQUEST_QUOTATION, REQUEST_QUOTATION_NOTE, type SystemType } from '@/lib/solar/sizing';
 import { DiagnosticEngine } from '../../core/calculator/DiagnosticEngine';
+import { MOUNTINGS, MOUNTING_INFO, DC_CABLE_ROUTES, DC_CABLE_ROUTE_LABEL, isMounting, isDcCableRoute } from '@/lib/solar/design/moduleTemperature';
 import { QualityAssessmentEngine } from '../../core/calculator/QualityAssessmentEngine';
 import SunWeatherEngine, { WeatherData, SunPosition } from '../../core/calculator/SunWeatherEngine';
 import { RoofShadingEngine, ShadingObject, RoofSpecification } from '../../core/calculator/RoofShadingEngine';
@@ -41,6 +42,9 @@ export const AdvancedSolarCalculator: React.FC = () => {
   const [tariff, setTariff] = useState('');
   // Site design ambient for the cable ratings (review 328c44aa, M4): blank = assumed 40 °C.
   const [siteAmbient, setSiteAmbient] = useState('');
+  // PV string cable (2026-11-29): array mounting and cable route; blank = rated at the air temperature only (stated).
+  const [pvMounting, setPvMounting] = useState('');
+  const [pvRoute, setPvRoute] = useState('');
   const [calcBusy, setCalcBusy] = useState(false);
   const [calcError, setCalcError] = useState<string | null>(null);
 
@@ -116,6 +120,7 @@ export const AdvancedSolarCalculator: React.FC = () => {
       if (!s || typeof s.pvKwp !== 'number') throw new Error((s as any)?.error || 'The calculator did not answer. Try again.');
       const amb = siteAmbient.trim() === '' ? undefined : Number(siteAmbient);
       if (amb !== undefined && !(Number.isFinite(amb) && amb >= 0 && amb <= 60)) throw new Error('Site design ambient must be between 0 and 60 °C, or blank for the assumed 40 °C.');
+      calculator.pvCable = pvMounting || pvRoute ? { ...(isMounting(pvMounting) ? { mounting: pvMounting } : {}), ...(isDcCableRoute(pvRoute) ? { route: pvRoute } : {}) } : undefined;
       setCalculationResult(calculator.buildResult(location, load, s, { ambientC: amb }));
     } catch (e: any) {
       setCalcError(e?.message || String(e));
@@ -215,6 +220,20 @@ export const AdvancedSolarCalculator: React.FC = () => {
           <div className="form-group">
             <label htmlFor="ac-ambient">Site design ambient for cables (°C, blank = assumed 40)</label>
             <input id="ac-ambient" type="number" min="0" max="60" value={siteAmbient} onChange={(e) => setSiteAmbient(e.target.value)} placeholder="hottest air around the cable runs" />
+          </div>
+          <div className="form-group">
+            <label htmlFor="ac-pv-mounting">Array mounting (for the PV cable temperature)</label>
+            <select id="ac-pv-mounting" value={pvMounting} onChange={(e) => setPvMounting(e.target.value)}>
+              <option value="">— not chosen (PV cable rated at the air temperature)</option>
+              {MOUNTINGS.map((m) => <option key={m} value={m}>{MOUNTING_INFO[m].label}</option>)}
+            </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="ac-pv-route">PV cable route (hottest part of the run)</label>
+            <select id="ac-pv-route" value={pvRoute} onChange={(e) => setPvRoute(e.target.value)}>
+              <option value="">— not chosen{pvMounting ? ' (assumed from the mounting)' : ''}</option>
+              {DC_CABLE_ROUTES.map((r) => <option key={r} value={r}>{DC_CABLE_ROUTE_LABEL[r]}</option>)}
+            </select>
           </div>
           <div className="form-group">
             <label htmlFor="ac-lat">Latitude</label>
