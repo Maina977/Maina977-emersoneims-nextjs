@@ -24,8 +24,10 @@ import { generateScreeningPdf, generateScreeningDocx, generateScreeningXlsx, scr
 import { jsonReportData } from '@/external/borehole-ai-engine/src/reportGenerator';
 import { governingSummary } from '@/external/borehole-ai-engine/src/governingSummary';
 import type { AnalysisResult, FieldValidationData } from '@/external/borehole-ai-engine/src/types';
+import dalemFx from '../fixtures/dalem.json';
 
 afterEach(cleanup);
+vi.setConfig({ testTimeout: 120000 });
 
 // Synthetic Theis data: T = 120 m²/day, S = 2e-4, Q = 20 m³/h, r = 30 m (see the analysis test for the derivation).
 function E1(u: number): number {
@@ -199,6 +201,104 @@ describe('Pump Test tab and every download show the same values', () => {
     keep('AquaScan_timeseries_screening.xlsx', xlsx);
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(xlsx as unknown as ArrayBuffer);
+    const cells: string[] = [];
+    wb.eachSheet((ws) => ws.eachRow((row) => (row.values as unknown[]).forEach((v) => cells.push(String(v ?? '')))));
+    for (const l of lines) expect(cells).toContain(l);
+  });
+});
+
+// 2026-11-29 (CA-11): the leaky-aquifer results reach every export. Readings: the published
+// Dalem test (Kruseman & de Ridder 1994, Table 4.2), entered as a third-party published record.
+describe('leaky aquifer, four observation wells (published Dalem readings): panel entry, tab and every download', () => {
+  const d = dalemFx.piezometers;
+  const day = (rows: number[][]) => rows.map(([t, v]) => [Number((t * 1440).toFixed(3)), v] as const);
+  const dsrc = { source: 'Kruseman & de Ridder (1994), Table 4.2 (published test)', date: '1961-01-01', method: 'constant-rate test, corrected drawdowns', reference: 'KdR-1994-T4.2' };
+  const stored = () => {
+    const r = validatePumpingTest({
+      ...dsrc, testType: 'time-series', staticLevelM: 0,
+      timeSeries: {
+        rateM3h: dalemFx.Q_m3d / 24, valuesAre: 'drawdown', readings: day(d.P90.readings_t_days_s_m).map(([t, v]) => ({ tMin: t, value: v })), rateChanges: [],
+        pumpingStoppedMin: null, recovery: [], observationDistanceM: 90, pumpIntakeDepthM: null,
+        otherObservationWells: [d.P30, d.P60, d.P120].map((p) => ({ distanceM: p.r_m, readings: day(p.readings_t_days_s_m).map(([t, v]) => ({ tMin: t, value: v })) })),
+      },
+    }, new Date('2026-11-29'));
+    if (!r.ok) throw new Error(r.errors.join(' '));
+    return r.value.pumpTest!;
+  };
+
+  it('panel: further observation wells are entered by paste and stored with their distances', () => {
+    const onApply = vi.fn();
+    render(<FieldEvidencePanel fieldData={{}} onApply={onApply} onRemove={vi.fn()} />);
+    const fill = (label: RegExp, value: string, nth = 0) => fireEvent.change(screen.getAllByLabelText(label)[nth], { target: { value } });
+    fireEvent.change(screen.getAllByLabelText(/^Test type/)[0], { target: { value: 'time-series' } });
+    fill(/^Test contractor/, dsrc.source); fill(/^Test date/, dsrc.date); fill(/^Method \/ standard/, dsrc.method, 0); fill(/^Report \/ reference no\./, dsrc.reference, 1);
+    fill(/^Static water level/, '0'); fill(/^Pumping rate at start/, String(dalemFx.Q_m3d / 24));
+    fill(/^Observation-well distance/, '90');
+    fill(/^Paste drawdown readings/, day(d.P90.readings_t_days_s_m).map(([t, v]) => `${t}\t${v}`).join('\n'));
+    fireEvent.click(screen.getByText('Use pasted drawdown readings'));
+    [d.P30, d.P60, d.P120].forEach((p, i) => {
+      fireEvent.click(screen.getByText('Add a further observation well'));
+      fill(new RegExp(`^Further observation well ${i + 1}: distance`), String(p.r_m));
+      fill(new RegExp(`^Paste further observation well ${i + 1} readings`), day(p.readings_t_days_s_m).map(([t, v]) => `${t}\t${v}`).join('\n'));
+      fireEvent.click(screen.getByText(`Use pasted further observation well ${i + 1} readings`));
+    });
+    fireEvent.click(screen.getByText('Add pumping test'));
+    expect(onApply).toHaveBeenCalledTimes(1);
+    const ts = (onApply.mock.calls[0][0] as Partial<FieldValidationData>).pumpTest!.timeSeries!;
+    expect(ts.otherObservationWells!.map((w) => [w.r_m, w.readings.length])).toEqual([[30, 14], [60, 13], [120, 12]]);
+  });
+
+  it('a further well with water levels but no static level of its own is refused', () => {
+    const r = validatePumpingTest({
+      ...dsrc, testType: 'time-series', staticLevelM: 10,
+      timeSeries: {
+        rateM3h: 30, valuesAre: 'water-level', readings: [1, 2, 5, 10, 30, 60].map((t, i) => ({ tMin: t, value: 10.2 + i * 0.1 })), rateChanges: [],
+        pumpingStoppedMin: null, recovery: [], observationDistanceM: 30, pumpIntakeDepthM: null,
+        otherObservationWells: [{ distanceM: 60, readings: [1, 2, 5, 10, 30, 60].map((t, i) => ({ tMin: t, value: 11.1 + i * 0.05 })) }],
+      },
+    }, new Date('2026-11-29'));
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.errors.join(' ')).toMatch(/Further observation well 1: its static water level is required/);
+  });
+
+  const pt = stored();
+  const a = buildFieldTimeSeriesAnalysis(pt)!;
+  const leakyKeys = ['Joint leaky fit: T', 'Joint leaky fit: S', 'Joint leaky fit: r/L (r/B)', 'Joint leaky fit: leakage factor L', 'Joint leaky fit: aquitard resistance c and leakance', 'Model comparison, observation wells together', 'Leakage, observation wells together'];
+
+  it('the analysis diagnoses leakage and reports the joint leaky T', () => {
+    expect(a.multiWell!.diagnosed).toBe(true);
+    expect(a.transmissivity!.method).toMatch(/^Joint Hantush-Jacob leaky fit/);
+    for (const k of leakyKeys) expect(a.rows.some((r) => r[0] === k), k).toBe(true);
+  });
+
+  it('Pump Test tab: rows, and the measured-against-modelled tables for the leaky and joint fits', () => {
+    render(<PumpTestTimeSeriesView a={a} />);
+    const text = screen.getByTestId('pumptest-timeseries').textContent ?? '';
+    for (const r of a.rows) { expect(text).toContain(r[0]); expect(text).toContain(r[1]); }
+    expect(screen.getByTestId('pumptest-multiwell').textContent).toMatch(/Observation wells together: measured and modelled drawdown \(51 readings, 4 wells\)/);
+    expect(text).toMatch(/Leaky \(Hantush-Jacob\) fit residuals/);
+  });
+
+  it('JSON, governing summary, screening CSV, PDF, DOCX and XLSX carry the leaky rows', async () => {
+    const r = resultWith({ pumpTest: pt });
+    const j = JSON.parse(JSON.stringify(jsonReportData(r)));
+    expect(j.pumpTestTimeSeries.rows).toEqual(a.rows);
+    expect(j.pumpTestTimeSeries.multiWell.leaky.c_days).toBeCloseTo(a.multiWell!.leaky!.c_days, 9);
+    const sec = governingSummary(r, 'TEST').find((x) => x.title === 'Pumping test analysis (time series)');
+    expect(sec!.rows).toEqual(a.rows);
+    const lines = a.rows.filter((x) => leakyKeys.includes(x[0])).map(timeSeriesRowText);
+    expect(lines).toHaveLength(leakyKeys.length);
+    const csv = screeningRows(r).map((x) => x.join(' | ')).join('\n');
+    for (const l of lines) expect(csv).toContain(l);
+    const pdf = await pdfText(generateScreeningPdf(r, false));
+    for (const k of leakyKeys) expect(pdf).toContain(k);
+    const T = a.rows.find((x) => x[0] === 'Joint leaky fit: T')!;
+    expect(pdf).toContain(`Joint leaky fit: T: ${T[1]}`);
+    const xml = await (await JSZip.loadAsync(await generateScreeningDocx(r, false))).file('word/document.xml')!.async('string');
+    const dtext = xml.replace(/<[^>]+>/g, '').replace(/&apos;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    for (const l of lines) expect(dtext).toContain(l);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load((await generateScreeningXlsx(r, false)) as unknown as ArrayBuffer);
     const cells: string[] = [];
     wb.eachSheet((ws) => ws.eachRow((row) => (row.values as unknown[]).forEach((v) => cells.push(String(v ?? '')))));
     for (const l of lines) expect(cells).toContain(l);

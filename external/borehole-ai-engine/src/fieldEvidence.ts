@@ -47,6 +47,11 @@ export interface TimeSeriesEntry {
   recovery: { tPrimeMin: number | null; value: number | null }[];
   observationDistanceM: number | null;
   pumpIntakeDepthM: number | null;
+  /**
+   * Further observation wells read during the same test (optional, 2026-11-29). Values follow
+   * valuesAre; with water levels each well needs its own static level (wells differ).
+   */
+  otherObservationWells?: { distanceM: number | null; staticLevelM?: number | null; readings: { tMin: number | null; value: number | null }[] }[];
 }
 
 export interface PumpingTestEntry extends SourceEntry {
@@ -246,6 +251,19 @@ export function validatePumpingTest(e: PumpingTestEntry, now = new Date()): Entr
       pumpIntakeDepth_m: t.pumpIntakeDepthM ?? null,
       staticWaterLevel_m: finite(swl) ? swl : NaN,
     };
+    // Further observation wells: blank wells (no distance, no readings) are ignored.
+    const others = (t.otherObservationWells ?? []).filter((w) => w.distanceM != null || w.readings.some((r) => !isBlank([r.tMin, r.value])));
+    if (others.length) {
+      series.otherObservationWells = others.map((w, k) => {
+        const own = w.staticLevelM;
+        if (t.valuesAre === 'water-level' && !finite(own)) errors.push(`Further observation well ${k + 1}: its static water level is required to convert water levels to drawdown.`);
+        const conv = (v: number | null) => (finite(v) ? (t.valuesAre === 'water-level' ? (finite(own) ? v - (own as number) : NaN) : v) : NaN);
+        return {
+          r_m: finite(w.distanceM) ? w.distanceM : NaN,
+          readings: w.readings.filter((r) => !isBlank([r.tMin, r.value])).map((r) => ({ t_min: finite(r.tMin) ? r.tMin : NaN, s_m: Math.round(conv(r.value) * 1e6) / 1e6 })),
+        };
+      });
+    }
     if (t.valuesAre === 'water-level' && !finite(swl)) errors.push('Water levels are converted to drawdown with the static water level, which is required.');
     const v = validateTimeSeries(series);
     if (!v.ok) errors.push(...v.errors.filter((x) => !/^Static water level/.test(x) || finite(swl)));

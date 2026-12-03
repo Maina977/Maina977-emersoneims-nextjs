@@ -3116,9 +3116,15 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     const ts = result.pumpTestTimeSeries;
     checkSpace(40);
     doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(220, 38, 38);
-    doc.text('27. Pump Test Analysis (Theis / Cooper-Jacob)', margin, y); y += 8;
+    doc.text('27. Pump Test Analysis (Theis / Cooper-Jacob / Hantush-Jacob leaky)', margin, y); y += 8;
     doc.setFontSize(8); doc.setFont('helvetica', 'italic'); doc.setTextColor(100, 100, 100);
-    doc.text(ts.status === 'analysed' ? 'Field pumping test entered as timed readings (time series), analysed from the readings entered.' : 'Field pumping test entered as timed readings (time series): INSUFFICIENT EVIDENCE for an aquifer interpretation.', margin, y); y += 7;
+    doc.text(ts.status === 'analysed' ? 'Field pumping test entered as timed readings (time series), analysed from the readings entered.' : 'Field pumping test entered as timed readings (time series): INSUFFICIENT EVIDENCE for an aquifer interpretation.', margin, y); y += 4;
+    // 2026-11-29 (CA-11): say whether leakage was found, and how each row is labelled.
+    const leakNote = ts.multiWell?.diagnosed || ts.leakage?.diagnosed
+      ? `Leakage through a confining layer was diagnosed (${ts.multiWell?.diagnosed ? `${ts.multiWell.wells.length} observation wells together` : 'from the main record'}); the leaky-aquifer results are used and the confined-model values are shown for comparison only.`
+      : ts.leakage || ts.multiWell ? 'The readings were also tested for leakage through a confining layer (leaky-aquifer model); none was diagnosed.' : '';
+    if (leakNote) { doc.text(doc.splitTextToSize(leakNote, pageW - margin * 2), margin, y); y += 4 * doc.splitTextToSize(leakNote, pageW - margin * 2).length; }
+    doc.text('[Measured] = as entered from the test record; [Modelled estimate] = calculated by AquaScan from those readings.', margin, y); y += 6;
     autoTable(doc, {
       startY: y, margin: { left: margin, right: margin },
       head: [['Item', 'Value', 'Basis']],
