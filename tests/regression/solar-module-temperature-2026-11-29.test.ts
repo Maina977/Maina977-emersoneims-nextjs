@@ -4,7 +4,7 @@
  * Model: PVsyst constant thermal-loss model (Faiman 2008 form, U_v = 0):
  *   T_cell = T_amb + α·G·(1 − η) / U_c,  α = 0.9,  U_c = 29 / 20 / 15 W/m²K
  *   (open rack / roof with air gap / flush or insulated back; PVsyst 7 Help "Array Thermal
- *   losses"; pvlib.temperature.pvsyst_cell and TEMPERATURE_MODEL_PARAMETERS['pvsyst']).
+ *   losses"; 29 and 15 also in pvlib.temperature.pvsyst_cell's PVsyst parameters).
  *
  * Every expected value below was worked by hand from that formula (shown next to it). TEST
  * module and inverter values only, the same as the other solar regression tests; not products.
@@ -12,15 +12,15 @@
 import { describe, it, expect } from 'vitest';
 import {
   cellTemperaturePvsyst, resolveThermal, moduleEfficiency, designTemperatures, dcCableAmbient, weatherTemperatureDefaults, thermalCellC,
-  MOUNTING_INFO, ROOFTOP_ADDER_C, DEFAULT_MODULE_EFFICIENCY,
+  MOUNTING_INFO, ROOFTOP_ADDER_C, DEFAULT_MODULE_EFFICIENCY, MODULE_TEMPERATURE_BASIS,
 } from '@/lib/solar/design/moduleTemperature';
 import { validateStrings, cableTemperatureCheck, type Module, type Inverter, type CableRun } from '@/lib/solar/design/validate';
 import { simulateProduction, PVWATTS_DEFAULT_LOSSES } from '@/lib/solar/design/production';
 import { simulateHourly } from '@/lib/solar/design/hourly';
 import { buildProposal, type ProposalInput } from '@/lib/solar/design/proposal';
-import { applyWeatherTemperatureDefaults, buildHourlyInput, thermalFromForm, formToProposalInput, WORKED_EXAMPLE_FORM, WORKED_EXAMPLE_BOM, cablesFromForm } from '@/lib/solar/design/proposalForm';
+import { applyWeatherTemperatureDefaults, temperatureModelled, buildHourlyInput, thermalFromForm, formToProposalInput, WORKED_EXAMPLE_FORM, WORKED_EXAMPLE_BOM, cablesFromForm } from '@/lib/solar/design/proposalForm';
 import { checkProposalRequest } from '@/lib/solar/design/proposalRequest';
-import { resolveConditions, AMBIENT_AIR_XLPE, ambientFactorXlpeAir } from '@/lib/solar/cableCorrections';
+import { resolveConditions, AMBIENT_AIR_XLPE, AMBIENT_AIR_PVC, ambientFactorXlpeAir } from '@/lib/solar/cableCorrections';
 import SolarCalculatorEngine, { PV_CABLE_AIR_ONLY_NOTE } from '@/components/solar-modules/crc/core/calculator/SolarCalculatorEngine';
 import type { LibraryEntry } from '@/lib/solar/design/datasheet';
 import type { HourlyResult } from '@/lib/solar/design/hourly';
@@ -42,12 +42,22 @@ describe('cell temperature: hand-worked examples (η = 0.1 unless stated)', () =
     expect(1 + (-0.35 / 100) * (t - 25)).toBeCloseTo(0.8866, 9);
   });
   it('no sun: module = air temperature', () => expect(cellTemperaturePvsyst(-5, 0, 20, 0.1)).toBe(-5));
-  it('the U_c values are PVsyst / pvlib 29, 20, 15 W/m²K', () => expect([MOUNTING_INFO['open-rack'].ucWm2K, MOUNTING_INFO['roof-gap'].ucWm2K, MOUNTING_INFO.flush.ucWm2K]).toEqual([29, 20, 15]));
+  it('the U_c values are PVsyst 29, 20, 15 W/m²K (29 and 15 also in pvlib); the basis cites the PVsyst help for them', () => {
+    expect([MOUNTING_INFO['open-rack'].ucWm2K, MOUNTING_INFO['roof-gap'].ucWm2K, MOUNTING_INFO.flush.ucWm2K]).toEqual([29, 20, 15]);
+    expect(MODULE_TEMPERATURE_BASIS).toMatch(/U_c values and α from the PVsyst 7 Help .*29 and 15 also in pvlib/);
+  });
   it('η from the datasheet: 550 W ÷ (2.278 × 1.134 m² × 1000) = 0.21291; roof gap at 35 °C: 35 + 900 × 0.78709 / 20 = 70.419 °C', () => {
     const e = moduleEfficiency({ pmaxW: 550, lengthMm: 2278, widthMm: 1134 });
     expect(e.efficiency).toBeCloseTo(0.21291, 5);
     expect(cellTemperaturePvsyst(35, 1000, 20, e.efficiency)).toBeCloseTo(70.419, 3);
     expect(moduleEfficiency({ pmaxW: 550 }).efficiency).toBe(DEFAULT_MODULE_EFFICIENCY);
+    expect(moduleEfficiency({ pmaxW: 550 }).source).toMatch(/not entered/);
+  });
+  it('N2: dimensions giving an implausible η (550 W on 2.278 × 0.5 m = 48.3 %) say so, and 0.1 is used', () => {
+    const e = moduleEfficiency({ pmaxW: 550, lengthMm: 2278, widthMm: 500 });
+    expect(e.efficiency).toBe(DEFAULT_MODULE_EFFICIENCY);
+    expect(e.source).toMatch(/implausible η of 48\.3 %/);
+    expect(e.source).not.toMatch(/not entered/);
   });
   it('mounting order: open rack < roof gap < flush at the same conditions', () => {
     const t = (u: number) => cellTemperaturePvsyst(30, 1000, u, 0.2);
@@ -112,6 +122,23 @@ describe('boundary: string over-voltage at the record low (cold)', () => {
     const b = validateStrings(MOD, INV, { modulesPerString: 18, stringsPerMppt: [1] }, { ...t, mounting: 'flush' });
     expect(get(a, 'cold-voc').value).toBe(get(b, 'cold-voc').value);
   });
+  // Review of 1ff774d8, S1. 18 modules at a MODELLED record low of 0 °C: 49.5 × (1 + 0.0027 × 25) × 18 = 951.14 V;
+  // limit 970 V (module max system voltage) → margin (970 − 951.14)/970 = 1.94 % < 3 % → WARN, not PASS.
+  it('S1: cold Voc with a thin margin on a MODELLED record low is WARN, with a station-record recommendation', () => {
+    const r = validateStrings({ ...MOD, maxSystemV: 970 }, INV, { modulesPerString: 18, stringsPerMppt: [1] }, { recordLowC: 0, maxAmbientC: 30, mounting: 'roof-gap', recordLowModelled: true });
+    const c = get(r, 'cold-voc');
+    expect(c.value).toBeCloseTo(951.14, 2);
+    expect(c.marginPct).toBeCloseTo(1.94, 2);
+    expect(c.verdict).toBe('WARN');
+    expect(c.note).toMatch(/weather-year default, not a station record.*nearest weather station/);
+    expect(r.valid).toBe(true); // a WARN does not refuse the design
+  });
+  it('S1: the same string with a station record low is PASS; a modelled low with a wide margin is PASS; over the limit stays REFUSE', () => {
+    expect(get(validateStrings({ ...MOD, maxSystemV: 970 }, INV, { modulesPerString: 18, stringsPerMppt: [1] }, { recordLowC: 0, maxAmbientC: 30, mounting: 'roof-gap' }), 'cold-voc').verdict).toBe('PASS');
+    // 16 modules: 845.46 V vs 970 V, margin 12.8 %
+    expect(get(validateStrings({ ...MOD, maxSystemV: 970 }, INV, { modulesPerString: 16, stringsPerMppt: [1] }, { recordLowC: 0, maxAmbientC: 30, mounting: 'roof-gap', recordLowModelled: true }), 'cold-voc').verdict).toBe('PASS');
+    expect(get(validateStrings(MOD, INV, { modulesPerString: 19, stringsPerMppt: [1] }, { recordLowC: -5, maxAmbientC: 30, mounting: 'roof-gap', recordLowModelled: true }), 'cold-voc').verdict).toBe('REFUSE');
+  });
   it('module max system voltage below the inverter limit governs: 1000 V module, 1100 V inverter, 19 modules → REFUSE against 1000 V', () => {
     const r = validateStrings({ ...MOD, maxSystemV: 1000 }, { ...INV, maxDcV: 1100 }, { modulesPerString: 19, stringsPerMppt: [1] }, t);
     expect(get(r, 'cold-voc')).toMatchObject({ verdict: 'REFUSE', limit: 1000 });
@@ -129,6 +156,17 @@ describe('boundary: MPPT dropout at the record high (hot)', () => {
     expect(get(r, 'hot-vmp').value).toBeCloseTo(193.22, 2);
     expect(get(r, 'hot-vmp').verdict).toBe('REFUSE');
     expect(get(r, 'hot-vmp').note).toMatch(/below the MPPT minimum/);
+  });
+  // Review of 1ff774d8, S1: 5 modules open rack at 35 °C: 5 × 41.5 × (1 − 0.0035 × 37.931) = 179.95 V; MPPT min 175 V → margin 2.83 % < 3 %.
+  it('S1: hot Vmp with a thin margin on a MODELLED high is WARN; the same with a station record is PASS', () => {
+    const d5 = { modulesPerString: 5, stringsPerMppt: [1] };
+    const inv = { ...INV, mpptMinV: 175 };
+    const m = validateStrings(MOD, inv, d5, { recordLowC: 10, maxAmbientC: 35, mounting: 'open-rack', maxAmbientModelled: true });
+    expect(get(m, 'hot-vmp').value).toBeCloseTo(179.95, 2);
+    expect(get(m, 'hot-vmp').marginPct).toBeCloseTo(2.83, 2);
+    expect(get(m, 'hot-vmp').verdict).toBe('WARN');
+    expect(get(m, 'hot-vmp').note).toMatch(/weather-year default, not a station record/);
+    expect(get(validateStrings(MOD, inv, d5, { recordLowC: 10, maxAmbientC: 35, mounting: 'open-rack' }), 'hot-vmp').verdict).toBe('PASS');
   });
   it('the same string open-rack: 215.94 V ≥ 200 V → PASS (the mounting decides)', () => {
     const r = validateStrings(MOD, INV, d, { recordLowC: 10, maxAmbientC: 35, mounting: 'open-rack' });
@@ -186,6 +224,16 @@ describe('DC cable ambient by route (hand-worked) and the cable temperature chec
     expect(c.verdict).toBe('WARN');
     expect(c.note).toMatch(/75.5 °C.*68 °C.*35 °C/);
   });
+  it('S2: behind the modules at 34 °C, roof gap: 34 + 40.5 = 74.5 °C → XLPE 75 °C row 0.50; at 39 °C: 79.5 °C → 80 °C row 0.41 (no longer refused)', () => {
+    expect(cableTemperatureCheck(run({ route: 'in-array', insulation: 'xlpe', ambientFactor: 0.5 }), { recordLowC: 10, maxAmbientC: 34 }, t)!).toMatchObject({ verdict: 'PASS', limit: 0.5 });
+    expect(cableTemperatureCheck(run({ route: 'in-array', insulation: 'xlpe', ambientFactor: 0.41 }), { recordLowC: 10, maxAmbientC: 39 }, t)!).toMatchObject({ verdict: 'PASS', limit: 0.41 });
+    // 41 °C: 81.5 °C, above the table's 80 °C → REFUSE with the 80 °C limit
+    expect(cableTemperatureCheck(run({ route: 'in-array', insulation: 'xlpe', ambientFactor: 0.41 }), { recordLowC: 10, maxAmbientC: 41 }, t)!).toMatchObject({ verdict: 'REFUSE', value: 81.5, limit: 80 });
+  });
+  it('N3: a run with no kind, route or insulation (possibly a legacy AC run) gets no PV cable-temperature check; with a route it does', () => {
+    expect(cableTemperatureCheck(run({ kind: undefined }), temps, t)).toBeNull();
+    expect(cableTemperatureCheck(run({ kind: undefined, route: 'clear-of-roof', insulation: 'pvc' }), temps, t)!.verdict).toBe('PASS');
+  });
   it('AC and battery cables get no PV cable temperature check', () => {
     expect(cableTemperatureCheck(run({ kind: 'ac' }), temps, t)).toBeNull();
     expect(cableTemperatureCheck(run({ kind: 'dc-battery' }), temps, t)).toBeNull();
@@ -198,7 +246,15 @@ describe('cable sizer XLPE factors are lib/solar-genius engineering-approval.js 
     for (const k of Object.keys(AMBIENT_AIR_XLPE).map(Number)) {
       expect(lib.cableAmpacityDerated({ conductorMaterial: 'copper', csaMm2: 4, installationMethod: 'C', ambientC: k, groupedCircuits: 1, insulationType: 'XLPE' }).correctionFactors.ambientTemperature).toBe(AMBIENT_AIR_XLPE[k]);
     }
-    expect(ambientFactorXlpeAir(76)).toBeUndefined();
+    expect(ambientFactorXlpeAir(76)).toBe(0.41);
+    expect(ambientFactorXlpeAir(80)).toBe(0.41);
+    expect(ambientFactorXlpeAir(81)).toBeUndefined();
+  });
+  // Review of 1ff774d8, S2: every Table B.52.14 factor follows √((θ_max − θ_a)/(θ_max − 30)), θ_max 70 °C PVC, 90 °C XLPE.
+  it('S2: both columns, including XLPE 80 °C = √(10/60) = 0.41, equal the conductor-temperature relation', () => {
+    for (const [k, v] of Object.entries(AMBIENT_AIR_XLPE)) expect(v, `XLPE ${k}`).toBe(Math.round(Math.sqrt((90 - Number(k)) / 60) * 100) / 100);
+    for (const [k, v] of Object.entries(AMBIENT_AIR_PVC)) expect(v, `PVC ${k}`).toBe(Math.round(Math.sqrt((70 - Number(k)) / 40) * 100) / 100);
+    expect(AMBIENT_AIR_XLPE[80]).toBe(0.41);
   });
   it('PV cable conditions: ground array, route not chosen = clear of roof: 30 °C → XLPE 1.00', () => {
     const c = resolveConditions({ ambientC: 30, pvCable: { siteMounting: 'ground' } });
@@ -244,13 +300,43 @@ describe('weather-year defaults (labelled modelled)', () => {
     expect(d).toMatchObject({ recordLowC: 11.1, maxAmbientC: 31.6 });
     expect(d.source).toMatch(/Modelled default.*not a station record/);
   });
-  it('fills only blank fields; typed values are kept', () => {
-    const wx = { status: 'OK' as const, start: '2025-01-01T00:30:00Z', hours: 6, ...w };
+  const wx = { status: 'OK' as const, start: '2025-01-01T00:30:00Z', hours: 6, ...w };
+  it('fills only blank values; typed values are kept', () => {
     expect(applyWeatherTemperatureDefaults({}, wx).form).toMatchObject({ 't.recordLowC': '11.1', 't.maxAmbientC': '31.6' });
     const kept = applyWeatherTemperatureDefaults({ 't.recordLowC': '2', 't.source': 'Met station' }, wx);
     expect(kept.form['t.recordLowC']).toBe('2');
-    expect(kept.form['t.source']).toBe('Met station');
-    expect(kept.filled).toEqual(['t.maxAmbientC']);
+    expect(kept.filled).toEqual(['t.maxAmbientC', 't.source']);
+  });
+  // Review of 1ff774d8, B1: a filled value is ALWAYS named in the source, even under a typed source.
+  it('B1: typed source + filled high: the designer\'s text is kept and the modelled value is named', () => {
+    const kept = applyWeatherTemperatureDefaults({ 't.recordLowC': '2', 't.source': 'Met station' }, wx);
+    expect(kept.form['t.source']).toMatch(/^Met station\. Modelled default from the weather year: high 31\.6 °C \(hottest daylight-hour air temperature\), NASA POWER hourly \(test\)\. .*not a station record/);
+    expect(kept.form['t.source']).not.toMatch(/record low/);
+  });
+  it('B1: typed source "KMD Dagoretti station" + blank record low: the record low is named as modelled, not left under the station', () => {
+    const r = applyWeatherTemperatureDefaults({ 't.maxAmbientC': '30', 't.source': 'KMD Dagoretti station' }, wx);
+    expect(r.form['t.source']).toMatch(/^KMD Dagoretti station\. Modelled default from the weather year: record low 11\.1 °C/);
+    expect(temperatureModelled(r.form, 't.recordLowC')).toBe(true);
+    expect(temperatureModelled(r.form, 't.maxAmbientC')).toBe(false);
+  });
+  it('B1: blank source: our note alone; both values named', () => {
+    const r = applyWeatherTemperatureDefaults({}, wx);
+    expect(r.form['t.source']).toMatch(/^Modelled default from the weather year: record low 11\.1 °C .* and high 31\.6 °C .*replace them with the station record/);
+  });
+  it('B1: a second fetch replaces our old note (no duplicates) and still names a value filled earlier', () => {
+    const first = applyWeatherTemperatureDefaults({ 't.source': 'Survey' }, wx).form;
+    const again = applyWeatherTemperatureDefaults({ ...first, 't.maxAmbientC': '' }, wx).form;
+    expect(again['t.source'].match(/Modelled default from the weather year/g)!.length).toBe(1);
+    expect(again['t.source']).toMatch(/^Survey\. Modelled default .*record low 11\.1 °C .* and high 31\.6 °C/);
+  });
+  it('a value the designer retypes is no longer counted as modelled', () => {
+    const r = applyWeatherTemperatureDefaults({}, wx).form;
+    expect(temperatureModelled({ ...r, 't.recordLowC': '4' }, 't.recordLowC')).toBe(false);
+  });
+  it('the modelled flags reach the proposal input', () => {
+    const f = { ...applyWeatherTemperatureDefaults({ ...WORKED_EXAMPLE_FORM, 't.recordLowC': '', 't.maxAmbientC': '', 't.source': '' }, wx).form };
+    const prod = { annualKwh: 1, monthlyKwh: Array(12).fill(0), clippedKwh: 0, hours: 8760, hourlyAcKwh: [], specificYieldKwhPerKwp: 1, performanceRatio: 0.8, poaKwhM2: 1, assumptions: ['x'], engineVersion: 'x' } as HourlyResult;
+    expect(formToProposalInput(f, WORKED_EXAMPLE_BOM, prod, null).input!.temps).toMatchObject({ recordLowC: 11.1, maxAmbientC: 31.6, recordLowModelled: true, maxAmbientModelled: true });
   });
   it('a hot daylight hour, not a hot night, sets the high', () => expect(weatherTemperatureDefaults({ tempC: [40, 20], ghiWm2: [0, 100], source: 'x' })!.maxAmbientC).toBe(20));
 });
@@ -296,6 +382,15 @@ describe('proposal: one model for checks, energy, export', () => {
     expect('error' in bad && bad.error).toMatch(/temps.mounting must be/);
     const sent = checkProposalRequest({ input: { ...input(), temps: { recordLowC: 10, maxAmbientC: 35, source: 't', thermal: resolveThermal({}) } }, format: 'json' });
     expect('error' in sent && sent.error).toMatch(/temps.thermal is computed by the engine/);
+  });
+  it('B1/S1: modelled site temperatures are marked in the proposal, a disclosure and the export rows; the API takes only booleans', async () => {
+    const p = buildProposal(input({ temps: { recordLowC: 10, maxAmbientC: 35, source: 'Station X. Modelled default from the weather year: record low 10 °C', mounting: 'roof-gap', recordLowModelled: true } }));
+    expect(p.temperature).toMatchObject({ recordLowModelled: true, maxAmbientModelled: false });
+    expect(p.disclosures.join(' ')).toMatch(/record low \(10 °C\) is taken from one year of gridded weather data/);
+    const { temperatureRows } = await import('@/lib/solar/design/proposalExport');
+    expect(temperatureRows(p).find((r) => r[0] === 'Site record low (°C)')![1]).toBe('10 (modelled: weather-year default, not a station record)');
+    const bad = checkProposalRequest({ input: { ...input(), temps: { recordLowC: 10, maxAmbientC: 35, source: 't', recordLowModelled: 'yes' } }, format: 'json' });
+    expect('error' in bad && bad.error).toMatch(/temps.recordLowModelled must be true or false/);
   });
   it('Excel and PDF show the modelled temperatures', async () => {
     const { proposalToXlsx, proposalToPdf, temperatureRows } = await import('@/lib/solar/design/proposalExport');
