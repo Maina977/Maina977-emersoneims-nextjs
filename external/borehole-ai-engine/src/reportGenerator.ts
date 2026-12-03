@@ -3983,7 +3983,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       const b = od.bgsMaps;
       odRows.push(['Regional map (BGS)', `depth to groundwater ${b.depthToGroundwater ?? 'n/a'}; productivity ${b.productivity ?? 'n/a'}; storage ${b.storage ?? 'n/a'}`, 'MacDonald et al. 2012, 5 km grid (context, not a site measurement). Contains data supplied by permission of the Natural Environment Research Council [2023]']);
     }
-    if (od?.igracWells?.length) odRows.push(['Monitoring wells (IGRAC)', `${od.igracWells.length} within ${nw.searchRadius_km} km, nearest ${od.igracWells[0].distance_km} km`, 'UN IGRAC GGIS']);
+    if (od?.igracWells?.length) odRows.push(['Monitoring wells (IGRAC)', `${od.igracWells.length} within ${nw.searchRadius_km} km, nearest ${od.igracWells[0].distance_km} km`, `UN IGRAC GGIS; provider licence per record: ${[...new Set(od.igracWells.map((w: { licence?: string }) => w.licence))].join('; ')}`]);
     if (od?.soilProfiles?.length) odRows.push(['Soil profiles (WoSIS)', `${od.soilProfiles.length} within 25 km, nearest ${od.soilProfiles[0].distance_km} km${od.soilProfiles[0].soilGroup ? ` (${od.soilProfiles[0].soilGroup})` : ''}`, 'ISRIC WoSIS (measured soil, not boreholes)']);
     if (odRows.length) {
       checkSpace(20 + odRows.length * 8);
