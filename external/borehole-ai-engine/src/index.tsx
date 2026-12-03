@@ -44,6 +44,7 @@ import { waterQualityStatus } from './waterQualityStatus';
 import { waterCheckStatusText } from './locationStatus';
 import { siteScore, compareCardFigures, compareVerdictSentence, radarAxes, costRowAllowed, uniqueBest } from './compareGate';
 import { placePrecision, SITE_LOCATION_NEEDED } from './locationPrecision';
+import { AQUASCAN_DATA_SOURCES_LINE } from './dataSourcesCredit';
 // Pre-checks (Kenya land/water, elevation) use the same relay as the analysis.
 if (typeof window !== 'undefined') installReliableFetch();
 // NOTE: styles.css is deliberately NOT imported here. This module is loaded
@@ -3223,7 +3224,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
                     if (m?.firstStrike) rows.push(['First water strike', `median ${m.firstStrike.median} m`, `${m.firstStrike.n} borehole logs`]);
                     for (const a of m?.areaSurveys ?? []) rows.push([`${a.name.split(' (')[0]} survey`, `${a.shallowWellsAndSprings.faecalColiformPositive}/${a.shallowWellsAndSprings.n} shallow sources had faecal coliforms; ${a.shallowWellsAndSprings.nitrateOver50} above 50 mg/L nitrate; boreholes fluoride ${a.boreholes.fluoride_mgL.join(', ')} mg/L`, `NERC Groundwater2030, ${a.sampled}`]);
                     if (b) rows.push(['Regional map (BGS)', `depth to groundwater ${b.depthToGroundwater ?? 'n/a'}; productivity ${b.productivity ?? 'n/a'}; storage ${b.storage ?? 'n/a'}`, 'MacDonald et al. 2012, 5 km grid: context, not a site measurement. Contains data supplied by permission of the Natural Environment Research Council [2023]']);
-                    if (od.igracWells?.length) rows.push(['Monitoring wells (IGRAC)', `${od.igracWells.length} within ${result.nearbyWells!.searchRadius_km} km, nearest ${od.igracWells[0].distance_km} km`, 'UN IGRAC GGIS']);
+                    if (od.igracWells?.length) rows.push(['Monitoring wells (IGRAC)', `${od.igracWells.length} within ${result.nearbyWells!.searchRadius_km} km, nearest ${od.igracWells[0].distance_km} km`, `UN IGRAC GGIS; provider licence per record: ${[...new Set(od.igracWells.map((w: { licence?: string }) => w.licence))].join('; ')}`]);
                     if (od.soilProfiles?.length) rows.push(['Soil profiles (WoSIS)', `${od.soilProfiles.length} within 25 km, nearest ${od.soilProfiles[0].distance_km} km${od.soilProfiles[0].soilGroup ? ` (${od.soilProfiles[0].soilGroup})` : ''}`, 'ISRIC WoSIS: measured soil, not boreholes']);
                     if (!rows.length) return null;
                     return (
@@ -3232,6 +3233,8 @@ const AIBoreholeAnalyzer: React.FC = () => {
                         <div className="sci-table-wrap"><table className="sci-table"><thead><tr><th>Evidence</th><th>What it shows</th><th>Basis</th></tr></thead><tbody>
                           {rows.map((r, i) => <tr key={i}><td><strong>{r[0]}</strong></td><td>{r[1]}</td><td style={{fontSize:10,color:'var(--text-tertiary)'}}>{r[2]}</td></tr>)}
                         </tbody></table></div>
+                        {/* One licence credit line for the open data on this page (2026-11-29). */}
+                        <div style={{fontSize:10,color:'var(--text-tertiary)',marginTop:4}}>{AQUASCAN_DATA_SOURCES_LINE}</div>
                       </div>
                     );
                   })()}
@@ -3309,6 +3312,9 @@ const AIBoreholeAnalyzer: React.FC = () => {
               )}
 
               {/* Elevation Data */}
+              {result.remoteSensing && !result.remoteSensing.elevation && (
+                <div style={{marginBottom:20,fontSize:13}}><strong>Terrain elevation:</strong> not computed. The Copernicus DEM did not answer (tried twice); no elevation was estimated, and figures that need it are marked NOT COMPUTED.</div>
+              )}
               {result.remoteSensing?.elevation && (
                 <div style={{marginBottom:20}}>
                   <h4 style={{color:'#FF9800',marginBottom:12}}>⛰️ Terrain Elevation</h4>
@@ -7349,7 +7355,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
                       <tr><td><strong>Latitude</strong></td><td>{si.coordinates.lat.toFixed(si.coordinates.decimals)}</td><td>{si.coordinates.datum}</td></tr>
                       <tr><td><strong>Longitude</strong></td><td>{si.coordinates.lon.toFixed(si.coordinates.decimals)}</td><td>{si.coordinates.datum}</td></tr>
                       <tr><td><strong>Coordinate System</strong></td><td>{si.coordinateSystem}</td><td>Standard geodetic</td></tr>
-                      <tr><td><strong>Elevation</strong></td><td>{si.elevation_masl} m a.s.l.</td><td>Copernicus DEM 90m / SRTM 30m</td></tr>
+                      <tr><td><strong>Elevation</strong></td><td>{si.elevation_masl != null ? `${si.elevation_masl} m a.s.l.` : 'Not computed: DEM unavailable'}</td><td>Copernicus DEM GLO-30 (30 m)</td></tr>
                       <tr><td><strong>Location precision (GPS; not a verification grade)</strong></td><td style={{color: si.locationConfidenceGrade <= 'B' ? '#16a34a' : si.locationConfidenceGrade === 'C' ? '#d97706' : '#dc2626', fontWeight:'bold'}}>Grade {si.locationConfidenceGrade}</td><td>{si.verificationMethod}</td></tr>
                     </tbody>
                   </table>

@@ -314,7 +314,7 @@ const FxTool = () => {
   return (
     <Card>
       <CardH>Currency Conversion</CardH>
-      <CardSub>Frankfurter (ECB reference rates), open.er-api.com as fallback</CardSub>
+      <CardSub>ECB reference rates (Frankfurter); KES and other non-ECB currencies: European Commission InforEuro monthly rates (© EU, CC BY 4.0)</CardSub>
       <Row>
         <Input aria-label="Amount" type="number" value={a} onChange={(e) => setA(+e.target.value)} />
         <Input aria-label="From currency (ISO code)" value={from} onChange={(e) => setFrom(e.target.value.toUpperCase())} />

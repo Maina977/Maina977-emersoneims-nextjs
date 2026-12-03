@@ -1,6 +1,6 @@
 /**
  * Flood screening API (not a flood study).
- * Rainfall history (NASA POWER, or Open-Meteo only when licensed) + SRTM ground
+ * Rainfall history (NASA POWER, or Open-Meteo only when licensed) + Copernicus DEM ground
  * elevation + OpenStreetMap water bodies. Any missing input → INSUFFICIENT EVIDENCE.
  */
 
@@ -10,6 +10,7 @@ import { licensedOpenMeteoUrl, OPEN_METEO_DISABLED_MESSAGE } from '@/lib/data-so
 import { fetchNasaPowerPrecipitation } from '@/lib/data-sources/nasaPower';
 import { fetchPointElevation } from '@/lib/data-sources/elevation';
 import { overpassQuery, OSM_ATTRIBUTION } from '@/lib/data-sources/overpass';
+import { dataSourcesLine } from '@/lib/data-sources/attribution';
 
 interface FloodRequest {
   latitude: number;
@@ -24,7 +25,7 @@ interface FloodResponse {
     floodZone: string;        // screening category, not a mapped flood zone
     method: string;
     factors: {
-      elevation: number;      // m above sea level (SRTM)
+      elevation: number;      // m above sea level (Copernicus DEM GLO-30)
       elevationSource: string;
       nearestWaterBody: { name: string; type: string; distance: number } | null; // null = none within 2 km
       historicalPrecipitation: number;  // mm/year
@@ -41,6 +42,8 @@ interface FloodResponse {
     limitations: string[];
     buildingRecommendations: string[];
     source: string;
+    /** The one licence credit line for this result (lib/data-sources/attribution.ts). */
+    dataSourcesCredit: string;
   };
   error?: string;
 }
@@ -360,6 +363,8 @@ export async function POST(request: NextRequest) {
         ],
         buildingRecommendations: getBuildingRecommendations(riskLevel),
         source,
+        // Licensed Open-Meteo is a paid plan with its own terms; only the free sources need a credit here.
+        dataSourcesCredit: dataSourcesLine(/NASA/i.test(precipData.source ?? '') ? ['nasaPower', 'copernicusDem', 'osm'] : ['copernicusDem', 'osm']),
       },
     };
 

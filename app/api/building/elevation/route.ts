@@ -1,10 +1,12 @@
 /**
  * REAL Elevation API
- * Uses Open-Elevation API (free, no key needed)
- * Falls back to SRTM data
+ * Copernicus DEM GLO-30 (30 m), read from the public AWS Open Data copy; no key.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { copernicusElevation, copernicusElevations, COPDEM_SOURCE, DEM_DEADLINE_MS } from '@/lib/data-sources/copernicusDem';
+import { ipHeaders, limitPaidKeyRoute } from '@/lib/security/requestGuard';
+import { dataSources } from '@/lib/data-sources/attribution';
 
 interface ElevationRequest {
   latitude: number;
@@ -15,64 +17,23 @@ interface ElevationResponse {
   success: boolean;
   data?: {
     elevation: number;      // meters above sea level
-    slope: number;          // degrees
-    aspect: string;         // N, S, E, W, NE, NW, SE, SW
+    slope: number | null;   // degrees; null when a grid neighbour could not be read
+    aspect: string;         // N, S, E, W, NE, NW, SE, SW, Flat, Unknown
     terrainType: string;
     resolution: string;
     source: string;
+    dataSources: ReturnType<typeof dataSources>;
   };
   error?: string;
 }
 
-// Open-Elevation API (free)
-const OPEN_ELEVATION_URL = 'https://api.open-elevation.com/api/v1/lookup';
+// Copernicus DEM GLO-30 from the public AWS Open Data copy (lib/data-sources/copernicusDem.ts).
+// 2026-11-29: replaced Open-Elevation and Open Topo Data, whose public APIs have no
+// terms permitting production commercial use (FREE-DATA-SOURCES-2026-11-29.md §6 item 5).
 
-// Alternative: Open Topo Data
-const OPEN_TOPO_URL = 'https://api.opentopodata.org/v1/srtm30m';
-
-async function fetchOpenElevation(lat: number, lng: number): Promise<number | null> {
-  try {
-    const response = await fetch(OPEN_ELEVATION_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        locations: [{ latitude: lat, longitude: lng }]
-      }),
-      signal: AbortSignal.timeout(10000),
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      if (data.results?.[0]?.elevation !== undefined) {
-        return data.results[0].elevation;
-      }
-    }
-  } catch (error) {
-    console.error('[Elevation] Open-Elevation failed:', error);
-  }
-  return null;
-}
-
-async function fetchOpenTopo(lat: number, lng: number): Promise<number | null> {
-  try {
-    const response = await fetch(`${OPEN_TOPO_URL}?locations=${lat},${lng}`, {
-      signal: AbortSignal.timeout(10000),
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      if (data.results?.[0]?.elevation !== undefined) {
-        return data.results[0].elevation;
-      }
-    }
-  } catch (error) {
-    console.error('[Elevation] OpenTopo failed:', error);
-  }
-  return null;
-}
-
-// Get elevations at multiple points to calculate slope
-async function getElevationGrid(lat: number, lng: number, resolution: number = 0.001): Promise<number[][]> {
+// Get elevations at a 3 x 3 grid (0.001° ≈ 111 m spacing) to calculate slope.
+// Returns [] when any of the nine heights is missing, so slope is not computed from gaps.
+async function getElevationGrid(lat: number, lng: number, resolution: number = 0.001, signal?: AbortSignal): Promise<number[][]> {
   const points = [
     [lat - resolution, lng - resolution],
     [lat - resolution, lng],
@@ -84,31 +45,14 @@ async function getElevationGrid(lat: number, lng: number, resolution: number = 0
     [lat + resolution, lng],
     [lat + resolution, lng + resolution],
   ];
-
-  try {
-    const response = await fetch(OPEN_ELEVATION_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        locations: points.map(([latitude, longitude]) => ({ latitude, longitude }))
-      }),
-      signal: AbortSignal.timeout(15000),
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      if (data.results) {
-        return [
-          [data.results[0].elevation, data.results[1].elevation, data.results[2].elevation],
-          [data.results[3].elevation, data.results[4].elevation, data.results[5].elevation],
-          [data.results[6].elevation, data.results[7].elevation, data.results[8].elevation],
-        ];
-      }
-    }
-  } catch (error) {
-    console.error('[Elevation] Grid fetch failed:', error);
-  }
-  return [];
+  const { elevations: e } = await copernicusElevations(points.map(([la, lo]) => ({ lat: la, lon: lo })), { signal });
+  if (e.some((v) => v === null)) return [];
+  const v = e as number[];
+  return [
+    [v[0], v[1], v[2]],
+    [v[3], v[4], v[5]],
+    [v[6], v[7], v[8]],
+  ];
 }
 
 function calculateSlope(grid: number[][]): number {
@@ -153,11 +97,14 @@ function classifyTerrain(elevation: number, slope: number): string {
 }
 
 export async function POST(request: NextRequest) {
+  // Nine DEM reads per call: per-IP limit like building/climate and building/flood (review N5, 2026-12-03).
+  const limited = limitPaidKeyRoute(request, 'building-elevation', 60);
+  if (limited) return limited;
   try {
     const body: ElevationRequest = await request.json();
     const { latitude, longitude } = body;
 
-    if (typeof latitude !== 'number' || typeof longitude !== 'number') {
+    if (typeof latitude !== 'number' || typeof longitude !== 'number' || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
       return NextResponse.json(
         { success: false, error: 'Invalid coordinates' },
         { status: 400 }
@@ -166,29 +113,26 @@ export async function POST(request: NextRequest) {
 
     console.log(`[Elevation API] Fetching for ${latitude}, ${longitude}`);
 
-    // Try multiple sources
-    let elevation = await fetchOpenElevation(latitude, longitude);
-    let source = 'Open-Elevation SRTM';
-
-    if (elevation === null) {
-      elevation = await fetchOpenTopo(latitude, longitude);
-      source = 'OpenTopoData SRTM30m';
-    }
+    // One read of the 3 x 3 grid gives both the site height (centre cell) and the slope.
+    // One deadline for every DEM read of this request (review S2).
+    const demSignal = AbortSignal.timeout(DEM_DEADLINE_MS);
+    const grid = await getElevationGrid(latitude, longitude, 0.001, demSignal);
+    const elevation = grid.length ? grid[1][1] : await copernicusElevation(latitude, longitude, { signal: demSignal });
+    const source = COPDEM_SOURCE;
 
     // Measured or nothing (2026-11-14): the "Regional Estimate" was
     // 1200 + |latitude| × 100 m in East Africa and 500 m elsewhere.
     if (elevation === null) {
       return NextResponse.json(
-        { success: false, error: 'INSUFFICIENT EVIDENCE: no elevation service answered for this location.' },
+        { success: false, error: 'INSUFFICIENT EVIDENCE: the Copernicus DEM could not be read for this location.' },
         { status: 503 }
       );
     }
 
-    // Get elevation grid for slope calculation
-    const grid = await getElevationGrid(latitude, longitude);
-    const slope = calculateSlope(grid);
-    const aspect = calculateAspect(grid);
-    const terrainType = classifyTerrain(elevation, slope);
+    // A missing neighbour means no slope, not a flat site.
+    const slope = grid.length ? calculateSlope(grid) : null;
+    const aspect = grid.length ? calculateAspect(grid) : 'Unknown';
+    const terrainType = slope === null ? 'Unknown' : classifyTerrain(elevation, slope);
 
     const result: ElevationResponse = {
       success: true,
@@ -199,6 +143,7 @@ export async function POST(request: NextRequest) {
         terrainType,
         resolution: '30m',
         source,
+        dataSources: dataSources(['copernicusDem']),
       },
     };
 
@@ -228,7 +173,7 @@ export async function GET(request: NextRequest) {
   const mockRequest = new Request(request.url, {
     method: 'POST',
     body: JSON.stringify({ latitude: parseFloat(lat), longitude: parseFloat(lng) }),
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...ipHeaders(request) },
   });
 
   return POST(mockRequest as NextRequest);

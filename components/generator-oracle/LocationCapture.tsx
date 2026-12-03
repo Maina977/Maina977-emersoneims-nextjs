@@ -35,6 +35,7 @@ import {
   type GeocodeResult,
   type SavedLocation,
 } from '@/lib/generator-oracle/locationService';
+import { SOURCE_CREDITS } from '@/lib/data-sources/attribution';
 
 interface LocationCaptureProps {
   onLocationCaptured?: (location: {
@@ -287,6 +288,11 @@ export default function LocationCapture({
               <div className="bg-gray-800 rounded-lg p-3">
                 <span className="text-xs text-gray-400 uppercase">Address</span>
                 <p className="text-white mt-1">{address.formatted}</p>
+                {/* The address comes from OpenStreetMap Nominatim (ODbL): credit required (2026-11-29). */}
+                <p className="text-[10px] text-gray-500 mt-1">
+                  Data sources:{' '}
+                  <a href={SOURCE_CREDITS.osm.url} target="_blank" rel="noopener noreferrer" className="underline">{SOURCE_CREDITS.osm.text}</a>
+                </p>
               </div>
             )}
 

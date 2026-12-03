@@ -500,7 +500,7 @@ describe('D1: partial outage lists what was verified, what is unavailable, and w
     expect(d.headline).toBe(VERIFICATION_INCOMPLETE_HEADLINE);
     expect(d.grade).toBe(GRADE_NOT_ISSUED);
     // (a) what WAS verified, with its source
-    expect(d.verified).toContain('Elevation Re-query: ran and matched (source: Open-Elevation API (SRTM 30m))');
+    expect(d.verified).toContain('Elevation Re-query: ran and matched (source: Copernicus DEM GLO-30 (30 m))');
     expect(d.verified).toContain('SoilGrids Re-query: ran and matched (source: ISRIC SoilGrids v2.0)');
     expect(d.verified).toContain('GLDAS Water Budget Re-query: ran and matched (source: NASA GLDAS / ERA5-Land)');
     // (b) what remains unavailable, and why

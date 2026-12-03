@@ -170,7 +170,8 @@ export function computeWaterChemistry(input: WaterChemistryInput): WaterChemistr
     warnings.push(`Iron bacteria risk HIGH (Fe=${Fe}mg/L, ISQ=${ISQ.toFixed(1)}). Screen clogging expected. Include biocide in development plan.`);
   } else if (Fe > 0.3) {
     ironBacRisk = `MODERATE (Fe=${Fe}mg/L). Periodic jetting recommended every 2-3 years.`;
-    treatmentRequired.push('Iron treatment may be needed (Fe > 0.3 mg/L WHO guideline)');
+    // WHO GDWQ 4th ed. + 1st/2nd addenda (2022): no health-based guideline value for iron; 0.3 mg/L is an acceptability level (taste, staining).
+    treatmentRequired.push('Iron treatment may be needed (Fe > 0.3 mg/L acceptability threshold: taste and staining; not a health limit)');
   } else {
     ironBacRisk = 'LOW. No significant iron bacteria risk.';
   }

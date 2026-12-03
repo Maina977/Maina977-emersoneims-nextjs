@@ -98,7 +98,8 @@ export class RiskAnalyzer {
     const sand_pct = (sg.sand ?? 400) / 10;
     const bd = (sg.bulkDensity ?? 140) / 100;
     const ph = (sg.phH2O ?? 65) / 10;
-    const elev = data.elevation?.elevation ?? 500;
+    // No elevation term without a measured elevation (2026-12-03: was a 500 m stand-in).
+    const elev: number | null = data.elevation?.elevation ?? null;
 
     let risk = 0.2; // Base risk
 
@@ -111,8 +112,8 @@ export class RiskAnalyzer {
     else if (bd > 1.5) risk += 0.05;
 
     // Elevation: higher = more crystalline basement, less sedimentary aquifer
-    if (elev > 2000) risk += 0.15;
-    else if (elev > 1500) risk += 0.08;
+    if (elev != null && elev > 2000) risk += 0.15;
+    else if (elev != null && elev > 1500) risk += 0.08;
 
     // pH: Very acidic groundwater can corrode casing
     if (ph < 5.5) risk += 0.10;

@@ -92,6 +92,7 @@ import { computeDrillReadiness } from './drillReadiness';
 import { computeDesktopDrillTargetReadiness } from './desktopDrillTargetReadiness';
 import { wellKind, displayOutcome, cleanWellsForDisplay } from './wellDisplay';
 import { validationStatement } from './validationBenchmark';
+import { AQUASCAN_DATA_SOURCES_LINE } from './dataSourcesCredit';
 
 // --- AUDIT GATE ? EVERY EXPORT MUST PASS ---
 // This function runs the 17-step audit and returns the result.
@@ -3998,7 +3999,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       const b = od.bgsMaps;
       odRows.push(['Regional map (BGS)', `depth to groundwater ${b.depthToGroundwater ?? 'n/a'}; productivity ${b.productivity ?? 'n/a'}; storage ${b.storage ?? 'n/a'}`, 'MacDonald et al. 2012, 5 km grid (context, not a site measurement). Contains data supplied by permission of the Natural Environment Research Council [2023]']);
     }
-    if (od?.igracWells?.length) odRows.push(['Monitoring wells (IGRAC)', `${od.igracWells.length} within ${nw.searchRadius_km} km, nearest ${od.igracWells[0].distance_km} km`, 'UN IGRAC GGIS']);
+    if (od?.igracWells?.length) odRows.push(['Monitoring wells (IGRAC)', `${od.igracWells.length} within ${nw.searchRadius_km} km, nearest ${od.igracWells[0].distance_km} km`, `UN IGRAC GGIS; provider licence per record: ${[...new Set(od.igracWells.map((w: { licence?: string }) => w.licence))].join('; ')}`]);
     if (od?.soilProfiles?.length) odRows.push(['Soil profiles (WoSIS)', `${od.soilProfiles.length} within 25 km, nearest ${od.soilProfiles[0].distance_km} km${od.soilProfiles[0].soilGroup ? ` (${od.soilProfiles[0].soilGroup})` : ''}`, 'ISRIC WoSIS (measured soil, not boreholes)']);
     if (odRows.length) {
       checkSpace(20 + odRows.length * 8);
@@ -4278,7 +4279,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     const dem = (result as any).demHydrology;
     const lin = (result as any).lineamentAnalysis;
     const demRows: string[][] = [
-      ['Elevation', `${dem.elevation_m}m ASL`, 'Copernicus DEM 90m (Open-Meteo); SRTM 30m (Open-Elevation) when it does not answer'],
+      ['Elevation', `${dem.elevation_m}m ASL`, 'Copernicus DEM GLO-30 (30 m), AWS Open Data copy'],
       ['Slope', `${sf(dem.slope_degrees, 2)} deg`, "Horn's method (3x3 kernel)"],
       ['Aspect', `${dem.aspect_degrees}?`, 'Compass bearing of steepest descent'],
       ['Topographic Wetness Index', `${sf(dem.twi, 2)} (${dem.twiClass.replace('_', ' ')})`, 'ln(upslope_area / tan(slope))'],
@@ -6819,13 +6820,13 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       ['Depth Estimation', 'Weighted towards drilled depths of productive boreholes within 20 km, else the county profile (estimates); terrain adjusts it', 'Shipped field borehole records + county drilling records + SRTM', 'Measured: inside the drilled band ~40% of the time (northern Kenya); ERT survey before drilling'],
       ['Risk Assessment', '5-dimensional: geological, contamination, depth, financial, technical', 'Multi-source fusion scoring', 'Modelled risk scores (uncalibrated); field validation needed'],
       ['Financial Analysis', 'NPV = -C0 + sum[(R_t - C_t)/(1+r)^t]; IRR via bisection', 'Kenya contractor surveys (2024), $0.80/m³ rural tariff', 'Base case; sensitivity analysis included'],
-      ['Elevation', 'Copernicus DEM 90m; SRTM 30m as backup', 'Open-Meteo; Open-Elevation', 'about 4-10m vertical'],
+      ['Elevation', 'Copernicus DEM GLO-30 (30 m)', 'Copernicus DEM, AWS Open Data copy', 'about 4-10m vertical'],
       ['Climate Data', 'Temperature, precipitation, ET, aridity index', 'Open-Meteo API (ERA5 reanalysis)', 'about +/-5-10% for monthly averages'],
       ['Soil Moisture', 'ERA5-Land reanalysis at 4 depth layers', 'ECMWF via Open-Meteo (9km resolution)', 'about +/-15%; 92-day running average'],
       ['Soil-moisture storage proxy', 'NASA POWER GWETPROF root-zone wetness, used only where GRACE does not cover the site', 'NASA POWER API', 'Soil moisture, not groundwater; indicative only'],
       ['GRACE / GRACE-FO storage', 'Groundwater storage (G3P v1.12) and total water storage (GFZ GravIS RL06), 1-degree cell', 'GFZ Data Services (open)', 'Regional (~300 km); trend with standard error'],
       ['Nearby Wells', 'USGS NWIS groundwater levels + OpenStreetMap Overpass', 'USGS + OSM (25km radius)', 'Real monitored wells; completeness varies by region'],
-      ['DEM Hydrology', "SRTM elevation - Horn's slope, TWI, drainage density", 'Open-Elevation API (5x5 grid, 500m)', '+/-5m elevation; TWI +/-1 unit'],
+      ['DEM Hydrology', "DEM elevation - Horn's slope, TWI, drainage density", 'Copernicus DEM GLO-30 (5x5 grid, 500m)', '+/-5m elevation; TWI +/-1 unit'],
       ['Lineament Analysis', 'DEM gradient-based fracture detection', 'Derived from elevation grid', 'Proxy only; SAR/optical lineaments more accurate'],
       ['Vegetation-GW Proxy', 'Dry-season soil moisture as NDVI proxy (Eamus et al.)', 'ERA5-Land 2-year archive', 'Proxy only; not a vegetation measurement'],
       ['Bayesian Ensemble', 'Reliability-weighted multi-source fusion', `${(result as any).ensembleResult?.sourcesUsed ?? 8} sources, not all independent`, 'Agreement-weighted; sources are not fully independent, so spread does not shrink as 1/sqrt(N)'],
@@ -7761,7 +7762,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     }
     if (rs.elevation) {
       const el = rs.elevation;
-      if (el.elevation != null) rsRows.push(['Elevation', `${el.elevation} m`, el.source ?? 'Copernicus DEM 90m (Open-Meteo); SRTM 30m (Open-Elevation) when it does not answer']);
+      if (el.elevation != null) rsRows.push(['Elevation', `${el.elevation} m`, el.source ?? 'Copernicus DEM GLO-30 (30 m), AWS Open Data copy']);
     }
     if (rs.climate) {
       const cl = rs.climate;
@@ -8113,7 +8114,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     ['3', 'Visual Geo-Estimation', result.geoEstimate?.estimates?.length ? 'COMPLETED' : 'SKIPPED', 'Image-based location intelligence from terrain/climate cues (not used: photos are not analysed)'],
     ['4', 'Image Forensic ID', result.imageForensicId ? 'COMPLETED' : 'SKIPPED', 'EXIF, pHash, camera provenance extraction'],
     ['5', 'Remote Sensing (SoilGrids)', result.remoteSensing ? 'COMPLETED' : 'SKIPPED', 'ISRIC SoilGrids clay/sand/silt/pH/SOC/BD/CEC'],
-    ['6', 'Elevation (SRTM)', (result.remoteSensing as any)?.elevation ? 'COMPLETED' : 'SKIPPED', 'Open-Elevation 30m DEM'],
+    ['6', 'Elevation (DEM)', (result.remoteSensing as any)?.elevation ? 'COMPLETED' : 'SKIPPED', 'Copernicus DEM GLO-30 (30 m)'],
     ['7', 'Climate Data', (result.remoteSensing as any)?.climate ? 'COMPLETED' : 'SKIPPED', 'Open-Meteo precipitation, temperature, aridity'],
     ['8', 'Historical Weather (20yr)', result.historicalData ? 'COMPLETED' : 'SKIPPED', 'NASA POWER precipitation, temperature, drought analysis'],
     ['9', 'GLDAS Soil Moisture', result.gldasGroundwater ? 'COMPLETED' : 'SKIPPED', '4-layer soil moisture, water budget, recharge estimate'],
@@ -8244,7 +8245,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         ['Latitude', si.coordinates.lat.toFixed(si.coordinates.decimals), gpsIsReal ? `${si.coordinates.datum} (${si.coordinates.decimals} decimal places)` : 'ESTIMATE — NOT measured'],
         ['Longitude', si.coordinates.lon.toFixed(si.coordinates.decimals), gpsIsReal ? `${si.coordinates.datum} (${si.coordinates.decimals} decimal places)` : 'ESTIMATE — NOT measured'],
         ['Coordinate System', si.coordinateSystem, 'Standard geodetic datum'],
-        ['Elevation', `${si.elevation_masl} m a.s.l.`, gpsIsReal ? 'Copernicus DEM 90m / SRTM 30m' : 'DEM at ESTIMATED coordinates — indicative only'],
+        ['Elevation', si.elevation_masl != null ? `${si.elevation_masl} m a.s.l.` : 'Not computed: DEM unavailable', gpsIsReal ? 'Copernicus DEM GLO-30 (30 m)' : 'DEM at ESTIMATED coordinates — indicative only'],
         ['Location precision (GPS; not a verification grade)', `${si.locationConfidenceGrade}`, si.verificationMethod],
         ...(si.boundaryArea_ha ? [['Site Boundary', `${si.boundaryArea_ha} ha`, 'User-defined polygon']] : []),
       ],
@@ -10503,7 +10504,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
   provenanceRows.push(['Precipitation (cross-val)', 'NASA POWER MERRA-2/IMERG', 'Government (NASA)', '50km, monthly', 'https://power.larc.nasa.gov']);
   provenanceRows.push(['River Discharge', 'GloFAS (Copernicus/ECMWF)', 'Government (EU)', '~10km, daily', 'https://flood-api.open-meteo.com']);
   provenanceRows.push(['Surface Water', 'JRC Global Surface Water', 'Government (EU/JRC)', '30m, monthly', 'https://global-surface-water.appspot.com']);
-  provenanceRows.push(['Elevation (DEM)', 'Copernicus DEM 90m via Open-Meteo; SRTM 30m via Open-Elevation when it does not answer', 'Government (ESA / NASA)', '30-90m', 'https://api.open-meteo.com/v1/elevation']);
+  provenanceRows.push(['Elevation (DEM)', 'Copernicus DEM GLO-30, read from the AWS Open Data copy', 'Government (EU Copernicus / ESA)', '30m', 'https://registry.opendata.aws/copernicus-dem']);
   provenanceRows.push(['InSAR Ground Motion', 'COMET LiCSAR / ESA EGMS', 'Government (ESA/NERC)', 'Variable', 'https://comet.nerc.ac.uk']);
   provenanceRows.push(['Sentinel-1 SAR', 'ASF DAAC (Alaska Satellite Facility)', 'Government (NASA)', '~20m', 'https://asf.alaska.edu']);
   // Geological sources
@@ -10563,6 +10564,12 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
   y += 36;
 
   } // end of full-report sections (Summary tier skips them; 2026-10-20)
+
+  // One licence credit line for the open data this report uses (2026-11-29, lib/data-sources/attribution.ts).
+  const creditLines: string[] = doc.splitTextToSize(AQUASCAN_DATA_SOURCES_LINE, pw);
+  checkSpace(creditLines.length * 2.8 + 4);
+  doc.setFontSize(5.5); doc.setFont('helvetica', 'normal'); doc.setTextColor(80, 80, 90);
+  doc.text(creditLines, margin, y); y += creditLines.length * 2.8 + 4;
 
   // ── SCIENTIFIC REFERENCES & METHODOLOGY STATEMENT (trust charter 2026-07-16) ──
   try {

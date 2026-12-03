@@ -259,33 +259,39 @@ export class Advanced3DVisualizationEngine {
     const elevationData = new Float32Array(gridSize * gridSize);
 
     if (source === 'nasa') {
-      // Real free DEM via OpenTopoData (SRTM 30m, global, no key)
+      // Real DEM: Copernicus DEM GLO-30 via the site's /api/terrain/elevation
+      // (2026-12-03: was the Open Topo Data public test API, called from the browser).
       // Sample a `gridSize x gridSize` patch ~ ±0.005° (~500m) around center.
       try {
         const span = 0.005;
         const step = (2 * span) / (gridSize - 1);
-        const points: string[] = [];
-        // OpenTopoData allows up to 100 locations per request — sample sparser if grid is bigger.
+        const points: { lat: number; lon: number }[] = [];
+        // The route takes up to 100 points per request — sample sparser if grid is bigger.
         const sampleStride = Math.max(1, Math.ceil(gridSize / 10));
         const sampledCoords: { i: number; j: number }[] = [];
         for (let j = 0; j < gridSize; j += sampleStride) {
           for (let i = 0; i < gridSize; i += sampleStride) {
             const la = lat - span + j * step;
             const lo = lon - span + i * step;
-            points.push(`${la.toFixed(5)},${lo.toFixed(5)}`);
+            points.push({ lat: +la.toFixed(5), lon: +lo.toFixed(5) });
             sampledCoords.push({ i, j });
           }
         }
-        const url = `https://api.opentopodata.org/v1/srtm30m?locations=${points.join('|')}`;
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`OpenTopoData HTTP ${response.status}`);
-        const data = await response.json();
-        if (!data.results) throw new Error('OpenTopoData: no results');
+        const response = await fetch('/api/terrain/elevation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ points: points.slice(0, 100) }),
+        });
+        if (!response.ok) throw new Error(`Terrain elevation HTTP ${response.status}`);
+        const dem = await response.json();
+        if (!Array.isArray(dem.elevations)) throw new Error('Terrain elevation: no results');
+        const data = { results: dem.elevations.map((e: number | null) => ({ elevation: e })) };
         // Bilinear-fill the grid from sparse samples
         const sparse: number[][] = Array.from({ length: gridSize }, () => Array(gridSize).fill(NaN));
         data.results.forEach((r: any, idx: number) => {
           const { i, j } = sampledCoords[idx];
-          sparse[j][i] = typeof r.elevation === 'number' ? r.elevation : 0;
+          // A missing DEM sample stays a gap and is filled from its neighbours below, never drawn as 0 m (review N6).
+          sparse[j][i] = typeof r.elevation === 'number' ? r.elevation : NaN;
         });
         // Simple nearest-neighbor fill for any NaN cells
         for (let j = 0; j < gridSize; j++) {
@@ -296,7 +302,8 @@ export class Advanced3DVisualizationEngine {
               const d = (si - i) * (si - i) + (sj - j) * (sj - j);
               if (d < bestD && !isNaN(sparse[sj][si])) { bestD = d; best = sparse[sj][si]; }
             }
-            sparse[j][i] = isNaN(best) ? 0 : best;
+            if (isNaN(best)) throw new Error('DEM: no sample answered');
+            sparse[j][i] = best;
           }
         }
         for (let j = 0; j < gridSize; j++)
@@ -304,7 +311,7 @@ export class Advanced3DVisualizationEngine {
             elevationData[j * gridSize + i] = sparse[j][i];
         return elevationData;
       } catch (error) {
-        console.warn('OpenTopoData unreachable; using procedural fallback terrain (cosmetic only).', error);
+        console.warn('DEM unreachable; using procedural fallback terrain (cosmetic only).', error);
         return this.getLocalDEMData(lat, lon, gridSize);
       }
     } else if (source === 'usgs') {
@@ -330,17 +337,14 @@ export class Advanced3DVisualizationEngine {
     try {
       const buildings: Building3D[] = [];
 
-      // Use Overpass API (free, no authentication required)
-      const query = `[out:json][timeout:25];
-        (way["building"](${location.latitude - 0.005},${location.longitude - 0.005},${location.latitude + 0.005},${location.longitude + 0.005});
-         relation["building"](${location.latitude - 0.005},${location.longitude - 0.005},${location.latitude + 0.005},${location.longitude + 0.005}););
-        out center tags;`;
-
-      const response = await fetch('https://overpass-api.de/api/interpreter', {
+      // OpenStreetMap via the site's server Overpass client (2026-12-03: was a
+      // direct browser call to overpass-api.de).
+      const response = await fetch('/api/solar/osm-buildings', {
         method: 'POST',
-        body: query,
-        headers: { 'Content-Type': 'text/plain' }
+        body: JSON.stringify({ bbox: [location.latitude - 0.005, location.longitude - 0.005, location.latitude + 0.005, location.longitude + 0.005] }),
+        headers: { 'Content-Type': 'application/json' }
       });
+      if (!response.ok) throw new Error(`OSM buildings HTTP ${response.status}`);
 
       const data = await response.json();
 

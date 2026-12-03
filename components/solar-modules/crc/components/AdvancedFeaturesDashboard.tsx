@@ -1608,17 +1608,18 @@ const PricedBoqFxRunner: React.FC<{ ctx: RunnerCtx }> = ({ ctx }) => {
   const r = useRunner();
   const [systemKw, setSystemKw] = useState(ctx.metrics?.systemSizeKw > 0 ? ctx.metrics.systemSizeKw : 5);
   const [batteryKwh, setBatteryKwh] = useState(ctx.design?.batteryKwh || 10);
-  const [fx, setFx] = useState(130);
+  // Blank = the server reads the live rate (no hard-coded 130; 2026-12-03).
+  const [fx, setFx] = useState<number | ''>('');
   const [margin, setMargin] = useState(18);
   return (
     <>
-      <Hint>USD-pegged BOQ × live FX rate (pull from /api/finance/currency for binding offer).</Hint>
+      <Hint>USD-pegged BOQ × FX rate. Leave FX blank to use the live rate (source and date are shown), or enter the day's rate.</Hint>
       <Field><span className="l">System (kW)</span><input type="number" step="0.1" value={systemKw} onChange={e=>setSystemKw(+e.target.value)} /></Field>
       <Field><span className="l">Battery (kWh, 0=none)</span><input type="number" step="0.5" value={batteryKwh} onChange={e=>setBatteryKwh(+e.target.value)} /></Field>
-      <Field><span className="l">FX (KES per USD)</span><input type="number" step="0.5" value={fx} onChange={e=>setFx(+e.target.value)} /></Field>
+      <Field><span className="l">FX (KES per USD)</span><input type="number" step="0.5" placeholder="live rate" value={fx} onChange={e=>setFx(e.target.value === '' ? '' : +e.target.value)} /></Field>
       <Field><span className="l">Margin (%)</span><input type="number" step="0.5" value={margin} onChange={e=>setMargin(+e.target.value)} /></Field>
       <Run disabled={r.loading} onClick={() => r.run(() => engPro.pricedBoqFx({
-        systemKw, batteryKwh, fxKesPerUsd: fx, marginPct: margin,
+        systemKw, batteryKwh, ...(fx === '' ? {} : { fxKesPerUsd: fx }), marginPct: margin,
       }))}>{r.loading ? 'Building…' : 'Build FX-aware BOQ'}</Run>
       <ResultBlock {...r} />
     </>

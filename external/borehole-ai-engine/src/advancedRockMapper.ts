@@ -700,7 +700,8 @@ export async function advancedRockMapping(input: RockMappingInput): Promise<Adva
   const classifiers: ClassifierResult[] = [];
 
   // ═══ CLASSIFIER 1: SoilGrids Texture (base classifier) ═══
-  if (input.soilGrids?.clay !== undefined) {
+  // The texture classifier weighs elevation: without a measured one it does not run (2026-12-03, no 500 m stand-in).
+  if (input.soilGrids?.clay !== undefined && input.elevation_m !== undefined) {
     const sg = input.soilGrids;
     const pH = sg.phH2O ? sg.phH2O / 10 : 6.5;
     const oc = sg.organicCarbon ? sg.organicCarbon / 10 : 10;
@@ -710,7 +711,7 @@ export async function advancedRockMapping(input: RockMappingInput): Promise<Adva
     const baseResult = baseClassifyRockType(
       (sg.clay ?? 300) / 10, (sg.sand ?? 400) / 10, (sg.silt ?? 300) / 10,
       pH, oc, bd,
-      input.elevation_m ?? 500,
+      input.elevation_m,
       input.annualPrecipitation_mm ?? 800,
       input.lat,
     );
@@ -788,11 +789,11 @@ export async function advancedRockMapping(input: RockMappingInput): Promise<Adva
   }
 
   // ═══ CLASSIFIER 4: Climate-Geology Correlation ═══
-  if (input.annualPrecipitation_mm && input.meanAnnualTemp_C) {
+  if (input.annualPrecipitation_mm && input.meanAnnualTemp_C && input.elevation_m !== undefined) {
     const climateProbs = classifyByClimateGeology(
       input.lat, input.lon,
       input.annualPrecipitation_mm, input.meanAnnualTemp_C,
-      input.elevation_m ?? 500,
+      input.elevation_m,
     );
     classifiers.push({
       name: 'Climate-Geology Classifier',
@@ -927,12 +928,12 @@ export async function advancedRockMapping(input: RockMappingInput): Promise<Adva
 
   // Weathering profile
   let weathering: WeatheringProfile | undefined;
-  if (input.annualPrecipitation_mm && input.meanAnnualTemp_C) {
+  if (input.annualPrecipitation_mm && input.meanAnnualTemp_C && input.elevation_m !== undefined) {
     weathering = estimateWeatheringProfile(
       primaryRock,
       input.annualPrecipitation_mm,
       input.meanAnnualTemp_C,
-      input.elevation_m ?? 500,
+      input.elevation_m,
       input.slope_deg ?? 5,
     );
   }

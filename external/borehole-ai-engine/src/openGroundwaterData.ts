@@ -22,6 +22,7 @@
  * distance. Continental maps are context, never a substitute for field records.
  */
 import { loadLocalJson } from './localData';
+import { licencePermitsCommercialUse } from '../../../lib/data-sources/igracLicence';
 
 function haversineKm(a: number, b: number, c: number, d: number): number {
   const R = 6371, dLa = ((c - a) * Math.PI) / 180, dLo = ((d - b) * Math.PI) / 180;
@@ -170,7 +171,51 @@ export async function fetchWosisProfiles(lat: number, lon: number, radiusKm = 25
 }
 
 // ─── IGRAC GGIS groundwater wells (live WFS) ─────────────────────────────
-export interface IgracWell { id: string; name: string; lat: number; lon: number; distance_km: number; purpose: string | null; organisation: string | null; levelRecords: number; qualityRecords: number; lastMeasurement: string | null }
+export interface IgracWell {
+  id: string; name: string; lat: number; lon: number; distance_km: number; purpose: string | null; organisation: string | null; levelRecords: number; qualityRecords: number; lastMeasurement: string | null;
+  /** GGIS record number (record page /groundwater/record/<recordId>/). */
+  recordId: number;
+  /** The provider's licence stated on the GGIS record (2026-11-29: records without one are dropped). */
+  licence: string;
+}
+
+/** Nearest GGIS records whose licence is checked (the server reads one record page each). */
+const IGRAC_LICENCE_CHECK_MAX = 25;
+
+/**
+ * Keeps only records whose GGIS page states a licence that allows commercial
+ * reuse, and attaches it (FREE-DATA-SOURCES-2026-11-29.md §6 item 6: GGIS
+ * "licenses might apply!", set per record). Records beyond the nearest 25, or
+ * whose page could not be read, are dropped rather than shown unlicensed.
+ * Null when the licence service did not answer.
+ */
+export async function attachIgracLicences(wells: Omit<IgracWell, 'licence'>[], timeoutMs = 20000): Promise<IgracWell[] | null> {
+  const nearest = wells.slice(0, IGRAC_LICENCE_CHECK_MAX).filter((w) => Number.isInteger(w.recordId) && w.recordId > 0);
+  if (nearest.length === 0) return [];
+  try {
+    const res = await fetch('/api/aquascan/igrac-licences', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: nearest.map((w) => w.recordId) }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) return null;
+    const licences: Record<string, string | null> = (await res.json())?.licences ?? {};
+    return nearest
+      .map((w) => ({ ...w, licence: licences[String(w.recordId)] ?? '' }))
+      // Shared allow-list of open licences (review S3): anything else is dropped.
+      .filter((w) => w.licence !== '' && licencePermitsCommercialUse(w.licence));
+  } catch {
+    return null;
+  }
+}
+
+/** "CC BY 4.0 (12)"-style summary of the licences of the records shown. */
+export function igracLicenceSummary(wells: Pick<IgracWell, 'licence'>[]): string {
+  const counts = new Map<string, number>();
+  for (const w of wells) counts.set(w.licence, (counts.get(w.licence) ?? 0) + 1);
+  return [...counts].map(([l, n]) => `${l.replace(/^Attribution (\S+) International \((.+)\)$/, '$2')} (${n})`).join('; ');
+}
 
 export async function fetchIgracWells(lat: number, lon: number, radiusKm = 50, timeoutMs = 15000): Promise<IgracWell[] | null> {
   const d = radiusKm / 111;
@@ -181,20 +226,22 @@ export async function fetchIgracWells(lat: number, lon: number, radiusKm = 50, t
     const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return null;
     const j = await res.json();
-    return (j?.features ?? [])
+    const wells: Omit<IgracWell, 'licence'>[] = (j?.features ?? [])
       .map((f: any) => {
         const [wLon, wLat] = f.geometry?.coordinates ?? [];
         const p = f.properties ?? {};
         return {
-          id: String(p.ggis_uid ?? p.id), name: String(p.name ?? p.original_id ?? 'IGRAC well'),
+          id: String(p.ggis_uid ?? p.id), recordId: Number(p.id), name: String(p.name ?? p.original_id ?? 'IGRAC well'),
           lat: wLat, lon: wLon, distance_km: round(haversineKm(lat, lon, wLat, wLon)) as number,
           purpose: p.purpose ?? null, organisation: p.organisation ?? null,
           levelRecords: Number(p.groundwater_level_data) || 0, qualityRecords: Number(p.groundwater_quality_data) || 0,
           lastMeasurement: p.last_recorded_measurement ? String(p.last_recorded_measurement).slice(0, 10) : null,
         };
       })
-      .filter((w: IgracWell) => Number.isFinite(w.lat) && Number.isFinite(w.lon) && w.distance_km <= radiusKm)
-      .sort((a: IgracWell, b: IgracWell) => a.distance_km - b.distance_km);
+      .filter((w: Omit<IgracWell, 'licence'>) => Number.isFinite(w.lat) && Number.isFinite(w.lon) && w.distance_km <= radiusKm)
+      .sort((a: Omit<IgracWell, 'licence'>, b: Omit<IgracWell, 'licence'>) => a.distance_km - b.distance_km);
+    // Only records with a stated licence that allows commercial reuse (2026-11-29).
+    return await attachIgracLicences(wells);
   } catch {
     return null;
   }

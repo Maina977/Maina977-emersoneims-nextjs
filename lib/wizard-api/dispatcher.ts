@@ -21,6 +21,8 @@ import { fetchOsmSite } from '@/lib/site/osmSite';
 import { fetchNasaSun, DAYS_IN_MONTH } from '@/lib/solar/nasa';
 import { poaMonthly } from '@/lib/solar/poa';
 import * as calcs from './buildingCalcs';
+import { fetchUsdRates, fetchMonthlyUsdRates, convertAmount, KES_UNAVAILABLE_MESSAGE } from '@/lib/data-sources/fx';
+import { dataSources } from '@/lib/data-sources/attribution';
 
 /** Run a calculator: 400 naming the missing/invalid input, else ok(). */
 // Option values index lookup tables, where "constructor" finds a built-in and
@@ -303,18 +305,34 @@ function sustainEmissionFactors() {
   };
 }
 
-/** Live FX rates from ECB (free, authoritative). 1-hour cache. */
+/**
+ * Live FX rates (lib/data-sources/fx.ts; free, no key; cached):
+ * - `rates`: ECB euro reference rates via Frankfurter, daily (2026-11-29:
+ *   replaced exchangerate.host, whose free tier is non-commercial and key-only);
+ * - `monthlyRates`: currencies the ECB does not quote (KES and ~120 others),
+ *   European Commission InforEuro monthly accounting rates (CC BY 4.0), with
+ *   their month. A source that does not answer is reported, never guessed.
+ */
 async function globalFxRates() {
-  try {
-    const r = await fetch('https://api.exchangerate.host/latest?base=USD', {
-      next: { revalidate: 3600 },
-    });
-    if (r.ok) {
-      const j = await r.json();
-      return { base: j.base, date: j.date, rates: j.rates, source: 'exchangerate.host (ECB upstream)' };
-    }
-  } catch {}
-  return { base: 'USD', rates: {}, note: 'FX provider unreachable' };
+  const [fx, monthly] = await Promise.all([fetchUsdRates(), fetchMonthlyUsdRates()]);
+  const monthlyRates = monthly ? Object.fromEntries(Object.entries(monthly.rates).filter(([k]) => !fx || fx.rates[k] === undefined)) : {};
+  const out: Record<string, unknown> = {
+    base: 'USD',
+    date: fx?.date ?? null,
+    rates: fx?.rates ?? {},
+    source: fx?.source ?? null,
+    monthlyRates,
+    monthlyRatesMonth: monthly?.month ?? null,
+    monthlyRatesSource: monthly?.source ?? null,
+    kesPerUsd: monthly?.rates.KES != null ? { rate: monthly.rates.KES, month: monthly.month, basis: 'monthly', source: monthly.source } : null,
+    dataSources: dataSources([...(fx ? ['ecbFx' as const] : []), ...(monthly ? ['inforEuro' as const] : [])]),
+  };
+  const notes: string[] = [];
+  if (!fx) notes.push('ECB daily reference rates (Frankfurter) did not answer.');
+  if (!monthly) notes.push(KES_UNAVAILABLE_MESSAGE);
+  if (notes.length) out.note = notes.join(' ');
+  if (!monthly) out.unavailable = { KES: KES_UNAVAILABLE_MESSAGE };
+  return out;
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -493,13 +511,9 @@ export async function dispatch(req: NextRequest, segments: string[], prefix: str
     const amount = num(url.searchParams.get('amount'), 0);
     const from = url.searchParams.get('from') || 'USD';
     const to = url.searchParams.get('to') || 'USD';
-    const fx = await globalFxRates();
-    const rates = (fx as { rates?: Record<string, number> }).rates || {};
-    const fromRate = from === 'USD' ? 1 : rates[from];
-    const toRate = to === 'USD' ? 1 : rates[to];
-    if (!fromRate || !toRate) return ok({ converted: null, note: 'Rate unavailable for one of the currencies' });
-    const converted = (amount / fromRate) * toRate;
-    return ok({ amount, from, to, converted: +converted.toFixed(4), source: 'exchangerate.host (ECB upstream)' });
+    const c = await convertAmount(amount, from, to);
+    if (!c.available) return ok({ ...c, note: c.message });
+    return ok({ ...c, dataSources: dataSources(c.basis === 'monthly' ? ['inforEuro'] : c.basis === 'daily' ? ['ecbFx'] : []) });
   }
 
   // Solar engineering — REAL where deterministic

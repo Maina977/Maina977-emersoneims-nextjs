@@ -727,7 +727,7 @@ function auditSiteIdentity(result: AnalysisResult): AuditCheck {
     return { ...base, severity: 'WARN', details: 'Location confidence grade F. Field GPS verification required for bankable grade.' };
   }
 
-  return { ...base, severity: 'PASS', details: `Site ${si.siteId}: ${si.coordinates.lat.toFixed(4)}, ${si.coordinates.lon.toFixed(4)} (${si.coordinates.datum}). Elevation: ${si.elevation_masl}m. Grade: ${si.locationConfidenceGrade}.` };
+  return { ...base, severity: 'PASS', details: `Site ${si.siteId}: ${si.coordinates.lat.toFixed(4)}, ${si.coordinates.lon.toFixed(4)} (${si.coordinates.datum}). Elevation: ${si.elevation_masl != null ? `${si.elevation_masl}m` : 'not computed (DEM unavailable)'}. Grade: ${si.locationConfidenceGrade}.` };
 }
 
 function auditDrillDecision(result: AnalysisResult): AuditCheck {

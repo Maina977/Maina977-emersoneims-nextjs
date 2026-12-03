@@ -6,7 +6,7 @@
  * - Open-Elevation API (terrain)
  * - ISRIC SoilGrids (soil)
  * - NASA POWER (climate)
- * - /api/building/flood (NASA POWER rainfall + SRTM elevation + OSM water)
+ * - /api/building/flood (NASA POWER rainfall + Copernicus DEM elevation + OSM water)
  * - OpenStreetMap Overpass (water bodies, utilities, amenities)
  * - OpenStreetMap Nominatim (geocoding)
  */
@@ -15,6 +15,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ipHeaders, limitPaidKeyRoute } from '@/lib/security/requestGuard';
 import { overpassQuery, OSM_ATTRIBUTION } from '@/lib/data-sources/overpass';
 import { geocodeReverse, OSM_GEOCODE_ATTRIBUTION } from '@/lib/data-sources/nominatim';
+import { dataSourcesLine, type SourceKey } from '@/lib/data-sources/attribution';
 
 interface SiteAnalysisRequest {
   latitude: number;
@@ -98,6 +99,8 @@ interface CompleteSiteAnalysis {
   recommendations: string[];
   risks: Array<{ type: string; level: string; description: string }>;
   dataSources: string[];
+  /** The one licence credit line for this report (lib/data-sources/attribution.ts). */
+  dataSourcesCredit: string;
   analysisTimestamp: string;
 }
 
@@ -466,6 +469,11 @@ export async function POST(request: NextRequest) {
     if (climate?.source) dataSources.push(climate.source);
     if (flood?.source) dataSources.push(flood.source);
     if (infrastructure || amenities) dataSources.push(`OpenStreetMap Overpass (${OSM_ATTRIBUTION})`);
+    const creditKeys: SourceKey[] = [];
+    if (geocode.address || infrastructure || amenities || flood) creditKeys.push('osm');
+    if (elevation || flood) creditKeys.push('copernicusDem');
+    if (soil) creditKeys.push('soilGrids');
+    if (climate || flood) creditKeys.push('nasaPower');
 
     // Get seismic and zoning data
     const seismic = getSeismicData();
@@ -554,6 +562,7 @@ export async function POST(request: NextRequest) {
         recommendations,
         risks,
         dataSources: [...new Set(dataSources)],
+        dataSourcesCredit: dataSourcesLine(creditKeys),
         analysisTimestamp: new Date().toISOString(),
       },
     };

@@ -298,17 +298,36 @@ export function getDirectionsUrl(
 }
 
 /**
- * Generate static map image URL (using OpenStreetMap)
+ * Link that opens the point on openstreetmap.org (a page the user opens, not
+ * an image we embed, so no tiles are fetched by the site and no on-map credit
+ * is needed here: the OSM page shows its own).
+ */
+export function getOsmMapLink(latitude: number, longitude: number, zoom: number = 15): string {
+  const lat = latitude.toFixed(5), lon = longitude.toFixed(5);
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${zoom}/${lat}/${lon}`;
+}
+
+/**
+ * No static map image is available: always null.
+ *
+ * 2026-11-29: this returned a staticmap.openstreetmap.de image URL. That
+ * service (StaticMapLite) is discontinued (wiki.openstreetmap.org/wiki/
+ * StaticMapLite), so any <img> using it showed a broken image
+ * (FREE-DATA-SOURCES-2026-11-29.md §6). Nothing in the site calls this
+ * function (git grep at a079b614 finds only its definition); the Oracle's
+ * LocationCapture uses getGoogleMapsUrl as a link. Kept, returning null, so a
+ * caller degrades to "no map" instead of a broken image; use getOsmMapLink for
+ * an OpenStreetMap link, or a Leaflet map with the on-map
+ * "© OpenStreetMap contributors" credit if an embedded map is ever needed.
  */
 export function getStaticMapUrl(
-  latitude: number,
-  longitude: number,
-  zoom: number = 15,
-  width: number = 400,
-  height: number = 300
-): string {
-  // Using OpenStreetMap static map service
-  return `https://staticmap.openstreetmap.de/staticmap.php?center=${latitude},${longitude}&zoom=${zoom}&size=${width}x${height}&maptype=mapnik&markers=${latitude},${longitude},red`;
+  _latitude: number,
+  _longitude: number,
+  _zoom: number = 15,
+  _width: number = 400,
+  _height: number = 300
+): string | null {
+  return null;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
