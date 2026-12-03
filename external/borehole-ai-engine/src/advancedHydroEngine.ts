@@ -870,7 +870,7 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
           });
         }
       });
-      if (data.elements?.length > 0) dataSources.push('OpenStreetMap Overpass (water wells, boreholes, monitoring wells, springs)');
+      if (data.elements?.length > 0) dataSources.push(`${data.source.startsWith('OpenStreetMap') ? data.source : 'OpenStreetMap Overpass'} (water wells, boreholes, monitoring wells, springs; (c) OpenStreetMap contributors, ODbL)`);
     }
   } catch { /* OK */ }
   })());

@@ -1,0 +1,24 @@
+{
+ "dataset": "osm-kenya-water-points-v1",
+ "source": "OpenStreetMap via Geofabrik kenya-latest.osm.pbf",
+ "sourceUrl": "https://download.geofabrik.de/africa/kenya/kenya-latest.osm.pbf",
+ "sourceMd5": "749194376cd3c70ab8d1509d23ca11b4",
+ "sourceBytes": 352889526,
+ "sourceLastModified": "Tue, 01 Dec 2026 23:45:37 GMT",
+ "licence": "ODbL 1.0 (derived database)",
+ "attribution": "(c) OpenStreetMap contributors",
+ "builtOn": "2026-12-03",
+ "points": 4698,
+ "byKind": {
+  "water_well": 3080,
+  "spring": 1362,
+  "pumping_station": 7,
+  "borehole": 249
+ },
+ "row": "[lat, lon, kind, tags|null, osmNodeId]",
+ "coverage": "Geofabrik's Kenya extract (Kenya plus a narrow border buffer)",
+ "note": "Only mapped features; most Kenyan boreholes are not in OpenStreetMap. Values only as tagged by mappers.",
+ "outputSha256": "668004148642aaba942a5189687f58500b66f4a1c0dac000a07cad2fd1b1a68a",
+ "outputBytes": 576454,
+ "buildSeconds": 245.0
+}
