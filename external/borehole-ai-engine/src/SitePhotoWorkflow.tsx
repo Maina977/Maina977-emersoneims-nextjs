@@ -4,13 +4,22 @@
  * observable-constraint checklist, an outcome per location, the comparison and the
  * PDF / Word / Excel report. No groundwater figure of any kind is produced here.
  */
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CONTAMINATION_KINDS, CHECKLIST_QUESTIONS, GROUNDWATER_DISCLAIMER, type Checklist, type ContaminationKind } from './siteConstraints';
 import { addLocation, addPhoto, assess, comparison, load, newProperty, PRIVACY_NOTE, recordRevision, removePhoto, save, updateLocation, type KV, type Property } from './siteProperty';
 import { processPhotoFile, canvasDecoder, type Decoder } from './sitePhotoBrowser';
-import { buildSitePhotoReport, sitePhotoPdf, sitePhotoDocx, sitePhotoXlsx, saveBytes, surveyEnquiryHref, visualReviewRow } from './sitePhotoReport';
+import { buildSitePhotoReport, sitePhotoPdf, sitePhotoDocx, sitePhotoXlsx, saveBytes, surveyEnquiryHref, visualReviewRow, type SitePhotoReport } from './sitePhotoReport';
 import { SITE_PHOTO_THRESHOLDS } from './sitePhotoChecks';
 import { VISION_STATUS } from './siteVision';
+// Phase 2 (2026-12-03): confirmed coordinates, each location's groundwater evidence, flags,
+// pumping tests, completion records, local-first project file and the comparative report.
+import { siteCheck } from './kenyaLand';
+import type { RegionalGuidance } from './regionalGuidance';
+import { lookupLocationEvidence, currentEvidence, evidenceRows, investigationFlag, sharedRecordNotes, NOT_A_WATER_RANKING, EVIDENCE_NOT_FROM_PHOTOS } from './locationEvidence';
+import { DATA_LOSS_WARNING, exportProject, importProject, encryptProject, decryptProject, isEncryptedProject, indexedDbStore, readFileText, MIN_PASSPHRASE, type AsyncStore } from './projectFile';
+import { buildProjectReport, buildPumpTestReport, reportCsv, reportJson } from './projectReport';
+import { PumpTestPanel } from './PumpTestPanel';
+import { CompletionRecordPanel } from './CompletionRecordPanel';
 
 const inp: CSSProperties = { width: '100%', padding: 4, borderRadius: 4, border: '1px solid var(--border)', background: 'var(--bg-secondary)', color: 'var(--text-primary)', boxSizing: 'border-box' };
 const box: CSSProperties = { border: '1px solid var(--border)', borderRadius: 8, padding: 10, marginBottom: 10, minWidth: 0 };
@@ -23,16 +32,58 @@ const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const browserStore = (): KV | null => { try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; } };
 const coord = (s: string): number | null => { const t = s.trim().replace(',', '.'); if (!t) return null; const v = Number(t); return Number.isFinite(v) ? v : NaN; };
 
-export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () => new Date() }: { decode?: Decoder; storage?: KV | null; now?: () => Date }) {
+export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () => new Date(), guidance, projectStore }: {
+  decode?: Decoder; storage?: KV | null; now?: () => Date;
+  /** Regional guidance lookup (default: the shipped records on this site's server). */
+  guidance?: (lat: number, lon: number) => Promise<RegionalGuidance | null>;
+  /** Project store (default: IndexedDB in a browser when no `storage` is given). */
+  projectStore?: AsyncStore | null;
+}) {
   const store = storage === undefined ? browserStore() : storage;
+  const idb = useMemo<AsyncStore | null>(() => (projectStore !== undefined ? projectStore : storage === undefined ? indexedDbStore() : null), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [prop, setProp] = useState<Property>(() => load(store) ?? addLocation(newProperty(), now()));
   const [msgs, setMsgs] = useState<Record<string, string[]>>({});
   const [saveNote, setSaveNote] = useState<string>('');
   const [gpsText, setGpsText] = useState<Record<string, { lat: string; lon: string }>>({});
   const [assessed, setAssessed] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
+  const [propGpsText, setPropGps] = useState<{ lat: string; lon: string } | null>(null);
+  const [confirmMsg, setConfirmMsg] = useState<string>('');
+  const [evBusy, setEvBusy] = useState<Record<string, boolean>>({});
+  const [evMsg, setEvMsg] = useState<Record<string, string>>({});
+  const [showTests, setShowTests] = useState(false);
+  const [showRecords, setShowRecords] = useState(false);
+  const [pass, setPass] = useState('');
+  const [importPass, setImportPass] = useState('');
+  const [fileMsg, setFileMsg] = useState<string[]>([]);
+  const [undo, setUndo] = useState<Property | null>(null);
+  const idbReady = useRef(!idb);
+  const initial = useRef(prop);
+  const latest = useRef(prop);
+  latest.current = prop;
 
-  useEffect(() => { const r = save(prop, store); setSaveNote(r.note ?? (r.saved ? 'Saved in this browser.' : '')); }, [prop]); // eslint-disable-line react-hooks/exhaustive-deps
+  // IndexedDB: load once; until it has answered nothing is written over it. A record the
+  // customer has already started editing is kept.
+  useEffect(() => {
+    if (!idb) return;
+    let live = true;
+    idb.get().then((raw) => {
+      if (!live) return;
+      try { const p = raw ? JSON.parse(raw) as Property : null; if (p && Array.isArray(p.locations) && latest.current === initial.current) setProp(p); } catch { /* keep the current record */ }
+      idbReady.current = true;
+      setProp((p) => ({ ...p }));
+    }).catch(() => { idbReady.current = true; setProp((p) => ({ ...p })); });
+    return () => { live = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (idb) {
+      if (!idbReady.current) return;
+      idb.set(JSON.stringify(prop)).then(() => setSaveNote('Saved in this browser (IndexedDB).')).catch(() => { const r = save(prop, store); setSaveNote(r.note ?? (r.saved ? 'Saved in this browser.' : '')); });
+      return;
+    }
+    const r = save(prop, store); setSaveNote(r.note ?? (r.saved ? 'Saved in this browser.' : ''));
+  }, [prop]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setCheck = (locId: string, patch: Partial<Checklist>) => setProp((p) => updateLocation(p, locId, { checklist: { ...p.locations.find((l) => l.id === locId)!.checklist, ...patch } }, now()));
 
@@ -61,19 +112,87 @@ export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () =>
   const cmp = comparison(prop);
   const stamp = () => now().toISOString().slice(0, 10);
 
+  // ── Phase 2 ──
+  const propGps = propGpsText ?? { lat: prop.gps ? String(prop.gps.latitude) : '', lon: prop.gps ? String(prop.gps.longitude) : '' };
+  const setPropCoords = (lat: string, lon: string) => {
+    setPropGps({ lat, lon });
+    const a = coord(lat), b = coord(lon);
+    const ok = a != null && b != null && Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180;
+    setConfirmMsg('');
+    setProp((p) => ({ ...p, gps: ok ? { latitude: a as number, longitude: b as number } : null, coordsConfirmedAt: null, updatedAt: now().toISOString() }));
+  };
+  const confirmProperty = async () => {
+    if (!prop.gps) { setConfirmMsg('Enter the property latitude and longitude (decimal degrees) first.'); return; }
+    if (!prop.name.trim()) { setConfirmMsg('Enter the property name first.'); return; }
+    const c = await siteCheck(prop.gps.latitude, prop.gps.longitude);
+    if (c.refusal) { setConfirmMsg(`Not confirmed: ${c.refusal}`); return; }
+    const at = now().toISOString();
+    setProp((p) => ({ ...p, coordsConfirmedAt: at, updatedAt: at }));
+    setConfirmMsg(`Confirmed by you: ${prop.name}${prop.county ? `, ${prop.county} County` : ''}, ${prop.gps.latitude.toFixed(5)}, ${prop.gps.longitude.toFixed(5)}. ${c.waterCheck === 'near-shore' ? `${c.note}. Check on a map that the property is on land.` : c.note}`);
+  };
+  const checkEvidence = async (locId: string) => {
+    const loc = prop.locations.find((l) => l.id === locId);
+    if (!loc?.gps) return;
+    const pos = loc.gps;
+    const refusal = (await siteCheck(pos.latitude, pos.longitude)).refusal;
+    if (refusal) { setEvMsg((m) => ({ ...m, [locId]: `Records not checked: ${refusal}` })); return; }
+    setEvBusy((b) => ({ ...b, [locId]: true })); setEvMsg((m) => ({ ...m, [locId]: '' }));
+    const ev = await lookupLocationEvidence(pos, now(), guidance);
+    setEvBusy((b) => ({ ...b, [locId]: false }));
+    // Stored only on THIS location, and only if its coordinates did not change meanwhile.
+    setProp((p) => ({ ...p, updatedAt: now().toISOString(), locations: p.locations.map((l) => (l.id === locId && l.gps && l.gps.latitude === pos.latitude && l.gps.longitude === pos.longitude ? { ...l, evidence: ev } : l)) }));
+  };
+  const download = async (r: SitePhotoReport, kind: 'pdf' | 'docx' | 'xlsx' | 'csv' | 'json', name: string) => {
+    const file = `AquaScanPro_${name}_${stamp()}.${kind}`;
+    if (kind === 'pdf') saveBytes(sitePhotoPdf(r), 'application/pdf', file);
+    else if (kind === 'docx') saveBytes(await sitePhotoDocx(r), DOCX, file);
+    else if (kind === 'xlsx') saveBytes(await sitePhotoXlsx(r), XLSX, file);
+    else if (kind === 'csv') saveBytes(new TextEncoder().encode(reportCsv(r)), 'text/csv;charset=utf-8', file);
+    else saveBytes(new TextEncoder().encode(reportJson(r)), 'application/json', file);
+  };
+  const exportFile = async () => {
+    const json = exportProject(prop, now());
+    try {
+      if (pass) {
+        if (pass.length < MIN_PASSPHRASE) { setFileMsg([`Use a passphrase of at least ${MIN_PASSPHRASE} characters, or leave it empty for an unencrypted file.`]); return; }
+        saveBytes(new TextEncoder().encode(await encryptProject(json, pass)), 'application/json', `AquaScanPro_Project_${stamp()}.encrypted.json`);
+        setFileMsg(['Encrypted project file downloaded. Keep the passphrase safe: without it the file cannot be opened.']);
+      } else {
+        saveBytes(new TextEncoder().encode(json), 'application/json', `AquaScanPro_Project_${stamp()}.json`);
+        setFileMsg(['Project file downloaded (not encrypted: it contains your photos and coordinates; store it safely or add a passphrase).']);
+      }
+    } catch (e) { setFileMsg([(e as Error).message]); }
+  };
+  const importFile = async (file: File) => {
+    let text = await readFileText(file);
+    try { if (isEncryptedProject(text)) text = await decryptProject(text, importPass); } catch (e) { setFileMsg([(e as Error).message]); return; }
+    const r = importProject(text);
+    if (!r.ok) { setFileMsg(r.errors); return; }
+    setUndo(prop); setGpsText({}); setPropGps(null); setAssessed({});
+    setProp(r.property);
+    setFileMsg([`Project imported from ${file.name}; it replaced the project in this browser.`, ...r.notes]);
+  };
+  const evs = prop.locations.map((l) => ({ label: l.label, gps: l.gps, ev: currentEvidence(l.gps, l.evidence) }));
+  const shared = sharedRecordNotes(evs);
+
   return (
     <div data-testid="site-photo-workflow" style={{ maxWidth: '100%', overflowWrap: 'anywhere' }}>
       <h3 style={{ marginTop: 0 }}>Candidate drilling locations: site photos</h3>
       <div role="note" style={{ border: '2px solid #b91c1c', borderRadius: 8, padding: 10, marginBottom: 10, fontWeight: 700 }}>{GROUNDWATER_DISCLAIMER}</div>
       <p style={{ fontSize: 12 }}>{PRIVACY_NOTE}</p>
+      <div data-testid="data-loss-warning" style={{ border: '1px solid #b45309', borderRadius: 8, padding: 8, marginBottom: 10, fontSize: 12 }}><strong>Keep a copy of your project. </strong>{DATA_LOSS_WARNING}</div>
       <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{VISION_STATUS}</p>
 
       <fieldset style={box}>
         <legend style={{ fontWeight: 700 }}>Property</legend>
         <div style={grid}>
-          <label style={{ fontSize: 12 }}>Property name<input style={inp} value={prop.name} onChange={(e) => setProp({ ...prop, name: e.target.value, updatedAt: now().toISOString() })} /></label>
-          <label style={{ fontSize: 12 }}>County<input style={inp} value={prop.county} onChange={(e) => setProp({ ...prop, county: e.target.value, updatedAt: now().toISOString() })} /></label>
+          <label style={{ fontSize: 12 }}>Property name<input style={inp} value={prop.name} onChange={(e) => setProp({ ...prop, name: e.target.value, coordsConfirmedAt: null, updatedAt: now().toISOString() })} /></label>
+          <label style={{ fontSize: 12 }}>County<input style={inp} value={prop.county} onChange={(e) => setProp({ ...prop, county: e.target.value, coordsConfirmedAt: null, updatedAt: now().toISOString() })} /></label>
+          <label style={{ fontSize: 12 }}>Property latitude (decimal degrees)<input style={inp} value={propGps.lat} onChange={(e) => setPropCoords(e.target.value, propGps.lon)} /></label>
+          <label style={{ fontSize: 12 }}>Property longitude (decimal degrees)<input style={inp} value={propGps.lon} onChange={(e) => setPropCoords(propGps.lat, e.target.value)} /></label>
         </div>
+        <button type="button" className="btn btn-primary" style={{ fontSize: 12, marginTop: 6 }} onClick={() => void confirmProperty()}>Confirm property and coordinates</button>
+        <div data-testid="property-confirmation" style={{ fontSize: 12, marginTop: 4 }}>{prop.coordsConfirmedAt ? (confirmMsg || `Confirmed by you on ${prop.coordsConfirmedAt.slice(0, 10)}.`) : (confirmMsg || 'Not confirmed yet: check the name, county and coordinates, then confirm them.')}</div>
       </fieldset>
 
       {prop.locations.map((loc, li) => {
@@ -165,6 +284,20 @@ export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () =>
                 <ul>{loc.history.map((r) => <li key={r.at}>{r.at.replace('T', ' ').slice(0, 19)}: {r.outcome} (photos: {r.photos.join(', ') || 'none'})</li>)}</ul>
               </details>
             )}
+
+            <div style={{ ...box, marginTop: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700 }}>{`${loc.label}: groundwater records near these coordinates`}</div>
+              <div style={{ fontSize: 11 }}>{EVIDENCE_NOT_FROM_PHOTOS} The records are read from files on this website; your coordinates are not sent anywhere.</div>
+              <button type="button" className="btn btn-secondary" style={{ fontSize: 12, marginTop: 4 }} disabled={!loc.gps || !!evBusy[loc.id]} onClick={() => void checkEvidence(loc.id)}>{evBusy[loc.id] ? `Checking records for ${loc.label}…` : `Check groundwater records for ${loc.label}`}</button>
+              {!loc.gps && <div style={{ fontSize: 11 }}>{`Enter ${loc.label}'s own latitude and longitude to check its records.`}</div>}
+              {evMsg[loc.id] && <div role="status" style={{ fontSize: 12, color: '#b91c1c' }}>{evMsg[loc.id]}</div>}
+              {loc.evidence && !evs[li].ev && <div style={{ fontSize: 11, color: '#b45309' }}>{`The records were checked for other coordinates (${loc.evidence.for.latitude.toFixed(5)}, ${loc.evidence.for.longitude.toFixed(5)}); check again for the current ones.`}</div>}
+              {evs[li].ev && (
+                <table data-testid={`${loc.label}-evidence`} style={{ borderCollapse: 'collapse', fontSize: 11, width: '100%', marginTop: 4 }}>
+                  <tbody>{evidenceRows(evs[li].ev, loc.gps).map((r, i) => <tr key={i}>{r.map((x, j) => <td key={j} style={{ padding: 3, borderBottom: '1px solid var(--border)', verticalAlign: 'top', fontWeight: j === 0 ? 700 : 400 }}>{x}</td>)}</tr>)}</tbody>
+                </table>
+              )}
+            </div>
           </fieldset>
         );
       })}
@@ -181,6 +314,64 @@ export function SitePhotoWorkflow({ decode = canvasDecoder, storage, now = () =>
             <tbody>{report.comparison.rows.map((r) => <tr key={r[1]}>{r.map((x, i) => <td key={i} style={{ padding: 4, borderBottom: '1px solid var(--border)' }}>{x}</td>)}</tr>)}</tbody>
           </table>
         </div>
+      </div>
+
+      <div style={box} data-testid="project-comparison">
+        <h4 style={{ margin: '0 0 6px' }}>Side by side: each location's observations and groundwater evidence</h4>
+        <p style={{ fontSize: 12, fontWeight: 700 }}>{NOT_A_WATER_RANKING}</p>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ borderCollapse: 'collapse', fontSize: 11, width: '100%' }}>
+            <thead><tr>{['Location', 'Photos and observations', 'Groundwater evidence (this location\'s coordinates)', 'Needs investigation'].map((h) => <th key={h} style={{ textAlign: 'left', borderBottom: '1px solid var(--border)', padding: 4 }}>{h}</th>)}</tr></thead>
+            <tbody>{prop.locations.map((l, i) => {
+              const a = assess(prop, l).assessment;
+              const ev = evs[i].ev;
+              const flag = investigationFlag(a, l.gps, ev);
+              return (
+                <tr key={l.id} data-testid={`${l.label}-compare-row`}>
+                  <td style={{ padding: 4, borderBottom: '1px solid var(--border)', verticalAlign: 'top', fontWeight: 700 }}>{l.label}{l.description ? `: ${l.description}` : ''}</td>
+                  <td style={{ padding: 4, borderBottom: '1px solid var(--border)', verticalAlign: 'top' }}>{a.outcome}{a.findings.length ? `. ${a.findings.map((f) => f.title).join('; ')}` : ''}</td>
+                  <td style={{ padding: 4, borderBottom: '1px solid var(--border)', verticalAlign: 'top' }}>{ev ? `[${ev.availabilityStatus}] ${ev.availability}` : l.gps ? '[Unknown] Records not checked yet.' : '[Unknown] No coordinates for this location.'}</td>
+                  <td style={{ padding: 4, borderBottom: '1px solid var(--border)', verticalAlign: 'top' }}><strong>{flag.level}</strong>{`. ${flag.reasons.join(' ')}`}</td>
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </div>
+        {shared.map((s) => <p key={s} style={{ fontSize: 12 }}>{s}</p>)}
+      </div>
+
+      <div style={box}>
+        <h4 style={{ margin: '0 0 6px' }}>Boreholes drilled on this property</h4>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <button type="button" className="btn btn-secondary" style={{ fontSize: 12 }} aria-expanded={showTests} onClick={() => setShowTests((v) => !v)}>{showTests ? 'Hide pumping tests' : `Pumping tests (${(prop.pumpTests ?? []).length})`}</button>
+          <button type="button" className="btn btn-secondary" style={{ fontSize: 12 }} aria-expanded={showRecords} onClick={() => setShowRecords((v) => !v)}>{showRecords ? 'Hide completion records' : `Completion records (${(prop.completionRecords ?? []).length})`}</button>
+        </div>
+        {showTests && <PumpTestPanel prop={prop} setProp={setProp} now={now} />}
+        {showRecords && <CompletionRecordPanel prop={prop} setProp={setProp} now={now} />}
+        {showTests && (prop.pumpTests ?? []).length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+            {(['pdf', 'docx', 'xlsx', 'csv', 'json'] as const).map((k) => <button key={k} type="button" className="btn btn-primary" style={{ fontSize: 12 }} onClick={() => void download(buildPumpTestReport(prop, now()), k, 'PumpingTest')}>{`Pumping-test report (${k === 'docx' ? 'Word' : k === 'xlsx' ? 'Excel' : k.toUpperCase()})`}</button>)}
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+        {(['pdf', 'docx', 'xlsx', 'csv', 'json'] as const).map((k) => <button key={k} type="button" className="btn btn-primary" onClick={() => void download(buildProjectReport(prop, now()), k, 'ComparativeReport')}>{`Comparative report (${k === 'docx' ? 'Word' : k === 'xlsx' ? 'Excel' : k.toUpperCase()})`}</button>)}
+      </div>
+
+      <div style={box} data-testid="project-file">
+        <h4 style={{ margin: '0 0 6px' }}>Project file (backup and other devices)</h4>
+        <p style={{ fontSize: 12 }}>{DATA_LOSS_WARNING}</p>
+        <div style={grid}>
+          <label style={{ fontSize: 12 }}>{`Passphrase to encrypt the download (optional, at least ${MIN_PASSPHRASE} characters)`}<input style={inp} type="password" autoComplete="new-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
+          <label style={{ fontSize: 12 }}>Passphrase of the file to import (if encrypted)<input style={inp} type="password" autoComplete="off" value={importPass} onChange={(e) => setImportPass(e.target.value)} /></label>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6, alignItems: 'center' }}>
+          <button type="button" className="btn btn-primary" style={{ fontSize: 12 }} onClick={() => void exportFile()}>Download project file</button>
+          <label style={{ fontSize: 12 }}>Import project file<input type="file" accept=".json,application/json" style={{ display: 'block', fontSize: 11 }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} /></label>
+          {undo && <button type="button" className="btn btn-secondary" style={{ fontSize: 12 }} onClick={() => { setProp(undo); setUndo(null); setGpsText({}); setPropGps(null); setFileMsg(['Import undone: the previous project is back.']); }}>Undo import</button>}
+        </div>
+        {fileMsg.length > 0 && <div role="status" style={{ fontSize: 12, marginTop: 4 }}>{fileMsg.map((m) => <div key={m}>{m}</div>)}</div>}
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
