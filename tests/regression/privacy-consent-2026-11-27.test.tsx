@@ -25,6 +25,7 @@ import {
 } from '@/lib/compliance/googleConsent';
 import { COOKIE_NOTICE_FULL, COOKIE_NOTICE_FULL_PHRASES, COOKIE_NOTICE_SHORT } from '@/lib/compliance/cookieNoticeText';
 import { GA4_IDS, GOOGLE_ADS_ID } from '@/lib/analytics/ids';
+import { createHashRouteViewTracker } from '@/lib/analytics/hashRouteViews';
 
 let pathname = '/';
 vi.mock('next/navigation', () => ({ usePathname: () => pathname, useSearchParams: () => new URLSearchParams() }));
@@ -301,15 +302,23 @@ describe('route changes are sent only with consent', () => {
     const { rerender } = render(<GoogleTagsRouteChange />);
     pathname = '/generators'; rerender(<GoogleTagsRouteChange />);
     pathname = '/solar'; rerender(<GoogleTagsRouteChange />);
+    // CA-54: hash-route changes are the one page_view the site's code sends.
+    window.history.replaceState(null, '', '/solar-genius-pro#/calculator');
+    const hash = createHashRouteViewTracker(0);
+    hash.observe();
+    window.history.pushState(null, '', '/solar-genius-pro#/quote-check'); hash.observe();
+    window.history.pushState(null, '', '/solar-genius-pro#/report'); hash.observe();
+    window.history.replaceState(null, '', '/');
     return calls;
   }
 
   it('no consent: nothing', () => { expect(navigateTwice()).toHaveLength(0); });
-  it('accepted: a page_view per navigation', () => {
+  it('accepted: no page_view of ours for App Router navigations (GA4 history tracking counts them; CA-54), one per hash-route change', () => {
     window.localStorage.setItem('cookie-consent', 'accepted');
+    const o = window.location.origin;
     expect(navigateTwice()).toEqual([
-      ['event', 'page_view', { page_path: '/generators' }],
-      ['event', 'page_view', { page_path: '/solar' }],
+      ['event', 'page_view', { send_to: [...GA4_IDS], page_location: `${o}/solar-genius-pro#/quote-check`, page_referrer: `${o}/solar-genius-pro#/calculator`, page_title: document.title }],
+      ['event', 'page_view', { send_to: [...GA4_IDS], page_location: `${o}/solar-genius-pro#/report`, page_referrer: `${o}/solar-genius-pro#/quote-check`, page_title: document.title }],
     ]);
   });
 });
