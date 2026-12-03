@@ -22,12 +22,17 @@ describe('oil in the coolant raises a STOP', () => {
     'oil in the coolent',
     'kuna oili kwa radiator',
     'maji ya rejeta ina mafuta',
+    // independent review of 66758c2c, B1
+    'oil getting into the coolant', 'oil leaking into the coolant', 'oil got into the radiator', 'oil inside the radiator',
+    'oil is in my coolant', 'oil mixing with coolant', 'oil on top of the coolant', 'oily film on coolant', 'greasy coolant',
+    'coolant looks like chocolate', 'black stuff in radiator', 'radiator water is brown and sludgy', 'oil in the overflow bottle',
+    'oil in the water', 'radiator ina oil', 'rejeta ina oil', 'oil ndani ya radiator', 'oil imeingia kwa radiator',
   ]) {
     it(t, () => expect(ids(t)).toContain('oilInCoolant'));
   }
 
   it('leaves unrelated text alone', () => {
-    for (const t of ['change the oil and the coolant filter', 'oil level is fine', 'coolant level low', 'knocking, milky oil, fuel leak']) {
+    for (const t of ['change the oil and the coolant filter', 'oil level is fine', 'coolant level low', 'knocking, milky oil, fuel leak', 'the radiator has oil cooler fins', 'check oil and coolant levels', 'drain the water separator, no oil in the water separator']) {
       expect(ids(t), t).not.toContain('oilInCoolant');
     }
   });

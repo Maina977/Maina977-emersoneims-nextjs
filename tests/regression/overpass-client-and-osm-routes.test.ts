@@ -39,6 +39,23 @@ describe('Overpass client', () => {
     expect(Date.now() - t0).toBeLessThan(3500);
     expect(hang.mock.calls.length).toBeLessThan(3); // no new attempt once < 1.5 s remains
   });
+  it('a hanging first server does not use up the budget: the next server is asked after the stagger and wins', async () => {
+    const seen: string[] = [];
+    const f = vi.fn((u: string, init?: RequestInit) => {
+      seen.push(u);
+      if (u === OVERPASS_ENDPOINTS[0]) {
+        return new Promise<Response>((_, reject) => { init?.signal?.addEventListener('abort', () => reject(new Error('aborted'))); });
+      }
+      return Promise.resolve(new Response(JSON.stringify({ elements: [{ id: 7 }] })));
+    });
+    const t0 = Date.now();
+    const r = await overpassQuery('q-stagger', { fetchImpl: f as unknown as typeof fetch, timeoutMs: 15000, budgetMs: 18000, staggerMs: 200 });
+    expect(r).toEqual({ elements: [{ id: 7 }], endpoint: OVERPASS_ENDPOINTS[1], status: 'OK' });
+    expect(Date.now() - t0).toBeLessThan(2000);
+    expect(seen).toEqual(OVERPASS_ENDPOINTS.slice(0, 2)); // the third server is never asked
+    const firstSignal = (f.mock.calls[0][1] as RequestInit).signal!;
+    expect(firstSignal.aborted).toBe(true); // the hanging request is cancelled
+  });
   it('no server answers (or non-JSON) → null, never an empty result', async () => {
     const f = vi.fn(async () => new Response('<html>busy</html>', { status: 200 }));
     expect(await overpassQuery('q', { fetchImpl: f as unknown as typeof fetch })).toBeNull();

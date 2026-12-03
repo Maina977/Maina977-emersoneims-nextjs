@@ -40,7 +40,8 @@ const fail = (m) => { bad++; console.log('FAIL ' + m); };
   for (const [label, go, want] of checks) {
     const r = await go();
     const body = (await r.text()).slice(0, 140).replace(/\s+/g, ' ');
-    r.status === want ? console.log(`ok   ${label} (${body.slice(0, 80)})`) : fail(`${label}: HTTP ${r.status} ${body}`);
+    const stopOk = !/STOP \(restored\)/.test(label) || /"response":"STOP\b/.test(body);
+    r.status === want && stopOk ? console.log(`ok   ${label} (${body.slice(0, 80)})`) : fail(`${label}: HTTP ${r.status} ${body}`);
     await sleep(2000);
   }
   console.log(bad ? `LIVE SMOKE FAILED: ${bad}` : 'LIVE SMOKE PASSED');

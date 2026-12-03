@@ -3679,7 +3679,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
               })()}
 
               <div className="geo-note" style={{marginTop:16}}>
-                <strong>Methodology:</strong> Soil data from ISRIC SoilGrids v2.0 (250m global grid, peer-reviewed). Elevation from the Copernicus DEM 90 m (Open-Meteo), with SRTM 30 m (Open-Elevation) as backup. Climate from Open-Meteo (EC-Earth3P-HR model). Water indices computed as RGB proxies — for true NDWI/MNDWI/AWEI, use the Sentinel Hub links above to view actual NIR/SWIR band data from Sentinel-2 and Landsat.
+                <strong>Methodology:</strong> Soil data from ISRIC SoilGrids v2.0 (250-metre global grid, peer-reviewed). Elevation from the Copernicus DEM GLO-30 (30-metre grid), AWS Open Data copy. Climate from ECMWF ERA5 reanalysis (2015-2024) via the Open-Meteo archive, with a stored ERA5 county baseline as backup. Water indices computed as RGB proxies — for true NDWI/MNDWI/AWEI, use the Sentinel Hub links above to view actual NIR/SWIR band data from Sentinel-2 and Landsat.
               </div>
             </div>
           )}
@@ -5687,7 +5687,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
               <h4 className="tab-title">{'\u{1F3D4}\uFE0F'} Topographic &amp; Hydrological Analysis</h4>
               {result.demHydrology ? (
                 <div>
-                  <p className="tab-desc">DEM-derived indices from Copernicus DEM 90 m elevations (Open-Meteo; SRTM 30 m via Open-Elevation as backup). {result.demHydrology.methodology}</p>
+                  <p className="tab-desc">DEM-derived indices from Copernicus DEM GLO-30 elevations (30-metre grid, AWS Open Data copy). {result.demHydrology.methodology}</p>
                   <div className="result-grid">
                     <div className="result-item"><span className="rl">Elevation</span><span className="rv">{result.demHydrology.elevation_m}m ASL</span></div>
                     <div className="result-item"><span className="rl">Slope</span><span className="rv">{result.demHydrology.slope_degrees.toFixed(2)}°</span></div>

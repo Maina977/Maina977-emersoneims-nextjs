@@ -203,8 +203,8 @@ export const TEXT_TRIGGERS: TextTrigger[] = [
   // internal leak (oil cooler, head gasket, liner seals), the same family as milky oil; general service practice.
   {
     id: 'oilInCoolant', message: OIL_IN_COOLANT_STOP,
-    re: /\b(oil|oily|diesel)\b[^.]{0,25}\bin (the )?(coolant|radiator|expansion tank|header tank|cooling system|rad)\b|\b(coolant|radiator|expansion tank|header tank|rad)\b[^.]{0,30}\b(oily|oil film|oil on (the )?top|oil floating|full of oil|has oil|with oil|black sludge|sludge)\b|\b(oil|coolant)\b[^.]{0,15}\b(and|&)\s+(coolant|oil)\b[^.]{0,20}\b(mix\w*|mixing|mixed)\b/i,
-    sw: /\b(oili|mafuta)\b[^.]{0,25}\b(kwa|ndani ya|kwenye)\s+(maji ya )?(radiator|rejeta|coolant)\b|\b(radiator|rejeta|coolant|maji ya radiator|maji ya rejeta)\b[^.]{0,30}\b(ina|iko na|yana|kuna)\s+(oili|mafuta)\b/i,
+    re: /\b(oil|oily|diesel|grease)\b[^.]{0,30}\b(in|into|inside|in to|on top of|mixing with|mixed with|mixes with)\s+(the |my |our |this )?(coolant|radiator|rad|expansion tank|header tank|overflow (bottle|tank)|coolant (tank|bottle|reservoir)|reservoir|cooling system|water(?!\s*(separator|trap|filter)))\b|\b(coolant|radiator|rad|expansion tank|header tank|overflow (bottle|tank)|reservoir)\b[^.]{0,30}\b(oily|oil(y)? film|film of oil|oil on (the )?top|oil floating|floating oil|full of oil|(has|with) oil(?!\s+cooler)|black sludge|sludge|sludgy|greasy|chocolate|black stuff|brown and sludg\w*)\b|\b(greasy|oily|sludgy|chocolate)\s+(coolant|radiator water|rad water)\b|\b(black stuff|oil(y)? film|film of oil|oil slick)\b[^.]{0,20}\b(radiator|coolant|rad|expansion tank|header tank)\b|\b(oil|coolant)\b[^.]{0,15}\b(and|&)\s+(coolant|oil)\b[^.]{0,20}\b(mix\w*|mixing|mixed)\b/i,
+    sw: /\b(oili|mafuta|oil)\b[^.]{0,25}\b(kwa|ndani ya|kwenye)\s+(maji ya )?(radiator|rejeta|coolant)\b|\b(radiator|rejeta|coolant|maji ya radiator|maji ya rejeta)\b[^.]{0,30}\b(ina|iko na|yana|kuna)\s+(oili|mafuta|oil)\b/i,
   },
 ];
 

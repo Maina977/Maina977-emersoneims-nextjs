@@ -53,7 +53,7 @@ export function _resetOverpassForTests() { cache.clear(); breakerOpenUntil = 0; 
  */
 export async function overpassQuery<E = any>(
   query: string,
-  opts: { timeoutMs?: number; budgetMs?: number; fetchImpl?: typeof fetch; endpoints?: string[]; revalidateS?: number } = {},
+  opts: { timeoutMs?: number; budgetMs?: number; fetchImpl?: typeof fetch; endpoints?: string[]; revalidateS?: number; staggerMs?: number } = {},
 ): Promise<OverpassResult<E> | null> {
   const hit = cache.get(query);
   if (hit && Date.now() - hit.at < CACHE_MS) {
@@ -70,38 +70,83 @@ export async function overpassQuery<E = any>(
   return result;
 }
 
+/** A server that has not answered within this time gets company: the next server is asked too. */
+export const OVERPASS_STAGGER_MS = 2500;
+
 async function runQuery<E>(
   query: string,
-  opts: { timeoutMs?: number; budgetMs?: number; fetchImpl?: typeof fetch; endpoints?: string[]; revalidateS?: number },
+  opts: { timeoutMs?: number; budgetMs?: number; fetchImpl?: typeof fetch; endpoints?: string[]; revalidateS?: number; staggerMs?: number },
 ): Promise<OverpassResult<E> | null> {
   const fetchImpl = opts.fetchImpl ?? fetch;
   const timeoutMs = opts.timeoutMs ?? 15000;
+  const staggerMs = opts.staggerMs ?? OVERPASS_STAGGER_MS;
+  const endpoints = opts.endpoints ?? OVERPASS_ENDPOINTS;
   // Whole-call budget across all servers (2026-11-14 preview: three sequential
   // 15 s attempts during an Overpass-wide overload ran past the ~30 s function
   // limit and the caller got a 504 instead of its INSUFFICIENT EVIDENCE answer).
   const deadline = Date.now() + (opts.budgetMs ?? 18000);
-  for (const endpoint of opts.endpoints ?? OVERPASS_ENDPOINTS) {
-    const remaining = deadline - Date.now();
-    if (remaining < 1500) break;
-    try {
-      const r = await fetchImpl(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'User-Agent': OVERPASS_USER_AGENT,
-          Accept: 'application/json',
-        },
-        body: 'data=' + encodeURIComponent(query),
-        signal: AbortSignal.timeout(Math.min(timeoutMs, remaining)),
-        // Next.js data cache for repeat lookups of the same place (optional).
-        ...(opts.revalidateS ? { next: { revalidate: opts.revalidateS } } : {}),
-      } as RequestInit);
-      if (!r.ok) continue; // 406 / 429 / 5xx: try the next server
-      const j = await r.json();
-      if (j && Array.isArray(j.elements)) return { elements: j.elements as E[], endpoint, status: j.elements.length ? 'OK' : 'NO MATCH FOUND' };
-    } catch {
-      // timeout or network: next server
-    }
-  }
-  return null;
+  // 2026-12-03 (r2 preview): asking the servers strictly one after another let a hanging
+  // first server use most of the budget, so the working mirrors were never reached and the
+  // route answered 503. Now the next server is also asked when one fails, or when it has not
+  // answered within `staggerMs`; the first valid answer wins and the others are cancelled.
+  // At most one request per server, in the listed order.
+  return new Promise<OverpassResult<E> | null>((resolve) => {
+    const controllers: AbortController[] = [];
+    let next = 0;
+    let pending = 0;
+    let done = false;
+    let stagger: ReturnType<typeof setTimeout> | undefined;
+    const finish = (v: OverpassResult<E> | null) => {
+      if (done) return;
+      done = true;
+      clearTimeout(stagger);
+      for (const c of controllers) c.abort();
+      resolve(v);
+    };
+    const launch = () => {
+      if (done) return;
+      clearTimeout(stagger);
+      const remaining = deadline - Date.now();
+      if (next >= endpoints.length || remaining < 1500) {
+        if (pending === 0) finish(null);
+        return;
+      }
+      const endpoint = endpoints[next++];
+      const ac = new AbortController();
+      controllers.push(ac);
+      const timer = setTimeout(() => ac.abort(), Math.min(timeoutMs, remaining));
+      pending++;
+      stagger = setTimeout(launch, staggerMs);
+      (async () => {
+        try {
+          const r = await fetchImpl(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+              'User-Agent': OVERPASS_USER_AGENT,
+              Accept: 'application/json',
+            },
+            body: 'data=' + encodeURIComponent(query),
+            signal: ac.signal,
+            // Next.js data cache for repeat lookups of the same place (optional).
+            ...(opts.revalidateS ? { next: { revalidate: opts.revalidateS } } : {}),
+          } as RequestInit);
+          if (r.ok) { // 406 / 429 / 5xx fall through to the next server
+            const j = await r.json();
+            if (j && Array.isArray(j.elements)) {
+              finish({ elements: j.elements as E[], endpoint, status: j.elements.length ? 'OK' : 'NO MATCH FOUND' });
+              return;
+            }
+          }
+        } catch {
+          // timeout, cancelled or network: next server
+        } finally {
+          clearTimeout(timer);
+          pending--;
+        }
+        launch();
+      })();
+    };
+    launch();
+  });
 }
