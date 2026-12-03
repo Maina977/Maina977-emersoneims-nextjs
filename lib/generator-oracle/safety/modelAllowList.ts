@@ -31,6 +31,14 @@
  *      "good condition", "healthy", "harmless", "common", "typical", "usual", "minor", "small",
  *      "little", "just", "only", "merely", "nothing serious", "false alarm", "rather than real").
  *      This is the "continued operation is possible" defect class of the 2026-11-25 review (S1).
+ *   R8 No evaluation of condition, health or safety (final review of dc6afa02, SF-2): any sentence
+ *      that judges a component or the set positively or neutrally is withheld, whatever the words:
+ *      evaluative adjectives and adverbs (great, excellent, perfect, healthy, good, fine, ok,
+ *      intact, normal, sound, reliable, correct, proper, adequate, satisfactory, stable, steady,
+ *      smooth, clean, working, operational, functional, undamaged…), "no issues", "nothing
+ *      abnormal", "within limits/spec", "as expected", "in order", and comparatives such as
+ *      "better than expected", "less serious", "not as bad". Only a qualified technician on site
+ *      judges the condition of a machine.
  * Separately (generative.ts): when the user's words touch ANY STOP condition, even as a general
  * question, no AI note is shown at all; and the raw model text is always checked for STOPs.
  */
@@ -106,6 +114,8 @@ export type AllowFail = 'script' | 'vocabulary' | 'instruction' | 'operating' | 
 /** R7: negated severity. */
 const NEGATED_SEVERITY = /\b(not|no|nothing|never|unlikely|without|isn'?t|aren'?t|won'?t|wasn'?t|nor|hardly|barely|little)\b[^.;]{0,40}\b(problem|problems|fault|faults|damage|damaged|damaging|wrong|risk|risks|issue|issues|sign|signs|concern|concerns|serious|danger|dangerous|worry|worrying|harm|harmful|real|cause for|failure|broken|bad)\b|\b(damage|danger|risk|failure|fault|harm)\b[^.;]{0,15}\b(is|are|seems?|looks?)\s+(unlikely|low|minimal|small)\b/i;
 /** R7: reassuring or minimising words. */
+/** R8: any positive or neutral evaluation of condition, health or safety (general rule, not a word list of reassurances). */
+const EVALUATIVE = /\b(great|excellent|perfect\w*|ideal\w*|optimal\w*|optimum|healthy|health|good|better|best|fine|ok|okay|alright|all right|intact|normal\w*|nominal|sound|reliabl\w*|robust|solid|stable|steady|smooth\w*|quiet\w*|strong|clean|correct\w*|proper\w*|adequate\w*|sufficient\w*|satisfactor\w*|acceptabl\w*|reasonabl\w*|expected|fit|functional|functioning|working|operational|serviceable|undamaged|unaffected|uncompromised|unremarkable|unharmed|in order|in tact|good order|working order|within (the )?(limits?|spec\w*|range|tolerance\w*)|as (it|they) should|as expected|as normal|as designed|up to (standard|spec\w*)|no (issues?|problems?|concerns?|faults?|damage|defects?|abnormalit\w*|signs? of)|nothing (wrong|abnormal|unusual|of concern)|less (serious|severe|worrying|bad)|not (as|so|too) (bad|serious|severe)|no worse|improv\w*|recover\w*|well)\b/i;
 const REASSURING = /\b(fine|good condition|good shape|ok|okay|healthy|harmless|common|commonly|typical|typically|usual|minor|small|little|slight|slightly|just|only|merely|nothing serious|nothing to worry|no worries|false alarm|rather than|instead of|not real|acceptable|expected|ready|well|sound|intact|good)\b/i;
 
 /** Words the user typed (lower case), allowed under R2 and as echoed numbers under R5. */
@@ -134,12 +144,12 @@ export function allowListFailure(sentence: string, user: Set<string> = new Set()
   if (!words.length) return 'not-descriptive';
   if (LEADING_INSTRUCTION.test(s) || INSTRUCTION.test(s)) return 'instruction';
   if (OPERATING.test(s)) return 'operating';
+  if (NEGATED_SEVERITY.test(s) || REASSURING.test(s) || EVALUATIVE.test(s)) return 'reassurance';
   for (const w of words) {
     const parts = w.split('-');
     const ok = (x: string) => user.has(x) || stem(x).some((y) => VOCAB.has(y));
     if (!ok(w) && !parts.every(ok)) return 'vocabulary';
   }
-  if (NEGATED_SEVERITY.test(s) || REASSURING.test(s)) return 'reassurance';
   if (!DESCRIPTIVE_VERB.test(s)) return 'not-descriptive';
   return null;
 }

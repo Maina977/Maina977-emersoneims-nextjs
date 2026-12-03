@@ -114,7 +114,7 @@ export const TEXT_TRIGGERS: TextTrigger[] = [
   },
   {
     id: 'knock', screen: S('knock'),
-    r3: /\b(thud\w*|clunk\w*|bang(s|ed|ing)?)\b|\bkelele (kubwa|nyingi)\b|\binapiga kelele\b|\bknck\b/i,
+    r3: /\bmarbles?\b|\bnuts? (and bolts? )?in a (tin|can)\b|\bhammer\w*\b[^.]{0,20}\b(engine|inside|block|noise|sound)\b|\b(thud\w*|clunk\w*|bang(s|ed|ing)?)\b|\bkelele (kubwa|nyingi)\b|\binapiga kelele\b|\bknck\b/i,
     re: /\bknock\w*|\bknok\w*|\bbearing\w* (noise|knock\w*|rumbl\w*|fail\w*|damage\w*|worn)|\bbig[\s-]?end\b|\bmain bearing\w*|\bcon(necting)?[\s-]?rod\b|\bthrown a rod\b/i,
     sw: /\b\w*gong\w*\b|\b\w*bisha\b|\bkelele\b[^.]{0,25}\bndani ya injini\b/i,
     more: /\b(bang\w*|rattl\w*|tapp\w*|clatter\w*|clunk\w*|thump\w*|grind\w*)\b[^.]{0,40}\b(engine|motor|bottom end|crank\w*|block|noise|sound)\b|\b(engine|motor|bottom end|block)\b[^.]{0,30}\b(bang\w*|rattl\w*|tapp\w*|clatter\w*|clunk\w*|thump\w*)\b|\bbottom[\s-]?end\b/i,
@@ -156,7 +156,7 @@ export const TEXT_TRIGGERS: TextTrigger[] = [
   },
   {
     id: 'burning', screen: S('burning'),
-    r3: /\bfish\w*\s+(smell|odou?r)\b|\bsmel+\w*\s+(like|of)\s+fish\b|\bhot\s+(smell|odou?r)\b|\b(smell|odou?r)\b[^.]{0,20}\bhot\b|\bmelting\b|\bplastic\b[^.]{0,15}\bsmel+\w*|\bsmel+\w*\b[^.]{0,15}\bplastic\b/i,
+    r3: /\b(smok\w*|fumes?)\b[^.]{0,40}\b(canopy|engine bay|enclosure|under the (canopy|set|generator|genset|engine|bonnet)|from (under|inside|behind)|from the (engine|block|side of the engine|bonnet|cab|room|generator room|control box|switchboard|cubicle)|side of the engine|bonnet|cab)\b|\b(canopy|engine bay|enclosure|bonnet|control box|switchboard|cubicle)\b[^.]{0,30}\b(smok\w*|fumes?)\b|\bglow\w*\s+(red|orange|hot)\b|\bred[\s-]?hot\b|\bcrackl\w*\b|\bfizz\w*\b[^.]{0,20}\b(panel|breaker|terminal|cable|alternator)\b|\bfish\w*\s+(smell|odou?r)\b|\bsmel+\w*\s+(like|of)\s+fish\b|\bhot\s+(smell|odou?r)\b|\b(smell|odou?r)\b[^.]{0,20}\bhot\b|\bmelting\b|\bplastic\b[^.]{0,15}\bsmel+\w*|\bsmel+\w*\b[^.]{0,15}\bplastic\b/i,
     re: /\bburn\w* (smell|odou?r|plastic|rubber|insulation)|\bsmell\w*[^.]{0,20}\bburn\w*|\barc(ing|s|ed)?\b|\bflash\w*[^.]{0,20}\b(panel|terminal|breaker|cable)|\bsparks?\b|\bsparking\b|\bsmok\w*\b[^.]{0,40}\b(alternator|panel|wiring|wire|cable|breaker|avr|winding|terminal|controller|charger|control)s?\b|\b(alternator|panel|wiring|wire|cable|breaker|avr|winding|terminal|controller|charger)s?\b[^.]{0,40}\b(smok\w*|scorch\w*|melt\w*|charr\w*)|\bmelt(ed|ing)\b|\bscorch\w*|\bflames?\b|\bon fire\b|\bcaught fire\b|(?<!\b(won'?t|wont|not|no|doesn'?t|never|fails? to|mis|will not)\s)\bfire\b(?!\s+(pump|up|it up|alarm panel))/i,
     more: /\bsmel+\w*\b[^.]{0,40}\b(burn\w*|plastic|rubber|electric\w*|insulation)\b|\belectric\w*\s+(smell|smel|odou?r|burn\w*)\b|\bburn\w*\s+smel+\w*|\b(cable|wire|wiring|terminal|lug|breaker|panel|socket|plug)s?\b[^.]{0,25}\b(hot|getting hot|very warm|overheat\w*|discolou?r\w*|brown\w*)\b|\bsmel+\w*\s+(like|of)\s+(plastic|rubber)\b/i,
     sw: /\bmoshi (mingi|mwingi|mzito)\b|\bmoshi\b[^.]{0,30}\b(alternator|altaneta|panel|paneli|waya|wire|kebo|cable|kontrola|controller|breaker|betri|avr|swichi)\b|\b(inawaka|imewaka|imeshika moto|moto umewaka|kuungua|imeungua|inaungua|cheche|inatoa cheche|harufu ya (kuungua|moto|plastiki))\b|\bmoto\b[^.]{0,20}\b(canopy|paneli|panel|alternator|waya)\b/i,
