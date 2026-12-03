@@ -1,7 +1,7 @@
 import { loadLocalJson } from './localData';
 import { nasaMonthlyYears, nasaMonthlyValues } from './nasaPowerMonthly';
 import { fetchElevations } from './elevationService';
-import { bgsGroundwaterMaps, measuredGroundwaterNear, fetchWosisProfiles, fetchIgracWells, type BgsGroundwaterMaps, type MeasuredGroundwater, type WosisProfile, type IgracWell } from './openGroundwaterData';
+import { bgsGroundwaterMaps, measuredGroundwaterNear, fetchWosisProfiles, fetchIgracWells, igracLicenceSummary, type BgsGroundwaterMaps, type MeasuredGroundwater, type WosisProfile, type IgracWell } from './openGroundwaterData';
 /**
  * ADVANCED HYDROGEOLOGICAL ENGINE
  * 
@@ -56,6 +56,9 @@ import { bgsGroundwaterMaps, measuredGroundwaterNear, fetchWosisProfiles, fetchI
 const SOURCE_ENABLED: Record<string, boolean> = {
   bgsWfs: false, igrac: false, wosis: false, bgsAfricaAtlas: false, gemstat: false, mWater: false,
 };
+/** OpenStreetMap water points via lib/data-sources/overpass.ts on the server (identifying UA, mirrors, cache). */
+const OSM_WATER_POINTS_ROUTE = '/api/aquascan/osm-water-points';
+
 async function sourceFetch(key: string, url: string, timeoutMs: number): Promise<Response> {
   if (!SOURCE_ENABLED[key]) throw new Error(`${key}: public endpoint retired (see SOURCE_ENABLED)`);
   return fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
@@ -838,14 +841,13 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
   // ────────────────────────────────────────────────────────
   tasks.push((async () => {
   try {
-    const overpassUrl = `https://overpass-api.de/api/interpreter`;
-    const bb = `${(lat-degOffset).toFixed(4)},${(lon-degOffset).toFixed(4)},${(lat+degOffset).toFixed(4)},${(lon+degOffset).toFixed(4)}`;
-    const query = `[out:json][timeout:15];(node["man_made"="water_well"](${bb});node["man_made"="borehole"](${bb});node["man_made"="monitoring_well"](${bb});node["man_made"="pumping_station"](${bb});node["natural"="spring"](${bb});node["waterway"="borehole"](${bb}););out body;`;
-    const resp = await fetch(overpassUrl, {
+    // Through the site's server Overpass client (2026-11-29): the browser call to
+    // overpass-api.de had no identifying User-Agent (that server answers 406).
+    const resp = await fetch(OSM_WATER_POINTS_ROUTE, {
       method: 'POST',
-      body: `data=${encodeURIComponent(query)}`,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      signal: AbortSignal.timeout(12000),
+      body: JSON.stringify({ bbox: [lat - degOffset, lon - degOffset, lat + degOffset, lon + degOffset], set: 'water-points' }),
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(22000),
     });
     if (resp.ok) {
       const data = await resp.json();
@@ -894,7 +896,7 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
       // Monitoring wells: their "Active" status is the monitoring, not a
       // drilling result, so they add no success/failure and no depth.
       const withLevels = igracWells.filter((w) => w.levelRecords > 0).length;
-      dataSources.push(`IGRAC GGIS (UN): ${igracWells.length} groundwater monitoring well(s) within ${searchRadius} km, ${withLevels} with water-level records (nearest ${igracWells[0].distance_km} km)`);
+      dataSources.push(`IGRAC GGIS (UN): ${igracWells.length} groundwater monitoring well(s) within ${searchRadius} km, ${withLevels} with water-level records (nearest ${igracWells[0].distance_km} km; provider licence per record: ${igracLicenceSummary(igracWells)})`);
     }
   })());
 
@@ -1047,12 +1049,12 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
     } catch { /* expanded search failed */ }
     try {
       // OSM expanded radius
-      const ebb = `${(lat-expandedDeg).toFixed(4)},${(lon-expandedDeg).toFixed(4)},${(lat+expandedDeg).toFixed(4)},${(lon+expandedDeg).toFixed(4)}`;
-      const eq = `[out:json][timeout:15];(node["man_made"="water_well"](${ebb});node["man_made"="borehole"](${ebb}););out body;`;
-      const resp = await fetch('https://overpass-api.de/api/interpreter', {
-        method: 'POST', body: `data=${encodeURIComponent(eq)}`,
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        signal: AbortSignal.timeout(15000),
+      // Server Overpass client, as above (2026-11-29).
+      const resp = await fetch(OSM_WATER_POINTS_ROUTE, {
+        method: 'POST',
+        body: JSON.stringify({ bbox: [lat - expandedDeg, lon - expandedDeg, lat + expandedDeg, lon + expandedDeg], set: 'wells' }),
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(22000),
       });
       if (resp.ok) {
         const data = await resp.json();
