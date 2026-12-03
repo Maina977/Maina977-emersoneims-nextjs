@@ -611,3 +611,10 @@ export const J1939_FAULT_CODES: J1939FaultCode[] = build();
 export const J1939_FAULT_CODE_COUNT = J1939_FAULT_CODES.length;
 export const J1939_SPN_COUNT = SPN.length;
 export const J1939_FMI_COUNT = FMI.length;
+
+/**
+ * The FMI failure modes in our own words (label + meaning), for the cited fault-code lookup
+ * (lib/generator-oracle/safety/citedCodes.ts, 2026-11-29). Each FMI number is traced to public
+ * sources in data/generator-oracle/references/j1939-public-sources-2026-11-29.json.
+ */
+export const J1939_FMI_TEXT: ReadonlyArray<{ fmi: number; label: string; meaning: string }> = FMI.map(({ fmi, label, meaning }) => ({ fmi, label, meaning }));
