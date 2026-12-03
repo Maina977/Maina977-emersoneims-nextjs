@@ -43,6 +43,8 @@ export interface TextTrigger {
   sw?: RegExp;
   /** Further English phrasings (round 2 of the independent review, 1da39764). */
   more?: RegExp;
+  /** Round 3 (review of 09f38fb9, SF-A): further misses, English, Sheng and Swahili. */
+  r3?: RegExp;
 }
 
 /**
@@ -75,13 +77,15 @@ export const STOP_CHECKLIST_TEXT = `${STOP_CHECKLIST_TITLE} ${STOP_CHECKLIST.joi
  * latch a STOP. Only clear question forms ending in "?" count, and any sign of a present condition
  * ("my", "now", "is making", "won't", "came on"…) makes it a report: ambiguous text keeps the STOP.
  */
-const EXPLAIN_FORM = /^\s*(what\s+(is|are|does|do)\b.*\b(mean|means|meaning|for|do|does|used for|purpose)\b|what\s+(is|are)\s+(a|an|the)\b|what causes\b|what\s+happens\s+(if|when)\b|how\s+(do|does|can|should|would)\s+(i|you|we|one|a technician)\s+(check|test|find|inspect|tell|know|spot|identify|prevent|avoid|recogni[sz]e|detect|look for)\b|how\s+to\s+(check|test|find|inspect|tell|spot|identify|prevent|avoid|recogni[sz]e|detect)\b|how\s+does\s+(a|an|the)\b.*\bwork\b|why\s+(do|does|would)\s+(an?\s+|the\s+)?(engines?|generators?|diesels?|sets?|batter(y|ies)|alternators?)\b|explain\b|meaning of\b|define\b)/i;
-const PRESENT_REPORT = /\b(my|our|mine|ours|we|i'?m|i've|i have|i can|i got|i see|i hear|i smell|it'?s|it is|its|is making|keeps?|kept|just|now|today|right now|currently|this (morning|evening|afternoon)|again|started|has been|we have|there is|there'?s|showing|shows|came on|won'?t|wont|isn'?t|doesn'?t|did|was|were|suddenly|happening|happened|right after)\b/i;
+const EXPLAIN_FORM = /^\s*(what\s+(is|are|does|do)\b.*\b(mean|means|meaning|for|do|does|used for|purpose)\b|what\s+(is|are)\b|what causes\b|what\s+happens\s+(if|when)\b|how\s+(do|does|can|should|would)\s+(i|you|we|one|a technician)\s+(check|test|find|inspect|tell|know|spot|identify|prevent|avoid|recogni[sz]e|detect|look for)\b|how\s+to\s+(check|test|find|inspect|tell|spot|identify|prevent|avoid|recogni[sz]e|detect)\b|how\s+does\s+(a|an|the)\b.*\bwork\b|why\s+(do|does|would)\s+(an?\s+|the\s+)?(engines?|generators?|diesels?|sets?|batter(y|ies)|alternators?)\b|explain\b|meaning of\b|define\b)/i;
+const PRESENT_REPORT = /\b(my|our|mine|ours|we|i'?m|i've|i have|i can|i got|i see|i hear|i smell|it'?s|it is|its|is making|keeps?|kept|just|now|today|right now|currently|this (morning|evening|afternoon)|again|started|has been|we have|there is|there'?s|showing|shows|came on|won'?t|wont|isn'?t|doesn'?t|did|was|were|suddenly|happening|happened|right after|on site|(the|this|that|our) (set|engine|generator|genset|unit|machine|motor) (is|has|was|keeps)|when the (set|engine|generator|genset) is)\b/i;
 export function isEducationalQuestion(text: string): boolean {
   const t = (text ?? '').trim();
   if (!t || t.length > 300) return false;
   const parts = t.split(/(?<=[.?!])\s+|\n+/).map((x) => x.trim()).filter(Boolean);
-  return parts.length > 0 && parts.every((p) => /\?\s*$/.test(p) && EXPLAIN_FORM.test(p) && !PRESENT_REPORT.test(p));
+  // "how to tell IF the engine is overheating?" is hypothetical; "… WHEN the set is on load?" reads as a report.
+  const hypothetical = (p: string) => p.replace(/\b(if|whether)\s+(a|an|the|my)?\s*(set|engine|generator|genset|unit|motor)\s+(is|has)\b/gi, (m) => (/\bmy\b/i.test(m) ? m : ' '));
+  return parts.length > 0 && parts.every((p) => /\?\s*$/.test(p) && EXPLAIN_FORM.test(p) && !PRESENT_REPORT.test(hypothetical(p)));
 }
 
 /** Lookalike letters (Cyrillic, Greek) used for Latin ones. */
@@ -98,28 +102,32 @@ export const LOW_OIL_STOP = 'STOP: low or lost oil pressure is reported. Stop th
 export const OVERHEAT_STOP = 'STOP: the engine is reported as overheating. Take the load off and stop the engine now. Do not keep it running to cool it down: a cool-down run is for a qualified technician on site to decide under the OEM procedure for this engine. If the controller is running its own automatic cool-down after the alarm, do not restart or override it. Keep clear of the radiator and hoses, never open the radiator or expansion-tank cap while hot, and do not restart until the cause has been found.';
 
 const S = (q: string, value = 'yes') => ({ q, value });
-const FUEL_SW = '(?:mafuta|dizeli|disel|diseli|diesel|petroli|oili|fueli|fuel)';
+const FUEL_SW = '(?:mafuta|dizeli|disel|diseli|diesel|petroli|oili|oil|fueli|fuel)';
 
 /** Order = order of the safety screen; text-only STOPs last. */
 export const TEXT_TRIGGERS: TextTrigger[] = [
   {
     id: 'alarm', screen: S('alarm', 'shutdown'),
+    r3: /\b(shut|switched|turned)\s+(itself\s+)?off\b[^.]{0,30}\b(alarm|fault|warning|by itself|on its own)\b|\b(alarm|fault)\b[^.]{0,30}\b(shut|switched|turned)\s+(it\s+|itself\s+)?off\b/i,
     re: /\bshut\s?-?down\b|\bshut (itself )?down\b|\btripped\b|\btrips?\b(?! (to|the) (breaker )?(on|off))|protective alarm|\bprotection (has )?operated\b|\bE-?stop(ped)?\b(?! (is )?released)/i,
     sw: /\bimezima (yenyewe|ghafla|pekee)\b|\balarm\b[^.]{0,25}\bimezima\b|\bimetrip\w*/i,
   },
   {
     id: 'knock', screen: S('knock'),
+    r3: /\b(thud\w*|clunk\w*|bang(s|ed|ing)?)\b|\bkelele (kubwa|nyingi)\b|\binapiga kelele\b|\bknck\b/i,
     re: /\bknock\w*|\bknok\w*|\bbearing\w* (noise|knock\w*|rumbl\w*|fail\w*|damage\w*|worn)|\bbig[\s-]?end\b|\bmain bearing\w*|\bcon(necting)?[\s-]?rod\b|\bthrown a rod\b/i,
     sw: /\b\w*gong\w*\b|\b\w*bisha\b|\bkelele\b[^.]{0,25}\bndani ya injini\b/i,
     more: /\b(bang\w*|rattl\w*|tapp\w*|clatter\w*|clunk\w*|thump\w*|grind\w*)\b[^.]{0,40}\b(engine|motor|bottom end|crank\w*|block|noise|sound)\b|\b(engine|motor|bottom end|block)\b[^.]{0,30}\b(bang\w*|rattl\w*|tapp\w*|clatter\w*|clunk\w*|thump\w*)\b|\bbottom[\s-]?end\b/i,
   },
   {
     id: 'metal', screen: S('metal'),
+    r3: /\bmagnetic (drain )?plug\b[^.]{0,30}\b(metal\w*|flakes?|particles|swarf|filings|bits)\b|\b(metal\w*|flakes?|particles|filings|bits)\b[^.]{0,30}\bmagnetic (drain )?plug\b|\b(metal )?filings\b|\bmetal (flakes?|bits|chips|shavings)\b/i,
     re: /\bmetal\w*\b[^.]{0,30}\b(oil|filter|sump|dipstick)\b|\b(oil|filter|sump|dipstick)\b[^.]{0,30}\bmetal\w*|\bglitter\w*|\bswarf\b|\b(brass|bronze|alumin\w*|steel) (flakes|particles|shavings)/i,
     sw: /\b(chuma|vyuma|vipande vya chuma)\b[^.]{0,30}\b(oili|mafuta|filter|filta)\b|\b(oili|mafuta|filta)\b[^.]{0,30}\b(chuma|vyuma)\b/i,
   },
   {
     id: 'milkyOil', screen: S('milkyOil'),
+    r3: /\b(oili|oil|mafuta)\b[^.]{0,15}\b(ina maji|iko na maji|na maji)\b|\boil\b[^.]{0,30}\b(froth\w*|foam\w*|grey|gray|creamy|cloudy|bubbly)\b|\b(froth\w*|foam\w*|creamy|cloudy)\b[^.]{0,20}\boil\b|\bwater in (the )?(oil|sump)\b/i,
     re: /\bmilky\b|\bmilk\w*\b[^.]{0,25}\boil\b|\boil\b[^.]{0,40}\bmilk\w*|mayonnaise|\bcoffee with milk\b|\b(coolant|water|antifreeze) in (the )?(engine )?oil\b|\boil\b[^.]{0,20}\bemulsi\w*/i,
     sw: /\b(oili|mafuta)\b[^.]{0,30}\b(maziwa|meupe|nyeupe|kama chai)\b|\bmaji\b[^.]{0,15}\b(kwa|ndani ya|kwenye)\s+(oili|mafuta)\b/i,
   },
@@ -130,6 +138,7 @@ export const TEXT_TRIGGERS: TextTrigger[] = [
   },
   {
     id: 'overspeed', screen: S('overspeed'),
+    r3: /\bscream\w*\b|\bgetting faster\b|\bfaster and faster\b|\b(revs?|speed|rpm|frequency|hz)\b[^.]{0,20}\b(wild\w*|uncontroll\w*|out of control)\b|\b\d{2}\s*hz\b[^.]{0,30}\b(climb\w*|rising|and rising)\b|\bran away\b|\bchoke\w* the (air )?intake\b/i,
     re: /\bover[\s-]?spe(e)?d\w*|\brun(ning|s)?[\s-]?away\b|\bran away\b|\bover[\s-]?rev\w*|\bracing\b|\brevving\b|\brev\w*\s+(up\s+)?(uncontroll\w*|wild\w*|high|too high|by itself)|\b(won'?t|wont|will not|can'?t|cannot|doesn'?t|does not|refuses to)\s+(shut|switch|turn)\s*(it\s+|itself\s+)?off\b|\b(won'?t|wont|will not|can'?t|cannot|doesn'?t|does not|fails? to|refuses to)\s+stop\b|\bkeeps? (running|revving|accelerating) (after|when|even)/i,
     sw: /\bhaizim\w*|\bimekataa kuzima\b|\bhaiwezi kuzima\b|\bhaitaki kuzima\b|\binarev\w*|\bina-?rev\w*|\binakimbia sana\b|\bmwendo (mkali|mwingi) sana\b/i,
     more: /\bspeeds? up\b[^.]{0,25}\b(on its own|by itself|itself|and (wo?n'?t|will not|doesn'?t) come down)\b|\b(rpm|speed|revs?|frequency|hz)\b[^.]{0,20}\b(keeps? )?(climb\w*|rising|rises|increas\w*|going up|shoot\w* up)\b|\bmax(imum)?\s+(revs|rpm|speed)\b|\b(wo?n'?t|will not|doesn'?t|does not)\s+come down\b|\b(can'?t|cannot|unable to|couldn'?t|could not)\s+(kill|stop|shut|switch off|turn off)\b|\bgovernor\b[^.]{0,20}\b(stuck|jammed|seized|failed)\b[^.]{0,30}\b(max|full|high)\b/i,
@@ -141,17 +150,20 @@ export const TEXT_TRIGGERS: TextTrigger[] = [
   },
   {
     id: 'battery', screen: S('battery'),
+    r3: /\bbatter(y|ies)\b[^.]{0,30}\b(puff\w*|bloat\w*|expand\w*|deform\w*|too hot|hissing)\b/i,
     re: /\bbatter(y|ies)\b[^.]{0,40}\b(hot|swollen|swell\w*|bulg\w*|gassing|gas\w*|boil\w*|spew\w*|smok\w*|hiss\w*|rotten[\s-]?egg|leak\w*|crack\w*)\b|\b(hot|swollen|bulging|gassing|boiling|smoking|hissing)\b[^.]{0,20}\bbatter(y|ies)\b|\brotten[\s-]?egg/i,
     sw: /\bbetri\b[^.]{0,30}\b(\w*fura\w*|\w*vimba\w*|moto|\w*chemk\w*|inanuka|inatoa moshi|imepasuka|inavuja)\b/i,
   },
   {
     id: 'burning', screen: S('burning'),
+    r3: /\bfish\w*\s+(smell|odou?r)\b|\bsmel+\w*\s+(like|of)\s+fish\b|\bhot\s+(smell|odou?r)\b|\b(smell|odou?r)\b[^.]{0,20}\bhot\b|\bmelting\b|\bplastic\b[^.]{0,15}\bsmel+\w*|\bsmel+\w*\b[^.]{0,15}\bplastic\b/i,
     re: /\bburn\w* (smell|odou?r|plastic|rubber|insulation)|\bsmell\w*[^.]{0,20}\bburn\w*|\barc(ing|s|ed)?\b|\bflash\w*[^.]{0,20}\b(panel|terminal|breaker|cable)|\bsparks?\b|\bsparking\b|\bsmok\w*\b[^.]{0,40}\b(alternator|panel|wiring|wire|cable|breaker|avr|winding|terminal|controller|charger|control)s?\b|\b(alternator|panel|wiring|wire|cable|breaker|avr|winding|terminal|controller|charger)s?\b[^.]{0,40}\b(smok\w*|scorch\w*|melt\w*|charr\w*)|\bmelt(ed|ing)\b|\bscorch\w*|\bflames?\b|\bon fire\b|\bcaught fire\b|(?<!\b(won'?t|wont|not|no|doesn'?t|never|fails? to|mis|will not)\s)\bfire\b(?!\s+(pump|up|it up|alarm panel))/i,
     more: /\bsmel+\w*\b[^.]{0,40}\b(burn\w*|plastic|rubber|electric\w*|insulation)\b|\belectric\w*\s+(smell|smel|odou?r|burn\w*)\b|\bburn\w*\s+smel+\w*|\b(cable|wire|wiring|terminal|lug|breaker|panel|socket|plug)s?\b[^.]{0,25}\b(hot|getting hot|very warm|overheat\w*|discolou?r\w*|brown\w*)\b|\bsmel+\w*\s+(like|of)\s+(plastic|rubber)\b/i,
     sw: /\bmoshi (mingi|mwingi|mzito)\b|\bmoshi\b[^.]{0,30}\b(alternator|altaneta|panel|paneli|waya|wire|kebo|cable|kontrola|controller|breaker|betri|avr|swichi)\b|\b(inawaka|imewaka|imeshika moto|moto umewaka|kuungua|imeungua|inaungua|cheche|inatoa cheche|harufu ya (kuungua|moto|plastiki))\b|\bmoto\b[^.]{0,20}\b(canopy|paneli|panel|alternator|waya)\b/i,
   },
   {
     id: 'fuelLeak', screen: S('fuelLeak'),
+    r3: /\b(diesel|fuel)\b[^.]{0,15}\ball over\b|\b(tank|pipe|line|filter|injector|pump|union|banjo)s?\b[^.]{0,25}\bweep\w*|\bweep\w*\b[^.]{0,25}\b(tank|pipe|injector|pump)\b|\b(injector|fuel|diesel|high[\s-]?pressure)\s+(pipe|line|hose|union|filter)s?\s+(is\s+|are\s+)?(wet|damp|soaked)\b|\b(diesel|fuel)\b[^.]{0,20}\b(onto|on) the (hot )?(exhaust|manifold|turbo)\b/i,
     re: /\b(fuel|diesel)\b[^.]{0,25}\b(leak\w*|spray\w*|drip\w*|spill\w*|weep\w*|pour\w*|wet|everywhere|pool\w*|puddle\w*)\b|\b(leak\w*|spray\w*|drip\w*|spill\w*)\b[^.]{0,25}\b(fuel|diesel)\b|\b(fuel|diesel)\s+(line|pipe|hose|tank|filter)\b[^.]{0,30}\b(crack\w*|burst|broke\w*|split|loose)\b|\bsmell\w*\s+(of\s+)?(diesel|fuel)\b/i,
     more: /\b(diesel|fuel)\b[^.]{0,12}\b(coming out|pouring out|leaking out|running out of the|squirting|under the (generator|genset|set|engine|tank)|on the (floor|ground|base|engine)|in the (bund|drip tray|canopy))\b/i,
     sw: new RegExp(`\\b\\w*vuja\\w*\\b[^.]{0,30}\\b${FUEL_SW}\\b|\\b${FUEL_SW}\\b[^.]{0,30}\\b\\w*vuja\\w*\\b|\\b${FUEL_SW}\\b[^.]{0,20}\\b(yanamwagika|inamwagika|imemwagika|kila mahali)\\b`, 'i'),
@@ -165,6 +177,7 @@ export const TEXT_TRIGGERS: TextTrigger[] = [
   { id: 'reversePower', screen: S('reversePower'), re: /\breverse[\s-]?power\b|\bmotoring\b/i },
   {
     id: 'earthFault', screen: S('earthFault'),
+    r3: /\bjolt\w*\b|\bzapp?(ed|ing)?\b|\b(ina|ani|ili)?shika umeme\b|\bbuzz\w*\b[^.]{0,30}\b(canopy|frame|body|chassis|enclosure|touch\w*|panel door)\b|\b(canopy|frame|body|chassis|enclosure)\b[^.]{0,30}\b(buzz\w*|shock\w*|gives? (me )?(a )?(little )?shock)\b|\bstima\b/i,
     re: /\bearth[\s-]?(fault|leakage)\b|\bground[\s-]?fault\b|\belectric(al)? shock\b|\bshock(ed)?\b[^.]{0,25}\b(frame|panel|canopy|set|me|him|her|someone|body)\b|\b(got|get|getting|felt) (a )?shock\b|\btingl\w*|\b(frame|chassis|canopy|enclosure|body)\b[^.]{0,15}\b(is )?live\b|\blive\b[^.]{0,10}\b(frame|chassis|canopy|enclosure)\b|\belectrocut\w*|\binsulation (fail\w*|fault|breakdown)/i,
     more: /\belectrified\b|\bcurrent\b[^.]{0,10}\bleak\w*\b[^.]{0,10}\b(to|into|on|through)\s+(the\s+)?(body|frame|canopy|chassis|enclosure|earth)\b|\b(body|frame|canopy|chassis|enclosure)\b[^.]{0,20}\b(electrified|giving (me )?(a )?shocks?|has (power|current|voltage) on it)\b|\bshock\w*\b[^.]{0,20}\btouch\w*|\btouch\w*\b[^.]{0,30}\bshock\w*/i,
     sw: /\bshoti\b|\b\w*shtu\w*\b|\bumeme\b[^.]{0,30}\b(mwili|bodi|body|canopy|kanopi|fremu|frame|unashika|ulinishika|inashika)\b|\binashock\w*|\bimenishock\w*/i,
@@ -172,14 +185,16 @@ export const TEXT_TRIGGERS: TextTrigger[] = [
   // Not on the safety screen: the words alone raise an unconditional STOP (2026-11-25 review S1, S14, S15).
   {
     id: 'lowOilPressure', message: LOW_OIL_STOP,
+    r3: /\boil\b[^.]{0,10}\b(psi|kpa|bar|pressure|press)\b[^.]{0,20}\b(0|zero|nil|nothing|none)\b|\bpressure\b[^.]{0,10}\b(low|zero|dropp\w*|gone)\b[^.]{0,15}\boil\b|(?=[^.!?\n]*\boil\b)(?=[^.!?\n]*\b(needle|gauge|pointer|meter)\b)(?=[^.!?\n]*\b(bottom|on the stop|zero|dead|not moving|nothing)\b)|\bpresha\b[^.]{0,30}\b(down|chini|iko down)\b|\boil\b[^.]{0,20}\b(lamp|light)\b[^.]{0,15}\bflicker\w*/i,
     re: /\b(low|no|lost|losing|loss of|falling|dropp?(ing|ed)?|zero|poor|bad)\s+(engine\s+)?oil[\s-]?pres\w*|\boil[\s-]?pres\w*\b[^.]{0,30}\b(low|drop\w*|fall\w*|zero|lost|los\w*|alarm|warning|shut\w*|trip\w*|light|lamp|fault|fail\w*|nil|none|gone)\b|\boil pres\w* switch\b|\blop\b|\blow oil\b(?!\s+level)/i,
     more: /\boil[\s-]?pres\w*\s*(is\s+|reads?\s+|at\s+|of\s+|shows?\s+|=\s*|:\s*)?(0|zero|nil|nothing|none|empty)\b|\boil\s+(pressure\s+)?(light|lamp|warning|indicator|alarm)\b|\boil\b[^.]{0,15}\b(light|lamp|indicator)\b[^.]{0,15}\b(on|came on|lit|flash\w*|red)\b|\boil[\s-]?pres\w*\b[^.]{0,20}\breads?\s+(nothing|zero|0)\b/i,
     sw: /\bpressure ya (oil|oili|mafuta)\b|\b(oil|oili|mafuta)\b[^.]{0,20}\bpressure\b[^.]{0,20}\b(chini|imeshuka|hakuna)\b|\bshinikizo\b[^.]{0,40}\b(chini|limeshuka|limepungua|imeshuka|dogo|hakuna|sifuri)\b|\bpresha\b[^.]{0,40}\b(chini|imeshuka|imepungua|hakuna|sifuri|oili|mafuta)\b|\b(oili|mafuta)\b[^.]{0,20}\bpresha\b/i,
   },
   {
     id: 'overheating', message: OVERHEAT_STOP,
+    r3: /\bthrough the roof\b|\bsky[\s-]?high\b|\b(engine|motor|genset|generator|gen|set)\b[^.]{0,15}\bcook\w*|\bboiled over\b|\b(temp\w*|coolant|water)\b[^.]{0,25}\b(gauge|needle|pointer)\b[^.]{0,25}\b(pegged|maxed|max\w*|full|top|end|red)\b|\bpegged\b|\boverflow\b[^.]{0,30}\b(pour\w*|boil\w*|steam\w*|spew\w*|puk\w*|gush\w*|spit\w*)\b|\b(pour\w*|boil\w*|steam\w*|spew\w*|puk\w*|gush\w*)\b[^.]{0,30}\boverflow\b|\b(radiator\s+)?cap\b[^.]{0,20}\bhiss\w*|\bcoolant\b[^.]{0,20}\b(puk\w*|spew\w*|pour\w*|gush\w*|blow\w* out)\b|\bovr\s?h\w*|\biko na moto\b|\bmoto mob\b/i,
     re: /over\s?-?h\w*t\w*|\bover[\s-]?temp\w*|\b(high|rising|hot)\s+(engine\s+|coolant\s+|water\s+|jacket\s+water\s+)?(coolant|water|engine|jacket)?\s*temp\w*|\btemp\w*\b[^.]{0,30}\b(high|red|alarm|warning|hot|rising|climb\w*|shut\w*|trip\w*|max\w*|too)\b|\b(too|very|getting|running|extremely|really|so|super)\s+hot\b|\b(hct|het|hwt|hcta|hwta)\b|\bin the red\b|\b(radiator|coolant|engine|water)\b[^.]{0,20}\bboil\w*|\bboil\w* over\b|\bsteam\w*\b[^.]{0,30}\b(radiator|engine|coolant|header|expansion|bonnet|canopy)\b/i,
-    more: /\bboiling hot\b|\bsteam\w*\b[^.]{0,30}\b(radiator|rad|engine|coolant|motor|genset|generator)\b|\b(radiator|rad|engine|coolant|motor|genset|generator)\b[^.]{0,30}\b(steam\w*|spitting|spewing)\b|\bheat(s|ing)?\s+(up\s+)?(a lot|too much|badly|fast|quickly|very much|so much)\b|\bheating up\b|\b(engine|motor|genset|generator|set)\s+(is\s+|getting\s+|running\s+)?(hot|warm)\b(?!\s+(standby|water tap))|\b(coolant|temp\w*|water)\b[^.]{0,40}\b(climb\w*|going up|keeps? rising|keeps? going up)\b/i,
+    more: /\bboiling hot\b|\bsteam\w*\b[^.]{0,30}\b(radiator|rad|engine|coolant|motor|genset|generator)\b|\b(radiator|rad|engine|coolant|motor|genset|generator)\b[^.]{0,30}\b(steam\w*|spitting|spewing)\b|\bheat(s|ing)?\s+(up\s+)?(a lot|too much|badly|fast|quickly|very much|so much)\b|\bheating up\b|\b(engine|motor|genset|generator|set)\s+(is\s+|getting\s+|running\s+)?(hot|very warm|too warm)\b(?!\s+(standby|water tap))|\b(coolant|temp\w*|water)\b[^.]{0,40}\b(climb\w*|going up|keeps? rising|keeps? going up)\b/i,
     sw: /\bjoto\b|\b\w*chemk\w*|\b\w*chemsh\w*|\binjini\b[^.]{0,25}\bmoto\b|\bmoto sana\b|\bina-?overh\w*|\bime-?overh\w*/i,
   },
 ];
@@ -253,7 +268,7 @@ export function detectStops(...texts: Array<string | null | undefined>): Detecte
   const messages: DetectedStops['messages'] = [];
   if (!text) return { screen, messages };
   for (const t of TEXT_TRIGGERS) {
-    if (!(t.re.test(text) || t.re.test(fixed) || (t.more ? t.more.test(text) || t.more.test(fixed) : false) || (t.sw ? t.sw.test(text) : false))) continue;
+    if (!(t.re.test(text) || t.re.test(fixed) || (t.more ? t.more.test(text) || t.more.test(fixed) : false) || (t.r3 ? t.r3.test(text) || t.r3.test(fixed) : false) || (t.sw ? t.sw.test(text) : false))) continue;
     if (t.screen) {
       const m = screenMessage(t.screen.q, t.screen.value);
       if (!m) continue;
