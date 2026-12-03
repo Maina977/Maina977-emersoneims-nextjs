@@ -29,7 +29,7 @@ export const PRICING_SERVICES: { category: string; items: PricingItem[] }[] = [
     category: 'Solar Systems',
     items: [
       { service: 'Residential solar (3-5 kW)', timeframe: '5-10 days' },
-      { service: 'Commercial grid-tied solar, installed, no battery', ref: 'C7', unit: 'per kWp', timeframe: '2-3 weeks' },
+      { service: 'Commercial grid-tied solar (50 kWp and above), installed, no battery', ref: 'C7', unit: 'per kWp', timeframe: '2-3 weeks' },
       { service: 'System diagnostics & optimization', timeframe: '1-2 days' },
       { service: 'Panel cleaning & maintenance', timeframe: '2-4 hours' },
       { service: 'ROI assessment & design', timeframe: '1-2 days' },

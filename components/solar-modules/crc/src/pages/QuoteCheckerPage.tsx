@@ -5,7 +5,7 @@ import { useSessionDraft } from '@/lib/loading/sessionDraft';
 
 /** sessionStorage form name for the quote being checked. */
 export const QUOTE_DRAFT_FORM = 'solar-quote-check';
-import { BATTERY_KES_PER_KWH, PANEL_KES_PER_W, INVERTER_HYBRID_BANDS, INVERTER_OFF_GRID_BANDS, INVERTER_GRID_TIE_BANDS, tieredKes, inverterBands, pricesVerified } from '@/lib/solar/sizing'; // one battery price for every tool (2026-10-19)
+import { BATTERY_KES_PER_KWH, PANEL_KES_PER_W, VAT_NOTE, INVERTER_HYBRID_BANDS, INVERTER_OFF_GRID_BANDS, INVERTER_GRID_TIE_BANDS, tieredKes, inverterBands, pricesVerified } from '@/lib/solar/sizing'; // one battery price for every tool (2026-10-19)
 
 // Self-quote checker.
 // Paste any quotation BOM. We parse rows, identify the equipment in the
@@ -169,7 +169,7 @@ interface VerdictRow {
 
 // Reference prices are mid-2026 Kenyan RULES OF THUMB, not datasheet prices
 // (the library holds no prices), and the SAME rates as the sizing calculator
-// (lib/solar/sizing.ts): panels KES 21/W; grid-tie inverters KES 20,000/kW to
+// (lib/solar/sizing.ts; VAT basis per rate in its VAT_NOTE): panels KES 21/W; grid-tie inverters KES 20,000/kW to
 // 10 kW then 15,000/kW; hybrid KES 22,800/kW to 10 kW then 28,000/kW;
 // off-grid 20,000 then 15,000 (market reference 2026-11-29 for panels, batteries, hybrid to 10 kW);
 // batteries at the site-wide rate per usable kWh.
@@ -495,7 +495,7 @@ function QuoteCheckerTool() {
         setLib(merged);
         // No live market-price feed exists (the call 404'd on every load; 2026-10-19).
         {
-          setMarketProvenance(`Reference prices are mid-2026 Kenyan rules of thumb applied to each item's rating from the equipment library: panels KES ${PANEL_KES_PER_W}/W, hybrid inverters KES ${INVERTER_HYBRID_BANDS[0][1].toLocaleString()}/kW up to 10 kW and KES ${INVERTER_HYBRID_BANDS[1][1].toLocaleString()}/kW above (off-grid KES ${INVERTER_OFF_GRID_BANDS[0][1].toLocaleString()} and ${INVERTER_OFF_GRID_BANDS[1][1].toLocaleString()}; grid-tie KES ${INVERTER_GRID_TIE_BANDS[0][1].toLocaleString()} and ${INVERTER_GRID_TIE_BANDS[1][1].toLocaleString()}), batteries KES ${BATTERY_KES_PER_KWH.toLocaleString()}/kWh. All references are before VAT, like quote item lines; the quote's VAT, subtotal and total are checked separately and payment terms are ignored. Use them to spot outliers, not as a supplier price list.`);
+          setMarketProvenance(`Reference prices applied to each item's rating from the equipment library. Panels KES ${PANEL_KES_PER_W}/W, batteries KES ${BATTERY_KES_PER_KWH.toLocaleString()}/kWh and hybrid inverters to 10 kW are indicative Kenyan market prices, November 2026 (market reference C1, C4, C2). ${VAT_NOTE} The other rates are EmersonEIMS rules of thumb: hybrid inverters KES ${INVERTER_HYBRID_BANDS[0][1].toLocaleString()}/kW up to 10 kW and KES ${INVERTER_HYBRID_BANDS[1][1].toLocaleString()}/kW above (off-grid KES ${INVERTER_OFF_GRID_BANDS[0][1].toLocaleString()} and ${INVERTER_OFF_GRID_BANDS[1][1].toLocaleString()}; grid-tie KES ${INVERTER_GRID_TIE_BANDS[0][1].toLocaleString()} and ${INVERTER_GRID_TIE_BANDS[1][1].toLocaleString()}). The quote's VAT, subtotal and total are checked separately and payment terms are ignored. Use them to spot outliers, not as a supplier price list.`);
         }
       } catch (e: any) {
         setLibErr(e?.message || 'Could not load equipment library');

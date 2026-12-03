@@ -778,7 +778,7 @@ export function findOptimalSystem(
 
     // Priced on the hardware LISTED (2026-10-30 re-audit: 8 panels shown, 3.9
     // kWp priced; 30.7 kWh of batteries shown, 23.4 kWh priced). The
-    // calculator's price list, before VAT.
+    // calculator's price list (VAT basis per rate: lib/solar/sizing.ts VAT_NOTE).
     const listedBatKwh = battery ? (battery.capacity * battery.voltage * batteryCount) / 1000 : 0;
     const pvCost = tieredKes(listedKwp, PV_KES_PER_KWP_BANDS);
     const invCost = tieredKes(inverter.ratedPower * inverterUnits, inverterBands(systemType));
