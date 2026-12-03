@@ -30,6 +30,7 @@ export const SOURCE_CREDITS = {
   metNorway: { text: 'Data from MET Norway', licence: 'CC BY 4.0 / NLOD 2.0', url: 'https://api.met.no/' },
   openWeather: { text: 'Weather data provided by OpenWeather', licence: 'OpenWeather free plan: attribution obligatory', url: 'https://openweathermap.org/' },
   ecbFx: { text: 'Euro foreign exchange reference rates of the European Central Bank, via Frankfurter', licence: 'ECB reference rates, free reuse', url: 'https://frankfurter.dev/' },
+  inforEuro: { text: 'European Commission InforEuro monthly accounting rates, © European Union, CC BY 4.0 (converted to USD cross rates by EmersonEIMS)', licence: 'CC BY 4.0 (Commission reuse policy)', url: 'https://commission.europa.eu/funding-tenders/procedures-guidelines-tenders/information-contractors-and-beneficiaries/exchange-rate-inforeuro_en' },
   soilGrids: { text: 'SoilGrids 2.0, ISRIC – World Soil Information (Poggio et al. 2021)', licence: 'CC BY 4.0', url: 'https://soilgrids.org/' },
   wpdx: { text: 'Water Point Data Exchange (WPdx)', licence: 'CC BY 4.0', url: 'https://www.waterpointdata.org/' },
   igrac: { text: 'IGRAC Global Groundwater Information System (GGIS); each well record carries its provider licence', licence: 'per record, as stated by the data provider', url: 'https://ggis.un-igrac.org/' },

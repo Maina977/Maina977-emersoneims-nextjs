@@ -36,12 +36,12 @@ describe('lib/data-sources/fx', () => {
     expect(c.available).toBe(true);
     if (c.available) { expect(c.converted).toBeCloseTo(100 * 0.8 / 0.9, 3); expect(c.date).toBe('2026-11-27'); }
   });
-  it('KES → unavailable with the CBK reason and link, never a number', async () => {
+  it('KES with the monthly service down → unavailable with the reason and the CBK link, never a number', async () => {
     for (const [f, t] of [['USD', 'KES'], ['KES', 'EUR']]) {
       const c = await convertAmount(1000, f, t);
       expect(c.available).toBe(false);
       expect(c.converted).toBeNull();
-      if (!c.available) { expect(c.reason).toBe('unsupported-currency'); expect(c.message).toBe(KES_UNAVAILABLE_MESSAGE); }
+      if (!c.available) { expect(c.reason).toBe('provider-unreachable'); expect(c.message).toBe(KES_UNAVAILABLE_MESSAGE); }
     }
     expect(KES_UNAVAILABLE_MESSAGE).toMatch(/Central Bank of Kenya/);
     expect(KES_UNAVAILABLE_MESSAGE).toMatch(/https:\/\/www\.centralbank\.go\.ke\/rates\/forex-exchange-rates\//);
@@ -89,9 +89,10 @@ describe('Solar Genius convertCurrency (lib/solar-genius/server/financial.js)', 
     expect(kes).toMatchObject({ available: false, amount: null, rate: null });
     expect(kes.message).toMatch(/Central Bank of Kenya/);
     spy.mockImplementation(async () => new Response('', { status: 502 }));
+    f._resetFxCacheForTests();
     await expect(f.convertCurrency(100, 'USD', 'EUR')).rejects.toMatchObject({ statusCode: 503 });
     expect(urls().filter((u) => banned.test(u))).toEqual([]);
-    expect(urls().every((u) => u.startsWith(FRANKFURTER_LATEST_URL))).toBe(true);
+    expect(urls().every((u) => u.startsWith(FRANKFURTER_LATEST_URL) || u.startsWith('https://ec.europa.eu/budg/inforeuro/'))).toBe(true);
   });
 });
 
