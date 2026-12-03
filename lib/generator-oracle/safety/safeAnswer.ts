@@ -23,7 +23,7 @@ import { answersFromRaw, mergedRaw, type RawAnswers } from '@/lib/generator-orac
 import { convertUnits, unitKey, UNIT_OPTIONS } from '@/lib/generator-oracle/diagnostics/units';
 import { refusedProtectiveStops } from '@/lib/generator-oracle/diagnostics/refusedProtective';
 import type { Answers, FaultFamily } from '@/lib/generator-oracle/diagnostics/types';
-import { detectStops } from './stopTriggers';
+import { detectStops, isEducationalQuestion, STOP_CHECKLIST, STOP_CHECKLIST_TITLE } from './stopTriggers';
 import { checkLine, guardLines, withheldNotes } from './outputGuard';
 
 export const CONSULT = 'Consult the applicable OEM service manual and a qualified technician.';
@@ -61,6 +61,12 @@ export interface SafeAnswer {
   disclaimer: string;
   /** Guidance label (owner decision 2026-11-29). */
   label: string;
+  /** Shown FIRST on every answer that is not a STOP (structural safety net, re-review of 1da39764). Null under a STOP. */
+  checklist: { title: string; items: readonly string[] } | null;
+  /** A general question about a hazard (SF-2): explained, nothing latched. */
+  educational: boolean;
+  /** What each hazard named in a general question means (STOP wording), shown after the checklist. */
+  explain: string[];
 }
 
 /** Reading keys accepted by the readings surfaces, mapped onto engine questions. */
@@ -155,7 +161,13 @@ const fam = (id: string | null | undefined) => (id ? FAMILIES.find((f) => f.id =
 export function safeAnswer(input: SafeInput): SafeAnswer {
   const text = (input.text ?? []).filter((t): t is string => typeof t === 'string' && t.trim() !== '').map((t) => t.slice(0, 4000));
   const joined = text.join('\n');
-  const detected = detectStops(joined);
+  const found = detectStops(joined);
+  // SF-2 (re-review of 1da39764): a general question about a hazard, with nothing else reported, is
+  // explained (with the STOP checklist) and does not raise or latch a STOP. Ambiguous text is a report.
+  const onlyWords = !input.readings && !input.limits && !input.safetyScreen && !input.familyAnswers;
+  const educational = onlyWords && found.messages.length > 0 && isEducationalQuestion(joined);
+  const detected = educational ? { screen: {}, messages: [] as typeof found.messages } : found;
+  const explain = educational ? found.messages.map((m) => `If a set is doing this now, it is a STOP: ${m.message}`) : [];
   const { session, unknown } = sessionFromInput(input);
   // Words that raise a safety-screen STOP set that answer; an explicit answer from the user never lowers it.
   const screen = { ...(session[SCREEN_BUCKET] ?? {}) };
@@ -200,14 +212,15 @@ export function safeAnswer(input: SafeInput): SafeAnswer {
   if (invalid.length) notes.push(`Pressures and temperatures need an explicit unit (${units}); a refused protective value is treated as reaching its limit.`);
 
   const family = named ? { id: named.id, title: named.title } : fams[0] ? { id: fams[0].id, title: fams[0].title } : null;
-  const base = { engineVersion: DIAGNOSTIC_ENGINE_VERSION, consult: CONSULT, family, limits, invalid, disclaimer: DISCLAIMER, withheld: RUNNING_WITHHELD, label: GUIDANCE_LABEL };
+  const base = { engineVersion: DIAGNOSTIC_ENGINE_VERSION, consult: CONSULT, family, limits, invalid, disclaimer: DISCLAIMER, withheld: RUNNING_WITHHELD, label: GUIDANCE_LABEL, educational, explain };
+  const checklist = { title: STOP_CHECKLIST_TITLE, items: STOP_CHECKLIST };
 
   if (stops.length) {
-    return { ...base, kind: 'stop', stopActive: true, stops, safety: [], checks: [], notes, next: STOP_NEXT };
+    return { ...base, kind: 'stop', stopActive: true, stops, safety: [], checks: [], notes, next: STOP_NEXT, checklist: null, educational: false, explain: [] };
   }
   const main = results.find((x) => x.f.id === family?.id) ?? results[0];
   if (!main) {
-    return { ...base, kind: 'none', stopActive: false, stops, safety: [], checks: [], notes: [...notes, NO_MATCH, SCREEN_NOT_DONE], next: 'Fault Center → Guided Diagnosis.' };
+    return { ...base, kind: 'none', stopActive: false, stops, safety: [], checks: [], notes: [...notes, ...(educational ? [] : [NO_MATCH]), SCREEN_NOT_DONE], next: 'Fault Center → Guided Diagnosis.', checklist };
   }
   // Stopped-engine checks only. Supported causes first (engine order), else the family's usual order.
   const ranked = main.r.ranked;
@@ -224,7 +237,7 @@ export function safeAnswer(input: SafeInput): SafeAnswer {
   if (withheldSafety.length) notes.push(...withheldNotes(withheldSafety.map((t) => ({ text: t, why: checkLine(t).why! }))));
   const screenAnswered = SCREEN_QUESTIONS.every((q) => screen[q.id] === 'no');
   if (!screenAnswered) notes.push(SCREEN_NOT_DONE);
-  return { ...base, kind: 'guidance', stopActive: false, stops, safety, checks, notes, next: `Continue in Fault Center → Guided Diagnosis → "${main.f.title}" for the measured checks and the next question.` };
+  return { ...base, kind: 'guidance', stopActive: false, stops, safety, checks, notes, next: `Continue in Fault Center → Guided Diagnosis → "${main.f.title}" for the measured checks and the next question.`, checklist };
 }
 
 /** Plain-text rendering, STOP first (chat replies, .txt). */
@@ -235,6 +248,9 @@ export function answerToText(a: SafeAnswer): string {
     out.push(a.consult, a.next, a.label);
     return out.join('\n');
   }
+  // Structural safety net: the STOP checklist comes first on every answer that is not a STOP.
+  if (a.checklist) out.push(a.checklist.title, ...a.checklist.items.map((i) => `- ${i}`));
+  out.push(...a.explain);
   if (a.family) out.push(`Fault family: ${a.family.title}.`);
   if (a.safety.length) out.push('Safety first:', ...a.safety.map((s) => `- ${s}`));
   for (const l of a.limits) out.push(l);

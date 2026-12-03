@@ -9,6 +9,7 @@
  * and shows only the facts published in an OEM document held in the reference data for this exact
  * controller series, with the document and page. Fault finding goes through the guided engine.
  */
+import { STOP_CHECKLIST, STOP_CHECKLIST_TITLE } from '@/lib/generator-oracle/safety/stopTriggers';
 import { REFERENCE_DATASETS, type ReferenceEntry, type ReferenceSource } from '@/lib/generator-oracle/diagnostics/oemReferences';
 
 export const REPAIR_SAFETY_FIRST = [
@@ -39,6 +40,10 @@ export default function RepairProceduresRestored({ brand, models }: { brand: str
   const facts = referenceFactsFor(models);
   return (
     <div data-testid="repair-procedures-restored" className="space-y-4 text-sm text-slate-200">
+      <div role="note" data-testid="oracle-stop-checklist" className="rounded-lg border border-red-500/70 bg-red-950/40 p-3 text-red-100">
+        <p className="font-semibold">{STOP_CHECKLIST_TITLE}</p>
+        <ul className="mt-1 list-disc pl-5 text-xs">{STOP_CHECKLIST.map((i) => <li key={i}>{i}</li>)}</ul>
+      </div>
       <div data-testid="repair-safety-first" className="rounded-lg border border-amber-500/60 bg-amber-950/40 p-3 text-amber-100">
         <p className="font-semibold">Safety first</p>
         <ul className="mt-1 list-disc pl-5">{REPAIR_SAFETY_FIRST.map((s) => <li key={s}>{s}</li>)}</ul>

@@ -26,6 +26,20 @@ export function SafeAnswerView({ answer, model, extra }: { answer: SafeAnswer; m
       )}
       {!answer.stopActive && (
         <>
+          {/* Structural safety net (re-review of 1da39764): the STOP checklist comes first on every non-STOP answer. */}
+          {answer.checklist && (
+            <div role="note" data-testid="oracle-stop-checklist" className="rounded-lg border border-red-500/70 bg-red-950/40 p-3 text-red-100">
+              <p className="font-semibold">{answer.checklist.title}</p>
+              <ul className="mt-1 list-disc pl-5 text-xs">{answer.checklist.items.map((i) => <li key={i}>{i}</li>)}</ul>
+              <p className="mt-1 text-xs">{answer.consult}</p>
+            </div>
+          )}
+          {answer.explain.length > 0 && (
+            <div data-testid="oracle-explain" className="space-y-1 text-amber-100">
+              {answer.explain.map((e) => <p key={e}>{e}</p>)}
+              <p className="text-xs text-slate-300">This reads as a general question, so nothing has been recorded as a STOP for a machine. If a set is doing this now, say so and it will be treated as a STOP.</p>
+            </div>
+          )}
           {answer.family && <p className="text-slate-300">Fault family: <span className="font-semibold text-white">{answer.family.title}</span></p>}
           {answer.safety.length > 0 && (
             <div data-testid="oracle-safety" className="rounded-lg border border-amber-500/60 bg-amber-950/40 p-3 text-amber-100">
@@ -53,7 +67,7 @@ export function SafeAnswerView({ answer, model, extra }: { answer: SafeAnswer; m
           )}
           {model && (
             <div data-testid="oracle-model" className="rounded-lg border border-slate-600 bg-slate-900/60 p-3 text-slate-200">
-              <p className="font-semibold text-white">AI notes (checked: running steps and figures without a source were removed)</p>
+              <p className="font-semibold text-white">AI notes (explanations only: instructions, operating advice and figures without a source are removed)</p>
               <p className="mt-1">{model.verdict}</p>
               {[...model.safetyNotes, ...model.userSafeChecks, ...model.technicianOnlyActions, ...model.nextChecks].length > 0 && (
                 <ul className="mt-1 list-disc pl-5">{[...model.safetyNotes, ...model.userSafeChecks, ...model.technicianOnlyActions, ...model.nextChecks].map((s, i) => <li key={`${i}-${s}`}>{s}</li>)}</ul>
