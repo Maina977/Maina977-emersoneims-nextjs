@@ -34,6 +34,7 @@ import {
   tagsStartedInThisTab,
   withoutFragment,
 } from '@/lib/analytics/hashRouteViews';
+import { TITLE_HOLD_INTERVAL_MS, TITLE_HOLD_MAX_MS, holdGa4PageViewForTitle } from '@/lib/analytics/pageTitleHold';
 
 let pathname = '/';
 vi.mock('next/navigation', () => ({ usePathname: () => pathname, useSearchParams: () => new URLSearchParams() }));
@@ -393,5 +394,146 @@ describe('review N1: a tab where only another tab accepted queues nothing', () =
     t.observe();
     window.history.pushState(null, '', '/#/quote-check'); t.observe();
     expect(pageViewEvents()).toHaveLength(1);
+  });
+});
+
+/*
+ * CA-54 preview fault 2 (3 Dec): a client navigation to /solar sent GA4's
+ * history page_view with an empty / previous page title. Next pushes the URL
+ * before the new page and its streamed <title> commit; GA4 reads document.title
+ * 1000 ms after the last history event. The hold restarts that wait with
+ * same-URL replaceState calls until the new title is in place. These tests
+ * count those restarts; the real-gtag proof is the offline harness and the
+ * preview capture.
+ */
+describe('preview fault 2: GA4 history page_view waits for the new page title', () => {
+  let replace: ReturnType<typeof vi.spyOn>;
+  const flush = async () => { await Promise.resolve(); await Promise.resolve(); };
+
+  async function startedAndAccepted() {
+    window.localStorage.setItem('cookie-consent', 'accepted');
+    await runInline();
+    expect(tagsStartedInThisTab()).toBe(true);
+  }
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
+    replace = vi.spyOn(window.history, 'replaceState');
+  });
+  afterEach(() => { replace.mockRestore(); });
+
+  it('restarts every 400 ms while the old title is still showing or the title is blank; one last restart when the new title lands; URL, state and history length unchanged; nothing sent', async () => {
+    await startedAndAccepted();
+    document.title = 'VOLTKA Cummins Generators';
+    window.history.pushState({ __NA: true }, '', '/solar'); // Next pushes the URL first
+    replace.mockClear();
+    const len = window.history.length;
+    const n = (w.dataLayer || []).length;
+    const stop = holdGa4PageViewForTitle('VOLTKA Cummins Generators');
+    expect(replace).toHaveBeenCalledTimes(1); // immediately
+    expect(replace.mock.calls[0].length).toBe(2); // (state, '') - no URL argument
+    expect(replace.mock.calls[0][0]).toEqual({ __NA: true });
+    vi.advanceTimersByTime(1200);
+    expect(replace).toHaveBeenCalledTimes(4); // still the previous page's title
+    document.title = ''; await flush(); // the new page committed without a title
+    vi.advanceTimersByTime(400);
+    expect(replace).toHaveBeenCalledTimes(5);
+    document.title = 'Solar Installation & Free Sizing Tools'; await flush();
+    vi.advanceTimersByTime(400);
+    expect(replace).toHaveBeenCalledTimes(6); // final restart: GA4 sends 1000 ms after this, with the new title
+    vi.advanceTimersByTime(5000);
+    expect(replace).toHaveBeenCalledTimes(6); // stopped
+    expect(window.location.pathname).toBe('/solar');
+    expect(window.history.length).toBe(len);
+    expect((w.dataLayer || []).length).toBe(n);
+    expect(pageViewEvents()).toHaveLength(0);
+    stop();
+  });
+
+  it('a new page with the SAME title as the previous one settles once its <title> is replaced', async () => {
+    await startedAndAccepted();
+    document.title = 'EmersonEIMS';
+    replace.mockClear();
+    holdGa4PageViewForTitle('EmersonEIMS');
+    document.head.querySelector('title')!.remove();
+    const t = document.createElement('title'); t.textContent = 'EmersonEIMS'; document.head.appendChild(t);
+    await flush();
+    vi.advanceTimersByTime(400);
+    const calls = replace.mock.calls.length;
+    vi.advanceTimersByTime(4000);
+    expect(replace.mock.calls.length).toBe(calls);
+  });
+
+  it('cached navigation (title already new): a single restart, no hold', async () => {
+    await startedAndAccepted();
+    document.title = 'New page';
+    replace.mockClear();
+    holdGa4PageViewForTitle('Old page');
+    vi.advanceTimersByTime(3000);
+    expect(replace).toHaveBeenCalledTimes(1);
+  });
+
+  it('a page that never gets a title: the hold ends at the 6 s ceiling, so the page_view is never lost', async () => {
+    await startedAndAccepted();
+    document.title = '';
+    replace.mockClear();
+    holdGa4PageViewForTitle('Old page');
+    vi.advanceTimersByTime(TITLE_HOLD_MAX_MS + 2000);
+    const n = replace.mock.calls.length;
+    expect(n).toBeGreaterThan(10);
+    expect(n).toBeLessThanOrEqual(Math.ceil(TITLE_HOLD_MAX_MS / TITLE_HOLD_INTERVAL_MS) + 1);
+    vi.advanceTimersByTime(5000);
+    expect(replace.mock.calls.length).toBe(n);
+  });
+
+  it('stops when the URL changes again (next navigation or a hash route) and when consent is withdrawn', async () => {
+    await startedAndAccepted();
+    document.title = 'Old';
+    replace.mockClear();
+    holdGa4PageViewForTitle('Old');
+    window.history.pushState(null, '', '/elsewhere');
+    vi.advanceTimersByTime(2000);
+    expect(replace).toHaveBeenCalledTimes(1);
+    replace.mockClear();
+    holdGa4PageViewForTitle('Old');
+    applyConsentChoice('withdrawn');
+    vi.advanceTimersByTime(2000);
+    expect(replace).toHaveBeenCalledTimes(1);
+  });
+
+  it('consent-neutral: no choice, Essential Only, or Accept only in another tab: no history calls at all', async () => {
+    await runInline();
+    document.title = 'Old';
+    replace.mockClear();
+    holdGa4PageViewForTitle('Old');
+    applyConsentChoice('essential');
+    holdGa4PageViewForTitle('Old');
+    window.localStorage.setItem('cookie-consent', 'accepted'); // another tab accepted; tags not started here
+    holdGa4PageViewForTitle('Old');
+    vi.advanceTimersByTime(3000);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('GoogleTagsRouteChange holds after a pathname change (not on first render) using the left page title', async () => {
+    await startedAndAccepted();
+    window.history.replaceState(null, '', '/generators');
+    document.title = 'VOLTKA Cummins Generators';
+    pathname = '/generators';
+    const { rerender, unmount } = render(<GoogleTagsRouteChange />);
+    await flush();
+    replace.mockClear();
+    vi.advanceTimersByTime(2000);
+    expect(replace).not.toHaveBeenCalled(); // first render: no hold
+    window.history.pushState({ __NA: true }, '', '/solar');
+    pathname = '/solar';
+    rerender(<GoogleTagsRouteChange />);
+    vi.advanceTimersByTime(1200);
+    expect(replace.mock.calls.length).toBeGreaterThanOrEqual(3); // old title still showing
+    document.title = 'Solar Installation & Free Sizing Tools'; await flush();
+    vi.advanceTimersByTime(400);
+    const n = replace.mock.calls.length;
+    vi.advanceTimersByTime(3000);
+    expect(replace.mock.calls.length).toBe(n);
+    expect(pageViewEvents()).toHaveLength(0);
+    unmount();
   });
 });
