@@ -1283,6 +1283,15 @@ export interface FieldValidationData {
   completionRecord?: {
     submittedDate: string;
     referenceNo?: string;
+    /**
+     * Output C (Phase 2, 2026-12-03): figures from the completion record as entered by the
+     * customer: "Measured, document not verified" until a verification workflow checks it.
+     */
+    totalDepthM?: number;
+    waterStrikesM?: number[];
+    restWaterLevelM?: number;
+    /** Only a verification workflow may set this (none exists yet). */
+    documentVerified?: boolean;
   };
   /** Inverted VES sounding (from vesInversionEngine) when field resistivity data is supplied. */
   vesInversion?: import('./vesInversionEngine').VESInversionResult;

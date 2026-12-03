@@ -78,6 +78,8 @@ export interface DepthTriple { quantity: 'Depth to water' | 'Drilling depth' | '
 
 const SLOT_TITLES = { A: 'A. Regional guidance', B: 'B. Professional target', C: 'C. Actual completion' } as const;
 const COMPLETION_NEEDED = 'The verified completion record of the drilled borehole (driller\'s log, WRA completion report).';
+/** Same text as completionRecord.COMPLETION_STATUS_LABEL (kept here to avoid an import cycle). */
+export const COMPLETION_UNVERIFIED = 'Measured, document not verified';
 
 function slotA(r: RegionalRange | undefined, rg: RegionalGuidance | null | undefined): DepthSlot {
   if (!r) return { slot: 'A', title: SLOT_TITLES.A, status: 'Unknown', value: 'Unknown', basis: rg === undefined || rg === null ? 'The regional record check did not run for this result. Run the assessment again.' : 'No regional record check.' };
@@ -95,9 +97,23 @@ export function threeDepths(result: AnalysisResult | null | undefined): DepthTri
   const swlSource = n(pt?.staticWaterLevelM) != null ? 'pumping test' : 'step-drawdown test';
   const notYet = (slot: 'B' | 'C', needs: string): DepthSlot => ({ slot, title: SLOT_TITLES[slot], status: 'Unknown', value: NOT_YET_SUPPLIED, basis: `Needs: ${needs}` });
 
+  // Phase 2 (2026-12-03): the completion record entered by the customer gives slot C,
+  // Measured, with "document not verified" until a verification workflow checks it.
+  const cr = fd?.completionRecord;
+  const crSrc = cr ? `Completion record${cr.referenceNo ? ` ${cr.referenceNo}` : ''} as entered (${cr.documentVerified ? 'document verified' : COMPLETION_UNVERIFIED})` : '';
+  const crDepth = n(cr?.totalDepthM), crRwl = n(cr?.restWaterLevelM);
+  const crStrikes = Array.isArray(cr?.waterStrikesM) ? cr!.waterStrikesM!.filter((x) => n(x) !== null && x > 0) : [];
   const waterC: DepthSlot = swl != null && (pt || sd)
     ? { slot: 'C', title: SLOT_TITLES.C, status: 'Measured', value: `${Math.round(swl * 10) / 10} m (static water level)`, basis: `Measured in the ${swlSource} entered${g.citations.yield ? `: ${g.citations.yield}` : ''}. The verified completion record of the borehole confirms it.` }
-    : notYet('C', `the static water level measured in the drilled borehole (pumping test or completion record). ${COMPLETION_NEEDED}`);
+    : crRwl != null
+      ? { slot: 'C', title: SLOT_TITLES.C, status: 'Measured', value: `${Math.round(crRwl * 10) / 10} m (rest water level on completion)`, basis: `${crSrc}. The level changes with the seasons.` }
+      : notYet('C', `the static water level measured in the drilled borehole (pumping test or completion record). ${COMPLETION_NEEDED}`);
+  const drillC: DepthSlot = crDepth != null && crDepth > 0
+    ? { slot: 'C', title: SLOT_TITLES.C, status: 'Measured', value: `${Math.round(crDepth * 10) / 10} m (drilled)`, basis: `${crSrc}.` }
+    : notYet('C', COMPLETION_NEEDED);
+  const formationC: DepthSlot = crStrikes.length
+    ? { slot: 'C', title: SLOT_TITLES.C, status: 'Measured', value: `${crStrikes.map((x) => `${Math.round(x * 10) / 10} m`).join(', ')} (water strikes)`, basis: `${crSrc}: water strikes logged while drilling.` }
+    : notYet('C', `the water strikes logged while drilling. ${COMPLETION_NEEDED}`);
 
   // Management decision 2026-12-03: a geophysical depth entered by the user is evidence of the
   // productive formation, Indicative. "Professionally assessed" needs a documented survey report
@@ -112,8 +128,8 @@ export function threeDepths(result: AnalysisResult | null | undefined): DepthTri
 
   return [
     { quantity: 'Depth to water', slots: [slotA(rg?.depthToWater, rg), notYet('B', 'the hydrogeologist\'s survey report (expected water level at the chosen point).'), waterC] },
-    { quantity: 'Drilling depth', slots: [slotA(rg?.drillingDepth, rg), drillB, notYet('C', COMPLETION_NEEDED)] },
-    { quantity: 'Depth to productive formation', slots: [slotA(rg?.productiveFormation, rg), formationB, notYet('C', `the water strikes logged while drilling. ${COMPLETION_NEEDED}`)] },
+    { quantity: 'Drilling depth', slots: [slotA(rg?.drillingDepth, rg), drillB, drillC] },
+    { quantity: 'Depth to productive formation', slots: [slotA(rg?.productiveFormation, rg), formationB, formationC] },
   ];
 }
 
