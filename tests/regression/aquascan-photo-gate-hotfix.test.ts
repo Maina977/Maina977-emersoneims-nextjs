@@ -29,7 +29,9 @@ const site = (yieldM3h: number, depthM: number, over: Partial<AnalysisResult> = 
 }) as unknown as AnalysisResult;
 // 2026-12-03 (management): a drilling depth (and so the depth axis, card and cost) needs the
 // hydrogeologist's drilling-depth target (B) as well as the survey; "full evidence" now includes it.
-const withEvidence = (r: AnalysisResult) => ({ ...r, siteEvidence: { depth: true, yield: true, drillTarget: true, methods: ['test'], citations: {} } }) as unknown as AnalysisResult;
+// Review finding 3 (2026-12-03): the card shows the target itself, so the fixture carries it (reviewed, as the
+// future reviewer workflow will set it); its depth equals the modelled one so the score checks are unchanged.
+const withEvidence = (r: AnalysisResult) => ({ ...r, fieldData: { professionalDrillingTarget: { drillingDepthM: r.recommendedDepth, source: 'TEST', reportReference: 'R', date: '2026-12-03', reviewVerified: true } }, siteEvidence: { depth: true, yield: true, drillTarget: true, methods: ['test'], citations: {} } }) as unknown as AnalysisResult;
 const surveyOnly = (r: AnalysisResult) => ({ ...r, siteEvidence: { depth: true, yield: true, methods: ['test'], citations: {} } }) as unknown as AnalysisResult;
 
 // The production formula at 03ea4c1d (index.tsx computeSiteScore), kept here to show the defect.
@@ -56,7 +58,7 @@ describe('A. Compare Multiple Sites: depth, yield and cost only through the evid
     expect(c.depth).not.toMatch(/40/);
     expect(c.yield).not.toMatch(/6\.5/);
     expect(c.depth).toMatch(/survey/i);
-    expect(compareCardFigures(withEvidence(b))).toMatchObject({ depth: '40m', yield: '6.5 m³/h' });
+    expect(compareCardFigures(withEvidence(b))).toMatchObject({ depth: '40 m', yield: '6.5 m³/h' });
     // A survey and a pumping test without the target: yield shown, drilling depth not yet supplied.
     expect(compareCardFigures(surveyOnly(b))).toMatchObject({ depth: 'Drilling-depth target: not yet supplied', yield: '6.5 m³/h' });
   });

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   parseGroundwaterContext, parseNearbyWaterPoints, loadGroundwaterCard, loadNearbyCard,
   groundwaterContextUrl, nearbyWaterPointsUrl,
-  DASH, MSG_NO_DATA, MSG_SERVICE_UNAVAILABLE, msgNoMatch, NEARBY_MAX_ROWS,
+  DASH, MSG_NO_DATA, MSG_SERVICE_UNAVAILABLE, msgNoMatch, NEARBY_MAX_ROWS, OSM_NOT_CHECKED,
 } from '@/external/borehole-ai-engine/src/evidenceCards';
 
 const SCALE = '5 km grid, continental scale (nominally 1:20 million)';
@@ -145,7 +145,8 @@ describe('nearby water points card', () => {
     expect(c.status).toBe('NO MATCH FOUND');
     expect(c.count).toBe(0);
     expect(c.rows).toEqual([]);
-    expect(c.message).toBe('No water points are mapped in OpenStreetMap within 5 km — that does not mean there are none; ask the Water Resources Authority for completion records');
+    // Management wording, 2026-12-03: an empty answer is not evidence of no groundwater.
+    expect(c.message).toBe('No mapped water points in OpenStreetMap near this site. Most Kenyan boreholes are not mapped, so this is not evidence of no groundwater. Searched within 5 km; ask the Water Resources Authority for completion records.');
     expect(c.message).toBe(msgNoMatch(5));
     expect(c.limitations.length).toBe(1);
   });
@@ -159,7 +160,8 @@ describe('nearby water points card', () => {
     ] as const) {
       const c = parseNearbyWaterPoints(ok, body);
       expect(c.status).toBe('SERVICE UNAVAILABLE');
-      expect(c.message).toBe(MSG_SERVICE_UNAVAILABLE);
+      // Management wording, 2026-12-03: a failed OpenStreetMap lookup reads "not checked", never "none".
+      expect(c.message).toBe(OSM_NOT_CHECKED);
       expect(c.count).toBeNull();
       expect(c.rows).toEqual([]);
       expect(c.pointsWithDepth).toBeNull();

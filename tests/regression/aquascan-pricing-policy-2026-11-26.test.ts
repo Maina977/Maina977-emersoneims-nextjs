@@ -172,7 +172,8 @@ describe('C + B: worked cost examples, by hand from the code\'s own rate tables,
     // Government fees: guidance only, from the official schedule rows, never in the total.
     const notes = cs.notes.join(' ');
     expect(notes).toContain('Payable by the client to the Water Resources Authority (WRA); current official schedule: assessment KSh 20,000, issuance KSh 25,000, renewal KSh 45,000 (LN 58 of 2025, Second Schedule). Not part of EmersonEIMS prices.');
-    expect(notes).toMatch(/NEMA.*Gazette Notice 13211 of 2013/);
+    // 2026-12-03 (permits.json, verified): LN 52/2025 replaced the 2003/2013 NEMA schedule.
+    expect(notes).toMatch(/NEMA.*Legal Notice No\. 52 of 2025, Fourth Schedule/);
     expect(JSON.stringify(cs)).not.toMatch(/signed tender|Baringo/);
   });
 });

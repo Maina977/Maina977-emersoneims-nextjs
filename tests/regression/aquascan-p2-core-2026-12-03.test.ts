@@ -132,8 +132,8 @@ describe('dry and low-yield boreholes; sustainable yield status', () => {
     const ind = interpretPumpTest({ ...base, recommendation: entered });
     expect(ind.sustainable.status).toBe('Indicative');
     expect(ind.sustainable.basis).toMatch(/NOT verified/);
-    // Only the (future) reviewer workflow sets the flag: the status follows it.
-    expect(interpretPumpTest({ ...base, recommendation: { ...entered, reviewVerified: true } }).sustainable.status).toBe('Professionally assessed');
+    // Review finding 2 (2026-12-03): until the reviewer workflow exists, even a forged flag (browser storage) stays Indicative.
+    expect(interpretPumpTest({ ...base, recommendation: { ...entered, reviewVerified: true } }).sustainable.status).toBe('Indicative');
     expect(interpretPumpTest({ ...base, recommendation: { ...entered, rate_m3h: 30 } }).sustainable.basis).toMatch(/above the tested rate/);
   });
   it('equipment limits: pump at capacity, bucket measurement', () => {
@@ -155,9 +155,9 @@ describe('CSV import', () => {
     expect(r.recovery).toHaveLength(3);
   });
   it('refuses other units and orphan recovery', () => {
-    expect(parsePumpTestCsv('phase,time_hours,drawdown_m,rate_m3h\nconstant,1,1,1').errors[0]).toMatch(/unit other than/);
+    expect(parsePumpTestCsv('phase,time_hours,drawdown_m,rate_m3h\nconstant,1,1,1').errors[0]).toMatch(/names other units/);
     expect(parsePumpTestCsv('phase,time_min,drawdown_m,rate_m3h\nrecovery,1,1,').errors.join(' ')).toMatch(/without the constant-rate readings/);
-    expect(parsePumpTestCsv('time,drawdown\n1,2').errors[0]).toMatch(/header/);
+    expect(parsePumpTestCsv('time,drawdown\n1,2').errors[0]).toMatch(/must be exactly "phase,time_min,drawdown_m,rate_m3h"/);
   });
 });
 

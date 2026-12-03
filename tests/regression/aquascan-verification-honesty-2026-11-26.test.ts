@@ -72,6 +72,7 @@ const saved: { blob: Blob; name: string }[] = [];
 vi.mock('file-saver', () => ({ saveAs: (blob: Blob, name: string) => { saved.push({ blob, name }); } }));
 
 import { BoreholeAnalyzer } from '@/external/borehole-ai-engine/src/boreholeAnalyzer';
+import { siteEvidenceFrom } from '@/external/borehole-ai-engine/src/evidenceGate';
 import { validateSurvey, validatePumpingTest } from '@/external/borehole-ai-engine/src/fieldEvidence';
 import {
   runPreReportVerification, buildVerificationReport, verificationDisplay, verificationRows, verificationStatus,
@@ -127,6 +128,12 @@ async function run(fd?: any) {
   det.reverseGeocode = vi.fn(async () => ({ source: 'none' }));
   const r: any = await an.analyzeImage(new File([new Uint8Array([1])], '__aquascan-no-photo__.jpg', { type: 'image/jpeg' }), undefined, { latitude: 1.0157, longitude: 35.0062 } as any, fd);
   r.gpsSource = 'manual';
+  // Review finding 2 (2026-12-03): the engine clears a customer-supplied reviewVerified flag, so a
+  // reviewed target is applied after the run, as the future reviewer workflow will do.
+  if (fd?.professionalDrillingTarget?.reviewVerified === true) {
+    r.fieldData = { ...(r.fieldData ?? {}), professionalDrillingTarget: { ...fd.professionalDrillingTarget } };
+    r.siteEvidence = siteEvidenceFrom(r.fieldData);
+  }
   return r;
 }
 
