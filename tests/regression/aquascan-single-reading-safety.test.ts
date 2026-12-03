@@ -98,8 +98,16 @@ describe('the full analysis refuses too few readings and never uses a fixed tran
     expect(field).not.toMatch(/analyzePumpTest\(/);
   });
 
-  it('a flat drawdown record (no Cooper-Jacob slope) is fitted from the data, not set to a fixed value', () => {
+  // CA-40 (2026-11-29): this case used to return a finite T "fitted from" a record with no
+  // time-drawdown slope. A flat record determines no T at all, so it is now refused; the
+  // original intent (never a fixed 250/500 m²/day) is kept by refusing instead of guessing.
+  it('a flat drawdown record (no time-drawdown slope) is refused, never given a fixed or fitted T', () => {
     const readings = [1, 2, 5, 10, 20, 40, 60, 120].map((t) => ({ time_min: t, drawdown_m: 3 }));
+    expect(() => analyzePumpTest({ pumpingRate_m3hr: 10, staticWaterLevel_m: 20, readings })).toThrow(/drawdown is the same at every reading/);
+  });
+
+  it('a record with a slope is still fitted from the data, not set to a fixed value', () => {
+    const readings = [1, 2, 5, 10, 20, 40, 60, 120].map((t) => ({ time_min: t, drawdown_m: 2 + 0.4 * Math.log10(t) }));
     const r = analyzePumpTest({ pumpingRate_m3hr: 10, staticWaterLevel_m: 20, readings });
     expect(Number.isFinite(r.transmissivity_m2day)).toBe(true);
     expect(r.transmissivity_m2day).not.toBeCloseTo(250, 0);

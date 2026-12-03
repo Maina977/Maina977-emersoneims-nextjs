@@ -160,15 +160,35 @@ export const MIN_PUMP_READINGS_FOR_PARAMETERS = 6;
 
 /** Thrown when a pump test cannot support aquifer parameters (too few readings). */
 export class InsufficientPumpTestData extends Error {
-  constructor(public readonly pumpingReadings: number) {
-    super(`Insufficient pumping-test data: ${pumpingReadings} pumping reading(s); at least ${MIN_PUMP_READINGS_FOR_PARAMETERS} time-drawdown readings are needed for transmissivity, storativity or yield.`);
+  /**
+   * pumpingReadings: the number of DISTINCT pumping time points (CA-40: repeated copies of
+   * one reading are one time point). reason: optional extra explanation.
+   */
+  constructor(public readonly pumpingReadings: number, public readonly reason?: string) {
+    super(`Insufficient pumping-test data: ${pumpingReadings} distinct pumping time point(s); at least ${MIN_PUMP_READINGS_FOR_PARAMETERS} time-drawdown readings at different times, with the drawdown changing between them, are needed for transmissivity, storativity or yield.${reason ? ` ${reason}` : ''}`);
     this.name = 'InsufficientPumpTestData';
   }
 }
 
+/**
+ * CA-40 (2026-11-26, fixed 2026-11-29): the evidence a curve fit needs is distinct time
+ * points, not rows. Six copies of one reading used to pass the row count and produce T and
+ * a yield. Counts the distinct pumping times (a time entered twice with different drawdowns
+ * is still one time) and requires the drawdown to change across them: a record with one
+ * drawdown value has no time-drawdown slope, so no T can be derived from it.
+ */
+export function pumpReadingEvidence(readings: PumpTestInput['readings']): { distinctTimes: number; drawdownChanges: boolean } {
+  const pump = readings.filter((r) => !r.recovery && Number.isFinite(r.time_min) && r.time_min > 0 && Number.isFinite(r.drawdown_m));
+  const distinctTimes = new Set(pump.map((r) => r.time_min)).size;
+  const dd = pump.map((r) => r.drawdown_m);
+  const drawdownChanges = dd.length > 0 && Math.max(...dd) - Math.min(...dd) > 0;
+  return { distinctTimes, drawdownChanges };
+}
+
 export function analyzePumpTest(input: PumpTestInput): PumpTestResult {
-  const pumpingCount = input.readings.filter((r) => !r.recovery && r.time_min > 0).length;
-  if (pumpingCount < MIN_PUMP_READINGS_FOR_PARAMETERS) throw new InsufficientPumpTestData(pumpingCount);
+  const ev = pumpReadingEvidence(input.readings);
+  if (ev.distinctTimes < MIN_PUMP_READINGS_FOR_PARAMETERS) throw new InsufficientPumpTestData(ev.distinctTimes, input.readings.filter((r) => !r.recovery && r.time_min > 0).length > ev.distinctTimes ? 'Readings repeated at the same time count once.' : undefined);
+  if (!ev.drawdownChanges) throw new InsufficientPumpTestData(ev.distinctTimes, 'The drawdown is the same at every reading, so there is no time-drawdown curve to fit.');
   const Q_m3day = input.pumpingRate_m3hr * 24;
   const Q_m3min = input.pumpingRate_m3hr / 60;
   const r = input.observationWellDistance_m || (input.boreholeRadius_m || 0.076);
