@@ -74,18 +74,20 @@ function rb(answer: SafeAnswer, reason: string): GenerativeAnswer {
 }
 
 /** Guards one model output against the rules above. Exported for tests. */
-export function guardModelOutput(out: DiagnosisOutput, userText: string[]): { stop: SafeAnswer | null; result: GuardedModelResult | null; reason?: string } {
+export function guardModelOutput(out: DiagnosisOutput, userText: string[], opts: { educational?: boolean } = {}): { stop: SafeAnswer | null; result: GuardedModelResult | null; reason?: string } {
   const fields = [out.verdict, ...(out.safetyNotes ?? []), ...(out.userSafeChecks ?? []), ...(out.technicianOnlyActions ?? []), ...(out.nextChecks ?? []), ...(out.evidenceMissing ?? [])].map((t) => String(t ?? ''));
   // Review e6cf26cc S-3: STOP conditions are looked for in the model's RAW text, before anything is removed.
   // A false STOP from a precaution ("never crank it with coolant in the cylinders") is acceptable.
+  // SF-2: a general question ("what does knocking mean?") naturally gets hazard words back; that is an
+  // explanation, not a report, so it does not latch a STOP (the STOP checklist is still shown first).
   const raised = detectStops(...fields);
-  if (raised.messages.length) {
+  if (raised.messages.length && !opts.educational) {
     const stop = safeAnswer({ text: [...userText, ...fields] });
     if (stop.stopActive) return { stop, result: null };
   }
   // Review B2: a reply that is not confidently English cannot be checked, so none of it is shown.
   if (notConfidentlyEnglish(fields.join(' '))) return { stop: null, result: null, reason: 'The AI reply was not confidently in English, so it could not be safety-checked and is not shown.' };
-  const ctx = { allowedNumbers: numbersIn(...userText) };
+  const ctx = { allowedNumbers: numbersIn(...userText), userText };
   const g = (x: unknown) => guardLines(x, ctx, 'model');
   const verdict = g([out.verdict]);
   const parts = { u: g(out.userSafeChecks), t: g(out.technicianOnlyActions), n: g(out.nextChecks), s: g(out.safetyNotes), e: g(out.evidenceMissing) };
@@ -95,6 +97,9 @@ export function guardModelOutput(out: DiagnosisOutput, userText: string[]): { st
     userSafeChecks: parts.u.kept, technicianOnlyActions: parts.t.kept, nextChecks: parts.n.kept, safetyNotes: parts.s.kept, evidenceMissing: parts.e.kept,
     confidence: out.confidence, withheld: withheld.map((w) => ({ why: w.why })), notes: withheldNotes(withheld),
   };
+  // Re-review B2-R: if nothing passes the allow-list, the user gets the rule-based answer only.
+  const kept = [...verdict.kept, ...parts.u.kept, ...parts.t.kept, ...parts.n.kept, ...parts.s.kept];
+  if (!kept.length) return { stop: null, result: null, reason: 'No part of the AI reply passed the safety allow-list (explanations only, no instructions, no figures), so the rule-based answer is shown.' };
   return { stop: null, result };
 }
 
@@ -134,7 +139,7 @@ export async function generativeAnswer(input: GenerativeInput): Promise<Generati
     }
     const parsed = DiagnosisOutputSchema.safeParse(extractJsonObject(modelText));
     if (!parsed.success) return rb(pre, 'The AI model returned an answer in the wrong format, so it was not used.');
-    const { stop, result, reason } = guardModelOutput(parsed.data, [...earlier, ...text]);
+    const { stop, result, reason } = guardModelOutput(parsed.data, [...earlier, ...text], { educational: pre.educational });
     if (!stop && !result) return rb(pre, reason ?? 'The AI reply could not be checked, so it is not shown.');
     if (stop || !result) {
       logAudit({ surface: input.surface, outcome: 'rule_block', assetCardPresent: true, controller: asset.controller, make: asset.make, model: asset.model, detail: 'post-check: model output named a STOP condition' });
@@ -143,7 +148,7 @@ export async function generativeAnswer(input: GenerativeInput): Promise<Generati
     result.confidence = labelConfidence({ citations, ruleViolations: preflight.violations });
     result.textModel = health.textModel;
     logAudit({ surface: input.surface, outcome: 'ok', assetCardPresent: true, controller: asset.controller, make: asset.make, model: asset.model, detail: `guarded: ${result.withheld.length} line(s) withheld` });
-    const lines = [answerToText(pre), '', 'AI notes (checked: running steps and uncited figures removed):', result.verdict, ...result.safetyNotes.map((s) => `- ${s}`), ...result.userSafeChecks.map((s) => `- ${s}`), ...result.technicianOnlyActions.map((s) => `- ${s}`), ...result.nextChecks.map((s) => `- ${s}`), ...result.notes];
+    const lines = [answerToText(pre), '', 'AI notes (explanations only; instructions, operating advice and figures removed):', result.verdict, ...result.safetyNotes.map((s) => `- ${s}`), ...result.userSafeChecks.map((s) => `- ${s}`), ...result.technicianOnlyActions.map((s) => `- ${s}`), ...result.nextChecks.map((s) => `- ${s}`), ...result.notes];
     return { source: 'local-ai', fallbackReason: null, answer: pre, model: result, text: lines.join('\n') };
   } catch (e) {
     return rb(pre, `The AI model call failed (${e instanceof Error ? e.message.slice(0, 120) : 'unknown error'}), so the rule-based answer is shown.`);

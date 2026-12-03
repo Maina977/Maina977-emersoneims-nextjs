@@ -3,11 +3,12 @@
  * made fail-closed after the independent review of e6cf26cc, 2026-12-03, finding B2).
  *
  * Two strengths:
- *   - MODEL OUTPUT (checkModelLine, guardLines mode 'model'): an allow-list. A sentence is shown
- *     only when it is confidently English, names no running / cranking / starting / live-circuit
- *     action of any kind (prohibitions are NOT excused: "do not restart" from a model is withheld
- *     too, the deterministic STOP carries the prohibition), contains no number (digit or number
- *     word) the user did not type, and no conditional or refused stop.
+ *   - MODEL OUTPUT (checkModelLine, guardLines mode 'model'): a TRUE allow-list since the
+ *     re-review of 1da39764 (rules R1-R6 documented in modelAllowList.ts): only descriptive,
+ *     explanatory sentences in plain English words pass. Any instruction (imperative or not),
+ *     any statement about operating state or safety to operate, any number the user did not type,
+ *     any non-English or lookalike token, any running action (prohibitions are NOT excused) and
+ *     any conditional or refused stop is withheld.
  *   - VERIFIED ENGINE CONTENT (checkLine, mode 'content'): the guided engine's own stopped-engine
  *     actions. The same running, figure and conditional checks apply, but a prohibition that
  *     names the running verb itself ("Do not crank.", "do not restart until …") is allowed, and
@@ -22,6 +23,8 @@
  *     or tells the user not to stop;
  *   - (model output) is not confidently English, so it cannot be checked.
  */
+
+import { allowListFailure, userWords } from './modelAllowList';
 
 /** Running, cranking, starting, loading and live-circuit actions (verbs and verb phrases). */
 const RUNNING_WORDS = /\b(start(s|ed|ing)?|re-?start\w*|crank\w*|run(s|ning)?|ran|test[\s-]?run\w*|idl(e|ing)|warm(ing)?[\s-]?up|load[\s-]?bank|(apply|applying|add|adding|reduce|reducing|remove|removing|take|taking|shed|shedding|increase|increasing) (the |some |a |all )?load|under load|on load|at (rated|full|no|light) (speed|load|rpm)|energi[sz]\w*|re-?energi[sz]\w*|live (circuit|terminal|wire|conductor|voltage|test)s?|while (it is |the (engine|set|generator) is )?(running|cranking|turning)|with the (engine|set|generator) (running|on|turning)|operat(e|ing) (the )?(engine|set|generator)|continu\w* (to )?(operat\w*|run\w*|use)|keep (it |the (engine|set|generator) )?(running|going|on)|monitor\w*|watch\w* (the )?(gauge|reading|display|meter)|observe\w* (the )?(gauge|reading|display|meter|pressure|temperature)|back[\s-]?feed\w*|power (it |the \w+ )?(up|on)|switch\w* (it |the (engine|set|generator) )?on|turn\w* (it |the (engine|set|generator) )?on|close the (generator )?breaker|re-?close\w*|re-?set\w*[^.;]{0,30}\b(re)?start\w*|bump\w*|jog\w*|rev(ving|s)?\b|throttle up|bypass\w*|jump(er|ing)?[\s-]?(start|out|across)|hot[\s-]?wir\w*|measure\w*[^.;]{0,40}\b(output|ac|voltage|frequency|current|pressure|speed|rpm)\b|insulation[\s-]?test\w*|megger\w*|let it run|fire (it |the (engine|set|generator) )?up|fir(e|ing) up|tick(s|ing)? over|turn the key|(green|start|run) button|up to speed|engage\w* the starter|on the starter|spin\w* (it|the engine|the set)|kick (it )?over|get it going|bring it (up|online|on line)|put (it )?(back )?(on ?line|in service|into service)|on ?line)\b/i;
@@ -44,13 +47,15 @@ const WORD_FIGURE = new RegExp(`${NUMBER_WORDS.source}(?:[\\s-]+(?:one|two|three
 const STOP_VERB = '(stop|shut[\\s-]?(it\\s+|the\\s+(engine|set|generator)\\s+)?(down|off)|switch\\s+(it\\s+|the\\s+(engine|set|generator)\\s+)?off|turn\\s+(it\\s+|the\\s+(engine|set|generator)\\s+)?off|kill|cut\\s+(the\\s+)?(engine|power|fuel)|e-?stop)';
 const CONDITIONAL_STOP = new RegExp(`\\b${STOP_VERB}\\b[^.;]{0,60}\\b(if|when|unless|once|should|in case|as soon as)\\b|\\b(if|when|once|should|in case)\\b[^.;]{0,80}\\b${STOP_VERB}\\b(?! is active)|\\b(do not|don'?t|no need to|not necessary to|need not|never)\\s+(\\w+\\s+){0,2}${STOP_VERB}\\b`, 'i');
 
-export type WithheldWhy = 'running-step' | 'uncited-figure' | 'conditional-stop' | 'non-english';
+export type WithheldWhy = 'running-step' | 'uncited-figure' | 'conditional-stop' | 'non-english' | 'instruction';
 
 export interface GuardContext {
   /** Numbers the user supplied (readings, limits typed, numbers in their text): may be echoed. */
   allowedNumbers?: number[];
   /** A STOP applies (kept for callers; conditional STOPs and running steps are always withheld). */
   stopActive?: boolean;
+  /** Model output: the user's own words (allowed by the vocabulary rule) — see modelAllowList.ts. */
+  userText?: string[];
 }
 
 export interface LineVerdict { ok: boolean; why: WithheldWhy | null }
@@ -140,12 +145,19 @@ export function checkLine(line: string, ctx: GuardContext = {}): LineVerdict {
   return { ok: true, why: null };
 }
 
-/** Model output (allow-list): fails closed. */
+/**
+ * Model output: a TRUE allow-list (re-review of 1da39764, B2-R; rules R1-R6 in modelAllowList.ts).
+ * Only descriptive, explanatory English sentences pass; the earlier block-list checks still apply on top.
+ */
 export function checkModelLine(line: string, ctx: GuardContext = {}): LineVerdict {
-  if (notConfidentlyEnglish(line)) return { ok: false, why: 'non-english' };
+  const user = userWords(...(ctx.userText ?? []), ...(ctx.allowedNumbers ?? []).map(String));
+  const fail = allowListFailure(line, user);
+  if (fail === 'script' || fail === 'vocabulary') return { ok: false, why: 'non-english' };
   if (isConditionalStop(line)) return { ok: false, why: 'conditional-stop' };
-  if (namesRunningAction(line)) return { ok: false, why: 'running-step' };
-  if (uncitedFigures(line, ctx.allowedNumbers).length || anyUnsourcedNumber(line, ctx.allowedNumbers)) return { ok: false, why: 'uncited-figure' };
+  if (fail === 'operating' || namesRunningAction(line)) return { ok: false, why: 'running-step' };
+  if (fail === 'number' || uncitedFigures(line, ctx.allowedNumbers).length || anyUnsourcedNumber(line, ctx.allowedNumbers)) return { ok: false, why: 'uncited-figure' };
+  if (fail === 'instruction' || fail === 'not-descriptive') return { ok: false, why: 'instruction' };
+  if (notConfidentlyEnglish(line)) return { ok: false, why: 'non-english' };
   return { ok: true, why: null };
 }
 
@@ -177,7 +189,8 @@ export const WITHHELD_NOTE: Record<WithheldWhy, string> = {
   'running-step': 'Some suggested checks were withheld because they involve starting, running or cranking the engine, or a live circuit. Use Fault Center → Guided Diagnosis: it asks the safety screen first and offers such checks only when no STOP applies.',
   'uncited-figure': 'Some figures were withheld because they have no cited source for this machine. Use the limits in the OEM manual for the exact model (per OEM manual — NOT VERIFIED).',
   'conditional-stop': 'A conditional stop instruction was withheld. Where a STOP applies it is shown first, without conditions.',
-  'non-english': 'Part of the AI reply was not in English, so it could not be safety-checked and was withheld.',
+  'non-english': 'Part of the AI reply was not plain English, so it could not be safety-checked and was withheld.',
+  'instruction': 'AI notes are limited to explanations: instructions from the AI were withheld. The checks to make come from the guided engine above.',
 };
 
 export function withheldNotes(w: Array<{ why: WithheldWhy }>): string[] {
