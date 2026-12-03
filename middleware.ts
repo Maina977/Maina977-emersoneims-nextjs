@@ -1782,21 +1782,23 @@ export function middleware(request: NextRequest) {
      */
   ];
 
-  // EIMS PRO / Building Suite embed: warm connection to Flask before HTML parses.
+  // EIMS PRO / Building Suite embed: warm the connection to an EXTERNAL suite host, only when one is
+  // configured. 2026-12-03 (Building Suite audit): with the variable unset (production) this used to
+  // send every visitor a preconnect to http://127.0.0.1:5000, their own computer. The embed then loads
+  // the same-origin suite (components/building-suite/BuildingSuiteEmbed.tsx), which needs no hint.
   if (isEimsEmbedShellPath(pathname)) {
-    const suiteBase =
-      process.env.NEXT_PUBLIC_EIMS_BUILDING_SUITE_URL || 'http://127.0.0.1:5000';
-    let origin = 'http://127.0.0.1:5000';
-    try {
-      const normalized = suiteBase.trim().startsWith('http')
-        ? suiteBase.trim()
-        : `https://${suiteBase.trim()}`;
-      origin = new URL(normalized).origin;
-    } catch {
-      /* keep default */
+    const suiteBase = (process.env.NEXT_PUBLIC_EIMS_BUILDING_SUITE_URL || '').trim();
+    if (suiteBase) {
+      try {
+        const origin = new URL(suiteBase.startsWith('http') ? suiteBase : `https://${suiteBase}`).origin;
+        if (!/^https?:\/\/(127\.0\.0\.1|localhost|0\.0\.0\.0)(:|$)/i.test(origin)) {
+          linkHints.push(`<${origin}>; rel=preconnect`);
+          linkHints.push(`<${origin}>; rel=dns-prefetch`);
+        }
+      } catch {
+        /* invalid URL: no hint */
+      }
     }
-    linkHints.push(`<${origin}>; rel=preconnect`);
-    linkHints.push(`<${origin}>; rel=dns-prefetch`);
   }
 
   // No empty Link header when there is nothing to hint (most pages, since the
