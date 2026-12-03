@@ -4,7 +4,9 @@
  * Method (NREL PVWatts v5 structure, Dobos 2014, evaluated on each month's
  * mean day in 10-minute steps):
  *   POA      from meanDayPoaSteps (Duffie & Beckman; benchmarked against pvlib)
- *   T_cell   = T_amb + (NOCT − 20)/800 × POA            (pvlib.temperature.ross)
+ *   T_cell   = T_amb + (NOCT − 20)/800 × POA            (pvlib.temperature.ross), or, when
+ *              array.thermal is given (2026-11-29), the mounting's PVsyst / Faiman
+ *              U-value model T_amb + α·POA·(1 − η)/U_c (moduleTemperature.ts)
  *   P_dc     = P_dc0 × POA/1000 × (1 + γ_Pmax (T_cell − 25))   (pvlib pvwatts_dc)
  *   losses   applied to DC as 1 − Π(1 − loss_i)          (PVWatts system losses)
  *   P_ac     PVWatts inverter efficiency curve, clipped at AC rating (pvlib.inverter.pvwatts)
@@ -13,6 +15,7 @@
  * ALLSKY_SFC_SW_DWN and T2M) recorded with their source.
  */
 import { meanDayPoaSteps, STEP_HOURS } from '../poa';
+import { thermalCellC, thermalText, type ThermalModel } from './moduleTemperature';
 
 export const PRODUCTION_ENGINE_VERSION = 'solar-production 1.0.0 (2026-11-14)';
 const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -31,7 +34,8 @@ export interface ProductionInput {
   ghiMonthly: number[]; ghiSource: string;
   /** 12 values, °C, daytime mean ambient, with source. */
   ambientMonthlyC: number[]; ambientSource: string;
-  array: { dcKw: number; gammaPmaxPct: number; noctC: number };
+  /** thermal (2026-11-29): the mounting's U-value model; absent = NOCT model (open rack). */
+  array: { dcKw: number; gammaPmaxPct: number; noctC: number; thermal?: ThermalModel };
   inverter: { acKw: number; nominalEfficiency: number };
   losses: Losses; lossesSource: string;
 }
@@ -73,7 +77,7 @@ export function simulateProduction(i: ProductionInput): ProductionResult {
   const monthlyKwh = i.ghiMonthly.map((H, m) => {
     let dayAc = 0;
     for (const s of meanDayPoaSteps(i.site.latDeg, i.site.tiltDeg, i.site.azimuthDeg, H, m, i.site.albedo ?? 0.2)) {
-      const tCell = i.ambientMonthlyC[m] + ((i.array.noctC - 20) / 800) * s.poaWm2;
+      const tCell = i.array.thermal ? thermalCellC(i.array.thermal, i.ambientMonthlyC[m], s.poaWm2) : i.ambientMonthlyC[m] + ((i.array.noctC - 20) / 800) * s.poaWm2;
       const pdcStc = (i.array.dcKw * s.poaWm2) / 1000;
       const pdc = pdcStc * (1 + (i.array.gammaPmaxPct / 100) * (tCell - 25)) * (1 - sysLoss);
       const inv = pvwattsInverterDetail(pdc, pdc0Inv, i.inverter.nominalEfficiency);
@@ -96,7 +100,7 @@ export function simulateProduction(i: ProductionInput): ProductionResult {
     assumptions: [
       `Irradiation: ${i.ghiSource}. Ambient temperature: ${i.ambientSource}. Losses: ${i.lossesSource}.`,
       'Mean-day method: each month represented by its mean day (10-minute steps); real years vary around this.',
-      'Cell temperature from the NOCT model (open-rack, wind ~1 m/s); roof-mounted arrays run hotter.',
+      i.array.thermal ? thermalText(i.array.thermal) : 'Cell temperature from the NOCT model (open-rack, wind ~1 m/s); roof-mounted arrays run hotter.',
       'Inverter: PVWatts v5 efficiency curve with clipping at the AC rating. The mean-day method averages out clear-sky peaks, so clipping at DC/AC ratios above about 1.2 is UNDERESTIMATED; use hourly (TMY) data for high-ratio designs.',
       ...(i.array.dcKw / i.inverter.acKw > 1.15 ? [
         `DC/AC ${Math.round((i.array.dcKw / i.inverter.acKw) * 100) / 100}: on a synthetic test year (pvlib, docs/solar-validation/clipping-investigation.json) the mean-day method overestimated annual AC energy by about 1.2 % at DC/AC 1.33, 2.6 % at 1.5 and 3.8 % at 1.6. Indicative only; an hourly simulation is needed before quoting energy for this design.`,
