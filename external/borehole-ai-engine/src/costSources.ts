@@ -25,6 +25,7 @@ import {
 // Client-safe (review N8): core helpers + the AquaScan row subset, not the full data file.
 import { citation, vatText, MARKET_PRICE_LABEL_SHORT, MARKET_BASIS, type MarketRow } from '../../../lib/pricing/marketCore';
 import { priced as marketPriced, statutoryGuidance } from '../../../lib/pricing/marketRowsAquaScan';
+import { NEMA_FEE, NEMA_TIER_UNVERIFIED, STATUTORY_VERIFIED_ON } from './statutoryFees';
 
 /**
  * Government fees for a borehole, as guidance only (owner position 2026-11-29):
@@ -33,8 +34,9 @@ import { priced as marketPriced, statutoryGuidance } from '../../../lib/pricing/
  */
 export const PERMIT_GUIDANCE: string[] = [
   `WRA water-use permit, Category B (typical private or commercial borehole): ${statutoryGuidance('A2', 'the Water Resources Authority (WRA)', 'assessment KSh 20,000, issuance KSh 25,000, renewal KSh 45,000')}`,
-  `NEMA EIA licence: ${statutoryGuidance('A7', 'NEMA', '0.1% of the certified BQ project cost, minimum KSh 10,000 (one NEMA page states 0.05%; confirm with NEMA)')}`,
-  'WRA authorisation to drill and county borehole approvals: no single official schedule was found; the client confirms the fee with WRA and the county.',
+  // 2026-12-03 (permits.json, verified against the gazette): LN 52/2025 replaced the KSh 10,000 minimum.
+  `NEMA EIA licence: payable by the client to NEMA; 0.1% of the project cost, minimum KSh ${NEMA_FEE.minimumKES.low.toLocaleString('en-KE')} (low risk), ${NEMA_FEE.minimumKES.medium.toLocaleString('en-KE')} (medium) or ${NEMA_FEE.minimumKES.high.toLocaleString('en-KE')} (high) (Legal Notice No. 52 of 2025, Fourth Schedule; verified ${STATUTORY_VERIFIED_ON}). ${NEMA_TIER_UNVERIFIED} Not part of EmersonEIMS prices.`,
+  `WRA authorisation to drill (Form WRA 004): Nil, no fee (Legal Notice 58 of 2025, Second Schedule Part A item 1; verified ${STATUTORY_VERIFIED_ON}). County borehole charges: no single official schedule (UNVERIFIED); the client confirms them with the county.`,
 ];
 
 /** The cost-model figures costSourcing reads (computeCanonicalEconomics supplies them). */
@@ -310,7 +312,7 @@ export function privateAssumptionRows(eco: Eco): string[][] {
       rows.push([COST_ITEM_LABEL[key], `${PRICE_STATE.REQUEST}: ${why}`, 'Kenya market price reference, Nov 2026', B3_STATUS.request]);
     }
   }
-  rows.push([COST_ITEM_LABEL.permits, `${PRICE_STATE.CLIENT_FEE}. ${PERMIT_GUIDANCE.join(' ')}`, 'LN 58 of 2025, Second Schedule; EIA & Audit Regulations 2003 (GN 13211 of 2013)', B3_STATUS.fee]);
+  rows.push([COST_ITEM_LABEL.permits, `${PRICE_STATE.CLIENT_FEE}. ${PERMIT_GUIDANCE.join(' ')}`, `LN 58 of 2025, Second Schedule; LN 52 of 2025, Fourth Schedule (verified ${STATUTORY_VERIFIED_ON})`, B3_STATUS.fee]);
   rows.push(['Diameter', 'Drilling and casing are costed at 6 inch (152 mm), the design diameter of this cost model; the market reference prices 6-inch rows only (B3, B4, B5, B6).', 'Kenya market price reference, Nov 2026', 'Design basis']);
   rows.push(['Your own rates', `Any item can carry your own indicative rate for this project (${USER_ENTERED_LABEL}). ${REFERENCE_QUOTATION_TEXT}`, `${MARKET_BASIS}`, PRICING_CATEGORY_LABEL.private]);
   return rows;

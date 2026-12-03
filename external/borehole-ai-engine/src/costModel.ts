@@ -58,6 +58,8 @@ export const EIMS_RATES_KES = {
   capAndSiteFinishing: 85000,
   mobilisation: 240000,
   hydrogeologicalSurvey: 85000,
+  // A tender BOQ line, NOT a statutory fee: the WRA authorisation to drill (Form WRA 004) is Nil
+  // under LN 58 of 2025 (permits.json, verified 2026-12-03). Used only on the tender path.
   wraDrillingPermit: 80000, abstractionPermit: 30000, countyFees: 25000, nemaReport: 105000,
 } as const;
 const HARD_ROCK = /basalt|phonolite|trachyte|tuff|volcanic|lava|rhyolite|andesite|nephelinite|granite|gneiss|schist|quartzite|migmatite|basement|crystalline|dolerite/;

@@ -202,7 +202,9 @@ export function computeCanonicalEconomics(result: AnalysisResult) {
   const permitKES = EIMS_RATES_KES.wraDrillingPermit + EIMS_RATES_KES.abstractionPermit + EIMS_RATES_KES.countyFees + (needsNema ? EIMS_RATES_KES.nemaReport : 0);
   const tenderPermitCost = Math.round(permitKES / KES_PER_USD);
   // The tender is named only on a tender project (a private project is never priced at it).
-  const permitNote = `WRA drilling permit KSh 80,000 + abstraction permit KSh 30,000 + county fees KSh 25,000${needsNema ? ' + NEMA report KSh 105,000 (institutional/commercial yield)' : ''}${isTender ? ` (${EIMS_RATES_KES.source})` : ''}`;
+  // 2026-12-03: the tender's "WRA drilling permit" KSh 80,000 is a tender BOQ item, not a
+  // statutory fee: the WRA authorisation to drill (Form WRA 004) is Nil under LN 58/2025.
+  const permitNote = `tender permits item "WRA drilling permit" KSh 80,000 (a tender BOQ line, not a statutory fee: the WRA authorisation to drill, Form WRA 004, is Nil under LN 58 of 2025) + abstraction permit KSh 30,000 + county fees KSh 25,000${needsNema ? ' + NEMA report KSh 105,000 (institutional/commercial yield)' : ''}${isTender ? ` (${EIMS_RATES_KES.source})` : ''}`;
   // Completion works the tender prices separately: gravel pack, 12 h
   // development, 24 h test pumping, laboratory water test, cap and site finishing.
   const gravelTons = Math.max(1, Math.round(depthVal * EIMS_RATES_KES.gravelTonsPerMetre));

@@ -202,4 +202,4 @@ export const REFERENCE_QUOTATION_83 = {
 export const REFERENCE_QUOTATION_TEXT =
   `Reference: one verified 2026 private-project quotation (${REFERENCE_QUOTATION_83.reference}, dated ${REFERENCE_QUOTATION_83.date}): `
   + REFERENCE_QUOTATION_83.lines.map((l) => `${l.description} ${fmtKES(l.amountKES)}`).join('; ')
-  + `, ${REFERENCE_QUOTATION_83.vatNote}. A historical quotation for that project only: not a rate, not a market price or statutory fee, and not applied to this project. The KSh 80,000 of quotation #83 is its NEMA + WRMA + county permits bundle, a different charge from the tender's WRA drilling permit fee of the same amount.`;
+  + `, ${REFERENCE_QUOTATION_83.vatNote}. A historical quotation for that project only: not a rate, not a market price or statutory fee, and not applied to this project. The KSh 80,000 of quotation #83 is its NEMA + WRMA + county permits bundle, a different charge from the tender's "WRA drilling permit" line of the same amount (a tender BOQ item, not a statutory fee: the WRA authorisation to drill, Form WRA 004, is Nil under LN 58 of 2025).`;
