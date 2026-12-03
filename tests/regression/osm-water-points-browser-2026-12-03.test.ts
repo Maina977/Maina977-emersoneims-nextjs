@@ -32,6 +32,17 @@ describe('OSM water points: browser first, server route as backup', () => {
     expect(seen).toEqual([...BROWSER_OVERPASS_ENDPOINTS, OSM_WATER_POINTS_ROUTE]);
     expect(r).toEqual({ elements: [], source: OSM_WATER_POINTS_ROUTE }); // answered, nothing mapped
   });
+  it('a 200 with an Overpass runtime-error remark is a failure, not "nothing mapped" (review S1)', async () => {
+    const seen: string[] = [];
+    const f = vi.fn(async (u: string) => {
+      seen.push(u);
+      if (u === BROWSER_OVERPASS_ENDPOINTS[0]) return new Response(JSON.stringify({ elements: [], remark: 'runtime error: Query timed out in "query" at line 1 after 15 seconds.' }));
+      return ok([{ id: 2, lat: -0.9, lon: 37.2 }]);
+    });
+    const r = await fetchOsmWaterPoints(BOX, 'wells', { fetchImpl: f as unknown as typeof fetch });
+    expect(r?.source).toBe(BROWSER_OVERPASS_ENDPOINTS[1]);
+    expect(r?.elements).toHaveLength(1);
+  });
   it('null when nothing answers (never an empty list for a failure)', async () => {
     const f = vi.fn(async () => { throw new Error('offline'); });
     expect(await fetchOsmWaterPoints(BOX, 'wells', { fetchImpl: f as unknown as typeof fetch })).toBeNull();

@@ -31,6 +31,12 @@ export const OSM_WATER_POINTS_ROUTE = '/api/aquascan/osm-water-points';
 
 export interface OsmElement { id: number; lat: number; lon: number; tags?: Record<string, string> }
 
+/** True when an Overpass 200 answer carries a runtime error ("Query timed out", "out of memory"). */
+export function overpassErrorRemark(j: unknown): boolean {
+  const remark = (j as { remark?: unknown } | null)?.remark;
+  return typeof remark === 'string' && /error|timed out|out of memory/i.test(remark);
+}
+
 /**
  * Mapped water points in the box, or null when no source answered (never an empty list for a
  * failure). Each Overpass server gets `perServerMs`; then the site's server route is the backup.
@@ -49,10 +55,13 @@ export async function fetchOsmWaterPoints(
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: 'data=' + encodeURIComponent(query),
-        signal: AbortSignal.timeout(opts.perServerMs ?? 6000),
+        signal: AbortSignal.timeout(opts.perServerMs ?? 4000),
       });
       if (!r.ok) continue;
       const j = await r.json();
+      // Review of 19aaf6ad (S1): Overpass can answer 200 with a runtime-error remark and no elements;
+      // that is a failure, not "nothing mapped here".
+      if (overpassErrorRemark(j)) continue;
       if (j && Array.isArray(j.elements)) {
         const elements = (j.elements as OsmElement[]).filter((e) => typeof e.lat === 'number' && typeof e.lon === 'number').slice(0, 5000);
         return { elements, source: endpoint };
@@ -68,7 +77,7 @@ export async function fetchOsmWaterPoints(
     });
     if (r.ok) {
       const j = await r.json();
-      if (j && Array.isArray(j.elements)) return { elements: j.elements as OsmElement[], source: OSM_WATER_POINTS_ROUTE };
+      if (j && Array.isArray(j.elements) && !overpassErrorRemark(j)) return { elements: j.elements as OsmElement[], source: OSM_WATER_POINTS_ROUTE };
     }
   } catch { /* backup failed too */ }
   return null;

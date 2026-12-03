@@ -136,7 +136,9 @@ async function runQuery<E>(
           } as RequestInit);
           if (r.ok) { // 406 / 429 / 5xx fall through to the next server
             const j = await r.json();
-            if (j && Array.isArray(j.elements)) {
+            // Review of 19aaf6ad (S1): a 200 with a runtime-error remark is a failure, not "no match".
+            const remark = typeof j?.remark === 'string' ? j.remark : '';
+            if (j && Array.isArray(j.elements) && !/error|timed out|out of memory/i.test(remark)) {
               finish({ elements: j.elements as E[], endpoint, status: j.elements.length ? 'OK' : 'NO MATCH FOUND' });
               return;
             }

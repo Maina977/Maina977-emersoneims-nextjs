@@ -36,6 +36,9 @@ describe('Vercel cost guard', () => {
       const src = fs.readFileSync(f, 'utf8');
       const m = src.match(/export\s+const\s+revalidate\s*=\s*([^;\n]+)/);
       if (m && m[1].trim() !== 'false') bad.push(`${rel}: revalidate = ${m[1].trim()}`);
+      // Review of 19aaf6ad (N7): a timed fetch or unstable_cache inside a page also makes the page regenerate.
+      if (/next\s*:\s*\{[^}]*revalidate\s*:\s*\d/.test(src)) bad.push(`${rel}: fetch with a timed revalidate`);
+      if (/unstable_cache\s*\(/.test(src)) bad.push(`${rel}: unstable_cache`);
     }
     expect(bad, 'timed regeneration is billed per page; use revalidate = false or get approval').toEqual([]);
   });
