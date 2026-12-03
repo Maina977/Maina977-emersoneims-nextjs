@@ -84,7 +84,7 @@ describe('Solar Genius convertCurrency (lib/solar-genius/server/financial.js)', 
     const eur = await f.convertCurrency(100, 'USD', 'EUR');
     expect(eur.available).toBe(true);
     expect(eur.amount).toBeCloseTo(90, 6);
-    expect(eur.provenance.source).toMatch(/ECB/);
+    expect(eur.provenance?.source).toMatch(/ECB/);
     const kes = await f.convertCurrency(100, 'USD', 'KES');
     expect(kes).toMatchObject({ available: false, amount: null, rate: null });
     expect(kes.message).toMatch(/Central Bank of Kenya/);
