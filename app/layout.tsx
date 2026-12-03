@@ -47,7 +47,10 @@ import ClientSideComponents from '@/components/layout/ClientSideComponents';
 // DeferredComponents is a 'use client' component that handles its own deferred loading
 import DeferredComponents from '@/components/layout/DeferredComponents';
 
-export const revalidate = 3600; // ISR: Revalidate every hour
+// 2026-12-03 (Vercel cost audit): hourly regeneration of every page (~3,400 pages, ~440 KB each) produced
+// 3.26 million billed ISR writes in November. Content changes arrive with deployments, so pages now refresh daily;
+// pages that need fresher data set their own lower value (or fetch revalidate), which still wins.
+export const revalidate = 86400; // ISR: revalidate daily
 
 // FONT - self-hosted. Deliberately NOT next/font/google.
 //
@@ -127,8 +130,8 @@ export async function generateMetadata(): Promise<Metadata> {
   //     public, max-age=0, s-maxage=60, stale-while-revalidate=300
   // which exists so the edge can answer instantly and refresh behind the user.
   //
-  // With this removed the site prerenders and `export const revalidate = 3600`
-  // above governs freshness, as originally intended.
+  // With this removed the site prerenders and `export const revalidate`
+  // above governs freshness (daily since 2026-12-03).
   //
   // IF YOU ADD A ROUTE: give it its own alternates.canonical. Do not restore
   // headers() here to cover it — that trades one page's canonical for every
