@@ -273,7 +273,7 @@ export function computeHybridGeophysics(input: HybridGeophysicsInput): HybridGeo
 
   // Track data sources
   if (input.hasSoilGrids) dataSourcesUsed.push('SoilGrids 250m (ISRIC)');
-  if (input.hasElevation) dataSourcesUsed.push('SRTM Elevation (Open-Elevation)');
+  if (input.hasElevation) dataSourcesUsed.push('Copernicus DEM GLO-30 elevation');
   if (input.hasGLDAS) dataSourcesUsed.push('GLDAS-2.2 Soil Moisture (NASA)');
   if (input.hasGRACE) dataSourcesUsed.push('GRACE-FO Terrestrial Water Storage');
   if (input.hasNASAPower) dataSourcesUsed.push('NASA POWER Climate/ET');

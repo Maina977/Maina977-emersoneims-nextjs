@@ -185,7 +185,7 @@ export async function runPreReportVerification(result: any): Promise<Verificatio
 
     const [elevResult, soilResult, moistureResult, wellsResult, gldasResult] = await Promise.allSettled([
 
-      // 1A. RE-QUERY ELEVATION (SRTM via Open-Elevation)
+      // 1A. RE-QUERY ELEVATION (Copernicus DEM GLO-30)
       (async () => {
         apiRequeriesAttempted++;
         const freshElev = await raceTimeout(fetchElevation(lat, lon), 20000);
@@ -201,12 +201,12 @@ export async function runPreReportVerification(result: any): Promise<Verificatio
           if (within(freshVal, cachedElev, TOL.elevation_m)) {
             apiRequeriesMatched++;
             checks.push(pass('API-ELEV', 'API_REQUERY', 'Elevation Re-query',
-              `SRTM elevation verified: cached ${cachedElev}m, fresh query ${freshVal}m (±${TOL.elevation_m}m tolerance)`,
-              'Open-Elevation API (SRTM 30m)'));
+              `DEM elevation verified: cached ${cachedElev}m, fresh query ${freshVal}m (±${TOL.elevation_m}m tolerance)`,
+              'Copernicus DEM GLO-30 (30 m)'));
           } else {
             checks.push(fail('API-ELEV', 'API_REQUERY', 'Elevation Re-query',
               `Elevation drift: cached ${cachedElev}m vs fresh query ${freshVal}m — exceeds ±${TOL.elevation_m}m tolerance`,
-              `${cachedElev}m`, `${freshVal}m`, 'Open-Elevation API'));
+              `${cachedElev}m`, `${freshVal}m`, 'Copernicus DEM GLO-30'));
           }
         } else if (freshVal != null && cachedElev == null) {
           checks.push(noIndependent('API-ELEV', 'API_REQUERY', 'Elevation Re-query',

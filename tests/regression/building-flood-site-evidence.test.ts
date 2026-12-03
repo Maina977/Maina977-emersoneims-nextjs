@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { fetchPointElevation } from '@/lib/data-sources/elevation';
+import { _resetCopernicusDemForTests } from '@/lib/data-sources/copernicusDem';
+import { buildSyntheticCog, cogFetch } from '@/tests/utils/syntheticCog';
+
+// Copernicus DEM tiles (2026-11-29): synthetic COGs served with range semantics, no network.
+const MOMBASA_TILE = 'Copernicus_DSM_COG_10_S05_00_E039_00_DEM';
+const NAIROBI_TILE = 'Copernicus_DSM_COG_10_S02_00_E036_00_DEM';
+const flatTile = (latFloor: number, lonFloor: number, h: number) => buildSyntheticCog({ latFloor, lonFloor, value: () => h });
 
 // 2026-11-14: Building flood used a latitude-box elevation guess and printed
 // score-derived "10/50/100-yr depths", FEMA zone names and insurance bands.
@@ -11,14 +18,15 @@ for (let d = 0; d < 3653; d++) rain[`d${d}`] = d % 50 === 0 ? 60 : 2.5; // ~10 y
 
 type Mode = { elevation: 'ok' | 'fail' | 'void'; water: 'found' | 'none' | 'fail'; rain: 'ok' | 'fail' };
 function stubFetch(m: Mode, elevationM = 12) {
-  const spy = vi.fn(async (u: string | URL | Request) => {
+  _resetCopernicusDemForTests();
+  const spy = vi.fn(async (u: string | URL | Request, init?: RequestInit) => {
     const url = String(u);
     if (url.includes('power.larc.nasa.gov')) {
       return m.rain === 'ok' ? new Response(JSON.stringify({ properties: { parameter: { PRECTOTCORR: rain } } })) : new Response('', { status: 503 });
     }
-    if (url.includes('open-elevation') || url.includes('opentopodata')) {
+    if (url.includes('copernicus-dem-30m')) {
       if (m.elevation === 'fail') return new Response('', { status: 502 });
-      return new Response(JSON.stringify({ results: [{ elevation: m.elevation === 'void' ? -32768 : elevationM }] }));
+      return cogFetch({ [MOMBASA_TILE]: flatTile(-5, 39, m.elevation === 'void' ? -32767 : elevationM) })(url, init);
     }
     if (url.includes('overpass')) {
       if (m.water === 'fail') return new Response('', { status: 504 });
@@ -41,15 +49,21 @@ async function flood(lat = -4.04, lng = 39.67) {
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-describe('point elevation (SRTM)', () => {
-  it('uses Open-Elevation, then Open Topo Data; voids and failures give null', async () => {
-    const ok = vi.fn(async () => new Response(JSON.stringify({ results: [{ elevation: 1661 }] })));
-    expect(await fetchPointElevation(-1.29, 36.82, ok as unknown as typeof fetch)).toEqual({ elevationM: 1661, source: 'SRTM via Open-Elevation' });
-    let n = 0;
-    const second = vi.fn(async () => (n++ === 0 ? new Response('', { status: 500 }) : new Response(JSON.stringify({ results: [{ elevation: 20 }] }))));
-    expect((await fetchPointElevation(-4, 39.6, second as unknown as typeof fetch))?.source).toMatch(/Open Topo Data/);
-    const voids = vi.fn(async () => new Response(JSON.stringify({ results: [{ elevation: -32768 }] })));
-    expect(await fetchPointElevation(0, 0, voids as unknown as typeof fetch)).toBeNull();
+describe('point elevation (Copernicus DEM GLO-30)', () => {
+  it('reads the DEM tile; voids, missing tiles and failures give null; never calls Open-Elevation or Open Topo Data', async () => {
+    _resetCopernicusDemForTests();
+    const calls: string[] = [];
+    const r = await fetchPointElevation(-1.29, 36.82, cogFetch({ [NAIROBI_TILE]: flatTile(-2, 36, 1661) }, calls));
+    expect(r?.elevationM).toBe(1661);
+    expect(r?.source).toMatch(/Copernicus DEM GLO-30/);
+    expect(r?.attribution).toMatch(/Copernicus WorldDEM-30 © DLR e\.V\. 2010-2014/);
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.every((u) => u.startsWith('https://copernicus-dem-30m.s3.amazonaws.com/'))).toBe(true);
+    _resetCopernicusDemForTests();
+    expect(await fetchPointElevation(-1.29, 36.82, cogFetch({ [NAIROBI_TILE]: flatTile(-2, 36, -32767) }))).toBeNull();
+    _resetCopernicusDemForTests();
+    expect(await fetchPointElevation(-4.2, 40.2, cogFetch({}))).toBeNull(); // open sea: no tile
+    _resetCopernicusDemForTests();
     const down = vi.fn(async () => { throw new Error('offline'); });
     expect(await fetchPointElevation(0, 0, down as unknown as typeof fetch)).toBeNull();
   });
@@ -62,7 +76,7 @@ describe('building flood screening', () => {
     const { status, j } = await flood();
     expect(status).toBe(200);
     expect(j.data.factors.elevation).toBe(12); // the old box guess gave 50 for the coast
-    expect(j.data.factors.elevationSource).toMatch(/SRTM/);
+    expect(j.data.factors.elevationSource).toMatch(/Copernicus DEM/);
     expect(j.data.projectedDepth).toBeNull();
     expect(j.data.insuranceCategory).toBeNull();
     expect(j.data.factors.drainageCapacity).toBeNull();
@@ -70,7 +84,8 @@ describe('building flood screening', () => {
     expect(j.data.floodZone).not.toMatch(/Zone (AE|A|B|C|X)/);
     expect(j.data.floodZone).toMatch(/not a mapped flood zone/);
     expect(j.data.source).toMatch(/NASA POWER/);
-    expect(j.data.source).toMatch(/SRTM/);
+    expect(j.data.source).toMatch(/Copernicus DEM/);
+    expect(j.data.dataSourcesCredit).toMatch(/^Data sources: Data from the NASA POWER Project.*Copernicus WorldDEM-30.*© OpenStreetMap contributors\.$/);
     expect(j.data.limitations.length).toBeGreaterThan(0);
   });
   it('same rainfall and water, different measured elevation → different score (elevation is really used)', async () => {

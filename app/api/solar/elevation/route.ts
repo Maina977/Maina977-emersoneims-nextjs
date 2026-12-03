@@ -1,12 +1,21 @@
 /**
- * Elevation / LiDAR Data API
- * Uses Open-Elevation API (free) or Google Elevation API
+ * Elevation / terrain API for solar siting.
+ * Copernicus DEM GLO-30 read from the public AWS Open Data copy
+ * (lib/data-sources/copernicusDem.ts).
+ *
+ * 2026-11-29: replaced Open-Elevation → Open Topo Data → Google Elevation.
+ * The two public APIs have no terms that permit production commercial use
+ * (FREE-DATA-SOURCES-2026-11-29.md §6 item 5). Google Elevation was a paid,
+ * keyed fallback whose Maps Platform terms tie the results to a Google map;
+ * the Copernicus DEM needs neither a key nor a payment, so it was dropped too.
  *
  * Provides terrain elevation for slope analysis and shading calculations
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ipHeaders, limitPaidKeyRoute } from '@/lib/security/requestGuard';
+import { copernicusElevations, COPDEM_SOURCE } from '@/lib/data-sources/copernicusDem';
+import { dataSources } from '@/lib/data-sources/attribution';
 
 interface ElevationRequest {
   latitude: number;
@@ -40,14 +49,10 @@ interface ElevationResponse {
       recommendations: string[];
     };
     surroundingElevations?: ElevationPoint[];
+    dataSources: ReturnType<typeof dataSources>;
   };
   error?: string;
 }
-
-// Open-Elevation API (free, no key required)
-const OPEN_ELEVATION_API = 'https://api.open-elevation.com/api/v1/lookup';
-// Open Topo Data (alternative free API)
-const OPEN_TOPO_API = 'https://api.opentopodata.org/v1/srtm30m';
 
 function getTerrainType(slope: number): 'flat' | 'gentle' | 'moderate' | 'steep' | 'very_steep' {
   if (slope < 2) return 'flat';
@@ -77,78 +82,17 @@ function getSolarSuitability(slope: number, aspect: number, latitude: number): '
   return 'challenging';
 }
 
-/** REQ-27: the answering service is reported with the value, so a pre-filled elevation can name its source. */
-const ELEVATION_SOURCES = {
-  openElevation: 'Open-Elevation (SRTM) lookup at the coordinates',
-  openTopo: 'OpenTopoData SRTM 30 m lookup at the coordinates',
-  google: 'Google Elevation API lookup at the coordinates',
-} as const;
+/** REQ-27: the answering source is reported with the value, so a pre-filled elevation can name its source. */
+const ELEVATION_SOURCE = `${COPDEM_SOURCE}, value of the 30 m cell at the coordinates`;
 
 async function fetchElevationWithSource(lat: number, lon: number): Promise<{ elevation: number; source: string } | null> {
-  // Try Open-Elevation first
-  try {
-    const response = await fetch(OPEN_ELEVATION_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        locations: [{ latitude: lat, longitude: lon }]
-      }),
-      signal: AbortSignal.timeout(10000),
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      if (typeof data.results?.[0]?.elevation === 'number') {
-        return { elevation: data.results[0].elevation, source: ELEVATION_SOURCES.openElevation };
-      }
-    }
-  } catch {
-    console.log('[Elevation] Open-Elevation failed, trying OpenTopoData...');
-  }
-
-  // Fallback to OpenTopoData
-  try {
-    const response = await fetch(
-      `${OPEN_TOPO_API}?locations=${lat},${lon}`,
-      { signal: AbortSignal.timeout(10000) }
-    );
-
-    if (response.ok) {
-      const data = await response.json();
-      if (typeof data.results?.[0]?.elevation === 'number') {
-        return { elevation: data.results[0].elevation, source: ELEVATION_SOURCES.openTopo };
-      }
-    }
-  } catch {
-    console.log('[Elevation] OpenTopoData also failed');
-  }
-
-  // Try Google Elevation if API key available
-  const googleKey = process.env.GOOGLE_ELEVATION_API_KEY;
-  if (googleKey) {
-    try {
-      const response = await fetch(
-        `https://maps.googleapis.com/maps/api/elevation/json?locations=${lat},${lon}&key=${googleKey}`,
-        { signal: AbortSignal.timeout(10000) }
-      );
-
-      if (response.ok) {
-        const data = await response.json();
-        if (typeof data.results?.[0]?.elevation === 'number') {
-          return { elevation: data.results[0].elevation, source: ELEVATION_SOURCES.google };
-        }
-      }
-    } catch {
-      console.log('[Elevation] Google Elevation also failed');
-    }
-  }
-
-  return null;
+  const v = (await copernicusElevations([{ lat, lon }])).elevations[0];
+  return v === null ? null : { elevation: v, source: ELEVATION_SOURCE };
 }
 
 async function fetchElevation(lat: number, lon: number): Promise<number | null> {
-  const r = await fetchElevationWithSource(lat, lon);
-  return r ? r.elevation : null;
+  // The four slope neighbours sit in the same DEM tile, which is cached after the centre read.
+  return (await copernicusElevations([{ lat, lon }])).elevations[0];
 }
 
 export async function POST(request: NextRequest) {
@@ -176,7 +120,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Unable to fetch elevation data. All elevation services unavailable.',
+          error: 'Unable to read the Copernicus DEM for this location (service unavailable, or open sea with no land tile).',
         },
         { status: 503 }
       );
@@ -203,6 +147,7 @@ export async function POST(request: NextRequest) {
           optimalOrientation: latitude >= 0 ? 'South-facing' : 'North-facing',
           recommendations: [],
         },
+        dataSources: dataSources(['copernicusDem']),
       },
     };
 

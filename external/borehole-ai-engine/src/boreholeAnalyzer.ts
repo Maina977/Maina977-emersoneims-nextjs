@@ -773,7 +773,7 @@ export class BoreholeAnalyzer {
       }
     }
     if (remoteSensing && !remoteSensing.elevation) {
-      fallbacksUsed.push('Elevation data (Open-Elevation API failed — using latitude estimate)');
+      fallbacksUsed.push('Elevation data (Copernicus DEM lookup failed — using latitude estimate)');
       // Approximate elevation from latitude — higher latitudes tend to have moderate elevations
       const lat = effectiveLat ?? 0;
       remoteSensing.elevation = {
@@ -2780,7 +2780,7 @@ export class BoreholeAnalyzer {
         : `MULTI-SOURCE AI ASSESSMENT — This analysis fuses ${ensembleResult?.sourcesUsed ?? dataSources} independent data sources (${[
             hasRealSoilGrids ? 'ISRIC SoilGrids v2.0' : null,
             hasGLDAS ? 'NASA GLDAS/ERA5-Land' : null,
-            hasElevation ? 'Open-Elevation' : null,
+            hasElevation ? 'Copernicus DEM' : null,
             hasDEM ? 'DEM Hydrology' : null,
             hasHistorical ? 'NASA POWER 20yr climate' : null,
             hasGRACE ? 'GRACE-FO gravity' : null,

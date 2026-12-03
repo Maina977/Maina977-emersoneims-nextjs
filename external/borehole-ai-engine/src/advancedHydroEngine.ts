@@ -25,7 +25,7 @@ import { bgsGroundwaterMaps, measuredGroundwaterNear, fetchWosisProfiles, fetchI
  * 13. MODIS NDVI/EVI — NASA ORNL DAAC
  * 14. ERA5-Land — ECMWF via Open-Meteo (precipitation, soil moisture, ET₀)
  * 15. SoilGrids — ISRIC (soil hydraulic properties)
- * 16. SRTM DEM — Open-Elevation (hydrology indices)
+ * 16. Copernicus DEM GLO-30 via /api/terrain/elevation (hydrology indices)
  *
  * ANALYSIS ENGINES:
  * 17. DEM-derived Hydrology (TWI, drainage density, flow accumulation)
@@ -1299,7 +1299,7 @@ export async function computeDEMHydrology(lat: number, lon: number): Promise<DEM
       }
     }
 
-    // Batch fetch elevations (Open-Meteo / Copernicus DEM, else Open-Elevation / SRTM).
+    // Batch fetch elevations (Copernicus DEM GLO-30 via the site's /api/terrain/elevation).
     const lookup = await fetchElevations(points, 20000);
     if (!lookup) return null;
     const elevations: number[] = lookup.elevations;

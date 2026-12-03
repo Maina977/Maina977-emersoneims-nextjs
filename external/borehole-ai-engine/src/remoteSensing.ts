@@ -3,7 +3,7 @@
  *
  * Fetches REAL scientific data from free satellite/soil APIs:
  *   - ISRIC SoilGrids v2.0 — global soil properties (clay, sand, pH, organic carbon)
- *   - Open-Elevation API — terrain elevation (Open-Meteo / Copernicus DEM when it does not answer)
+ *   - Copernicus DEM GLO-30 — terrain elevation (server route /api/terrain/elevation)
  *   - Open-Meteo — climate/weather data (precipitation, temperature)
  *   - JRC Global Surface Water — water occurrence and seasonality
  *
@@ -201,12 +201,12 @@ export async function fetchSoilGrids(lat: number, lon: number): Promise<SoilGrid
 }
 
 /**
- * Fetch elevation from Open-Elevation API (free, no key).
+ * Fetch elevation from the Copernicus DEM GLO-30 (server route, no key).
  */
 export async function fetchElevation(lat: number, lon: number): Promise<ElevationData | null> {
-  // Open-Elevation is often rate-limited (HTTP 429). Without a second source the
-  // pipeline fell back to a fixed 500 m, and the same Nairobi point gave 117 m
-  // or 128 m depending on whether it answered (2026-10-25).
+  // History: Open-Elevation was often rate-limited (HTTP 429); the pipeline then
+  // fell back to a fixed 500 m, and the same Nairobi point gave 117 m or 128 m
+  // depending on whether it answered (2026-10-25). Replaced 2026-11-29.
   const r = await fetchElevations([{ lat, lon }], 10000);
   return r ? { elevation: r.elevations[0], source: r.source } : null;
 }

@@ -1,66 +1,52 @@
 /**
  * Terrain elevations for one or more points.
  *
- * Open-Meteo's elevation API (Copernicus DEM 90 m, no key, up to 100 points
- * per request) is asked first: it answers reliably, so the same site uses the
- * same terrain on every run. Open-Elevation (SRTM 30 m) is the second source;
- * it is usually rate-limited (HTTP 429: 56 of 56 requests failed in the
- * 2026-10-27 audit), which is why it no longer goes first.
+ * 2026-11-29: heights come from the site's own server route
+ * /api/terrain/elevation, which reads the Copernicus DEM GLO-30 (30 m) from
+ * the public AWS Open Data copy (lib/data-sources/copernicusDem.ts). The two
+ * browser calls it replaces could not be used commercially: Open-Meteo's
+ * free elevation API is non-commercial (the licence gate answered it 451
+ * unless a paid key is set) and Open-Elevation's public API has no terms
+ * for production use (FREE-DATA-SOURCES-2026-11-29.md §6 item 5).
  *
- * Before any of this a failed lookup became a fixed 500 m or a grid of zeros,
- * and the same site gave different depths on different runs (2026-10-25).
- * Returns null when neither source answers, so callers can say so rather than
- * compute terrain from made-up numbers.
+ * Before 2026-10-25 a failed lookup became a fixed 500 m or a grid of zeros,
+ * and the same site gave different depths on different runs. Returns null
+ * when any height could not be read, so callers say so rather than compute
+ * terrain from made-up numbers.
  */
 export interface ElevationLookup {
   elevations: number[];
   source: string;
 }
 
-async function openMeteo(points: { lat: number; lon: number }[], timeoutMs: number): Promise<ElevationLookup | null> {
-  try {
-    const out: number[] = [];
-    for (let i = 0; i < points.length; i += 100) {
-      const chunk = points.slice(i, i + 100);
-      const la = chunk.map((p) => p.lat.toFixed(5)).join(',');
-      const lo = chunk.map((p) => p.lon.toFixed(5)).join(',');
-      const resp = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${la}&longitude=${lo}`, { signal: AbortSignal.timeout(timeoutMs) });
-      if (!resp.ok) return null;
-      const data = await resp.json();
-      const el = data?.elevation;
-      if (!Array.isArray(el) || el.length !== chunk.length || !el.every((v) => typeof v === 'number' && isFinite(v))) return null;
-      out.push(...el);
-    }
-    return { elevations: out, source: 'Open-Meteo elevation API (Copernicus DEM 90m)' };
-  } catch {
-    return null;
-  }
-}
-
-async function openElevation(points: { lat: number; lon: number }[], timeoutMs: number): Promise<ElevationLookup | null> {
-  try {
-    const resp = await fetch('https://api.open-elevation.com/api/v1/lookup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ locations: points.map((p) => ({ latitude: p.lat, longitude: p.lon })) }),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!resp.ok) return null;
-    const data = await resp.json();
-    const el = (data?.results ?? []).map((r: any) => r?.elevation);
-    if (el.length === points.length && el.every((v: unknown) => typeof v === 'number' && isFinite(v as number))) {
-      return { elevations: el as number[], source: 'Open-Elevation API (SRTM 30m)' };
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
+const ROUTE = '/api/terrain/elevation';
+const MAX_PER_REQUEST = 100;
 
 export async function fetchElevations(
   points: { lat: number; lon: number }[],
   timeoutMs = 15000,
 ): Promise<ElevationLookup | null> {
   if (points.length === 0) return null;
-  return (await openMeteo(points, timeoutMs)) ?? (await openElevation(points, timeoutMs));
+  try {
+    const out: number[] = [];
+    let source = '';
+    for (let i = 0; i < points.length; i += MAX_PER_REQUEST) {
+      const chunk = points.slice(i, i + MAX_PER_REQUEST);
+      const resp = await fetch(ROUTE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ points: chunk.map((p) => ({ lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5) })) }),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      const el = data?.elevations;
+      if (!Array.isArray(el) || el.length !== chunk.length || !el.every((v) => typeof v === 'number' && isFinite(v))) return null;
+      out.push(...(el as number[]));
+      source = typeof data.source === 'string' ? data.source : 'Copernicus DEM GLO-30 (30 m)';
+    }
+    return { elevations: out, source };
+  } catch {
+    return null;
+  }
 }

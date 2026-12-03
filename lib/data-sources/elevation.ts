@@ -1,23 +1,23 @@
 /**
- * Point ground elevation from SRTM (NASA/USGS, public domain), served by
- * Open-Elevation with Open Topo Data (srtm30m) as the fallback. Both services
- * are free and already used by /api/building/elevation.
+ * Point ground elevation from the Copernicus DEM GLO-30, read from the public
+ * AWS Open Data copy (see ./copernicusDem.ts for the licence and format).
  *
- * Returns null when neither answers: callers must then report INSUFFICIENT
- * EVIDENCE, never a regional guess (2026-11-14: the flood route used 1500 m
- * "Kenya highlands" / 50 m coast / 1100 m lake basin by latitude box).
+ * 2026-11-29: this module used Open-Elevation with Open Topo Data as the
+ * fallback. Neither public API has terms that permit production commercial
+ * use (Open Topo Data: "A public API is available for testing"; both cap at
+ * 1,000 calls a day or month), so both were replaced
+ * (FREE-DATA-SOURCES-2026-11-29.md §6 item 5).
+ *
+ * Returns null when the DEM cannot be read: callers must then report
+ * INSUFFICIENT EVIDENCE, never a regional guess (2026-11-14: the flood route
+ * used 1500 m "Kenya highlands" / 50 m coast / 1100 m lake basin by latitude box).
  */
+import { copernicusElevation, COPDEM_ATTRIBUTION, COPDEM_SOURCE } from './copernicusDem';
+
 export interface PointElevation {
   elevationM: number;
   source: string;
-}
-
-const OPEN_ELEVATION_URL = 'https://api.open-elevation.com/api/v1/lookup';
-const OPEN_TOPO_URL = 'https://api.opentopodata.org/v1/srtm30m';
-
-function valid(v: unknown): v is number {
-  // SRTM voids come back as null or -32768; the Dead Sea shore is about -430 m.
-  return typeof v === 'number' && Number.isFinite(v) && v > -500 && v < 9000;
+  attribution: string;
 }
 
 export async function fetchPointElevation(
@@ -25,24 +25,6 @@ export async function fetchPointElevation(
   lng: number,
   fetchImpl: typeof fetch = fetch,
 ): Promise<PointElevation | null> {
-  try {
-    const r = await fetchImpl(OPEN_ELEVATION_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ locations: [{ latitude: lat, longitude: lng }] }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (r.ok) {
-      const v = (await r.json())?.results?.[0]?.elevation;
-      if (valid(v)) return { elevationM: v, source: 'SRTM via Open-Elevation' };
-    }
-  } catch { /* try the fallback */ }
-  try {
-    const r = await fetchImpl(`${OPEN_TOPO_URL}?locations=${lat},${lng}`, { signal: AbortSignal.timeout(10000) });
-    if (r.ok) {
-      const v = (await r.json())?.results?.[0]?.elevation;
-      if (valid(v)) return { elevationM: v, source: 'SRTM 30 m via Open Topo Data' };
-    }
-  } catch { /* none */ }
-  return null;
+  const v = await copernicusElevation(lat, lng, { fetchImpl });
+  return v === null ? null : { elevationM: v, source: COPDEM_SOURCE, attribution: COPDEM_ATTRIBUTION };
 }
