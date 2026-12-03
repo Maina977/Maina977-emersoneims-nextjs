@@ -119,6 +119,8 @@ export interface ProposalInput {
 
 export interface ProposalTemperature {
   recordLowC: number; maxAmbientC: number; source: string;
+  /** Review of 1ff774d8, B1/S1: true when the value is the weather-year default (reanalysis), not a station record. */
+  recordLowModelled: boolean; maxAmbientModelled: boolean;
   mounting: Mounting; mountingLabel: string; mountingAssumed: boolean; mountingBasis: string;
   ucWm2K: number; efficiency: number; efficiencySource: string;
   /** Modelled: module at the record low (dawn) and at the record high with 1000 W/m². */
@@ -466,6 +468,7 @@ export function buildProposal(i: ProposalInput, verifier: ApprovalVerifier | nul
     sld, shading,
     temperature: {
       recordLowC: i.temps.recordLowC, maxAmbientC: i.temps.maxAmbientC, source: i.temps.source,
+      recordLowModelled: i.temps.recordLowModelled === true, maxAmbientModelled: i.temps.maxAmbientModelled === true,
       mounting: thermal.mounting, mountingLabel: MOUNTING_INFO[thermal.mounting].label, mountingAssumed: thermal.mountingAssumed, mountingBasis: thermal.mountingBasis,
       ucWm2K: thermal.ucWm2K, efficiency: Math.round(thermal.efficiency * 10000) / 10000, efficiencySource: thermal.efficiencySource,
       coldModuleC: Math.round(dt.coldModuleC * 100) / 100, hotModuleC: Math.round(dt.hotModuleC * 100) / 100,
@@ -477,6 +480,7 @@ export function buildProposal(i: ProposalInput, verifier: ApprovalVerifier | nul
       'Shading and soiling are only as good as the losses entered; a site survey confirms them.',
       `Module temperatures are MODELLED, not measured: ${MOUNTING_INFO[thermal.mounting].label} (${thermal.mountingAssumed ? 'assumed' : 'entered'}), about ${Math.round(dt.hotModuleC)} °C at the ${i.temps.maxAmbientC} °C design high in full sun and ${i.temps.recordLowC} °C at the record low (${i.temps.source}). They set the cold and hot string voltages${pm ? ' and the energy estimate' : ''}${i.cables.length ? ' and the DC cable temperatures' : ''}. Wind cooling is ignored (conservative).`,
       ...(pm ? [] : ['The production result does not state its module temperature model (test values or an older simulation): it may not match the mounting above; run the hourly simulation again.']),
+      ...(i.temps.recordLowModelled || i.temps.maxAmbientModelled ? [`The site ${[i.temps.recordLowModelled ? `record low (${i.temps.recordLowC} °C)` : null, i.temps.maxAmbientModelled ? `high (${i.temps.maxAmbientC} °C)` : null].filter(Boolean).join(' and ')} ${i.temps.recordLowModelled && i.temps.maxAmbientModelled ? 'are' : 'is'} taken from one year of gridded weather data, which smooths out extremes, not from a weather-station record. Confirm ${i.temps.recordLowModelled && i.temps.maxAmbientModelled ? 'them' : 'it'} from the nearest station before the string length is final.`] : []),
       'Prices are those listed with their dated sources; they change, and the proposal is valid only while they hold.',
       'String currents use 1.25 × Isc at STC, which does not cover bifacial gain: for bifacial modules, use the datasheet\'s bifacial Isc (with the rear-side gain) in the module entry.',
       ...(i.battery ? [`Battery (datasheet): ${[i.battery.entry.data.chemistry ?? 'chemistry not entered', i.battery.entry.data.nominalV ? `${i.battery.entry.data.nominalV} V per unit` : 'voltage not entered', i.battery.entry.data.cycleLife ? `${i.battery.entry.data.cycleLife} cycles${i.battery.entry.data.cycleLifeDoD ? ` at ${Math.round(i.battery.entry.data.cycleLifeDoD * 100)} % DoD` : ''}` : 'cycle life not entered', i.battery.entry.data.warrantyYears ? `${i.battery.entry.data.warrantyYears}-year warranty` : 'warranty not entered'].join(', ')}; ${i.battery.units} units${i.battery.seriesPerString ? ` as ${i.battery.units / i.battery.seriesPerString} string(s) of ${i.battery.seriesPerString} in series` : ''}.`] : []),

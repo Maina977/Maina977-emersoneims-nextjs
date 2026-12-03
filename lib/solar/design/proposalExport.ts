@@ -21,7 +21,7 @@ export function temperatureRows(p: Proposal): Array<[string, string]> {
   const t = p.temperature;
   if (!t) return [['Temperatures', 'not stated by this proposal (built before 2026-11-29)']];
   return [
-    ['Site record low (°C)', `${t.recordLowC}`], ['Site high while generating (°C)', `${t.maxAmbientC}`], ['Source of the site temperatures', t.source],
+    ['Site record low (°C)', `${t.recordLowC}${t.recordLowModelled ? ' (modelled: weather-year default, not a station record)' : ''}`], ['Site high while generating (°C)', `${t.maxAmbientC}${t.maxAmbientModelled ? ' (modelled: weather-year default, not a station record)' : ''}`], ['Source of the site temperatures', t.source],
     ['Module mounting', `${t.mountingLabel}${t.mountingAssumed ? ' (ASSUMED, not chosen)' : ''}`], ['Why this mounting', t.mountingBasis],
     ['Thermal loss factor U_c (W/m²K)', `${t.ucWm2K}`], ['Module efficiency η', `${t.efficiency} (${t.efficiencySource})`],
     ['Module temperature at the record low (°C, modelled)', `${t.coldModuleC} (dawn, no sun)`], ['Module temperature at the high, 1000 W/m² (°C, modelled)', `${t.hotModuleC}`],

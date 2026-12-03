@@ -71,6 +71,7 @@ export function checkProposalRequest(body: unknown): { input: ProposalInput; for
   if (!isObj(t) || !isNum(t.recordLowC) || !isNum(t.maxAmbientC) || !isStr(t.source)) e.push('temps { recordLowC, maxAmbientC, source } is required');
   else if (t.mounting !== undefined && !['open-rack', 'roof-gap', 'flush'].includes(t.mounting as string)) e.push('temps.mounting must be open-rack, roof-gap or flush when given');
   if (isObj(t) && t.thermal !== undefined) e.push('temps.thermal is computed by the engine and cannot be sent');
+  if (isObj(t)) for (const k of ['recordLowModelled', 'maxAmbientModelled']) if (t[k] !== undefined && typeof t[k] !== 'boolean') e.push(`temps.${k} must be true or false when given`);
   if (!Array.isArray(i.cables) || !(i.cables as unknown[]).every(isObj)) e.push('cables must be an array (may be empty)');
   else if (!(i.cables as Record<string, unknown>[]).every((k) => (k.kind === undefined || k.kind === 'dc-pv' || k.kind === 'dc-string' || k.kind === 'dc-battery' || k.kind === 'ac') && (k.mppt === undefined || (isNum(k.mppt) && Number.isInteger(k.mppt) && (k.mppt as number) >= 1)) && (k.stringFuseA === undefined || isNum(k.stringFuseA)))) e.push('cable kind must be dc-pv, dc-string, dc-battery or ac, and mppt a whole number ≥ 1');
   else e.push(...cableRunErrors(i.cables as Record<string, unknown>[], isNum(i.inverterCount) ? (i.inverterCount as number) : undefined));

@@ -17,7 +17,7 @@ import { prefillEntry } from './siteHandoff';
 import { PVWATTS_DEFAULT_LOSSES, type Losses } from './production';
 import { parseHorizonText, type HorizonProfile } from './shading';
 import { buildSld, type SldConnections, type SldModel } from './sld';
-import { resolveThermal, weatherTemperatureDefaults, isMounting, isDcCableRoute, type ThermalModel } from './moduleTemperature';
+import { resolveThermal, weatherTemperatureDefaults, isMounting, isDcCableRoute, WEATHER_DEFAULT_MARK, type ThermalModel } from './moduleTemperature';
 
 export type ProposalForm = Record<string, string>;
 export interface BomRow { item: string; model: string; quantity: string; unit: string; rate: string; rateSource: string; rateDate: string }
@@ -133,11 +133,31 @@ export function applyWeatherTemperatureDefaults(f: ProposalForm, w: WeatherOk): 
   if (!d) return { form: f, filled: [] };
   const out: ProposalForm = { ...f }, filled: string[] = [];
   const low = blank(f, 't.recordLowC'), high = blank(f, 't.maxAmbientC');
-  if (low) { out['t.recordLowC'] = String(d.recordLowC); filled.push('t.recordLowC'); }
-  if (high) { out['t.maxAmbientC'] = String(d.maxAmbientC); filled.push('t.maxAmbientC'); }
-  if (filled.length && blank(f, 't.source')) { out['t.source'] = d.source; filled.push('t.source'); }
+  // t.recordLowModelled / t.maxAmbientModelled hold the value that was filled: while the
+  // field still shows that value it counts as modelled (temps.recordLowModelled etc.).
+  if (low) { out['t.recordLowC'] = String(d.recordLowC); out['t.recordLowModelled'] = String(d.recordLowC); filled.push('t.recordLowC'); }
+  if (high) { out['t.maxAmbientC'] = String(d.maxAmbientC); out['t.maxAmbientModelled'] = String(d.maxAmbientC); filled.push('t.maxAmbientC'); }
+  if (filled.length) {
+    // Review of 1ff774d8, B1: the source ALWAYS says which values are modelled, even when the
+    // designer had typed a source (it then keeps their text and adds ours; an older note of ours is replaced).
+    // A value filled by an earlier fetch and still unchanged stays named (its note is replaced below).
+    const lowM = low || temperatureModelled(f, 't.recordLowC'), highM = high || temperatureModelled(f, 't.maxAmbientC');
+    const which = [lowM ? `record low ${out['t.recordLowC']} °C (lowest hourly air temperature)` : null, highM ? `high ${out['t.maxAmbientC']} °C (hottest daylight-hour air temperature)` : null].filter(Boolean).join(' and ');
+    const note = `${WEATHER_DEFAULT_MARK}: ${which}, ${w.source}. One year of gridded reanalysis, not a station record: replace ${lowM && highM ? 'them' : 'it'} with the station record where known.`;
+    const typed = str(f, 't.source');
+    const own = typed.includes(WEATHER_DEFAULT_MARK) ? typed.slice(0, typed.indexOf(WEATHER_DEFAULT_MARK)).replace(/[\s.;—-]+$/u, '') : typed;
+    out['t.source'] = own ? `${own}. ${note}` : note;
+    filled.push('t.source');
+  }
   return { form: out, filled };
 }
+
+/** Whether a site temperature field still holds the weather-year value it was filled with (B1 / S1). */
+export function temperatureModelled(f: ProposalForm, key: 't.recordLowC' | 't.maxAmbientC'): boolean {
+  const mark = str(f, key === 't.recordLowC' ? 't.recordLowModelled' : 't.maxAmbientModelled');
+  return mark !== '' && !blank(f, key) && Number(mark) === num(f, key);
+}
+const modelledFlags = (f: ProposalForm) => ({ ...(temperatureModelled(f, 't.recordLowC') ? { recordLowModelled: true } : {}), ...(temperatureModelled(f, 't.maxAmbientC') ? { maxAmbientModelled: true } : {}) });
 
 export interface WeatherOk { status: 'OK'; start: string; ghiWm2: number[]; tempC: number[]; hours: number; source: string; notes?: string[] }
 
@@ -294,7 +314,7 @@ export function sldPreviewFromForm(f: ProposalForm): { model: SldModel | null; e
     model: buildSld({
       reference: str(f, 'ref') || '(no reference yet)', module: module.data, inverter: inverter.data,
       design: { modulesPerString: num(f, 'd.modulesPerString'), stringsPerMppt: parseStrings(str(f, 'd.stringsPerMppt')) },
-      inverterCount: num(f, 'd.inverterCount'), temps: { recordLowC: num(f, 't.recordLowC'), maxAmbientC: num(f, 't.maxAmbientC'), thermal: thermalFromForm(f) },
+      inverterCount: num(f, 'd.inverterCount'), temps: { recordLowC: num(f, 't.recordLowC'), maxAmbientC: num(f, 't.maxAmbientC'), thermal: thermalFromForm(f), ...modelledFlags(f) },
       ...(battery && Number.isFinite(units) ? { battery: { data: battery.data, units, ...(Number.isFinite(need) ? { requiredUsableAcKwh: need } : {}) } } : {}),
       cables, ...(acProtection && !acErrors.length ? { acProtection } : {}), ...(conn ? { connections: conn } : {}),
     }),
@@ -510,7 +530,7 @@ export function formToProposalInput(f: ProposalForm, bomRows: BomRow[], producti
     ...(battery ? { battery: { entry: battery, units: num(f, 'b.units'), requiredUsableAcKwh: num(f, 'b.requiredUsableAcKwh'), ...(Number.isInteger(num(f, 'b.seriesPerString')) && num(f, 'b.seriesPerString') >= 1 ? { seriesPerString: num(f, 'b.seriesPerString') } : {}) } } : {}),
     design: { modulesPerString: num(f, 'd.modulesPerString'), stringsPerMppt: parseStrings(str(f, 'd.stringsPerMppt')) },
     inverterCount: num(f, 'd.inverterCount'),
-    temps: { recordLowC: num(f, 't.recordLowC'), maxAmbientC: num(f, 't.maxAmbientC'), source: str(f, 't.source'), ...(isMounting(str(f, 't.mounting')) ? { mounting: str(f, 't.mounting') as ThermalModel['mounting'] } : {}) },
+    temps: { recordLowC: num(f, 't.recordLowC'), maxAmbientC: num(f, 't.maxAmbientC'), source: str(f, 't.source'), ...(isMounting(str(f, 't.mounting')) ? { mounting: str(f, 't.mounting') as ThermalModel['mounting'] } : {}), ...modelledFlags(f) },
     cables,
     ...(acProtection ? { acProtection } : {}),
     ...(connectionsFromForm(f) ? { connections: connectionsFromForm(f) } : {}),
