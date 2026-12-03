@@ -1481,6 +1481,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         startY: y,
         head: [['Item', 'Value', 'Basis']],
         body: result.pumpTestTimeSeries.rows.map((r) => [r[0], r[1], r[2]]),
+        rowPageBreak: 'avoid', // a row is never split across pages (2026-12-03)
         headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
         bodyStyles: { fontSize: 6.5 },
         columnStyles: { 0: { cellWidth: 38 }, 1: { cellWidth: 38 } },
@@ -3120,15 +3121,24 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     doc.setFontSize(8); doc.setFont('helvetica', 'italic'); doc.setTextColor(100, 100, 100);
     doc.text(ts.status === 'analysed' ? 'Field pumping test entered as timed readings (time series), analysed from the readings entered.' : 'Field pumping test entered as timed readings (time series): INSUFFICIENT EVIDENCE for an aquifer interpretation.', margin, y); y += 4;
     // 2026-11-29 (CA-11): say whether leakage was found, and how each row is labelled.
-    const leakNote = ts.multiWell?.diagnosed || ts.leakage?.diagnosed
-      ? `Leakage through a confining layer was diagnosed (${ts.multiWell?.diagnosed ? `${ts.multiWell.wells.length} observation wells together` : 'from the main record'}); the leaky-aquifer results are used and the confined-model values are shown for comparison only.`
-      : ts.leakage || ts.multiWell ? 'The readings were also tested for leakage through a confining layer (leaky-aquifer model); none was diagnosed.' : '';
+    // Review S4 (2026-12-03): the note follows what was actually used.
+    const jointDiag = !!ts.multiWell?.diagnosed;
+    const leakUsable = jointDiag ? !!ts.multiWell?.leaky?.usable : !!ts.leakage?.usable;
+    const where = jointDiag ? `${ts.multiWell!.wells.length} observation wells together` : 'from the main record';
+    const leakNote = jointDiag || ts.leakage?.diagnosed
+      ? leakUsable
+        ? `Leakage through a confining layer was diagnosed (${where}); the leaky-aquifer results are used and the confined-model values are shown for comparison only.`
+        : `Leakage through a confining layer was diagnosed (${where}), but the leaky-aquifer fit does not determine transmissivity within the stated tolerance, so no transmissivity is given; the confined-model values are shown for comparison only and would overstate it.`
+      : ts.leakage?.possible
+        ? 'Leakage through a confining layer is possible but not confirmed (see the warning below); the confined-model values are reported and may be overstated.'
+        : ts.leakage || ts.multiWell ? 'The readings were also tested for leakage through a confining layer (leaky-aquifer model); none was diagnosed.' : '';
     if (leakNote) { doc.text(doc.splitTextToSize(leakNote, pageW - margin * 2), margin, y); y += 4 * doc.splitTextToSize(leakNote, pageW - margin * 2).length; }
     doc.text('[Measured] = as entered from the test record; [Modelled estimate] = calculated by AquaScan from those readings.', margin, y); y += 6;
     autoTable(doc, {
       startY: y, margin: { left: margin, right: margin },
       head: [['Item', 'Value', 'Basis']],
       body: ts.rows.map((r) => [r[0], r[1], r[2]]),
+      rowPageBreak: 'avoid', // a row is never split across pages (2026-12-03)
       headStyles: { fillColor: [220, 38, 38], textColor: 255, fontStyle: 'bold', fontSize: 8 },
       bodyStyles: { fontSize: 6.5 },
       columnStyles: { 0: { cellWidth: 38 }, 1: { cellWidth: 38 } },

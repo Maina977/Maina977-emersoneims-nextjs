@@ -141,7 +141,8 @@ describe('governing PDF, section 27 (pump test)', () => {
     pdfText.length = 0;
     await generatePDFReport(r, 'professional');
     const pdf = pdfText.join('\n');
-    const s27 = pdf.slice(pdf.indexOf('27. Pump Test Analysis (Theis / Cooper-Jacob / Hantush-Jacob leaky)'));
+    // Table cells wrap inside the 38 mm item column, so whitespace (line breaks) is normalised.
+    const s27 = pdf.slice(pdf.indexOf('27. Pump Test Analysis (Theis / Cooper-Jacob / Hantush-Jacob leaky)')).replace(/\s+/g, ' ');
     expect(s27).toContain('Leakage through a confining layer was diagnosed (4 observation wells together)');
     for (const row of ts.rows) { expect(s27, row[0]).toContain(row[0]); }
     for (const item of ['Joint leaky fit: T', 'Joint leaky fit: S', 'Joint leaky fit: r/L (r/B)', 'Joint leaky fit: leakage factor L', 'Joint leaky fit: aquitard resistance c and leakance', 'Model comparison, observation wells together', 'Observation well at 30 m']) expect(s27).toContain(item);
