@@ -290,7 +290,8 @@ export class Advanced3DVisualizationEngine {
         const sparse: number[][] = Array.from({ length: gridSize }, () => Array(gridSize).fill(NaN));
         data.results.forEach((r: any, idx: number) => {
           const { i, j } = sampledCoords[idx];
-          sparse[j][i] = typeof r.elevation === 'number' ? r.elevation : 0;
+          // A missing DEM sample stays a gap and is filled from its neighbours below, never drawn as 0 m (review N6).
+          sparse[j][i] = typeof r.elevation === 'number' ? r.elevation : NaN;
         });
         // Simple nearest-neighbor fill for any NaN cells
         for (let j = 0; j < gridSize; j++) {
@@ -301,7 +302,8 @@ export class Advanced3DVisualizationEngine {
               const d = (si - i) * (si - i) + (sj - j) * (sj - j);
               if (d < bestD && !isNaN(sparse[sj][si])) { bestD = d; best = sparse[sj][si]; }
             }
-            sparse[j][i] = isNaN(best) ? 0 : best;
+            if (isNaN(best)) throw new Error('DEM: no sample answered');
+            sparse[j][i] = best;
           }
         }
         for (let j = 0; j < gridSize; j++)

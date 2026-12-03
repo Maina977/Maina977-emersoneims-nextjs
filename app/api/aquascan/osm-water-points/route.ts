@@ -24,6 +24,8 @@ export const dynamic = 'force-dynamic';
 
 /** Widest box accepted on either axis (the engine asks for ±50 km ≈ 0.9°). */
 const MAX_SPAN_DEG = 1.0;
+/** Most elements returned (review N3). */
+const MAX_ELEMENTS = 5000;
 
 const SETS = {
   'water-points': ['node["man_made"="water_well"]', 'node["man_made"="borehole"]', 'node["man_made"="monitoring_well"]', 'node["man_made"="pumping_station"]', 'node["natural"="spring"]', 'node["waterway"="borehole"]'],
@@ -62,8 +64,8 @@ export async function POST(req: NextRequest) {
   if (!r) {
     return NextResponse.json({ status: 'SERVICE UNAVAILABLE', error: 'No OpenStreetMap Overpass server answered. Try again later.', attribution: OSM_ATTRIBUTION }, { status: 503, headers: NO_STORE });
   }
-  const elements = r.elements
-    .filter((e) => typeof e.lat === 'number' && typeof e.lon === 'number')
-    .map((e) => ({ id: e.id, lat: e.lat, lon: e.lon, tags: e.tags ?? {} }));
-  return NextResponse.json({ status: r.status, elements, attribution: OSM_ATTRIBUTION }, { headers: NO_STORE });
+  const all = r.elements.filter((e) => typeof e.lat === 'number' && typeof e.lon === 'number');
+  // Capped so a dense box stays far below the 4.5 MB response limit (review N3).
+  const elements = all.slice(0, MAX_ELEMENTS).map((e) => ({ id: e.id, lat: e.lat, lon: e.lon, tags: e.tags ?? {} }));
+  return NextResponse.json({ status: r.status, elements, truncated: all.length > MAX_ELEMENTS, attribution: OSM_ATTRIBUTION }, { headers: NO_STORE });
 }

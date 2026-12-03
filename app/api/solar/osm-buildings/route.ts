@@ -22,6 +22,8 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const MAX_SPAN_DEG = 0.02;
+/** Most elements returned (review N3). */
+const MAX_ELEMENTS = 5000;
 
 export async function POST(req: NextRequest) {
   const limited = limitPaidKeyRoute(req, 'solar-osm-buildings', 30);
@@ -40,8 +42,8 @@ export async function POST(req: NextRequest) {
     { budgetMs: 20000 },
   );
   if (!r) return NextResponse.json({ status: 'SERVICE UNAVAILABLE', error: 'No OpenStreetMap Overpass server answered. Try again later.', attribution: OSM_ATTRIBUTION }, { status: 503, headers: NO_STORE });
-  const elements = r.elements
-    .filter((e) => e.type === 'way' || e.type === 'relation')
-    .map((e) => ({ type: e.type, id: e.id, center: e.center, tags: e.tags ?? {} }));
-  return NextResponse.json({ status: r.status, elements, attribution: OSM_ATTRIBUTION }, { headers: NO_STORE });
+  const all = r.elements.filter((e) => e.type === 'way' || e.type === 'relation');
+  // Capped so a dense box stays far below the 4.5 MB response limit (review N3).
+  const elements = all.slice(0, MAX_ELEMENTS).map((e) => ({ type: e.type, id: e.id, center: e.center, tags: e.tags ?? {} }));
+  return NextResponse.json({ status: r.status, elements, truncated: all.length > MAX_ELEMENTS, attribution: OSM_ATTRIBUTION }, { headers: NO_STORE });
 }
