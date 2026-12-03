@@ -6,6 +6,10 @@
 import { SITE_PHOTO_THRESHOLDS, checkPhoto, checkPhotoSet, type PhotoFacts, type PhotoCheck, type SetResult } from './sitePhotoChecks';
 import { assessLocation, compareLocations, emptyChecklist, type Checklist, type LocationAssessment, type Hint } from './siteConstraints';
 
+import type { LocationEvidence } from './locationEvidence';
+import type { PumpTestRecord } from './pumpTestInterpretation';
+import type { CompletionRecord } from './completionRecord';
+
 export interface StoredPhoto { id: string; facts: PhotoFacts; checks: PhotoCheck[]; dataUrl: string | null; addedAt: string }
 export interface Revision { at: string; outcome: string; reasons: string[]; photos: string[]; checklist: Checklist }
 export interface CandidateLocation {
@@ -15,8 +19,17 @@ export interface CandidateLocation {
   checklist: Checklist;
   history: Revision[];
   createdAt: string;
+  /** Phase 2: groundwater records checked for THIS location's coordinates (stale if they change). */
+  evidence?: LocationEvidence | null;
 }
-export interface Property { name: string; county: string; gps: { latitude: number; longitude: number } | null; locations: CandidateLocation[]; updatedAt: string }
+export interface Property {
+  name: string; county: string; gps: { latitude: number; longitude: number } | null; locations: CandidateLocation[]; updatedAt: string;
+  /** Phase 2: when the customer confirmed the property and its coordinates (cleared when they change). */
+  coordsConfirmedAt?: string | null;
+  /** Phase 2: pumping tests and completion records of boreholes on this property. */
+  pumpTests?: PumpTestRecord[];
+  completionRecords?: CompletionRecord[];
+}
 
 export const STORAGE_KEY = 'aquascan.sitePhotos.v1';
 export const PRIVACY_NOTE = 'Your photos stay in this browser. They are not uploaded to EmersonEIMS or any other server; they are saved only on this device so you can come back to them.';

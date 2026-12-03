@@ -23,7 +23,7 @@ export function visualReviewRow(hints: Hint[]): [string, string, string] {
 export const SITE_PHOTO_REPORT_VERSION = 'aquascan-site-photos 1.0.0 (2026-11-25)';
 
 export interface ReportPhoto { label: string; dataUrl: string | null; caption: string }
-export interface ReportSection { title: string; rows: [string, string, string][]; photos: ReportPhoto[] }
+export interface ReportSection { title: string; rows: [string, string, string][]; photos: ReportPhoto[]; /** Excel sheet name (default "Location A", "Location B"…). */ sheet?: string }
 export interface SitePhotoReport { title: string; banner: string; property: [string, string][]; sections: ReportSection[]; comparison: { head: string[]; rows: string[][]; note: string }; notes: string[] }
 
 const statusWord = { ok: 'OK', warn: 'CHECK', fail: 'FAIL', info: 'INFO' } as const;
@@ -71,7 +71,7 @@ export function reportLines(r: SitePhotoReport): string[] {
 }
 
 // PDF Helvetica speaks WinAnsi only: map the few non-Latin-1 characters used here.
-const pdfText = (s: string) => s.replace(/—/g, '-').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/×/g, 'x').replace(/[^\x00-\xFF]/g, '');
+const pdfText = (s: string) => s.replace(/π/g, 'pi').replace(/Δ/g, 'delta ').replace(/[‘’]/g, "'").replace(/–/g, '-').replace(/—/g, '-').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/×/g, 'x').replace(/[^\x00-\xFF]/g, '');
 
 function dataUrlBytes(u: string): Uint8Array {
   const b64 = u.slice(u.indexOf(',') + 1);
@@ -143,7 +143,10 @@ export async function sitePhotoXlsx(r: SitePhotoReport): Promise<Uint8Array> {
   ws.addRow([r.comparison.note]); ws.addRow([]);
   for (const n of r.notes) ws.addRow([n]);
   r.sections.forEach((s, k) => {
-    const sh = wb.addWorksheet(`Location ${String.fromCharCode(65 + k)}`.slice(0, 31));
+    const baseName = (s.sheet ?? `Location ${String.fromCharCode(65 + k)}`).replace(/[[\]:*?/\\]/g, ' ').slice(0, 31);
+    let name = baseName;
+    for (let d = 2; wb.worksheets.some((w) => w.name.toLowerCase() === name.toLowerCase()); d++) name = `${baseName.slice(0, 26)} (${d})`;
+    const sh = wb.addWorksheet(name);
     sh.columns = [{ width: 26 }, { width: 44 }, { width: 110 }];
     sh.addRow([s.title]);
     for (const row of s.rows) sh.addRow(row);
