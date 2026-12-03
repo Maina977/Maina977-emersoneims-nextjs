@@ -138,7 +138,7 @@ export interface PriceGuide {
 }
 
 const VAT_NOTE =
-  'Figures are ex-VAT unless stated. Kenyan VAT is 16%, so a KES 600,000 quotation is KES 696,000 payable.';
+  'Figures are ex-VAT unless stated below the table (market prices carry their own VAT basis). Kenyan VAT is 16%, so a KES 600,000 ex-VAT quotation is KES 696,000 payable.';
 
 export const PRICE_GUIDES: readonly PriceGuide[] = [
   {
@@ -335,10 +335,10 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
      * 50 km 100,000 (B2 30,000–120,000); 6″ soft 6,000, medium 7,500 (B3
      * 4,500–9,500); 6″ hard 9,500 (B4 7,500–11,000); uPVC 6″ casing 3,200 (B5
      * 1,800–4,500); steel 6″ 4,800 (B6 2,500–9,000); sanitary seal 18,000 (B12
-     * 15,000–35,000); 24 h test 65,000 (B9 35,000–80,000); step test 45,000
-     * (B10 20,000–45,000); three-phase panel 28,500 and star-delta 45,000 (B15
-     * 25,000–80,000). Outside the range, re-based: wellhead cap, 48 h test,
-     * full lab analysis, single-phase panel (below). Not comparable, kept:
+     * 15,000–35,000); step test 45,000 (B10 20,000–45,000); three-phase panel
+     * 28,500 and star-delta 45,000 (B15 25,000–80,000). Outside the range,
+     * re-based: wellhead cap, 48 h test, full lab analysis, single-phase panel
+     * (below); the 24 h test follows the 48 h test onto B9 (review N5). Not comparable, kept:
      * mobilisation beyond 50 km (B2 covers ~100 km of Nairobi only); 8″ and 10″
      * drilling, ODEX, 4.5″ and 8″ casing, steel 10″/12″, uPVC screen (B7 is
      * stainless); gravel per tonne (B8 is per bag and not converted); basic
@@ -355,7 +355,7 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
       // the authority, not part of our price. Were KES 30,000 / 55,000 / 15,000
       // schedule lines (git show a079b614:lib/pricing/publishedPrices.ts).
       { group: 'Survey & documentation', item: 'WRA authorisation to drill and water-use permit', price: GOVERNMENT_FEE, governmentFee: true, note: `Drilling without this is illegal. ${statutoryGuidance('A2', 'WRA', 'water-use permit Category B (typical private borehole): assessment KES 20,000, issuance KES 25,000, renewal KES 45,000')} No gazetted fee was found for the authorisation to drill itself; confirm it with WRA.` },
-      { group: 'Survey & documentation', item: 'NEMA environmental impact assessment licence', price: GOVERNMENT_FEE, governmentFee: true, note: statutoryGuidance('A7', 'NEMA', '0.1% of the certified project cost, minimum KES 10,000') },
+      { group: 'Survey & documentation', item: 'NEMA environmental impact assessment licence', price: GOVERNMENT_FEE, governmentFee: true, note: `${statutoryGuidance('A7', 'NEMA', '0.1% of the certified project cost, minimum KES 10,000')} One NEMA page states 0.05%; confirm the current rate with NEMA.` },
       { group: 'Survey & documentation', item: 'County government drilling approval', price: GOVERNMENT_FEE, governmentFee: true, note: 'Payable by the client to the county; the fee varies by county Finance Act (no single official schedule). Not part of EmersonEIMS prices.' },
       { group: 'Survey & documentation', item: 'Borehole completion record & documentation pack', price: 'KES 12,000', unit: 'per job', note: 'Required for the abstraction permit' },
 
@@ -395,7 +395,10 @@ export const PRICE_GUIDES: readonly PriceGuide[] = [
 
       // Stage 5 — proving the borehole actually yields.
       { group: 'Development & testing', item: 'Development by air-lifting', price: 'KES 7,500', unit: 'per hour' },
-      { group: 'Development & testing', item: 'Test pumping — 24 hr constant discharge + recovery, with report', price: 'KES 65,000', unit: 'per job', popular: true },
+      // Review N5 (2026-12-03): the 48 h test shows the B9 range (24–72 h tests), so
+      // the 24 h test shows the same row; a fixed 65,000 beside it read as dearer
+      // than the longer test. Was KES 65,000 (inside the range).
+      marketRow('B9', 'Test pumping — 24 hr constant discharge + recovery, with report', { group: 'Development & testing', unit: 'per job', popular: true, note: 'The market range covers constant-rate tests of 24 to 72 hours; the duration is set by WRA and the hydrogeologist' }),
       // Was KES 110,000, above the market range for a 24–72 h test (owner decision 2026-11-29).
       marketRow('B9', 'Test pumping — 48 hr constant discharge + recovery, with report', { group: 'Development & testing', unit: 'per job' }),
       { group: 'Development & testing', item: 'Step-drawdown test, 4 steps, with report', price: 'KES 45,000', unit: 'per job' },
