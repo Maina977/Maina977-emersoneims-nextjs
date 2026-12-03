@@ -22,7 +22,9 @@ import {
   PRICE_STATE, TENDER_RATE_SOURCE, PRICING_CATEGORY_LABEL, COST_ITEM_LABEL, REFERENCE_QUOTATION_TEXT,
   quotationFor, quotationBasis, fmtKES, ENTRY_LABEL, USER_ENTERED_LABEL, type CostItemKey, type PriceState, type PricingCategory, type ProjectPricing,
 } from './projectPricing';
-import { priced as marketPriced, citation, vatText, statutoryGuidance, MARKET_PRICE_LABEL_SHORT, MARKET_BASIS, type MarketRow } from '../../../lib/pricing/marketReference';
+// Client-safe (review N8): core helpers + the AquaScan row subset, not the full data file.
+import { citation, vatText, MARKET_PRICE_LABEL_SHORT, MARKET_BASIS, type MarketRow } from '../../../lib/pricing/marketCore';
+import { priced as marketPriced, statutoryGuidance } from '../../../lib/pricing/marketRowsAquaScan';
 
 /**
  * Government fees for a borehole, as guidance only (owner position 2026-11-29):

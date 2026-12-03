@@ -5,7 +5,10 @@
  * it without a bundler (no extensionless imports there).
  */
 import { PRICE_BASIS, type SizingResult } from './sizing';
-import { MARKET_BASIS, MARKET_PRICE_LABEL, priced, vatText, type MarketRow } from '../pricing/marketReference';
+// Client-safe (review N8): the core helpers and the solar row subset only, not
+// the full data file (lib/pricing/marketReference.ts is server-side).
+import { MARKET_BASIS, MARKET_PRICE_LABEL, vatText, type MarketRow } from '../pricing/marketCore';
+import { priced } from '../pricing/marketRowsSolar';
 
 /**
  * Smallest system the commercial installed-price row C7 is applied to. C7 is

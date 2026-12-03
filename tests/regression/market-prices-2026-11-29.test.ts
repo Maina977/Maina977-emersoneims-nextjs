@@ -12,6 +12,9 @@ import {
   MARKET_REFERENCE, MARKET_BASIS, MARKET_PRICE_LABEL, marketRow, priced, isDisplayable, rangeText, REQUEST_A_QUOTATION,
 } from '@/lib/pricing/marketReference';
 import { PRICING_SERVICES, itemCost } from '@/lib/pricing/servicePricing';
+import { MARKET_BASIS as CORE_BASIS, MARKET_ACCESS_DATE as CORE_ACCESS_DATE } from '@/lib/pricing/marketCore';
+import { SOLAR_MARKET_ROWS } from '@/lib/pricing/marketRowsSolar';
+import { AQUASCAN_MARKET_ROWS } from '@/lib/pricing/marketRowsAquaScan';
 import { PRICE_GUIDES } from '@/lib/pricing/publishedPrices';
 import { SEED_CATALOG, MARKET_SERVICE_ITEMS } from '@/lib/pricing/catalog';
 import { VOLTKA_CONFIRMED_PRICES, VOLTKA_PRICES_AS_OF } from '@/lib/pricing/voltkaConfirmedPrices';
@@ -89,6 +92,31 @@ describe('the one market reference file', () => {
     expect([marketRow('C4').lowKes, marketRow('C4').typicalKes, marketRow('C4').highKes]).toEqual([17000, 22000, 30000]);
     expect([marketRow('B12a').lowKes, marketRow('B12a').typicalKes, marketRow('B12a').highKes]).toEqual([8000, 14000, 20000]);
     expect([marketRow('B12b').lowKes, marketRow('B12b').typicalKes, marketRow('B12b').highKes]).toEqual([15000, 25000, 35000]);
+  });
+});
+
+describe('N8: the full data file stays server-side; client tools carry only their row subset', () => {
+  it('the subsets equal the full file row for row; the core constants equal the file', () => {
+    for (const r of [...SOLAR_MARKET_ROWS, ...AQUASCAN_MARKET_ROWS]) expect(r, r.id).toEqual(MARKET_REFERENCE.rows.find((x) => x.id === r.id));
+    expect(SOLAR_MARKET_ROWS.map((r) => r.id)).toEqual(['C1', 'C2', 'C3', 'C4', 'C7']);
+    expect(CORE_BASIS).toBe(MARKET_REFERENCE.basis);
+    expect(CORE_ACCESS_DATE).toBe(MARKET_REFERENCE.accessDate);
+  });
+  it('no client-reachable module imports the full file or the server module', () => {
+    // The Solar Bible ('use client') -> lib/solar/marketLines -> marketCore + marketRowsSolar (+ sizing);
+    // AquaScan's client app -> costSources -> marketCore + marketRowsAquaScan.
+    const clientGraph = [
+      'components/solar/SolarBibleEngine.tsx', 'lib/solar/marketLines.ts', 'lib/solar/sizing.ts',
+      'lib/pricing/marketCore.ts', 'lib/pricing/marketRowsSolar.ts', 'lib/pricing/marketRowsAquaScan.ts',
+      'external/borehole-ai-engine/src/costSources.ts', 'external/borehole-ai-engine/src/projectPricing.ts',
+    ];
+    expect(read('components/solar/SolarBibleEngine.tsx')).toMatch(/^'use client'/);
+    for (const f of clientGraph) {
+      const imports = read(f).split(/\r?\n/).filter((l) => /^\s*import\b|require\(/.test(l)).join('\n');
+      expect(imports, f).not.toMatch(/market-reference-2026-11\.json|pricing\/marketReference['"]/);
+    }
+    // And the subsets are small.
+    expect(fs.statSync(path.resolve('lib/pricing/marketRowsSolar.ts')).size).toBeLessThan(6000);
   });
 });
 
