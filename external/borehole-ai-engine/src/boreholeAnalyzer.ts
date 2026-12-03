@@ -2925,7 +2925,8 @@ export class BoreholeAnalyzer {
           residualRisk: calibratedYield > 2 ? 'Low' : 'Medium',
         },
         {
-          risk: 'Iron > WHO guideline (0.3 mg/L)',
+          // WHO sets no health-based value for iron; 0.3 mg/L is the taste/staining acceptability level (GDWQ 4th ed. + 1st/2nd addenda, 2022, ch. 10 and ch. 12 iron fact sheet).
+          risk: 'Iron > 0.3 mg/L acceptability threshold (taste, staining; WHO sets no health-based value)',
           category: 'environmental',
           likelihood: (waterQuality?.iron ?? 0) > 0.2 ? 'High' : (waterQuality?.iron ?? 0) > 0.1 ? 'Medium' : 'Low',
           impact: 'Medium',

@@ -405,7 +405,7 @@ export class WaterQualityAnalyzer {
       province = 'West African Laterite Belt';
       ironMult = 3.0;      // Laterite dissolution: 0.5-5 mg/L (Smedley 1996)
       fluorideMult = 0.8;  // Low fluoride in laterite
-      warnings.push('LATERITE BELT: Iron frequently exceeds 0.3 mg/L WHO limit. Aeration + sand filtration likely needed.');
+      warnings.push('LATERITE BELT: Iron frequently exceeds 0.3 mg/L, the taste and staining acceptability threshold (WHO sets no health-based value). Aeration + sand filtration likely needed.');
       citations.push('Smedley (1996) Groundwater quality: Ghana laterite zone');
       citations.push('Carrier et al. (2008) West Africa basement hydrogeology');
     }
@@ -622,7 +622,7 @@ export class WaterQualityAnalyzer {
     else if (quality.tds > 1000)      score -= 0.10;  // unpalatable
     else if (quality.tds > 500)       score -= 0.06;  // noticeable taste
 
-    // Iron — WHO 0.3 mg/L, staining & metallic taste
+    // Iron — 0.3 mg/L acceptability threshold (staining & metallic taste); WHO sets no health-based guideline value
     if (quality.iron > 3.0)           score -= 0.10;  // severe staining
     else if (quality.iron > 0.3)      score -= 0.06;  // exceeded
     else if (quality.iron > 0.2)      score -= 0.02;  // marginal

@@ -104,7 +104,7 @@ export function governingSummary(result: AnalysisResult, locationText: string): 
     const labBasis = labSourceLabel(lab);
     const params: [string, string, string, string][] = [
       ['pH', 'pH', '', '6.5-8.5'], ['Salinity (TDS)', 'tds', 'mg/L', 'limit 1,000 mg/L'], ['Fluoride', 'fluoride', 'mg/L', 'WHO limit 1.5 mg/L'],
-      ['Nitrate', 'nitrate', 'mg/L', 'WHO limit 50 mg/L'], ['Iron', 'iron', 'mg/L', 'limit 0.3 mg/L'], ['Arsenic', 'arsenic', 'mg/L', 'WHO limit 0.01 mg/L'],
+      ['Nitrate', 'nitrate', 'mg/L', 'WHO limit 50 mg/L'], ['Iron', 'iron', 'mg/L', 'acceptability 0.3 mg/L (taste, staining; no WHO health value)'], ['Arsenic', 'arsenic', 'mg/L', 'WHO limit 0.01 mg/L'],
       ['Bacteria (coliform)', 'coliform', 'CFU/100 mL', 'must be 0'], ['Hardness', 'hardness', 'mg/L CaCO3', ''],
     ];
     for (const [label, key, unit, limit] of params) {
