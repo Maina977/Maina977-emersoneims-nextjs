@@ -539,6 +539,27 @@ function levMar(resid: (x: number[]) => number[], x0: number[], fix: (x: number[
   return { x, v };
 }
 
+/**
+ * Smallest leakage effect accepted as a diagnosis (review N-c, 2026-12-03): the fitted
+ * leaky model must lower the drawdown at the last reading by at least 5 % compared with a
+ * confined aquifer of the same T and S, i.e. 1 - W(u, r/L) / W(u) >= 0.05. Slow drift in the
+ * readings (barometric, tidal or logger drift) is correlated in time and can pass the F and
+ * AICc tests by itself; in a Monte Carlo of confined (Theis) records with AR(1) drift
+ * (coefficient 0.8, 1 cm; the independent reviewer's scenario) every false diagnosis implied
+ * an effect below 2.8 %, while synthetic leaky records (r/L >= 0.02) and the published leaky
+ * tests imply 7.6 % to 42 %. Below the threshold the result is "LEAKAGE POSSIBLE, not
+ * confirmed", never a leaky T. This is an engineering threshold calibrated on that Monte
+ * Carlo, stated as such.
+ */
+export const MIN_LEAKAGE_EFFECT = 0.05;
+
+/** Modelled leakage effect at time tDay: 1 - W(u, beta) / W(u), with u = P / (4 T t). */
+function leakageEffect(T: number, P: number, beta: number, tDay: number): number {
+  const u = P / (4 * T * tDay);
+  const w = wellFunction(u);
+  return w > 0 ? 1 - hantushW(u, beta) / w : 0;
+}
+
 /** Largest number of readings per record used in a leaky or joint FIT (all readings are still shown). */
 export const MAX_FIT_READINGS_PER_RECORD = 100;
 
@@ -777,6 +798,8 @@ export interface TimeSeriesAnalysis {
     possible: boolean;
     /** Readings used in the leaky comparison (log-spaced thinning of long records; all readings are shown). */
     fitReadings: number;
+    /** Modelled leakage effect at the last reading (1 - W(u, r/L)/W(u)) and whether a diagnosis was downgraded to "possible" because it is below MIN_LEAKAGE_EFFECT. */
+    leakageEffect: number; driftDowngraded: boolean;
     T_m2d: number; S: number | null; rOverL: number; L_m: number | null;
     r2: number; rmse_m: number; T_ci95_m2d: [number, number] | null;
     fStatistic: number; fCritical: number; lateTheisResidual_m: number;
@@ -833,6 +856,10 @@ export interface MultiWellAnalysis {
   } | null;
   comparison: { fStatistic: number; fCritical: number; deltaAICc: number; akaikeWeightLeaky: number; lateTheisResidual_m: number } | null;
   diagnosed: boolean;
+  /** The leaky model passed the tests but its effect is below MIN_LEAKAGE_EFFECT (drift cannot be ruled out): warning only. */
+  possible: boolean;
+  /** Largest modelled leakage effect at a well's last reading, 1 - W(u, r/L)/W(u). */
+  leakageEffect: number;
   fitted: { r_m: number; t_min: number; observed_m: number; theis_m: number; leaky_m: number | null }[];
   statement: string;
 }
@@ -1032,7 +1059,11 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries, opts: { max
     const aT = aicc(tfF.sse, nF, 2), aL = aicc(hf.sse, nF, 3);
     const dA = aT - aL;
     const wL = 1 / (1 + Math.exp(-dA / 2));
-    const diagnosed = F > Fc && dA > 2 && lateMean < 0 && hf.beta > 1e-3;
+    const effect = leakageEffect(hf.T, hf.P, hf.beta, tDay[n - 1]);
+    const diagnosedRaw = F > Fc && dA > 2 && lateMean < 0 && hf.beta > 1e-3;
+    // A leakage effect too small to tell from drift is downgraded to "possible" (review N-c).
+    const driftDowngrade = diagnosedRaw && effect < MIN_LEAKAGE_EFFECT;
+    const diagnosed = diagnosedRaw && !driftDowngrade;
     const ciOk = !!hf.ciT && hf.ciT[0] >= hf.T * (1 - LEAKY_T_TOLERANCE) && hf.ciT[1] <= hf.T * (1 + LEAKY_T_TOLERANCE);
     const usable = diagnosed && ciOk && hf.r2 >= 0.98;
     const Lm = r != null ? r / hf.beta : null;
@@ -1042,7 +1073,10 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries, opts: { max
     // flatten, but the 1 % F test does not confirm it. Nothing is changed in the result; the
     // user is told that the confined T may be overstated and how to settle it.
     const possible = !diagnosed && dA > 2 && lateMean < 0 && hf.beta > 1e-3;
-    const statement = possible
+    const driftTxt = `the fitted leakage lowers the drawdown at the last reading by only ${sig(effect * 100, 2)} % compared with a confined aquifer, below the ${MIN_LEAKAGE_EFFECT * 100} % needed to tell leakage from slow drift in the readings (barometric, tidal or logger drift), so it is not taken as leakage`;
+    const statement = possible && driftDowngrade
+      ? `LEAKAGE POSSIBLE, not confirmed: the leaky (Hantush-Jacob) model fits better and the late readings flatten below the Theis curve (${test}), but ${driftTxt}. The confined-model T is reported and may be overstated; the leaky fit gives ${m2(hf.T)} (${ciTxt}) for comparison. Readings from further observation wells, or a check of the readings for drift (barometric or logger), would settle it. Late flattening can also come from a recharge boundary (a river or lake), delayed yield in an unconfined aquifer, partial penetration of the screen or slow drift in the readings; the leaky interpretation needs a semi-confining layer in the borehole log or survey.`
+      : possible
       ? `LEAKAGE POSSIBLE, not confirmed: the AICc favours the leaky (Hantush-Jacob) model and the late readings flatten below the Theis curve, but the leaky model is not significantly better at the 1 % level (${test}). The confined-model T is reported and may be overstated; the leaky fit gives ${m2(hf.T)} (${ciTxt}) for comparison. Readings from further observation wells, entered with this test, would settle it. Late flattening can also come from a recharge boundary (a river or lake), delayed yield in an unconfined aquifer, partial penetration of the screen or slow drift in the readings; the leaky interpretation needs a semi-confining layer in the borehole log or survey.`
       : !diagnosed
       ? `No leakage diagnosed: the leaky (Hantush-Jacob) model ${F > Fc && dA > 2 ? 'fits better, but the late readings do not lie below the Theis curve (no late-time flattening)' : 'does not fit significantly better than Theis'} (${test}).`
@@ -1050,7 +1084,7 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries, opts: { max
         ? `LEAKAGE DIAGNOSED (Hantush-Jacob leaky aquifer): the leaky model fits significantly better than Theis and the late drawdown flattens below the Theis curve (${test}). Transmissivity is taken from the leaky fit, ${m2(hf.T)} (${ciTxt}, within the stated ±${LEAKY_T_TOLERANCE * 100} % tolerance; R² ${hf.r2.toFixed(4)})${Lm != null ? `; leakage factor L about ${sig(Lm)} m (r/L ${sig(hf.beta)})` : '; r/L is apparent in the pumping well, so L is not reported'}. The confined-model transmissivities (Theis, Cooper-Jacob, Theis recovery) are not used: on a leaky record they overstate T. Late flattening can also come from a recharge boundary (a river or lake), delayed yield in an unconfined aquifer, partial penetration of the screen or slow drift in the readings; the leaky interpretation needs a semi-confining layer in the borehole log or survey.`
         : `LEAKAGE DIAGNOSED (Hantush-Jacob leaky aquifer): the leaky model fits significantly better than Theis and the late drawdown flattens below the Theis curve (${test}). The leaky fit does not determine T within the stated ±${LEAKY_T_TOLERANCE * 100} % tolerance (${m2(hf.T)}, ${ciTxt}; R² ${hf.r2.toFixed(4)}${hf.r2 < 0.98 ? ' < 0.98' : ''}), so NO transmissivity is given: the confined-model values would overstate T and the leaky value is not determined well enough. A longer test or an observation well closer to the pumping well is needed. Late flattening can also come from a recharge boundary (a river or lake), delayed yield in an unconfined aquifer, partial penetration of the screen or slow drift in the readings; the leaky interpretation needs a semi-confining layer in the borehole log or survey.`;
     leakage = {
-      diagnosed, possible, fitReadings: nF, T_m2d: hf.T, S: r != null ? hf.P / (r * r) : null, rOverL: hf.beta, L_m: Lm,
+      diagnosed, possible, fitReadings: nF, leakageEffect: effect, driftDowngraded: driftDowngrade, T_m2d: hf.T, S: r != null ? hf.P / (r * r) : null, rOverL: hf.beta, L_m: Lm,
       r2: hf.r2, rmse_m: hf.rmse, T_ci95_m2d: hf.ciT, fStatistic: F, fCritical: Fc, lateTheisResidual_m: lateMean,
       tWithinTolerance: ciOk, usable,
       fitted: seg.map((x, i) => ({ t_min: x.t_min, fitted_m: hantushS(Q, hf.T, hf.P, hf.beta, tDay[i]) })),
@@ -1103,6 +1137,7 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries, opts: { max
         let comparison: MultiWellAnalysis['comparison'] = null;
         let leaky: MultiWellAnalysis['leaky'] = null;
         let diagnosed = false;
+        let jointEffect = 0, jointDowngraded = false;
         // Late-time flattening, pooled: the mean joint-Theis residual of the last quarter of each well.
         const lateRes: number[] = [];
         for (const q of recs) {
@@ -1118,7 +1153,11 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries, opts: { max
           const dA = aT - aL;
           comparison = { fStatistic: F, fCritical: Fc, deltaAICc: dA, akaikeWeightLeaky: 1 / (1 + Math.exp(-dA / 2)), lateTheisResidual_m: lateMean };
           const rMax = Math.max(...recs.map((q) => q.r));
-          diagnosed = F > Fc && dA > 2 && lateMean < 0 && rMax / jh.L > 1e-3;
+          const rawDiag = F > Fc && dA > 2 && lateMean < 0 && rMax / jh.L > 1e-3;
+          // Largest modelled leakage effect at any well's last reading (review N-c).
+          jointEffect = Math.max(...recs.map((q) => leakageEffect(jh.T, q.r * q.r * jh.S, q.r / (jh.L as number), q.tDay[q.tDay.length - 1])));
+          jointDowngraded = rawDiag && jointEffect < MIN_LEAKAGE_EFFECT;
+          diagnosed = rawDiag && !jointDowngraded;
           const ciOk = !!jh.ci[0] && jh.ci[0][0] >= jh.T * (1 - LEAKY_T_TOLERANCE) && jh.ci[0][1] <= jh.T * (1 + LEAKY_T_TOLERANCE);
           leaky = {
             T_m2d: jh.T, S: jh.S, L_m: jh.L, rOverL: recs.map((q) => ({ r_m: q.r, value: q.r / (jh.L as number) })),
@@ -1142,6 +1181,8 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries, opts: { max
           ? leaky!.usable
             ? `LEAKAGE DIAGNOSED from ${recs.length} observation wells together (${list}; ${N} readings): the leaky (Hantush-Jacob) model describes all wells significantly better than Theis (${cmp}). Joint leaky fit: T ${m2(leaky!.T_m2d)} (${ciTxt(leaky!.T_ci95_m2d)} m²/day, within the stated ±${LEAKY_T_TOLERANCE * 100} %), S ${sci(leaky!.S)}, leakage factor L ${sig(leaky!.L_m)} m, aquitard resistance c ${sig(leaky!.c_days)} days; R² ${leaky!.r2.toFixed(4)}. Late flattening can also come from a recharge boundary (a river or lake), delayed yield in an unconfined aquifer, partial penetration of the screen or slow drift in the readings; the leaky interpretation needs a semi-confining layer in the borehole log or survey.`
             : `LEAKAGE DIAGNOSED from ${recs.length} observation wells together (${list}; ${N} readings) (${cmp}), but the joint leaky fit does not determine T within the stated ±${LEAKY_T_TOLERANCE * 100} % (${m2(leaky!.T_m2d)}, ${ciTxt(leaky!.T_ci95_m2d)} m²/day; R² ${leaky!.r2.toFixed(4)}), so it gives no transmissivity. Late flattening can also come from a recharge boundary (a river or lake), delayed yield in an unconfined aquifer, partial penetration of the screen or slow drift in the readings; the leaky interpretation needs a semi-confining layer in the borehole log or survey.`
+          : jointDowngraded
+          ? `LEAKAGE POSSIBLE, not confirmed, from ${recs.length} observation wells together (${list}; ${N} readings): the leaky model fits better (${cmp}), but the fitted leakage lowers the drawdown at the last readings by only ${sig(jointEffect * 100, 2)} % compared with a confined aquifer, below the ${MIN_LEAKAGE_EFFECT * 100} % needed to tell leakage from slow drift in the readings, so it is not taken as leakage. Joint Theis fit: T ${m2(jt.T)}, S ${sci(jt.S)}, R² ${jt.r2.toFixed(4)}${theisUsable ? '' : ' < 0.98, not used'}; it may be overstated.`
           : `No leakage diagnosed from ${recs.length} observation wells together (${list}; ${N} readings): ${cmp}. Joint Theis fit: T ${m2(jt.T)} (${ciTxt(ciT)} m²/day), S ${sci(jt.S)}, R² ${jt.r2.toFixed(4)}${theisUsable ? '' : ' < 0.98, not used'}.`;
         multiWell = {
           wells, readings: N, fitReadings: NF,
@@ -1149,8 +1190,9 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries, opts: { max
             T_m2d: jt.T, S: jt.S, r2: jt.r2, rmse_m: jt.rmse, maxAbsResidual_m: jt.maxAbs, T_ci95_m2d: ciT, S_ci95: ciS, aicc: aT, usable: theisUsable,
             note: diagnosed ? 'Not used: leakage diagnosed from the observation wells together.' : theisUsable ? 'Fit R² >= 0.98.' : `Not used: joint fit R² ${jt.r2.toFixed(3)} < 0.98.`,
           },
-          leaky, comparison, diagnosed, fitted, statement,
+          leaky, comparison, diagnosed, possible: jointDowngraded, leakageEffect: jointEffect, fitted, statement,
         };
+        if (jointDowngraded) warnings.push(statement);
         if (diagnosed) {
           warnings.push(statement);
           const why = 'Not used: leakage diagnosed from the observation wells together (Hantush-Jacob); the confined model overstates T on a leaky record.';
@@ -1383,7 +1425,7 @@ function buildRows(a: TimeSeriesAnalysis): Row[] {
     const mw = a.multiWell;
     for (const w of mw.wells) rows.push([`Observation well at ${w.r_m} m`, `${w.readings} readings, ${sig(w.from_min, 4)}-${sig(w.to_min, 4)} min, up to ${w.maxDrawdown_m} m`, `${M}${w.record === 'main' ? 'Main record' : 'Further observation well'}, distance and readings as entered.`]);
     rows.push(['Joint Theis fit (observation wells together): T', m2(mw.theis.T_m2d), `${E}One T and S fitted to ${mw.wells.length} wells (${mw.readings} readings${mw.fitReadings < mw.readings ? `; fitted to ${mw.fitReadings} spaced evenly in log time` : ''}): S ${sci(mw.theis.S)}, R² ${mw.theis.r2.toFixed(4)}, RMS residual ${sig(mw.theis.rmse_m)} m${mw.theis.T_ci95_m2d ? `; 95 % fit interval ${sig(mw.theis.T_ci95_m2d[0])}-${sig(mw.theis.T_ci95_m2d[1])} m²/day (statistical only)` : ''}. ${mw.theis.note}`]);
-    rows.push(['Leakage, observation wells together', mw.diagnosed ? (mw.leaky?.usable ? `DIAGNOSED: T ${m2(mw.leaky.T_m2d)}` : 'DIAGNOSED: T not determined') : 'not diagnosed', E + mw.statement]);
+    rows.push(['Leakage, observation wells together', mw.diagnosed ? (mw.leaky?.usable ? `DIAGNOSED: T ${m2(mw.leaky.T_m2d)}` : 'DIAGNOSED: T not determined') : mw.possible ? 'POSSIBLE, not confirmed' : 'not diagnosed', E + mw.statement]);
     if (mw.comparison && mw.leaky) rows.push(['Model comparison, observation wells together', `${mw.comparison.deltaAICc > 2 ? 'leaky model favoured' : mw.comparison.deltaAICc < -2 ? 'Theis favoured' : 'no clear preference'} (AICc difference ${sig(mw.comparison.deltaAICc)})`,
       `${E}Theis: AICc ${sig(mw.theis.aicc, 4)}, RMS residual ${sig(mw.theis.rmse_m)} m. Leaky: AICc ${sig(mw.leaky.aicc, 4)}, RMS residual ${sig(mw.leaky.rmse_m)} m, largest residual ${sig(mw.leaky.maxAbsResidual_m)} m. Probability weight of the leaky model ${(mw.comparison.akaikeWeightLeaky * 100).toFixed(mw.comparison.akaikeWeightLeaky > 0.999 || mw.comparison.akaikeWeightLeaky < 0.001 ? 1 : 0)} %. F test ${sig(mw.comparison.fStatistic)} against ${sig(mw.comparison.fCritical)} at 1 %.`]);
     if (mw.diagnosed && mw.leaky) leakyRows(rows, 'Joint leaky fit', mw.leaky.usable, {

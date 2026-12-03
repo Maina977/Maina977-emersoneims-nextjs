@@ -23,7 +23,7 @@ import dalem from '../fixtures/dalem.json';
 import ok from '../fixtures/oude-korendijk.json';
 import {
   analyzeTimeSeriesPumpTest, hantushW, theisDrawdown, aicc, validateTimeSeries, JOINT_LEAKY, JOINT_THEIS, LEAKY_T_TOLERANCE,
-  t975, thinLogSpaced, MAX_FIT_READINGS_PER_RECORD,
+  t975, thinLogSpaced, MAX_FIT_READINGS_PER_RECORD, MIN_LEAKAGE_EFFECT,
   type PumpTestTimeSeries, type ObservationWellRecord,
 } from '@/external/borehole-ai-engine/src/pumpTestTimeSeries';
 
@@ -391,5 +391,69 @@ describe('review N1: diagnosed and possible statements name the other causes of 
     expect(j.multiWell!.statement).toMatch(/recharge boundary .*delayed yield .*partial penetration .*drift in the readings; the leaky interpretation needs a semi-confining layer/);
     const p = analyzeTimeSeriesPumpTest(dalemSeries('P60', []));
     expect(p.leakage!.statement).toMatch(/^LEAKAGE POSSIBLE.*recharge boundary/);
+  });
+});
+
+// ── Re-review of 61ee99de, N-c (2026-12-03): drift-driven false leakage ──
+describe('re-review N-c: slow drift in the readings is not diagnosed as leakage (Monte Carlo, SYNTHETIC)', () => {
+  // The reviewer's scenario: confined Theis records (T 150 m²/day, S 2e-4, r 20 m, Q 20 m³/h),
+  // 20 readings log-spaced over 1-1440 min, rounded to mm, plus AR(1) noise (coefficient 0.8,
+  // 1 cm standard deviation). Deterministic pseudo-random generator (fixed seed).
+  let seed = 20261203;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const gauss = () => Math.sqrt(-2 * Math.log(Math.max(1e-12, rnd()))) * Math.cos(2 * Math.PI * rnd());
+  const tt = Array.from({ length: 20 }, (_, i) => Number((1440 ** (i / 19)).toFixed(3)));
+  const record = (f: (t: number) => number, ar: number, sigma: number) => {
+    let e = gauss() * sigma;
+    return tt.map((t, i) => { if (i > 0) e = ar * e + Math.sqrt(1 - ar * ar) * sigma * gauss(); return { t_min: t, s_m: Math.max(0, Number((f(t) + e).toFixed(3))) }; });
+  };
+  const confined = (r: number) => (t: number) => theisDrawdown(480, 150, 2e-4, r, t);
+  const leakyF = (r: number, L: number) => (t: number) => (480 / (4 * Math.PI * 150)) * hantushW((r * r * 2e-4) / (4 * 150 * (t / 1440)), r / L);
+  const one = (rd: { t_min: number; s_m: number }[]) => analyzeTimeSeriesPumpTest({ rate_m3h: 20, rateChanges: [], pumpingStopped_min: null, recovery: [], readings: rd, observationDistance_m: 20, pumpIntakeDepth_m: null, staticWaterLevel_m: 5 });
+
+  it('single well, AR(0.8) drift, 200 records: fewer than 2 % diagnosed (was 5.5-11 %); the rest at most "possible"', () => {
+    let diag = 0, down = 0;
+    for (let k = 0; k < 200; k++) { const a = one(record(confined(20), 0.8, 0.01)); if (a.leakage!.diagnosed) diag++; if (a.leakage!.driftDowngraded) down++; }
+    expect(diag / 200).toBeLessThan(0.02);
+    expect(down).toBeGreaterThan(0); // the drift cases are caught by the new rule, not by luck
+  });
+
+  it('two wells (20 m and 60 m) together, AR(0.8) drift, 50 records: fewer than 2 % diagnosed', () => {
+    let diag = 0;
+    for (let k = 0; k < 50; k++) {
+      const a = analyzeTimeSeriesPumpTest({ rate_m3h: 20, rateChanges: [], pumpingStopped_min: null, recovery: [], readings: record(confined(20), 0.8, 0.01), observationDistance_m: 20, pumpIntakeDepth_m: null, staticWaterLevel_m: 5, otherObservationWells: [{ r_m: 60, readings: record(confined(60), 0.8, 0.01) }] });
+      if (a.multiWell!.diagnosed || a.leakage!.diagnosed) diag++;
+    }
+    expect(diag / 50).toBeLessThan(0.02);
+  });
+
+  it('genuine leakage is still diagnosed under the same drift: L 1000 m (r/L 0.02) and L 400 m, white and AR(0.8) noise, 20 records each', () => {
+    for (const L of [1000, 400]) for (const ar of [0, 0.8]) {
+      let diag = 0;
+      for (let k = 0; k < 20; k++) if (one(record(leakyF(20, L), ar, 0.01)).leakage!.diagnosed) diag++;
+      expect(diag, `L ${L}, ar ${ar}`).toBeGreaterThanOrEqual(19);
+    }
+  });
+
+  it('the published leaky cases keep their diagnosis: leakage effect well above the 5 % threshold', () => {
+    expect(MIN_LEAKAGE_EFFECT).toBe(0.05);
+    const pz = ok.piezometers;
+    for (const k of ['H30', 'H90'] as const) {
+      const a = analyzeTimeSeriesPumpTest({ rate_m3h: ok.Q_m3d / 24, rateChanges: [], pumpingStopped_min: null, recovery: [], readings: pz[k].readings.map(([t, s]) => ({ t_min: t, s_m: s })), observationDistance_m: pz[k].r_m, pumpIntakeDepth_m: null, staticWaterLevel_m: 0 });
+      expect(a.leakage!.diagnosed, k).toBe(true);
+      expect(a.leakage!.leakageEffect, k).toBeGreaterThan(0.1);
+    }
+    const j = analyzeTimeSeriesPumpTest(dalemSeries('P90', ['P30', 'P60', 'P120']));
+    expect(j.multiWell!.diagnosed).toBe(true);
+    expect(j.multiWell!.leakageEffect).toBeGreaterThan(MIN_LEAKAGE_EFFECT);
+  });
+
+  it('a downgraded record says why, and keeps the confined T with the warning', () => {
+    let a: ReturnType<typeof one> | null = null;
+    for (let k = 0; k < 400 && !a; k++) { const x = one(record(confined(20), 0.8, 0.01)); if (x.leakage!.driftDowngraded) a = x; }
+    expect(a).not.toBeNull();
+    expect(a!.leakage!.possible).toBe(true);
+    expect(a!.leakage!.statement).toMatch(/^LEAKAGE POSSIBLE, not confirmed: .*lowers the drawdown at the last reading by only [\d.]+ % compared with a confined aquifer, below the 5 % needed to tell leakage from slow drift/);
+    expect(a!.rows.find((r) => r[0] === 'Leakage (Hantush-Jacob)')![1]).toBe('POSSIBLE, not confirmed');
   });
 });

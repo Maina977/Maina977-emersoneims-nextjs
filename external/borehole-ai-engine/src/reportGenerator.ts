@@ -3129,7 +3129,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       ? leakUsable
         ? `Leakage through a confining layer was diagnosed (${where}); the leaky-aquifer results are used and the confined-model values are shown for comparison only.`
         : `Leakage through a confining layer was diagnosed (${where}), but the leaky-aquifer fit does not determine transmissivity within the stated tolerance, so no transmissivity is given; the confined-model values are shown for comparison only and would overstate it.`
-      : ts.leakage?.possible
+      : ts.leakage?.possible || ts.multiWell?.possible
         ? 'Leakage through a confining layer is possible but not confirmed (see the warning below); the confined-model values are reported and may be overstated.'
         : ts.leakage || ts.multiWell ? 'The readings were also tested for leakage through a confining layer (leaky-aquifer model); none was diagnosed.' : '';
     if (leakNote) { doc.text(doc.splitTextToSize(leakNote, pageW - margin * 2), margin, y); y += 4 * doc.splitTextToSize(leakNote, pageW - margin * 2).length; }
