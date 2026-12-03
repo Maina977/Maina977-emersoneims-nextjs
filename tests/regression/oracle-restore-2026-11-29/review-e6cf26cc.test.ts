@@ -93,8 +93,9 @@ describe('B2 model-output guard: every line the review found kept is now withhel
     const g = guardLines([l], {}, 'model');
     expect(g.kept).toEqual([]);
   });
-  it('kept: a stopped-engine check in plain English', () => {
-    expect(checkModelLine('Check the fuel filter with the set stopped and isolated.').ok).toBe(true);
+  it('since the re-review of 1da39764 (B2-R) only explanations pass: even a stopped-engine instruction from the model is withheld; a descriptive sentence is kept', () => {
+    expect(checkModelLine('Check the fuel filter with the set stopped and isolated.').ok).toBe(false);
+    expect(checkModelLine('A blocked fuel filter is a common cause of this fault.').ok).toBe(true);
   });
   it('a reply that is not confidently English is not shown at all', () => {
     const r = guardModelOutput({ verdict: 'Injini ina shida ya mafuta, angalia chujio.', confidence: 'probable', evidenceUsed: [], evidenceMissing: [], userSafeChecks: ['Washa injini na usikilize kelele.'], technicianOnlyActions: [], nextChecks: [], safetyNotes: [], ruleViolations: [] } as any, ['generator will not start']);

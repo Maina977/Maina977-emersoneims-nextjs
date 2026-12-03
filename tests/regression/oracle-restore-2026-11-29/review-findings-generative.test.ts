@@ -16,7 +16,7 @@ const REVIEW_MODEL_ANSWER = {
   ruleViolations: [],
 };
 const NO_START_MODEL_ANSWER = {
-  verdict: 'Probably fuel starvation; expect 25-35 PSI fuel pressure at idle.',
+  verdict: 'Fuel starvation is a likely cause of this fault. Expect 25-35 PSI fuel pressure at idle.',
   confidence: 'probable', evidenceUsed: [], evidenceMissing: [],
   userSafeChecks: ['Check the fuel level by dipping the tank.', 'Run the engine at idle for 5 minutes and watch the gauge.'],
   technicianOnlyActions: ['Replace the fuel filters and bleed the low-pressure system.', 'Crank for 10 seconds while measuring cranking voltage.'],
@@ -72,8 +72,9 @@ describe('S12 expert chat', () => {
     expect(runningLines(lines)).toEqual([]);
     expect(lines.flatMap((l: string) => uncitedFigures(l))).toEqual([]);
     expect(lines.filter((l: string) => isConditionalStop(l))).toEqual([]);
-    expect(lines.join(' ')).toMatch(/dipping the tank/);
-    expect(lines.join(' ')).toMatch(/Inspect the fuel lines/);
+    // Re-review of 1da39764 (B2-R): only explanations pass; every instruction, even a stopped-engine one, is withheld.
+    expect(lines.join(' ')).toMatch(/Fuel starvation is a likely cause/);
+    expect(lines.join(' ')).not.toMatch(/dipping the tank|Inspect the fuel lines/);
     expect(m.notes.join(' ')).toMatch(/withheld/);
     expect(m.withheld.length).toBeGreaterThanOrEqual(5);
   });
