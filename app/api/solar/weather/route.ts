@@ -1,13 +1,24 @@
 /**
- * OpenWeatherMap API - Real Weather Data
- * https://openweathermap.org/api
+ * Site weather for solar: current conditions and a 7-day outlook.
  *
- * Provides current weather, forecast, and historical data
- * Free tier: 1,000 calls/day
+ * 2026-11-29 (FREE-DATA-SOURCES-2026-11-29.md §6 item 2): MET Norway
+ * Locationforecast 2.0 is the primary source (CC BY 4.0 / NLOD 2.0, commercial
+ * use allowed with the credit "Data from MET Norway"; lib/data-sources/metNorway.ts).
+ * OpenWeatherMap 2.5 is kept only as a fallback when MET does not answer and
+ * OPENWEATHERMAP_API_KEY is set. Its free plan makes the credit "Weather data
+ * provided by OpenWeather" with a link obligatory next to its data, so every
+ * OpenWeather answer carries `data.attribution` with that text and link, and
+ * `attributionRequired: true` for whatever page renders it.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ipHeaders, limitPaidKeyRoute } from '@/lib/security/requestGuard';
+import { fetchLocationforecast, toWeatherResponse } from '@/lib/data-sources/metNorway';
+import { SOURCE_CREDITS, dataSources } from '@/lib/data-sources/attribution';
+
+/** The OpenWeather free-plan credit, to be shown next to its figures. */
+// Not exported: a Next.js route file may export only handlers and route config.
+const OPENWEATHER_ATTRIBUTION = { text: SOURCE_CREDITS.openWeather.text, url: SOURCE_CREDITS.openWeather.url, attributionRequired: true } as const;
 
 interface WeatherRequest {
   latitude: number;
@@ -55,8 +66,63 @@ interface WeatherResponse {
       daylightHours: number;
       recommendedActions: string[];
     };
+    /** Which service answered. */
+    source?: string;
+    /** Present when OpenWeather answered: must be shown next to these figures. */
+    attribution?: typeof OPENWEATHER_ATTRIBUTION;
+    dataSources?: ReturnType<typeof dataSources>;
   };
   error?: string;
+}
+
+/** MET Norway answer in this route's response shape. Fields MET does not give are null. */
+function fromMet(lat: number, lon: number, f: Parameters<typeof toWeatherResponse>[0], withForecast: boolean) {
+  const w = toWeatherResponse(f, lat, lon);
+  const cur = w.current;
+  const cloud = cur.cloudCover;
+  const recommendedActions: string[] = [];
+  if (cloud != null && cloud > 70) recommendedActions.push('High cloud cover - solar production will be reduced today');
+  if (cur.temperature != null && cur.temperature > 35) recommendedActions.push('High temperature - panel efficiency reduced by ~' + Math.round((cur.temperature - 25) * 0.4) + '%');
+  if (cur.windSpeed != null && cur.windSpeed > 10) recommendedActions.push('High winds - check panel mounting stability');
+  const ts0 = f.properties.timeseries[0]?.data.instant.details ?? {};
+  return {
+    location: { name: '', country: '', latitude: lat, longitude: lon },
+    current: {
+      temperature: cur.temperature,
+      feelsLike: null,
+      humidity: cur.humidity,
+      pressure: typeof ts0.air_pressure_at_sea_level === 'number' ? ts0.air_pressure_at_sea_level : null,
+      windSpeed: cur.windSpeed,
+      windDirection: cur.windDirection,
+      cloudCover: cloud,
+      visibility: null,
+      uvIndex: null, // MET gives only a clear-sky UV index, not the actual one
+      description: cur.symbolCode ? String(cur.symbolCode).replace(/_/g, ' ') : '',
+      icon: cur.symbolCode ?? '',
+      sunrise: null,
+      sunset: null,
+    },
+    ...(withForecast ? {
+      forecast: w.forecast.map((d) => ({
+        date: d.date,
+        temperature: d.temperature,
+        humidity: null,
+        cloudCover: d.cloudCover,
+        precipitation: d.precipitation,
+        windSpeed: d.windSpeed,
+        description: '',
+        solarImpact: d.cloudCover == null ? null : getSolarCondition(d.cloudCover),
+      })),
+    } : {}),
+    solarAnalysis: {
+      currentCondition: w.solarAnalysis.currentCondition,
+      estimatedEfficiency: w.solarAnalysis.estimatedEfficiency,
+      daylightHours: w.solarAnalysis.daylightHours,
+      recommendedActions,
+    },
+    source: w.source,
+    dataSources: dataSources(['metNorway']),
+  };
 }
 
 const OPENWEATHERMAP_API = 'https://api.openweathermap.org/data/2.5';
@@ -82,24 +148,28 @@ export async function POST(request: NextRequest) {
     const body: WeatherRequest = await request.json();
     const { latitude, longitude, type = 'current' } = body;
 
-    const apiKey = process.env.OPENWEATHERMAP_API_KEY;
-
-    if (!apiKey) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'OpenWeatherMap API key not configured. Add OPENWEATHERMAP_API_KEY to your environment variables.',
-          configRequired: true,
-        },
-        { status: 503 }
-      );
-    }
-
     // Validate coordinates
-    if (typeof latitude !== 'number' || typeof longitude !== 'number') {
+    if (typeof latitude !== 'number' || typeof longitude !== 'number' || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
       return NextResponse.json(
         { success: false, error: 'Invalid coordinates' },
         { status: 400 }
+      );
+    }
+
+    // Primary: MET Norway (licence-clean, no key).
+    let metError = 'MET Norway did not answer';
+    try {
+      const { data } = await fetchLocationforecast(latitude, longitude);
+      return NextResponse.json({ success: true, data: fromMet(latitude, longitude, data, type === 'forecast') });
+    } catch (e) {
+      metError = e instanceof Error ? e.message : metError;
+    }
+
+    const apiKey = process.env.OPENWEATHERMAP_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { success: false, error: `Weather unavailable: ${metError}. No fallback is configured.` },
+        { status: 503 }
       );
     }
 
@@ -156,6 +226,9 @@ export async function POST(request: NextRequest) {
           ) / 10,
           recommendedActions: [],
         },
+        source: 'OpenWeatherMap 2.5 (fallback; MET Norway did not answer)',
+        attribution: OPENWEATHER_ATTRIBUTION,
+        dataSources: dataSources(['openWeather']),
       },
     };
 

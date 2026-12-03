@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ipHeaders, limitPaidKeyRoute } from '@/lib/security/requestGuard';
+import { dataSourcesLine } from '@/lib/data-sources/attribution';
 
 interface ClimateRequest {
   latitude: number;
@@ -55,6 +56,7 @@ interface ClimateResponse {
     climateZone: string;
     buildingDesignCode: string;
     source: string;
+    dataSourcesCredit: string;
   };
   error?: string;
 }
@@ -85,25 +87,11 @@ async function fetchNASAPowerData(lat: number, lng: number): Promise<any | null>
   return null;
 }
 
-// OpenWeatherMap for current conditions (if key available)
-async function fetchOpenWeatherData(lat: number, lng: number): Promise<any | null> {
-  const apiKey = process.env.OPENWEATHERMAP_API_KEY;
-  if (!apiKey) return null;
-
-  try {
-    const response = await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&appid=${apiKey}&units=metric`,
-      { signal: AbortSignal.timeout(10000) }
-    );
-
-    if (response.ok) {
-      return await response.json();
-    }
-  } catch (error) {
-    console.error('[OpenWeather] Fetch failed:', error);
-  }
-  return null;
-}
+// 2026-11-29: the OpenWeatherMap call that used to sit here was removed. Its
+// answer (`weatherData`) was never read: every figure below comes from NASA
+// POWER. It still spent the OpenWeather quota and, with a free-plan key, put
+// OpenWeather data on the request path without the credit its terms make
+// obligatory (FREE-DATA-SOURCES-2026-11-29.md §6 item 2).
 
 function calculateAnnualAverage(monthlyData: Record<string, number>): number {
   const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -188,7 +176,6 @@ export async function POST(request: NextRequest) {
 
     // Fetch NASA POWER data
     const nasaData = await fetchNASAPowerData(latitude, longitude);
-    const weatherData = await fetchOpenWeatherData(latitude, longitude);
 
     const source = 'NASA POWER Climatology';
 
@@ -307,6 +294,7 @@ export async function POST(request: NextRequest) {
         climateZone,
         buildingDesignCode: getBuildingDesignCode(country, climateZone),
         source,
+        dataSourcesCredit: dataSourcesLine(['nasaPower']),
       },
     };
 
