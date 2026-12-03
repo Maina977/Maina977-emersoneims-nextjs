@@ -32,6 +32,8 @@ const DATA = j1939 as unknown as J1939Data;
 export interface Citation { title: string; publisher: string; url: string; date: string | null; page?: string; retrieved?: string }
 
 export interface CitedCode {
+  /** SF-C: read from a bare number pair, assumed to be J1939; the user must confirm the controller. */
+  assumed?: true;
   code: string;
   kind: 'j1939' | 'controller-alarm';
   title: string;
@@ -55,6 +57,7 @@ export interface LookupResult {
 
 export const UNKNOWN_CODE = (q: string) => `No cited source in our reference data gives a meaning for "${q}", so Generator Oracle gives no meaning, limits or reset procedure for it. Read the code's meaning in the controller or engine manual for this exact model, or describe what the set is doing.`;
 export const RESERVED_FMI = (fmi: number) => `FMI ${fmi} is listed as reserved in the public J1939 sources we hold, so it has no general meaning. The engine maker's documentation defines it for this engine.`;
+export const CONFIRM_CONTROLLER = 'Which controller is it (make and model)? Its own manual is the authority for its alarm numbers.';
 export const SHUTDOWN_NOTE = 'If the controller shows this code as a shutdown or protective alarm, treat it as a STOP: do not reset and restart to test it.';
 const J1939_APPLIES = 'J1939 identifiers are the same on every engine that uses the standard, but the reaction to a code (warning, derate or shutdown) and its limits are set by the engine and controller maker: use the OEM manual for this exact model.';
 
@@ -101,7 +104,7 @@ export const SPEED_SIGNAL_STOP = 'STOP: the engine-speed signal is reported faul
 const SPEED_SIGNAL_FAULT = new Set([2, 3, 4, 5, 8, 10, 12, 19]);
 
 /** Parses "SPN 100 FMI 1", "SPN100-FMI1", "100-1", "100/1", "J1939-SPN100-FMI1". */
-export function parseJ1939(q: string): { spn: number; fmi: number | null } | null {
+export function parseJ1939(q: string): { spn: number; fmi: number | null; assumed?: true } | null {
   const s = q.trim();
   // Review e6cf26cc S-4: either order ("FMI 1 SPN 100" as well as "SPN 100 FMI 1").
   // Re-review of 1da39764 SF-1: compact and dashed forms too ("spn100fmi1", "SPN-100-FMI-1", "SPN_100 FMI:1").
@@ -111,11 +114,26 @@ export function parseJ1939(q: string): { spn: number; fmi: number | null } | nul
   if (m) return { spn: Number(m[1]), fmi: m[2] !== undefined ? Number(m[2]) : null };
   m = /^\s*(?:J1939[\s-]*)?(\d{1,6})\s*[-/.:]\s*(\d{1,2})\s*$/i.exec(s);
   if (m) return { spn: Number(m[1]), fmi: Number(m[2]) };
-  // "code 100/1 on the panel": a pair after a code word.
-  m = /\b(?:code|fault|dtc|j1939|alarm|error|err)\b[^0-9]{0,12}(\d{1,6})\s*[/-]\s*(\d{1,2})(?!\d)/i.exec(s);
-  if (m) return { spn: Number(m[1]), fmi: Number(m[2]) };
+  // "code 100/1 on the panel": a pair after a code word. Review of 09f38fb9 SF-C: without SPN, FMI or
+  // J1939 in the words this is only an ASSUMED J1939 reading (controllers have their own numbering).
+  m = /\b(code|fault|dtc|j1939|alarm|error|err)\b[^0-9]{0,12}(\d{1,6})\s*[/-]\s*(\d{1,2})(?!\d)/i.exec(s);
+  if (m) return { spn: Number(m[2]), fmi: Number(m[3]), ...(/j1939/i.test(s) ? {} : { assumed: true as const }) };
   return null;
 }
+
+/** Every SPN/FMI pair in the text ("spn 100 fmi 1 and spn 110 fmi 0"), in order, without repeats. */
+export function parseJ1939All(q: string): Array<{ spn: number; fmi: number | null; assumed?: true }> {
+  const out: Array<{ spn: number; fmi: number | null; assumed?: true }> = [];
+  const parts = q.split(/\s*(?:;|\band\b|\bplus\b|&|\n|,(?=\s*spn))\s*/i).filter(Boolean);
+  for (const p of parts.length > 1 ? parts : [q]) {
+    const r = parseJ1939(p);
+    if (r && !out.some((x) => x.spn === r.spn && x.fmi === r.fmi)) out.push(r);
+  }
+  if (!out.length) { const r = parseJ1939(q); if (r) out.push(r); }
+  return out.slice(0, 6);
+}
+
+export const ASSUMED_J1939_NOTE = (spn: number, fmi: number) => `ASSUMED reading: the numbers were read as J1939 SPN ${spn} / FMI ${fmi}. Many controllers use their own alarm numbering, so this is only right if your controller reports J1939 (SPN/FMI) codes. Confirm the controller make and model, and check the code in its manual.`;
 
 function j1939Code(spn: number, fmi: number | null): { code: CitedCode | null; message: string | null } {
   const sp = DATA.spn[String(spn)];
@@ -187,19 +205,24 @@ export function lookupCited(query: string, opts: LookupOptions = {}): LookupResu
   let shutdown = !!opts.shutdown;
   let familyHint: string | null = null;
   const codeStops: string[] = [];
-  const p = parseJ1939(q);
-  if (p) {
-    const r = j1939Code(p.spn, p.fmi);
-    if (r.code) {
-      codes.push(r.code);
-      const imp = implied(p.spn, p.fmi);
-      text.push(...imp.text);
-      familyAnswers = imp.familyAnswers;
-      codeStops.push(...(imp.stops ?? []));
-      shutdown ||= imp.shutdown;
-      familyHint = r.code.familyHint;
+  const pairs = parseJ1939All(q);
+  if (pairs.length) {
+    const messages: string[] = [];
+    for (const p of pairs) {
+      const r = j1939Code(p.spn, p.fmi);
+      if (r.code) {
+        // Review of 09f38fb9 SF-C: a bare number pair is only an assumed J1939 reading.
+        codes.push(p.assumed && p.fmi !== null ? { ...r.code, assumed: true, meaning: `${ASSUMED_J1939_NOTE(p.spn, p.fmi)} ${r.code.meaning}`, applicability: `${r.code.applicability} ${CONFIRM_CONTROLLER}` } : r.code);
+        const imp = implied(p.spn, p.fmi);
+        text.push(...imp.text);
+        if (imp.familyAnswers) familyAnswers = { ...(familyAnswers ?? {}), ...imp.familyAnswers };
+        codeStops.push(...(imp.stops ?? []));
+        shutdown ||= imp.shutdown;
+        familyHint ??= r.code.familyHint;
+      }
+      if (r.message) messages.push(p.assumed && p.fmi !== null ? `${r.message} ${CONFIRM_CONTROLLER}` : r.message);
     }
-    message = r.message ?? '';
+    message = messages.join(' ');
   } else {
     for (const a of ALARMS) if (a.names.test(q)) {
       const c = alarmCode(a);
