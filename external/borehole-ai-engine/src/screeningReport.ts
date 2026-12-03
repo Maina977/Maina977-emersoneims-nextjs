@@ -20,6 +20,7 @@ import { finalVerdict, labSourceLabel } from './verdict';
 import { timeSeriesRowText } from './pumpTestTimeSeries';
 import { locationStatusText, waterCheckStatusText, photoGpsConflictText } from './locationStatus';
 import { verificationRows } from './preReportVerification';
+import { evidenceRegisterRows, threeDepthRows, customerGuidanceLines } from './evidenceRegister';
 
 export const SCREENING_REPORT_VERSION = 'aquascan-screening-report 1.0.0 (2026-11-20)';
 
@@ -40,7 +41,17 @@ export interface ScreeningContent {
   sources: string[];
   /** 2026-11-26 (D1): the pre-report verification status, coverage and grade, as on the screen. */
   verification: [string, string][];
+  /** 2026-12-03: every finding with one evidence status [topic, status, finding, source/coverage/date/assumptions]. */
+  evidence: [string, string, string, string][];
+  /** 2026-12-03: depth to water, drilling depth and depth to productive formation, A/B/C each. */
+  depths: [string, string, string, string, string][];
+  /** 2026-12-03: "What this means for you", in plain language. */
+  guidance: [string, string[]][];
 }
+
+export const EVIDENCE_HEADING = 'Evidence classification';
+export const DEPTHS_HEADING = 'Three depths (A regional guidance, B professional target, C actual completion)';
+export const GUIDANCE_HEADING = 'What this means for you';
 
 export function screeningContent(result: AnalysisResult, when = new Date()): ScreeningContent {
   const g = evidenceGate(result);
@@ -80,6 +91,9 @@ export function screeningContent(result: AnalysisResult, when = new Date()): Scr
     ],
     sources,
     verification: verificationRows(result),
+    evidence: evidenceRegisterRows(result),
+    depths: threeDepthRows(result),
+    guidance: customerGuidanceLines(result),
   };
 }
 
@@ -89,6 +103,9 @@ export function screeningRows(result: AnalysisResult, when = new Date()): string
   return [
     [c.title], ['DESKTOP SCREENING: NOT A SITE ASSESSMENT'], ['Location', c.location], ['Location source', c.locationStatus], ['Water-body check', c.waterCheck], ...(c.photoGpsNote ? [['Photo GPS', c.photoGpsNote]] : []), ['Verdict', c.verdict], ['Next step', c.next], ['Evidence', c.evidenceNote], [''],
     ['Pre-report verification'], ...c.verification.map(([k, v]) => [k, v]), [''],
+    [GUIDANCE_HEADING], ...c.guidance.flatMap(([h, lines]) => [[h], ...lines.map((x) => ['', x])]), [''],
+    [EVIDENCE_HEADING], ['Finding', 'Status', 'Value', 'Source, coverage, date, assumptions'], ...c.evidence.map((r) => [...r]), [''],
+    [DEPTHS_HEADING], ['Depth', 'Output', 'Status', 'Value', 'Basis'], ...c.depths.map((r) => [...r]), [''],
     ['What this desktop screen covers'], ...c.established.map((x) => ['', x]), [''],
     ['Not established by a desktop screen'], ...c.notEstablished.map((x) => ['', x]), [''],
     ['Next steps'], ...c.nextSteps.map((x, i) => ['', `${i + 1}. ${x}`]),
@@ -135,6 +152,10 @@ export async function generateScreeningDocx(result: AnalysisResult, save = true)
         p(c.next),
         p(c.evidenceNote),
         ...section('Pre-report verification', c.verification.map(([k, v]) => `${k}: ${v}`)),
+        new Paragraph({ text: GUIDANCE_HEADING, heading: HeadingLevel.HEADING_2 }),
+        ...c.guidance.flatMap(([h, lines]) => [p(h, { bold: true }), ...lines.map((x) => p(`• ${x}`))]),
+        ...section(EVIDENCE_HEADING, c.evidence.map(([t, s, v, b]) => `${t}: [${s}] ${v}. ${b}`)),
+        ...section(DEPTHS_HEADING, c.depths.map(([d, o, s, v, b]) => `${d}, ${o}: [${s}] ${v}. ${b}`)),
         ...section('What this desktop screen covers', c.established),
         ...section('Not established by a desktop screen', c.notEstablished),
         ...section('Next steps', c.nextSteps, true),
@@ -157,7 +178,7 @@ export async function generateScreeningXlsx(result: AnalysisResult, save = true)
   const wb = new ExcelJS.Workbook();
   wb.creator = 'EmersonEIMS AquaScan Pro';
   const ws = wb.addWorksheet('Screening');
-  ws.columns = [{ width: 34 }, { width: 110 }];
+  ws.columns = [{ width: 34 }, { width: 110 }, { width: 40 }, { width: 60 }, { width: 80 }];
   for (const row of screeningRows(result)) ws.addRow(row);
   ws.getCell('A1').font = { bold: true, size: 13 };
   ws.getCell('A2').font = { bold: true, color: { argb: 'FFB00020' } };
@@ -183,6 +204,9 @@ export function generateScreeningPdf(result: AnalysisResult, save = true): Uint8
   doc.setFontSize(10); doc.text(doc.splitTextToSize(c.next, 180), 14, y0 + 11);
   doc.setFontSize(9); doc.text(doc.splitTextToSize(c.evidenceNote, 180), 14, y0 + 21);
   autoTable(doc, { startY: y0 + 35, head: [['Pre-report verification', '']], body: c.verification.map(([k, v]) => [k, v]), styles: { fontSize: 8 } });
+  autoTable(doc, { head: [[GUIDANCE_HEADING, '']], body: c.guidance.map(([h, lines]) => [h, lines.join('\n')]), styles: { fontSize: 8 }, columnStyles: { 0: { cellWidth: 42, fontStyle: 'bold' } } });
+  autoTable(doc, { head: [[{ content: EVIDENCE_HEADING, colSpan: 4 }], ['Finding', 'Status', 'Value', 'Source, coverage, date, assumptions']], body: c.evidence.map((r) => [...r]), styles: { fontSize: 6.5 }, columnStyles: { 0: { cellWidth: 30 }, 1: { cellWidth: 22, fontStyle: 'bold' }, 2: { cellWidth: 45 } } });
+  autoTable(doc, { head: [[{ content: DEPTHS_HEADING, colSpan: 5 }], ['Depth', 'Output', 'Status', 'Value', 'Basis']], body: c.depths.map((r) => [...r]), styles: { fontSize: 6.5 }, columnStyles: { 0: { cellWidth: 24 }, 1: { cellWidth: 24 }, 2: { cellWidth: 20, fontStyle: 'bold' }, 3: { cellWidth: 36 } } });
   autoTable(doc, { head: [['What this desktop screen covers']], body: c.established.map((x) => [x]), styles: { fontSize: 9 } });
   autoTable(doc, { head: [['Not established by a desktop screen']], body: c.notEstablished.map((x) => [x]), styles: { fontSize: 9 } });
   autoTable(doc, { head: [['Next steps']], body: c.nextSteps.map((x, i) => [`${i + 1}. ${x}`]), styles: { fontSize: 9 } });

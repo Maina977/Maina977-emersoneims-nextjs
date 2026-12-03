@@ -16,6 +16,7 @@ import { displayDepth, displayYield } from './displayFigures';
 import { waterQualityStatus } from './waterQualityStatus';
 import { fmtKES } from './projectPricing';
 import { verificationRows } from './preReportVerification';
+import { evidenceRegisterRows, threeDepthRows, customerGuidanceLines } from './evidenceRegister';
 
 export type Row = [string, string, string]; // label, value, basis
 export interface SummarySection { title: string; rows: Row[]; notes?: string[] }
@@ -198,6 +199,12 @@ export function governingSummary(result: AnalysisResult, locationText: string): 
   // 2026-11-26 (D1): the pre-report verification status, coverage and grade,
   // the same lines as the screen panel, right after the verdict.
   sections.splice(1, 0, { title: 'Pre-report verification', rows: verificationRows(result).map(([k, v]): Row => [k, v, '']) });
+
+  // 2026-12-03 (Pro upgrade, Phase 1): every finding with one evidence status,
+  // the three depths kept apart, and the plain-language guidance.
+  sections.push({ title: 'Evidence classification', rows: evidenceRegisterRows(result).map(([t, s, v, b]): Row => [t, `${s}: ${v}`, b]) });
+  sections.push({ title: 'Three depths (A regional guidance, B professional target, C actual completion)', rows: threeDepthRows(result).map(([d, o, s, v, b]): Row => [`${d}, ${o}`, `${s}: ${v}`, b]) });
+  sections.push({ title: 'What this means for you', rows: customerGuidanceLines(result).map(([h, lines]): Row => [h, lines.join(' '), '']) });
 
   // Guard: no "undefined" or "NaN" reaches a customer document.
   for (const s of sections) {

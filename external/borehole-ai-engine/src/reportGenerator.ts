@@ -20,6 +20,7 @@
 
 import { finalVerdict, salinityEvidence, salinityFromWaterQuality, modelledSalinityLabel, labSourceLabel, nearbyProvenance, chemEvidence, chemFromWaterQuality, chemCell, modelledChemLabel, labWaterResult, type ChemRisk } from './verdict';
 import { evidenceGate, provenanceText } from './evidenceGate';
+import { evidenceRegister, evidenceRegisterRows, threeDepths, threeDepthRows, customerGuidance, customerGuidanceLines } from './evidenceRegister';
 import { generateScreeningPdf, generateScreeningDocx, generateScreeningXlsx, screeningRows, screeningContent } from './screeningReport';
 import { locationStatusText, waterCheckStatusText, photoGpsConflictText } from './locationStatus';
 import { waterQualityStatus } from './waterQualityStatus';
@@ -1472,6 +1473,29 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       theme: 'grid',
     });
     y = lastY(6);
+
+    // 2026-12-03 (Pro upgrade, Phase 1): what this means for the customer, every
+    // finding with one evidence status, and the three depths kept apart.
+    for (const [title, head, body, widths] of [
+      ['WHAT THIS MEANS FOR YOU', ['Question', 'Answer'], customerGuidanceLines(result).map(([h, lines]) => [h, lines.join('\n')]), { 0: { cellWidth: 40, fontStyle: 'bold' } }],
+      ['EVIDENCE CLASSIFICATION', ['Finding', 'Status', 'Value', 'Source, coverage, date, assumptions'], evidenceRegisterRows(result).map((r) => [...r]), { 0: { cellWidth: 30 }, 1: { cellWidth: 22, fontStyle: 'bold' }, 2: { cellWidth: 45 } }],
+      ['THREE DEPTHS (A REGIONAL, B PROFESSIONAL TARGET, C ACTUAL COMPLETION)', ['Depth', 'Output', 'Status', 'Value', 'Basis'], threeDepthRows(result).map((r) => [...r]), { 0: { cellWidth: 24 }, 1: { cellWidth: 24 }, 2: { cellWidth: 20, fontStyle: 'bold' }, 3: { cellWidth: 36 } }],
+    ] as [string, string[], string[][], Record<number, any>][]) {
+      checkSpace(30);
+      doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.setTextColor(30, 41, 59);
+      doc.text(title, margin, y); y += 3;
+      autoTable(doc, {
+        startY: y,
+        head: [head],
+        body,
+        headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
+        bodyStyles: { fontSize: 6.5 },
+        columnStyles: widths,
+        margin: { left: margin, right: margin },
+        theme: 'grid',
+      });
+      y = lastY(6);
+    }
 
     // Time-series pumping-test analysis (2026-11-25): the same rows as the Pump Test tab.
     if (result.pumpTestTimeSeries?.rows?.length) {
@@ -11087,9 +11111,18 @@ export function jsonReportData(result: AnalysisResult): Record<string, unknown> 
     verification: (({ status, headline, coverage, grade, verified, notChecked, cannotConclude }) => ({ status, headline, coverage, grade, verified, notChecked, cannotConclude }))(verificationDisplay((result as any).verificationReport)),
   };
   const g = evidenceGate(result);
+  // 2026-12-03 (Pro upgrade, Phase 1): the evidence register, the three depths
+  // and the customer guidance, structured, in both report types.
+  const evidenceBlock = {
+    evidenceRegister: evidenceRegister(result),
+    threeDepths: threeDepths(result).map((t) => ({ quantity: t.quantity, slots: t.slots.map(({ range: _r, ...s }) => s) })),
+    regionalGuidance: (result as any).regionalGuidance ?? null,
+    whatThisMeansForYou: customerGuidance(result),
+  };
   if (screeningOnly(result)) {
     return redactModelledChemistry({
       report: { ...report, type: 'desktop screening: not a site assessment' },
+      ...evidenceBlock,
       screening: screeningContent(result),
       siteEvidence: result.siteEvidence ?? { depth: false, yield: false, methods: [] },
       fieldData: result.fieldData ?? null,
@@ -11116,6 +11149,7 @@ export function jsonReportData(result: AnalysisResult): Record<string, unknown> 
       },
     },
     ...result,
+    ...evidenceBlock,
     // A stored report from before 2026-11-26 is restated in the current wording.
     ...((result as any).verificationReport ? { verificationReport: normalizeVerificationReport((result as any).verificationReport) } : {}),
     // 2026-11-26: the trust score and grade only with full independent verification coverage.
