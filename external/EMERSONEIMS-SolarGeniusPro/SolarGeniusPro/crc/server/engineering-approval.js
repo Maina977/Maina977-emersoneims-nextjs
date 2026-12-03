@@ -442,9 +442,15 @@ function cableAmpacityDerated({
   const ambientPvc = { 10:1.22, 15:1.17, 20:1.12, 25:1.06, 30:1.00, 35:0.94, 40:0.87, 45:0.79, 50:0.71, 55:0.61, 60:0.50 };
   const ambientXlpe = { 10:1.15, 15:1.12, 20:1.08, 25:1.04, 30:1.00, 35:0.96, 40:0.91, 45:0.87, 50:0.82, 55:0.76, 60:0.71, 65:0.65, 70:0.58, 75:0.50, 80:0.41 }; // 80 °C row added 2026-12-03 (review of 1ff774d8, S2)
   const ambTable = insulationType === 'PVC' ? ambientPvc : ambientXlpe;
-  // round to nearest tabulated 5°C
-  const tk = Math.max(10, Math.min(75, Math.round(ambientC / 5) * 5));
-  const ambientCorrFactor = ambTable[tk] || 1.0;
+  // The next tabulated temperature AT OR ABOVE the site's, and no rating above the top row, as
+  // lib/solar-genius/server/engineering-approval.js (review of f204ded1, R1: this copy rounded to
+  // the nearest row and clamped at 75 °C, so 32 °C read the 30 °C row and the 80 °C row was never used).
+  const tempRows = Object.keys(ambTable).map(Number).sort((a, b) => a - b);
+  const tk = tempRows.find((t) => t >= ambientC);
+  if (tk === undefined) {
+    throw new Error(`${ambientC} °C is above the ${insulationType} ambient table (max ${tempRows[tempRows.length - 1]} °C): this insulation has no usable rating there.`);
+  }
+  const ambientCorrFactor = ambTable[Math.max(tempRows[0], tk)];
 
   // ----- Grouping correction (IEC 60364-5-52 Table B.52.17) -----
   const groupingTable = { 1:1.00, 2:0.80, 3:0.70, 4:0.65, 5:0.60, 6:0.57, 7:0.54, 8:0.52, 9:0.50, 12:0.45, 16:0.41, 20:0.38 };
