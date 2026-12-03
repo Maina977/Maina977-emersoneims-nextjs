@@ -13,6 +13,8 @@
  *  5. SYNTHETIC records (generated from the formulas) for the joint fits and entry validation.
  */
 import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 // Joint fits take a few seconds each; explicit timeout so a loaded machine does not fail them (CA-41).
 vi.setConfig({ testTimeout: 120000 });
@@ -21,6 +23,7 @@ import dalem from '../fixtures/dalem.json';
 import ok from '../fixtures/oude-korendijk.json';
 import {
   analyzeTimeSeriesPumpTest, hantushW, theisDrawdown, aicc, validateTimeSeries, JOINT_LEAKY, JOINT_THEIS, LEAKY_T_TOLERANCE,
+  t975, thinLogSpaced, MAX_FIT_READINGS_PER_RECORD,
   type PumpTestTimeSeries, type ObservationWellRecord,
 } from '@/external/borehole-ai-engine/src/pumpTestTimeSeries';
 
@@ -293,5 +296,100 @@ describe('5. SYNTHETIC records: joint fits recover the generating values, and no
     // without further wells the stored value is unchanged (no empty field added)
     const plain = validateTimeSeries(base);
     expect(plain.ok && 'otherObservationWells' in plain.value).toBe(false);
+  });
+});
+
+// ── Independent review of fab47d50 (2026-12-03): S1, S2, S3, N1 ──
+describe('review S1: further observation wells after the pump stopped, and flat further wells, are refused', () => {
+  const base = (): PumpTestTimeSeries => ({
+    rate_m3h: 20, rateChanges: [], pumpingStopped_min: 120, recovery: [],
+    readings: [1, 2, 5, 10, 30, 60, 120].map((t) => ({ t_min: t, s_m: Number(theisDrawdown(480, 150, 2e-4, 20, t).toFixed(4)) })),
+    observationDistance_m: 20, pumpIntakeDepth_m: null, staticWaterLevel_m: 5,
+  });
+  it('a further-well reading after the pump stop is refused as recovery, with a reason', () => {
+    const v = validateTimeSeries({ ...base(), otherObservationWells: [{ r_m: 60, readings: [1, 5, 10, 30, 60, 120, 180].map((t) => ({ t_min: t, s_m: Number(theisDrawdown(480, 150, 2e-4, 60, Math.min(t, 120)).toFixed(4)) })) }] });
+    expect(v.ok).toBe(false);
+    expect(v.errors.join(' ')).toMatch(/Further observation well 1, reading 7: time 180 min is after the pump stopped \(120 min\)\. Readings after the stop are recovery/);
+  });
+  it('a further well whose drawdown never changes is refused (CA-40 rule on every well)', () => {
+    const v = validateTimeSeries({ ...base(), otherObservationWells: [{ r_m: 60, readings: [1, 5, 10, 30, 60, 120].map((t) => ({ t_min: t, s_m: 0.2 })) }] });
+    expect(v.errors.join(' ')).toMatch(/Further observation well 1: every drawdown reading is 0\.2 m: the drawdown does not change with time/);
+  });
+  it('a further well read past the main record\'s last reading (no stop time entered) is warned about', () => {
+    const b = { ...base(), pumpingStopped_min: null };
+    const v = validateTimeSeries({ ...b, otherObservationWells: [{ r_m: 60, readings: [1, 5, 10, 30, 60, 240].map((t) => ({ t_min: t, s_m: Number(theisDrawdown(480, 150, 2e-4, 60, t).toFixed(4)) })) }] });
+    expect(v.ok).toBe(true);
+    expect(v.warnings.join(' ')).toMatch(/Further observation well 1 has readings after the last reading of the main record \(240 min vs 120 min\)/);
+  });
+});
+
+describe('review S2: 95 % intervals use Student t(0.975, n - k)', () => {
+  it('t975 matches standard values (exact for 1 and 2 degrees of freedom; Cornish-Fisher above 10 to 1e-3)', () => {
+    expect(t975(1)).toBeCloseTo(12.7062, 3);
+    expect(t975(2)).toBeCloseTo(4.3027, 3);
+    expect(t975(3)).toBeCloseTo(3.1824, 3);
+    expect(t975(10)).toBeCloseTo(2.2281, 3);
+    expect(Math.abs(t975(11) - 2.2010)).toBeLessThan(1e-3);
+    expect(Math.abs(t975(20) - 2.0860)).toBeLessThan(1e-3);
+    expect(Math.abs(t975(30) - 2.0423)).toBeLessThan(1e-3);
+    expect(Math.abs(t975(120) - 1.9799)).toBeLessThan(1e-3);
+  });
+  it('every 95 % fit interval in the engine uses t975 (no z = 1.96 left), and the T interval of a short record is wider for it', () => {
+    const src = readFileSync(join(process.cwd(), 'external', 'borehole-ai-engine', 'src', 'pumpTestTimeSeries.ts'), 'utf8');
+    expect(src).not.toMatch(/const z = 1\.96|1\.96 \* Math\.sqrt/);
+    expect((src.match(/t975\(n - (2|3|k)\)/g) ?? []).length).toBeGreaterThanOrEqual(4);
+    // 7 readings, 3 parameters: t(0.975, 4) = 2.776 is 42 % wider than 1.96
+    expect(t975(4) / 1.96).toBeGreaterThan(1.4);
+  });
+});
+
+describe('review S3: long logger records are thinned in log time for the fits; fast and unchanged within tolerance', () => {
+  it('thinLogSpaced keeps first and last, is increasing, at most the target, and leaves short records whole', () => {
+    const t = Array.from({ length: 1440 }, (_, i) => i + 1);
+    const ix = thinLogSpaced(t, 100);
+    expect(ix[0]).toBe(0);
+    expect(ix[ix.length - 1]).toBe(1439);
+    expect(ix.length).toBeLessThanOrEqual(101);
+    expect(ix.length).toBeGreaterThan(60); // early readings are dense in log time, so some targets share a reading
+    for (let k = 1; k < ix.length; k++) expect(ix[k]).toBeGreaterThan(ix[k - 1]);
+    expect(thinLogSpaced([1, 2, 3], 100)).toEqual([0, 1, 2]);
+    expect(MAX_FIT_READINGS_PER_RECORD).toBe(100);
+  });
+
+  it('Dalem thinned to 8 readings per well: T and S within 2 %, c within 10 %, still diagnosed', () => {
+    const full = analyzeTimeSeriesPumpTest(dalemSeries('P90', ['P30', 'P60', 'P120']));
+    const thin = analyzeTimeSeriesPumpTest(dalemSeries('P90', ['P30', 'P60', 'P120']), { maxFitReadingsPerRecord: 8 });
+    expect(thin.multiWell!.fitReadings).toBeLessThan(full.multiWell!.fitReadings);
+    expect(thin.multiWell!.diagnosed).toBe(true);
+    expect(Math.abs(rel(thin.multiWell!.leaky!.T_m2d, full.multiWell!.leaky!.T_m2d))).toBeLessThan(0.02);
+    expect(Math.abs(rel(thin.multiWell!.leaky!.S, full.multiWell!.leaky!.S))).toBeLessThan(0.02);
+    expect(Math.abs(rel(thin.multiWell!.leaky!.c_days, full.multiWell!.leaky!.c_days))).toBeLessThan(0.1);
+    expect(thin.rows.find((r) => r[0] === 'Joint Theis fit (observation wells together): T')![2]).toMatch(/fitted to \d+ spaced evenly in log time/);
+  });
+
+  it('3 wells × 1440 one-minute readings (synthetic leaky): generating values recovered; fit time recorded (target < 2 s; measured 1.4 s on the development laptop)', () => {
+    const Q = 480;
+    const sl = (r: number, t: number) => (Q / (4 * Math.PI * 150)) * hantushW((r * r * 2e-4) / (4 * 150 * (t / 1440)), r / 500);
+    const tt = Array.from({ length: 1440 }, (_, i) => i + 1);
+    const rec = (r: number) => tt.map((t) => ({ t_min: t, s_m: Number(sl(r, t).toFixed(4)) }));
+    const t0 = performance.now();
+    const a = analyzeTimeSeriesPumpTest({ rate_m3h: 20, rateChanges: [], pumpingStopped_min: null, recovery: [], readings: rec(20), observationDistance_m: 20, pumpIntakeDepth_m: null, staticWaterLevel_m: 5, otherObservationWells: [{ r_m: 50, readings: rec(50) }, { r_m: 100, readings: rec(100) }] });
+    const ms = performance.now() - t0;
+    expect(a.multiWell!.readings).toBe(4320);
+    expect(a.multiWell!.fitted).toHaveLength(4320); // every reading shown
+    expect(a.multiWell!.fitReadings).toBeLessThanOrEqual(303);
+    expect(Math.abs(rel(a.multiWell!.leaky!.T_m2d, 150))).toBeLessThan(0.01);
+    expect(Math.abs(rel(a.multiWell!.leaky!.L_m, 500))).toBeLessThan(0.01);
+    // Generous bound so a loaded test machine does not fail it; before the review it took about 150 s.
+    expect(ms).toBeLessThan(10000);
+  });
+});
+
+describe('review N1: diagnosed and possible statements name the other causes of late flattening', () => {
+  it('Dalem joint (diagnosed) and the single 60 m record (possible)', () => {
+    const j = analyzeTimeSeriesPumpTest(dalemSeries('P90', ['P30', 'P60', 'P120']));
+    expect(j.multiWell!.statement).toMatch(/recharge boundary .*delayed yield .*partial penetration .*drift in the readings; the leaky interpretation needs a semi-confining layer/);
+    const p = analyzeTimeSeriesPumpTest(dalemSeries('P60', []));
+    expect(p.leakage!.statement).toMatch(/^LEAKAGE POSSIBLE.*recharge boundary/);
   });
 });
