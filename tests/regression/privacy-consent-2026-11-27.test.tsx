@@ -302,7 +302,9 @@ describe('route changes are sent only with consent', () => {
     const { rerender } = render(<GoogleTagsRouteChange />);
     pathname = '/generators'; rerender(<GoogleTagsRouteChange />);
     pathname = '/solar'; rerender(<GoogleTagsRouteChange />);
-    // CA-54: hash-route changes are the one page_view the site's code sends.
+    // CA-54: hash-route changes are the one page_view the site's code sends,
+    // and only once this tab's own tags were started (a GA4 config queued).
+    w.dataLayer = [['config', GA4_IDS[0], { send_page_view: true }]];
     window.history.replaceState(null, '', '/solar-genius-pro#/calculator');
     const hash = createHashRouteViewTracker(0);
     hash.observe();

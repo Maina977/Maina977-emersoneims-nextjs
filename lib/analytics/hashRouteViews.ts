@@ -39,7 +39,8 @@
  *
  * CONSENT: nothing is sent, or even queued, unless isConsentGranted() is true
  * at the moment of sending (Accept All, and not withdrawn in this tab or any
- * other). A stopped page (haltGoogleTransmission) also makes isConsentGranted
+ * other) AND this tab's own tags were started (tagsStartedInThisTab; an Accept
+ * made only in another tab starts nothing here, so nothing is queued here). A stopped page (haltGoogleTransmission) also makes isConsentGranted
  * false, and its window.gtag is a no-op. This module never loads the library,
  * never grants, never writes storage or cookies.
  */
@@ -62,6 +63,27 @@ export function isHashRoute(href: string): boolean {
   return i >= 0 && href.charAt(i + 1) === '/';
 }
 
+/**
+ * CA-54 review N1: true only when THIS tab's own tags were started, i.e. a GA4
+ * config is in this page's queue. The inline script in GoogleTags.tsx queues
+ * the configs only with consent given in or for this page load (a returning
+ * accepted visitor at load, or Accept pressed in this tab), and never on an
+ * Accept made in another tab. Without this, a tab where only ANOTHER tab
+ * accepted (isConsentGranted() reads the shared stored choice) would push a
+ * page_view into its local, never-loaded queue. A withdrawal's stop takes the
+ * configs out of a not-yet-read queue and isConsentGranted() is false while
+ * stopped; a same-tab re-accept puts them back.
+ */
+export function tagsStartedInThisTab(): boolean {
+  if (typeof window === 'undefined') return false;
+  const dl = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
+  if (!Array.isArray(dl)) return false;
+  return dl.some((item) => {
+    const a = item && typeof item === 'object' && 'length' in (item as object) ? Array.from(item as ArrayLike<unknown>) : null;
+    return !!a && a[0] === 'config' && GA4_IDS.includes(a[1] as string);
+  });
+}
+
 export interface VirtualPageView {
   page_location: string;
   page_referrer: string;
@@ -75,6 +97,7 @@ export interface VirtualPageView {
 export function sendGa4PageView(view: VirtualPageView): boolean {
   if (typeof window === 'undefined' || GA4_IDS.length === 0) return false;
   if (!isConsentGranted()) return false;
+  if (!tagsStartedInThisTab()) return false;
   const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
   if (typeof gtag !== 'function') return false;
   gtag('event', 'page_view', { send_to: [...GA4_IDS], ...view });

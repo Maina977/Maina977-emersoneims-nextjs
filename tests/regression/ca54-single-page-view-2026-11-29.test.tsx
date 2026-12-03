@@ -25,12 +25,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { render } from '@testing-library/react';
 import GoogleTagsRouteChange from '@/components/analytics/GoogleTagsRouteChange';
 import { GA4_IDS, GOOGLE_ADS_ID } from '@/lib/analytics/ids';
-import { applyConsentChoice } from '@/lib/compliance/googleConsent';
+import { CONSENT_CHANNEL_NAME, applyConsentChoice, installCrossTabConsentSync } from '@/lib/compliance/googleConsent';
 import {
   HASH_ROUTE_VIEW_DELAY_MS,
   createHashRouteViewTracker,
   isHashRoute,
   sendGa4PageView,
+  tagsStartedInThisTab,
   withoutFragment,
 } from '@/lib/analytics/hashRouteViews';
 
@@ -141,6 +142,8 @@ describe('hash-route changes: exactly one page_view per change, GA4 properties o
 
   function accepted() {
     window.localStorage.setItem('cookie-consent', 'accepted');
+    // This tab's tags were started (what the inline script queues with consent).
+    w.dataLayer = [['config', GA4_IDS[0], { send_page_view: true }]];
     const calls: unknown[][] = [];
     w.gtag = (...a: unknown[]) => { calls.push(a); };
     return calls;
@@ -289,5 +292,106 @@ describe('consent: the hash-route sender is inert without it (CA-53 semantics un
     window.dispatchEvent(new StorageEvent('storage', { key: 'cookie-consent', newValue: 'withdrawn', oldValue: 'accepted', storageArea: window.localStorage }));
     window.history.pushState(null, '', '/#/quote-check'); t.observe();
     expect(calls.filter((a) => a[1] === 'page_view')).toHaveLength(0);
+  });
+});
+
+/*
+ * CA-54 review S1: a hash-route change is pending (the 1000 ms debounce) when
+ * the visitor withdraws, here or in another tab. When the timer fires, nothing
+ * is sent to the running library and nothing is queued. Guards against the
+ * consent check ever moving from send time to observe time.
+ */
+describe('review S1: withdrawal while a hash-route page_view is pending', () => {
+  type Way = 'same tab' | 'another tab: storage event' | 'another tab: BroadcastChannel';
+  let other: BroadcastChannel | null = null;
+  afterEach(() => { other?.close(); other = null; });
+
+  async function measuringWithPendingView() {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    window.localStorage.setItem('cookie-consent', 'accepted');
+    await runInline();
+    installCrossTabConsentSync();
+    (w.__eimsLoadGtag as (now?: boolean) => void)(true);
+    expect(tagsStartedInThisTab()).toBe(true);
+    // Stand-in for the running library's gtag, to see what it is told.
+    const calls: unknown[][] = [];
+    const queueGtag = w.gtag!;
+    w.gtag = (...a: unknown[]) => { calls.push(a); queueGtag(...a); };
+    window.history.replaceState(null, '', '/solar-genius-pro#/calculator');
+    const t = createHashRouteViewTracker();
+    t.observe();
+    window.history.pushState(null, '', '/solar-genius-pro#/quote-check');
+    t.observe();
+    vi.advanceTimersByTime(HASH_ROUTE_VIEW_DELAY_MS - 500);
+    expect(calls.filter((a) => a[1] === 'page_view')).toHaveLength(0); // still pending
+    return calls;
+  }
+
+  it.each<Way>(['same tab', 'another tab: storage event', 'another tab: BroadcastChannel'])('%s: withdraw within 999 ms, timer fires: nothing sent or queued', async (way) => {
+    const calls = await measuringWithPendingView();
+    if (way === 'same tab') applyConsentChoice('withdrawn');
+    else if (way === 'another tab: storage event') {
+      window.localStorage.setItem('cookie-consent', 'withdrawn');
+      window.dispatchEvent(new StorageEvent('storage', { key: 'cookie-consent', newValue: 'withdrawn', oldValue: 'accepted', storageArea: window.localStorage }));
+    } else {
+      other = new BroadcastChannel(CONSENT_CHANNEL_NAME);
+      window.localStorage.setItem('cookie-consent', 'withdrawn');
+      other.postMessage({ type: 'eims-consent', choice: 'withdrawn' });
+      // Delivered on a real macrotask (setImmediate is not faked here).
+      for (let i = 0; i < 500 && !w.__eimsGtagHalt; i++) await new Promise((r) => setImmediate(r));
+    }
+    expect(w.__eimsGtagHalt).toBeDefined();
+    const queued = (w.dataLayer || []).length;
+    vi.advanceTimersByTime(5000);
+    expect(calls.filter((a) => a[1] === 'page_view')).toHaveLength(0);
+    expect(pageViewEvents()).toHaveLength(0);
+    expect((w.dataLayer || []).length).toBe(queued);
+  });
+
+  it('control: without the withdrawal the same pending view is sent once when the timer fires', async () => {
+    const calls = await measuringWithPendingView();
+    vi.advanceTimersByTime(500);
+    expect(calls.filter((a) => a[1] === 'page_view')).toHaveLength(1);
+  });
+});
+
+/*
+ * CA-54 review N1: Accept recorded only in ANOTHER tab. isConsentGranted()
+ * reads the shared stored choice, but this tab's tags were never started (by
+ * design an Accept elsewhere starts nothing here), so a hash-route change must
+ * not put a page_view into this tab's local queue either.
+ */
+describe('review N1: a tab where only another tab accepted queues nothing', () => {
+  it('hash-route change after another tab accepts: no page_view queued, no library; Accept in this tab then sends', async () => {
+    await runInline();
+    installCrossTabConsentSync();
+    window.localStorage.setItem('cookie-consent', 'accepted');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'cookie-consent', newValue: 'accepted', oldValue: null, storageArea: window.localStorage }));
+    expect(tagsStartedInThisTab()).toBe(false);
+    window.history.replaceState(null, '', '/solar-genius-pro#/calculator');
+    const t = createHashRouteViewTracker(0);
+    t.observe();
+    const n = (w.dataLayer || []).length;
+    window.history.pushState(null, '', '/solar-genius-pro#/quote-check'); t.observe();
+    expect(sendGa4PageView({ page_location: 'x', page_referrer: 'y', page_title: 'z' })).toBe(false);
+    expect((w.dataLayer || []).length).toBe(n);
+    expect(pageViewEvents()).toHaveLength(0);
+    expect(document.querySelectorAll('script[src]')).toHaveLength(0);
+    // Positive control: Accept pressed in THIS tab starts its tags; the next change is sent.
+    applyConsentChoice('accepted');
+    expect(tagsStartedInThisTab()).toBe(true);
+    window.history.pushState(null, '', '/solar-genius-pro#/report'); t.observe();
+    expect(pageViewEvents()).toHaveLength(1);
+    expect(pageViewEvents()[0][2]).toMatchObject({ page_location: `${window.location.origin}/solar-genius-pro#/report` });
+  });
+
+  it('returning accepted visitor: tags started at load, so hash views are sent', async () => {
+    window.localStorage.setItem('cookie-consent', 'accepted');
+    await runInline();
+    expect(tagsStartedInThisTab()).toBe(true);
+    const t = createHashRouteViewTracker(0);
+    t.observe();
+    window.history.pushState(null, '', '/#/quote-check'); t.observe();
+    expect(pageViewEvents()).toHaveLength(1);
   });
 });
