@@ -956,7 +956,8 @@ function auditIntegrityRegressions(result: AnalysisResult): AuditCheck {
 // reconciled at source, a report whose sections disagree by more than ~1.6× MUST
 // NOT export. Same rule for transmissivity across engines (aquifer sim vs
 // advanced-geophysics/provenance differing by orders of magnitude).
-function auditCrossEngineReconciliation(result: AnalysisResult): AuditCheck {
+/** Exported for direct tests (2026-12-03). */
+export function auditCrossEngineReconciliation(result: AnalysisResult): AuditCheck {
   const base = {
     id: 18,
     name: 'Cross-Engine Value Reconciliation',
@@ -972,14 +973,42 @@ function auditCrossEngineReconciliation(result: AnalysisResult): AuditCheck {
     r.drillDecision?.expectedYield_m3hr ?? r.estimatedYield ?? NaN,
   );
   const designYield = Number(r.wellDesign?.drawdown?.designPumpingRate_m3hr ?? NaN);
+  // Measured evidence (2026-12-03): a field pumping test's tested rate governs. The engine
+  // designs to it (wellDesignEngine measuredTestedRate_m3hr), so the executive and design
+  // rates agree; any remaining split is a wiring fault and stays blocked, with a message
+  // that names the measured rate as the one to keep.
+  const pt = r.fieldData?.pumpTest;
+  const measuredRate = Number(pt?.sustainableYieldM3Hr ?? NaN);
+  const hasMeasured = Number.isFinite(measuredRate) && measuredRate > 0;
   if (Number.isFinite(govYield) && Number.isFinite(designYield) && govYield > 0 && designYield > 0) {
     const ratio = Math.max(govYield, designYield) / Math.min(govYield, designYield);
     if (ratio > 1.6) {
-      violations.push(
-        `Executive yield ${govYield.toFixed(1)} m³/hr contradicts the well-design/pump rate ${designYield.toFixed(2)} m³/hr (${ratio.toFixed(1)}× apart). ` +
-        `The aquifer-limited design rate must become the ONE governing yield fed to the executive, costs, pump and revenue — the report may not advertise a yield the borehole cannot sustain.`,
+      violations.push(hasMeasured
+        ? `Executive yield ${govYield.toFixed(1)} m³/hr and the well-design/pump rate ${designYield.toFixed(2)} m³/hr disagree (${ratio.toFixed(1)}× apart) although a pumping test measured ${measuredRate} m³/hr. ` +
+          `The measured tested rate must govern the executive, the pump and the well design; a modelled figure may not replace it.`
+        : `Executive yield ${govYield.toFixed(1)} m³/hr contradicts the well-design/pump rate ${designYield.toFixed(2)} m³/hr (${ratio.toFixed(1)}× apart). ` +
+          `The aquifer-limited design rate must become the ONE governing yield fed to the executive, costs, pump and revenue — the report may not advertise a yield the borehole cannot sustain.`,
       );
     }
+  }
+  // A tested rate may govern the design only after a long-enough test (review B1, 2026-12-03).
+  const gov = r.wellDesign?.drawdown?.measuredRateGovernance;
+  const needH = Number(gov?.requiredHours ?? 24);
+  if (gov?.governs === true && !(Number(gov.testDuration_h) >= needH)) {
+    violations.push(`The design uses the tested rate ${gov.testedRate_m3hr} m³/hr as the long-term rate, but the test lasted ${gov.testDuration_h ?? 'an unknown time'} h (at least ${needH} h needed). The aquifer-limited design rate must govern until a long-enough test exists.`);
+  }
+  // Two MEASURED values that disagree: the stored tested rate vs the rate in its own timed record.
+  const tsRate = Number(pt?.timeSeries?.rate_m3h ?? NaN);
+  if (hasMeasured && Number.isFinite(tsRate) && tsRate > 0 && Math.abs(tsRate - measuredRate) / Math.min(tsRate, measuredRate) > 0.05) {
+    violations.push(`Two measured pumping rates disagree: the test summary says ${measuredRate} m³/hr but its timed readings were taken at ${tsRate} m³/hr. Correct the field entry; neither value can govern until they agree.`);
+  }
+  // A modelled yield presented as measured, or a measured yield described as modelled.
+  const yProv = (r.wellDesign?.dataProvenance ?? []).find((p: any) => p?.parameter === 'Estimated yield');
+  if (yProv?.source === 'field_measured' && !pt) {
+    violations.push('The well design labels its yield "field measured" but no pumping test was entered: a modelled yield may not be presented as measured.');
+  }
+  if (yProv?.source === 'field_measured' && pt && /image analysis|satellite|regional (borehole|database)|NOT field-measured/i.test(String(yProv.note ?? ''))) {
+    violations.push(`The well design labels its yield "field measured" but describes it as a model estimate ("${String(yProv.note).slice(0, 80)}…"): the measured figure must carry its field source.`);
   }
 
   // ── TRANSMISSIVITY: aquifer simulation vs any second engine estimate ──

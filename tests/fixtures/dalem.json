@@ -1,0 +1,296 @@
+{
+ "title": "Pumping test 'Dalem' (De Ridder 1961), as published in Kruseman & de Ridder (1994), 2nd ed., ILRI Publication 47: leaky aquifer",
+ "source": {
+  "book": "Kruseman, G.P. and de Ridder, N.A. (1994). Analysis and Evaluation of Pumping Test Data, 2nd ed. ILRI Publication 47, Wageningen. AquaKnow copy (2000 reprint).",
+  "bookUrl": "https://aquaknow.jrc.ec.europa.eu/sites/default/files/Kruseman%20-%201994%20-%20Analysis%20and%20evaluation%20of%20pumping%20test%20data.pdf",
+  "pdfSha256": "8035b30377eb07e17ce671570dd7d3b987e843c59478ff6ee86e2b5aa4fec069",
+  "dataTable": "Table 4.2, p. 84: corrected drawdowns of the piezometers at 30, 60, 90 and 120 m (all at 14 m depth); times in days",
+  "site": "Section 4.2.1 and Example 4.3 (pp. 83-84): Q = 761 m3/d; the data are corrected drawdowns (tidal correction).",
+  "originalData": "De Ridder, N.A. (1961). Inst. Land and Water Management Research, Wageningen (cited by Kruseman & de Ridder).",
+  "machineReadableCopy": "timflow (MIT licence, Copyright 2026 timflow-org), docs/transient/04pumpingtests/data/dalem_p30.txt, dalem_p60.txt, dalem_p90.txt, dalem_p120.txt, https://github.com/timflow-org/timflow (head in m, negative = drawdown)",
+  "sha256": {
+   "dalem_p30.txt": "225b44964e677d64432ac17d588c3745d83c26c92c8a1568bd1e2b20a964296e",
+   "dalem_p60.txt": "b34a9abadec7a2b389210436ffd519262129c8682d4909d4a3bac9f9166069b8",
+   "dalem_p90.txt": "1960357654fb3e2ba31a827c0ea93fc58c38238374de619859e53d6b1c795b63",
+   "dalem_p120.txt": "25f6c56854e91aac24d48aeb6ff90b7c4a5edb76dbeb17bb4de2b51bad51b679"
+  },
+  "crossCheck": "2026-11-29: every time and drawdown of the four files was compared with the text layer of Table 4.2 (p. 84) of the AquaKnow PDF. Identical except one time: dalem_p120.txt gives 0.2300 d for the reading of 0.125 m, the book prints 2.50 x 10^-1 d. The book value (0.25 d) is used here; the other piezometers are read at 0.250 d in the same row of the table."
+ },
+ "Q_m3d": 761,
+ "piezometers": {
+  "P30": {
+   "r_m": 30,
+   "depth_m": 14,
+   "readings_t_days_s_m": [
+    [
+     0.0153,
+     0.138
+    ],
+    [
+     0.0181,
+     0.141
+    ],
+    [
+     0.0229,
+     0.15
+    ],
+    [
+     0.0292,
+     0.156
+    ],
+    [
+     0.0361,
+     0.163
+    ],
+    [
+     0.0458,
+     0.171
+    ],
+    [
+     0.066,
+     0.18
+    ],
+    [
+     0.0868,
+     0.19
+    ],
+    [
+     0.125,
+     0.201
+    ],
+    [
+     0.167,
+     0.21
+    ],
+    [
+     0.208,
+     0.217
+    ],
+    [
+     0.25,
+     0.22
+    ],
+    [
+     0.292,
+     0.224
+    ],
+    [
+     0.333,
+     0.228
+    ]
+   ]
+  },
+  "P60": {
+   "r_m": 60,
+   "depth_m": 14,
+   "readings_t_days_s_m": [
+    [
+     0.0188,
+     0.081
+    ],
+    [
+     0.0236,
+     0.089
+    ],
+    [
+     0.0299,
+     0.094
+    ],
+    [
+     0.0368,
+     0.101
+    ],
+    [
+     0.0472,
+     0.109
+    ],
+    [
+     0.0667,
+     0.12
+    ],
+    [
+     0.0882,
+     0.127
+    ],
+    [
+     0.125,
+     0.137
+    ],
+    [
+     0.167,
+     0.148
+    ],
+    [
+     0.208,
+     0.155
+    ],
+    [
+     0.25,
+     0.158
+    ],
+    [
+     0.292,
+     0.16
+    ],
+    [
+     0.333,
+     0.164
+    ]
+   ]
+  },
+  "P90": {
+   "r_m": 90,
+   "depth_m": 14,
+   "readings_t_days_s_m": [
+    [
+     0.0243,
+     0.069
+    ],
+    [
+     0.0306,
+     0.077
+    ],
+    [
+     0.0375,
+     0.083
+    ],
+    [
+     0.0468,
+     0.091
+    ],
+    [
+     0.0674,
+     0.1
+    ],
+    [
+     0.0896,
+     0.109
+    ],
+    [
+     0.125,
+     0.12
+    ],
+    [
+     0.167,
+     0.129
+    ],
+    [
+     0.208,
+     0.136
+    ],
+    [
+     0.25,
+     0.141
+    ],
+    [
+     0.292,
+     0.142
+    ],
+    [
+     0.333,
+     0.143
+    ]
+   ]
+  },
+  "P120": {
+   "r_m": 120,
+   "depth_m": 14,
+   "readings_t_days_s_m": [
+    [
+     0.025,
+     0.057
+    ],
+    [
+     0.0313,
+     0.063
+    ],
+    [
+     0.0382,
+     0.068
+    ],
+    [
+     0.05,
+     0.075
+    ],
+    [
+     0.0681,
+     0.086
+    ],
+    [
+     0.0903,
+     0.092
+    ],
+    [
+     0.125,
+     0.105
+    ],
+    [
+     0.167,
+     0.113
+    ],
+    [
+     0.208,
+     0.122
+    ],
+    [
+     0.25,
+     0.125
+    ],
+    [
+     0.292,
+     0.127
+    ],
+    [
+     0.333,
+     0.129
+    ]
+   ]
+  }
+ },
+ "published": {
+  "walton_P90": {
+   "where": "Example 4.3, pp. 83-84 (Figure 4.6)",
+   "method": "Walton type-curve match, piezometer at 90 m: r/L = 0.1; match point W = 1, 1/u = 100, s = 0.035 m, t = 0.22 d",
+   "KD_m2d": 1731,
+   "rOverL": 0.1,
+   "L_m": 900,
+   "c_d": 468,
+   "S_fromMatchPoint": 0.00188,
+   "S_note": "S computed here from the book's stated match point and Equation 4.7: 4 x 1731 x 0.22 x 0.01 / 90^2 = 1.88e-3"
+  },
+  "inflection_P90": {
+   "where": "Example 4.4, pp. 86-88 (Figure 4.7)",
+   "method": "Hantush inflection-point method, piezometer at 90 m",
+   "KD_m2d": 1665,
+   "rOverL": 0.15,
+   "L_m": 600,
+   "S": 0.0017,
+   "c_d_computed": 216,
+   "c_note": "c = L^2/KD = 600^2/1665 = 216 d, computed here from the book's L and KD"
+  },
+  "inflection_all": {
+   "where": "Example 4.5, pp. 88-90 (Figures 4.8, 4.9; Table 4.3)",
+   "method": "Hantush inflection-point method, all four piezometers",
+   "KD_m2d": 1883,
+   "L_m": 1043,
+   "S": 0.0016,
+   "c_d_computed": 578,
+   "c_note": "c = 1043^2/1883 = 578 d, computed here"
+  },
+  "unsteadyRange_KD_m2d": [
+   1665,
+   1883
+  ]
+ },
+ "independentLeastSquares": {
+  "where": "timflow documentation notebook leaky1_dalem.ipynb (MIT), unweighted joint fit of the four piezometers with the same model (leaky aquifer, no aquitard storage)",
+  "aquiferThickness_m": 37,
+  "kaq_m_d": 45.331872,
+  "Saq_per_m": 4.8e-05,
+  "c_d": 331.163422,
+  "rmse_m": 0.00592,
+  "KD_m2d_computed": 1677,
+  "S_computed": 0.00177,
+  "note": "KD = kaq x 37 m = 1677 m2/d; S = Ss x 37 m. The notebook's printed Ss is rounded to 4.8e-5 (its comparison table gives 4.762e-5, i.e. S = 1.76e-3). The timflow file for p120 has the 0.23 d time noted above."
+ }
+}

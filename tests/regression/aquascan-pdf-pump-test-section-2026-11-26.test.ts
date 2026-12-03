@@ -96,6 +96,7 @@ describe('governing PDF, section 27 (pump test)', () => {
     expect(pdf).toContain('INSUFFICIENT EVIDENCE');
     expect(pdf).toContain('Records needed for a defensible pumping-test interpretation:');
     expect(pdf).not.toContain('27. Pump Test Analysis (Theis / Cooper-Jacob)');
+    expect(pdf).not.toContain('27. Pump Test Analysis (Theis / Cooper-Jacob / Hantush-Jacob leaky)');
     expect(pdf).not.toContain('No field pump test has been conducted');
     expect(pdf).not.toMatch(/Transmissivity[^\n]*m²\/day|Storativity[^\n]*\d|Safe yield[^\n]*\d/i);
   });
@@ -107,13 +108,46 @@ describe('governing PDF, section 27 (pump test)', () => {
     pdfText.length = 0;
     await generatePDFReport(r, 'professional');
     const pdf = pdfText.join('\n');
-    const at = pdf.indexOf('27. Pump Test Analysis (Theis / Cooper-Jacob)');
+    // Title extended 2026-11-29 (CA-11) to name the leaky-aquifer analysis.
+    const at = pdf.indexOf('27. Pump Test Analysis (Theis / Cooper-Jacob / Hantush-Jacob leaky)');
     expect(at).toBeGreaterThan(-1);
     const s27 = pdf.slice(at);
     for (const row of r.pumpTestTimeSeries!.rows) expect(s27, row[0]).toContain(row[0]);
     expect(s27).toContain('120 m²/day');
+    expect(s27).toContain('none was diagnosed');
+    expect(s27).toContain('[Measured] = as entered from the test record; [Modelled estimate] = calculated by AquaScan');
     expect(pdf).not.toContain('SINGLE READING: INSUFFICIENT EVIDENCE');
     expect(pdf).not.toContain('No field pump test has been conducted');
+  });
+
+  it('(b2) a leaky time series with four observation wells (SYNTHETIC Hantush-Jacob record): section 27 carries the leaky results, labelled', async () => {
+    // SYNTHETIC: T 120 m²/day, S 2e-4, leakage factor L 400 m, Q 20 m³/h (as in (b)); wells at 30, 60, 90, 120 m.
+    const W = (u: number, b: number) => { const a = Math.log(Math.max(u, 1e-14)), e = Math.log(60), h = 1e-3; let s = 0; for (let x = a; x < e; x += h) { const y = Math.exp(x + h / 2); s += Math.exp(-y - (b * b) / (4 * y)) * h; } return s; };
+    const sl = (r: number, t: number) => ((20 * 24) / (4 * Math.PI * 120)) * W((r * r * 2e-4) / (4 * 120 * (t / 1440)), r / 400);
+    const tt = [1, 2, 3, 5, 7, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720, 960, 1440];
+    const rd = (r: number) => tt.map((t) => ({ tMin: t, value: Math.round(sl(r, t) * 1e4) / 1e4 }));
+    const v = validatePumpingTest({
+      ...src, testType: 'time-series', staticLevelM: SWL,
+      timeSeries: {
+        rateM3h: 20, valuesAre: 'drawdown', readings: rd(90), rateChanges: [], pumpingStoppedMin: null, recovery: [],
+        observationDistanceM: 90, pumpIntakeDepthM: null,
+        otherObservationWells: [30, 60, 120].map((r) => ({ distanceM: r, readings: rd(r) })),
+      },
+    } as any, NOW);
+    if (!v.ok) throw new Error(v.errors.join(' '));
+    const r = await run({ ...SURVEY, pumpTest: v.value.pumpTest });
+    const ts = r.pumpTestTimeSeries!;
+    expect(ts.multiWell!.diagnosed).toBe(true);
+    pdfText.length = 0;
+    await generatePDFReport(r, 'professional');
+    const pdf = pdfText.join('\n');
+    // Table cells wrap inside the 38 mm item column, so whitespace (line breaks) is normalised.
+    const s27 = pdf.slice(pdf.indexOf('27. Pump Test Analysis (Theis / Cooper-Jacob / Hantush-Jacob leaky)')).replace(/\s+/g, ' ');
+    expect(s27).toContain('Leakage through a confining layer was diagnosed (4 observation wells together)');
+    for (const row of ts.rows) { expect(s27, row[0]).toContain(row[0]); }
+    for (const item of ['Joint leaky fit: T', 'Joint leaky fit: S', 'Joint leaky fit: r/L (r/B)', 'Joint leaky fit: leakage factor L', 'Joint leaky fit: aquitard resistance c and leakance', 'Model comparison, observation wells together', 'Observation well at 30 m']) expect(s27).toContain(item);
+    expect(s27).toContain('[Modelled estimate]');
+    expect(s27).toContain('[Measured]');
   });
 
   it('(c) no pump test: no section 27 (field evidence without a pump test, and no evidence at all)', async () => {

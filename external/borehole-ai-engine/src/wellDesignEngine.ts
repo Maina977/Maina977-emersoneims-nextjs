@@ -263,6 +263,18 @@ export interface WellDesignInput {
   meanGrainSize_mm?: number;
   uniformityCoeff?: number;
   hasPumpTestData: boolean;
+  /**
+   * The rate actually pumped in the field test (m³/h), when one was entered (2026-12-03).
+   * It is measured: the design rate is never capped below it by a modelled aquifer limit;
+   * a lower model limit is stated as a note, and the measured rate governs.
+   */
+  measuredTestedRate_m3hr?: number;
+  /** Duration of the constant-rate test at that rate (h); unknown = not long enough to govern. */
+  measuredTestDuration_h?: number | null;
+  /** End-of-test drawdown IN THE PUMPED WELL (m), when measured there; null when unknown. */
+  measuredPumpingWellDrawdown_m?: number | null;
+  /** Aquifer type established by the TEST evidence (e.g. leaky when the readings diagnose leakage); null when not established. */
+  testAquiferType?: 'confined' | 'leaky' | 'unconfined' | null;
   /** Published regional tested-yield band [lo,hi] m³/hr for the aquifer province
    *  (e.g. Kenya BASEMENT [0.5,3]). Used to reconcile a low/high-outlier desktop
    *  transmissivity to a value consistent with real drilled outcomes, so yield,
@@ -847,6 +859,30 @@ function getCostMultiplier(cc?: string): { multiplier: number; source: string } 
 // MAIN ENGINE v2
 // ════════════════════════════════════════════════════════════
 
+/**
+ * Minimum constant-rate test duration before a tested rate may stand as the long-term design
+ * rate (2026-12-03, independent review B1). Source: Kruseman & de Ridder (1994), Analysis and
+ * Evaluation of Pumping Test Data, 2nd ed., section 2.7 (pp. 43-44): in a confined aquifer it is
+ * good practice to pump for 24 hours; steady state in leaky aquifers usually after 15-20 hours;
+ * an unconfined aquifer needs a longer period, about 3 days. The same 24 h is the threshold the
+ * time-series analysis already uses before any drawdown projection.
+ */
+export const MIN_GOVERNING_TEST_HOURS = 24;
+
+/**
+ * Test duration needed before a tested rate may govern, by aquifer type (re-review N-a,
+ * 2026-12-03; Kruseman & de Ridder 1994, section 2.7): confined 24 h; leaky 24 h (the book
+ * gives 15-20 h to steady state; 24 h is kept); unconfined (water-table) about 3 days = 72 h.
+ * When the type is not established by the test evidence, the conservative 72 h applies, and
+ * the modelled aquifer classification is never used to shorten it.
+ */
+export function requiredTestHours(type: 'confined' | 'leaky' | 'unconfined' | null | undefined): { hours: number; basis: string } {
+  if (type === 'confined') return { hours: 24, basis: 'confined aquifer: 24 h (Kruseman & de Ridder 1994, section 2.7)' };
+  if (type === 'leaky') return { hours: 24, basis: 'leaky aquifer, diagnosed from the test readings: 24 h (Kruseman & de Ridder 1994, section 2.7, give 15-20 h to steady state; 24 h is kept)' };
+  if (type === 'unconfined') return { hours: 72, basis: 'unconfined (water-table) aquifer: about 3 days, 72 h (Kruseman & de Ridder 1994, section 2.7)' };
+  return { hours: 72, basis: 'aquifer type not established by the test evidence, so the conservative 72 h for an unconfined aquifer applies (Kruseman & de Ridder 1994, section 2.7: 24 h confined, about 3 days unconfined)' };
+}
+
 export function computeWellDesign(input: WellDesignInput): WellDesignResult {
   const {
     recommendedDepth_m: depth,
@@ -1124,10 +1160,41 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
     qMaxSustainable_m3hr = band[1];
   }
 
-  // Design rate = min(requested, aquifer-limited)
-  const aquiferLimited = yield_m3hr > qMaxSustainable_m3hr * 1.02;
-  const designQ_m3hr = aquiferLimited ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr;
+  // Design rate = min(requested, aquifer-limited) — unless the rate was MEASURED in a test
+  // long enough to stand for long-term pumping (2026-12-03; independent review B1). The
+  // measured rate governs only when (1) the constant-rate test lasted at least
+  // MIN_GOVERNING_TEST_HOURS and (2) the end-of-test drawdown in the pumped well, where it
+  // was measured, is within the available drawdown. Otherwise the aquifer cap applies and
+  // both figures are stated: a 2-hour rate is not a sustainable rate.
+  const mRate = input.hasPumpTestData && input.measuredTestedRate_m3hr && input.measuredTestedRate_m3hr > 0 ? input.measuredTestedRate_m3hr : null;
+  const mDur = input.measuredTestDuration_h ?? null;
+  const mDD = input.measuredPumpingWellDrawdown_m ?? null;
+  const req = requiredTestHours(input.testAquiferType ?? null);
+  const durOk = mDur != null && mDur >= req.hours;
+  // Available drawdown as computed here: from the static level to 5 m above the planned depth
+  // (re-review N-b); the pump intake depth of the tested borehole is not known to the design.
+  const availTxt = `${availDD.toFixed(1)} m available drawdown (static level to 5 m above the planned depth of ${depth} m)`;
+  const ddOk = mDD == null || mDD <= availDD;
+  const measuredQ = mRate != null && durOk && ddOk ? mRate : null;
+  const governanceReason = mRate == null ? 'no pumping test'
+    : measuredQ != null ? `constant-rate test of ${mDur} h (at least ${req.hours} h needed: ${req.basis})${mDD != null ? ` with ${mDD} m end-of-test drawdown in the pumped well, within the ${availTxt}; the end-of-test drawdown is a lower bound on long-term drawdown` : '; drawdown in the pumped well not measured'}`
+    : !durOk ? `the test lasted ${mDur != null ? `${mDur} h` : 'an unknown time'}, less than the ${req.hours} h needed before a tested rate can stand for long-term pumping (${req.basis})`
+    : `the measured end-of-test drawdown in the pumped well (${mDD} m) exceeds the ${availTxt}`;
+  const modelBelowMeasured = measuredQ != null && qMaxSustainable_m3hr * 1.02 < measuredQ;
+  const aquiferLimited = measuredQ == null && yield_m3hr > qMaxSustainable_m3hr * 1.02;
+  const measuredRateGovernance = mRate == null ? null : { testedRate_m3hr: mRate, testDuration_h: mDur, pumpingWellDrawdown_m: mDD, governs: measuredQ != null, requiredHours: req.hours, reason: governanceReason, modelLimit_m3hr: Math.round(qMaxSustainable_m3hr * 100) / 100 };
+  const designQ_m3hr = measuredQ != null ? measuredQ : aquiferLimited ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr;
   const designQ_m3day = designQ_m3hr * 24;
+  if (mRate != null && measuredQ == null) {
+    notes.push(
+      `TESTED RATE NOT USED AS THE DESIGN RATE: ${governanceReason}. Tested rate ${mRate} m³/hr (measured, short test, not a long-term design rate); design rate ${(yield_m3hr > qMaxSustainable_m3hr * 1.02 ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr)} m³/hr (${yield_m3hr > qMaxSustainable_m3hr * 1.02 ? 'modelled aquifer limit' : 'the tested rate, within the modelled aquifer limit'}). A constant-rate test of at least ${req.hours} hours settles it.`,
+    );
+  }
+  if (modelBelowMeasured) {
+    notes.push(
+      `MEASURED RATE GOVERNS: the design model (transmissivity ${T_recon.toFixed(1)} m²/day${hasFieldT ? ', from the pumping test' : ', modelled'}, empirical well loss, ${availDD.toFixed(1)} m available drawdown) gives about ${qMaxSustainable_m3hr.toFixed(2)} m³/hr, below the ${measuredQ} m³/hr actually pumped in the field test. The measured rate is used for the pump and well design; the model figure is shown for comparison only. A step-drawdown test measures the real well loss.`,
+    );
+  }
   if (aquiferLimited) {
     notes.push(
       `AQUIFER-LIMITED YIELD: transmissivity ${T_recon.toFixed(1)} m²/day sustains ~${qMaxSustainable_m3hr.toFixed(2)} m³/hr within the borehole's available drawdown (${availDD.toFixed(1)} m). Design rate set to ${designQ_m3hr} m³/hr. CONFIRM with a constant-rate pump test before selecting the pump.`,
@@ -1215,6 +1282,7 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
   // provenance, ERT interpretation) can cite ONE governing T instead of the
   // 0.1 / 0.2 / 146 spread the re-audit flagged (#4).
   (drawdown as any).reconciledTransmissivity_m2day = Math.round(T_recon * 1000) / 1000;
+  (drawdown as any).measuredRateGovernance = measuredRateGovernance;
 
   // ─── WELL DEVELOPMENT ───
   const devMeth = isRock ? 'Air-lift development' : gpReq ? 'Surging + airlifting (develop gravel pack)' : 'Airlift pumping with surge blocks';

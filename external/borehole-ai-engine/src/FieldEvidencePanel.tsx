@@ -110,6 +110,8 @@ export function FieldEvidencePanel({ fieldData, onApply, onRemove }: {
   const [tsReadings, setTsReadings] = useState<Pair[]>(blankRows(6));
   const [tsChanges, setTsChanges] = useState<Pair[]>([]);
   const [tsRecovery, setTsRecovery] = useState<Pair[]>([]);
+  // Further observation wells (2026-11-29): distance, own static level (water-level entry only) and readings.
+  const [tsWells, setTsWells] = useState<{ r: string; swl: string; rows: Pair[] }[]>([]);
   const [steps, setSteps] = useState<{ rate: string; dwl: string; min: string }[]>([{ rate: '', dwl: '', min: '' }, { rate: '', dwl: '', min: '' }, { rate: '', dwl: '', min: '' }]);
   const [ptErr, setPtErr] = useState<string[]>([]);
   // ── Laboratory ──
@@ -138,6 +140,7 @@ export function FieldEvidencePanel({ fieldData, onApply, onRemove }: {
               pumpingStoppedMin: num(ts.stop),
               recovery: tsRecovery.map((r) => ({ tPrimeMin: num(r.a), value: num(r.b) })),
               observationDistanceM: num(ts.obs), pumpIntakeDepthM: num(ts.intake),
+              otherObservationWells: tsWells.map((w) => ({ distanceM: num(w.r), staticLevelM: num(w.swl), readings: w.rows.map((r) => ({ tMin: num(r.a), value: num(r.b) })) })),
             } }
           : { steps: steps.map<StepEntry>((s) => ({ rateM3h: num(s.rate), dynamicLevelM: num(s.dwl), durationMin: num(s.min) })) }),
     };
@@ -242,6 +245,24 @@ export function FieldEvidencePanel({ fieldData, onApply, onRemove }: {
         {pt.testType === 'time-series' && <>
           <SeriesTable title="Drawdown readings" cols={['Time since pumping started (min)', ts.valuesAre === 'drawdown' ? 'Drawdown (m)' : 'Water level (m below ground)']} rows={tsReadings} setRows={setTsReadings}
             hint="At least 6 readings at the starting rate, times increasing, from the first minutes to the end of pumping. Units: minutes and metres only." />
+          <div style={{ marginTop: 8, padding: 8, border: '1px solid var(--border)', borderRadius: 6 }}>
+            <div style={{ fontSize: 11, fontWeight: 700 }}>Further observation wells (optional)</div>
+            <div style={{ fontSize: 10, color: 'var(--text-secondary)', margin: '2px 0 4px' }}>
+              If more observation wells were read during this test, add each one with its distance from the pumping well. With two or more observation wells, AquaScan fits one set of aquifer values to all of them together, which shows leakage through a confining layer far more clearly than one well alone.
+            </div>
+            {tsWells.map((w, i) => (
+              <div key={i} style={{ marginTop: 6 }}>
+                <div style={grid(150)}>
+                  <Field label={`Further observation well ${i + 1}: distance from the pumping well (m) *`}><input type="number" min="0" step="0.1" style={inp} value={w.r} onChange={(e) => setTsWells(tsWells.map((x, j) => j === i ? { ...x, r: e.target.value } : x))} /></Field>
+                  {ts.valuesAre === 'water-level' && <Field label={`Further observation well ${i + 1}: static water level (m below ground) *`}><input type="number" min="0" step="0.01" style={inp} value={w.swl} onChange={(e) => setTsWells(tsWells.map((x, j) => j === i ? { ...x, swl: e.target.value } : x))} /></Field>}
+                </div>
+                <SeriesTable title={`Further observation well ${i + 1} readings`} cols={['Time since pumping started (min)', ts.valuesAre === 'drawdown' ? 'Drawdown (m)' : 'Water level (m below ground)']} rows={w.rows} setRows={(rows) => setTsWells(tsWells.map((x, j) => j === i ? { ...x, rows } : x))}
+                  hint="At least 6 readings, times increasing, minutes and metres." />
+                <button type="button" className="btn btn-secondary" style={{ fontSize: 10, padding: '2px 10px', marginTop: 4 }} onClick={() => setTsWells(tsWells.filter((_, j) => j !== i))}>{`Remove further observation well ${i + 1}`}</button>
+              </div>
+            ))}
+            <button type="button" className="btn btn-secondary" style={{ fontSize: 10, padding: '2px 10px', marginTop: 6 }} onClick={() => setTsWells([...tsWells, { r: '', swl: '', rows: blankRows(6) }])}>Add a further observation well</button>
+          </div>
           <SeriesTable title="Rate changes" cols={['Time of change (min since start)', 'New rate (m³/h)']} rows={tsChanges} setRows={setTsChanges}
             hint="Optional. Leave empty for a constant rate. With a change, only the readings before it are analysed (variable-rate analysis is not supported)." />
           <SeriesTable title="Recovery readings" cols={["Time since pump stopped t' (min)", ts.valuesAre === 'drawdown' ? 'Residual drawdown (m)' : 'Water level (m below ground)']} rows={tsRecovery} setRows={setTsRecovery}
@@ -250,7 +271,7 @@ export function FieldEvidencePanel({ fieldData, onApply, onRemove }: {
         <p style={{ fontSize: 10, color: 'var(--text-secondary)', margin: '6px 0 0' }}>The yield shown is the rate you tested (or, for a step test, the highest step rate), with this test&apos;s reference. Drawdown and recovery are worked out from the levels you enter.</p>
         <button type="button" className="btn btn-primary" style={{ fontSize: 11, padding: '5px 14px', marginTop: 8 }} onClick={addPumpTest}>Add pumping test</button>
         <Errors errors={ptErr} />
-        {ptd && <Added text={`constant-rate test ${provenanceText(ptd.provenance, { date: ptd.testDate })}: ${ptd.sustainableYieldM3Hr} m³/h for ${ptd.testDurationHrs} h, drawdown ${ptd.drawdownM} m${ptd.recoveryPercent != null ? `, recovery ${ptd.recoveryPercent}%` : ''}${ptd.timeSeries ? `; time series of ${ptd.timeSeries.readings.length} readings${ptd.timeSeries.rateChanges.length ? `, ${ptd.timeSeries.rateChanges.length} rate change(s)` : ''}${ptd.timeSeries.recovery.length ? `, ${ptd.timeSeries.recovery.length} recovery readings` : ''} (analysed on the Pump Test tab)` : ''}`} onRemove={() => onRemove(['pumpTest'])} />}
+        {ptd && <Added text={`constant-rate test ${provenanceText(ptd.provenance, { date: ptd.testDate })}: ${ptd.sustainableYieldM3Hr} m³/h for ${ptd.testDurationHrs} h, drawdown ${ptd.drawdownM} m${ptd.recoveryPercent != null ? `, recovery ${ptd.recoveryPercent}%` : ''}${ptd.timeSeries ? `; time series of ${ptd.timeSeries.readings.length} readings${ptd.timeSeries.rateChanges.length ? `, ${ptd.timeSeries.rateChanges.length} rate change(s)` : ''}${ptd.timeSeries.recovery.length ? `, ${ptd.timeSeries.recovery.length} recovery readings` : ''}${ptd.timeSeries.otherObservationWells?.length ? `, ${ptd.timeSeries.otherObservationWells.length} further observation well(s)` : ''} (analysed on the Pump Test tab)` : ''}`} onRemove={() => onRemove(['pumpTest'])} />}
         {sdt && <Added text={`step-drawdown test ${provenanceText(sdt.provenance, { date: sdt.testDate })}: ${sdt.steps.length} steps up to ${Math.max(...sdt.steps.map((s) => s.pumpingRate_m3hr))} m³/h`} onRemove={() => onRemove(['stepDrawdownTest'])} />}
       </fieldset>
 

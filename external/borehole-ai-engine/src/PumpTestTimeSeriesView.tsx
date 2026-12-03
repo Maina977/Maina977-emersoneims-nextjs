@@ -74,6 +74,24 @@ export function PumpTestTimeSeriesView({ a }: { a: TimeSeriesAnalysis }) {
           </table>
         </details>
       )}
+      {a.leakage && a.theis && (
+        <details style={{ marginTop: 8, fontSize: 12 }}>
+          <summary>Leaky (Hantush-Jacob) fit residuals ({a.leakage.fitted.length} readings; measured against modelled)</summary>
+          <table style={{ borderCollapse: 'collapse' }}>
+            <thead><tr><th style={cell}>t (min)</th><th style={cell}>measured s (m)</th><th style={cell}>modelled s, leaky (m)</th><th style={cell}>residual (m)</th></tr></thead>
+            <tbody>{a.leakage.fitted.map((p, i) => { const obs = a.theis!.residuals[i]?.observed_m ?? NaN; return <tr key={p.t_min}><td style={cell}>{p.t_min}</td><td style={cell}>{obs}</td><td style={cell}>{p.fitted_m.toFixed(4)}</td><td style={cell}>{(obs - p.fitted_m).toFixed(4)}</td></tr>; })}</tbody>
+          </table>
+        </details>
+      )}
+      {a.multiWell && (
+        <details style={{ marginTop: 8, fontSize: 12 }} data-testid="pumptest-multiwell">
+          <summary>Observation wells together: measured and modelled drawdown ({a.multiWell.readings} readings, {a.multiWell.wells.length} wells)</summary>
+          <table style={{ borderCollapse: 'collapse' }}>
+            <thead><tr><th style={cell}>well (m)</th><th style={cell}>t (min)</th><th style={cell}>measured s (m)</th><th style={cell}>modelled, joint Theis (m)</th><th style={cell}>modelled, joint leaky (m)</th></tr></thead>
+            <tbody>{a.multiWell.fitted.map((p) => <tr key={`${p.r_m}-${p.t_min}`}><td style={cell}>{p.r_m}</td><td style={cell}>{p.t_min}</td><td style={cell}>{p.observed_m}</td><td style={cell}>{p.theis_m.toFixed(4)}</td><td style={cell}>{p.leaky_m != null ? p.leaky_m.toFixed(4) : '—'}</td></tr>)}</tbody>
+          </table>
+        </details>
+      )}
     </div>
   );
 }
