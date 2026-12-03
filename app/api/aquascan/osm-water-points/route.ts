@@ -16,6 +16,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { overpassQuery, OSM_ATTRIBUTION } from '@/lib/data-sources/overpass';
+import { OSM_WATER_POINT_SETS, buildWaterPointQuery, type OsmWaterPointSet } from '@/lib/data-sources/osmWaterPoints';
 import { limitPaidKeyRoute } from '@/lib/security/requestGuard';
 import { NO_STORE } from '@/lib/http/edgeCache';
 
@@ -27,16 +28,9 @@ const MAX_SPAN_DEG = 1.0;
 /** Most elements returned (review N3). */
 const MAX_ELEMENTS = 5000;
 
-const SETS = {
-  'water-points': ['node["man_made"="water_well"]', 'node["man_made"="borehole"]', 'node["man_made"="monitoring_well"]', 'node["man_made"="pumping_station"]', 'node["natural"="spring"]', 'node["waterway"="borehole"]'],
-  wells: ['node["man_made"="water_well"]', 'node["man_made"="borehole"]'],
-} as const;
-type SetName = keyof typeof SETS;
-
-function buildWaterPointQuery(bbox: [number, number, number, number], set: SetName): string {
-  const bb = bbox.map((v) => v.toFixed(4)).join(',');
-  return `[out:json][timeout:15];(${SETS[set].map((s) => `${s}(${bb});`).join('')});out body;`;
-}
+// Fixed feature sets and query builder shared with the browser lookup (lib/data-sources/osmWaterPoints.ts).
+const SETS = OSM_WATER_POINT_SETS;
+type SetName = OsmWaterPointSet;
 
 export async function POST(req: NextRequest) {
   // Shared public Overpass servers: per-IP limit like the other quota routes.

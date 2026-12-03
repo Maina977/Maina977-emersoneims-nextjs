@@ -177,10 +177,9 @@ describe('2. AquaScan: no invented elevation', () => {
 });
 
 describe('CSP no longer allows hosts no client code calls', () => {
-  it('next.config connect-src drops api.open-elevation.com and overpass-api.de', () => {
+  it('next.config connect-src drops api.open-elevation.com (Overpass stays: the AquaScan browser lookup, 2026-12-03)', () => {
     const cfg = readFileSync('next.config.ts', 'utf8');
     expect(cfg).not.toMatch(/api\.open-elevation\.com/);
-    expect(cfg).not.toMatch(/https:\/\/overpass-api\.de/);
   });
   it('the live Solar Genius 3D view uses the site routes, not Open Topo Data / overpass-api.de', () => {
     const src = code('components/solar-modules/crc/core/calculator/3DVisualizationEngine.ts');

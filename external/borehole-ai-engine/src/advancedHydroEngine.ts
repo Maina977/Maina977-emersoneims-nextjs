@@ -56,8 +56,8 @@ import { bgsGroundwaterMaps, measuredGroundwaterNear, fetchWosisProfiles, fetchI
 const SOURCE_ENABLED: Record<string, boolean> = {
   bgsWfs: false, igrac: false, wosis: false, bgsAfricaAtlas: false, gemstat: false, mWater: false,
 };
-/** OpenStreetMap water points via lib/data-sources/overpass.ts on the server (identifying UA, mirrors, cache). */
-const OSM_WATER_POINTS_ROUTE = '/api/aquascan/osm-water-points';
+/** OpenStreetMap water points: browser to Overpass first, the site's server route as the backup. */
+import { fetchOsmWaterPoints } from '../../../lib/data-sources/osmWaterPoints';
 
 async function sourceFetch(key: string, url: string, timeoutMs: number): Promise<Response> {
   if (!SOURCE_ENABLED[key]) throw new Error(`${key}: public endpoint retired (see SOURCE_ENABLED)`);
@@ -841,16 +841,9 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
   // ────────────────────────────────────────────────────────
   tasks.push((async () => {
   try {
-    // Through the site's server Overpass client (2026-11-29): the browser call to
-    // overpass-api.de had no identifying User-Agent (that server answers 406).
-    const resp = await fetch(OSM_WATER_POINTS_ROUTE, {
-      method: 'POST',
-      body: JSON.stringify({ bbox: [lat - degOffset, lon - degOffset, lat + degOffset, lon + degOffset], set: 'water-points' }),
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(22000),
-    });
-    if (resp.ok) {
-      const data = await resp.json();
+    // Browser asks Overpass directly; the server route is the backup (lib/data-sources/osmWaterPoints.ts, 2026-12-03).
+    const data = await fetchOsmWaterPoints([lat - degOffset, lon - degOffset, lat + degOffset, lon + degOffset], 'water-points');
+    if (data) {
       (data.elements ?? []).slice(0, 30).forEach((el: any) => {
         const dist = haversineDistance(lat, lon, el.lat, el.lon);
         if (dist <= searchRadius) {
@@ -1049,15 +1042,9 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
     } catch { /* expanded search failed */ }
     try {
       // OSM expanded radius
-      // Server Overpass client, as above (2026-11-29).
-      const resp = await fetch(OSM_WATER_POINTS_ROUTE, {
-        method: 'POST',
-        body: JSON.stringify({ bbox: [lat - expandedDeg, lon - expandedDeg, lat + expandedDeg, lon + expandedDeg], set: 'wells' }),
-        headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(22000),
-      });
-      if (resp.ok) {
-        const data = await resp.json();
+      // As above: browser first, server route as the backup.
+      const data = await fetchOsmWaterPoints([lat - expandedDeg, lon - expandedDeg, lat + expandedDeg, lon + expandedDeg], 'wells');
+      if (data) {
         (data.elements ?? []).slice(0, 30).forEach((el: any) => {
           const dist = haversineDistance(lat, lon, el.lat, el.lon);
           if (dist > searchRadius && dist <= expandedRadius) {

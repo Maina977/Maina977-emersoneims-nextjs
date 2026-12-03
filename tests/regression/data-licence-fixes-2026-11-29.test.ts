@@ -37,10 +37,12 @@ describe('item 4: Generator Oracle no longer uses the discontinued staticmap.ope
 
 describe('item 5: AquaScan Overpass calls go through the server client', () => {
   beforeEach(() => _resetOverpassForTests());
-  it('the engine fetches /api/aquascan/osm-water-points, never overpass-api.de', () => {
+  // 2026-12-03: Overpass refused the Vercel server region, so the engine now uses the shared browser
+  // lookup (fixed query, browser first, this route as backup): osm-water-points-browser-2026-12-03.test.ts.
+  it('the engine builds no Overpass query itself; both lookups use the shared fixed-query helper', () => {
     const src = code('external/borehole-ai-engine/src/advancedHydroEngine.ts');
-    expect(src).not.toMatch(/overpass-api\.de|\/api\/interpreter/);
-    expect(src.match(/fetch\(OSM_WATER_POINTS_ROUTE/g)?.length).toBe(2);
+    expect(src).not.toMatch(/overpass-api\.de|\/api\/interpreter|\[out:json\]/);
+    expect(src.match(/fetchOsmWaterPoints\(\[/g)?.length).toBe(2);
   });
   it('route: builds the query itself, sends the identifying User-Agent, returns elements + OSM credit', async () => {
     const spy = vi.fn(async () => json({ elements: [{ type: 'node', id: 7, lat: -1.3, lon: 36.8, tags: { man_made: 'water_well', depth: '120' } }, { type: 'way', id: 9 }] }));
