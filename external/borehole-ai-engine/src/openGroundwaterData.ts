@@ -22,6 +22,7 @@
  * distance. Continental maps are context, never a substitute for field records.
  */
 import { loadLocalJson } from './localData';
+import { licencePermitsCommercialUse } from '../../../lib/data-sources/igracLicence';
 
 function haversineKm(a: number, b: number, c: number, d: number): number {
   const R = 6371, dLa = ((c - a) * Math.PI) / 180, dLo = ((d - b) * Math.PI) / 180;
@@ -202,7 +203,8 @@ export async function attachIgracLicences(wells: Omit<IgracWell, 'licence'>[], t
     const licences: Record<string, string | null> = (await res.json())?.licences ?? {};
     return nearest
       .map((w) => ({ ...w, licence: licences[String(w.recordId)] ?? '' }))
-      .filter((w) => w.licence !== '' && !/non-?commercial|\bBY-NC\b/i.test(w.licence));
+      // Shared allow-list of open licences (review S3): anything else is dropped.
+      .filter((w) => w.licence !== '' && licencePermitsCommercialUse(w.licence));
   } catch {
     return null;
   }
