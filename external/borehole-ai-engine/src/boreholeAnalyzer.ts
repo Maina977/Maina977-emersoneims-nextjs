@@ -3580,6 +3580,9 @@ export class BoreholeAnalyzer {
         measuredTestedRate_m3hr: hasMeasuredRate ? measuredRate : undefined,
         measuredTestDuration_h: hasMeasuredRate && Number.isFinite(testDurH) && testDurH > 0 ? testDurH : null,
         measuredPumpingWellDrawdown_m: hasMeasuredRate && inPumpedWell && Number.isFinite(pumpedDD) && pumpedDD > 0 ? pumpedDD : null,
+        // Aquifer type from the TEST evidence only (re-review N-a): leaky when the readings
+        // diagnose leakage; otherwise not established (the design then needs a 72 h test).
+        testAquiferType: tsA?.leakage?.diagnosed || tsA?.multiWell?.diagnosed ? 'leaky' : null,
         // Pump head and solar size follow from this. Measured levels near the site
         // first; with none, half the planned depth as a stated planning assumption
         // (audit 2026-10-31: 30% of the depth read 45 m in central Nairobi, where
@@ -3683,7 +3686,7 @@ export class BoreholeAnalyzer {
           if ((result.drillDecision as any).sustainableYield_m3hr != null) (result.drillDecision as any).sustainableYield_m3hr = dr;
         }
         if (result.uncertainty) result.uncertainty.yieldRange = [Math.round(dr * 0.7 * 100) / 100, Math.round(gov.testedRate_m3hr * 100) / 100];
-        (result as any).governingYieldNote = `Tested rate ${gov.testedRate_m3hr} m³/h (measured, short test, not a long-term design rate): ${gov.reason}. Design yield ${dr} m³/h (modelled aquifer limit), used for the executive figure, the pump and the costs. A constant-rate test of at least 24 hours settles the long-term rate.`;
+        (result as any).governingYieldNote = `Tested rate ${gov.testedRate_m3hr} m³/h (measured, short test, not a long-term design rate): ${gov.reason}. Design yield ${dr} m³/h (modelled aquifer limit), used for the executive figure, the pump and the costs. A constant-rate test of at least ${gov.requiredHours ?? 72} hours settles the long-term rate.`;
       }
     } catch (e) { console.warn('[Pipeline] Measured-rate governance failed:', e); }
     try {

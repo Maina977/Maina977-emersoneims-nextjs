@@ -28,7 +28,7 @@ import { BoreholeAnalyzer } from '@/external/borehole-ai-engine/src/boreholeAnal
 import { validateSurvey, validatePumpingTest } from '@/external/borehole-ai-engine/src/fieldEvidence';
 import { generatePDFReport } from '@/external/borehole-ai-engine/src/reportGenerator';
 import { auditCrossEngineReconciliation } from '@/external/borehole-ai-engine/src/reportAuditor';
-import { computeWellDesign, MIN_GOVERNING_TEST_HOURS } from '@/external/borehole-ai-engine/src/wellDesignEngine';
+import { computeWellDesign, MIN_GOVERNING_TEST_HOURS, requiredTestHours } from '@/external/borehole-ai-engine/src/wellDesignEngine';
 import dalem from '../fixtures/dalem.json';
 
 const NEUTRAL = { metadata: {}, terrainType: 'unknown', vegetationDensity: 0.3, soilColor: 'brown', rockExposure: false, waterBodies: false, classifications: [], pixelAnalysis: {}, vegetationScore: 0.3, waterProbability: 0.3, isReliableTerrainImage: false, locationMethod: 'none', locationContext: {}, gpsSource: 'none', predictions: [] };
@@ -227,7 +227,7 @@ describe('well-design engine: a tested rate governs only after a test of at leas
     const wd: any = computeWellDesign(inp({ measuredTestDuration_h: 2, measuredPumpingWellDrawdown_m: 12 }));
     expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThan(30);
     expect(wd.drawdown.measuredRateGovernance.governs).toBe(false);
-    expect(notes(wd)).toMatch(/TESTED RATE NOT USED AS THE DESIGN RATE: the test lasted 2 h, less than the 24 h needed/);
+    expect(notes(wd)).toMatch(/TESTED RATE NOT USED AS THE DESIGN RATE: the test lasted 2 h, less than the 72 h needed .*aquifer type not established by the test evidence/);
     expect(notes(wd)).toMatch(/Tested rate 30 m³\/hr \(measured, short test, not a long-term design rate\); design rate [\d.]+ m³\/hr \(modelled aquifer limit\)/);
     expect(notes(wd)).toMatch(/AQUIFER-LIMITED YIELD/);
   });
@@ -238,8 +238,28 @@ describe('well-design engine: a tested rate governs only after a test of at leas
     expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThan(30);
   });
 
-  it('24 h test, drawdown within the available drawdown: the measured rate governs and the lower model figure is stated', () => {
-    const wd: any = computeWellDesign(inp({ measuredTestDuration_h: 24, measuredPumpingWellDrawdown_m: 20 }));
+  it('re-review N-a: required duration by aquifer type (K&dR 1994 section 2.7): confined 24 h, leaky 24 h, unconfined 72 h, not established 72 h', () => {
+    expect(requiredTestHours('confined').hours).toBe(24);
+    expect(requiredTestHours('leaky').hours).toBe(24);
+    expect(requiredTestHours('unconfined').hours).toBe(72);
+    expect(requiredTestHours(null).hours).toBe(72);
+    expect(requiredTestHours(null).basis).toMatch(/not established by the test evidence, so the conservative 72 h/);
+    const g = (o: any) => (computeWellDesign(inp(o)) as any).drawdown.measuredRateGovernance;
+    expect(g({ measuredTestDuration_h: 24, measuredPumpingWellDrawdown_m: 20 }).governs).toBe(false); // type unknown: 72 h needed
+    expect(g({ measuredTestDuration_h: 24, measuredPumpingWellDrawdown_m: 20 }).requiredHours).toBe(72);
+    expect(g({ measuredTestDuration_h: 72, measuredPumpingWellDrawdown_m: 20 }).governs).toBe(true);
+    expect(g({ measuredTestDuration_h: 24, measuredPumpingWellDrawdown_m: 20, testAquiferType: 'leaky' }).governs).toBe(true);
+    expect(g({ measuredTestDuration_h: 48, measuredPumpingWellDrawdown_m: 20, testAquiferType: 'unconfined' }).governs).toBe(false);
+  });
+
+  it('re-review N-b: the available drawdown is described precisely (static level to 5 m above the planned depth)', () => {
+    const gov = (computeWellDesign(inp({ measuredTestDuration_h: 72, measuredPumpingWellDrawdown_m: 50 })) as any).drawdown.measuredRateGovernance;
+    expect(gov.reason).toMatch(/exceeds the [\d.]+ m available drawdown \(static level to 5 m above the planned depth of 60 m\)/);
+    expect(gov.reason).not.toMatch(/pump intake/);
+  });
+
+  it('24 h test on a confined aquifer, drawdown within the available drawdown: the measured rate governs and the lower model figure is stated', () => {
+    const wd: any = computeWellDesign(inp({ measuredTestDuration_h: 24, measuredPumpingWellDrawdown_m: 20, testAquiferType: 'confined' }));
     expect(wd.drawdown.designPumpingRate_m3hr).toBe(30);
     expect(wd.drawdown.measuredRateGovernance.governs).toBe(true);
     expect(notes(wd)).toMatch(/MEASURED RATE GOVERNS: .* below the 30 m³\/hr actually pumped in the field test/);
@@ -247,9 +267,9 @@ describe('well-design engine: a tested rate governs only after a test of at leas
   });
 
   it('24 h test but the measured drawdown exceeds the available drawdown: capped', () => {
-    const wd: any = computeWellDesign(inp({ measuredTestDuration_h: 48, measuredPumpingWellDrawdown_m: 50 }));
+    const wd: any = computeWellDesign(inp({ measuredTestDuration_h: 48, measuredPumpingWellDrawdown_m: 50, testAquiferType: 'confined' }));
     expect(wd.drawdown.measuredRateGovernance.governs).toBe(false);
-    expect(wd.drawdown.measuredRateGovernance.reason).toMatch(/measured drawdown in the pumped well \(50 m\) exceeds the [\d.]+ m available/);
+    expect(wd.drawdown.measuredRateGovernance.reason).toMatch(/measured end-of-test drawdown in the pumped well \(50 m\) exceeds the [\d.]+ m available drawdown/);
     expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThan(30);
   });
 

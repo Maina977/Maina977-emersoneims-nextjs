@@ -273,6 +273,8 @@ export interface WellDesignInput {
   measuredTestDuration_h?: number | null;
   /** End-of-test drawdown IN THE PUMPED WELL (m), when measured there; null when unknown. */
   measuredPumpingWellDrawdown_m?: number | null;
+  /** Aquifer type established by the TEST evidence (e.g. leaky when the readings diagnose leakage); null when not established. */
+  testAquiferType?: 'confined' | 'leaky' | 'unconfined' | null;
   /** Published regional tested-yield band [lo,hi] m³/hr for the aquifer province
    *  (e.g. Kenya BASEMENT [0.5,3]). Used to reconcile a low/high-outlier desktop
    *  transmissivity to a value consistent with real drilled outcomes, so yield,
@@ -867,6 +869,20 @@ function getCostMultiplier(cc?: string): { multiplier: number; source: string } 
  */
 export const MIN_GOVERNING_TEST_HOURS = 24;
 
+/**
+ * Test duration needed before a tested rate may govern, by aquifer type (re-review N-a,
+ * 2026-12-03; Kruseman & de Ridder 1994, section 2.7): confined 24 h; leaky 24 h (the book
+ * gives 15-20 h to steady state; 24 h is kept); unconfined (water-table) about 3 days = 72 h.
+ * When the type is not established by the test evidence, the conservative 72 h applies, and
+ * the modelled aquifer classification is never used to shorten it.
+ */
+export function requiredTestHours(type: 'confined' | 'leaky' | 'unconfined' | null | undefined): { hours: number; basis: string } {
+  if (type === 'confined') return { hours: 24, basis: 'confined aquifer: 24 h (Kruseman & de Ridder 1994, section 2.7)' };
+  if (type === 'leaky') return { hours: 24, basis: 'leaky aquifer, diagnosed from the test readings: 24 h (Kruseman & de Ridder 1994, section 2.7, give 15-20 h to steady state; 24 h is kept)' };
+  if (type === 'unconfined') return { hours: 72, basis: 'unconfined (water-table) aquifer: about 3 days, 72 h (Kruseman & de Ridder 1994, section 2.7)' };
+  return { hours: 72, basis: 'aquifer type not established by the test evidence, so the conservative 72 h for an unconfined aquifer applies (Kruseman & de Ridder 1994, section 2.7: 24 h confined, about 3 days unconfined)' };
+}
+
 export function computeWellDesign(input: WellDesignInput): WellDesignResult {
   const {
     recommendedDepth_m: depth,
@@ -1153,21 +1169,25 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
   const mRate = input.hasPumpTestData && input.measuredTestedRate_m3hr && input.measuredTestedRate_m3hr > 0 ? input.measuredTestedRate_m3hr : null;
   const mDur = input.measuredTestDuration_h ?? null;
   const mDD = input.measuredPumpingWellDrawdown_m ?? null;
-  const durOk = mDur != null && mDur >= MIN_GOVERNING_TEST_HOURS;
+  const req = requiredTestHours(input.testAquiferType ?? null);
+  const durOk = mDur != null && mDur >= req.hours;
+  // Available drawdown as computed here: from the static level to 5 m above the planned depth
+  // (re-review N-b); the pump intake depth of the tested borehole is not known to the design.
+  const availTxt = `${availDD.toFixed(1)} m available drawdown (static level to 5 m above the planned depth of ${depth} m)`;
   const ddOk = mDD == null || mDD <= availDD;
   const measuredQ = mRate != null && durOk && ddOk ? mRate : null;
   const governanceReason = mRate == null ? 'no pumping test'
-    : measuredQ != null ? `constant-rate test of ${mDur} h (at least ${MIN_GOVERNING_TEST_HOURS} h)${mDD != null ? ` with ${mDD} m drawdown in the pumped well, within the ${availDD.toFixed(1)} m available` : '; drawdown in the pumped well not measured'}`
-    : !durOk ? `the test lasted ${mDur != null ? `${mDur} h` : 'an unknown time'}, less than the ${MIN_GOVERNING_TEST_HOURS} h needed before a tested rate can stand for long-term pumping`
-    : `the measured drawdown in the pumped well (${mDD} m) exceeds the ${availDD.toFixed(1)} m available to the pump intake`;
+    : measuredQ != null ? `constant-rate test of ${mDur} h (at least ${req.hours} h needed: ${req.basis})${mDD != null ? ` with ${mDD} m end-of-test drawdown in the pumped well, within the ${availTxt}; the end-of-test drawdown is a lower bound on long-term drawdown` : '; drawdown in the pumped well not measured'}`
+    : !durOk ? `the test lasted ${mDur != null ? `${mDur} h` : 'an unknown time'}, less than the ${req.hours} h needed before a tested rate can stand for long-term pumping (${req.basis})`
+    : `the measured end-of-test drawdown in the pumped well (${mDD} m) exceeds the ${availTxt}`;
   const modelBelowMeasured = measuredQ != null && qMaxSustainable_m3hr * 1.02 < measuredQ;
   const aquiferLimited = measuredQ == null && yield_m3hr > qMaxSustainable_m3hr * 1.02;
-  const measuredRateGovernance = mRate == null ? null : { testedRate_m3hr: mRate, testDuration_h: mDur, pumpingWellDrawdown_m: mDD, governs: measuredQ != null, reason: governanceReason, modelLimit_m3hr: Math.round(qMaxSustainable_m3hr * 100) / 100 };
+  const measuredRateGovernance = mRate == null ? null : { testedRate_m3hr: mRate, testDuration_h: mDur, pumpingWellDrawdown_m: mDD, governs: measuredQ != null, requiredHours: req.hours, reason: governanceReason, modelLimit_m3hr: Math.round(qMaxSustainable_m3hr * 100) / 100 };
   const designQ_m3hr = measuredQ != null ? measuredQ : aquiferLimited ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr;
   const designQ_m3day = designQ_m3hr * 24;
   if (mRate != null && measuredQ == null) {
     notes.push(
-      `TESTED RATE NOT USED AS THE DESIGN RATE: ${governanceReason} (Kruseman & de Ridder 1994, section 2.7: pump a confined aquifer for 24 hours; an unconfined aquifer needs about 3 days). Tested rate ${mRate} m³/hr (measured, short test, not a long-term design rate); design rate ${(yield_m3hr > qMaxSustainable_m3hr * 1.02 ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr)} m³/hr (${yield_m3hr > qMaxSustainable_m3hr * 1.02 ? 'modelled aquifer limit' : 'the tested rate, within the modelled aquifer limit'}). A constant-rate test of at least 24 hours settles it.`,
+      `TESTED RATE NOT USED AS THE DESIGN RATE: ${governanceReason}. Tested rate ${mRate} m³/hr (measured, short test, not a long-term design rate); design rate ${(yield_m3hr > qMaxSustainable_m3hr * 1.02 ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr)} m³/hr (${yield_m3hr > qMaxSustainable_m3hr * 1.02 ? 'modelled aquifer limit' : 'the tested rate, within the modelled aquifer limit'}). A constant-rate test of at least ${req.hours} hours settles it.`,
     );
   }
   if (modelBelowMeasured) {
