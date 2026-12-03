@@ -17,9 +17,10 @@
  *     U_c 29 / 20 / 15 W/m²K for the three mountings, U_v = 0 when wind data
  *     are not reliable, α = 0.9.
  *   - pvlib-python, pvlib.temperature.pvsyst_cell (defaults u_c 29, u_v 0,
- *     module_efficiency 0.1, alpha_absorption 0.9) and
- *     TEMPERATURE_MODEL_PARAMETERS['pvsyst'] = freestanding u_c 29,
- *     semi_integrated u_c 20, insulated u_c 15 (all u_v 0).
+ *     module_efficiency 0.1, alpha_absorption 0.9) and its PVsyst parameter
+ *     sets freestanding u_c 29 and insulated u_c 15. The 20 W/m²K value for a
+ *     roof with an air gap (semi-integrated) is taken from the PVsyst help,
+ *     not from pvlib (review of 1ff774d8, N1).
  *   - D. Faiman, "Assessing the outdoor operating temperature of photovoltaic
  *     modules", Progress in Photovoltaics 16(4), 2008, pp. 307–315.
  *
@@ -60,7 +61,19 @@ export const DEFAULT_MODULE_EFFICIENCY = 0.1;
 /** Irradiance for the hot-voltage design condition, W/m² (STC irradiance; conservative). */
 export const HOT_DESIGN_IRRADIANCE = 1000;
 
-export const MODULE_TEMPERATURE_BASIS = 'PVsyst constant thermal-loss model (Faiman 2008 form, U_v = 0): T_cell = T_amb + α·G·(1 − η)/U_c, U_c 29 / 20 / 15 W/m²K for open rack / roof with air gap / flush or insulated back, α = 0.9 (PVsyst 7 Help "Array Thermal losses"; pvlib.temperature.pvsyst_cell)';
+export const MODULE_TEMPERATURE_BASIS = 'PVsyst constant thermal-loss model (Faiman 2008 form, U_v = 0): T_cell = T_amb + α·G·(1 − η)/U_c, U_c 29 / 20 / 15 W/m²K for open rack / roof with air gap / flush or insulated back, α = 0.9 (U_c values and α from the PVsyst 7 Help "Array Thermal losses"; 29 and 15 also in pvlib.temperature.pvsyst_cell)';
+
+/**
+ * Review of 1ff774d8, S1: when the record low or high is the weather-year
+ * default (one year of gridded reanalysis, which smooths extremes) and the
+ * cold-Voc or hot-Vmp margin is below this many per cent, the check is a WARN,
+ * not a PASS, until a station record confirms it. Our engineering margin: at
+ * β_Voc about −0.3 %/°C, 3 % covers a record low about 10 °C below the
+ * reanalysis minimum.
+ */
+export const MODELLED_TEMPERATURE_MARGIN_PCT = 3;
+/** Start of the sentence that marks weather-year defaults in the temperature source (used to replace an old one). */
+export const WEATHER_DEFAULT_MARK = 'Modelled default from the weather year';
 
 export const isMounting = (x: unknown): x is Mounting => typeof x === 'string' && (MOUNTINGS as readonly string[]).includes(x);
 
@@ -84,6 +97,8 @@ export function moduleEfficiency(m: { pmaxW?: number; lengthMm?: number; widthMm
   if (typeof pmaxW === 'number' && typeof lengthMm === 'number' && typeof widthMm === 'number' && pmaxW > 0 && lengthMm > 0 && widthMm > 0) {
     const eta = pmaxW / ((lengthMm / 1000) * (widthMm / 1000) * 1000);
     if (eta > 0.05 && eta < 0.3) return { efficiency: eta, source: `datasheet: ${pmaxW} W ÷ (${lengthMm} × ${widthMm} mm × 1000 W/m²) = ${round(eta * 100, 2)} %` };
+    // Review of 1ff774d8, N2: say why the datasheet value was not used.
+    return { efficiency: DEFAULT_MODULE_EFFICIENCY, source: `the entered dimensions give an implausible η of ${round(eta * 100, 1)} % (${pmaxW} W ÷ (${lengthMm} × ${widthMm} mm × 1000 W/m²), expected 5–30 %): check the Pmax and dimensions; η = 0.1 used meanwhile (pvlib default; conservative)` };
   }
   return { efficiency: DEFAULT_MODULE_EFFICIENCY, source: 'module dimensions not entered: η = 0.1 assumed (pvlib default; conservative)' };
 }
