@@ -43,6 +43,8 @@ export interface CostInputs {
   pumpCost: number; installCost: number; solarCost: number; solarKW: number;
   /** Screen length (m) and pump motor rating (kW), for the market-reference lines. */
   screenLength?: number; pumpKW?: number;
+  /** Corrosive water: the design calls for HDPE/SS316L casing (no market row). */
+  corrosionResistantCasing?: boolean;
   wqTreatmentCost: number; needsRO: boolean; defluoridationCost: number;
   contingencyRate: number; pricing: ProjectPricing;
 }
@@ -168,6 +170,7 @@ export function costSourcing(eco: Eco): CostSourcing {
     const m = !gov ? marketLine(it.key, eco) : null;
     if (m) {
       lines.push({ ...priced(m.kes, 'indicative', m.basis), ...(m.item ? { item: m.item } : {}) });
+      // (m.refs: the reference rows used; privateAssumptionRows lists the same rows.)
       continue;
     }
     lines.push(unpriced());
@@ -221,7 +224,7 @@ export function costSourcing(eco: Eco): CostSourcing {
  * row's range, VAT basis and citation in the basis text. null when the reference
  * does not price the item for this design (it then reads "Request a quotation").
  */
-export function marketLine(key: CostItemKey, eco: Eco): { kes: number; basis: string; item?: string } | null {
+export function marketLine(key: CostItemKey, eco: Eco): { kes: number; basis: string; refs: string[]; item?: string } | null {
   const row = (id: string) => marketPriced(id);
   const range = (r: MarketRow) => `range ${fmtKES(r.lowKes ?? r.typicalKes ?? 0)}–${fmtKES(r.highKes ?? r.typicalKes ?? 0)} ${r.unit}`;
   const basis = (rows: MarketRow[], detail: string) =>
@@ -229,7 +232,7 @@ export function marketLine(key: CostItemKey, eco: Eco): { kes: number; basis: st
   const one = (id: string, qty: number, what: string, item?: string) => {
     const r = row(id);
     const kes = Math.round((r.typicalKes as number) * qty);
-    return { kes, basis: basis([r], what), ...(item ? { item } : {}) };
+    return { kes, basis: basis([r], what), refs: [id], ...(item ? { item } : {}) };
   };
   const hardRate = eco.isHardRock || !!eco.rockTypeUnknown;
   switch (key) {
@@ -246,7 +249,10 @@ export function marketLine(key: CostItemKey, eco: Eco): { kes: number; basis: st
       const r = row(id);
       return one(id, eco.depthVal, `${eco.depthVal} m x ${fmtKES(r.typicalKes as number)}/m, 6-inch, ${hardRate ? (eco.rockTypeUnknown ? 'hard-rock rate (pricing assumption: no rock type classified)' : `hard rock (geological finding: "${eco.rockType}")`) : `soft formation (geological finding: "${eco.rockType}")`}`);
     }
-    case 'casing': return eco.blindCasingLen > 0 ? one('B6', eco.blindCasingLen, `${eco.blindCasingLen} m x ${fmtKES(row('B6').typicalKes as number)}/m, 6-inch steel, supplied and installed`) : null;
+    // The cost model designs a 6-inch (152 mm) hole and casing; the reference
+    // prices only 6-inch rows. Corrosive water calls for HDPE/SS316L casing,
+    // which the reference does not price: then the casing is quoted.
+    case 'casing': return eco.blindCasingLen > 0 && !eco.corrosionResistantCasing ? one('B6', eco.blindCasingLen, `${eco.blindCasingLen} m x ${fmtKES(row('B6').typicalKes as number)}/m, 6-inch steel, supplied and installed`) : null;
     case 'screen': {
       const len = Math.round(eco.screenLength ?? 0);
       return len > 0 ? one('B7', len, `${len} m x ${fmtKES(row('B7').typicalKes as number)}/m stainless steel screen`) : null;
@@ -256,7 +262,7 @@ export function marketLine(key: CostItemKey, eco: Eco): { kes: number; basis: st
     case 'capFinishing': {
       const cap = row('B12a'), seal = row('B12b');
       const kes = (cap.typicalKes as number) + (seal.typicalKes as number);
-      return { kes, basis: basis([cap, seal], `wellhead cap ${fmtKES(cap.typicalKes as number)} + sanitary grout seal ${fmtKES(seal.typicalKes as number)}; other site finishing is quoted`), item: 'Wellhead cap and sanitary seal (site finishing: request a quotation)' };
+      return { kes, basis: basis([cap, seal], `wellhead cap ${fmtKES(cap.typicalKes as number)} + sanitary grout seal ${fmtKES(seal.typicalKes as number)}; other site finishing is quoted`), refs: ['B12a', 'B12b'], item: 'Wellhead cap and sanitary seal (site finishing: request a quotation)' };
     }
     case 'pump': {
       // B13 is a 1.5 HP (1.1 kW) 4-inch submersible: used only when the design's motor is that size or smaller.
@@ -266,6 +272,46 @@ export function marketLine(key: CostItemKey, eco: Eco): { kes: number; basis: st
     case 'installation': return one('B14', 1, `pump installation labour ${fmtKES(row('B14').typicalKes as number)} (typical); the rising main is quoted`, 'Pump installation labour (rising main: request a quotation)');
     default: return null;
   }
+}
+
+/** Status column wording of the PDF's B.3 rows for a private project. */
+export const B3_STATUS = { market: 'Indicative market price', request: PRICE_STATE.REQUEST, fee: 'Government fee (client pays)' } as const;
+
+/**
+ * The PDF's "B.3 Cost & Financial Assumptions" rows for a PRIVATE project
+ * (review B1, 2026-12-03): built from the same marketLine() as the cost table,
+ * so the two always agree. Each priced item names its reference rows, the
+ * indicative label and the VAT basis; items without a market row read
+ * "Request a quotation"; permits are government fees the client pays.
+ * Rows: [parameter, value, source, status].
+ */
+export function privateAssumptionRows(eco: Eco): string[][] {
+  const rows: string[][] = [];
+  const keys: { key: CostItemKey; show: boolean }[] = [
+    { key: 'survey', show: true }, { key: 'mobilisation', show: eco.mobilisationCost > 0 }, { key: 'drilling', show: true },
+    { key: 'casing', show: true }, { key: 'screen', show: true }, { key: 'gravelPack', show: true }, { key: 'development', show: true },
+    { key: 'testPumping', show: true }, { key: 'labTest', show: true }, { key: 'capFinishing', show: true }, { key: 'pump', show: true },
+    { key: 'installation', show: true }, { key: 'treatment', show: eco.wqTreatmentCost > 0 }, { key: 'defluoridation', show: eco.defluoridationCost > 0 },
+  ];
+  for (const { key, show } of keys) {
+    if (!show) continue;
+    const m = marketLine(key, eco);
+    if (m) {
+      const refs = m.refs.map((id) => marketPriced(id));
+      const value = `${fmtKES(m.kes)} for this design. ${refs.map((r) => `${r.id} ${r.label}: ${fmtKES(r.lowKes ?? r.typicalKes ?? 0)}–${fmtKES(r.highKes ?? r.typicalKes ?? 0)} ${r.unit}, typical ${fmtKES(r.typicalKes as number)}`).join('; ')}. ${MARKET_PRICE_LABEL_SHORT}. ${[...new Set(refs.map((r) => vatText(r)))].join(' ')}`;
+      rows.push([m.item ?? COST_ITEM_LABEL[key], value, refs.map((r) => citation(r)).join('; '), B3_STATUS.market]);
+    } else {
+      const why = key === 'casing' && eco.corrosionResistantCasing ? 'corrosion-resistant (HDPE/SS316L) casing has no market row'
+        : key === 'pump' ? 'the market row covers a 1.5 HP (1.1 kW) pump only'
+        : key === 'mobilisation' ? 'the market row covers sites within about 100 km of Nairobi only'
+        : 'no market price in the Kenya market price reference, Nov 2026';
+      rows.push([COST_ITEM_LABEL[key], `${PRICE_STATE.REQUEST}: ${why}`, 'Kenya market price reference, Nov 2026', B3_STATUS.request]);
+    }
+  }
+  rows.push([COST_ITEM_LABEL.permits, `${PRICE_STATE.CLIENT_FEE}. ${PERMIT_GUIDANCE.join(' ')}`, 'LN 58 of 2025, Second Schedule; EIA & Audit Regulations 2003 (GN 13211 of 2013)', B3_STATUS.fee]);
+  rows.push(['Diameter', 'Drilling and casing are costed at 6 inch (152 mm), the design diameter of this cost model; the market reference prices 6-inch rows only (B3, B4, B5, B6).', 'Kenya market price reference, Nov 2026', 'Design basis']);
+  rows.push(['Your own rates', `Any item can carry your own indicative rate for this project (${USER_ENTERED_LABEL}). ${REFERENCE_QUOTATION_TEXT}`, `${MARKET_BASIS}`, PRICING_CATEGORY_LABEL.private]);
+  return rows;
 }
 
 /** The exact wording when no rock type is classified (management, 2026-11-26). */

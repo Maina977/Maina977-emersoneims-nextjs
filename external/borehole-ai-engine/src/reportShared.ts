@@ -227,7 +227,7 @@ export function computeCanonicalEconomics(result: AnalysisResult) {
     depthVal, drillMethod, drillingCost, rockType, isHardRock, rockTypeUnknown,
     mobilisationCost, casingCost, blindCasingLen, screenCost, gravelTons,
     pumpCost, installCost, solarCost, solarKW, wqTreatmentCost, needsRO, defluoridationCost,
-    screenLength, pumpKW,
+    screenLength, pumpKW, corrosionResistantCasing: !!isCorrosive,
     contingencyRate, pricing,
   });
   const lineUSD = (k: string) => { const l = _cs.lines.find((x) => x.key === k); return l && l.kes != null ? l.usd : 0; };
@@ -314,7 +314,7 @@ export function computeCanonicalEconomics(result: AnalysisResult) {
 
   return {
     depthVal, yieldVal, soilType, cpm, drillingCost, mobilisationCost, casingCost, casingNote, blindCasingLen,
-    screenLength, screenCost, screenNote, pumpKW, pumpHead, pumpCost, pumpNote,
+    screenLength, screenCost, screenNote, pumpKW, pumpHead, pumpCost, pumpNote, corrosionResistantCasing: !!isCorrosive,
     installCost, solarKW, solarCost, isHandPump, wqTreatmentCost, needsRO, salinityUnpriced, fluorideUnpriced, roDailyM3, fluorideVal,
     defluoridationCost, annualDefluoridation, subtotalCost, isHardRock, rockTypeUnknown,
     // 2026-11-26 (management decision C): the pricing category and the verified
