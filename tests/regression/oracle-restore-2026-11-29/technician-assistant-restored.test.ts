@@ -1,4 +1,7 @@
 /** P3 Technician Assistant (withdrawn 2026-11-25): restored as the guarded Diagnostic Assistant; the old panel stays unimported. */
+// Generous per-test timeout: the first route import is slow when the suite runs with --maxWorkers=2.
+import { vi as __vi } from 'vitest';
+__vi.setConfig({ testTimeout: 60_000 });
 import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
 

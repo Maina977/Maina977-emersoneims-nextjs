@@ -1,4 +1,7 @@
 /** Re-review of 1da39764 on the screens: checklist first on non-STOP answers; general questions not latched (SF-2). */
+// Generous per-test timeout: the first route import is slow when the suite runs with --maxWorkers=2.
+import { vi as __vi } from 'vitest';
+__vi.setConfig({ testTimeout: 60_000 });
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import DiagnosticAssistantPanel from '@/components/generator-oracle/restored/DiagnosticAssistantPanel';

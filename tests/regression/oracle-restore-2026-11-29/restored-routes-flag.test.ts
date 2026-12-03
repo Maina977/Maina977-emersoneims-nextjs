@@ -2,6 +2,9 @@
  * Kill switch ORACLE_RESTORED_SURFACES (owner decision 2026-11-29): default ON serves the corrected
  * implementation; "off" keeps the exact 503 withdrawal for every method of every route.
  */
+// Generous per-test timeout: the first route import is slow when the suite runs with --maxWorkers=2.
+import { vi as __vi } from 'vitest';
+__vi.setConfig({ testTimeout: 60_000 });
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';

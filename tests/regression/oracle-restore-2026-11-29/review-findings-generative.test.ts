@@ -2,6 +2,9 @@
  * S12 (expert chat), S13 (photo check) and the chat stream, with the model layer mocked exactly
  * as the review did (50-own-ai-routes.test.ts): health OK, retrieval empty, a fixed model answer.
  */
+// Generous per-test timeout: the first route import is slow when the suite runs with --maxWorkers=2.
+import { vi as __vi } from 'vitest';
+__vi.setConfig({ testTimeout: 60_000 });
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { callRoute, expectStopOnly, instructionLines, runningLines } from './helpers';
 import { uncitedFigures, isConditionalStop } from '@/lib/generator-oracle/safety/outputGuard';

@@ -2,6 +2,9 @@
  * Screen-level findings of ORACLE-SURFACES-REVIEW.md (S1, S2-d, S4-S9, S11, S13, S16 and the STOP
  * persistence scenarios 1-5), on the restored panels. fetch is routed to the real route handlers.
  */
+// Generous per-test timeout: the first route import is slow when the suite runs with --maxWorkers=2.
+import { vi as __vi } from 'vitest';
+__vi.setConfig({ testTimeout: 60_000 });
 import fs from 'node:fs';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react';

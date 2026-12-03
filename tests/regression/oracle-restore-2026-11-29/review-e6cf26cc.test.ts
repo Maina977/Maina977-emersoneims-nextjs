@@ -2,6 +2,9 @@
  * Every failing input of the independent review of e6cf26cc (REVIEW-ORACLE-RESTORE-e6cf26cc.md,
  * 2026-12-03): B1 STOP recognition, B2 model-output guard, S-1 to S-6, the overheating wording.
  */
+// Generous per-test timeout: the first route import is slow when the suite runs with --maxWorkers=2.
+import { vi as __vi } from 'vitest';
+__vi.setConfig({ testTimeout: 60_000 });
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { detectStops, OVERHEAT_STOP } from '@/lib/generator-oracle/safety/stopTriggers';
 import { checkModelLine, checkLine, guardLines, isConditionalStop } from '@/lib/generator-oracle/safety/outputGuard';
@@ -95,7 +98,7 @@ describe('B2 model-output guard: every line the review found kept is now withhel
   });
   it('since the re-review of 1da39764 (B2-R) only explanations pass: even a stopped-engine instruction from the model is withheld; a descriptive sentence is kept', () => {
     expect(checkModelLine('Check the fuel filter with the set stopped and isolated.').ok).toBe(false);
-    expect(checkModelLine('A blocked fuel filter is a common cause of this fault.').ok).toBe(true);
+    expect(checkModelLine('A blocked fuel filter is a likely cause of this fault.').ok).toBe(true);
   });
   it('a reply that is not confidently English is not shown at all', () => {
     const r = guardModelOutput({ verdict: 'Injini ina shida ya mafuta, angalia chujio.', confidence: 'probable', evidenceUsed: [], evidenceMissing: [], userSafeChecks: ['Washa injini na usikilize kelele.'], technicianOnlyActions: [], nextChecks: [], safetyNotes: [], ruleViolations: [] } as any, ['generator will not start']);

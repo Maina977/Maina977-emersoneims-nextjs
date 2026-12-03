@@ -1,4 +1,7 @@
 /** Unit tests for the restored safety layer (stopTriggers, outputGuard, safeAnswer, citedCodes). */
+// Generous per-test timeout: the first route import is slow when the suite runs with --maxWorkers=2.
+import { vi as __vi } from 'vitest';
+__vi.setConfig({ testTimeout: 60_000 });
 import { describe, it, expect } from 'vitest';
 import { detectStops, LOW_OIL_STOP, OVERHEAT_STOP } from '@/lib/generator-oracle/safety/stopTriggers';
 import { checkLine, guardLines, isRunningStep, uncitedFigures, isConditionalStop } from '@/lib/generator-oracle/safety/outputGuard';
