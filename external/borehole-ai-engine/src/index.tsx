@@ -32,6 +32,7 @@ import { wellKind, displayOutcome, cleanWellsForDisplay } from './wellDisplay';
 import { invertVES, type VESInversionResult, type VESDataPoint } from './vesInversionEngine';
 import { installReliableFetch } from './reliableFetch';
 import EvidenceCards from './EvidenceCardsView';
+import EvidenceRegisterView from './EvidenceRegisterView';
 import { FieldEvidencePanel } from './FieldEvidencePanel';
 import { PumpTestTimeSeriesView } from './PumpTestTimeSeriesView';
 import { SitePhotoWorkflow } from './SitePhotoWorkflow';
@@ -2561,31 +2562,11 @@ const AIBoreholeAnalyzer: React.FC = () => {
             star ratings ("Scientific Methodology 4.9 / 5") and an "upgrade path to
             bankable". Self-rated credibility is not credibility, and the results
             had no next step at all. (2026-10-18 tool audit) */}
-        <div className="cred-dashboard" role="note" style={{ borderColor: 'rgba(56,189,248,0.35)' }}>
-          <div className="cred-header">
-            <div className="cred-title">{'\u{1F9ED}'} What this result is — and your next step</div>
-          </div>
-          <p style={{ margin: '6px 0 10px', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            This is a <strong>desktop pre-screen</strong> from public data. The depth, yield and cost figures are
-            ranges to plan with, not a drilling instruction. Before anyone drills, a geophysical survey (ERT/VES)
-            and a licensed hydrogeologist confirm the spot and the depth, and the Water Resources Authority issues
-            the permit.
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            <a className="btn btn-primary" href="/booking?type=site-survey" style={{ textDecoration: 'none' }}>
-              Book a site survey
-            </a>
-            <a
-              className="btn btn-secondary"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ textDecoration: 'none' }}
-              href={`https://wa.me/254768860665?text=${encodeURIComponent(`Hi EmersonEIMS, I ran an AquaScan pre-screen for ${result.site.latitude.toFixed(4)}, ${result.site.longitude.toFixed(4)}: about ${result.recommendedDepth.toFixed(0)} m deep, ${result.estimatedYield.toFixed(1)} m³/h. I would like to discuss a survey.`)}`}
-            >
-              WhatsApp an engineer
-            </a>
-          </div>
-        </div>
+        {/* 2026-12-03 (Pro upgrade, Phase 1): "What this means for you", the evidence
+            classification and the three depths. Replaces "What this result is", whose
+            text called the depth and yield "ranges to plan with" and whose WhatsApp
+            message carried the modelled depth and yield even without field evidence. */}
+        <EvidenceRegisterView result={result} />
 
         {/* Simple Outputs Bar (#17) */}
         <div className="simple-outputs">
