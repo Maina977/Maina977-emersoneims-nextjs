@@ -468,9 +468,10 @@ describe('C: the price state of each line and the contingency are identical on s
       expect(e.contingencyKES).toBe(cs.sourcedContingencyKES);
       expect(e.totalKES).toBe(cs.sourcedTotalKES);
       expect(e.subtotalCost).toBe(cs.sourcedSubtotal);
-      if (!v.pricing) { expect(costLineText(survey).usd).toBe('Request a quotation'); expect(costLineText(drilling).usd).toBe('Request a quotation'); }
+      // 2026-11-29 (owner decision): a private survey and drilling line carry the indicative market-reference price.
+      if (!v.pricing) { expect(costLineText(survey).kes).toBe(fmtKES(60000)); expect(costLineText(survey).basis).toMatch(/market reference B1/); expect(costLineText(drilling).basis).toMatch(/market reference B[34]/); }
       if (v.pricing?.quotations?.length) { expect(survey.state).toBe('indicative'); expect(costLineText(survey).basis).toBe('indicative — not a binding offer: entered by the user, not verified by EmersonEIMS (TEST-Q-17, dated 2026-11-20). Applies to this project only'); expected.push(fmtKES(60000), costLineText(survey).basis); }
-      if (v.pricing?.category === 'government_tender') { expect(cs.category).toBe('private'); expect(costLineText(survey).usd).toBe('Request a quotation'); }
+      if (v.pricing?.category === 'government_tender') { expect(cs.category).toBe('private'); expect(survey.state).toBe('indicative'); expect(costLineText(survey).basis).toMatch(/market reference B1/); }
       expect(JSON.stringify(cs.lines)).not.toMatch(/verified project quotation|government tender rate/);
       const ex = await exportsText(r);
       for (const [fmt, text] of Object.entries(ex)) {

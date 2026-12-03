@@ -227,6 +227,7 @@ export function computeCanonicalEconomics(result: AnalysisResult) {
     depthVal, drillMethod, drillingCost, rockType, isHardRock, rockTypeUnknown,
     mobilisationCost, casingCost, blindCasingLen, screenCost, gravelTons,
     pumpCost, installCost, solarCost, solarKW, wqTreatmentCost, needsRO, defluoridationCost,
+    screenLength, pumpKW,
     contingencyRate, pricing,
   });
   const lineUSD = (k: string) => { const l = _cs.lines.find((x) => x.key === k); return l && l.kes != null ? l.usd : 0; };
