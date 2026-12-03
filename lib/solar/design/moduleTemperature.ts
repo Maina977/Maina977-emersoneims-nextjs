@@ -75,6 +75,25 @@ export const MODELLED_TEMPERATURE_MARGIN_PCT = 3;
 /** Start of the sentence that marks weather-year defaults in the temperature source (used to replace an old one). */
 export const WEATHER_DEFAULT_MARK = 'Modelled default from the weather year';
 
+/**
+ * Review of f204ded1, R2: which site temperatures the source text itself says
+ * are weather-year defaults. The note written by the form names each value
+ * ("record low 11.1 °C", "high 31.6 °C"); a value counts only while it equals
+ * the one entered. The engine ORs this with any flag the client sends, so a
+ * request cannot clear it by leaving the flag out.
+ */
+export function modelledFromSource(source: string, recordLowC: number, maxAmbientC: number): { recordLowModelled: boolean; maxAmbientModelled: boolean } {
+  const at = typeof source === 'string' ? source.indexOf(WEATHER_DEFAULT_MARK) : -1;
+  if (at < 0) return { recordLowModelled: false, maxAmbientModelled: false };
+  const note = source.slice(at);
+  const low = /record low (-?\d+(?:\.\d+)?) °C/.exec(note);
+  const high = /\bhigh (-?\d+(?:\.\d+)?) °C/.exec(note);
+  return {
+    recordLowModelled: !!low && Number(low[1]) === recordLowC,
+    maxAmbientModelled: !!high && Number(high[1]) === maxAmbientC,
+  };
+}
+
 export const isMounting = (x: unknown): x is Mounting => typeof x === 'string' && (MOUNTINGS as readonly string[]).includes(x);
 
 /** PVsyst / Faiman cell temperature, °C. */

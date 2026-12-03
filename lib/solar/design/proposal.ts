@@ -23,7 +23,7 @@
  *   the designer's, each with a source. Nothing is assumed.
  * - Uncertainty disclosures are always included.
  */
-import { resolveThermal, designTemperatures, thermalText, isMounting, MOUNTING_INFO, MODULE_TEMPERATURE_BASIS, type Mounting } from './moduleTemperature';
+import { resolveThermal, designTemperatures, thermalText, isMounting, modelledFromSource, MOUNTING_INFO, MODULE_TEMPERATURE_BASIS, type Mounting } from './moduleTemperature';
 import { validateStrings, cableTemperatureCheck, checkCable, checkBattery, generatorConnectionChecks, cableStringCurrentCheck, componentChecks, acProtectionChecks, type AcProtection, type Module, type Inverter, type Battery, type ArrayDesign, type SiteTemps, type CableRun, type Check } from './validate';
 import type { LibraryEntry } from './datasheet';
 import type { HourlyResult } from './hourly';
@@ -289,7 +289,11 @@ export function buildProposal(i: ProposalInput, verifier: ApprovalVerifier | nul
   // checks, the cable temperatures and (checked below) the energy simulation.
   // Mounting not chosen: assumed from the site mounting and flagged (WARN).
   const thermal = resolveThermal({ mounting: i.temps.mounting, siteMounting: i.site?.mounting, module: i.module.data });
-  const temps = { ...i.temps, thermal };
+  // R2 (review of f204ded1): the source note decides too; a client flag can add, never clear.
+  const fromSource = modelledFromSource(i.temps.source, i.temps.recordLowC, i.temps.maxAmbientC);
+  const recordLowModelled = i.temps.recordLowModelled === true || fromSource.recordLowModelled;
+  const maxAmbientModelled = i.temps.maxAmbientModelled === true || fromSource.maxAmbientModelled;
+  const temps = { ...i.temps, thermal, recordLowModelled, maxAmbientModelled };
   const dt = designTemperatures(i.temps, thermal);
   const pm = i.production.temperatureModel;
   if (pm && (pm.mounting !== thermal.mounting || Math.abs(pm.ucWm2K - thermal.ucWm2K) > 1e-9 || Math.abs(pm.efficiency - thermal.efficiency) > 1e-9)) {
@@ -468,7 +472,7 @@ export function buildProposal(i: ProposalInput, verifier: ApprovalVerifier | nul
     sld, shading,
     temperature: {
       recordLowC: i.temps.recordLowC, maxAmbientC: i.temps.maxAmbientC, source: i.temps.source,
-      recordLowModelled: i.temps.recordLowModelled === true, maxAmbientModelled: i.temps.maxAmbientModelled === true,
+      recordLowModelled, maxAmbientModelled,
       mounting: thermal.mounting, mountingLabel: MOUNTING_INFO[thermal.mounting].label, mountingAssumed: thermal.mountingAssumed, mountingBasis: thermal.mountingBasis,
       ucWm2K: thermal.ucWm2K, efficiency: Math.round(thermal.efficiency * 10000) / 10000, efficiencySource: thermal.efficiencySource,
       coldModuleC: Math.round(dt.coldModuleC * 100) / 100, hotModuleC: Math.round(dt.hotModuleC * 100) / 100,
@@ -480,7 +484,7 @@ export function buildProposal(i: ProposalInput, verifier: ApprovalVerifier | nul
       'Shading and soiling are only as good as the losses entered; a site survey confirms them.',
       `Module temperatures are MODELLED, not measured: ${MOUNTING_INFO[thermal.mounting].label} (${thermal.mountingAssumed ? 'assumed' : 'entered'}), about ${Math.round(dt.hotModuleC)} °C at the ${i.temps.maxAmbientC} °C design high in full sun and ${i.temps.recordLowC} °C at the record low (${i.temps.source}). They set the cold and hot string voltages${pm ? ' and the energy estimate' : ''}${i.cables.length ? ' and the DC cable temperatures' : ''}. Wind cooling is ignored (conservative).`,
       ...(pm ? [] : ['The production result does not state its module temperature model (test values or an older simulation): it may not match the mounting above; run the hourly simulation again.']),
-      ...(i.temps.recordLowModelled || i.temps.maxAmbientModelled ? [`The site ${[i.temps.recordLowModelled ? `record low (${i.temps.recordLowC} °C)` : null, i.temps.maxAmbientModelled ? `high (${i.temps.maxAmbientC} °C)` : null].filter(Boolean).join(' and ')} ${i.temps.recordLowModelled && i.temps.maxAmbientModelled ? 'are' : 'is'} taken from one year of gridded weather data, which smooths out extremes, not from a weather-station record. Confirm ${i.temps.recordLowModelled && i.temps.maxAmbientModelled ? 'them' : 'it'} from the nearest station before the string length is final.`] : []),
+      ...(recordLowModelled || maxAmbientModelled ? [`The site ${[recordLowModelled ? `record low (${i.temps.recordLowC} °C)` : null, maxAmbientModelled ? `high (${i.temps.maxAmbientC} °C)` : null].filter(Boolean).join(' and ')} ${recordLowModelled && maxAmbientModelled ? 'are' : 'is'} taken from one year of gridded weather data, which smooths out extremes, not from a weather-station record. Confirm ${recordLowModelled && maxAmbientModelled ? 'them' : 'it'} from the nearest station before the string length is final.`] : []),
       'Prices are those listed with their dated sources; they change, and the proposal is valid only while they hold.',
       'String currents use 1.25 × Isc at STC, which does not cover bifacial gain: for bifacial modules, use the datasheet\'s bifacial Isc (with the rear-side gain) in the module entry.',
       ...(i.battery ? [`Battery (datasheet): ${[i.battery.entry.data.chemistry ?? 'chemistry not entered', i.battery.entry.data.nominalV ? `${i.battery.entry.data.nominalV} V per unit` : 'voltage not entered', i.battery.entry.data.cycleLife ? `${i.battery.entry.data.cycleLife} cycles${i.battery.entry.data.cycleLifeDoD ? ` at ${Math.round(i.battery.entry.data.cycleLifeDoD * 100)} % DoD` : ''}` : 'cycle life not entered', i.battery.entry.data.warrantyYears ? `${i.battery.entry.data.warrantyYears}-year warranty` : 'warranty not entered'].join(', ')}; ${i.battery.units} units${i.battery.seriesPerString ? ` as ${i.battery.units / i.battery.seriesPerString} string(s) of ${i.battery.seriesPerString} in series` : ''}.`] : []),
