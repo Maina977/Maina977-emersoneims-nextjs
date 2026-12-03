@@ -96,9 +96,12 @@ async function runQuery<E>(
     let pending = 0;
     let done = false;
     let stagger: ReturnType<typeof setTimeout> | undefined;
+    // Backstop (re-review N4): even a fetch that ignores the abort cannot hold the call past the budget.
+    const backstop = setTimeout(() => finish(null), Math.max(0, deadline - Date.now()) + 250);
     const finish = (v: OverpassResult<E> | null) => {
       if (done) return;
       done = true;
+      clearTimeout(backstop);
       clearTimeout(stagger);
       for (const c of controllers) c.abort();
       resolve(v);

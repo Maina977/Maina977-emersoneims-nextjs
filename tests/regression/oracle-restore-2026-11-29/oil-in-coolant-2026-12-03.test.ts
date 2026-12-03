@@ -32,7 +32,10 @@ describe('oil in the coolant raises a STOP', () => {
   }
 
   it('leaves unrelated text alone', () => {
-    for (const t of ['change the oil and the coolant filter', 'oil level is fine', 'coolant level low', 'knocking, milky oil, fuel leak', 'the radiator has oil cooler fins', 'check oil and coolant levels', 'drain the water separator, no oil in the water separator']) {
+    for (const t of ['change the oil and the coolant filter', 'oil level is fine', 'coolant level low', 'knocking, milky oil, fuel leak', 'the radiator has oil cooler fins', 'check oil and coolant levels', 'drain the water separator, no oil in the water separator',
+      // re-review of a172a6ca (S): routine service text
+      'change oil, add water in the radiator', 'put oil into the engine, then water into the radiator', 'top up the oil in the reservoir',
+      'oil cooler in the radiator', 'diesel in the water tank', 'diesel mixed with water', 'grease in the water pump bearing']) {
       expect(ids(t), t).not.toContain('oilInCoolant');
     }
   });
