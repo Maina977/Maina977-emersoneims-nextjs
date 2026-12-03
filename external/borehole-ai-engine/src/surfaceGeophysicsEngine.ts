@@ -85,7 +85,7 @@ interface SiteContext {
   lat: number; lon: number;
   geology: string; rockType: string; terrain: string;
   targetDepth: number; waterTableDepth: number;
-  slope: number; elevation: number;
+  slope: number; elevation: number | null;
   clay: number; sand: number;
   hasLineaments: boolean; lineamentDensity: number;
   hasFractures: boolean; fractureProximity: number;
@@ -116,7 +116,7 @@ function extractSiteContext(lat: number, lon: number, r: Partial<AnalysisResult>
     targetDepth: r.recommendedDepth || 80,
     waterTableDepth: (r as any).waterTableDepth || r.recommendedDepth ? (r.recommendedDepth || 80) * 0.6 : 40,
     slope: dem?.slope_degrees ?? 5,
-    elevation: dem?.elevation_m ?? rs?.elevation?.elevation ?? 500,
+    elevation: dem?.elevation_m ?? rs?.elevation?.elevation ?? null, // null = unavailable (2026-12-03, was 500 m)
     clay: rs?.soilGrids?.clay ?? 30,
     sand: rs?.soilGrids?.sand ?? 40,
     hasLineaments: (lin?.lineamentDensity ?? 0) > 0.5,
@@ -232,7 +232,7 @@ function evaluate30Methods(ctx: SiteContext): GeophysicalMethod[] {
     const notes: string[] = [];
     notes.push('Passive method — no source needed, works in noisy environments');
     if (ctx.slope < 10) { score += 10; notes.push('Flat terrain — good surface wave propagation'); }
-    if (ctx.elevation > 1500) { score += 5; notes.push('Highland area — ambient noise from wind/traffic provides good signal'); }
+    if (ctx.elevation != null && ctx.elevation > 1500) { score += 5; notes.push('Highland area — ambient noise from wind/traffic provides good signal'); }
     score = Math.max(10, Math.min(95, score));
     methods.push({
       id: 4, name: 'Refraction Microtremor (ReMi)', category: 'A. Seismic',

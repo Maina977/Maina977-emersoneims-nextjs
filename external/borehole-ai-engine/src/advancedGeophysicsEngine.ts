@@ -1078,7 +1078,7 @@ export interface AdvancedGeophysicsInput {
   /** Number of AI data sources */
   aiDataSources: number;
   lineamentDetected: boolean;
-  elevationM: number;
+  elevationM: number | null; // null = site elevation unavailable (never estimated)
 }
 
 export function computeAdvancedGeophysics(input: AdvancedGeophysicsInput): AdvancedGeophysicsResult {
@@ -1324,7 +1324,7 @@ export function computeAdvancedGeophysics(input: AdvancedGeophysicsInput): Advan
       `Adding methods increases cross-validation and eliminates interpretation ambiguities.`;
 
   const technicalSummary = [
-    `Site: ${input.lat.toFixed(5)}°, ${input.lon.toFixed(5)}° | Elevation: ${input.elevationM}m`,
+    `Site: ${input.lat.toFixed(5)}°, ${input.lon.toFixed(5)}° | Elevation: ${input.elevationM != null ? `${input.elevationM}m` : 'not computed (DEM unavailable)'}`,
     `Geology: ${rockType} (${isCrystalline ? (/basalt|phonolite|trachyte|tuff|volcanic|lava/i.test(rockType) ? 'volcanic hard rock' : 'crystalline basement') : isSedimentary ? 'sedimentary' : isKarst ? 'karst' : 'mixed'})`,
     `desktop prediction: ${predictedDepth_m}m depth, ${input.predictedYield_m3hr} m³/hr yield, success score ${Math.round(Number(aiOnlySuccess) || 0)}/100 (uncalibrated, not a probability)`,
     `Weathering: ${weatheringDepth_m}m | Water table: ${waterTableDepth_m}m | Bedrock: ${input.bedrockDepth_m}m`,

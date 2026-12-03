@@ -119,7 +119,7 @@ interface FeatureSet {
   sand_pct: number;
   ksat_mm_hr: number;
   wrbSuitability: number;
-  elevation_m: number;
+  elevation_m: number | null; // null = unavailable; never a stand-in (2026-12-03, was 1500 m)
   slope_deg: number;
   twi: number;
   drainageDensity: number;
@@ -177,7 +177,7 @@ function extractFeatures(r: AnalysisResult): FeatureSet {
     wrbSuitability: gs?.wrbClassification
       ? ({ excellent: 0.9, good: 0.7, moderate: 0.5, poor: 0.3, very_poor: 0.15 }[gs.wrbClassification.aquiferSuitability as string] ?? 0.5)
       : 0.5,
-    elevation_m: dem?.elevation_m ?? rs?.elevation?.elevation ?? 1500,
+    elevation_m: dem?.elevation_m ?? rs?.elevation?.elevation ?? null,
     slope_deg: slopeDeg,
     twi: dem?.twi ?? 8,
     drainageDensity: dem?.drainageDensity ?? 0.5,
@@ -342,9 +342,10 @@ function estimateDepth(f: FeatureSet, r: AnalysisResult): { depth_m: number; sou
   else baseDepth = 100;                        // Arid — deep water table
 
   // Adjust by elevation (higher = deeper typically)
-  if (elevation > 2000) baseDepth *= 1.3;
-  else if (elevation > 1500) baseDepth *= 1.15;
-  else if (elevation < 500) baseDepth *= 0.85;
+  // Not applied without a measured elevation.
+  if (elevation != null && elevation > 2000) baseDepth *= 1.3;
+  else if (elevation != null && elevation > 1500) baseDepth *= 1.15;
+  else if (elevation != null && elevation < 500) baseDepth *= 0.85;
 
   // Adjust by TWI (high TWI = convergent = shallower)
   if (f.twi > 12) baseDepth *= 0.8;
@@ -731,7 +732,7 @@ function runSensitivityAnalysis(
     { name: 'WRB Suitability', key: 'wrbSuitability', value: f.wrbSuitability.toFixed(2), category: 'geological', desc: 'WRB soil class mapped to aquifer potential' },
     { name: 'Sand Content', key: 'sand_pct', value: `${f.sand_pct.toFixed(0)}%`, category: 'geological', desc: 'Higher sand = better infiltration' },
     { name: 'ET₀', key: 'et0_mm', value: `${f.et0_mm} mm/yr`, category: 'satellite', desc: 'Reference evapotranspiration — water lost to atmosphere' },
-    { name: 'Elevation', key: 'elevation_m', value: `${f.elevation_m.toFixed(0)} m`, category: 'terrain', desc: 'Higher elevation → generally deeper water table' },
+    { name: 'Elevation', key: 'elevation_m', value: f.elevation_m != null ? `${f.elevation_m.toFixed(0)} m` : 'not computed (DEM unavailable)', category: 'terrain', desc: 'Higher elevation → generally deeper water table' },
   ];
 
   const features: SensitivityFeature[] = featureDefs.map(fd => {

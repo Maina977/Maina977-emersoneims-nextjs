@@ -3312,6 +3312,9 @@ const AIBoreholeAnalyzer: React.FC = () => {
               )}
 
               {/* Elevation Data */}
+              {result.remoteSensing && !result.remoteSensing.elevation && (
+                <div style={{marginBottom:20,fontSize:13}}><strong>Terrain elevation:</strong> not computed. The Copernicus DEM did not answer (tried twice); no elevation was estimated, and figures that need it are marked NOT COMPUTED.</div>
+              )}
               {result.remoteSensing?.elevation && (
                 <div style={{marginBottom:20}}>
                   <h4 style={{color:'#FF9800',marginBottom:12}}>⛰️ Terrain Elevation</h4>
@@ -7352,7 +7355,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
                       <tr><td><strong>Latitude</strong></td><td>{si.coordinates.lat.toFixed(si.coordinates.decimals)}</td><td>{si.coordinates.datum}</td></tr>
                       <tr><td><strong>Longitude</strong></td><td>{si.coordinates.lon.toFixed(si.coordinates.decimals)}</td><td>{si.coordinates.datum}</td></tr>
                       <tr><td><strong>Coordinate System</strong></td><td>{si.coordinateSystem}</td><td>Standard geodetic</td></tr>
-                      <tr><td><strong>Elevation</strong></td><td>{si.elevation_masl} m a.s.l.</td><td>Copernicus DEM 90m / SRTM 30m</td></tr>
+                      <tr><td><strong>Elevation</strong></td><td>{si.elevation_masl != null ? `${si.elevation_masl} m a.s.l.` : 'Not computed: DEM unavailable'}</td><td>Copernicus DEM GLO-30 (30 m)</td></tr>
                       <tr><td><strong>Location precision (GPS; not a verification grade)</strong></td><td style={{color: si.locationConfidenceGrade <= 'B' ? '#16a34a' : si.locationConfidenceGrade === 'C' ? '#d97706' : '#dc2626', fontWeight:'bold'}}>Grade {si.locationConfidenceGrade}</td><td>{si.verificationMethod}</td></tr>
                     </tbody>
                   </table>

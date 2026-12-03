@@ -775,7 +775,8 @@ export interface AnalysisResult {
 export interface SiteIdentity {
   siteId: string;
   coordinates: { lat: number; lon: number; datum: string; decimals: number };
-  elevation_masl: number;
+  /** null = site elevation unavailable (DEM failed twice); never estimated (2026-12-03). */
+  elevation_masl: number | null;
   boundaryArea_ha?: number;
   coordinateSystem: string;
   locationConfidenceGrade: 'A' | 'B' | 'C' | 'D' | 'F';

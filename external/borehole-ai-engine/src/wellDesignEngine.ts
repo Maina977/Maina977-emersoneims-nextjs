@@ -1380,14 +1380,18 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
   }
 
   // ─── NPSH VERIFICATION ───
-  const elevation = input.elevation_m ?? 1200; // Default sub-Saharan Africa plateau
+  // 2026-12-03: no default elevation (it was 1200 m "sub-Saharan plateau").
+  // Without the site elevation the NPSH check is not computed and says so.
+  const elevation = input.elevation_m;
   const waterTemp = input.waterTemperature_C ?? 22;
   const pumpMinFlow = yield_m3hr_design * 0.3; // Typical minimum flow = 30% of rated
-  const npshResult = computeNPSH(
+  const npshResult = elevation == null ? undefined : computeNPSH(
     elevation, waterTemp, pump.installationDepth_m,
     dynWL, friction.headLoss_m, pumpMinFlow, yield_m3hr_design
   );
-  provenance.push({
+  if (!npshResult) {
+    notes.push('NPSH (pump cavitation check): NOT COMPUTED — site elevation unavailable. Check it once the site level is surveyed.');
+  } else provenance.push({
     parameter: 'NPSH (pump cavitation check)',
     // FIX (reviewer 2026-07-11): NPSH is a CALCULATION from modelled inputs
     // (SRTM elevation is satellite-derived, not surveyed) -- never
@@ -1395,7 +1399,7 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
     source: input.elevationIsFieldMeasured === true ? 'field_measured' : 'estimated',
     note: npshResult.recommendation + (input.elevationIsFieldMeasured === true ? '' : ' (elevation from SRTM DEM, not surveyed — calculation is a desktop estimate).'),
   });
-  if (!npshResult.isSafe) {
+  if (npshResult && !npshResult.isSafe) {
     notes.push(`CRITICAL: ${npshResult.recommendation}`);
   }
 

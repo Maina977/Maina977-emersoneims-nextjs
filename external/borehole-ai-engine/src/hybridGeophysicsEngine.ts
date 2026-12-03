@@ -242,7 +242,7 @@ export interface HybridGeophysicsInput {
   // Site specifics
   lineamentDetected: boolean;
   slopeDeg: number;
-  elevationM: number;
+  elevationM: number | null; // null = site elevation unavailable (never estimated)
   isRemoteSite: boolean;
 }
 
@@ -760,7 +760,7 @@ export function computeHybridGeophysics(input: HybridGeophysicsInput): HybridGeo
   // hydrogeological survey report is REQUIRED for motorised boreholes, and
   // the final drilling method is the contractor's call after ERT.
   const drillerBrief = drillReadinessLabel === 'DRILL NOW'
-    ? `Desktop model supports drilling at ${input.lat.toFixed(5)}°, ${input.lon.toFixed(5)}° (elevation ${input.elevationM.toFixed(0)}m) SUBJECT to the statutory hydrogeological survey/ERT confirming the target. Expected geology: ${input.rockType}. Target depth: ${input.predictedDepth_m}m. Expected aquifer: ${input.aquiferType} at ${input.waterTableDepthM.toFixed(0)}m. ${isCrystalline ? 'Target fracture zones — watch for water strikes and increased penetration rate.' : 'Drill through overburden to the aquifer horizon.'} Expected yield: ${input.predictedYield_m3hr.toFixed(1)} m³/hr. Final drilling method to be selected by the contractor after ERT interpretation and access review. Conduct step-drawdown test at first significant water strike.`
+    ? `Desktop model supports drilling at ${input.lat.toFixed(5)}°, ${input.lon.toFixed(5)}° (elevation ${input.elevationM != null ? `${input.elevationM.toFixed(0)}m` : 'not computed: DEM unavailable'}) SUBJECT to the statutory hydrogeological survey/ERT confirming the target. Expected geology: ${input.rockType}. Target depth: ${input.predictedDepth_m}m. Expected aquifer: ${input.aquiferType} at ${input.waterTableDepthM.toFixed(0)}m. ${isCrystalline ? 'Target fracture zones — watch for water strikes and increased penetration rate.' : 'Drill through overburden to the aquifer horizon.'} Expected yield: ${input.predictedYield_m3hr.toFixed(1)} m³/hr. Final drilling method to be selected by the contractor after ERT interpretation and access review. Conduct step-drawdown test at first significant water strike.`
     : `After the ${adaptiveSurveySequence[0]?.method ?? 'targeted survey'} confirms the target, mobilize to the confirmed drill point. ${isCrystalline ? 'Orient the rig to intercept the fracture zone the ERT survey finds.' : 'Drilling method to be selected by the contractor after ERT interpretation and formation review.'} Target depth: ${input.predictedDepth_m}m (confirm with survey results). Expected yield: ${input.predictedYield_m3hr.toFixed(1)} m³/hr.`;
 
   // ═══ CLIENT BRIEF ═══

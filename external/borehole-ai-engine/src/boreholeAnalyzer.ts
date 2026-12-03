@@ -6,7 +6,7 @@ import { WaterQualityAnalyzer } from './waterQualityAnalyzer';
 import { RiskAnalyzer } from './riskAnalyzer';
 import { AnalysisResult, FieldValidationData } from './types';
 import { calculateLocationConfidence } from './locationVerifier';
-import { fetchRemoteSensingData } from './remoteSensing';
+import { fetchRemoteSensingData, fetchElevation } from './remoteSensing';
 import { fetchHistoricalData, estimateGroundwaterTrend, hasRainfallSeries } from './historicalData';
 import { measuredGroundwaterNear } from './openGroundwaterData';
 import { getRegionalBoreholeStats, geocodeLocationForm, GEOLOGICAL_FORMATIONS, getKenyaCountyBoreholeStats, getKenyaCountyFromCoords, getKenyaCountyBoreholeStatsByName } from './boreholeDatabase';
@@ -761,6 +761,11 @@ export class BoreholeAnalyzer {
         source: 'Latitude-based climate model (API fallback)',
       };
     }
+    if (remoteSensing && !remoteSensing.elevation && effectiveLat != null && effectiveLon != null) {
+      // 2026-12-03: one retry of the Copernicus DEM before anything else.
+      const again = await fetchElevation(effectiveLat, effectiveLon).catch(() => null);
+      if (again && Number.isFinite(again.elevation)) remoteSensing.elevation = again;
+    }
     if (remoteSensing && !remoteSensing.elevation) {
       // NO-GUESSWORK: inside Kenya, use the measured SRTM baseline elevation.
       const kbElev = await nearestKenyaBaseline(effectiveLat ?? 0, effectiveLon ?? 0, 300);
@@ -773,13 +778,10 @@ export class BoreholeAnalyzer {
       }
     }
     if (remoteSensing && !remoteSensing.elevation) {
-      fallbacksUsed.push('Elevation data (Copernicus DEM lookup failed — using latitude estimate)');
-      // Approximate elevation from latitude — higher latitudes tend to have moderate elevations
-      const lat = effectiveLat ?? 0;
-      remoteSensing.elevation = {
-        elevation: Math.abs(lat) > 40 ? 350 : Math.abs(lat) > 20 ? 650 : 450,
-        source: 'Latitude-based elevation estimate (API fallback)',
-      };
+      // 2026-12-03: the latitude-based estimate (350 / 450 / 650 m) was an
+      // invented value and is removed. Elevation stays null and every figure
+      // that needs it is marked NOT COMPUTED below.
+      fallbacksUsed.push('Site elevation UNAVAILABLE: the Copernicus DEM did not answer (tried twice) and no stored measurement is near. Nothing was estimated; figures that need the elevation are marked NOT COMPUTED.');
     }
     // NO-GUESSWORK BASELINE: before any latitude-based fallback, try the
     // pre-computed MEASURED national baseline (public/data/kenya-baseline.json
@@ -1338,8 +1340,11 @@ export class BoreholeAnalyzer {
     let subsurfaceModel: any = undefined;
     let aquiferSimulation: any = undefined;
 
-    if (hasCoords) {
-      const elevation = remoteSensing?.elevation?.elevation ?? 500;
+    if (hasCoords && remoteSensing?.elevation?.elevation == null) {
+      fallbacksUsed.push('Subsurface model and aquifer simulation: NOT COMPUTED (site elevation unavailable)');
+    }
+    if (hasCoords && remoteSensing?.elevation?.elevation != null) {
+      const elevation = remoteSensing.elevation.elevation;
       const wtDepth = realTimeWaterData?.usgsGroundwater?.averageDepthToWaterM ?? calibratedDepth * 0.3;
 
       subsurfaceModel = generateSubsurfaceModel(
@@ -1382,8 +1387,9 @@ export class BoreholeAnalyzer {
       const precipMmForRock = historicalData?.weather?.averageAnnualPrecipitation ?? 800;
       const tempForRock = historicalData?.weather?.averageTemperature ?? 22;
       const slopeForRock = demHydrology?.slope_degrees ?? 5;
-      const elevForRock = remoteSensing?.elevation?.elevation ?? 500;
-      try {
+      const elevForRock: number | null = remoteSensing?.elevation?.elevation ?? null;
+      if (elevForRock == null) fallbacksUsed.push('Texture-based rock classification and weathering profile: NOT COMPUTED (site elevation unavailable)');
+      if (elevForRock != null) try {
         rockClassification = classifyRockType(
           // SoilGrids' mapped units converted to what the classifier takes (per
           // cent, pH, g/kg, kg/m3). 2026-10-30: these read fields that do not exist
@@ -1413,7 +1419,7 @@ export class BoreholeAnalyzer {
             bulkDensity: soilGridsData.bulkDensity ?? 140,
             cec: soilGridsData.cec,
           },
-          elevation_m: elevForRock,
+          elevation_m: elevForRock ?? undefined,
           annualPrecipitation_mm: precipMmForRock,
           meanAnnualTemp_C: tempForRock,
           slope_deg: slopeForRock,
@@ -1431,7 +1437,7 @@ export class BoreholeAnalyzer {
             secondaryRockType: advancedRockResult.secondaryRockType,
             methodology: `Advanced ensemble (${advancedRockResult.fusionMethod}) — ${advancedRockResult.sourcesUsed} sources`,
           } as any;
-          weatheringProfile = estimateWeatheringProfile(
+          weatheringProfile = elevForRock == null ? undefined : estimateWeatheringProfile(
             advancedRockResult.primaryRockType, precipMmForRock, tempForRock, elevForRock, slopeForRock,
           );
           console.log(`[Pipeline] Advanced rock mapping: ${advancedRockResult.primaryRockType} (${(advancedRockResult.confidence * 100).toFixed(1)}% confidence, ${advancedRockResult.sourcesUsed} sources)`);
@@ -1481,7 +1487,8 @@ export class BoreholeAnalyzer {
           } as any;
           const precipP = historicalData?.weather?.averageAnnualPrecipitation ?? 800;
           const tempP = historicalData?.weather?.averageTemperature ?? 22;
-          weatheringProfile = estimateWeatheringProfile(rk, precipP, tempP, remoteSensing?.elevation?.elevation ?? 500, demHydrology?.slope_degrees ?? 5);
+          const elevP = remoteSensing?.elevation?.elevation;
+          weatheringProfile = elevP == null ? undefined : estimateWeatheringProfile(rk, precipP, tempP, elevP, demHydrology?.slope_degrees ?? 5);
           if (advancedRockResult) { (advancedRockResult as any).primaryRockType = rk; (advancedRockResult as any).rockLabel = rockLabel; }
           (this as any)._hydroProvince = provPrior.province;
         }
@@ -1929,7 +1936,7 @@ export class BoreholeAnalyzer {
         graceTrendCmYr: graceData?.trend_cm_per_year ?? 0,
         lineamentDetected: lineamentAnalysis?.lineamentDensity != null && lineamentAnalysis.lineamentDensity > 0.5,
         slopeDeg: demHydrology?.slope_degrees ?? 5,
-        elevationM: remoteSensing?.elevation?.elevation ?? 500,
+        elevationM: remoteSensing?.elevation?.elevation ?? null,
         isRemoteSite: fieldData?.isRemoteSite ?? false,
       });
       console.log(`[Pipeline] Hybrid Geophysics: DRI ${hybridGeophysicsResult.drillReadinessIndex}% → ${hybridGeophysicsResult.drillReadinessLabel} (${hybridGeophysicsResult.driGrade}), saves $${hybridGeophysicsResult.costSavingsUSD}`);
@@ -1984,7 +1991,7 @@ export class BoreholeAnalyzer {
         hasFieldMagnetics: hasFieldMagnetic,
         aiDataSources: ensembleResult?.sourcesUsed ?? 3,
         lineamentDetected: lineamentAnalysis?.lineamentDensity != null && lineamentAnalysis.lineamentDensity > 0.5,
-        elevationM: remoteSensing?.elevation?.elevation ?? 500,
+        elevationM: remoteSensing?.elevation?.elevation ?? null,
       });
       console.log(`[Pipeline] Advanced Geophysics: ${advancedGeophysicsResult.optimalPackage.name} → ${advancedGeophysicsResult.successRateAnalysis.withFullIntegrated_pct}% success (target ≥90%)`);
     } catch (e) {
@@ -2130,7 +2137,7 @@ export class BoreholeAnalyzer {
         fractureAI = analyzeFracturesAndLineaments({
           latitude: effectiveLat!,
           longitude: effectiveLon!,
-          elevation_m: remoteSensing?.elevation?.elevation ?? 500,
+          elevation_m: remoteSensing?.elevation?.elevation ?? undefined,
           slope_deg: demHydrology?.slope_degrees ?? 5,
           aspect_deg: demHydrology?.aspect_degrees ?? 0,
           rockType: rockClassification?.primaryRockType,
@@ -2155,7 +2162,7 @@ export class BoreholeAnalyzer {
           latitude: effectiveLat!,
           longitude: effectiveLon!,
           precipitation_mmYr: historicalData?.weather?.averageAnnualPrecipitation ?? 600,
-          elevation_m: remoteSensing?.elevation?.elevation ?? 500,
+          elevation_m: remoteSensing?.elevation?.elevation ?? undefined,
           slope_deg: demHydrology?.slope_degrees ?? 5,
           // nearbyBoreholeCount not in AquiferClassificationInput
           // nearbyBoreholeSuccessRate not in AquiferClassificationInput
@@ -2899,7 +2906,7 @@ export class BoreholeAnalyzer {
           datum: 'WGS84',
           decimals: 6,
         },
-        elevation_masl: remoteSensing?.elevation?.elevation ?? 0,
+        elevation_masl: remoteSensing?.elevation?.elevation ?? null,
         coordinateSystem: 'EPSG:4326 (WGS84)',
         locationConfidenceGrade: (features.gpsSource === 'exif' ? 'A' : features.gpsSource === 'device' ? 'B' : clientGeo ? 'C' : hasCoords ? 'D' : 'F') as 'A' | 'B' | 'C' | 'D' | 'F',
         verificationMethod: features.gpsSource === 'exif' ? 'EXIF GPS extraction (camera)'

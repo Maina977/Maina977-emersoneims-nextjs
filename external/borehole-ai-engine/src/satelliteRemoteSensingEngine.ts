@@ -594,7 +594,8 @@ function analyzeDEM(
 ): SatelliteMethodResult {
   const hasDEM = !!demData;
   const hasLineament = !!lineamentData;
-  const elevation = demData?.elevation_m ?? 0;
+  // No DEM → elevation is reported as not computed, never 0 m (2026-12-03).
+  const elevation: number | null = demData?.elevation_m ?? null;
   const slope = demData?.slope_degrees ?? 5;
   const twi = demData?.twi ?? 8;
   const twiClass = demData?.twiClass ?? 'Moderate';
@@ -617,7 +618,7 @@ function analyzeDEM(
 
   const findings: string[] = [];
   if (hasDEM) {
-    findings.push(`Elevation: ${elevation.toFixed(0)}m AMSL, Slope: ${slope.toFixed(1)}° — ${slope < 5 ? 'flat terrain (favorable)' : slope < 15 ? 'moderate slope' : 'steep terrain (less favorable)'}`);
+    findings.push(`Elevation: ${elevation != null ? `${elevation.toFixed(0)}m AMSL` : 'not computed'}, Slope: ${slope.toFixed(1)}° — ${slope < 5 ? 'flat terrain (favorable)' : slope < 15 ? 'moderate slope' : 'steep terrain (less favorable)'}`);
     findings.push(`Topographic Wetness Index: ${twi.toFixed(1)} (${twiClass}) — ${twi > 10 ? 'high moisture accumulation zone' : twi > 6 ? 'moderate' : 'well-drained (low accumulation)'}`);
     findings.push(`Geomorphic position: ${relPos}, Aspect: ${aspect.toFixed(0)}°`);
   }
@@ -629,15 +630,15 @@ function analyzeDEM(
 
   return {
     method: '6. Digital Elevation Models (SRTM / ASTER GDEM)',
-    platform: 'SRTM (30m), ASTER GDEM v3, Open-Elevation',
+    platform: 'Copernicus DEM GLO-30 (30m)',
     resolution: '30m',
     status: hasDEM ? 'available' : 'modeled',
     confidence: hasDEM ? 0.75 : 0.4,
     groundwaterScore: score,
     keyFindings: findings,
-    dataSource: demData?.methodology ?? 'Open-Elevation API (SRTM 30m)',
+    dataSource: demData?.methodology ?? 'Copernicus DEM GLO-30 (30m)',
     metrics: {
-      elevationM: elevation, slopeDeg: slope, twi,
+      elevationM: elevation ?? 'not computed', slopeDeg: slope, twi,
       twiClass, aspectDeg: aspect, drainageDensity,
       relativePosition: relPos, lineamentDensity,
       fractureProximityM: fractureProximity, yieldMultiplier: yieldMult,
@@ -778,7 +779,7 @@ function analyzeLiDAR(
   const hasFracture = !!fractureAI;
 
   // LiDAR proxy from SRTM DEM + fracture analysis
-  const elevation = demData?.elevation_m ?? 0;
+  const elevation: number | null = demData?.elevation_m ?? null; // never 0 m (2026-12-03)
   const slope = demData?.slope_degrees ?? 5;
   const lineamentDensity = lineamentData?.lineamentDensity ?? fractureAI?.fractureDensity ?? 0;
   const fractureZones = fractureAI?.fractureZones ?? [];
@@ -809,7 +810,7 @@ function analyzeLiDAR(
     keyFindings: findings,
     dataSource: 'SRTM 30m DEM + Fracture-Lineament AI (LiDAR proxy)',
     metrics: {
-      elevationM: elevation,
+      elevationM: elevation ?? 'not computed',
       slopeDeg: slope,
       lineamentDensity,
       enhancementFactor,

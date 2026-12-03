@@ -8229,7 +8229,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         ['Latitude', si.coordinates.lat.toFixed(si.coordinates.decimals), gpsIsReal ? `${si.coordinates.datum} (${si.coordinates.decimals} decimal places)` : 'ESTIMATE — NOT measured'],
         ['Longitude', si.coordinates.lon.toFixed(si.coordinates.decimals), gpsIsReal ? `${si.coordinates.datum} (${si.coordinates.decimals} decimal places)` : 'ESTIMATE — NOT measured'],
         ['Coordinate System', si.coordinateSystem, 'Standard geodetic datum'],
-        ['Elevation', `${si.elevation_masl} m a.s.l.`, gpsIsReal ? 'Copernicus DEM GLO-30 (30 m)' : 'DEM at ESTIMATED coordinates — indicative only'],
+        ['Elevation', si.elevation_masl != null ? `${si.elevation_masl} m a.s.l.` : 'Not computed: DEM unavailable', gpsIsReal ? 'Copernicus DEM GLO-30 (30 m)' : 'DEM at ESTIMATED coordinates — indicative only'],
         ['Location precision (GPS; not a verification grade)', `${si.locationConfidenceGrade}`, si.verificationMethod],
         ...(si.boundaryArea_ha ? [['Site Boundary', `${si.boundaryArea_ha} ha`, 'User-defined polygon']] : []),
       ],
