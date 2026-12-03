@@ -37,13 +37,15 @@ export function withdrawnRouteResponse(): Response {
 /**
  * Restored surfaces (owner decision 2026-11-29). The corrected implementations of the
  * routes withdrawn on 2026-11-25 (lib/generator-oracle/restored/routes.ts) are served by
- * default. Kill switch: ORACLE_RESTORED_SURFACES=off (also "0", "false", "no") puts every
+ * default. Kill switch: ORACLE_RESTORED_SURFACES=off (any value other than on/true/1/yes) puts every
  * one of them back to the 503 withdrawal above, before any work, and the screens back to
  * the withdrawal notice. Read on every request, so no rebuild is needed for the routes.
  */
 export function restoredSurfacesOn(env: Record<string, string | undefined> = process.env): boolean {
+  // Review e6cf26cc S-5: fails CLOSED. Unset (or blank) = on, per the owner decision of 2026-11-29;
+  // only on/true/1/yes keep it on when set; any other value ("off", "disabled", a typo) withdraws.
   const v = (env.ORACLE_RESTORED_SURFACES ?? '').trim().toLowerCase();
-  return !['off', '0', 'false', 'no', 'withdrawn'].includes(v);
+  return v === '' || ['on', 'true', '1', 'yes'].includes(v);
 }
 
 export type RestoredRouteName =

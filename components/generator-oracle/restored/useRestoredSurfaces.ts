@@ -14,7 +14,8 @@ export function useRestoredSurfaces(): boolean {
   const [on, setOn] = useState<boolean>(cached ?? true);
   useEffect(() => {
     let live = true;
-    if (cached !== null) { setOn(cached); return; }
+    // Review e6cf26cc S-5: asked again on every mount (no stale page-long cache), so a switch flipped
+    // while a tab is open applies the next time a panel is opened; the last answer is only the initial state.
     fetch('/api/generator-oracle/restored-status', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : {}))
       .then((j: { restored?: unknown }) => { cached = j.restored !== false; if (live) setOn(cached); })
