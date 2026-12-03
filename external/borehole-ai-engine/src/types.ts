@@ -91,6 +91,11 @@ export interface AnalysisResult {
     /** The entered evidence behind each figure (source, date, method, reference), cited wherever the figure appears. */
     citations?: { depth?: string; yield?: string };
   };
+  /**
+   * Regional depth and yield guidance from shipped, sourced records near the site
+   * (regionalGuidance.ts, 2026-12-03). Null when the check could not run.
+   */
+  regionalGuidance?: import('./regionalGuidance').RegionalGuidance | null;
   site: BoreholeSite;
   soil: SoilAnalysis;
   waterQuality: WaterQuality;

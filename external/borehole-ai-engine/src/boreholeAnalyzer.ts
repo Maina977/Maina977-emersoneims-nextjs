@@ -4051,6 +4051,17 @@ export class BoreholeAnalyzer {
       console.warn('[Pipeline] Desktop drill-target readiness failed:', e);
     }
 
+    // Regional depth and yield guidance from shipped, sourced records near the
+    // site (2026-12-03): ranges with n, radius, sources and method, or Unknown.
+    // It does not feed any modelled figure; it is reported beside them.
+    try {
+      const { regionalGuidanceFor } = await import('./regionalGuidance');
+      (result as any).regionalGuidance = await regionalGuidanceFor(Number(result.site?.latitude), Number(result.site?.longitude));
+    } catch (e) {
+      (result as any).regionalGuidance = null;
+      console.warn('[Pipeline] Regional guidance failed:', e);
+    }
+
     return result;
   }
 }
