@@ -25,6 +25,7 @@ import { Fragment } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import QuickInquiryForm from '@/components/forms/QuickInquiryForm';
+import { MARKET_PRICE_LABEL, marketRow, vatText, citation } from '@/lib/pricing/marketReference';
 import {
   PRICE_GUIDES,
   getPriceGuide,
@@ -223,6 +224,11 @@ export default async function PricingGuidePage({ params }: Props) {
                         {row.unit && (
                           <span className="ml-1 text-xs font-normal text-white/40">{row.unit}</span>
                         )}
+                        {row.marketRef && (
+                          <span className="block text-[11px] font-normal text-white/50">
+                            Indicative market price ({row.marketRef})
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-4 text-white/60">{row.note ?? '—'}</td>
                     </tr>
@@ -232,6 +238,23 @@ export default async function PricingGuidePage({ params }: Props) {
             </tbody>
           </table>
         </div>
+        {guide.rows.some((r) => r.marketRef) && (
+          /* Owner decision 2026-11-29: market-referenced figures carry the indicative label and their VAT basis. */
+          <div className="mt-4 max-w-3xl text-xs leading-relaxed text-white/60" aria-label="How the market prices were set">
+            <p>{MARKET_PRICE_LABEL}</p>
+            <ul className="mt-2 space-y-1">
+              {[...new Set(guide.rows.flatMap((r) => (r.marketRef ? [r.marketRef] : [])))].map((id) => {
+                const m = marketRow(id);
+                return <li key={id}>{id}: {m.label}. {vatText(m)} Source: {citation(m)}.</li>;
+              })}
+            </ul>
+          </div>
+        )}
+        {guide.rows.some((r) => r.governmentFee) && (
+          <p className="mt-3 max-w-3xl text-xs leading-relaxed text-white/60">
+            Government fees (WRA, NEMA, county) are paid by you directly to the authority. They are not part of our price; we show the current official schedule as guidance.
+          </p>
+        )}
 
         {/* Two columns of the thing buyers ask next */}
         <div className="mt-12 grid gap-8 lg:grid-cols-2">

@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { PRICE_GUIDES } from '@/lib/pricing/publishedPrices';
 import QuickInquiryForm from '@/components/forms/QuickInquiryForm';
+import { priced, vatText, citation, MARKET_PRICE_LABEL, MARKET_PRICE_LABEL_SHORT, REQUEST_A_QUOTATION } from '@/lib/pricing/marketReference';
+import { PRICING_SERVICES, itemCost } from '@/lib/pricing/servicePricing';
 
 export const metadata: Metadata = {
   /*
@@ -14,106 +16,14 @@ export const metadata: Metadata = {
    */
   title: 'Service Prices & Costs in Kenya (2026)',
   description:
-    'What our work costs in Kenya: generator installation and servicing, solar, UPS, borehole pumps, motor rewinding and incinerators. Published KES ranges.',
+    'What our work costs in Kenya: generator servicing, solar, borehole pumps, motor rewinding and more. Indicative KES ranges from current Kenyan market prices; quotations after a site assessment.',
   alternates: {
     canonical: 'https://www.emersoneims.com/pricing',
   },
 };
 
 export default function PricingPage() {
-  const services = [
-    {
-      category: 'Diesel Generators',
-      items: [
-        { service: 'Installation (10-100 kVA)', cost: 'KES 150K - 500K', timeframe: '3-7 days' },
-        { service: 'Installation (100-500 kVA)', cost: 'KES 500K - 2M', timeframe: '1-2 weeks' },
-        { service: 'Regular maintenance (per visit)', cost: 'KES 25K - 100K', timeframe: '2-4 hours' },
-        { service: 'Emergency repair call-out', cost: 'KES 50K - 200K', timeframe: 'Same day' },
-        { service: 'Annual service package', cost: 'KES 100K - 400K', timeframe: 'Quarterly visits' },
-      ],
-    },
-    {
-      category: 'Solar Systems',
-      items: [
-        { service: 'Residential solar (3-5 kW)', cost: 'KES 400K - 800K', timeframe: '5-10 days' },
-        { service: 'Commercial solar (10-50 kW)', cost: 'KES 2M - 8M', timeframe: '2-3 weeks' },
-        { service: 'System diagnostics & optimization', cost: 'KES 20K - 50K', timeframe: '1-2 days' },
-        { service: 'Panel cleaning & maintenance', cost: 'KES 15K - 50K', timeframe: '2-4 hours' },
-        { service: 'ROI assessment & design', cost: 'KES 10K - 30K', timeframe: '1-2 days' },
-      ],
-    },
-    {
-      category: 'UPS & Backup Power',
-      items: [
-        { service: 'UPS installation (5-20 kVA)', cost: 'KES 200K - 600K', timeframe: '2-4 days' },
-        { service: 'UPS installation (20-100 kVA)', cost: 'KES 800K - 3M', timeframe: '1-2 weeks' },
-        { service: 'Battery testing & replacement', cost: 'KES 50K - 300K', timeframe: '1-3 days' },
-        { service: 'Monthly UPS maintenance', cost: 'KES 20K - 80K', timeframe: '2-3 hours' },
-        { service: 'Emergency UPS repair', cost: 'KES 40K - 150K', timeframe: 'Same day' },
-      ],
-    },
-    {
-      category: 'Controls & Automation',
-      items: [
-        { service: 'Control panel installation', cost: 'KES 100K - 400K', timeframe: '3-5 days' },
-        { service: 'ATS (Auto Transfer Switch) setup', cost: 'KES 80K - 300K', timeframe: '2-4 days' },
-        { service: 'Remote monitoring setup', cost: 'KES 50K - 200K', timeframe: '1-2 days' },
-        { service: 'Controller configuration', cost: 'KES 40K - 100K', timeframe: '1 day' },
-        { service: 'System testing & commissioning', cost: 'KES 50K - 150K', timeframe: '1-2 days' },
-      ],
-    },
-    {
-      category: 'Borehole & Water Systems',
-      items: [
-        { service: 'Pump installation (1-3 HP)', cost: 'KES 100K - 400K', timeframe: '2-3 days' },
-        { service: 'Pump installation (5-10 HP)', cost: 'KES 400K - 1.2M', timeframe: '3-5 days' },
-        { service: 'Water system diagnostics', cost: 'KES 30K - 80K', timeframe: '1-2 days' },
-        { service: 'Pump maintenance & servicing', cost: 'KES 25K - 100K', timeframe: '2-4 hours' },
-        { service: 'Predictive maintenance (AquaScan)', cost: 'KES 50K - 200K', timeframe: 'Ongoing' },
-      ],
-    },
-    {
-      category: 'AC & Climate Control',
-      items: [
-        { service: 'AC unit installation (2-3 ton)', cost: 'KES 150K - 400K', timeframe: '2-3 days' },
-        { service: 'AC repair & diagnostics', cost: 'KES 40K - 150K', timeframe: '1 day' },
-        { service: 'Refrigerant refill', cost: 'KES 30K - 80K', timeframe: '2-4 hours' },
-        { service: 'Annual AC maintenance', cost: 'KES 40K - 100K', timeframe: '3-4 hours' },
-        { service: 'Emergency AC repair', cost: 'KES 60K - 200K', timeframe: 'Same day' },
-      ],
-    },
-    {
-      category: 'Motors & Rewinding',
-      items: [
-        { service: 'Motor rewinding (5-15 HP)', cost: 'KES 50K - 150K', timeframe: '3-5 days' },
-        { service: 'Motor rewinding (20-75 HP)', cost: 'KES 150K - 500K', timeframe: '5-7 days' },
-        { service: 'Motor repair & testing', cost: 'KES 40K - 120K', timeframe: '2-4 days' },
-        { service: 'Motor efficiency analysis', cost: 'KES 20K - 50K', timeframe: '1 day' },
-      ],
-    },
-    {
-      category: 'High-Voltage Systems',
-      items: [
-        { service: 'HV installation & commissioning', cost: 'KES 500K - 5M+', timeframe: '2-4 weeks' },
-        { service: 'HV system maintenance', cost: 'KES 200K - 1M', timeframe: '1-2 weeks' },
-        { service: 'Cable testing & diagnostics', cost: 'KES 100K - 300K', timeframe: '2-3 days' },
-      ],
-    },
-    {
-      category: 'Incinerators & Waste',
-      items: [
-        { service: 'Incinerator installation', cost: 'KES 300K - 2M', timeframe: '1-2 weeks' },
-        { service: 'Incinerator maintenance & repair', cost: 'KES 50K - 300K', timeframe: '2-5 days' },
-      ],
-    },
-    {
-      category: 'Fabrication & Custom Work',
-      items: [
-        { service: 'Custom fabrication (per project)', cost: 'KES 100K - 1M+', timeframe: 'Variable' },
-        { service: 'Equipment modifications', cost: 'KES 50K - 500K', timeframe: 'Variable' },
-      ],
-    },
-  ];
+  const services = PRICING_SERVICES;
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -128,10 +38,10 @@ export default function PricingPage() {
             </span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
-            No hidden fees. No surprise costs. Clear pricing for every service in Kenyan Shillings.
+            No hidden fees. No surprise costs. Prices in Kenyan Shillings, with the source of every figure.
           </p>
           <p className="text-gray-400 max-w-2xl mx-auto">
-            All prices are typical ranges based on scope of work. Your actual cost depends on specific requirements, location, and complexity. Get a personalized quote for your exact needs.
+            {MARKET_PRICE_LABEL} Where there is no reliable market figure for a service, we quote it for your site: those items read &ldquo;Request a quotation&rdquo;. Government fees (WRA, NEMA, EPRA, county) are paid by you directly to the authority and are not part of our prices.
           </p>
         </div>
       </section>
@@ -149,7 +59,12 @@ export default function PricingPage() {
                     <div key={itemIdx} className="p-4 bg-slate-900/50 rounded-lg border border-slate-700/50">
                       <h3 className="text-white font-bold mb-3">{item.service}</h3>
                       <div className="space-y-2">
-                        <p className="text-emerald-400 font-bold text-lg">{item.cost}</p>
+                        <p className="text-emerald-400 font-bold text-lg">{itemCost(item)}</p>
+                        {item.ref && (
+                          <p className="text-gray-400 text-xs">
+                            {MARKET_PRICE_LABEL_SHORT}. {vatText(priced(item.ref))} (Ref. {item.ref})
+                          </p>
+                        )}
                         <p className="text-gray-400 text-sm">Timeframe: {item.timeframe}</p>
                       </div>
                     </div>
@@ -157,6 +72,18 @@ export default function PricingPage() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Where the market figures come from (owner decision 2026-11-29). */}
+          <div className="mt-12 p-6 bg-slate-900/50 rounded-lg border border-slate-700/50 text-sm text-gray-400" aria-label="Price sources">
+            <h2 className="text-lg font-bold text-white mb-3">Where these prices come from</h2>
+            <p className="mb-3">{MARKET_PRICE_LABEL}</p>
+            <ul className="space-y-1">
+              {[...new Set(services.flatMap((s) => s.items.flatMap((i) => (i.ref ? [i.ref] : []))))].map((id) => {
+                const r = priced(id);
+                return <li key={id}>Ref. {id}: {r.label}. {vatText(r)} Source: {citation(r)}.</li>;
+              })}
+            </ul>
           </div>
         </div>
       </section>
@@ -275,7 +202,7 @@ export default function PricingPage() {
                   <span>✓</span> Monthly monitoring reports
                 </p>
               </div>
-              <p className="text-emerald-400 font-bold text-lg mb-6">KES 120K - 300K/month</p>
+              <p className="text-emerald-400 font-bold text-lg mb-6">{REQUEST_A_QUOTATION}</p>
               <Link href="/contact?type=package-silver" className="block w-full px-6 py-3 bg-emerald-500/20 border border-emerald-500 text-emerald-400 font-bold rounded-lg text-center hover:bg-emerald-500/30">
                 Get Silver Package
               </Link>
@@ -304,7 +231,7 @@ export default function PricingPage() {
                   <span>✓</span> Free emergency parts (up to 50K)
                 </p>
               </div>
-              <p className="text-emerald-400 font-bold text-lg mb-6">KES 250K - 600K/month</p>
+              <p className="text-emerald-400 font-bold text-lg mb-6">{REQUEST_A_QUOTATION}</p>
               <Link href="/contact?type=package-gold" className="block w-full px-6 py-3 bg-emerald-500 text-white font-bold rounded-lg text-center hover:bg-emerald-600">
                 Get Gold Package
               </Link>
@@ -330,7 +257,7 @@ export default function PricingPage() {
                   <span>✓</span> 99.5% uptime SLA guarantee
                 </p>
               </div>
-              <p className="text-emerald-400 font-bold text-lg mb-6">KES 500K - 2M+/month</p>
+              <p className="text-emerald-400 font-bold text-lg mb-6">{REQUEST_A_QUOTATION}</p>
               <Link href="/contact?type=package-platinum" className="block w-full px-6 py-3 bg-emerald-500/20 border border-emerald-500 text-emerald-400 font-bold rounded-lg text-center hover:bg-emerald-500/30">
                 Get Platinum Package
               </Link>
