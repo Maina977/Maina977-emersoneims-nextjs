@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
-  validateStrings, checkCable, checkBattery, checkGenerator, SOLAR_DESIGN_ENGINE_VERSION,
-  type Check, type Module, type Inverter, type Battery,
+  validateStrings, checkCable, checkBattery, checkGenerator, cableTemperatureCheck, SOLAR_DESIGN_ENGINE_VERSION,
+  type Check, type Module, type Inverter, type Battery, type CableRun,
 } from '@/lib/solar/design/validate';
 import { simulateProduction, PVWATTS_DEFAULT_LOSSES, type ProductionResult } from '@/lib/solar/design/production';
+import { resolveThermal, isMounting, isDcCableRoute, MOUNTINGS, DC_CABLE_ROUTES } from '@/lib/solar/design/moduleTemperature';
 
 /**
  * Design Check (P1-B). Validates a string / inverter / cable / battery /
@@ -14,10 +15,10 @@ import { simulateProduction, PVWATTS_DEFAULT_LOSSES, type ProductionResult } fro
 
 type Form = Record<string, string>;
 const FIELDS: Array<{ group: string; items: Array<[string, string, string]> }> = [
-  { group: 'Module (datasheet)', items: [['m.model', 'Model', ''], ['m.datasheet', 'Datasheet reference', ''], ['m.pmaxW', 'Pmax', 'W'], ['m.vocV', 'Voc', 'V'], ['m.iscA', 'Isc', 'A'], ['m.vmpV', 'Vmp', 'V'], ['m.impA', 'Imp', 'A'], ['m.betaVocPct', 'β Voc', '%/°C'], ['m.betaVmpPct', 'β Vmp', '%/°C'], ['m.noctC', 'NOCT', '°C'], ['m.maxSystemV', 'Max system voltage', 'V'], ['m.maxSeriesFuseA', 'Max series fuse', 'A']] },
+  { group: 'Module (datasheet)', items: [['m.model', 'Model', ''], ['m.datasheet', 'Datasheet reference', ''], ['m.pmaxW', 'Pmax', 'W'], ['m.vocV', 'Voc', 'V'], ['m.iscA', 'Isc', 'A'], ['m.vmpV', 'Vmp', 'V'], ['m.impA', 'Imp', 'A'], ['m.betaVocPct', 'β Voc', '%/°C'], ['m.betaVmpPct', 'β Vmp', '%/°C'], ['m.noctC', 'NOCT', '°C'], ['m.maxSystemV', 'Max system voltage', 'V'], ['m.maxSeriesFuseA', 'Max series fuse', 'A'], ['m.lengthMm', 'Length (optional, for the module efficiency)', 'mm'], ['m.widthMm', 'Width (optional)', 'mm']] },
   { group: 'Inverter (datasheet)', items: [['i.model', 'Model', ''], ['i.datasheet', 'Datasheet reference', ''], ['i.acKw', 'AC power', 'kW'], ['i.maxDcV', 'Max DC voltage', 'V'], ['i.mpptMinV', 'MPPT min', 'V'], ['i.mpptMaxV', 'MPPT max', 'V'], ['i.mpptCount', 'MPPTs', 'No'], ['i.maxInputA', 'Max input current per MPPT', 'A'], ['i.maxIscA', 'Max Isc per MPPT', 'A'], ['i.batteryMaxDischargeKw', 'Battery discharge power (required with a battery)', 'kW'], ['i.batteryMaxChargeKw', 'Battery charge power (required with a battery)', 'kW'], ['i.generatorCompatibility', 'Generator compatibility statement (required with a generator)', '']] },
-  { group: 'Site and array', items: [['s.recordLowC', 'Site record low', '°C'], ['s.maxAmbientC', 'Max ambient while generating', '°C'], ['d.modulesPerString', 'Modules per string', 'No'], ['d.stringsPerMppt', 'Strings on each MPPT (e.g. 2,1)', '']] },
-  { group: 'String cable (optional)', items: [['c.lengthM', 'One-way length', 'm'], ['c.csaMm2', 'Cross-section', 'mm²'], ['c.tabulatedAmpacityA', 'Tabulated ampacity It (IEC 60364-5-52)', 'A'], ['c.ambientFactor', 'Ambient factor Ca', ''], ['c.groupingFactor', 'Grouping factor Cg', ''], ['c.maxDropPct', 'Max voltage drop', '%']] },
+  { group: 'Site and array', items: [['s.recordLowC', 'Site record low', '°C'], ['s.maxAmbientC', 'Max ambient while generating', '°C'], ['s.mounting', `Module mounting (optional): ${MOUNTINGS.join(', ')}; blank = roof-gap assumed`, ''], ['d.modulesPerString', 'Modules per string', 'No'], ['d.stringsPerMppt', 'Strings on each MPPT (e.g. 2,1)', '']] },
+  { group: 'String cable (optional)', items: [['c.lengthM', 'One-way length', 'm'], ['c.csaMm2', 'Cross-section', 'mm²'], ['c.tabulatedAmpacityA', 'Tabulated ampacity It (IEC 60364-5-52)', 'A'], ['c.ambientFactor', 'Ambient factor Ca', ''], ['c.groupingFactor', 'Grouping factor Cg', ''], ['c.maxDropPct', 'Max voltage drop', '%'], ['c.route', `Route (optional): ${DC_CABLE_ROUTES.join(', ')}`, ''], ['c.insulation', 'Insulation (optional): pvc or xlpe', '']] },
   { group: 'Battery (optional, datasheet)', items: [['b.model', 'Model', ''], ['b.datasheet', 'Datasheet reference', ''], ['b.nominalKwh', 'Nominal energy per unit', 'kWh'], ['b.units', 'Units', 'No'], ['b.usableDoD', 'Usable DoD (0–1)', ''], ['b.dischargeEfficiency', 'Discharge efficiency (0–1)', ''], ['b.maxDischargeC', 'Max discharge', 'C'], ['b.maxChargeC', 'Max charge', 'C'], ['b.usableAcKwh', 'Energy needed from the battery per cycle', 'kWh']] },
   { group: 'Generator (optional)', items: [['g.ratedKw', 'Generator rating', 'kW'], ['g.oemMinLoadPct', 'OEM minimum load (blank = 30 % practice)', '%'], ['g.minSiteLoadKw', 'Lowest site load while it runs', 'kW'], ['g.backfeed', 'Can PV export into the running generator? (yes/no)', '']] },
   { group: 'Production estimate (optional)', items: [['p.lat', 'Latitude', '°'], ['p.tilt', 'Tilt', '°'], ['p.azimuth', 'Azimuth (0 = N, 180 = S)', '°'], ['p.ghi', '12 monthly irradiation, comma-separated', 'kWh/m²/day'], ['p.ghiSource', 'Irradiation source (e.g. NASA POWER, retrieved date)', ''], ['p.tamb', '12 monthly daytime ambient, comma-separated', '°C'], ['p.tambSource', 'Temperature source', ''], ['p.gammaPmaxPct', 'Module γ Pmax (datasheet)', '%/°C'], ['p.invEff', 'Inverter nominal efficiency (0–1, datasheet)', ''], ['p.losses', 'Losses: type "pvwatts" for NREL PVWatts defaults (14.08 %)', '']] },
@@ -43,18 +44,29 @@ export default function DesignCheckPage() {
     const required = FIELDS.slice(0, 3).flatMap((g) => g.items.filter(([k]) => !/optional/i.test(g.items.find((i) => i[0] === k)![1])).map(([k]) => k));
     const missing = required.filter((k) => (f[k] ?? '').trim() === '');
     if (missing.length) return { missing, errors: [] as string[], checks: [] as Check[], valid: false, kWp: 0 };
-    const module: Module = { model: f['m.model'], datasheet: f['m.datasheet'], pmaxW: n(f, 'm.pmaxW'), vocV: n(f, 'm.vocV'), iscA: n(f, 'm.iscA'), vmpV: n(f, 'm.vmpV'), impA: n(f, 'm.impA'), betaVocPct: n(f, 'm.betaVocPct'), betaVmpPct: n(f, 'm.betaVmpPct'), alphaIscPct: 0, gammaPmaxPct: 0, noctC: n(f, 'm.noctC'), maxSystemV: n(f, 'm.maxSystemV'), maxSeriesFuseA: n(f, 'm.maxSeriesFuseA') };
     const optNum = (k: string) => (Number.isFinite(n(f, k)) ? n(f, k) : undefined);
+    const module: Module = { model: f['m.model'], datasheet: f['m.datasheet'], pmaxW: n(f, 'm.pmaxW'), vocV: n(f, 'm.vocV'), iscA: n(f, 'm.iscA'), vmpV: n(f, 'm.vmpV'), impA: n(f, 'm.impA'), betaVocPct: n(f, 'm.betaVocPct'), betaVmpPct: n(f, 'm.betaVmpPct'), alphaIscPct: 0, gammaPmaxPct: 0, noctC: n(f, 'm.noctC'), maxSystemV: n(f, 'm.maxSystemV'), maxSeriesFuseA: n(f, 'm.maxSeriesFuseA'), lengthMm: optNum('m.lengthMm'), widthMm: optNum('m.widthMm') };
     const inverter: Inverter = { model: f['i.model'], datasheet: f['i.datasheet'], acKw: n(f, 'i.acKw'), maxDcV: n(f, 'i.maxDcV'), mpptMinV: n(f, 'i.mpptMinV'), mpptMaxV: n(f, 'i.mpptMaxV'), mpptCount: n(f, 'i.mpptCount'), maxInputA: n(f, 'i.maxInputA'), maxIscA: n(f, 'i.maxIscA'), batteryMaxDischargeKw: optNum('i.batteryMaxDischargeKw'), batteryMaxChargeKw: optNum('i.batteryMaxChargeKw'), generatorCompatibility: (f['i.generatorCompatibility'] ?? '').trim() || null };
     const strings = (f['d.stringsPerMppt'] ?? '').split(',').map((s) => Number(s.trim()));
-    const r = validateStrings(module, inverter, { modulesPerString: n(f, 'd.modulesPerString'), stringsPerMppt: strings }, { recordLowC: n(f, 's.recordLowC'), maxAmbientC: n(f, 's.maxAmbientC') });
+    // 2026-11-29: the module temperature model for the chosen mounting (blank = roof with an air gap, assumed and flagged).
+    const mountTxt = (f['s.mounting'] ?? '').trim();
+    const thermal = resolveThermal({ mounting: isMounting(mountTxt) ? mountTxt : undefined, module: { pmaxW: module.pmaxW, lengthMm: optNum('m.lengthMm'), widthMm: optNum('m.widthMm') } });
+    const temps = { recordLowC: n(f, 's.recordLowC'), maxAmbientC: n(f, 's.maxAmbientC'), thermal };
+    const r = validateStrings(module, inverter, { modulesPerString: n(f, 'd.modulesPerString'), stringsPerMppt: strings }, temps);
     const errors = [...r.errors];
+    if (mountTxt && !isMounting(mountTxt)) errors.push(`Module mounting must be one of ${MOUNTINGS.join(', ')} (or blank)`);
     const checks = [...r.checks];
     if (!errors.length && has(f, 'c', ['lengthM', 'csaMm2', 'tabulatedAmpacityA', 'ambientFactor', 'groupingFactor', 'maxDropPct'])) {
       const maxStrings = Math.max(...strings);
       const hotVmp = r.checks.find((c) => c.id === 'hot-vmp')!.value;
-      const c = checkCable({ name: 'String cable', lengthM: n(f, 'c.lengthM'), csaMm2: n(f, 'c.csaMm2'), designCurrentA: Math.round(1.25 * module.iscA * Math.max(1, maxStrings - 1) * 100) / 100, systemV: hotVmp, tabulatedAmpacityA: n(f, 'c.tabulatedAmpacityA'), ambientFactor: n(f, 'c.ambientFactor'), groupingFactor: n(f, 'c.groupingFactor'), maxDropPct: n(f, 'c.maxDropPct') });
+      const route = (f['c.route'] ?? '').trim(), insulation = (f['c.insulation'] ?? '').trim().toLowerCase();
+      const run: CableRun = { name: 'String cable', lengthM: n(f, 'c.lengthM'), csaMm2: n(f, 'c.csaMm2'), designCurrentA: Math.round(1.25 * module.iscA * Math.max(1, maxStrings - 1) * 100) / 100, systemV: hotVmp, tabulatedAmpacityA: n(f, 'c.tabulatedAmpacityA'), ambientFactor: n(f, 'c.ambientFactor'), groupingFactor: n(f, 'c.groupingFactor'), maxDropPct: n(f, 'c.maxDropPct'),
+        ...(isDcCableRoute(route) ? { route } : {}), ...(insulation === 'pvc' || insulation === 'xlpe' ? { insulation } : {}) };
+      if (route && !isDcCableRoute(route)) errors.push(`Cable route must be one of ${DC_CABLE_ROUTES.join(', ')} (or blank)`);
+      if (insulation && insulation !== 'pvc' && insulation !== 'xlpe') errors.push('Cable insulation must be pvc or xlpe (or blank)');
+      const c = checkCable(run);
       errors.push(...c.errors); checks.push(...c.checks);
+      if (!c.errors.length) { const ct = cableTemperatureCheck(run, temps, thermal); if (ct) checks.push(ct); }
     }
     if (has(f, 'b', ['nominalKwh', 'units', 'usableDoD', 'dischargeEfficiency', 'maxDischargeC', 'maxChargeC', 'usableAcKwh'])) {
       const battery: Battery = { model: f['b.model'] ?? '', datasheet: f['b.datasheet'] ?? '', nominalKwh: n(f, 'b.nominalKwh'), usableDoD: n(f, 'b.usableDoD'), dischargeEfficiency: n(f, 'b.dischargeEfficiency'), maxDischargeC: n(f, 'b.maxDischargeC'), maxChargeC: n(f, 'b.maxChargeC') };
@@ -76,7 +88,7 @@ export default function DesignCheckPage() {
           production = simulateProduction({
             site: { latDeg: n(f, 'p.lat'), tiltDeg: n(f, 'p.tilt'), azimuthDeg: n(f, 'p.azimuth') },
             ghiMonthly: list('p.ghi'), ghiSource: f['p.ghiSource'], ambientMonthlyC: list('p.tamb'), ambientSource: f['p.tambSource'],
-            array: { dcKw: r.kWp, gammaPmaxPct: n(f, 'p.gammaPmaxPct'), noctC: module.noctC },
+            array: { dcKw: r.kWp, gammaPmaxPct: n(f, 'p.gammaPmaxPct'), noctC: module.noctC, thermal },
             inverter: { acKw: inverter.acKw, nominalEfficiency: n(f, 'p.invEff') },
             losses: PVWATTS_DEFAULT_LOSSES, lossesSource: 'NREL PVWatts v5 default losses (14.08 %)',
           });
@@ -143,7 +155,7 @@ export default function DesignCheckPage() {
               {'production' in result && result.production ? (() => { const p = result.production; return (
                 <div style={{ marginTop: 16, borderTop: '1px solid #334155', paddingTop: 12 }} aria-label="Production estimate">
                   <div style={{ fontSize: 16, fontWeight: 700 }}>Estimated production: {p.annualKwh.toLocaleString('en-KE')} kWh/year</div>
-                  <div style={{ fontSize: 12, color: '#cbd5e1' }}>Specific yield {p.specificYieldKwhPerKwp} kWh/kWp · performance ratio {p.performanceRatio} · temperature loss {p.temperatureLossPct} % · system losses {p.systemLossPct} % · clipped {p.clippedKwh} kWh</div>
+                  <div style={{ fontSize: 12, color: '#cbd5e1' }}>Specific yield {p.specificYieldKwhPerKwp} kWh/kWp · performance ratio {p.performanceRatio} · temperature loss (modelled) {p.temperatureLossPct} % · system losses {p.systemLossPct} % · clipped {p.clippedKwh} kWh</div>
                   <table style={{ fontSize: 12, marginTop: 6, borderCollapse: 'collapse' }}><tbody><tr>
                     {['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'].map((m, i) => <td key={i} style={{ padding: '2px 6px', textAlign: 'center' }}>{m}<br />{Math.round(p.monthlyKwh[i])}</td>)}
                   </tr></tbody></table>

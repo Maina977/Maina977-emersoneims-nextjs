@@ -9,8 +9,9 @@ import { horizonElevationDeg, shadingRows, SHADING_HEAD, type HorizonProfile, ty
 import { onBeforeRecoveryReload } from '@/lib/loading/resilientImport';
 import { applySiteHandoff, browserStore, prefillSource, replaceWithHandoff, takeSiteHandoff, type Prefill } from '@/lib/solar/design/siteHandoff';
 import { proposalRevisionHash, APPROVAL_LOCKED_NOTICE } from '@/lib/solar/design/proposalApproval';
+import { MOUNTINGS, MOUNTING_INFO, DC_CABLE_ROUTES, DC_CABLE_ROUTE_LABEL, designTemperatures, dcCableAmbient, weatherTemperatureDefaults, MODULE_TEMPERATURE_BASIS } from '@/lib/solar/design/moduleTemperature';
 import {
-  buildHourlyInput, buildHybridInput, formToProposalInput, horizonFromForm, hybridRequested, lastFullYear, parseLoadCsv, sldPreviewFromForm,
+  applyWeatherTemperatureDefaults, thermalFromForm, buildHourlyInput, buildHybridInput, formToProposalInput, horizonFromForm, hybridRequested, lastFullYear, parseLoadCsv, sldPreviewFromForm,
   cableRunCount, cableRunPrefix, removeCableRun, MAX_CABLE_RUNS,
   EMPTY_BOM_ROW, LOSSES_SOURCE, LOSSES_SOURCE_WITH_HORIZON, WORKED_EXAMPLE_BOM, WORKED_EXAMPLE_FORM, WORKED_EXAMPLE_PRODUCTION,
   type BomRow, type ProposalForm, type WeatherOk,
@@ -52,7 +53,8 @@ const GROUPS: Group[] = [
   { id: 'battery', title: 'Battery (optional, datasheet)', note: 'Leave empty for a system without a battery.', items: [...prov('b'), ['b.model', 'Model', ''], ['b.nominalKwh', 'Nominal energy per unit', 'kWh'], ['b.usableDoD', 'Usable DoD (0–1)', ''], ['b.dischargeEfficiency', 'Discharge efficiency (0–1)', ''], ['b.maxDischargeC', 'Max discharge', 'C'], ['b.maxChargeC', 'Max charge', 'C'], ['b.chemistry', 'Chemistry (optional)', ''], ['b.nominalV', 'Nominal voltage per unit (optional)', 'V'], ['b.chargeV', 'Full-charge voltage per unit (optional)', 'V'], ['b.cutoffV', 'Cut-off voltage per unit (optional)', 'V'], ['b.cycleLife', 'Cycle life (optional)', 'cycles'], ['b.cycleLifeDoD', 'at DoD (0–1, optional)', ''], ['b.minTempC', 'Operating temperature min (optional)', '°C'], ['b.maxTempC', 'Operating temperature max (optional)', '°C'], ['b.warrantyYears', 'Warranty (optional)', 'years'], ['b.units', 'Units', 'No'], ['b.seriesPerString', 'Units in series per string (optional; blank = 1)', 'No'], ['b.requiredUsableAcKwh', 'Energy needed from the battery per cycle', 'kWh'], ...verification('b')] },
   { id: 'design', title: 'Array design', items: [['d.modulesPerString', 'Modules per string', 'No'], ['d.stringsPerMppt', 'Strings on each MPPT (e.g. 1,1)', ''], ['d.inverterCount', 'Inverter count', 'No'], ['d.tilt', 'Tilt', '°'], ['d.azimuth', 'Azimuth (0 = N, 180 = S)', '°'], ['d.albedo', 'Ground albedo (optional; blank = 0.2)', '']] },
   { id: 'load', title: 'Load (optional; from the bills, a logger or a survey)', note: 'Used for the checks it allows (inverter peak, critical backup) and stated in the proposal. Nothing is filled in for you.', items: [['l.monthlyKwh', 'Monthly kWh, January–December (12 numbers)', 'kWh'], ['l.peakKw', 'Peak load', 'kW'], ['l.motorStartingKva', 'Largest motor starting', 'kVA'], ['l.criticalLoadKw', 'Critical load', 'kW'], ['l.outageHoursPerDay', 'Outage hours per day', 'h'], ['l.diesel', 'Diesel price', 'KES/L'], ['l.dieselSource', 'Source of the diesel price', ''], ['l.source', 'Source of the load data', '']] },
-  { id: 'temps', title: 'Site temperatures', items: [['t.recordLowC', 'Site record low', '°C'], ['t.maxAmbientC', 'Max ambient while generating', '°C'], ['t.source', 'Source of these temperatures', '']] },
+  { id: 'temps', title: 'Site temperatures and module mounting', note: 'Blank temperatures are filled from the fetched weather year as a modelled default (lowest hour and hottest daylight hour), labelled as such; a station record is better. The mounting sets how hot the modules run: blank = assumed from the site (ground = open rack, otherwise roof with an air gap).', items: [['t.recordLowC', 'Site record low', '°C'], ['t.maxAmbientC', 'Max ambient while generating', '°C'], ['t.source', 'Source of these temperatures', ''],
+    ['t.mounting', 'Module mounting (sets the modelled module temperature)', '', 'select', [['', '— not chosen (assumed from the site)'], ...MOUNTINGS.map((m): [string, string] => [m, `${MOUNTING_INFO[m].label} (U_c ${MOUNTING_INFO[m].ucWm2K})`])]]] },
   { id: 'sld', title: 'Connections (for the single-line diagram)', note: 'Leave unanswered if not yet decided: the diagram then marks it "to be specified by the engineer".', items: [['sld.grid', 'Connected to the utility grid', '', 'yesno'], ['sld.generator', 'Generator connected', '', 'yesno'], ['sld.pvBackfeed', 'With a generator: can PV feed power back into the running generator (no export limiting or reverse-power relay)? Unanswered is refused', '', 'yesno'], ['sld.genMinSiteLoadKw', 'With a generator: lowest site load while it runs', 'kW'], ['sld.genOemMinLoadPct', 'With a generator: OEM minimum load (if stated; 30 % assumed otherwise)', '%']] },
 ];
 /** REQ-05: one fieldset per cable run (prefix k., k2., …); each run is checked on its own. */
@@ -66,6 +68,8 @@ const cableRunGroup = (n: number): Group => {
     [`${p}conductor`, 'Conductor', '', 'select', [['', '—'], ['copper', 'copper'], ['aluminium', 'aluminium']]],
     [`${p}csaMm2`, 'Cross-section', 'mm²'], [`${p}designCurrentA`, 'Design current', 'A'], [`${p}systemV`, 'System voltage', 'V'],
     [`${p}tabulatedAmpacityA`, 'Tabulated ampacity It', 'A'], [`${p}ambientFactor`, 'Ambient factor Ca', ''], [`${p}groupingFactor`, 'Grouping factor Cg', ''], [`${p}maxDropPct`, 'Max voltage drop', '%'],
+    [`${p}route`, 'DC PV cable: hottest part of the route (for the cable temperature check)', '', 'select', [['', '— not stated (not checked)'], ...DC_CABLE_ROUTES.map((r): [string, string] => [r, DC_CABLE_ROUTE_LABEL[r]])]],
+    [`${p}insulation`, 'DC PV cable: insulation the Ca was read for', '', 'select', [['', '— not stated'], ['pvc', 'PVC (70 °C)'], ['xlpe', 'XLPE / EPR or PV cable (90 °C)']]],
   ] };
 };
 /** REQ-05: AC protective devices on each inverter's AC circuit. */
@@ -276,7 +280,12 @@ export default function ProposalPage() {
       const ct = r.headers.get('content-type') || '';
       if (!ct.includes('application/json')) { setWeatherMsg(`SERVICE UNAVAILABLE: HTTP ${r.status}`); return; }
       const j = await r.json();
-      if (j?.status === 'OK') setWeather(j as WeatherOk);
+      if (j?.status === 'OK') {
+        setWeather(j as WeatherOk);
+        // Blank site temperatures get the weather year's modelled defaults (labelled; typed values are kept).
+        const d = applyWeatherTemperatureDefaults(f, j as WeatherOk);
+        if (d.filled.length) { setF((x) => applyWeatherTemperatureDefaults(x, j as WeatherOk).form); setWeatherMsg(`Site temperatures filled from the weather year as a MODELLED default (${d.filled.filter((k) => k !== 't.source').map((k) => (k === 't.recordLowC' ? `record low ${d.form[k]} °C` : `high ${d.form[k]} °C`)).join(', ')}): replace them with the station record where you have it.`); }
+      }
       else { setWeather(null); setWeatherMsg(j?.error ?? (j?.reason ? `${j.status}: ${j.reason}` : `HTTP ${r.status}`)); }
     } catch (e) { setWeatherMsg(`SERVICE UNAVAILABLE: ${(e as Error).message}`); }
     finally { setBusy(''); }
@@ -413,11 +422,13 @@ export default function ProposalPage() {
           <button type="button" onClick={fetchWeather} disabled={busy === 'weather'} style={btn}>{busy === 'weather' ? 'Fetching…' : 'Fetch hourly weather'}</button>
           {weatherMsg ? <p style={{ color: '#fca5a5', fontSize: 13, marginTop: 8 }}>{weatherMsg}</p> : null}
           {weather ? <p style={{ fontSize: 12, color: '#cbd5e1', marginTop: 8 }}>Weather: {weather.source} ({weather.hours} hours).{weather.notes?.length ? ` ${weather.notes.join(' ')}` : ''}</p> : null}
+          <ModuleTemperaturePanel f={f} weather={weather} />
           {production.error ? <p style={{ color: '#fbbf24', fontSize: 13 }}>Production: {production.error}</p> : null}
           {p ? (
             <div style={{ marginTop: 8, fontSize: 13 }}>
               <div style={{ fontWeight: 700 }}>{weather ? 'Simulated' : 'TEST values (not a simulation)'}: {p.annualKwh.toLocaleString('en-KE')} kWh/year · specific yield {p.specificYieldKwhPerKwp} kWh/kWp · clipped {p.clippedKwh} kWh · PR {p.performanceRatio}</div>
               <div style={{ fontSize: 11, color: '#94a3b8' }}>{p.assumptions[0]} {p.engineVersion}</div>
+              <div style={{ fontSize: 11, color: '#94a3b8' }}>{p.temperatureModel ? `${p.temperatureModel.text}${p.temperatureLossPct !== undefined ? ` Temperature loss ${p.temperatureLossPct} % of the DC energy at 25 °C (modelled).` : ''}` : 'Module temperature model not stated by this result (test values): fetch the weather to simulate with the chosen mounting.'}</div>
               {p.shading ? <ShadingView s={p.shading} /> : null}
             </div>
           ) : null}
@@ -523,6 +534,27 @@ export default function ProposalPage() {
   );
 }
 
+/** The modelled module and DC cable temperatures for the current form (2026-11-29), shown before the proposal is built. */
+function ModuleTemperaturePanel({ f, weather }: { f: ProposalForm; weather: WeatherOk | null }) {
+  const t = thermalFromForm(f);
+  const lo = Number(f['t.recordLowC']), hi = Number(f['t.maxAmbientC']);
+  const have = (f['t.recordLowC'] ?? '').trim() !== '' && (f['t.maxAmbientC'] ?? '').trim() !== '' && Number.isFinite(lo) && Number.isFinite(hi);
+  const d = have ? designTemperatures({ recordLowC: lo, maxAmbientC: hi }, t) : null;
+  const w = weather ? weatherTemperatureDefaults(weather) : null;
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  return (
+    <div aria-label="Module temperature (modelled)" style={{ marginTop: 8, fontSize: 12, borderLeft: '3px solid #f59e0b', paddingLeft: 8 }}>
+      <div style={{ fontWeight: 600 }}>Module temperature (modelled, not measured)</div>
+      <div>Mounting: {MOUNTING_INFO[t.mounting].label}{t.mountingAssumed ? ' — ASSUMED' : ''} · U_c {t.ucWm2K} W/m²K · α {t.alpha} · η {r1(t.efficiency * 1000) / 10} % ({t.efficiencySource})</div>
+      {d ? (
+        <div>Cold (record low {lo} °C, dawn): module {r1(d.coldModuleC)} °C · hot ({hi} °C, 1000 W/m²): module {r1(d.hotModuleC)} °C. DC cable ambient: {DC_CABLE_ROUTES.map((r) => `${DC_CABLE_ROUTE_LABEL[r]} ${dcCableAmbient(r, hi, t).ambientC} °C`).join(' · ')}.</div>
+      ) : <div style={{ color: '#94a3b8' }}>Enter the record low and high (or fetch the weather to fill them) to see the modelled module temperatures.</div>}
+      {w ? <div style={{ color: '#94a3b8' }}>Weather year (modelled default): lowest hour {w.recordLowC} °C, hottest daylight hour {w.maxAmbientC} °C.</div> : null}
+      <div style={{ fontSize: 11, color: '#94a3b8' }}>{MODULE_TEMPERATURE_BASIS}. Wind cooling ignored (conservative).</div>
+    </div>
+  );
+}
+
 function ProposalView({ p, stale }: { p: Proposal; stale: boolean }) {
   const h2: React.CSSProperties = { fontSize: 15, fontWeight: 600, color: '#fbbf24', margin: '16px 0 6px' };
   // FOR ISSUE is shown only with a verified approval.
@@ -569,6 +601,14 @@ function ProposalView({ p, stale }: { p: Proposal; stale: boolean }) {
       <div style={{ fontSize: 12 }}>
         Year 1: {p.energy.year1Kwh.toLocaleString('en-KE')} kWh · used on site {p.energy.usefulYear1Kwh === null ? 'unknown' : `${p.energy.usefulYear1Kwh.toLocaleString('en-KE')} kWh`} · exported {p.energy.exportYear1Kwh.toLocaleString('en-KE')} kWh · clipped {p.energy.clippedKwh} kWh · specific yield {p.energy.specificYield} kWh/kWp · PR {p.energy.performanceRatio}
         <div style={{ color: '#94a3b8' }}>{p.energy.source}</div>
+      </div>
+
+      <h3 style={h2}>Temperatures (modelled)</h3>
+      <div style={{ fontSize: 12 }} aria-label="Modelled temperatures">
+        Site design temperatures: record low {p.temperature.recordLowC} °C, high {p.temperature.maxAmbientC} °C ({p.temperature.source}).
+        <div>Mounting: {p.temperature.mountingLabel}{p.temperature.mountingAssumed ? ' (ASSUMED: choose the mounting to confirm)' : ''} · U_c {p.temperature.ucWm2K} W/m²K · η {p.temperature.efficiency}</div>
+        <div>Modelled module temperature: {p.temperature.coldModuleC} °C at the record low (dawn), {p.temperature.hotModuleC} °C at the high in full sun (1000 W/m²).</div>
+        <div style={{ color: '#94a3b8' }}>{p.temperature.basis}. Energy simulation: {p.temperature.productionModel ?? 'model not stated by the production result'}</div>
       </div>
 
       <h3 style={h2}>Single-line diagram</h3>
