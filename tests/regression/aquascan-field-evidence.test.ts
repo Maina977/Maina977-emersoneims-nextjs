@@ -133,18 +133,25 @@ describe('entered evidence -> the gate (unchanged conditions)', () => {
     expect(gate(D)).toMatchObject({ depth: false, yield: true, cost: false });
     expect(gate(D).citations.yield).toMatch(/highest step rate tested 3 m³\/h.*report TEST-SD-02|report TEST-SD-02.*highest step rate tested 3 m³\/h/);
   });
-  it('both: cost allowed', () => {
-    expect(gate({ ...S, ...P })).toMatchObject({ depth: true, yield: true, cost: true });
-    expect(gate({ ...S, ...D, ...L })).toMatchObject({ depth: true, yield: true, cost: true });
+  // 2026-12-03 (management): the survey is the productive formation; the cost needs the
+  // hydrogeologist's drilling-depth target (B), imported and reviewed (Phase 2).
+  it('both: full-report mode, but no cost until the drilling-depth target exists', () => {
+    expect(gate({ ...S, ...P })).toMatchObject({ depth: true, yield: true, drillTarget: false, cost: false });
+    expect(gate({ ...S, ...D, ...L })).toMatchObject({ depth: true, yield: true, drillTarget: false, cost: false });
+    const T = { professionalDrillingTarget: { drillingDepthM: 90, source: 'TEST Hydro', reportReference: 'HG-1', date: '2026-11-20', reviewVerified: true } };
+    expect(gate({ ...S, ...P, ...T })).toMatchObject({ depth: true, yield: true, drillTarget: true, cost: true });
   });
   it('the checklist says what is still needed', () => {
     const none = evidenceChecklist({} as FieldValidationData);
     expect(none.map((x) => [x.figure, x.ok])).toEqual([['Drilling depth', false], ['Yield', false], ['Project cost', false]]);
     expect(none[0].needs[0]).toMatch(/geophysical survey \(VES or ERT\)/);
+    // 2026-12-03: a survey no longer ticks the drilling depth; it still needs the hydrogeologist's target.
     const surveyed = evidenceChecklist(S as FieldValidationData);
-    expect(surveyed[0]).toMatchObject({ ok: true, needs: [] });
+    expect(surveyed[0]).toMatchObject({ ok: false });
+    expect(surveyed[0].needs.join(' ')).toMatch(/drilling-depth target/);
+    expect(surveyed[0].needs.join(' ')).not.toMatch(/geophysical survey \(VES or ERT\)/);
     expect(surveyed[2].needs).toContain('The pumping test (yield).');
-    expect(surveyed[2].needs).not.toContain('The geophysical survey (drilling depth).');
+    expect(surveyed[2].needs).not.toContain('The geophysical survey (productive formation).');
   });
 });
 

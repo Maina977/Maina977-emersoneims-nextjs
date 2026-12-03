@@ -29,7 +29,7 @@ export type EvidenceStatus = typeof EVIDENCE_STATUSES[number];
 
 export const EVIDENCE_STATUS_MEANING: Record<EvidenceStatus, string> = {
   Measured: 'Measured at this site or borehole (field test or laboratory), as entered with its source.',
-  'Professionally assessed': 'Interpreted by a survey contractor or hydrogeologist from field work at this site, as entered (not reviewed by EmersonEIMS).',
+  'Professionally assessed': 'From a documented survey report approved by a verified professional reviewer (the reviewed import arrives in Phase 2; survey results you enter yourself are Indicative).',
   'Regional estimate': 'A range from sourced records of other boreholes near the site, with the number of records, the search radius and the method. Not a figure for this plot.',
   Indicative: 'From regional maps, satellites or models: context only, not a site value.',
   Unknown: 'Not enough evidence to say. The next investigation is named.',
@@ -99,13 +99,20 @@ export function threeDepths(result: AnalysisResult | null | undefined): DepthTri
     ? { slot: 'C', title: SLOT_TITLES.C, status: 'Measured', value: `${Math.round(swl * 10) / 10} m (static water level)`, basis: `Measured in the ${swlSource} entered${g.citations.yield ? `: ${g.citations.yield}` : ''}. The verified completion record of the borehole confirms it.` }
     : notYet('C', `the static water level measured in the drilled borehole (pumping test or completion record). ${COMPLETION_NEEDED}`);
 
+  // Management decision 2026-12-03: a geophysical depth entered by the user is evidence of the
+  // productive formation, Indicative. "Professionally assessed" needs a documented survey report
+  // approved by a verified reviewer (Phase 2 import).
   const formationB: DepthSlot = g.depth && g.citations.depth
-    ? { slot: 'B', title: SLOT_TITLES.B, status: 'Professionally assessed', value: ert?.aquiferDepthM ? `${Math.round(ert.aquiferDepthM)}${n(ert.aquiferThicknessM) ? `-${Math.round(ert.aquiferDepthM + Number(ert.aquiferThicknessM))}` : ''} m (interpreted aquifer)` : seis?.fractureZoneDepthM ? `${Math.round(seis.fractureZoneDepthM)} m (fracture zone)` : 'as cited', basis: `Interpretation of the geophysical survey entered (not reviewed by EmersonEIMS): ${g.citations.depth}` }
+    ? { slot: 'B', title: SLOT_TITLES.B, status: 'Indicative', value: ert?.aquiferDepthM ? `${Math.round(ert.aquiferDepthM)}${n(ert.aquiferThicknessM) ? `-${Math.round(ert.aquiferDepthM + Number(ert.aquiferThicknessM))}` : ''} m (interpreted aquifer)` : seis?.fractureZoneDepthM ? `${Math.round(seis.fractureZoneDepthM)} m (fracture zone)` : 'as cited', basis: `Geophysical survey as entered (not a reviewed professional assessment; not a drilling depth): ${g.citations.depth}` }
     : notYet('B', 'a geophysical survey (VES/ERT) at the drilling point, interpreted by a qualified hydrogeologist.');
+  const t = fd?.professionalDrillingTarget;
+  const drillB: DepthSlot = g.drillTarget && t
+    ? { slot: 'B', title: SLOT_TITLES.B, status: 'Professionally assessed', value: `${Math.round(t.drillingDepthM)} m (drilling-depth target)`, basis: `${t.source}, ${t.date}, report ${t.reportReference}; approved by a verified reviewer` }
+    : notYet('B', `the hydrogeologist's recommended drilling depth from a documented, reviewed survey report.${g.depth ? ' The survey entered gives the depth to the productive formation, which is not the drilling depth.' : ''}`);
 
   return [
     { quantity: 'Depth to water', slots: [slotA(rg?.depthToWater, rg), notYet('B', 'the hydrogeologist\'s survey report (expected water level at the chosen point).'), waterC] },
-    { quantity: 'Drilling depth', slots: [slotA(rg?.drillingDepth, rg), notYet('B', `the hydrogeologist's recommended drilling depth from the survey report.${g.depth ? ' The survey entered gives the depth to the productive formation, which is not the drilling depth.' : ''}`), notYet('C', COMPLETION_NEEDED)] },
+    { quantity: 'Drilling depth', slots: [slotA(rg?.drillingDepth, rg), drillB, notYet('C', COMPLETION_NEEDED)] },
     { quantity: 'Depth to productive formation', slots: [slotA(rg?.productiveFormation, rg), formationB, notYet('C', `the water strikes logged while drilling. ${COMPLETION_NEEDED}`)] },
   ];
 }

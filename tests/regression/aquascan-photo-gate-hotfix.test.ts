@@ -27,7 +27,10 @@ const site = (yieldM3h: number, depthM: number, over: Partial<AnalysisResult> = 
   risk: { overallRisk: 0.3, viability: 'moderate', categories: { geological: 0.3, financial: 0.3 } },
   confidenceMetrics: { overall: 55 }, siteEvidence: { depth: false, yield: false, methods: [] }, ...over,
 }) as unknown as AnalysisResult;
-const withEvidence = (r: AnalysisResult) => ({ ...r, siteEvidence: { depth: true, yield: true, methods: ['test'], citations: {} } }) as unknown as AnalysisResult;
+// 2026-12-03 (management): a drilling depth (and so the depth axis, card and cost) needs the
+// hydrogeologist's drilling-depth target (B) as well as the survey; "full evidence" now includes it.
+const withEvidence = (r: AnalysisResult) => ({ ...r, siteEvidence: { depth: true, yield: true, drillTarget: true, methods: ['test'], citations: {} } }) as unknown as AnalysisResult;
+const surveyOnly = (r: AnalysisResult) => ({ ...r, siteEvidence: { depth: true, yield: true, methods: ['test'], citations: {} } }) as unknown as AnalysisResult;
 
 // The production formula at 03ea4c1d (index.tsx computeSiteScore), kept here to show the defect.
 function OLD_computeSiteScore(r: AnalysisResult) {
@@ -54,6 +57,8 @@ describe('A. Compare Multiple Sites: depth, yield and cost only through the evid
     expect(c.yield).not.toMatch(/6\.5/);
     expect(c.depth).toMatch(/survey/i);
     expect(compareCardFigures(withEvidence(b))).toMatchObject({ depth: '40m', yield: '6.5 m³/h' });
+    // A survey and a pumping test without the target: yield shown, drilling depth not yet supplied.
+    expect(compareCardFigures(surveyOnly(b))).toMatchObject({ depth: 'Drilling-depth target: not yet supplied', yield: '6.5 m³/h' });
   });
   it('recommendation: no yield or depth figure without evidence', () => {
     const v = compareVerdictSentence(b, 'Site 2', 60);

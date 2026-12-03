@@ -10,7 +10,7 @@
  * count in the score, only where evidenceGate allows them.
  */
 import type { AnalysisResult } from './types';
-import { evidenceGate, DEPTH_NEEDS, YIELD_NEEDS, COST_NEEDS } from './evidenceGate';
+import { evidenceGate, DEPTH_NEEDS, YIELD_NEEDS, COST_NEEDS, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
 import { probabilityBand } from './governingSummary';
 
 /** Composite score 0-100. Yield and depth count only when the evidence gate allows them; the weights used are rescaled to 100. */
@@ -21,7 +21,7 @@ export function siteScore(r: AnalysisResult): { total: number; breakdown: Record
     ...(g.yield ? [['Yield Potential', Math.min(r.estimatedYield / 5, 1) * 100, 0.25] as [string, number, number]] : []),
     ['Low Risk', (1 - r.risk.overallRisk) * 100, 0.20],
     ['Data Confidence', r.confidenceMetrics?.overall ?? 50, 0.15],
-    ...(g.depth ? [['Cost Efficiency', Math.max(0, 100 - r.recommendedDepth), 0.10] as [string, number, number]] : []),
+    ...(g.drillTarget ? [['Cost Efficiency', Math.max(0, 100 - r.recommendedDepth), 0.10] as [string, number, number]] : []),
   ];
   const wSum = parts.reduce((a, p) => a + p[2], 0);
   const breakdown: Record<string, number> = {};
@@ -35,7 +35,7 @@ export function compareCardFigures(r: AnalysisResult): { chance: string; depth: 
   const g = evidenceGate(r);
   return {
     chance: probabilityBand(r.probability),
-    depth: g.depth ? `${r.recommendedDepth.toFixed(0)}m` : DEPTH_NEEDS,
+    depth: g.drillTarget ? `${r.recommendedDepth.toFixed(0)}m` : g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS,
     yield: g.yield ? `${r.estimatedYield.toFixed(1)} m³/h` : YIELD_NEEDS,
   };
 }
@@ -45,15 +45,15 @@ export function compareVerdictSentence(r: AnalysisResult, name: string, score: n
   const g = evidenceGate(r);
   const parts = [`${name} has the highest composite score (${score}/100), from desktop data. Its modelled success score: ${probabilityBand(r.probability)}.`];
   if (g.yield) parts.push(`Estimated yield ${r.estimatedYield.toFixed(1)} m³/h (pumping test).`);
-  if (g.depth) parts.push(`Depth ${r.recommendedDepth.toFixed(0)} m (field survey).`);
-  if (!g.depth || !g.yield) parts.push('Depth and yield need a geophysical survey and a pumping test at the site; they are not shown.');
+  if (g.drillTarget) parts.push(`Drilling-depth target ${r.recommendedDepth.toFixed(0)} m (hydrogeologist, reviewed).`);
+  if (!g.drillTarget || !g.yield) parts.push('Depth and yield need a geophysical survey and a pumping test at the site, and the drilling depth the hydrogeologist\'s target; they are not shown.');
   return parts.join(' ');
 }
 
 /** Radar axes: yield and depth only when every compared site has the evidence. */
 export function radarAxes(results: AnalysisResult[]): { labels: string[]; values: (r: AnalysisResult) => number[] } {
   const yieldOk = results.length > 0 && results.every((r) => evidenceGate(r).yield);
-  const depthOk = results.length > 0 && results.every((r) => evidenceGate(r).depth);
+  const depthOk = results.length > 0 && results.every((r) => evidenceGate(r).drillTarget);
   const maxYield = Math.max(...results.map((r) => r.estimatedYield), 1);
   const maxDepth = Math.max(...results.map((r) => r.recommendedDepth), 1);
   const labels = ['Success %', ...(yieldOk ? ['Yield'] : []), 'Low Risk', 'Confidence', ...(depthOk ? ['Shallow Depth'] : [])];

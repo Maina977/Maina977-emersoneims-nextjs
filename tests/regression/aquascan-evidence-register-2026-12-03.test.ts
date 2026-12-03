@@ -266,7 +266,9 @@ describe('Three depths stay separate (A regional, B professional target, C actua
     };
     const t = threeDepths({ ...screeningResult(null), fieldData, siteEvidence: { depth: true, yield: true, methods: ['x'], citations: { depth: 'Schlumberger VES survey (Test Geophysics Ltd, 2026-10-01): interpreted aquifer 42-60 m', yield: 'pumping test' } } } as unknown as AnalysisResult);
     const by = Object.fromEntries(t.map((d) => [d.quantity, d.slots]));
-    expect(by['Depth to productive formation'][1]).toMatchObject({ status: 'Professionally assessed', value: '42-60 m (interpreted aquifer)' });
+    // Management decision 2026-12-03: a survey entered by the user is Indicative evidence of the
+    // productive formation; "Professionally assessed" needs a reviewed import (Phase 2).
+    expect(by['Depth to productive formation'][1]).toMatchObject({ status: 'Indicative', value: '42-60 m (interpreted aquifer)' });
     expect(by['Drilling depth'][1].value).toBe(NOT_YET_SUPPLIED);
     expect(by['Drilling depth'][1].basis).toMatch(/not the drilling depth/);
     expect(by['Depth to water'][2]).toMatchObject({ status: 'Measured', value: '14.5 m (static water level)' });

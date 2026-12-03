@@ -1,5 +1,5 @@
 import { inKenya } from './kenyaLand';
-import { evidenceGate, evidenceChecklist, gated, DEPTH_NEEDS, YIELD_NEEDS, COST_NEEDS } from './evidenceGate';
+import { evidenceGate, evidenceChecklist, gated, DEPTH_NEEDS, YIELD_NEEDS, COST_NEEDS, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
 import { costSourcing, costLineText } from './costSources';
 import { PRICE_STATE, PRICING_CATEGORY_LABEL, COST_ITEMS, COST_ITEM_LABEL, REFERENCE_QUOTATION_TEXT, ENTRY_LABEL, USER_ENTERED_LABEL, projectPricingOf, validateQuotation, fmtKES } from './projectPricing';
 import { geocodeSearchUrl } from '../../../lib/data-sources/geocodeClient';
@@ -32,7 +32,7 @@ import { wellKind, displayOutcome, cleanWellsForDisplay } from './wellDisplay';
 import { invertVES, type VESInversionResult, type VESDataPoint } from './vesInversionEngine';
 import { installReliableFetch } from './reliableFetch';
 import EvidenceCards from './EvidenceCardsView';
-import EvidenceRegisterView from './EvidenceRegisterView';
+import EvidenceRegisterView, { TabStatusLine } from './EvidenceRegisterView';
 import { FieldEvidencePanel } from './FieldEvidencePanel';
 import { PumpTestTimeSeriesView } from './PumpTestTimeSeriesView';
 import { SitePhotoWorkflow } from './SitePhotoWorkflow';
@@ -40,7 +40,7 @@ import { chanceText, photoOnlyLocation, PHOTO_ONLY_NO_CHANCE } from './photoOnly
 import { hasRainfallSeries } from './historicalData';
 import { withholdModelFigures } from './figureGate';
 import { atPin, pinBlocksRun, pinAfterRun, boxesToPoint } from './pinGate';
-import { displayDepth, displayYield, pumpSizingAllowed, PLAN_NEEDS, PUMP_NEEDS } from './displayFigures';
+import { displayDepth, displayYield, depthText, pumpSizingAllowed, PLAN_NEEDS, PUMP_NEEDS } from './displayFigures';
 import { waterQualityStatus } from './waterQualityStatus';
 import { waterCheckStatusText } from './locationStatus';
 import { siteScore, compareCardFigures, compareVerdictSentence, radarAxes, costRowAllowed, uniqueBest } from './compareGate';
@@ -2370,7 +2370,8 @@ const AIBoreholeAnalyzer: React.FC = () => {
     // content is modelled depth, yield, cost, ROI or payback for this site are not shown.
     const gTabs = evidenceGate(result);
     const MODEL_FIGURE_TABS = new Set(['gldas-groundwater','subsurface-3d','survey-plan','hybrid-geophysics','advanced-geophysics','aquifer-sim','rock-sites','risk-decision','confidence-quality','calibration-loop','data-quality','drilling-prediction','regional-model','risk-register','pump-protocol','prediction-table','well-design','subsurface']);
-    const figuresAllowed = gTabs.depth && gTabs.yield;
+    // 2026-12-03: these tabs are built on a drilling depth, which needs the hydrogeologist's target (B).
+    const figuresAllowed = gTabs.drillTarget && gTabs.yield;
     const visibleTabs: string[] = showTechnical ? tabs.filter((t) => !HIDDEN_TABS.has(t) && (figuresAllowed || !MODEL_FIGURE_TABS.has(t))) : CUSTOMER_TABS;
     const tabLabel = (t: string) => TAB_LABELS[t] ?? t.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
@@ -2409,7 +2410,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
           })()}</div></div>
           {/* Release 5 (2026-11-20): depth, yield, cost and payback only with site field evidence. */}
           {(() => { const g = evidenceGate(result); return (<>
-          <div className="summary-card depth"><div className="summary-value" style={g.depth ? undefined : {fontSize:15}}>{gated(g.depth, `${result.recommendedDepth.toFixed(0)}m`, DEPTH_NEEDS)}</div><div className="summary-label">Drilling depth{g.depth ? ' (from your field survey)' : ''}{g.citations.depth && <span style={{display:'block',fontSize:10,marginTop:4,opacity:0.85}}>{g.citations.depth}</span>}</div></div>
+          <div className="summary-card depth"><div className="summary-value" style={g.drillTarget ? undefined : {fontSize:15}}>{depthText(result, (m) => `${m}m`)}</div><div className="summary-label">Drilling depth{g.drillTarget ? ' (hydrogeologist\'s target)' : ''}{g.citations.depth && <span style={{display:'block',fontSize:10,marginTop:4,opacity:0.85}}>Productive formation (geophysical survey, not a drilling depth): {g.citations.depth}</span>}</div></div>
           <div className="summary-card yield-card"><div className="summary-value" style={g.yield ? undefined : {fontSize:15}}>{gated(g.yield, result.estimatedYield.toFixed(1), YIELD_NEEDS)}</div><div className="summary-label">Yield (m³/h){g.yield ? ' (from your pumping test)' : ''}{g.citations.yield && <span style={{display:'block',fontSize:10,marginTop:4,opacity:0.85}}>{g.citations.yield}</span>}</div></div>
           <div className="summary-card cost-card"><div className="summary-value" style={g.cost ? undefined : {fontSize:15}}>{gated(g.cost, ecoTotalText, COST_NEEDS)}</div><div className="summary-label">{g.cost && ecoSrc?.quotationItems.length ? `Project cost, sourced items only (by quotation: ${ecoSrc.quotationItems.join(', ')})` : 'Project cost'}</div></div>
           {g.cost && <div className="summary-card solar-card"><div className="summary-value">{fmtUSD(eco ? eco.solarCost : solar.totalSolar)}</div><div className="summary-label">of which solar pump power{(result as any).pumpHeadAssumption ? ' (water level assumed)' : ''}</div></div>}
@@ -2444,9 +2445,9 @@ const AIBoreholeAnalyzer: React.FC = () => {
               ); })()}
               {!evidenceGate(result).depth && <div style={{fontSize:12,color:'var(--text-secondary)',margin:'0 0 10px'}}>{evidenceGate(result).note}</div>}
               <div style={{display:'flex',gap:20,flexWrap:'wrap',marginBottom:12}}>
-                {evidenceGate(result).depth && <div style={{textAlign:'center',minWidth:120,padding:'10px 16px',background:'rgba(255,255,255,0.04)',borderRadius:10,border:'1px solid rgba(255,255,255,0.08)'}}>
+                {evidenceGate(result).drillTarget && <div style={{textAlign:'center',minWidth:120,padding:'10px 16px',background:'rgba(255,255,255,0.04)',borderRadius:10,border:'1px solid rgba(255,255,255,0.08)'}}>
                   <div style={{fontSize:28,fontWeight:800,color:'#38bdf8',lineHeight:1}}>{fc.depth_m}<span style={{fontSize:14}}>m</span></div>
-                  <div style={{fontSize:10,color:'var(--text-secondary)',marginTop:4}}>Drilling depth (field survey)</div>
+                  <div style={{fontSize:10,color:'var(--text-secondary)',marginTop:4}}>Drilling depth (hydrogeologist's target)</div>
                   <div style={{fontSize:9,color:'var(--text-tertiary)'}}>Range: {fc.depthRange[0]}–{fc.depthRange[1]}m</div>
                 </div>}
                 {evidenceGate(result).yield && <div style={{textAlign:'center',minWidth:120,padding:'10px 16px',background:'rgba(255,255,255,0.04)',borderRadius:10,border:'1px solid rgba(255,255,255,0.08)'}}>
@@ -2639,6 +2640,9 @@ const AIBoreholeAnalyzer: React.FC = () => {
               )}
             </div>
           )}
+
+          {/* 2026-12-03: one evidence status for the open tab (sectionStatus.ts). */}
+          <TabStatusLine tab={activeResultTab} result={result} />
 
           {/* OVERVIEW (#1 photo geoloc in overview) */}
           {activeResultTab==='overview' && (
@@ -5627,9 +5631,9 @@ const AIBoreholeAnalyzer: React.FC = () => {
                       <div style={{padding:14,borderRadius:12,background:'rgba(22,163,74,0.05)',border:'1.5px solid rgba(22,163,74,0.2)',marginBottom:20}}>
                         <div style={{fontWeight:800,fontSize:13,color:'#16a34a',marginBottom:8}}>Integrated Survey — Drill Specification</div>
                         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))',gap:8,marginBottom:10}}>
-                          <div className="result-item"><span className="rl">Drill Depth</span><span className="rv">{gated(evidenceGate(result).depth, `${integrated.drillSpec.optimalDepth_m}m`, DEPTH_NEEDS)}</span></div>
-                          <div className="result-item"><span className="rl">Casing Depth</span><span className="rv">{gated(evidenceGate(result).depth, `${integrated.drillSpec.casingDepth_m}m`, DEPTH_NEEDS)}</span></div>
-                          <div className="result-item"><span className="rl">Screen</span><span className="rv">{gated(evidenceGate(result).depth, `${integrated.drillSpec.screenInterval_m[0]}–${integrated.drillSpec.screenInterval_m[1]}m`, DEPTH_NEEDS)}</span></div>
+                          <div className="result-item"><span className="rl">Drill Depth</span><span className="rv">{(g => g.drillTarget ? undefined : (g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS))(evidenceGate(result)) ?? `${integrated.drillSpec.optimalDepth_m}m`}</span></div>
+                          <div className="result-item"><span className="rl">Casing Depth</span><span className="rv">{(g => g.drillTarget ? undefined : (g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS))(evidenceGate(result)) ?? `${integrated.drillSpec.casingDepth_m}m`}</span></div>
+                          <div className="result-item"><span className="rl">Screen</span><span className="rv">{(g => g.drillTarget ? undefined : (g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS))(evidenceGate(result)) ?? `${integrated.drillSpec.screenInterval_m[0]}–${integrated.drillSpec.screenInterval_m[1]}m`}</span></div>
                           <div className="result-item"><span className="rl">Expected Yield</span><span className="rv">{gated(evidenceGate(result).yield, `${integrated.drillSpec.expectedYield_m3hr} m³/hr`, YIELD_NEEDS)}</span></div>
                           <div className="result-item"><span className="rl">Projected siting score after survey (hypothetical, uncalibrated)</span><span className="rv">{Math.round(Number(integrated.drillSpec.successProbability_pct) || 0)}/100</span></div>
                           <div className="result-item"><span className="rl">Method</span><span className="rv">{integrated.drillSpec.drillingMethod}</span></div>
@@ -7362,10 +7366,10 @@ const AIBoreholeAnalyzer: React.FC = () => {
                     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
                       <div><strong>Coordinates:</strong><br/><span style={{fontFamily:'monospace',fontSize:15}}>{dd.primaryPoint.lat.toFixed(6)}, {dd.primaryPoint.lon.toFixed(6)}</span></div>
                       <div><strong>Modelled Success Score:</strong><br/><span style={{fontSize:24,fontWeight:'bold',color:'#16a34a'}}>{Math.round(Number(dd.successProbability) || 0)}/100</span><br/><span style={{fontSize:10}}>{SCORE_NOT_PROBABILITY}</span></div>
-                      <div><strong>Target Depth:</strong><br/>{evidenceGate(result).depth ? <>{dd.targetDepth_m}m <span style={{color:'var(--text-muted)'}}>(range: {dd.depthRange_m[0]}-{dd.depthRange_m[1]}m)</span></> : DEPTH_NEEDS}</div>
+                      <div><strong>Target Depth:</strong><br/>{evidenceGate(result).drillTarget ? <>{dd.targetDepth_m}m <span style={{color:'var(--text-muted)'}}>(range: {dd.depthRange_m[0]}-{dd.depthRange_m[1]}m)</span></> : (g => g.drillTarget ? undefined : (g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS))(evidenceGate(result))}</div>
                       <div><strong>Expected Yield:</strong><br/>{evidenceGate(result).yield ? <>{dd.expectedYield_m3hr} m3/hr <span style={{color:'var(--text-muted)'}}>(range: {dd.yieldRange_m3hr[0]}-{dd.yieldRange_m3hr[1]})</span></> : YIELD_NEEDS}</div>
-                      <div><strong>Casing Depth:</strong> {gated(evidenceGate(result).depth, `${dd.casingDepth_m}m`, DEPTH_NEEDS)}</div>
-                      <div><strong>Screen Interval:</strong> {gated(evG.depth, `${dd.screenInterval_m[0]}-${dd.screenInterval_m[1]}m`, DEPTH_NEEDS)}</div>
+                      <div><strong>Casing Depth:</strong> {(g => g.drillTarget ? undefined : (g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS))(evidenceGate(result)) ?? `${dd.casingDepth_m}m`}</div>
+                      <div><strong>Screen Interval:</strong> {(g => g.drillTarget ? undefined : (g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS))(evidenceGate(result)) ?? `${dd.screenInterval_m[0]}-${dd.screenInterval_m[1]}m`}</div>
                       <div><strong>Pump Type:</strong> {dd.pumpType}</div>
                       <div><strong>Estimated Cost:</strong> {evG.cost ? <>{ecoTotalText} <span style={{opacity:0.7}}>({ecoPriced ? 'same basis as the summary' : 'priced items only; the rest: Request a quotation'})</span></> : COST_NEEDS}</div>
                     </div>
@@ -8936,7 +8940,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
     const compMetrics = analyzed.length >= 2 ? [
       { label: 'Modelled success score (uncalibrated)', unit: '', values: analyzed.map(s => probabilityBand(s.result!.probability)), best: 'none' as const },
       // Release 5: depth/yield rows only when every compared site has field evidence.
-      ...(analyzed.every(s => evidenceGate(s.result).depth) ? [{ label: 'Recommended Depth', unit: 'm', values: analyzed.map(s => s.result!.recommendedDepth.toFixed(0)), best: 'min' as const }] : []),
+      ...(analyzed.every(s => evidenceGate(s.result).drillTarget) ? [{ label: 'Recommended Depth', unit: 'm', values: analyzed.map(s => s.result!.recommendedDepth.toFixed(0)), best: 'min' as const }] : []),
       ...(analyzed.every(s => evidenceGate(s.result).yield) ? [{ label: 'Estimated Yield', unit: 'm³/h', values: analyzed.map(s => s.result!.estimatedYield.toFixed(1)), best: 'max' as const }] : []),
       { label: 'Overall Risk', unit: '%', values: analyzed.map(s => (s.result!.risk.overallRisk * 100).toFixed(0)), best: 'min' as const },
       { label: 'Geological Risk', unit: '%', values: analyzed.map(s => (s.result!.risk.categories.geological * 100).toFixed(0)), best: 'min' as const },
@@ -9040,7 +9044,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
                 ...(analyzed.every(s => !photoOnlyLocation(s.result)) ? [{ label: 'Modelled Success Score', key: 'prob', values: analyzed.map(s => s.result!.probability * 100), max: 100, unit: '/100', higherBetter: true }] : []),
                 ...(analyzed.every(s => evidenceGate(s.result).yield) ? [{ label: 'Estimated Yield', key: 'yield', values: analyzed.map(s => s.result!.estimatedYield), max: Math.max(...analyzed.map(s => s.result!.estimatedYield)) * 1.2, unit: ' m³/h', higherBetter: true }] : []),
                 { label: 'Overall Risk', key: 'risk', values: analyzed.map(s => s.result!.risk.overallRisk * 100), max: 100, unit: '%', higherBetter: false },
-                ...(analyzed.every(s => evidenceGate(s.result).depth) ? [{ label: 'Recommended Depth', key: 'depth', values: analyzed.map(s => s.result!.recommendedDepth), max: Math.max(...analyzed.map(s => s.result!.recommendedDepth)) * 1.2, unit: 'm', higherBetter: false }] : []),
+                ...(analyzed.every(s => evidenceGate(s.result).drillTarget) ? [{ label: 'Recommended Depth', key: 'depth', values: analyzed.map(s => s.result!.recommendedDepth), max: Math.max(...analyzed.map(s => s.result!.recommendedDepth)) * 1.2, unit: 'm', higherBetter: false }] : []),
                 { label: 'Data Confidence', key: 'conf', values: analyzed.map(s => s.result!.confidenceMetrics?.overall ?? 50), max: 100, unit: '%', higherBetter: true },
               ].map(metric => (
                 <div key={metric.key} className="comp-bar-group">

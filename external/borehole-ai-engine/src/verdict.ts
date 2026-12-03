@@ -329,7 +329,7 @@ export function finalVerdict(result: AnalysisResult): FinalVerdict {
 function baseVerdict(prob: number, risk: number, level: FinalVerdict['level'], color: [number, number, number], field: boolean): FinalVerdict {
   if (field) {
     return level === 'favourable'
-      ? { prob, risk, level, color, verdict: 'DRILL -- PROCEED', next: 'Field data supports drilling at the surveyed point. Obtain the WRA permit and drill to the recommended depth.' }
+      ? { prob, risk, level, color, verdict: 'DRILL -- PROCEED', next: 'Field data supports drilling at the surveyed point. The hydrogeologist sets the drilling depth from the survey (the survey depth is the productive formation, not a drilling depth); obtain the WRA permit before drilling.' }
       : level === 'mixed'
       ? { prob, risk, level, color, verdict: 'INVESTIGATE FURTHER BEFORE DRILLING', next: 'Field data is mixed. Extend the survey (another ERT line or VES) before committing to drill.' }
       : { prob, risk, level, color, verdict: 'HIGH RISK -- ADDITIONAL SURVEYS REQUIRED', next: 'Field data does not support this point. Survey alternative sites.' };

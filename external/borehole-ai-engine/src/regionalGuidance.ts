@@ -27,10 +27,19 @@ import { loadLocalJson } from './localData';
 import { bgsGroundwaterMaps, type BgsGroundwaterMaps } from './openGroundwaterData';
 
 export const REGIONAL_GUIDANCE_VERSION = 'aquascan-regional-guidance 1.0.0 (2026-12-03)';
-/** Fewest relevant records for a quartile range (below it the answer is Unknown). */
-export const REGIONAL_MIN_N = 10;
-/** Search radii tried in order; the smallest one holding REGIONAL_MIN_N records is used. */
-export const REGIONAL_RADII_KM = [10, 25, 50] as const;
+/**
+ * The regional sampling rule, in one place. Approved as defaults by management on 2026-12-03:
+ * - minRecords: the fewest relevant records for a quartile range (fewer than about 10 values
+ *   give unstable quartiles); below it the answer is Unknown plus the next investigation;
+ * - radiiKm: search radii tried in order; the smallest one holding minRecords is used, and
+ *   nothing beyond the last one counts as near the site.
+ * Change these only with a management decision; every output quotes them.
+ */
+export const REGIONAL_SAMPLING = { minRecords: 10, radiiKm: [10, 25, 50] } as const;
+/** Fewest relevant records for a quartile range (REGIONAL_SAMPLING.minRecords). */
+export const REGIONAL_MIN_N = REGIONAL_SAMPLING.minRecords;
+/** Search radii tried in order (REGIONAL_SAMPLING.radiiKm). */
+export const REGIONAL_RADII_KM = REGIONAL_SAMPLING.radiiKm;
 /** A point shared by this many records was geocoded to a town centre (same rule as advancedHydroEngine). */
 const APPROX_SHARED = 5;
 

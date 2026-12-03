@@ -87,7 +87,13 @@ export interface SitePhoto {
 export interface AnalysisResult {
   /** Field evidence supplied for this point; depth/yield/cost figures are shown only when backed by it (Release 5). */
   siteEvidence?: {
+    /**
+     * Geophysical evidence of the productive formation (ERT/VES or seismic). Since 2026-12-03
+     * it is NOT a drilling depth: see drillTarget.
+     */
     depth: boolean; yield: boolean; methods: string[];
+    /** A professional drilling-depth target (output B) from a documented, reviewed import (Phase 2). */
+    drillTarget?: boolean;
     /** The entered evidence behind each figure (source, date, method, reference), cited wherever the figure appears. */
     citations?: { depth?: string; yield?: string };
   };
@@ -1021,6 +1027,19 @@ export interface EvidenceProvenance {
 
 /** Field data input — when available, overrides desktop estimates and boosts confidence */
 export interface FieldValidationData {
+  /**
+   * Output B, the professional drilling-depth target (2026-12-03 slot; the import arrives in
+   * Phase 2). Counts only when it comes from a documented survey report AND a verified reviewer
+   * has approved it; until then the drilling-depth target is "Not yet supplied".
+   */
+  professionalDrillingTarget?: {
+    drillingDepthM: number;
+    source: string;
+    reportReference: string;
+    date: string;
+    /** Set only by the Phase 2 reviewer workflow, never by the customer. */
+    reviewVerified: boolean;
+  };
   /** ERT/Seismic survey results */
   ertSurvey?: {
     aquiferDepthM: number;

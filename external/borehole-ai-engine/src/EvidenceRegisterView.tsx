@@ -7,6 +7,7 @@
 import React from 'react';
 import type { AnalysisResult } from './types';
 import { evidenceRegister, threeDepths, customerGuidance, EVIDENCE_STATUS_MEANING, EVIDENCE_STATUSES, type EvidenceStatus } from './evidenceRegister';
+import { tabStatus } from './sectionStatus';
 
 const box: React.CSSProperties = { background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border, rgba(255,255,255,0.12))', borderRadius: 12, padding: '14px 18px', marginBottom: 16 };
 const title: React.CSSProperties = { fontSize: 14, fontWeight: 700, marginBottom: 4 };
@@ -114,6 +115,20 @@ function Depths({ result }: { result: AnalysisResult }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/** One status line at the top of every result tab (2026-12-03). */
+export function TabStatusLine({ tab, result }: { tab: string; result: AnalysisResult }) {
+  const s = tabStatus(tab, result);
+  if (!s) return null;
+  return (
+    <div role="note" data-testid="tab-status" data-tab={tab} data-status={s.status}
+      style={{ ...note, display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap', padding: '6px 10px', marginBottom: 10, borderRadius: 8, border: '1px dashed var(--border, rgba(255,255,255,0.15))' }}>
+      <strong>Evidence status:</strong>
+      {s.status === 'Mixed' ? <span style={{ fontWeight: 700 }}>Mixed</span> : <StatusBadge status={s.status} />}
+      <span>{s.basis}</span>
     </div>
   );
 }

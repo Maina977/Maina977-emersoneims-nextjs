@@ -17,7 +17,10 @@ describe('AquaScan evidence gate', () => {
   });
   it('a survey gives depth only; cost needs depth and yield', () => {
     expect(evidenceGate(surveyed)).toMatchObject({ depth: true, yield: false, cost: false });
-    expect(evidenceGate(full)).toMatchObject({ depth: true, yield: true, cost: true });
+    // 2026-12-03 (management): drilling is priced per metre of the hydrogeologist's drilling-depth
+    // target (B), so a survey + pumping test no longer allow a cost; the target does.
+    expect(evidenceGate(full)).toMatchObject({ depth: true, yield: true, drillTarget: false, cost: false });
+    expect(evidenceGate({ siteEvidence: { ...full.siteEvidence!, drillTarget: true } })).toMatchObject({ depth: true, yield: true, drillTarget: true, cost: true });
   });
   it('gated() shows the value only with evidence', () => {
     expect(gated(false, '61m', DEPTH_NEEDS)).toBe('Needs a field survey');

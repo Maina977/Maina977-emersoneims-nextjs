@@ -19,7 +19,10 @@
  */
 
 import { finalVerdict, salinityEvidence, salinityFromWaterQuality, modelledSalinityLabel, labSourceLabel, nearbyProvenance, chemEvidence, chemFromWaterQuality, chemCell, modelledChemLabel, labWaterResult, type ChemRisk } from './verdict';
-import { evidenceGate, provenanceText } from './evidenceGate';
+import { evidenceGate, provenanceText, DRILL_TARGET_NOT_SUPPLIED, DRILL_TARGET_NEEDS } from './evidenceGate';
+import { displayDepth } from './displayFigures';
+import { sectionStatus } from './sectionStatus';
+import { withholdModelFigures } from './figureGate';
 import { evidenceRegister, evidenceRegisterRows, threeDepths, threeDepthRows, customerGuidance, customerGuidanceLines } from './evidenceRegister';
 import { generateScreeningPdf, generateScreeningDocx, generateScreeningXlsx, screeningRows, screeningContent } from './screeningReport';
 import { locationStatusText, waterCheckStatusText, photoGpsConflictText } from './locationStatus';
@@ -77,13 +80,75 @@ export function pdfSafeText(s: string): string {
 }
 function makePdfSafe(doc: jsPDF): jsPDF {
   const orig = doc.text.bind(doc) as any;
+  // 2026-12-03: the drilling-depth guard (drillDepthGuard) set on the doc, unless switched off
+  // for the sections that cite entered evidence and regional records.
+  const safe = (s: string) => { const t = pdfSafeText(s); const g = (doc as any).__drillGuard as ((x: string) => string) | null; return g && !(doc as any).__drillGuardOff ? g(t) : t; };
   (doc as any).text = (text: any, ...rest: any[]) => {
-    const t = typeof text === 'string' ? pdfSafeText(text) : Array.isArray(text) ? text.map((x) => (typeof x === 'string' ? pdfSafeText(x) : x)) : text;
+    const t = typeof text === 'string' ? safe(text) : Array.isArray(text) ? text.map((x) => (typeof x === 'string' ? safe(x) : x)) : text;
+    // 2026-12-03: every section heading of the full report carries its evidence status.
+    const statusOf = (doc as any).__sectionStatus as ((title: string) => string) | undefined;
+    const [x, y, opts] = rest;
+    if (statusOf && typeof t === 'string' && !(opts && opts.align) && typeof x === 'number' && typeof y === 'number' && isSectionHeading(t, doc.getFontSize())) {
+      const label = statusOf(t);
+      const suffix = `  [${label}]`;
+      const room = doc.internal.pageSize.getWidth() - x - 10;
+      if (doc.getTextWidth(t + suffix) <= room) return orig(t + suffix, ...rest);
+      const out = orig(t, ...rest);
+      const size = doc.getFontSize();
+      doc.setFontSize(6.5);
+      orig(`[${label}]`, x, y - (size * 0.3528) - 1);
+      doc.setFontSize(size);
+      return out;
+    }
     return orig(t, ...rest);
   };
   const origSplit = doc.splitTextToSize.bind(doc) as any;
-  (doc as any).splitTextToSize = (text: any, ...rest: any[]) => origSplit(typeof text === 'string' ? pdfSafeText(text) : text, ...rest);
+  // Table cells arrive as arrays of lines (jspdf-autotable), so arrays are made safe too.
+  (doc as any).splitTextToSize = (text: any, ...rest: any[]) => origSplit(typeof text === 'string' ? safe(text) : Array.isArray(text) ? text.map((x) => (typeof x === 'string' ? safe(x) : x)) : text, ...rest);
   return doc;
+}
+
+/** A numbered ("5.1 Cost Breakdown") or capitalised ("INVESTMENT AT A GLANCE") heading in a heading-size font. */
+export function isSectionHeading(t: string, fontSize: number): boolean {
+  if (fontSize < 11 || t.length > 110 || /\n/.test(t)) return false;
+  return /^\d{1,2}(\.\d{1,2})?\.?\s+[A-Z]/.test(t) || /^[A-Z][A-Z0-9 &()/,.:'+-]{9,}$/.test(t) || /^(Appendix|Annex|Section)\b/.test(t);
+}
+
+/** "Evidence: Indicative" for a full-report heading (sectionStatus.ts). */
+export function pdfSectionStatusLabel(title: string, result: AnalysisResult): string {
+  const s = sectionStatus(title.replace(/^\d{1,2}(\.\d{1,2})?\.?\s+/, ''), result);
+  return s.status === 'Mixed' ? 'Evidence: mixed, see Evidence classification' : `Evidence: ${s.status}`;
+}
+
+export const DRILL_DEPTH_WITHHELD ='(drilling-depth target not yet supplied)';
+
+/**
+ * Management decision 2026-12-03: without the hydrogeologist's drilling-depth target (output B),
+ * no drilling depth appears in the full report. The full PDF was written around a governing
+ * depth and quotes it in many sections; besides the direct fixes (brief tile, dashboard,
+ * recommendations, borehole column), this guard replaces the governing depth figures (the
+ * recommended depth, its range and the consensus depth) wherever they still appear in metres.
+ * Null when the target is supplied, or there is no figure to withhold.
+ */
+export function drillDepthGuard(result: AnalysisResult): ((s: string) => string) | null {
+  if (displayDepth(result).shown) return null;
+  const r: any = result;
+  const vals = new Set<number>();
+  const add = (v: unknown) => { const x = Number(v); if (Number.isFinite(x) && x >= 5) vals.add(Math.round(x)); };
+  add(r.recommendedDepth);
+  for (const v of r.uncertainty?.depthRange ?? []) add(v);
+  add(r.finalConsensus?.depth_m);
+  for (const v of r.finalConsensus?.depthRange ?? []) add(v);
+  add(r.drillPoint?.targetDepth_m);
+  const re = vals.size ? new RegExp(`(?<![\\d.,])\\b(?:${[...vals].sort((a, b) => b - a).join('|')})(?:\\.\\d+)?\\s?m\\b(?![³3/])`, 'g') : null;
+  // Drilling is priced per metre of the target, so without it every money figure is withheld
+  // too (the same replacement the screen uses, figureGate.ts).
+  const noCost = !evidenceGate(result).cost;
+  return (s: string) => {
+    let t = re ? s.replace(re, DRILL_DEPTH_WITHHELD) : s;
+    if (noCost) t = withholdModelFigures(t, { depth: true, drillTarget: true, yield: true, cost: false });
+    return t;
+  };
 }
 import { auditReport, type AuditReport } from './reportAuditor';
 import { recordReport, type ReportFormat } from './reportTracker';
@@ -483,7 +548,7 @@ function renderBoreholeColumn(
   const pad = { top: 35, bottom: 30, left: 90, right: 100 };
   const colW = 80; // borehole column width
   const chartH = height - pad.top - pad.bottom;
-  const maxDepth = Math.max(...layers.map(l => l.bottomDepthM), recommendedDepth + 10, 50);
+  const maxDepth = Math.max(...layers.map(l => l.bottomDepthM), Number.isFinite(recommendedDepth) ? recommendedDepth + 10 : 0, 50);
   const scale = chartH / maxDepth;
   const colX = pad.left;
 
@@ -588,7 +653,8 @@ function renderBoreholeColumn(
     ctx.fillText(`Water Table ${waterTableDepth.toFixed(0)}m (modelled)`, colX - 5, wtY - 5);
   }
 
-  // Recommended depth marker (red arrow)
+  // Recommended depth marker (red arrow): only with the hydrogeologist's drilling-depth target (2026-12-03).
+  if (Number.isFinite(recommendedDepth)) {
   const rdY = pad.top + Math.min(recommendedDepth, maxDepth) * scale;
   ctx.fillStyle = '#ef4444';
   ctx.beginPath();
@@ -601,6 +667,7 @@ function renderBoreholeColumn(
   ctx.font = 'bold 10px sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText(`- Drill to ${recommendedDepth}m`, colX - 22, rdY + 4);
+  }
 
   // Ground surface decoration
   ctx.fillStyle = '#22c55e';
@@ -958,9 +1025,11 @@ export function fieldEvidenceRows(result: AnalysisResult): string[][] {
   const g = evidenceGate(result);
   const lab = result.fieldData?.labWaterAnalysis;
   return [
-    ['Drilling depth', g.citations.depth ?? (g.depth ? g.methods.join('; ') : 'not established: needs a geophysical survey')],
+    // 2026-12-03: the survey is evidence of the productive formation, never the drilling depth.
+    ['Depth to productive formation', g.citations.depth ? `${g.citations.depth} (geophysical survey as entered; not a drilling depth)` : (g.depth ? g.methods.join('; ') : 'not established: needs a geophysical survey')],
+    ['Drilling-depth target (B)', g.drillTarget ? 'The hydrogeologist\'s target, imported and reviewed' : `Not yet supplied. ${DRILL_TARGET_NEEDS}`],
     ['Yield', g.citations.yield ?? (g.yield ? g.methods.join('; ') : 'not established: needs a pumping test')],
-    ['Project cost', g.cost ? 'Priced on the depth and yield above, at sourced rates only; other items by quotation' : 'not established: needs the survey and the pumping test'],
+    ['Project cost', g.cost ? 'Priced on the drilling-depth target and the yield above, at sourced rates only; other items by quotation' : 'not established: drilling is priced per metre of the drilling-depth target, which is not yet supplied'],
     ...(lab ? [['Water quality', `${labSourceLabel(lab)} ${provenanceText(lab.provenance)}`]] : []),
   ];
 }
@@ -1004,6 +1073,9 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
   enforceVerificationGate(result);
 
   const doc = makePdfSafe(new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true }));
+  // 2026-12-03: no drilling depth or price without the hydrogeologist's target (drillDepthGuard).
+  (doc as any).__drillGuard = drillDepthGuard(result);
+  (doc as any).__sectionStatus = (title: string) => pdfSectionStatusLabel(title, result);
   applyPdfTextSanitizer(doc);
   const pageW = doc.internal.pageSize.getWidth();
   const margin = 14;
@@ -1311,7 +1383,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       // Not a calibrated probability: no drilled outcomes have been used to check it
       // (P0 audit 2026-11-13, directive §5).
       { lbl: 'MODELLED SUCCESS SCORE', val: scoreOutOf100(result.probability), sub: `MODELLED, uncalibrated, not a probability${u ? ` · range ${(u.probabilityRange[0] * 100).toFixed(0)}-${(u.probabilityRange[1] * 100).toFixed(0)}/100` : ''}`, c: fv.color },
-      { lbl: _briefG.citations.depth ? 'DRILLING DEPTH (FIELD SURVEY)' : 'PROVISIONAL INVESTIGATION DEPTH', val: `${fmt(result.recommendedDepth, 0)} m`, sub: _briefG.citations.depth ? `from ${_cite(_briefG.citations.depth)} (see Field evidence)` : u ? `range ${u.depthRange[0]}-${u.depthRange[1]} m — revise after ERT` : 'satellite-only estimate — revise after ERT', c: [56, 189, 248] as [number, number, number] },
+      { lbl: _briefG.drillTarget ? 'DRILLING DEPTH (HYDROGEOLOGIST TARGET)' : 'DRILLING-DEPTH TARGET', val: _briefG.drillTarget ? `${fmt(result.recommendedDepth, 0)} m` : 'Not yet supplied', sub: _briefG.citations.depth ? `survey = productive formation, not a drilling depth: ${_cite(_briefG.citations.depth)}` : 'set by a hydrogeologist after the geophysical survey', c: [56, 189, 248] as [number, number, number] },
       { lbl: _briefG.citations.yield ? 'YIELD (PUMPING TEST)' : 'EXPECTED YIELD', val: `${fmt(result.estimatedYield, 1)} m³/hr`, sub: _briefG.citations.yield ? `from ${_cite(_briefG.citations.yield)} (see Field evidence)` : u ? `range ${u.yieldRange[0]}-${u.yieldRange[1]} m³/hr` : 'satellite-only estimate', c: [34, 197, 94] as [number, number, number] },
       // One water table, with what it rests on (2026-10-25 audit).
       { lbl: 'WATER TABLE', val: wtDepth != null ? `${fmt(wtDepth, 0)} m` : 'Not measured', sub: briefR.waterTableKind === 'field' ? 'measured on site' : briefR.waterTableKind === 'nearby' ? 'median of nearby boreholes' : 'confirm with ERT or drilling', c: [129, 140, 248] as [number, number, number] },
@@ -1462,6 +1534,8 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
 
     // The field evidence behind the depth, yield and cost (2026-11-22).
     doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.setTextColor(30, 41, 59);
+    // The entered evidence, the evidence register and the regional records are cited as they are.
+    (doc as any).__drillGuardOff = true;
     doc.text('FIELD EVIDENCE BEHIND THESE FIGURES', margin, y); y += 3;
     autoTable(doc, {
       startY: y,
@@ -1515,6 +1589,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       });
       y = lastY(6);
     }
+    (doc as any).__drillGuardOff = false;
 
     doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.setTextColor(30, 41, 59);
     doc.text('INVESTMENT AT A GLANCE', margin, y); y += 3;
@@ -2055,7 +2130,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     { label: 'Success score', value: scoreOutOf100(result.probability), color: result.probability > 0.7 ? [34,197,94] : result.probability > 0.5 ? [251,191,36] : [239,68,68] },
     { label: 'Yield', value: `${fmt(result.estimatedYield, 1)} m³/h`, color: result.estimatedYield > 2 ? [34,197,94] : result.estimatedYield > 1 ? [251,191,36] : [239,68,68] },
     { label: `Risk (${riskLabel(result.risk?.overallRisk).toLowerCase()})`, value: pct(result.risk?.overallRisk), color: riskColor(result.risk?.overallRisk) },
-    { label: 'Depth', value: `${fmt(result.recommendedDepth, 0)}m`, color: result.recommendedDepth < 50 ? [34,197,94] : result.recommendedDepth < 100 ? [251,191,36] : [239,68,68] },
+    { label: 'Drilling depth', value: displayDepth(result).shown ? `${fmt(result.recommendedDepth, 0)}m` : 'Not yet supplied', color: !displayDepth(result).shown ? [100,116,139] : result.recommendedDepth < 50 ? [34,197,94] : result.recommendedDepth < 100 ? [251,191,36] : [239,68,68] },
     { label: 'Confidence', value: result.confidenceMetrics ? `${result.confidenceMetrics.overall}%` : 'N/A', color: (result.confidenceMetrics?.overall ?? 0) > 60 ? [34,197,94] : (result.confidenceMetrics?.overall ?? 0) > 40 ? [251,191,36] : [239,68,68] },
   ];
   const stripW = (pageW - margin * 2) / dashMetrics.length;
@@ -3746,7 +3821,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         ?? (result.recommendedDepth * 0.3);
       const bhDiagram = renderBoreholeColumn(
         lc.layers,
-        result.recommendedDepth,
+        displayDepth(result).shown ? result.recommendedDepth : NaN,
         wtDepth,
         400, 500,
       );
@@ -6384,7 +6459,9 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
   try {
   if (result.probability > 0.5) {
     const _isFieldVal = result.assessmentType === 'FIELD_VALIDATED';
-    if (_isFieldVal) {
+    if (!displayDepth(result).shown) {
+      recs.push(`${DRILL_TARGET_NOT_SUPPLIED}. ${DRILL_TARGET_NEEDS} A geophysical survey locates the productive formation; it is not a drilling depth.`);
+    } else if (_isFieldVal) {
       recs.push(`Proceed with drilling at recommended depth of ${result.recommendedDepth}m${result.uncertainty ? ` (range: ${result.uncertainty.depthRange[0]}-${result.uncertainty.depthRange[1]}m)` : ''}.`);
     } else {
       recs.push(`Target drilling depth: ${result.recommendedDepth}m${result.uncertainty ? ` (range: ${result.uncertainty.depthRange[0]}-${result.uncertainty.depthRange[1]}m)` : ''}. MANDATORY: Complete ERT geophysical survey before breaking ground -- this is a model-based estimate, not field-validated. Subject to field survey confirmation.`);
@@ -11092,6 +11169,33 @@ export function redactModelledChemistry<T>(data: T): T {
 }
 
 /**
+ * 2026-12-03: the full JSON without the hydrogeologist's drilling-depth target (B). Every
+ * drilling-depth figure (the governing depth, its ranges, target, casing and screen depths) and
+ * every cost figure is set to null; entered field data, nearby and regional records and the
+ * evidence register are kept as they are. Pure.
+ */
+export function redactDrillingFigures<T>(data: T): T {
+  const KEEP = new Set(['fieldData', 'fieldEvidence', 'nearbyWells', 'boreholeRecords', 'regionalGuidance', 'evidenceRegister', 'threeDepths', 'whatThisMeansForYou', 'siteEvidence', 'openData', 'pumpTestTimeSeries', 'pumpTestAnalysis', 'report', 'verificationReport']);
+  const DEPTH_KEY = /^(recommendedDepth|recommendedDepth_m|depth_m|depthRange|depthRange_m|targetDepth_m|optimalDepth_m|casingDepth_m|screenInterval_m|drillingDepth_m|drillDepth_m|totalDepth_m|correctedDepth_m|predictedDepth_m|calibratedDepth)$/;
+  const COST_KEY = /(cost|price|usd|kes|npv|irr|payback|roi|budget|capex|opex)/i;
+  const walk = (v: any, depth: number): any => {
+    if (depth > 40 || v == null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map((x) => walk(x, depth + 1));
+    const out: any = {};
+    for (const [k, x] of Object.entries(v)) {
+      if (KEEP.has(k)) { out[k] = x; continue; }
+      if (DEPTH_KEY.test(k) && (typeof x === 'number' || Array.isArray(x))) { out[k] = null; continue; }
+      if (COST_KEY.test(k) && typeof x === 'number') { out[k] = null; continue; }
+      out[k] = walk(x, depth + 1);
+    }
+    return out;
+  };
+  const red = walk(data, 0);
+  red.drillingDepthTarget = { status: 'Not yet supplied', note: `${DRILL_TARGET_NEEDS} Modelled drilling-depth and cost figures are withheld from this export.` };
+  return red;
+}
+
+/**
  * The JSON download. 2026-11-22: without the survey and the pumping test it is
  * the screening report plus the evidence entered (no depth, yield or cost
  * figures); with them, the full result plus a fieldEvidence block citing the
@@ -11132,6 +11236,23 @@ export function jsonReportData(result: AnalysisResult): Record<string, unknown> 
   }
   const eco = computeCanonicalEconomics(result);
   const cs = costSourcing(eco);
+  // 2026-12-03: without the hydrogeologist's drilling-depth target (B) the full JSON carries no
+  // drilling depth and no price (redactDrillingFigures); the survey is the productive formation.
+  if (!g.drillTarget) {
+    return redactModelledChemistry(redactDrillingFigures({
+      report,
+      fieldEvidence: {
+        productiveFormation: { source: g.citations.depth ?? null, note: 'Geophysical survey as entered: evidence of the productive formation, not a drilling depth' },
+        drillingDepthTarget: { status: 'Not yet supplied', needs: DRILL_TARGET_NEEDS },
+        yield: { value_m3h: result.estimatedYield, source: g.citations.yield ?? null },
+        cost: { status: 'Quotation after survey', basis: 'Drilling is priced per metre of the drilling-depth target, which is not yet supplied' },
+      },
+      ...result,
+      ...evidenceBlock,
+      ...((result as any).verificationReport ? { verificationReport: normalizeVerificationReport((result as any).verificationReport) } : {}),
+      ...((result as any).engineerConfidence && !trustScoreDisplay(result).issued ? { engineerConfidence: { ...(result as any).engineerConfidence, engineerTrustScore: null, trustGrade: null, trustScoreStatus: trustScoreDisplay(result).text } } : {}),
+    }));
+  }
   return redactModelledChemistry({
     report,
     fieldEvidence: {

@@ -10,6 +10,7 @@ import type { VerificationReport } from './preReportVerification';
 import { drillRatePerM, mobilisationUSD, countyRateBand, costSoilType, KES_PER_USD, drillingCostKES, EIMS_RATES_KES, rockClassForCost } from './costModel';
 import { projectPricingOf } from './projectPricing';
 import { costSourcing } from './costSources';
+import { drillingDepthTargetM } from './evidenceGate';
 
 export class AuditBlockError extends Error {
   public audit: AuditReport;
@@ -55,7 +56,8 @@ const fmtKESm = (usd: number) => {
 };
 
 export function computeCanonicalEconomics(result: AnalysisResult) {
-  const depthVal = result.recommendedDepth ?? 50;
+  // 2026-12-03: with the hydrogeologist's reviewed drilling-depth target (B), drilling is priced on it.
+  const depthVal = drillingDepthTargetM(result) ?? result.recommendedDepth ?? 50;
   const yieldVal = result.estimatedYield ?? 2;
   // Same basis as the on-screen cost card (costModel.ts, 2026-10-20): measured
   // soil type only, kept inside the county's recorded rate band.

@@ -81,11 +81,14 @@ describe('no field evidence: no export carries a modelled depth/yield or a potab
 });
 
 describe('survey + pumping test, no laboratory result', () => {
-  it('the full exports show the measured depth and yield, "Not known" potability as on the screen, and the location status in Word/Excel/CSV', async () => {
+  // 2026-12-03 (management): the survey is the productive formation, never a drilling depth; the
+  // drilling-depth target (B) is "not yet supplied" until a reviewed target is imported. The old
+  // assertions that the PDF and summary show the survey-based drilling depth are inverted.
+  it('the full exports show the measured yield, the drilling-depth target as not yet supplied, "Not known" potability as on the screen, and the location status in Word/Excel/CSV', async () => {
     const r = await run({ ...SURVEY, ...PUMP });
     const dd = displayDepth(r), yy = displayYield(r);
-    expect(dd.shown).toBe(true); expect(yy.shown).toBe(true);
-    const depthM = (dd as any).value as number;
+    expect(dd.shown).toBe(false); expect(yy.shown).toBe(true);
+    const depthM = Math.round(Number(r.recommendedDepth));
     // the reviewer's case: the MODEL says potable (the old PDF printed "POTABLE (modelled)")
     r.waterQuality.isPotable = true;
     pdfText.length = 0;
@@ -96,10 +99,12 @@ describe('survey + pumping test, no laboratory result', () => {
     expect(pdf).toMatch(/NOT KNOWN -- needs a laboratory test of a water sample/);
     expect(pdf).not.toMatch(/Safe to drink: YES/);
     expect(waterQualityStatus(r).potability).toBe('Not known: needs a laboratory test of a water sample');
-    // measured depth (field survey) in the PDF and the Word/Excel/CSV summary
-    expect(pdf).toMatch(new RegExp(String.raw`(?<![\d.])${depthM}\s?m\b`));
+    // no survey-based drilling depth in the PDF or the Word/Excel/CSV summary
+    expect(pdf).not.toMatch(new RegExp(String.raw`(?<![\d.,])\b${depthM}\s?m\b(?![³3/])`));
+    expect(pdf).toMatch(/DRILLING-DEPTH TARGET/);
     const sum = summaryText(r);
-    expect(sum).toMatch(new RegExp(String.raw`Planned depth \| ${depthM} m`));
+    expect(sum).toMatch(/Planned depth \| Drilling-depth target: not yet supplied/);
+    expect(sum).toMatch(/interpreted aquifer 45-80 m/);
     expect(sum).toMatch(/Expected yield \| 2\.0 m³\/h/);
     // MAJOR: Word, Excel and CSV (all built from governingSummary) carry the location and water-check status
     expect(sum).toMatch(new RegExp(`Location source \\| ${locationStatusText(r)}`));

@@ -57,7 +57,7 @@ describe('FieldEvidencePanel', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/Dynamic water level must be deeper than the static water level/);
   });
 
-  it('with survey and test entered, the checklist ticks depth, yield and cost and cites them', () => {
+  it('with survey and test entered, the checklist ticks yield, cites the survey as the productive formation, and waits for the drilling-depth target', () => {
     const fd = {
       ertSurvey: { aquiferDepthM: 40, aquiferThicknessM: 15, surveyDate: '2026-10-01', contractor: 'TEST Geo', method: 'VES', provenance: { source: 'TEST Geo', date: '2026-10-01', method: 'Schlumberger', reference: 'TEST-1' } },
       pumpTest: { sustainableYieldM3Hr: 2, drawdownM: 8, recoveryPercent: 90, testDurationHrs: 24, testDate: '2026-11-01', provenance: { source: 'TEST Drill', date: '2026-11-01', method: 'constant-rate', reference: 'TEST-2' } },
@@ -66,6 +66,10 @@ describe('FieldEvidencePanel', () => {
     const text = document.body.textContent ?? '';
     expect(text).toMatch(/report TEST-1\): interpreted aquifer 40-55 m/);
     expect(text).toMatch(/report TEST-2\): tested rate 2 m³\/h for 24 h/);
-    expect(text).toMatch(/priced at sourced rates only/);
+    // 2026-12-03 (management): the survey is cited as the productive formation, and the cost waits
+    // for the hydrogeologist's drilling-depth target (drilling is priced per metre of it).
+    expect(text).toMatch(/productive formation, not a drilling depth/);
+    expect(text).toMatch(/drilling-depth target/);
+    expect(text).not.toMatch(/priced at sourced rates only/);
   });
 });

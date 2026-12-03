@@ -15,12 +15,13 @@ import autoTable from 'jspdf-autotable';
 import ExcelJS from 'exceljs';
 import { Document, Packer, Paragraph, HeadingLevel, TextRun } from 'docx';
 import type { AnalysisResult } from './types';
-import { evidenceGate, provenanceText } from './evidenceGate';
+import { evidenceGate, provenanceText, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
 import { finalVerdict, labSourceLabel } from './verdict';
 import { timeSeriesRowText } from './pumpTestTimeSeries';
 import { locationStatusText, waterCheckStatusText, photoGpsConflictText } from './locationStatus';
 import { verificationRows } from './preReportVerification';
 import { evidenceRegisterRows, threeDepthRows, customerGuidanceLines } from './evidenceRegister';
+import { sectionStatus, sectionStatusText } from './sectionStatus';
 
 export const SCREENING_REPORT_VERSION = 'aquascan-screening-report 1.0.0 (2026-11-20)';
 
@@ -47,6 +48,8 @@ export interface ScreeningContent {
   depths: [string, string, string, string, string][];
   /** 2026-12-03: "What this means for you", in plain language. */
   guidance: [string, string[]][];
+  /** 2026-12-03: one evidence status line per section (sectionStatus.ts). */
+  sectionStatus: { verification: string; covers: string; notEstablished: string };
 }
 
 export const EVIDENCE_HEADING = 'Evidence classification';
@@ -69,7 +72,7 @@ export function screeningContent(result: AnalysisResult, when = new Date()): Scr
     evidenceNote: g.note,
     established: [
       // Field evidence entered so far, cited with its source (2026-11-22).
-      ...(g.citations.depth ? [`Geophysical survey entered: ${g.citations.depth}.`] : []),
+      ...(g.citations.depth ? [`Geophysical survey entered (productive formation, not a drilling depth): ${g.citations.depth}.`] : []),
       ...(g.citations.yield ? [`Pumping test entered: ${g.citations.yield}.`] : []),
       // Time-series analysis (2026-11-25): the same rows as the Pump Test tab, one per line.
       ...((result.pumpTestTimeSeries?.rows ?? []).map(timeSeriesRowText)),
@@ -79,7 +82,9 @@ export function screeningContent(result: AnalysisResult, when = new Date()): Scr
       'Screening indicators from public geological, soil and satellite data (regional, not site-specific).',
     ],
     notEstablished: [
-      ...(g.depth ? [] : ['Drilling depth: needs a geophysical survey (ERT/VES) at the drilling point.']),
+      ...(g.drillTarget ? [] : g.depth
+        ? [`Drilling depth: ${DRILL_TARGET_NOT_SUPPLIED}. The survey entered locates the productive formation; the hydrogeologist sets the drilling depth from it.`]
+        : ['Drilling depth: needs a geophysical survey (ERT/VES) at the drilling point.']),
       ...(g.yield ? [] : ['Yield: needs a test-pumped borehole (constant-rate or step-drawdown test).']),
       ...(g.cost ? [] : ['Project cost and payback: follow from the survey, the drilled depth and a quotation.']),
       'Water quality: needs laboratory analysis of a sample from the borehole.',
@@ -91,6 +96,13 @@ export function screeningContent(result: AnalysisResult, when = new Date()): Scr
     ],
     sources,
     verification: verificationRows(result),
+    sectionStatus: {
+      verification: sectionStatusText(sectionStatus('Pre-report verification', result)),
+      covers: g.citations.depth || g.citations.yield || result.fieldData?.labWaterAnalysis || result.pumpTestTimeSeries?.rows?.length
+        ? 'Evidence status: mixed. Field evidence as cited (a geophysical survey you entered: Indicative; a pumping test or laboratory result: Measured); the public-data context: Indicative.'
+        : 'Evidence status: Indicative. Public maps, climate and satellite data: context for the area, not measurements at the site.',
+      notEstablished: 'Evidence status: Unknown. Each item names the investigation that establishes it.',
+    },
     evidence: evidenceRegisterRows(result),
     depths: threeDepthRows(result),
     guidance: customerGuidanceLines(result),
@@ -102,12 +114,12 @@ export function screeningRows(result: AnalysisResult, when = new Date()): string
   const c = screeningContent(result, when);
   return [
     [c.title], ['DESKTOP SCREENING: NOT A SITE ASSESSMENT'], ['Location', c.location], ['Location source', c.locationStatus], ['Water-body check', c.waterCheck], ...(c.photoGpsNote ? [['Photo GPS', c.photoGpsNote]] : []), ['Verdict', c.verdict], ['Next step', c.next], ['Evidence', c.evidenceNote], [''],
-    ['Pre-report verification'], ...c.verification.map(([k, v]) => [k, v]), [''],
+    ['Pre-report verification'], ['', c.sectionStatus.verification], ...c.verification.map(([k, v]) => [k, v]), [''],
     [GUIDANCE_HEADING], ...c.guidance.flatMap(([h, lines]) => [[h], ...lines.map((x) => ['', x])]), [''],
     [EVIDENCE_HEADING], ['Finding', 'Status', 'Value', 'Source, coverage, date, assumptions'], ...c.evidence.map((r) => [...r]), [''],
     [DEPTHS_HEADING], ['Depth', 'Output', 'Status', 'Value', 'Basis'], ...c.depths.map((r) => [...r]), [''],
-    ['What this desktop screen covers'], ...c.established.map((x) => ['', x]), [''],
-    ['Not established by a desktop screen'], ...c.notEstablished.map((x) => ['', x]), [''],
+    ['What this desktop screen covers'], ['', c.sectionStatus.covers], ...c.established.map((x) => ['', x]), [''],
+    ['Not established by a desktop screen'], ['', c.sectionStatus.notEstablished], ...c.notEstablished.map((x) => ['', x]), [''],
     ['Next steps'], ...c.nextSteps.map((x, i) => ['', `${i + 1}. ${x}`]),
     ...(c.sources.length ? [[''], ['Data used'], ...c.sources.map((x) => ['', x])] : []),
   ];
@@ -151,13 +163,13 @@ export async function generateScreeningDocx(result: AnalysisResult, save = true)
         p(c.verdict, { bold: true }),
         p(c.next),
         p(c.evidenceNote),
-        ...section('Pre-report verification', c.verification.map(([k, v]) => `${k}: ${v}`)),
+        ...section('Pre-report verification', [c.sectionStatus.verification, ...c.verification.map(([k, v]) => `${k}: ${v}`)]),
         new Paragraph({ text: GUIDANCE_HEADING, heading: HeadingLevel.HEADING_2 }),
         ...c.guidance.flatMap(([h, lines]) => [p(h, { bold: true }), ...lines.map((x) => p(`• ${x}`))]),
         ...section(EVIDENCE_HEADING, c.evidence.map(([t, s, v, b]) => `${t}: [${s}] ${v}. ${b}`)),
         ...section(DEPTHS_HEADING, c.depths.map(([d, o, s, v, b]) => `${d}, ${o}: [${s}] ${v}. ${b}`)),
-        ...section('What this desktop screen covers', c.established),
-        ...section('Not established by a desktop screen', c.notEstablished),
+        ...section('What this desktop screen covers', [c.sectionStatus.covers, ...c.established]),
+        ...section('Not established by a desktop screen', [c.sectionStatus.notEstablished, ...c.notEstablished]),
         ...section('Next steps', c.nextSteps, true),
         ...(c.sources.length ? section('Data used', c.sources) : []),
         p(`${SCREENING_REPORT_VERSION} · EmersonEIMS`),
@@ -203,12 +215,12 @@ export function generateScreeningPdf(result: AnalysisResult, save = true): Uint8
   doc.setFontSize(12); doc.text(doc.splitTextToSize(c.verdict, 180), 14, y0 + 4);
   doc.setFontSize(10); doc.text(doc.splitTextToSize(c.next, 180), 14, y0 + 11);
   doc.setFontSize(9); doc.text(doc.splitTextToSize(c.evidenceNote, 180), 14, y0 + 21);
-  autoTable(doc, { startY: y0 + 35, head: [['Pre-report verification', '']], body: c.verification.map(([k, v]) => [k, v]), styles: { fontSize: 8 } });
+  autoTable(doc, { startY: y0 + 35, head: [['Pre-report verification', '']], body: [[{ content: c.sectionStatus.verification, colSpan: 2 }], ...c.verification.map(([k, v]) => [k, v])], styles: { fontSize: 8 } });
   autoTable(doc, { head: [[GUIDANCE_HEADING, '']], body: c.guidance.map(([h, lines]) => [h, lines.join('\n')]), styles: { fontSize: 8 }, columnStyles: { 0: { cellWidth: 42, fontStyle: 'bold' } } });
   autoTable(doc, { head: [[{ content: EVIDENCE_HEADING, colSpan: 4 }], ['Finding', 'Status', 'Value', 'Source, coverage, date, assumptions']], body: c.evidence.map((r) => [...r]), styles: { fontSize: 6.5 }, columnStyles: { 0: { cellWidth: 30 }, 1: { cellWidth: 22, fontStyle: 'bold' }, 2: { cellWidth: 45 } } });
   autoTable(doc, { head: [[{ content: DEPTHS_HEADING, colSpan: 5 }], ['Depth', 'Output', 'Status', 'Value', 'Basis']], body: c.depths.map((r) => [...r]), styles: { fontSize: 6.5 }, columnStyles: { 0: { cellWidth: 24 }, 1: { cellWidth: 24 }, 2: { cellWidth: 20, fontStyle: 'bold' }, 3: { cellWidth: 36 } } });
-  autoTable(doc, { head: [['What this desktop screen covers']], body: c.established.map((x) => [x]), styles: { fontSize: 9 } });
-  autoTable(doc, { head: [['Not established by a desktop screen']], body: c.notEstablished.map((x) => [x]), styles: { fontSize: 9 } });
+  autoTable(doc, { head: [['What this desktop screen covers']], body: [[c.sectionStatus.covers], ...c.established.map((x) => [x])], styles: { fontSize: 9 } });
+  autoTable(doc, { head: [['Not established by a desktop screen']], body: [[c.sectionStatus.notEstablished], ...c.notEstablished.map((x) => [x])], styles: { fontSize: 9 } });
   autoTable(doc, { head: [['Next steps']], body: c.nextSteps.map((x, i) => [`${i + 1}. ${x}`]), styles: { fontSize: 9 } });
   if (c.sources.length) autoTable(doc, { head: [['Data used']], body: c.sources.map((x) => [x]), styles: { fontSize: 8 } });
   const pages = doc.getNumberOfPages();

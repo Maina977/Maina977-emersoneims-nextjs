@@ -9,7 +9,7 @@
 import type { AnalysisResult } from './types';
 import { finalVerdict, salinityFromWaterQuality, chemFromWaterQuality, labSourceLabel, nearbyProvenance } from './verdict';
 import { computeCanonicalEconomics } from './reportShared';
-import { evidenceGate, provenanceText } from './evidenceGate';
+import { evidenceGate, provenanceText, COST_NEEDS, DRILL_TARGET_NEEDS } from './evidenceGate';
 import { costSourcing, costLineText } from './costSources';
 import { locationStatusText, waterCheckStatusText, photoGpsConflictText } from './locationStatus';
 import { displayDepth, displayYield } from './displayFigures';
@@ -17,6 +17,7 @@ import { waterQualityStatus } from './waterQualityStatus';
 import { fmtKES } from './projectPricing';
 import { verificationRows } from './preReportVerification';
 import { evidenceRegisterRows, threeDepthRows, customerGuidanceLines } from './evidenceRegister';
+import { sectionStatus, sectionStatusText } from './sectionStatus';
 
 export type Row = [string, string, string]; // label, value, basis
 export interface SummarySection { title: string; rows: Row[]; notes?: string[] }
@@ -76,7 +77,7 @@ export function governingSummary(result: AnalysisResult, locationText: string): 
       ['What to do next', v.next, ''],
       ['Modelled success score (uncalibrated)', screeningIndicator(n(r.probability) ?? 0.5), 'A screening indicator from desktop data'],
       // Re-review of f89698e8, BLOCKING 2: depth and yield only through the display accessor.
-      ['Planned depth', (() => { const d = displayDepth(r); return d.shown ? `${f(d.value)} m${Array.isArray(depthRange) ? ` (likely ${f(depthRange[0])}-${f(depthRange[1])} m)` : ''}` : d.text; })(), g0.citations.depth ? `Field evidence: ${g0.citations.depth}` : 'Field records nearby where they exist, otherwise the regional model'],
+      ['Planned depth', (() => { const d = displayDepth(r); return d.shown ? `${f(d.value)} m${Array.isArray(depthRange) ? ` (likely ${f(depthRange[0])}-${f(depthRange[1])} m)` : ''}` : d.text; })(), g0.drillTarget ? 'The hydrogeologist\'s drilling-depth target (reviewed)' : g0.citations.depth ? `Not yet supplied: the hydrogeologist sets it. The survey entered locates the productive formation, not the drilling depth: ${g0.citations.depth}` : 'Needs a geophysical survey and the hydrogeologist\'s target'],
       ...(((r.fallbacksUsed ?? r.dataProvenance?.fallbacksUsed ?? []) as string[]).length ? [['Sources that did not answer', ((r.fallbacksUsed ?? r.dataProvenance?.fallbacksUsed) as string[]).join('; '), 'A stored baseline or no value was used for these'] as Row] : []),
       ['Expected yield', (() => { const y = displayYield(r); return y.shown ? `${f(y.value, 1)} m³/h${Array.isArray(yieldRange) ? ` (likely ${f(yieldRange[0], 1)}-${f(yieldRange[1], 1)} m³/h)` : ''}` : y.text; })(), g0.citations.yield ? `Field evidence: ${g0.citations.yield}` : 'Confirmed only by a pump test'],
     ],
@@ -85,7 +86,7 @@ export function governingSummary(result: AnalysisResult, locationText: string): 
   // 1b. The field evidence entered, with its source (2026-11-22).
   const fd = r.fieldData ?? {};
   const evRowsField: Row[] = [];
-  if (g0.citations.depth) evRowsField.push(['Drilling depth', 'from field evidence', g0.citations.depth]);
+  if (g0.citations.depth) evRowsField.push(['Depth to productive formation', 'geophysical survey (not a drilling depth)', g0.citations.depth]);
   if (g0.citations.yield) evRowsField.push(['Yield', 'from field evidence', g0.citations.yield]);
   if (fd.labWaterAnalysis) evRowsField.push(['Water quality', 'laboratory', `${labSourceLabel(fd.labWaterAnalysis)} ${provenanceText(fd.labWaterAnalysis.provenance)}`]);
   if (evRowsField.length) sections.push({ title: 'Field evidence entered', rows: evRowsField });
@@ -161,11 +162,20 @@ export function governingSummary(result: AnalysisResult, locationText: string): 
   const paybackYears = n(eco.paybackMonths) !== null && eco.paybackMonths > 0 ? eco.paybackMonths / 12 : null;
   costRows.push(['Payback if water is sold', eco.paybackWithheld ? 'not given: the site screens as unfavourable' : cs.quotationItems.length ? 'not given until a quotation prices every item' : paybackYears !== null ? `about ${f(paybackYears, 1)} years` : 'does not pay back from water sales', `$${eco.waterTariffPerM3}/m³, ${eco.pumpHoursPerDay} h/day, ${eco.operatingDaysPerYear} days/yr${eco.needsRO ? `; only ${Math.round(eco.roRecovery * 100)}% is product water after reverse osmosis, which costs about $${eco.roOpexPerM3}/m³` : ''}`]);
   const ge = evidenceGate(result);
+  // 2026-12-03: drilling is priced per metre of the drilling depth, which is the hydrogeologist's
+  // target (B). Without it no line is priced (a per-metre line would state a drilling depth).
+  if (!ge.cost) {
+    sections.push({ title: 'Costs (typical Kenyan prices, not a quotation)', rows: [
+      ['Project cost', COST_NEEDS, `Drilling is priced per metre of the drilling-depth target, which is not yet supplied. ${DRILL_TARGET_NEEDS}`],
+      ['Payback if water is sold', 'not given until the project is priced', ''],
+    ], notes: ['The drilling contractor quotes after the hydrogeologist sets the drilling depth.'] });
+  } else {
   sections.push({ title: 'Costs (typical Kenyan prices, not a quotation)', rows: costRows, notes: [
     'Prices are estimates for planning; the drilling contractor and the hydrogeological survey fix the real cost.',
     ...cs.notes,
-    ...(ge.cost ? [`Priced on the drilling depth and yield from the field evidence entered: ${[ge.citations.depth, ge.citations.yield].filter(Boolean).join('; ')}.`] : []),
+    `Priced on the hydrogeologist's drilling-depth target and the yield from the field evidence entered: ${[ge.citations.depth, ge.citations.yield].filter(Boolean).join('; ')}.`,
   ] });
+  }
 
   // 4. Rainfall, recharge and groundwater storage
   const w = r.historicalData?.weather;
@@ -205,6 +215,9 @@ export function governingSummary(result: AnalysisResult, locationText: string): 
   sections.push({ title: 'Evidence classification', rows: evidenceRegisterRows(result).map(([t, s, v, b]): Row => [t, `${s}: ${v}`, b]) });
   sections.push({ title: 'Three depths (A regional guidance, B professional target, C actual completion)', rows: threeDepthRows(result).map(([d, o, s, v, b]): Row => [`${d}, ${o}`, `${s}: ${v}`, b]) });
   sections.push({ title: 'What this means for you', rows: customerGuidanceLines(result).map(([h, lines]): Row => [h, lines.join(' '), '']) });
+
+  // 2026-12-03: one evidence status per section (sectionStatus.ts), first note of each section.
+  for (const s of sections) s.notes = [sectionStatusText(sectionStatus(s.title, result)), ...(s.notes ?? [])];
 
   // Guard: no "undefined" or "NaN" reaches a customer document.
   for (const s of sections) {

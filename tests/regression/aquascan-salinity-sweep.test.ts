@@ -48,7 +48,9 @@ describe('governing summary (Word, Excel, CSV and the Water tab): modelled salin
     expect(eco.salinityUnpriced).toBe(true);
     expect(eco.wqTreatmentCost).toBe(0);
     expect(eco.roRecovery).toBe(1);
-    const costs = section(r, 'Costs (typical Kenyan prices, not a quotation)');
+    // 2026-12-03 (management): drilling is priced per metre of the hydrogeologist's drilling-depth target (B);
+    // the governing cost section is priced only with it, so the pricing rules are checked on a priced result.
+    const costs = section({ ...r, siteEvidence: { depth: true, yield: true, drillTarget: true, methods: [] } }, 'Costs (typical Kenyan prices, not a quotation)');
     expect(costs.rows.find((x) => /^Desalination \(reverse osmosis\)$/.test(x[0]))?.[1]).toBe('not priced');
     expect(costs.rows.some((x) => /allowance/i.test(x[0]) && /reverse osmosis/i.test(x[0]))).toBe(false);
     expect(costs.rows.map((x) => x.join(' ')).join(' ')).not.toMatch(/product water after reverse osmosis/);

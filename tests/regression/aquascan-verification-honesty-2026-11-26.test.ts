@@ -115,6 +115,10 @@ const squash = (s: string) => s.replace(/\s+/g, ' ');
 
 let baseScreening: any; // no field evidence -> screening exports
 let baseFull: any;      // survey + pumping test -> full exports
+// 2026-12-03 (management): prices need the hydrogeologist's reviewed drilling-depth target (B);
+// the price-state checks (section C) run on a result that has it.
+let basePriced: any;
+const TARGET = { professionalDrillingTarget: { drillingDepthM: 90, source: 'TEST Hydrogeology Ltd', reportReference: 'TEST-HG-01', date: '2026-11-20', reviewVerified: true } };
 
 async function run(fd?: any) {
   const an = new BoreholeAnalyzer();
@@ -138,6 +142,7 @@ beforeAll(async () => {
   pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(path.resolve('node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs')).href;
   baseScreening = await run();
   baseFull = await run({ ...SURVEY, ...PUMP });
+  basePriced = await run({ ...SURVEY, ...PUMP, ...TARGET });
 });
 
 // ─── Re-query fixtures ───
@@ -453,7 +458,7 @@ describe('C: the price state of each line and the contingency are identical on s
   for (const v of variants) {
     it(`${v.name}: full exports (survey + pumping test), all-sources-unavailable verification`, async () => {
       const vr = await verify(baseScreening, null);
-      const r = { ...baseFull, verificationReport: vr, ...(v.pricing ? { projectPricing: v.pricing } : {}) };
+      const r = { ...basePriced, verificationReport: vr, ...(v.pricing ? { projectPricing: v.pricing } : {}) };
       const cs = costSourcing(computeCanonicalEconomics(r)); // what the cost tab renders
       const survey = cs.lines.find((l) => l.key === 'survey')!;
       const drilling = cs.lines.find((l) => l.key === 'drilling')!;

@@ -99,7 +99,9 @@ describe('no treatment sized or priced from a modelled value', () => {
     expect(eco.defluoridationCost).toBe(0);
     expect(eco.fluorideUnpriced).toBe(true);
     expect(eco.wqTreatmentCost).toBe(0);
-    const costs = governingSummary(r, 'x').find((s) => s.title.startsWith('Costs'))!;
+    // 2026-12-03 (management): drilling is priced per metre of the hydrogeologist's drilling-depth target (B);
+    // the governing cost section is priced only with it, so the pricing rules are checked on a priced result.
+    const costs = governingSummary({ ...r, siteEvidence: { depth: true, yield: true, drillTarget: true, methods: [] } } as any, 'x').find((s) => s.title.startsWith('Costs'))!;
     expect(costs.rows.find((x) => x[0] === 'Defluoridation')?.[1]).toBe('not priced');
   });
   it('measured fluoride prices defluoridation', () => {

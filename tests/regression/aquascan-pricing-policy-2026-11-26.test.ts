@@ -22,6 +22,9 @@ import {
 import { governingSummary } from '@/external/borehole-ai-engine/src/governingSummary';
 import { sourcedCostRows, jsonReportData } from '@/external/borehole-ai-engine/src/reportGenerator';
 
+// 2026-12-03 (management): drilling is priced per metre of the hydrogeologist's drilling-depth target (B);
+// the governing cost section is priced only with it, so the pricing rules are checked on a priced result.
+const PRICED = { depth: true, yield: true, drillTarget: true, methods: [] as string[] };
 /** A minimal priced borehole: Nairobi (no mobilisation line), 2 m3/h (no NEMA), no well-design pump, potable. */
 const site = (o: { depth: number; rock?: string; pricing?: any }) => ({
   recommendedDepth: o.depth, estimatedYield: 2,
@@ -176,7 +179,7 @@ describe('C + B: worked cost examples, by hand from the code\'s own rate tables,
 
 describe('B: unknown geology stays unknown (management, 2026-11-26)', () => {
   it('no rock type: the 25% is stated as a pricing assumption, and nothing presents hard rock as a finding', () => {
-    const r = { ...site({ depth: 100 }), siteEvidence: { depth: true, yield: true, methods: [] } };
+    const r = { ...site({ depth: 100 }), siteEvidence: PRICED };
     const cs = costSourcing(computeCanonicalEconomics(r));
     const wording = 'Ground conditions: unknown (no geological evidence). Costing uses the conservative hard-rock contingency (25%) as a pricing assumption, not a finding.';
     // MINOR (review of ef8f6b2e): on a private project the drilling line is "Request a quotation", so the note does not claim a hard-rock rate.
@@ -290,7 +293,7 @@ describe('C: pricing policy rules', () => {
     const keys = costSourcing(computeCanonicalEconomics(r)).lines.map((l) => l.key);
     for (const k of ['survey', 'permits', 'drilling', 'casing', 'development', 'testPumping']) expect(keys, k).toContain(k);
     const pdfRows = sourcedCostRows(r).map((x) => x[0]);
-    const gs = governingSummary(r, 'x').find((s) => s.title.startsWith('Costs'))!.rows.map((x) => x[0]);
+    const gs = governingSummary({ ...r, siteEvidence: PRICED } as any, 'x').find((s) => s.title.startsWith('Costs'))!.rows.map((x) => x[0]);
     for (const rows of [pdfRows, gs]) {
       expect(rows.some((x) => /^Hydrogeological survey/.test(x))).toBe(true);
       expect(rows.some((x) => /^Permits and approvals/.test(x))).toBe(true);
@@ -311,7 +314,7 @@ describe('C: pricing policy rules', () => {
   });
 
   it('JSON carries the price state of every line', () => {
-    const r = { ...site({ depth: 120, rock: 'basalt' }), siteEvidence: { depth: true, yield: true, methods: [] } };
+    const r = { ...site({ depth: 120, rock: 'basalt' }), siteEvidence: PRICED };
     const j: any = jsonReportData(r);
     if (j.fieldEvidence) {
       const lines = j.fieldEvidence.cost.lines;

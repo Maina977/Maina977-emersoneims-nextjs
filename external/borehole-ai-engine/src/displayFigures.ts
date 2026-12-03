@@ -9,14 +9,19 @@
  * directly (Drilling plan "casing 0–52 m, screen 52–72 m"; Data sources "Range 54–79 m"; Solar pump
  * "44 m head", "36 m (half the planned depth)"; Subsurface "0–72 m").
  */
-import { evidenceGate, DEPTH_NEEDS, YIELD_NEEDS } from './evidenceGate';
+import { evidenceGate, drillingDepthTargetM, DEPTH_NEEDS, YIELD_NEEDS, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
 
 export type Shown = { shown: true; value: number; range: [number, number] | null } | { shown: false; text: string };
 
 export function displayDepth(result: any): Shown {
   const g = evidenceGate(result);
   const v = Number(result?.recommendedDepth);
-  if (!g.depth || !(v > 0)) return { shown: false, text: DEPTH_NEEDS };
+  // 2026-12-03: a geophysical survey locates the productive formation; the drilling depth is
+  // shown only with the hydrogeologist's target (output B), imported and reviewed (Phase 2).
+  if (!g.drillTarget || !(v > 0)) return { shown: false, text: g.depth ? DRILL_TARGET_NOT_SUPPLIED : DEPTH_NEEDS };
+  // The hydrogeologist's target when imported; the modelled range does not apply to it.
+  const target = drillingDepthTargetM(result);
+  if (target != null) return { shown: true, value: Math.round(target), range: null };
   const r = result?.uncertainty?.depthRange;
   return { shown: true, value: Math.round(v), range: Array.isArray(r) && r.length === 2 ? [Number(r[0]), Number(r[1])] : null };
 }
