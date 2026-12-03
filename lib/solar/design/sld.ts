@@ -122,6 +122,7 @@ export function buildSld(i: SldInput): SldModel {
       `Module: ${m.model}, ${m.pmaxW} W (datasheet ${m.datasheet})`,
       `String Voc (STC) = ${N} × ${m.vocV} V = ${r2(N * m.vocV)} V`,
       `String Voc at ${i.temps.recordLowC} °C record low = ${coldTxt} (check cold-voc)`,
+      ...(() => { const h = find(checks, 'hot-vmp'), t = find(checks, 'module-temperature'); return h && t ? [`String Vmp at ${t.value} °C modelled module temperature = ${h.value} V (check hot-vmp)`] : []; })(),
       `Isc = ${m.iscA} A per string; 1.25 × Isc × ${s} = ${isc ? `${isc.value} A (check isc-mppt${n})` : TBS}`,
     ], X.pv, y, W.pv);
     let fuseLines: string[];

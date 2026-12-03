@@ -23,7 +23,8 @@
  *   the designer's, each with a source. Nothing is assumed.
  * - Uncertainty disclosures are always included.
  */
-import { validateStrings, checkCable, checkBattery, generatorConnectionChecks, cableStringCurrentCheck, componentChecks, acProtectionChecks, type AcProtection, type Module, type Inverter, type Battery, type ArrayDesign, type SiteTemps, type CableRun, type Check } from './validate';
+import { resolveThermal, designTemperatures, thermalText, isMounting, MOUNTING_INFO, MODULE_TEMPERATURE_BASIS, type Mounting } from './moduleTemperature';
+import { validateStrings, cableTemperatureCheck, checkCable, checkBattery, generatorConnectionChecks, cableStringCurrentCheck, componentChecks, acProtectionChecks, type AcProtection, type Module, type Inverter, type Battery, type ArrayDesign, type SiteTemps, type CableRun, type Check } from './validate';
 import type { LibraryEntry } from './datasheet';
 import type { HourlyResult } from './hourly';
 import type { HybridResult } from './hybrid';
@@ -116,6 +117,17 @@ export interface ProposalInput {
   verifiedApproval?: VerifiedApproval;
 }
 
+export interface ProposalTemperature {
+  recordLowC: number; maxAmbientC: number; source: string;
+  mounting: Mounting; mountingLabel: string; mountingAssumed: boolean; mountingBasis: string;
+  ucWm2K: number; efficiency: number; efficiencySource: string;
+  /** Modelled: module at the record low (dawn) and at the record high with 1000 W/m². */
+  coldModuleC: number; hotModuleC: number;
+  /** The model text, and the one the production simulation used (null: not stated by the result). */
+  model: string; productionModel: string | null;
+  basis: string;
+}
+
 export interface CashflowYear { year: number; energyKwh: number; savingsKes: number; omKes: number; replacementKes: number; netKes: number; cumulativeKes: number }
 /** One-at-a-time sensitivity of the financial result (REQ-17). */
 export interface SensitivityRow { variable: 'tariff' | 'installed cost' | 'energy yield'; changePct: number; npvKes: number; irrPct: number | null; simplePaybackYears: number | null }
@@ -142,6 +154,8 @@ export interface Proposal {
   sld: SldModel;
   /** Horizon shading from the production simulation (shading.ts), or null when no horizon was entered. */
   shading: ShadingSummary | null;
+  /** Site design temperatures and the MODELLED module temperatures used by the checks and the energy (2026-11-29). */
+  temperature: ProposalTemperature;
   disclosures: string[];
   versions: string[];
 }
@@ -202,6 +216,7 @@ export function buildProposal(i: ProposalInput, verifier: ApprovalVerifier | nul
   const om = need('O&M (KES/yr)', f.omKesPerYear, 0, 1e9);
   if (!(Number.isInteger(f.lifetimeYears) && f.lifetimeYears >= 5 && f.lifetimeYears <= 30)) throw new Error('Lifetime must be 5–30 whole years');
   if (!i.temps.source?.trim()) throw new Error('Source of the site temperatures is required');
+  if (i.temps.mounting !== undefined && !isMounting(i.temps.mounting)) throw new Error('Mounting (temps.mounting) must be open-rack, roof-gap or flush');
   // Review of 39fa8535, M2: −1, 0 or 1.5 inverters gave negative or odd
   // quantities on a DRAFT marked valid.
   if (!(Number.isInteger(i.inverterCount) && i.inverterCount >= 1)) throw new Error('Inverter count must be a whole number ≥ 1');
@@ -268,13 +283,25 @@ export function buildProposal(i: ProposalInput, verifier: ApprovalVerifier | nul
   }
   const replacementInYear = (y: number) => replacements.filter((r) => r.year === y).reduce((a, r) => a + r.costKes, 0);
 
+  // 0. Module temperature (2026-11-29): one thermal model for the voltage
+  // checks, the cable temperatures and (checked below) the energy simulation.
+  // Mounting not chosen: assumed from the site mounting and flagged (WARN).
+  const thermal = resolveThermal({ mounting: i.temps.mounting, siteMounting: i.site?.mounting, module: i.module.data });
+  const temps = { ...i.temps, thermal };
+  const dt = designTemperatures(i.temps, thermal);
+  const pm = i.production.temperatureModel;
+  if (pm && (pm.mounting !== thermal.mounting || Math.abs(pm.ucWm2K - thermal.ucWm2K) > 1e-9 || Math.abs(pm.efficiency - thermal.efficiency) > 1e-9)) {
+    reasons.push(`Energy was simulated for "${MOUNTING_INFO[pm.mounting].label}" (U_c ${pm.ucWm2K}, η ${Math.round(pm.efficiency * 10000) / 10000}) but the design uses "${MOUNTING_INFO[thermal.mounting].label}" (U_c ${thermal.ucWm2K}, η ${Math.round(thermal.efficiency * 10000) / 10000}): run the simulation again`);
+  }
+
   // 1. Design checks
-  const str = validateStrings(i.module.data, i.inverter.data, i.design, i.temps);
+  const str = validateStrings(i.module.data, i.inverter.data, i.design, temps);
   const checks: Check[] = [...str.checks];
   if (str.errors.length) reasons.push(...str.errors.map((e) => `Design: ${e}`));
   for (const c of i.cables) {
     const r = checkCable(c); checks.push(...r.checks); reasons.push(...r.errors.map((e) => `Cable ${c.name}: ${e}`));
     const sc = cableStringCurrentCheck(c, i.module.data, i.design); if (sc) checks.push(sc);
+    if (!r.errors.length) { const ct = cableTemperatureCheck(c, i.temps, thermal); if (ct) checks.push(ct); }
   }
   // REQ-05 AC protection devices (breaker vs inverter output and cable I_z; RCD type).
   checks.push(...acProtectionChecks(i.inverter.data, i.acProtection, i.cables, i.inverterCount));
@@ -282,7 +309,7 @@ export function buildProposal(i: ProposalInput, verifier: ApprovalVerifier | nul
   // REQ-04 datasheet fields (and REQ-01 usable area, REQ-05 battery arrangement).
   {
     const nMod = i.design.stringsPerMppt.reduce((a, b) => a + b, 0) * i.inverterCount * i.design.modulesPerString;
-    checks.push(...componentChecks({ module: i.module.data, inverter: i.inverter.data, modules: nMod, usableAreaM2: i.site?.usableAreaM2, temps: i.temps, grid: i.connections?.grid ?? null,
+    checks.push(...componentChecks({ module: i.module.data, inverter: i.inverter.data, modules: nMod, usableAreaM2: i.site?.usableAreaM2, temps, grid: i.connections?.grid ?? null,
       ...(i.battery ? { battery: { data: i.battery.entry.data, units: i.battery.units, seriesPerString: i.battery.seriesPerString } } : {}) }));
   }
   // REQ-03 load checks. A battery-backed or off-grid inverter must carry the
@@ -419,7 +446,7 @@ export function buildProposal(i: ProposalInput, verifier: ApprovalVerifier | nul
     : null;
 
   const sldBuilt = buildSld({
-    reference: i.reference, module: i.module.data, inverter: i.inverter.data, design: i.design, inverterCount: i.inverterCount, temps: i.temps,
+    reference: i.reference, module: i.module.data, inverter: i.inverter.data, design: i.design, inverterCount: i.inverterCount, temps,
     ...(i.battery ? { battery: { data: i.battery.entry.data, units: i.battery.units, requiredUsableAcKwh: i.battery.requiredUsableAcKwh } } : {}),
     // The diagram shows (and checks) the generator the hybrid balance ran, even
     // when the connection data did not state one (CA-32).
@@ -437,10 +464,19 @@ export function buildProposal(i: ProposalInput, verifier: ApprovalVerifier | nul
     energy: { year1Kwh: y1, usefulYear1Kwh: useful === null ? null : Math.round(useful), exportYear1Kwh: Math.round(exported), clippedKwh: i.production.clippedKwh, specificYield: i.production.specificYieldKwhPerKwp, performanceRatio: i.production.performanceRatio, source: i.production.assumptions[0] },
     finance,
     sld, shading,
+    temperature: {
+      recordLowC: i.temps.recordLowC, maxAmbientC: i.temps.maxAmbientC, source: i.temps.source,
+      mounting: thermal.mounting, mountingLabel: MOUNTING_INFO[thermal.mounting].label, mountingAssumed: thermal.mountingAssumed, mountingBasis: thermal.mountingBasis,
+      ucWm2K: thermal.ucWm2K, efficiency: Math.round(thermal.efficiency * 10000) / 10000, efficiencySource: thermal.efficiencySource,
+      coldModuleC: Math.round(dt.coldModuleC * 100) / 100, hotModuleC: Math.round(dt.hotModuleC * 100) / 100,
+      model: thermalText(thermal), productionModel: pm ? pm.text : null, basis: MODULE_TEMPERATURE_BASIS,
+    },
     disclosures: [
       `Energy is a simulation (${i.production.engineVersion}) using ${i.production.assumptions[0]} It is not a guarantee. Year-to-year weather alone commonly moves annual yield by several per cent; regional weather data are coarser than the site.`,
       'The simulation agrees with pvlib on identical inputs; it has not yet been compared with measured output of installed EmersonEIMS systems.',
-      'Shading, soiling and the roof\'s real temperature are only as good as the losses entered; a site survey confirms them.',
+      'Shading and soiling are only as good as the losses entered; a site survey confirms them.',
+      `Module temperatures are MODELLED, not measured: ${MOUNTING_INFO[thermal.mounting].label} (${thermal.mountingAssumed ? 'assumed' : 'entered'}), about ${Math.round(dt.hotModuleC)} °C at the ${i.temps.maxAmbientC} °C design high in full sun and ${i.temps.recordLowC} °C at the record low (${i.temps.source}). They set the cold and hot string voltages${pm ? ' and the energy estimate' : ''}${i.cables.length ? ' and the DC cable temperatures' : ''}. Wind cooling is ignored (conservative).`,
+      ...(pm ? [] : ['The production result does not state its module temperature model (test values or an older simulation): it may not match the mounting above; run the hourly simulation again.']),
       'Prices are those listed with their dated sources; they change, and the proposal is valid only while they hold.',
       'String currents use 1.25 × Isc at STC, which does not cover bifacial gain: for bifacial modules, use the datasheet\'s bifacial Isc (with the rear-side gain) in the module entry.',
       ...(i.battery ? [`Battery (datasheet): ${[i.battery.entry.data.chemistry ?? 'chemistry not entered', i.battery.entry.data.nominalV ? `${i.battery.entry.data.nominalV} V per unit` : 'voltage not entered', i.battery.entry.data.cycleLife ? `${i.battery.entry.data.cycleLife} cycles${i.battery.entry.data.cycleLifeDoD ? ` at ${Math.round(i.battery.entry.data.cycleLifeDoD * 100)} % DoD` : ''}` : 'cycle life not entered', i.battery.entry.data.warrantyYears ? `${i.battery.entry.data.warrantyYears}-year warranty` : 'warranty not entered'].join(', ')}; ${i.battery.units} units${i.battery.seriesPerString ? ` as ${i.battery.units / i.battery.seriesPerString} string(s) of ${i.battery.seriesPerString} in series` : ''}.`] : []),
