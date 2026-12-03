@@ -189,8 +189,16 @@ describe('noise, variable rate and short tests', () => {
     expect(a.warnings.join(' ')).toMatch(/less than 24 h/);
   });
 
-  it('a flat record (no drawdown growth): INSUFFICIENT EVIDENCE, never a fixed transmissivity', () => {
-    const a = analyzeTimeSeriesPumpTest(base({ rate_m3h: 10, readings: [1, 2, 5, 10, 20, 40, 60, 120].map((t) => ({ t_min: t, s_m: 3 })) }));
+  // CA-40 (2026-11-29): a record whose drawdown never changes is now refused at entry with a
+  // reason (before: analysed to INSUFFICIENT EVIDENCE). Either way no transmissivity exists.
+  it('a flat record (no drawdown growth): refused with a reason, never a fixed transmissivity', () => {
+    const ts = base({ rate_m3h: 10, readings: [1, 2, 5, 10, 20, 40, 60, 120].map((t) => ({ t_min: t, s_m: 3 })) });
+    const v = validateTimeSeries(ts);
+    expect(v.ok).toBe(false);
+    expect(v.errors.join(' ')).toMatch(/drawdown does not change with time/);
+    expect(() => analyzeTimeSeriesPumpTest(ts)).toThrow(/not valid/);
+    // A record that only just rises (one reading 1 mm deeper) is analysed and still gives no fixed T.
+    const a = analyzeTimeSeriesPumpTest(base({ rate_m3h: 10, readings: [1, 2, 5, 10, 20, 40, 60, 120].map((t, i) => ({ t_min: t, s_m: i === 7 ? 3.001 : 3 })) }));
     expect(a.status).toBe('insufficient');
     expect(a.transmissivity).toBeNull();
     expect(JSON.stringify(a)).not.toMatch(/"T_m2d":(250|500)\b/);

@@ -25,7 +25,7 @@
  */
 import { wellFunction, MIN_PUMP_READINGS_FOR_PARAMETERS } from './pumpTestAnalyzer';
 
-export const TIME_SERIES_ANALYSIS_VERSION = 'aquascan-pumptest-timeseries 1.1.0 (2026-11-26, leakage diagnosis)';
+export const TIME_SERIES_ANALYSIS_VERSION = 'aquascan-pumptest-timeseries 1.2.0 (2026-11-29, leakage diagnosis with AICc; joint multi-well fits)';
 
 // ─────────────────────────────── Input types ───────────────────────────────
 
@@ -51,7 +51,16 @@ export interface PumpTestTimeSeries {
   pumpIntakeDepth_m: number | null;
   /** Static water level below ground (m) before pumping. */
   staticWaterLevel_m: number;
+  /**
+   * Further observation wells read during the same test (optional, 2026-11-29, CA-11):
+   * distance from the pumping well (m) and drawdown readings (min, m). With two or more
+   * observation-well records, one aquifer parameter set is fitted to all of them jointly.
+   */
+  otherObservationWells?: ObservationWellRecord[];
 }
+
+/** A further observation well: measured distance and its drawdown readings. */
+export interface ObservationWellRecord { r_m: number; readings: DrawdownReading[] }
 
 // ───────────────────────────── Plausibility limits ─────────────────────────
 
@@ -63,6 +72,7 @@ export const TS_LIMITS = {
   maxDepth_m: 1500,
   maxStatic_m: 1000,
   maxReadings: 2000,
+  maxOtherObservationWells: 5,
 } as const;
 
 // ─────────────────────────── Paste-from-spreadsheet ────────────────────────
@@ -164,6 +174,7 @@ export function validateTimeSeries(ts: PumpTestTimeSeries): TsResult<PumpTestTim
   });
   const lastT = rd.length ? rd[rd.length - 1].t_min : NaN;
   if (rd.length && rd.every((r) => fin(r.s_m) && r.s_m === 0)) errors.push('Every drawdown reading is 0 m: there is no drawdown to analyse.');
+  else if (rd.length >= 2 && rd.every((r) => fin(r.s_m) && r.s_m === rd[0].s_m)) errors.push(`Every drawdown reading is ${rd[0].s_m} m: the drawdown does not change with time, so there is no time-drawdown curve to analyse (CA-40).`);
 
   // Rate changes
   let prevRate = ts.rate_m3h;
@@ -213,6 +224,30 @@ export function validateTimeSeries(ts: PumpTestTimeSeries): TsResult<PumpTestTim
     }
   }
 
+  // Further observation wells (optional): each one is checked like the main record.
+  const ow = ts.otherObservationWells ?? [];
+  if (ow.length > L.maxOtherObservationWells) errors.push(`At most ${L.maxOtherObservationWells} further observation wells can be entered (${ow.length} entered).`);
+  const seenR: number[] = fin(ts.observationDistance_m) ? [ts.observationDistance_m] : [];
+  ow.forEach((w, k) => {
+    const name = `Further observation well ${k + 1}`;
+    if (!(fin(w?.r_m) && w.r_m > 0 && w.r_m <= L.maxObservationDistance_m)) errors.push(`${name}: distance from the pumping well must be more than 0 and at most ${L.maxObservationDistance_m} m.`);
+    else if (seenR.some((x) => Math.abs(x - w.r_m) < 1e-9)) errors.push(`${name}: distance ${w.r_m} m is already used by another observation well; enter each well once.`);
+    else seenR.push(w.r_m);
+    const wr = w?.readings ?? [];
+    if (wr.length < MIN_PUMP_READINGS_FOR_PARAMETERS) errors.push(`${name}: at least ${MIN_PUMP_READINGS_FOR_PARAMETERS} timed drawdown readings are needed (${wr.length} entered).`);
+    if (wr.length > L.maxReadings) errors.push(`${name}: more than ${L.maxReadings} readings.`);
+    wr.forEach((r, i) => {
+      const n = i + 1;
+      if (!fin(r.t_min) || !(r.t_min > 0)) errors.push(`${name}, reading ${n}: time must be greater than 0 minutes.`);
+      else if (r.t_min > L.maxTime_min) errors.push(`${name}, reading ${n}: time ${r.t_min} min is longer than ${L.maxTime_min / 60} h.`);
+      else if (i > 0 && fin(wr[i - 1].t_min) && !(r.t_min > wr[i - 1].t_min)) errors.push(`${name}, reading ${n}: time ${r.t_min} min is not after the previous reading (${wr[i - 1].t_min} min); times must increase.`);
+      if (!fin(r.s_m)) errors.push(`${name}, reading ${n}: drawdown is not a number.`);
+      else if (r.s_m < 0) errors.push(`${name}, reading ${n}: drawdown ${r.s_m} m is negative.`);
+      else if (r.s_m > L.maxDrawdown_m) errors.push(`${name}, reading ${n}: drawdown ${r.s_m} m is not plausible (maximum ${L.maxDrawdown_m} m).`);
+    });
+    if (wr.length && wr.every((r) => fin(r.s_m) && r.s_m === 0)) errors.push(`${name}: every drawdown reading is 0 m.`);
+  });
+
   // Warnings: kept with the result, they do not block the entry.
   if (!errors.length) {
     if (!rd.some((r) => r.t_min <= 10)) warnings.push('No reading in the first 10 minutes: the early-time curve shape (Theis fit) is poorly constrained.');
@@ -234,6 +269,7 @@ export function validateTimeSeries(ts: PumpTestTimeSeries): TsResult<PumpTestTim
       observationDistance_m: fin(ts.observationDistance_m) ? ts.observationDistance_m : null,
       pumpIntakeDepth_m: fin(ts.pumpIntakeDepth_m) ? ts.pumpIntakeDepth_m : null,
       staticWaterLevel_m: swl,
+      ...(ow.length ? { otherObservationWells: ow.map((w) => ({ r_m: w.r_m, readings: w.readings.map((r) => ({ t_min: r.t_min, s_m: r.s_m })) })) } : {}),
     },
   };
 }
@@ -384,7 +420,86 @@ function t995(nu: number): number {
     + (79 * z9 + 776 * z7 + 1482 * z5 - 1920 * z3 - 945 * z) / (92160 * nu ** 4);
 }
 
-interface HantushFit { T: number; P: number; beta: number; sse: number; r2: number; rmse: number; ciT: [number, number] | null }
+/**
+ * Small-sample Akaike information criterion for a least-squares fit with k fitted
+ * parameters (Hurvich & Tsai 1989; Burnham & Anderson 2002, eq. 2.14):
+ * AICc = n ln(SSE/n) + 2k + 2k(k+1)/(n-k-1). Lower is better; a difference of
+ * more than 2 favours the lower model, more than 10 strongly.
+ */
+export function aicc(sse: number, n: number, k: number): number {
+  const v = n * Math.log(Math.max(sse, 1e-300) / n) + 2 * k;
+  return n - k - 1 > 0 ? v + (2 * k * (k + 1)) / (n - k - 1) : Infinity;
+}
+
+/** Inverse of a small symmetric positive-definite matrix (Gauss-Jordan with pivoting); null if singular. */
+function invert(A: number[][]): number[][] | null {
+  const k = A.length;
+  const M = A.map((row, i) => [...row, ...row.map((_, j) => (i === j ? 1 : 0))]);
+  for (let c = 0; c < k; c++) {
+    let p = c;
+    for (let r = c + 1; r < k; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (!(Math.abs(M[p][c]) > 1e-300)) return null;
+    [M[c], M[p]] = [M[p], M[c]];
+    const d = M[c][c];
+    for (let j = 0; j < 2 * k; j++) M[c][j] /= d;
+    for (let r = 0; r < k; r++) if (r !== c) { const f = M[r][c]; for (let j = 0; j < 2 * k; j++) M[r][j] -= f * M[c][j]; }
+  }
+  return M.map((row) => row.slice(k));
+}
+
+/**
+ * Linearised covariance of log-parameters x at a least-squares optimum:
+ * σ²(JᵀJ)⁻¹ with σ² = SSE/(n-k) and a central-difference Jacobian.
+ * Returns the 95 % intervals exp(x ± 1.96 sd) (statistical fit uncertainty only).
+ */
+function logParamIntervals(resid: (x: number[]) => number[], x: number[], sse: number, n: number): ([number, number] | null)[] {
+  const k = x.length;
+  if (n <= k) return x.map(() => null);
+  const h = 1e-5;
+  const J = x.map((_, j) => {
+    const up = x.slice(), dn = x.slice(); up[j] += h; dn[j] -= h;
+    const ru = resid(up), rd = resid(dn);
+    return ru.map((v, i) => (v - rd[i]) / (2 * h));
+  });
+  const A = x.map((_, p) => x.map((__, q) => J[p].reduce((acc, v, i) => acc + v * J[q][i], 0)));
+  const inv = invert(A);
+  if (!inv) return x.map(() => null);
+  const s2 = sse / (n - k);
+  return x.map((v, j) => {
+    const vr = s2 * inv[j][j];
+    return vr >= 0 && Number.isFinite(vr) ? [Math.exp(v - 1.96 * Math.sqrt(vr)), Math.exp(v + 1.96 * Math.sqrt(vr))] as [number, number] : null;
+  });
+}
+
+/** Deterministic Nelder-Mead minimiser (standard coefficients 1, 2, 0.5, 0.5). */
+function nelderMead(f: (x: number[]) => number, x0: number[], step: number[], maxIt = 400): { x: number[]; v: number } {
+  const k = x0.length;
+  let pts = [x0, ...x0.map((_, j) => x0.map((v, i) => (i === j ? v + step[j] : v)))];
+  let vals = pts.map(f);
+  for (let it = 0; it < maxIt; it++) {
+    const ord = pts.map((_, i) => i).sort((a, b) => vals[a] - vals[b]);
+    pts = ord.map((i) => pts[i]); vals = ord.map((i) => vals[i]);
+    // Stop when the values agree (relative, or absolutely below 1e-16 m² for near-exact data)
+    // or the simplex has shrunk below 1e-9 in every log-parameter.
+    const spread = vals[k] - vals[0];
+    if (spread <= 1e-12 * Math.max(1e-12, vals[0]) || spread < 1e-16) break;
+    if (x0.every((_, j) => Math.max(...pts.map((p) => p[j])) - Math.min(...pts.map((p) => p[j])) < 1e-9)) break;
+    const c = x0.map((_, j) => pts.slice(0, k).reduce((a, p) => a + p[j], 0) / k);
+    const along = (t: number) => c.map((v, j) => v + t * (v - pts[k][j]));
+    const xr = along(1), fr = f(xr);
+    if (fr < vals[0]) { const xe = along(2), fe = f(xe); if (fe < fr) { pts[k] = xe; vals[k] = fe; } else { pts[k] = xr; vals[k] = fr; } }
+    else if (fr < vals[k - 1]) { pts[k] = xr; vals[k] = fr; }
+    else {
+      const xc = along(-0.5), fc = f(xc);
+      if (fc < vals[k]) { pts[k] = xc; vals[k] = fc; }
+      else for (let i = 1; i <= k; i++) { pts[i] = pts[i].map((v, j) => pts[0][j] + 0.5 * (v - pts[0][j])); vals[i] = f(pts[i]); }
+    }
+  }
+  const i0 = vals.indexOf(Math.min(...vals));
+  return { x: pts[i0], v: vals[i0] };
+}
+
+interface HantushFit { T: number; P: number; beta: number; sse: number; r2: number; rmse: number; maxAbs: number; ciT: [number, number] | null; ciP: [number, number] | null; ciBeta: [number, number] | null }
 
 /**
  * Least-squares fit of the Hantush-Jacob leaky model s = Q/(4πT)·W(P/(4Tt), β) on
@@ -442,12 +557,92 @@ function fitHantush(Q: number, tDay: number[], s: number[], theisT: number, thei
   });
   const A = [0, 1, 2].map((p) => [0, 1, 2].map((q) => J[p].reduce((acc, v, i) => acc + v * J[q][i], 0)));
   const det = A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
+  let ciP: [number, number] | null = null, ciBeta: [number, number] | null = null;
   if (n > 3 && det > 0) {
     const inv11 = (A[1][1] * A[2][2] - A[1][2] * A[2][1]) / det;
     const vT = (fv / (n - 3)) * inv11;
     if (vT >= 0) { const z = 1.96; ciT = [Math.exp(x[0] - z * Math.sqrt(vT)), Math.exp(x[0] + z * Math.sqrt(vT))]; }
+    // S (via P = r²S) and β intervals from the same linearised covariance (cofactors 22 and 33).
+    const z = 1.96;
+    const vP = (fv / (n - 3)) * ((A[0][0] * A[2][2] - A[0][2] * A[2][0]) / det);
+    const vB = (fv / (n - 3)) * ((A[0][0] * A[1][1] - A[0][1] * A[1][0]) / det);
+    if (vP >= 0) ciP = [Math.exp(x[1] - z * Math.sqrt(vP)), Math.exp(x[1] + z * Math.sqrt(vP))];
+    if (vB >= 0) ciBeta = [Math.exp(x[2] - z * Math.sqrt(vB)), Math.exp(x[2] + z * Math.sqrt(vB))];
   }
-  return { T: Math.exp(x[0]), P: Math.exp(x[1]), beta: Math.exp(x[2]), sse: fv, r2: syy > 0 ? 1 - fv / syy : 0, rmse: Math.sqrt(fv / n), ciT };
+  const rr = resid(x);
+  return { T: Math.exp(x[0]), P: Math.exp(x[1]), beta: Math.exp(x[2]), sse: fv, r2: syy > 0 ? 1 - fv / syy : 0, rmse: Math.sqrt(fv / n), maxAbs: Math.max(...rr.map(Math.abs)), ciT, ciP, ciBeta };
+}
+
+/** One observation-well record for the joint (multi-well) fits: distance and the constant-rate readings. */
+interface JointRecord { r: number; tMin: number[]; tDay: number[]; s: number[] }
+interface JointFit { T: number; S: number; L: number | null; sse: number; r2: number; rmse: number; maxAbs: number; n: number; ci: ([number, number] | null)[] }
+
+const jointStats = (recs: JointRecord[], sse: number, resid: number[]) => {
+  const all = recs.flatMap((q) => q.s);
+  const n = all.length;
+  const mean = all.reduce((a, b) => a + b, 0) / n;
+  const syy = all.reduce((a, b) => a + (b - mean) ** 2, 0);
+  return { n, r2: syy > 0 ? 1 - sse / syy : 0, rmse: Math.sqrt(sse / n), maxAbs: Math.max(...resid.map(Math.abs)) };
+};
+
+/**
+ * Joint Theis fit of several observation wells (one T and S for the aquifer; each well at
+ * its measured distance), on (ln T, ln S): grid seed, then Nelder-Mead restarted once.
+ * Kruseman & de Ridder (1994) section 3.2.1 (Theis, "s versus t/r²" for several piezometers).
+ */
+function fitJointTheis(Q: number, recs: JointRecord[], seedT: number): JointFit | null {
+  const n = recs.reduce((a, q) => a + q.s.length, 0);
+  if (n < 4) return null;
+  const LT = [Math.log(1e-3), Math.log(1e6)], LS = [Math.log(1e-9), Math.log(1)];
+  const clamp = (v: number, b: number[]) => Math.min(b[1], Math.max(b[0], v));
+  const fix = (x: number[]) => [clamp(x[0], LT), clamp(x[1], LS)];
+  const resid = (x0: number[]) => { const x = fix(x0); const T = Math.exp(x[0]), S = Math.exp(x[1]); return recs.flatMap((q) => q.s.map((si, i) => si - theisS(Q, T, q.r * q.r * S, q.tDay[i]))); };
+  const sse = (x: number[]) => resid(x).reduce((a, v) => a + v * v, 0);
+  let best = { x: [Math.log(seedT), Math.log(1e-4)], v: Infinity };
+  for (let a = -3.4; a <= 3.41; a += 0.34) for (let ls = LS[0]; ls <= LS[1] + 1e-9; ls += 0.5) {
+    const x = [clamp(Math.log(seedT) + a, LT), ls]; const v = sse(x);
+    if (v < best.v) best = { x, v };
+  }
+  let m = nelderMead(sse, best.x, [0.3, 0.5]);
+  m = nelderMead(sse, fix(m.x), [0.1, 0.2]);
+  const x = fix(m.x);
+  const r = resid(x);
+  const st = jointStats(recs, m.v, r);
+  return { T: Math.exp(x[0]), S: Math.exp(x[1]), L: null, sse: m.v, ...st, ci: logParamIntervals(resid, x, m.v, st.n) };
+}
+
+/**
+ * Joint Hantush-Jacob leaky fit of several observation wells: one T, S and leakage factor L
+ * for the aquifer, r/L differing between wells by their measured distances (Kruseman & de
+ * Ridder 1994, section 4.2.1, analyse each piezometer and compare; here one parameter set is
+ * fitted to all wells at once). On (ln T, ln S, ln L), seeded from the joint
+ * Theis fit and a grid of L, Nelder-Mead from the three best seeds, each restarted once.
+ */
+function fitJointHantush(Q: number, recs: JointRecord[], seed: JointFit): JointFit | null {
+  const n = recs.reduce((a, q) => a + q.s.length, 0);
+  if (n < 5) return null;
+  const rMin = Math.min(...recs.map((q) => q.r)), rMax = Math.max(...recs.map((q) => q.r));
+  const LT = [Math.log(1e-3), Math.log(1e6)], LS = [Math.log(1e-9), Math.log(1)], LL = [Math.log(rMax / 10), Math.log(rMin * 1e4)];
+  const clamp = (v: number, b: number[]) => Math.min(b[1], Math.max(b[0], v));
+  const fix = (x: number[]) => [clamp(x[0], LT), clamp(x[1], LS), clamp(x[2], LL)];
+  const resid = (x0: number[]) => {
+    const x = fix(x0); const T = Math.exp(x[0]), S = Math.exp(x[1]), L = Math.exp(x[2]);
+    return recs.flatMap((q) => q.s.map((si, i) => si - hantushS(Q, T, q.r * q.r * S, q.r / L, q.tDay[i])));
+  };
+  const sse = (x: number[]) => resid(x).reduce((a, v) => a + v * v, 0);
+  const seeds: { x: number[]; v: number }[] = [];
+  for (let ll = LL[0]; ll <= LL[1] + 1e-9; ll += 0.5) { const x = [Math.log(seed.T), Math.log(seed.S), ll]; seeds.push({ x, v: sse(x) }); }
+  seeds.sort((a, b) => a.v - b.v);
+  let best = { x: seeds[0].x, v: seeds[0].v };
+  for (const sd of seeds.slice(0, 3)) {
+    let m = nelderMead(sse, sd.x, [0.3, 0.5, 0.7]);
+    m = nelderMead(sse, fix(m.x), [0.1, 0.2, 0.3]);
+    if (m.v < best.v) best = { x: fix(m.x), v: m.v };
+  }
+  const x = fix(best.x);
+  const r = resid(x);
+  const st = jointStats(recs, best.v, r);
+  return { T: Math.exp(x[0]), S: Math.exp(x[1]), L: Math.exp(x[2]), sse: best.v, ...st, ci: logParamIntervals(resid, x, best.v, st.n) };
 }
 
 /**
@@ -457,6 +652,10 @@ function fitHantush(Q: number, tDay: number[], s: number[], theisT: number, thei
  * (docs/engineering/aquascan-pumping-test-analysis.md, section 5a).
  */
 export const LEAKY_T_TOLERANCE = 0.1;
+
+/** Method names of the joint (two or more observation wells) fits. */
+export const JOINT_THEIS = 'Joint Theis fit (observation wells together)';
+export const JOINT_LEAKY = 'Joint Hantush-Jacob leaky fit (observation wells together)';
 
 // ──────────────────────────────── Output types ─────────────────────────────
 
@@ -499,13 +698,27 @@ export interface TimeSeriesAnalysis {
    */
   leakage: {
     diagnosed: boolean;
+    /** AICc favours the leaky model and the late readings flatten, but the 1 % F test does not confirm it (warning only). */
+    possible: boolean;
     T_m2d: number; S: number | null; rOverL: number; L_m: number | null;
     r2: number; rmse_m: number; T_ci95_m2d: [number, number] | null;
     fStatistic: number; fCritical: number; lateTheisResidual_m: number;
     tWithinTolerance: boolean; usable: boolean;
     fitted: { t_min: number; fitted_m: number }[];
     statement: string;
+    /** Model comparison (2026-11-29): AICc of each model (lower is better) and the Akaike weight of the leaky model. */
+    aiccTheis: number; aiccLeaky: number; deltaAICc: number; akaikeWeightLeaky: number;
+    maxAbsResidual_m: number;
+    S_ci95: [number, number] | null; rOverL_ci95: [number, number] | null; L_ci95_m: [number, number] | null;
+    /** Aquitard hydraulic resistance c = L²/T (days) and leakance K'/D' = 1/c (per day); observation well only. */
+    c_days: number | null; leakance_perDay: number | null;
   } | null;
+  /**
+   * Joint analysis of two or more observation wells (2026-11-29, CA-11): one T and S (and,
+   * for the leaky model, one leakage factor L) fitted to every observation-well record at
+   * its measured distance. null when fewer than two observation-well records were entered.
+   */
+  multiWell: MultiWellAnalysis | null;
   transmissivity: { value_m2d: number; value_m2s: number; method: string; methodsRange_m2d: [number, number]; spreadPct: number; statement: string } | null;
   storativity: { value: number; method: string; methodsRange: [number, number] } | null;
   storativityStatement: string;
@@ -528,11 +741,30 @@ export interface TimeSeriesAnalysis {
   rows: Row[];
 }
 
+export interface MultiWellAnalysis {
+  wells: { r_m: number; readings: number; from_min: number; to_min: number; maxDrawdown_m: number; record: 'main' | 'further' }[];
+  readings: number;
+  theis: { T_m2d: number; S: number; r2: number; rmse_m: number; maxAbsResidual_m: number; T_ci95_m2d: [number, number] | null; S_ci95: [number, number] | null; aicc: number; usable: boolean; note: string };
+  leaky: {
+    T_m2d: number; S: number; L_m: number; rOverL: { r_m: number; value: number }[];
+    c_days: number; leakance_perDay: number;
+    r2: number; rmse_m: number; maxAbsResidual_m: number;
+    T_ci95_m2d: [number, number] | null; S_ci95: [number, number] | null; L_ci95_m: [number, number] | null;
+    aicc: number; tWithinTolerance: boolean; usable: boolean;
+  } | null;
+  comparison: { fStatistic: number; fCritical: number; deltaAICc: number; akaikeWeightLeaky: number; lateTheisResidual_m: number } | null;
+  diagnosed: boolean;
+  fitted: { r_m: number; t_min: number; observed_m: number; theis_m: number; leaky_m: number | null }[];
+  statement: string;
+}
+
 export const TS_REFERENCES: readonly string[] = [
   'Theis, C.V. (1935). The relation between the lowering of the piezometric surface and the rate and duration of discharge of a well using ground-water storage. Trans. American Geophysical Union 16(2): 519-524.',
   'Cooper, H.H. and Jacob, C.E. (1946). A generalized graphical method for evaluating formation constants and summarizing well-field history. Trans. American Geophysical Union 27(4): 526-534.',
   'Kruseman, G.P. and de Ridder, N.A. (1994). Analysis and Evaluation of Pumping Test Data, 2nd ed. ILRI Publication 47, Wageningen (sections 3.2.1 Theis, 3.2.2 Jacob straight line, 3.2.3 Theis recovery, 4.2.1 Hantush-Jacob leaky aquifer).',
   'Hantush, M.S. and Jacob, C.E. (1955). Non-steady radial flow in an infinite leaky aquifer. Trans. American Geophysical Union 36(1): 95-100.',
+  'Hantush, M.S. (1956). Analysis of data from pumping tests in leaky aquifers. Trans. American Geophysical Union 37(6): 702-714 (tables of W(u, r/L), used to check the well function).',
+  'Hurvich, C.M. and Tsai, C.-L. (1989). Regression and time series model selection in small samples. Biometrika 76(2): 297-307 (AICc, used for the model comparison).',
 ];
 
 export const TS_ASSUMPTIONS: readonly string[] = [
@@ -603,7 +835,7 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries): TimeSeries
     const msg = `INSUFFICIENT EVIDENCE: only ${seg.length} reading(s) at the initial constant rate (at least ${MIN_PUMP_READINGS_FOR_PARAMETERS} needed). Transmissivity, storativity and any yield projection are not calculated.`;
     const out: TimeSeriesAnalysis = {
       ...base, status: 'insufficient', theis: null, cooperJacob: null, recovery: null,
-      recoveryNotAnalysed: 'Not analysed: the pumping record is insufficient.', leakage: null,
+      recoveryNotAnalysed: 'Not analysed: the pumping record is insufficient.', leakage: null, multiWell: null,
       transmissivity: null, storativity: null, storativityStatement: 'Not determined.',
       planningEstimate: { status: 'withheld', horizon_days: HORIZON_DAYS, projectedDrawdown_m: null, availableDrawdown_m: null, logCyclesExtrapolated: null, statement: 'Withheld: INSUFFICIENT EVIDENCE.', assumptions: [] },
       limitations, warnings, insufficientEvidence: msg, required: FIELD_REQUIRED, rows: [],
@@ -709,30 +941,141 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries): TimeSeries
     const lateN = Math.max(3, Math.ceil(n / 4));
     const late = theis.residuals.slice(-lateN);
     const lateMean = late.reduce((a, x) => a + x.residual_m, 0) / late.length;
-    const diagnosed = F > Fc && lateMean < 0 && hf.beta > 1e-3;
+    // Second, independent criterion (2026-11-29): the small-sample AIC must also favour the
+    // leaky model by more than 2. The leaky model has one parameter more (k = 3 vs 2).
+    const aT = aicc(tf.sse, n, 2), aL = aicc(hf.sse, n, 3);
+    const dA = aT - aL;
+    const wL = 1 / (1 + Math.exp(-dA / 2));
+    const diagnosed = F > Fc && dA > 2 && lateMean < 0 && hf.beta > 1e-3;
     const ciOk = !!hf.ciT && hf.ciT[0] >= hf.T * (1 - LEAKY_T_TOLERANCE) && hf.ciT[1] <= hf.T * (1 + LEAKY_T_TOLERANCE);
     const usable = diagnosed && ciOk && hf.r2 >= 0.98;
     const Lm = r != null ? r / hf.beta : null;
     const ciTxt = hf.ciT ? `95 % fit interval ${sig(hf.ciT[0])}-${sig(hf.ciT[1])} m²/day` : 'no fit interval could be computed';
-    const test = `F = ${sig(F)} against the 1 % critical value ${sig(Fc)}; RMS residual ${sig(hf.rmse)} m against ${sig(tf.rmse)} m for Theis; the last ${late.length} readings lie on average ${sig(Math.abs(lateMean))} m ${lateMean < 0 ? 'below' : 'above'} the Theis curve`;
-    const statement = !diagnosed
-      ? `No leakage diagnosed: the leaky (Hantush-Jacob) model ${F > Fc ? 'fits better, but the late readings do not lie below the Theis curve (no late-time flattening)' : 'does not fit significantly better than Theis'} (${test}).`
+    const test = `F = ${sig(F)} against the 1 % critical value ${sig(Fc)}; AICc ${sig(aT, 4)} for Theis and ${sig(aL, 4)} for the leaky model (difference ${sig(dA)}; a difference above 2 favours the lower value); RMS residual ${sig(hf.rmse)} m against ${sig(tf.rmse)} m for Theis; the last ${late.length} readings lie on average ${sig(Math.abs(lateMean))} m ${lateMean < 0 ? 'below' : 'above'} the Theis curve`;
+    // Leakage POSSIBLE (2026-11-29): the AICc favours the leaky model and the late readings
+    // flatten, but the 1 % F test does not confirm it. Nothing is changed in the result; the
+    // user is told that the confined T may be overstated and how to settle it.
+    const possible = !diagnosed && dA > 2 && lateMean < 0 && hf.beta > 1e-3;
+    const statement = possible
+      ? `LEAKAGE POSSIBLE, not confirmed: the AICc favours the leaky (Hantush-Jacob) model and the late readings flatten below the Theis curve, but the leaky model is not significantly better at the 1 % level (${test}). The confined-model T is reported and may be overstated; the leaky fit gives ${m2(hf.T)} (${ciTxt}) for comparison. Readings from further observation wells, entered with this test, would settle it.`
+      : !diagnosed
+      ? `No leakage diagnosed: the leaky (Hantush-Jacob) model ${F > Fc && dA > 2 ? 'fits better, but the late readings do not lie below the Theis curve (no late-time flattening)' : 'does not fit significantly better than Theis'} (${test}).`
       : usable
         ? `LEAKAGE DIAGNOSED (Hantush-Jacob leaky aquifer): the leaky model fits significantly better than Theis and the late drawdown flattens below the Theis curve (${test}). Transmissivity is taken from the leaky fit, ${m2(hf.T)} (${ciTxt}, within the stated ±${LEAKY_T_TOLERANCE * 100} % tolerance; R² ${hf.r2.toFixed(4)})${Lm != null ? `; leakage factor L about ${sig(Lm)} m (r/L ${sig(hf.beta)})` : '; r/L is apparent in the pumping well, so L is not reported'}. The confined-model transmissivities (Theis, Cooper-Jacob, Theis recovery) are not used: on a leaky record they overstate T.`
         : `LEAKAGE DIAGNOSED (Hantush-Jacob leaky aquifer): the leaky model fits significantly better than Theis and the late drawdown flattens below the Theis curve (${test}). The leaky fit does not determine T within the stated ±${LEAKY_T_TOLERANCE * 100} % tolerance (${m2(hf.T)}, ${ciTxt}; R² ${hf.r2.toFixed(4)}${hf.r2 < 0.98 ? ' < 0.98' : ''}), so NO transmissivity is given: the confined-model values would overstate T and the leaky value is not determined well enough. A longer test or an observation well closer to the pumping well is needed.`;
     leakage = {
-      diagnosed, T_m2d: hf.T, S: r != null ? hf.P / (r * r) : null, rOverL: hf.beta, L_m: Lm,
+      diagnosed, possible, T_m2d: hf.T, S: r != null ? hf.P / (r * r) : null, rOverL: hf.beta, L_m: Lm,
       r2: hf.r2, rmse_m: hf.rmse, T_ci95_m2d: hf.ciT, fStatistic: F, fCritical: Fc, lateTheisResidual_m: lateMean,
       tWithinTolerance: ciOk, usable,
       fitted: seg.map((x, i) => ({ t_min: x.t_min, fitted_m: hantushS(Q, hf.T, hf.P, hf.beta, tDay[i]) })),
       statement,
+      aiccTheis: aT, aiccLeaky: aL, deltaAICc: dA, akaikeWeightLeaky: wL, maxAbsResidual_m: hf.maxAbs,
+      S_ci95: r != null && hf.ciP ? [hf.ciP[0] / (r * r), hf.ciP[1] / (r * r)] : null,
+      rOverL_ci95: hf.ciBeta,
+      L_ci95_m: r != null && hf.ciBeta ? [r / hf.ciBeta[1], r / hf.ciBeta[0]] : null,
+      c_days: Lm != null ? (Lm * Lm) / hf.T : null,
+      leakance_perDay: Lm != null ? hf.T / (Lm * Lm) : null,
     };
+    if (possible) warnings.push(statement);
     if (diagnosed) {
       warnings.push(statement);
       const why = 'Not used: leakage diagnosed (Hantush-Jacob); the confined model overstates T on a leaky record.';
       theis.usable = false; theis.note = why;
       if (cooperJacob) { cooperJacob.usable = false; cooperJacob.note = why; }
     }
+  }
+
+  // ── Joint analysis of two or more observation wells (2026-11-29, CA-11) ──
+  // One aquifer, several distances: a joint fit uses every observation well at once. For the
+  // leaky model r/L differs between wells by their measured distances, which pins down L far
+  // better than one short record can. Same criteria as for one record: F test at 1 %, AICc
+  // difference above 2 and late-time flattening; T only within the stated ±10 % tolerance.
+  let multiWell: MultiWellAnalysis | null = null;
+  {
+    const recs: (JointRecord & { record: 'main' | 'further' })[] = [];
+    if (r != null) recs.push({ r, tMin, tDay, s, record: 'main' });
+    for (const w of ts.otherObservationWells ?? []) {
+      const rd = w.readings.filter((x) => x.t_min <= firstChange);
+      if (rd.length < MIN_PUMP_READINGS_FOR_PARAMETERS) {
+        limitations.push(`Further observation well at ${w.r_m} m: only ${rd.length} reading(s) at the initial constant rate, so it is not included in the joint analysis.`);
+        continue;
+      }
+      recs.push({ r: w.r_m, tMin: rd.map((x) => x.t_min), tDay: rd.map((x) => x.t_min / 1440), s: rd.map((x) => x.s_m), record: 'further' });
+    }
+    if (recs.length >= 2) {
+      const N = recs.reduce((a, q) => a + q.s.length, 0);
+      const wells = recs.map((q) => ({ r_m: q.r, readings: q.s.length, from_min: q.tMin[0], to_min: q.tMin[q.tMin.length - 1], maxDrawdown_m: Math.max(...q.s), record: q.record }));
+      const seedT = theis?.T_m2d ?? (1.22 * Q) / Math.max(...recs.flatMap((q) => q.s));
+      const jt = fitJointTheis(Q, recs, seedT);
+      const jh = jt ? fitJointHantush(Q, recs, jt) : null;
+      if (jt) {
+        const ciT = jt.ci[0], ciS = jt.ci[1];
+        const aT = aicc(jt.sse, N, 2);
+        let comparison: MultiWellAnalysis['comparison'] = null;
+        let leaky: MultiWellAnalysis['leaky'] = null;
+        let diagnosed = false;
+        // Late-time flattening, pooled: the mean joint-Theis residual of the last quarter of each well.
+        const lateRes: number[] = [];
+        for (const q of recs) {
+          const k0 = q.s.length - Math.max(3, Math.ceil(q.s.length / 4));
+          for (let i = Math.max(0, k0); i < q.s.length; i++) lateRes.push(q.s[i] - theisS(Q, jt.T, q.r * q.r * jt.S, q.tDay[i]));
+        }
+        const lateMean = lateRes.reduce((a, b) => a + b, 0) / lateRes.length;
+        if (jh && jh.L != null) {
+          const dof = N - 3;
+          const F = jh.sse > 0 ? (jt.sse - jh.sse) / (jh.sse / dof) : jt.sse > jh.sse ? Infinity : 0;
+          const Fc = t995(dof) ** 2;
+          const aL = aicc(jh.sse, N, 3);
+          const dA = aT - aL;
+          comparison = { fStatistic: F, fCritical: Fc, deltaAICc: dA, akaikeWeightLeaky: 1 / (1 + Math.exp(-dA / 2)), lateTheisResidual_m: lateMean };
+          const rMax = Math.max(...recs.map((q) => q.r));
+          diagnosed = F > Fc && dA > 2 && lateMean < 0 && rMax / jh.L > 1e-3;
+          const ciOk = !!jh.ci[0] && jh.ci[0][0] >= jh.T * (1 - LEAKY_T_TOLERANCE) && jh.ci[0][1] <= jh.T * (1 + LEAKY_T_TOLERANCE);
+          leaky = {
+            T_m2d: jh.T, S: jh.S, L_m: jh.L, rOverL: recs.map((q) => ({ r_m: q.r, value: q.r / (jh.L as number) })),
+            c_days: (jh.L * jh.L) / jh.T, leakance_perDay: jh.T / (jh.L * jh.L),
+            r2: jh.r2, rmse_m: jh.rmse, maxAbsResidual_m: jh.maxAbs,
+            T_ci95_m2d: jh.ci[0], S_ci95: jh.ci[1], L_ci95_m: jh.ci[2],
+            aicc: aL, tWithinTolerance: ciOk, usable: diagnosed && ciOk && jh.r2 >= 0.98,
+          };
+        }
+        const theisUsable = !diagnosed && jt.r2 >= 0.98;
+        const fitted = recs.flatMap((q) => q.s.map((si, i) => ({
+          r_m: q.r, t_min: q.tMin[i], observed_m: si, theis_m: theisS(Q, jt.T, q.r * q.r * jt.S, q.tDay[i]),
+          leaky_m: jh && jh.L != null ? hantushS(Q, jh.T, q.r * q.r * jh.S, q.r / jh.L, q.tDay[i]) : null,
+        })));
+        const list = recs.map((q) => `${q.r} m`).join(', ');
+        const cmp = comparison
+          ? `F = ${sig(comparison.fStatistic)} against the 1 % critical value ${sig(comparison.fCritical)}; AICc ${sig(aT, 4)} for Theis and ${sig(leaky!.aicc, 4)} for the leaky model (difference ${sig(comparison.deltaAICc)}); RMS residual ${sig(leaky!.rmse_m)} m leaky against ${sig(jt.rmse)} m Theis; late readings on average ${sig(Math.abs(lateMean))} m ${lateMean < 0 ? 'below' : 'above'} the joint Theis curve`
+          : 'the leaky model could not be fitted';
+        const ciTxt = (ci: [number, number] | null) => (ci ? `95 % fit interval ${sig(ci[0])}-${sig(ci[1])}` : 'no fit interval');
+        const statement = diagnosed
+          ? leaky!.usable
+            ? `LEAKAGE DIAGNOSED from ${recs.length} observation wells together (${list}; ${N} readings): the leaky (Hantush-Jacob) model describes all wells significantly better than Theis (${cmp}). Joint leaky fit: T ${m2(leaky!.T_m2d)} (${ciTxt(leaky!.T_ci95_m2d)} m²/day, within the stated ±${LEAKY_T_TOLERANCE * 100} %), S ${sci(leaky!.S)}, leakage factor L ${sig(leaky!.L_m)} m, aquitard resistance c ${sig(leaky!.c_days)} days; R² ${leaky!.r2.toFixed(4)}.`
+            : `LEAKAGE DIAGNOSED from ${recs.length} observation wells together (${list}; ${N} readings) (${cmp}), but the joint leaky fit does not determine T within the stated ±${LEAKY_T_TOLERANCE * 100} % (${m2(leaky!.T_m2d)}, ${ciTxt(leaky!.T_ci95_m2d)} m²/day; R² ${leaky!.r2.toFixed(4)}), so it gives no transmissivity.`
+          : `No leakage diagnosed from ${recs.length} observation wells together (${list}; ${N} readings): ${cmp}. Joint Theis fit: T ${m2(jt.T)} (${ciTxt(ciT)} m²/day), S ${sci(jt.S)}, R² ${jt.r2.toFixed(4)}${theisUsable ? '' : ' < 0.98, not used'}.`;
+        multiWell = {
+          wells, readings: N,
+          theis: {
+            T_m2d: jt.T, S: jt.S, r2: jt.r2, rmse_m: jt.rmse, maxAbsResidual_m: jt.maxAbs, T_ci95_m2d: ciT, S_ci95: ciS, aicc: aT, usable: theisUsable,
+            note: diagnosed ? 'Not used: leakage diagnosed from the observation wells together.' : theisUsable ? 'Fit R² >= 0.98.' : `Not used: joint fit R² ${jt.r2.toFixed(3)} < 0.98.`,
+          },
+          leaky, comparison, diagnosed, fitted, statement,
+        };
+        if (diagnosed) {
+          warnings.push(statement);
+          const why = 'Not used: leakage diagnosed from the observation wells together (Hantush-Jacob); the confined model overstates T on a leaky record.';
+          if (theis) { theis.usable = false; theis.note = why; }
+          if (cooperJacob) { cooperJacob.usable = false; cooperJacob.note = why; }
+        }
+      }
+    }
+  }
+  const leakyAnywhere = !!leakage?.diagnosed || !!multiWell?.diagnosed;
+  if (leakyAnywhere && multiWell && multiWell.theis.usable) {
+    // The main record shows leakage on its own: the joint confined fit is not used either.
+    multiWell.theis.usable = false;
+    multiWell.theis.note = 'Not used: leakage diagnosed in the main record; the confined model overstates T on a leaky record.';
   }
 
   // ── Theis recovery: s' = (2.303 Q / 4πT) log10(t / t'),  t = tp + t' ──
@@ -753,7 +1096,7 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries): TimeSeries
     const ln = fitLine(idx.map((i) => x[i]), idx.map((i) => y[i]));
     if (ln.slope > 0) {
       const T = (2.303 * Q) / (FOUR_PI * ln.slope);
-      const leaky = !!leakage?.diagnosed;
+      const leaky = leakyAnywhere;
       const usable = ln.r2 >= 0.95 && !leaky;
       recovery = {
         T_m2d: T, slopePerLogCycle_m: ln.slope, r2: ln.r2, readings: idx.length, residualAtRatio1_m: ln.intercept, usable,
@@ -768,10 +1111,15 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries): TimeSeries
   if (cooperJacob?.usable) methods.push({ name: 'Cooper-Jacob straight line', T: cooperJacob.T_m2d });
   if (recovery?.usable) methods.push({ name: 'Theis recovery', T: recovery.T_m2d });
   if (leakage?.usable) methods.push({ name: 'Hantush-Jacob leaky fit', T: leakage.T_m2d });
-  // Primary: leakage diagnosed → the leaky fit only (the confined methods are set unusable above);
+  if (multiWell?.theis.usable) methods.push({ name: JOINT_THEIS, T: multiWell.theis.T_m2d });
+  if (multiWell?.leaky?.usable) methods.push({ name: JOINT_LEAKY, T: multiWell.leaky.T_m2d });
+  // Primary: two or more observation wells → the joint fit (more evidence than any one record);
+  // leakage diagnosed → a leaky fit only (the confined methods are set unusable above);
   // pumping well → Cooper-Jacob (slope only, independent of well losses); observation well → Theis fit.
-  const pick = leakage?.diagnosed
-    ? (leakage.usable ? 'Hantush-Jacob leaky fit' : null)
+  const pick = multiWell?.leaky?.usable ? JOINT_LEAKY
+    : leakyAnywhere
+    ? (leakage?.usable ? 'Hantush-Jacob leaky fit' : null)
+    : multiWell?.theis.usable ? JOINT_THEIS
     : geometry === 'pumping-well'
     ? (cooperJacob?.usable ? 'Cooper-Jacob straight line' : theis?.usable ? 'Theis curve fit' : recovery?.usable ? 'Theis recovery' : null)
     : (theis?.usable ? 'Theis curve fit' : cooperJacob?.usable ? 'Cooper-Jacob straight line' : recovery?.usable ? 'Theis recovery' : null);
@@ -787,8 +1135,9 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries): TimeSeries
       value_m2d: T, value_m2s: T / 86400, method: pick, methodsRange_m2d: [lo, hi], spreadPct,
       statement: `Transmissivity ${m2(T)} (${pick}); ${methods.length > 1 ? `range between methods ${sig(lo)}-${sig(hi)} m²/day (${spreadPct.toFixed(0)} % of the reported value)` : 'single valid method'}.`,
     };
-  } else if (leakage?.diagnosed) {
-    insufficientEvidence = `INSUFFICIENT EVIDENCE: leakage is diagnosed and the leaky (Hantush-Jacob) fit does not determine transmissivity within the stated ±${LEAKY_T_TOLERANCE * 100} % tolerance. No transmissivity is given: the confined-model values (Theis ${m2(theis!.T_m2d)}${cooperJacob ? `, Cooper-Jacob ${m2(cooperJacob.T_m2d)}` : ''}) would overstate it. Storativity and any yield projection are not reported.`;
+  } else if (leakyAnywhere) {
+    const conf = [theis ? `Theis ${m2(theis.T_m2d)}` : '', cooperJacob ? `Cooper-Jacob ${m2(cooperJacob.T_m2d)}` : '', multiWell ? `joint Theis ${m2(multiWell.theis.T_m2d)}` : ''].filter(Boolean).join(', ');
+    insufficientEvidence = `INSUFFICIENT EVIDENCE: leakage is diagnosed and the leaky (Hantush-Jacob) fit does not determine transmissivity within the stated ±${LEAKY_T_TOLERANCE * 100} % tolerance. No transmissivity is given: the confined-model values (${conf}) would overstate it. Storativity and any yield projection are not reported.`;
   } else {
     insufficientEvidence = 'INSUFFICIENT EVIDENCE: no method gives a valid transmissivity for this record (Cooper-Jacob validity not met or poor fit, Theis fit R² < 0.98, no valid recovery line). Transmissivity, storativity and any yield projection are not reported.';
   }
@@ -796,7 +1145,16 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries): TimeSeries
   // ── Storativity: observation well only ──
   let storativity: TimeSeriesAnalysis['storativity'] = null;
   let storativityStatement: string;
-  if (geometry === 'pumping-well') {
+  const jointPick = transmissivity && (transmissivity.method === JOINT_THEIS || transmissivity.method === JOINT_LEAKY) && multiWell ? multiWell : null;
+  if (jointPick) {
+    const jS = transmissivity!.method === JOINT_LEAKY ? jointPick.leaky!.S : jointPick.theis.S;
+    const others: number[] = [];
+    if (theis?.usable && theis.S != null) others.push(theis.S);
+    if (leakage?.usable && leakage.S != null) others.push(leakage.S);
+    storativity = { value: jS, method: transmissivity!.method, methodsRange: [Math.min(jS, ...others), Math.max(jS, ...others)] };
+    storativityStatement = `Storativity ${sci(jS)} (${transmissivity!.method}, ${jointPick.wells.length} observation wells at ${jointPick.wells.map((w) => w.r_m).join(', ')} m). Storativity from recovery is not determined (the recovery method gives T only).`;
+    if (jS > 0.5 || jS < 1e-7) warnings.push(`Storativity ${sci(jS)} is outside the physical range for aquifers (1e-7 to 0.5): check the observation distances and the readings.`);
+  } else if (geometry === 'pumping-well') {
     storativityStatement = 'Storativity is not reliably determinable from readings in the pumping well alone (well losses, the effective well radius and well-bore storage control the early drawdown). An observation well at a measured distance is needed.';
   } else if (!transmissivity) {
     storativityStatement = 'Not determined: no valid transmissivity.';
@@ -824,7 +1182,7 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries): TimeSeries
   let planningEstimate: TimeSeriesAnalysis['planningEstimate'];
   if (!transmissivity) planningEstimate = withheld('INSUFFICIENT EVIDENCE (no valid transmissivity).');
   else if (variableRate) planningEstimate = withheld('the rate was changed during the test, so there is no single tested rate to project.');
-  else if (leakage?.diagnosed) planningEstimate = withheld('leakage is diagnosed: the Cooper-Jacob straight line does not describe a leaky aquifer, so the late-time trend cannot be extrapolated with it.');
+  else if (leakyAnywhere) planningEstimate = withheld('leakage is diagnosed: the Cooper-Jacob straight line does not describe a leaky aquifer, so the late-time trend cannot be extrapolated with it.');
   else if (!cooperJacob?.usable) planningEstimate = withheld('the Cooper-Jacob straight line is not valid, so the late-time trend cannot be extrapolated.');
   else if (segEnd < 1440) planningEstimate = withheld(`the constant-rate test lasted ${sig(segEnd / 60, 3)} h; at least 24 h is needed before any projection.`);
   else {
@@ -869,11 +1227,34 @@ export function analyzeTimeSeriesPumpTest(input: PumpTestTimeSeries): TimeSeries
 
   const out: TimeSeriesAnalysis = {
     ...base, status: transmissivity ? 'analysed' : 'insufficient',
-    theis, cooperJacob, recovery, recoveryNotAnalysed, leakage, transmissivity, storativity, storativityStatement, planningEstimate,
+    theis, cooperJacob, recovery, recoveryNotAnalysed, leakage, multiWell, transmissivity, storativity, storativityStatement, planningEstimate,
     limitations, warnings, insufficientEvidence, required: transmissivity ? null : FIELD_REQUIRED, rows: [],
   };
   out.rows = buildRows(out);
   return out;
+}
+
+/**
+ * Rows for a diagnosed leaky fit: T, S, r/L, leakage factor L, aquitard resistance c and
+ * leakance, each labelled as a modelled estimate. When the fit does not meet the stated
+ * tolerance the values are shown as "not determined" and are not used.
+ */
+function leakyRows(rows: Row[], name: string, usable: boolean, v: {
+  T: number; Tci: [number, number] | null; S: number | null; Sci: [number, number] | null; L: number | null; Lci: [number, number] | null;
+  c: number | null; leak: number | null; rOverL: { r_m: number; value: number }[] | null; apparentROverL: number | null; fit: string;
+}): void {
+  const E = '[Modelled estimate] ', N = '[Not supported] ';
+  const iv = (ci: [number, number] | null, f: (x: number) => string) => (ci ? `; 95 % fit interval ${f(ci[0])}-${f(ci[1])} (statistical only)` : '');
+  if (!usable) {
+    rows.push([`${name}: T, S, r/L, L, c`, 'not determined', `${N}The leaky fit (${m2(v.T)}${iv(v.Tci, sig)}; ${v.fit}) does not meet the stated ±${LEAKY_T_TOLERANCE * 100} % tolerance on T, so none of its parameters is reported as a result.`]);
+    return;
+  }
+  rows.push([`${name}: T`, m2(v.T), `${E}${v.fit}${iv(v.Tci, (x) => `${sig(x)} m²/day`)}.`]);
+  if (v.S != null) rows.push([`${name}: S`, sci(v.S), `${E}Storativity from the leaky fit${iv(v.Sci, sci)}.`]);
+  if (v.rOverL) rows.push([`${name}: r/L (r/B)`, v.rOverL.map((x) => `${sig(x.value)} at ${x.r_m} m`).join('; '), `${E}Distance divided by the leakage factor L. Small values mean little leakage reaches the well during the test.`]);
+  if (v.apparentROverL != null) rows.push([`${name}: r/L (apparent)`, sig(v.apparentROverL), `${E}Readings are in the pumping well, whose effective radius is not known, so r/L is apparent and L, c and leakance are not reported.`]);
+  if (v.L != null) rows.push([`${name}: leakage factor L`, `${sig(v.L)} m`, `${E}L² = T × c (the leakage factor)${iv(v.Lci, (x) => `${sig(x)} m`)}.`]);
+  if (v.c != null && v.leak != null) rows.push([`${name}: aquitard resistance c and leakance`, `c ${sig(v.c)} days; K'/D' ${v.leak.toExponential(2)} per day`, `${E}c = L²/T is the resistance of the semi-confining layer to vertical flow; the leakance K'/D' = 1/c. Aquitard storage is not modelled (Hantush-Jacob 1955 model).`]);
 }
 
 /** The display rows [item, value, basis]: one source for the screen and every export. */
@@ -900,7 +1281,26 @@ function buildRows(a: TimeSeriesAnalysis): Row[] {
   }
   if (a.leakage) {
     const lk = a.leakage;
-    rows.push(['Leakage (Hantush-Jacob)', lk.diagnosed ? (lk.usable ? `DIAGNOSED: T ${m2(lk.T_m2d)}` : 'DIAGNOSED: T not determined') : 'not diagnosed', E + lk.statement]);
+    rows.push(['Leakage (Hantush-Jacob)', lk.diagnosed ? (lk.usable ? `DIAGNOSED: T ${m2(lk.T_m2d)}` : 'DIAGNOSED: T not determined') : lk.possible ? 'POSSIBLE, not confirmed' : 'not diagnosed', E + lk.statement]);
+    rows.push(['Model comparison (Theis vs leaky)', `${lk.deltaAICc > 2 ? 'leaky model favoured' : lk.deltaAICc < -2 ? 'Theis favoured' : 'no clear preference'} (AICc difference ${sig(lk.deltaAICc)})`,
+      `${E}How well each model explains the same readings. Theis: AICc ${sig(lk.aiccTheis, 4)}. Leaky (Hantush-Jacob): AICc ${sig(lk.aiccLeaky, 4)}, RMS residual ${sig(lk.rmse_m)} m, largest residual ${sig(lk.maxAbsResidual_m)} m, R² ${lk.r2.toFixed(4)}. Probability weight of the leaky model ${(lk.akaikeWeightLeaky * 100).toFixed(lk.akaikeWeightLeaky > 0.999 || lk.akaikeWeightLeaky < 0.001 ? 1 : 0)} %. F test ${sig(lk.fStatistic)} against ${sig(lk.fCritical)} at 1 %. Leakage is only diagnosed when both tests favour the leaky model and the late readings flatten below the Theis curve.`]);
+    if (lk.diagnosed) leakyRows(rows, 'Hantush-Jacob leaky fit', lk.usable, {
+      T: lk.T_m2d, Tci: lk.T_ci95_m2d, S: lk.S, Sci: lk.S_ci95, L: lk.L_m, Lci: lk.L_ci95_m, c: lk.c_days, leak: lk.leakance_perDay,
+      rOverL: a.observationDistance_m != null ? [{ r_m: a.observationDistance_m, value: lk.rOverL }] : null, apparentROverL: a.observationDistance_m == null ? lk.rOverL : null,
+      fit: `R² ${lk.r2.toFixed(4)}, RMS residual ${sig(lk.rmse_m)} m`,
+    });
+  }
+  if (a.multiWell) {
+    const mw = a.multiWell;
+    for (const w of mw.wells) rows.push([`Observation well at ${w.r_m} m`, `${w.readings} readings, ${sig(w.from_min, 4)}-${sig(w.to_min, 4)} min, up to ${w.maxDrawdown_m} m`, `${M}${w.record === 'main' ? 'Main record' : 'Further observation well'}, distance and readings as entered.`]);
+    rows.push(['Joint Theis fit (observation wells together): T', m2(mw.theis.T_m2d), `${E}One T and S fitted to ${mw.wells.length} wells (${mw.readings} readings): S ${sci(mw.theis.S)}, R² ${mw.theis.r2.toFixed(4)}, RMS residual ${sig(mw.theis.rmse_m)} m${mw.theis.T_ci95_m2d ? `; 95 % fit interval ${sig(mw.theis.T_ci95_m2d[0])}-${sig(mw.theis.T_ci95_m2d[1])} m²/day (statistical only)` : ''}. ${mw.theis.note}`]);
+    rows.push(['Leakage, observation wells together', mw.diagnosed ? (mw.leaky?.usable ? `DIAGNOSED: T ${m2(mw.leaky.T_m2d)}` : 'DIAGNOSED: T not determined') : 'not diagnosed', E + mw.statement]);
+    if (mw.comparison && mw.leaky) rows.push(['Model comparison, observation wells together', `${mw.comparison.deltaAICc > 2 ? 'leaky model favoured' : mw.comparison.deltaAICc < -2 ? 'Theis favoured' : 'no clear preference'} (AICc difference ${sig(mw.comparison.deltaAICc)})`,
+      `${E}Theis: AICc ${sig(mw.theis.aicc, 4)}, RMS residual ${sig(mw.theis.rmse_m)} m. Leaky: AICc ${sig(mw.leaky.aicc, 4)}, RMS residual ${sig(mw.leaky.rmse_m)} m, largest residual ${sig(mw.leaky.maxAbsResidual_m)} m. Probability weight of the leaky model ${(mw.comparison.akaikeWeightLeaky * 100).toFixed(mw.comparison.akaikeWeightLeaky > 0.999 || mw.comparison.akaikeWeightLeaky < 0.001 ? 1 : 0)} %. F test ${sig(mw.comparison.fStatistic)} against ${sig(mw.comparison.fCritical)} at 1 %.`]);
+    if (mw.diagnosed && mw.leaky) leakyRows(rows, 'Joint leaky fit', mw.leaky.usable, {
+      T: mw.leaky.T_m2d, Tci: mw.leaky.T_ci95_m2d, S: mw.leaky.S, Sci: mw.leaky.S_ci95, L: mw.leaky.L_m, Lci: mw.leaky.L_ci95_m, c: mw.leaky.c_days, leak: mw.leaky.leakance_perDay,
+      rOverL: mw.leaky.rOverL, apparentROverL: null, fit: `R² ${mw.leaky.r2.toFixed(4)}, RMS residual ${sig(mw.leaky.rmse_m)} m over ${mw.readings} readings`,
+    });
   }
   if (a.recovery) rows.push(['Theis recovery: T', m2(a.recovery.T_m2d), `${E}Recovery slope ${sig(a.recovery.slopePerLogCycle_m)} m per log cycle of t/t'. ${a.recovery.note}`]);
   else if (a.recoveryNotAnalysed) rows.push(['Theis recovery', 'not analysed', N + a.recoveryNotAnalysed]);
@@ -909,7 +1309,7 @@ function buildRows(a: TimeSeriesAnalysis): Row[] {
   rows.push(['Planning estimate', a.planningEstimate.status === 'presented' ? `${sig(a.planningEstimate.projectedDrawdown_m as number)} m drawdown at ${a.planningEstimate.horizon_days} days` : 'withheld', (a.planningEstimate.status === 'presented' ? P : N) + [a.planningEstimate.statement, ...a.planningEstimate.assumptions.map((x) => `Assumes: ${x}`)].join(' ')]);
   rows.push(['Sustainable yield', 'not stated', N + 'Not derived from aquifer parameters: it needs recharge, interference, water-quality and WRA permit considerations by a registered hydrogeologist.']);
   for (const w of a.warnings) rows.push(['Warning', '', w]);
-  rows.push(['Method and references', a.version, R + 'Theis (1935); Cooper & Jacob (1946); Hantush & Jacob (1955); Kruseman & de Ridder (1994) 2nd ed. Assumptions: confined (or, when leakage is diagnosed, leaky without aquitard storage), homogeneous, infinite aquifer; constant rate; fully penetrating well.']);
+  rows.push(['Method and references', a.version, R + 'Sources: Theis (1935); Cooper & Jacob (1946); Hantush & Jacob (1955); Hantush (1956) well-function tables; Kruseman & de Ridder (1994) 2nd ed.; AICc (Hurvich & Tsai 1989). Methods applied by EmersonEIMS to the readings entered; published values are used only to check the methods. Assumptions: confined (or, when leakage is diagnosed, leaky without aquitard storage), homogeneous, infinite aquifer; constant rate; fully penetrating well.']);
   return rows;
 }
 
