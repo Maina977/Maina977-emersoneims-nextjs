@@ -12,7 +12,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   cellTemperaturePvsyst, resolveThermal, moduleEfficiency, designTemperatures, dcCableAmbient, weatherTemperatureDefaults, thermalCellC,
-  MOUNTING_INFO, ROOFTOP_ADDER_C, DEFAULT_MODULE_EFFICIENCY, MODULE_TEMPERATURE_BASIS,
+  MOUNTING_INFO, ROOFTOP_ADDER_C, DEFAULT_MODULE_EFFICIENCY, MODULE_TEMPERATURE_BASIS, modelledFromSource,
 } from '@/lib/solar/design/moduleTemperature';
 import { validateStrings, cableTemperatureCheck, type Module, type Inverter, type CableRun } from '@/lib/solar/design/validate';
 import { simulateProduction, PVWATTS_DEFAULT_LOSSES } from '@/lib/solar/design/production';
@@ -25,6 +25,7 @@ import SolarCalculatorEngine, { PV_CABLE_AIR_ONLY_NOTE } from '@/components/sola
 import type { LibraryEntry } from '@/lib/solar/design/datasheet';
 import type { HourlyResult } from '@/lib/solar/design/hourly';
 import path from 'path';
+import fs from 'fs';
 import { createRequire } from 'module';
 
 const MOD: Module = { model: 'TEST-module-550', pmaxW: 550, vocV: 49.5, iscA: 13.9, vmpV: 41.5, impA: 13.1, betaVocPct: -0.27, betaVmpPct: -0.35, alphaIscPct: 0.048, gammaPmaxPct: -0.35, noctC: 45, maxSystemV: 1500, maxSeriesFuseA: 25, datasheet: 'TEST module rev A' };
@@ -230,6 +231,22 @@ describe('DC cable ambient by route (hand-worked) and the cable temperature chec
     // 41 °C: 81.5 °C, above the table's 80 °C → REFUSE with the 80 °C limit
     expect(cableTemperatureCheck(run({ route: 'in-array', insulation: 'xlpe', ambientFactor: 0.41 }), { recordLowC: 10, maxAmbientC: 41 }, t)!).toMatchObject({ verdict: 'REFUSE', value: 81.5, limit: 80 });
   });
+  // Review of f204ded1, R3: a run explicitly of PV kind keeps the "route not stated" WARN.
+  it('R3: dc-pv and dc-string runs with no route → WARN "Cable route not stated"; with a route but no insulation → WARN on the insulation', () => {
+    for (const kind of ['dc-pv', 'dc-string'] as const) {
+      const c = cableTemperatureCheck(run({ kind, route: undefined, insulation: undefined }), temps, t)!;
+      expect(c.verdict, kind).toBe('WARN');
+      expect(c.note, kind).toMatch(/^Cable route not stated/);
+      const i = cableTemperatureCheck(run({ kind, route: 'roof-surface' }), temps, t)!;
+      expect(i.verdict, kind).toBe('WARN');
+      expect(i.note, kind).toMatch(/^Insulation \(pvc or xlpe\) not stated/);
+    }
+  });
+  it('R3: the proposal form labels a blank kind as not stated (no cable-temperature check), not as dc-pv', () => {
+    const page = fs.readFileSync(path.join(process.cwd(), 'components/solar-modules/crc/src/pages/ProposalPage.tsx'), 'utf8');
+    expect(page).toContain("['', '— not stated (currents checked as dc-pv; no cable-temperature check: choose the kind)']");
+    expect(page).not.toContain("'— dc-pv (all strings of an MPPT)'");
+  });
   it('N3: a run with no kind, route or insulation (possibly a legacy AC run) gets no PV cable-temperature check; with a route it does', () => {
     expect(cableTemperatureCheck(run({ kind: undefined }), temps, t)).toBeNull();
     expect(cableTemperatureCheck(run({ kind: undefined, route: 'clear-of-roof', insulation: 'pvc' }), temps, t)!.verdict).toBe('PASS');
@@ -238,6 +255,28 @@ describe('DC cable ambient by route (hand-worked) and the cable temperature chec
     expect(cableTemperatureCheck(run({ kind: 'ac' }), temps, t)).toBeNull();
     expect(cableTemperatureCheck(run({ kind: 'dc-battery' }), temps, t)).toBeNull();
   });
+});
+
+// Review of f204ded1, R1: the two legacy copies rounded to the nearest row and clamped at 75 °C.
+describe('R1: every engineering-approval.js copy reads the next row at or above and refuses above the top row', () => {
+  const copies = ['lib/solar-genius/server/engineering-approval.js', 'components/solar-modules/crc/server/engineering-approval.js', 'external/EMERSONEIMS-SolarGeniusPro/SolarGeniusPro/crc/server/engineering-approval.js'];
+  for (const f of copies) {
+    const lib = createRequire(import.meta.url)(path.join(process.cwd(), f)) as { cableAmpacityDerated: (p: Record<string, unknown>) => { correctionFactors: { ambientTemperature: number } } };
+    const ca = (ambientC: number, insulationType: 'XLPE' | 'PVC') => lib.cableAmpacityDerated({ conductorMaterial: 'copper', csaMm2: 4, installationMethod: 'C', ambientC, groupedCircuits: 1, insulationType }).correctionFactors.ambientTemperature;
+    it(`${f}: XLPE 78 °C → 80 °C row 0.41; 76 °C → 0.41; 75 °C → 0.50`, () => {
+      expect(ca(78, 'XLPE')).toBe(0.41);
+      expect(ca(76, 'XLPE')).toBe(0.41);
+      expect(ca(75, 'XLPE')).toBe(0.5);
+    });
+    it(`${f}: XLPE 95 °C and PVC 61 °C are refused (above the top row)`, () => {
+      expect(() => ca(95, 'XLPE')).toThrow(/above the XLPE .*table \(max 80 °C\)/);
+      expect(() => ca(61, 'PVC')).toThrow(/above the PVC .*table \(max 60 °C\)/);
+    });
+    it(`${f}: 32 °C reads the 35 °C row (round up, not to the nearest 30 °C row)`, () => {
+      expect(ca(32, 'PVC')).toBe(0.94);
+      expect(ca(32, 'XLPE')).toBe(0.96);
+    });
+  }
 });
 
 describe('cable sizer XLPE factors are lib/solar-genius engineering-approval.js values', () => {
@@ -376,6 +415,22 @@ describe('proposal: one model for checks, energy, export', () => {
     const p = buildProposal(input({ cables: [cable] }));
     expect(p.checks.find((c) => c.id === 'cable-temperature-PV-1')).toMatchObject({ verdict: 'REFUSE', limit: 0.58 });
     expect(p.status).toBe('REFUSED');
+  });
+  // Review of f204ded1, R2: the engine reads the modelled note in the source itself; leaving the flag out does not clear it.
+  it('R2: a source carrying the modelled note sets the flags server-side even when the client sends none (or false)', () => {
+    const note = 'Station X. Modelled default from the weather year: record low 0 °C (lowest hourly air temperature) and high 35 °C (hottest daylight-hour air temperature), NASA POWER (test).';
+    const p = buildProposal(input({ module: entry({ ...MOD, maxSystemV: 970 }, 'module'), design: { modulesPerString: 18, stringsPerMppt: [1] }, temps: { recordLowC: 0, maxAmbientC: 35, source: note, mounting: 'roof-gap', recordLowModelled: false } }));
+    expect(p.temperature).toMatchObject({ recordLowModelled: true, maxAmbientModelled: true });
+    // 951.14 V vs 970 V (1.94 %) on a modelled low → WARN, as with the client flag
+    expect(p.checks.find((c) => c.id === 'cold-voc')!.verdict).toBe('WARN');
+    expect(p.disclosures.join(' ')).toMatch(/record low \(0 °C\) and high \(35 °C\) are taken from one year of gridded weather data/);
+  });
+  it('R2: a value retyped after the note no longer matches it and is not flagged; no note, no flag', () => {
+    const note = 'Modelled default from the weather year: record low 11.1 °C (lowest hourly air temperature), NASA POWER (test).';
+    expect(modelledFromSource(note, 11.1, 30)).toEqual({ recordLowModelled: true, maxAmbientModelled: false });
+    expect(modelledFromSource(note, 4, 30)).toEqual({ recordLowModelled: false, maxAmbientModelled: false });
+    expect(modelledFromSource('KMD station record low 11.1 °C', 11.1, 30)).toEqual({ recordLowModelled: false, maxAmbientModelled: false });
+    expect(modelledFromSource('Modelled default from the weather year: high -2.5 °C (x)', 0, -2.5)).toEqual({ recordLowModelled: false, maxAmbientModelled: true });
   });
   it('the API rejects a bad mounting and a client-sent thermal model', () => {
     const bad = checkProposalRequest({ input: { ...input(), temps: { recordLowC: 10, maxAmbientC: 35, source: 't', mounting: 'tracker' } }, format: 'json' });

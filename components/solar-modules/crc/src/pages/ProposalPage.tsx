@@ -62,7 +62,7 @@ const cableRunGroup = (n: number): Group => {
   const p = cableRunPrefix(n);
   return { id: `cable-${n}`, title: `Cable run ${n}`, note: n === 1 ? 'Optional. Values from IEC 60364-5-52 for the installation method; a run with anything in it must be complete. Each run is checked for capacity, voltage drop and the current it must carry.' : undefined, items: [
     [`${p}name`, 'Name (unique)', ''], [`${p}from`, 'From', ''], [`${p}to`, 'To', ''],
-    [`${p}kind`, 'Carries', '', 'select', [['', '— dc-pv (all strings of an MPPT)'], ['dc-pv', 'dc-pv: all strings of an MPPT'], ['dc-string', 'dc-string: one string'], ['dc-battery', 'dc-battery'], ['ac', 'ac']]],
+    [`${p}kind`, 'Carries', '', 'select', [['', '— not stated (currents checked as dc-pv; no cable-temperature check: choose the kind)'], ['dc-pv', 'dc-pv: all strings of an MPPT'], ['dc-string', 'dc-string: one string'], ['dc-battery', 'dc-battery'], ['ac', 'ac']]],
     [`${p}mppt`, 'PV cable: MPPT it serves (blank = the most loaded MPPT)', 'No'], [`${p}invertersCarried`, 'AC cable: inverters it carries (1 = one inverter; needed with more than one inverter)', 'No'], [`${p}stringFuseA`, 'dc-string: string fuse rating In (blank = unfused)', 'A'],
     [`${p}lengthM`, 'One-way length', 'm'], [`${p}method`, 'Installation method (IEC 60364-5-52 reference method, e.g. C)', ''],
     [`${p}conductor`, 'Conductor', '', 'select', [['', '—'], ['copper', 'copper'], ['aluminium', 'aluminium']]],
