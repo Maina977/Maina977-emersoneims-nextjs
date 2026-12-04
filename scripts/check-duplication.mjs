@@ -39,14 +39,57 @@
  */
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { classifyTemplatePath, isRemovedTemplatePath } from './template-410-families.mjs';
 
 const ROOT = '.next/server/app';
 
 /** Raise ONLY with a deliberate decision recorded in the commit message. */
 const SITEMAP_CEILING = 1200;
 
+/**
+ * Template-family pages allowed to serve 200: the fifteen sitemap towns under
+ * /locations (2026-12-04). Raise ONLY with an owner decision on record.
+ */
+const KEPT_TEMPLATE_PAGE_CEILING = 15;
+
 /** 8-word overlap above this within a family is reported. */
 const SIMILARITY_WARN = 65;
+
+/*
+ * 0. TEMPLATE FAMILIES STAY GONE — added 2026-12-04, BLOCKING.
+ *
+ * The five place-template families (scripts/template-410-families.mjs) answer
+ * 410 Gone from middleware guard 0-T. This static check runs with or without
+ * build output: if the guard is removed or loses its 410, the build fails here
+ * rather than after Google has recrawled 5,900 doorway URLs answering 200.
+ * tests/regression/seo-template-410-2026-12-04.test.ts runs the middleware
+ * itself over every URL of every family; this is the build-time tripwire.
+ */
+{
+  const mw = existsSync('middleware.ts') ? readFileSync('middleware.ts', 'utf8') : '';
+  const start = mw.indexOf('// 0-T. TEMPLATE ROUTE FAMILIES');
+  const block = start >= 0 ? mw.slice(start, start + 12000) : '';
+  const problems = [];
+  if (!block) problems.push('guard 0-T is missing from middleware.ts');
+  else {
+    if (!/status: 410/.test(block)) problems.push('guard 0-T no longer answers 410');
+    if (!/'X-Robots-Tag': 'noindex'/.test(block)) problems.push('guard 0-T no longer sends X-Robots-Tag: noindex');
+    for (const shape of ["first === 'brands'", "first === 'sectors'", "first === 'kenya'", "first === 'locations'", "'east-africa-city'"]) {
+      if (!block.includes(shape)) problems.push(`guard 0-T no longer covers ${shape}`);
+    }
+    // Guard 0-T must run before any other routing decision, including the
+    // verified-crawler fast-path, so Googlebot and users get the same answer.
+    const firstGuard = mw.indexOf('// 0a-pre.');
+    if (firstGuard >= 0 && firstGuard < start) problems.push('guard 0-T was moved below guard 0a-pre');
+  }
+  if (problems.length) {
+    console.error('check-duplication: FAIL — template families could answer 200 again:');
+    for (const p of problems) console.error('  - ' + p);
+    console.error('  See SEO-DIAGNOSIS.md (2026-12-04) and scripts/template-410-families.mjs.');
+    process.exit(1);
+  }
+  console.log('check-duplication: guard 0-T present — template families answer 410.');
+}
 
 if (!existsSync(ROOT)) {
   console.log('check-duplication: no build output — run after `next build`. Skipping.');
@@ -60,6 +103,45 @@ for (const p of ['.next/server/app/sitemap.xml.body', '.next/server/app/sitemap.
     const xml = readFileSync(p, 'utf8');
     submitted = (xml.match(/<loc>/g) || []).length;
     break;
+  }
+}
+
+/* ── 1b. Removed template families never submitted, never servable ───────── */
+{
+  const failures = [];
+  for (const p of ['.next/server/app/sitemap.xml.body', '.next/server/app/sitemap.xml']) {
+    if (!existsSync(p)) continue;
+    for (const m of readFileSync(p, 'utf8').matchAll(/<loc>([^<]+)/g)) {
+      if (isRemovedTemplatePath(m[1].trim())) failures.push(`sitemap submits a 410 template URL: ${m[1].trim()}`);
+    }
+    break;
+  }
+  // Prerendered pages in the families: only the kept towns may serve, and
+  // each of those must be one the sitemap submits.
+  const BS = String.fromCharCode(92);
+  let gone = 0;
+  let kept = 0;
+  (function walkFamilies(d) {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) walkFamilies(p);
+      else if (e.name.endsWith('.html')) {
+        const route = p.slice(ROOT.length).split(BS).join('/').slice(0, -5);
+        const c = classifyTemplatePath(route);
+        if (!c) continue;
+        if (c.action === 'keep') kept++;
+        else gone++;
+      }
+    }
+  })(ROOT);
+  if (kept > KEPT_TEMPLATE_PAGE_CEILING) {
+    failures.push(`${kept} template-family pages are servable, past the ceiling of ${KEPT_TEMPLATE_PAGE_CEILING}`);
+  }
+  console.log(`check-duplication: template families — ${kept} servable (sitemap towns), ${gone} prerendered but answering 410/301`);
+  if (failures.length) {
+    console.error('FAIL — removed template families are coming back:');
+    for (const f of failures.slice(0, 20)) console.error('  - ' + f);
+    process.exit(1);
   }
 }
 
