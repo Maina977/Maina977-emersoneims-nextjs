@@ -9,7 +9,6 @@ import {
   getAllBrandSlugs,
   generateBrandFAQs,
 } from '@/lib/data/generator-brands';
-import { KENYA_LOCATIONS } from '@/lib/data/kenya-locations';
 // Same index that builds /generators/spare-parts/engine/<slug>. Used here so
 // the engine families listed on a brand page are read from the parts
 // catalogue rather than typed out beside it.
@@ -127,14 +126,6 @@ export default async function BrandPage({ params }: Props) {
     .sort((a, b) => b.parts.length - a.parts.length);
   const brandEnginePartCount = brandEngines.reduce((sum, e) => sum + e.parts.length, 0);
 
-  // Get priority counties for location links
-  const priorityCounties = KENYA_LOCATIONS.filter(
-    (c) =>
-      ['nairobi', 'mombasa', 'kisumu', 'nakuru', 'kiambu', 'machakos', 'kajiado', 'nyeri', 'meru', 'eldoret'].includes(
-        c.slug
-      )
-  ).slice(0, 10);
-
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-950 via-black to-gray-950">
       {/* Hero Section */}
@@ -160,7 +151,7 @@ export default async function BrandPage({ params }: Props) {
                 Get Quote
               </Link>
               <Link
-                href={`/brands/${brand.slug}/kenya/nairobi`}
+                href="/kenya/nairobi"
                 className="px-8 py-3 border border-cyan-400/30 text-cyan-400 rounded-lg hover:bg-cyan-400/10 transition-all"
               >
                 Find in Nairobi
@@ -227,19 +218,13 @@ export default async function BrandPage({ params }: Props) {
       <section className="py-16 border-t border-white/5">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-white mb-8 text-center">
-            Find {brand.name} Generators in Kenya
+            Areas we serve
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-4xl mx-auto">
-            {priorityCounties.map((county) => (
-              <Link
-                key={county.slug}
-                href={`/brands/${brand.slug}/kenya/${county.slug}`}
-                className="px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-center text-gray-300 hover:border-amber-400/30 hover:text-amber-400 transition-all text-sm"
-              >
-                {county.name}
-              </Link>
-            ))}
-          </div>
+          {/*
+            The 10-county grid that linked /brands/<brand>/kenya/<county> was
+            removed 2026-12-04: that route family now answers 410 Gone
+            (middleware guard 0-T, SEO recovery plan step 1).
+          */}
           <div className="text-center mt-8">
             <Link href="/kenya" className="text-cyan-400 hover:text-cyan-300 text-sm">
               View all counties →

@@ -2,7 +2,6 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { REPAIR_HUBS, REPAIR_ARTICLES } from '@/lib/repair-centre';
 import { COUNTIES } from '@/lib/seo/kenyaLocations';
-import { EAST_AFRICA_COUNTRIES } from '@/lib/data/east-africa-locations';
 import { BLOG_ARTICLES } from '@/lib/data/blog-articles';
 import sitemap from '@/app/sitemap';
 
@@ -171,13 +170,12 @@ export default async function SiteDirectoryPage() {
     ...COUNTIES.map(c => ({ href: `/kenya/${c.slug}`, label: c.name })),
   ];
 
-  const eaCityLinks: L[] = EAST_AFRICA_COUNTRIES.flatMap(c =>
-    c.cities.map(city => ({
-      href: `/${c.slug}/${city.slug}`,
-      label: `${city.name}, ${c.name}`,
-    })),
-  );
-  const eaLinks: L[] = [{ href: '/east-africa', label: 'East Africa overview' }, ...eaCityLinks];
+  /*
+   * The 68 /<country>/<city> links that stood here were removed 2026-12-04:
+   * those pages answer 410 Gone (middleware guard 0-T, SEO recovery plan step
+   * 2). The /east-africa/<country> hubs still appear, under "More pages".
+   */
+  const eaLinks: L[] = [{ href: '/east-africa', label: 'East Africa overview' }];
 
   const sectorLinks: L[] = SECTORS_WITHOUT_INDUSTRY_HUB.map(s => ({
     href: `/sectors/${s}`,
@@ -366,7 +364,6 @@ export default async function SiteDirectoryPage() {
 
           <Group
             title="East Africa"
-            note={`${eaCityLinks.length} city pages across ${EAST_AFRICA_COUNTRIES.length} countries.`}
             links={eaLinks}
           />
 

@@ -101,7 +101,13 @@ export default function LocationsPage() {
         </div>
       </section>
 
-      {/* Counties by Region */}
+      {/*
+        Counties by Region. Since 2026-12-04 both county grids on this page link
+        the county hub /kenya/<county> (in the sitemap) instead of
+        /locations/<county>, which now answers 410 Gone (middleware guard 0-T,
+        SEO recovery plan step 2). Only the fifteen MAJOR_TOWN_SLUGS pages stay
+        under /locations.
+      */}
       <section className="py-16 px-4">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl font-bold text-white mb-12 text-center">
@@ -121,7 +127,7 @@ export default function LocationsPage() {
                     return (
                       <Link
                         key={slug}
-                        href={`/locations/${slug}`}
+                        href={`/kenya/${slug}`}
                         className="group p-4 bg-slate-800/50 border border-slate-700 rounded-xl hover:border-cyan-500/50 hover:bg-slate-800 transition-all"
                       >
                         <h4 className="text-lg font-semibold text-white group-hover:text-cyan-400 transition-colors">
@@ -202,7 +208,7 @@ export default function LocationsPage() {
             {COUNTIES.map(county => (
               <Link
                 key={county.slug}
-                href={`/locations/${county.slug}`}
+                href={`/kenya/${county.slug}`}
                 className="px-3 py-1 bg-slate-800 border border-slate-700 rounded text-sm text-slate-300 hover:border-cyan-500 hover:text-white transition-all"
               >
                 {county.name}

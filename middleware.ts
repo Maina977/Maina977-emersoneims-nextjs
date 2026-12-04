@@ -705,8 +705,144 @@ export function middleware(request: NextRequest) {
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
+  // 0-T. TEMPLATE ROUTE FAMILIES — 410 GONE (SEO recovery, 2026-12-04).
+  //
+  //     WHY. Search Console shows an algorithmic site-level demotion since
+  //     2026-08-21 (no manual action, owner-checked 2026-12-04). The code could
+  //     still serve about 5,900 place-template URLs whose sibling pages measure
+  //     97-98% identical once the place name is masked, 799 of them indexable.
+  //     Those are the doorway pattern Google's spam policies act on, and every
+  //     one Googlebot can still fetch keeps that assessment alive. Diagnosis:
+  //     EmersonEIMS-proposals/seo-recovery-2026-12-04/SEO-DIAGNOSIS.md
+  //     (sections C and G, plan steps P1-P4; owner approved steps 1-3).
+  //
+  //     WHAT. Every URL of these shapes answers 410 + X-Robots-Tag: noindex:
+  //       F1 /sectors/<sector>/kenya/<county>
+  //       F2 /brands/<brand>/kenya/<county>
+  //       F3 /kenya/<county>/<anything...>     (the 47 county hubs are untouched)
+  //       F4 /locations/<place>, /locations/<place>/<service>
+  //          EXCEPT the fifteen town pages in the sitemap (MAJOR_TOWN_SLUGS)
+  //       F5 /<east-african-country>/<city>     (app/[country]/[city])
+  //       F6 /solutions/generators/<city>       (18 legacy pages, see below)
+  //     Nothing in the sitemap matches; tests/regression/seo-template-410-
+  //     2026-12-04.test.ts runs this middleware over all 433 sitemap URLs.
+  //
+  //     WHY 410 AND NOT 301. Redirecting doorway pages into real pages keeps the
+  //     URLs alive in Google's view and consolidates their signals onto the
+  //     pages we need to rank (see guard 0b's 2026-09-29 note). Only the 24
+  //     template URLs that earned a real click in the Search Console Pages
+  //     export of 2026-12-04 get a single-hop 301 (TEMPLATE_REDIRECTS), each to
+  //     a sitemap URL that answers 200.
+  //
+  //     WHY HERE. Above every other guard and above the verified-crawler
+  //     fast-path, so users and Googlebot get exactly the same answer. The route
+  //     files stay in git (never delete files); they are unreachable for these
+  //     shapes. Guards 0a-pre, 0a, 0b, 0g and 0c below still hold their old
+  //     allowlists, but no request of these shapes reaches them any more.
+  //
+  //     Inlined, like every other guard: a cross-module import has been proven
+  //     to fail open in this runtime. scripts/template-410-families.mjs holds the
+  //     same lists for the build checks and the test asserts the two agree.
+  // ─────────────────────────────────────────────────────────────────────────────
+  {
+    const rawSegs = pathname.split('/').filter(Boolean);
+    const first = (rawSegs[0] || '').toLowerCase();
+    const EA_COUNTRY_SLUGS = new Set(['uganda','tanzania','rwanda','south-sudan','drc','ethiopia','djibouti','eritrea','somaliland']);
+    if (rawSegs.length >= 2 && (
+      first === 'brands' || first === 'sectors' || first === 'kenya' || first === 'locations' ||
+      first === 'solutions' || first === 'solution' || EA_COUNTRY_SLUGS.has(first)
+    )) {
+      const segs = rawSegs.map((s) => {
+        try { return decodeURIComponent(s).toLowerCase(); } catch { return s.toLowerCase(); }
+      });
+      // The fifteen town pages the sitemap publishes (lib/seo/majorTowns.ts).
+      // Matched on the EXACT path, so these keep precisely today's behaviour.
+      const KEEP_LOCATION_TOWNS = new Set(['thika','eldoret','malindi','kitale','naivasha','ruiru','juja','kikuyu','westlands','karen','ngong','ongata-rongai','mtwapa','nyali','diani']);
+      /*
+       * Every template URL with at least one click in the Search Console Pages
+       * export of 2026-12-04 (3 Sep - 2 Dec). One 301 hop each, to the closest
+       * page that is in the sitemap and answers 200: the brand page for a
+       * brand x county URL, the national service page for a place x service
+       * URL, the county hub for a county-named /locations page. Nothing else
+       * in these families is redirected.
+       */
+      const TEMPLATE_REDIRECTS: Record<string, string> = {
+        '/brands/caterpillar/kenya/kisii': '/brands/caterpillar',
+        '/brands/cummins/kenya/migori': '/brands/cummins',
+        '/brands/doosan/kenya/nairobi': '/brands/doosan',
+        '/brands/gesan/kenya/bomet': '/brands/gesan',
+        '/brands/himoinsa/kenya/nairobi': '/brands/himoinsa',
+        '/brands/honda/kenya/kisumu': '/brands/honda',
+        '/brands/perkins/kenya/narok': '/brands/perkins',
+        '/brands/volvo-penta/kenya/mombasa': '/brands/volvo-penta',
+        '/brands/weichai/kenya/mombasa': '/brands/weichai',
+        '/brands/weichai/kenya/nakuru': '/brands/weichai',
+        '/kenya/kakamega/generator-repairs': '/services/generator-repairs',
+        '/kenya/kilifi/kilifi-south/kilifi-south-central/ac-repair': '/services/ac-installation',
+        '/kenya/kilifi/malindi/pioneer-malindi-beach/ac-gas-refill': '/services/ac-installation',
+        '/kenya/kisii/plumbing-installation': '/services/plumbing',
+        '/kenya/machakos/machakos-town/machakos-town-central/generator-spare-parts': '/generators/spare-parts',
+        '/kenya/machakos/machakos-town/pioneer-machakos-town-trading-centre/generator-spare-parts': '/generators/spare-parts',
+        '/kenya/meru/motor-rewinding': '/services/motor-rewinding',
+        '/kenya/narok/generator-spare-parts': '/generators/spare-parts',
+        '/kenya/wajir/motor-rewinding': '/services/motor-rewinding',
+        '/locations/kilifi/motors': '/services/motor-rewinding',
+        '/locations/nairobi': '/kenya/nairobi',
+        '/locations/nakuru/spare-parts': '/generators/spare-parts',
+        '/locations/ruaraka/borehole': '/services/borehole-pumps',
+        '/locations/wamba/spare-parts': '/generators/spare-parts',
+      };
+      let family: string | null = null;
+      if ((first === 'brands' || first === 'sectors') && segs.length === 4 && segs[2] === 'kenya') {
+        family = first === 'brands' ? 'brand-county' : 'sector-county';
+      } else if (first === 'kenya' && segs.length >= 3) {
+        family = 'kenya-county-subpage';
+      } else if (first === 'locations' && (segs.length === 2 || segs.length === 3)) {
+        // Lower-cased, so /locations/Thika is not 410 (it falls through to
+        // the existing guards exactly as before).
+        const kept = segs.length === 2 && KEEP_LOCATION_TOWNS.has(segs[1]);
+        if (!kept) family = segs.length === 2 ? 'location-town' : 'location-town-service';
+      } else if ((first === 'solutions' || first === 'solution') && segs.length === 3 && segs[1] === 'generators') {
+        // /solution/generators/<city> (legacy singular) is excluded from the
+        // /solution/:path redirect in next.config so it is answered here too.
+        // F6: the 18 legacy /solutions/generators/<city> pages. They used to
+        // 301 (next.config) to /kenya/<county>/generators, which is now 410;
+        // answering 410 here makes it one response instead of a chain.
+        family = 'legacy-solutions-generators-city';
+      } else if (EA_COUNTRY_SLUGS.has(first) && segs.length === 2) {
+        family = 'east-africa-city';
+      }
+      if (family) {
+        const to = TEMPLATE_REDIRECTS['/' + segs.join('/')];
+        if (to) {
+          return NextResponse.redirect(new URL(to, request.url), {
+            status: 301,
+            headers: { 'X-Loc-Guard': `template-${family}-301` },
+          });
+        }
+        return new NextResponse(
+          '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page removed | EmersonEIMS</title><style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0f14;color:#e8edf2;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}main{max-width:520px}h1{font-size:1.6rem;margin:0 0 .5rem}p{line-height:1.5;color:#b8c2cc}a{color:#f5b301}ul{padding-left:1.1rem;line-height:1.9}</style></head><body><main><h1>This page has been removed</h1><p>This address is no longer part of emersoneims.com.</p><ul><li><a href="/services">Our services</a></li><li><a href="/kenya">Areas we serve in Kenya</a></li><li><a href="/">Home page</a></li><li><a href="/contact">Contact us</a> or call <a href="tel:+254768860665">0768 860 665</a></li></ul></main></body></html>',
+          {
+            status: 410,
+            headers: {
+              'X-Robots-Tag': 'noindex',
+              'Content-Type': 'text/html; charset=utf-8',
+              'X-Loc-Guard': `template-gone-${family}`,
+              // Short edge cache: cheap for repeat crawls, quick to undo.
+              'Cache-Control': 'public, max-age=0, s-maxage=3600',
+            },
+          },
+        );
+      }
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
   // ─────────────────────────────────────────────────────────────────────────────
   // 0a-pre. HARD 404 for a single-segment /locations/<slug> that is not a real
+  //     SUPERSEDED 2026-12-04 for every path of this shape by guard 0-T above
+  //     (410 Gone), which runs first. Kept unchanged, not deleted, so the
+  //     existing allowlist checks (scripts/check-kenya-guard.mjs etc.) still hold.
   //     place. Verified 2026-08-17: /locations/zzz999 returned HTTP 200 with two
   //     words of body and no noindex — an indexable empty page, produced for any
   //     string a crawler cares to try. That is a soft-404 generator, and
@@ -734,6 +870,9 @@ export function middleware(request: NextRequest) {
   }
 
   // 0a. HARD 404 for non-curated /locations/[location]/[service] combos.
+  //     SUPERSEDED 2026-12-04 for every path of this shape by guard 0-T above
+  //     (410 Gone), which runs first. Kept unchanged, not deleted, so the
+  //     existing allowlist checks (scripts/check-kenya-guard.mjs etc.) still hold.
   //     Next 16 serves notFound() inside a matched dynamic route as HTTP 200
   //     (a soft-404 Google penalises and that dragged down site-wide quality).
   //     Returning a real 404 here — BEFORE the route renders and before the
@@ -794,6 +933,9 @@ export function middleware(request: NextRequest) {
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 0b. HARD 404 for clearly-invalid /kenya/[county]/[...] combos.
+  //     SUPERSEDED 2026-12-04 for every path of this shape by guard 0-T above
+  //     (410 Gone), which runs first. Kept unchanged, not deleted, so the
+  //     existing allowlist checks (scripts/check-kenya-guard.mjs etc.) still hold.
   //     Same Next-16 soft-404 quirk (notFound() -> HTTP 200 + indexable "Not
   //     Found" page + self-canonical = "Duplicate without user-selected
   //     canonical" in Search Console). CONSERVATIVE by design: only 404 combos
@@ -1177,6 +1319,9 @@ export function middleware(request: NextRequest) {
   // ─────────────────────────────────────────────────────────────────────────────
   // 0g. HARD 404 for unknown /brands/[brand]/kenya/[county] and
   //     /sectors/[sector]/kenya/[county] combos.
+  //     SUPERSEDED 2026-12-04 for every path of this shape by guard 0-T above
+  //     (410 Gone), which runs first. Kept unchanged, not deleted, so the
+  //     existing allowlist checks (scripts/check-kenya-guard.mjs etc.) still hold.
   //
   //     Verified live 2026-07-27: /brands/nonexistent-brand-xyz/kenya/nairobi
   //     and /sectors/nonexistent-sector-xyz/kenya/nairobi both answered

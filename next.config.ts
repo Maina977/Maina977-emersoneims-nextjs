@@ -861,9 +861,15 @@ const nextConfig: NextConfig = {
         destination,
         permanent: true,
       })),
+      /*
+       * /solution/generators/<city> is EXCLUDED here (negative lookahead,
+       * 2026-12-04) so middleware guard 0-T can answer it 410 Gone directly:
+       * passing it on to /solutions/generators/<city>, which is itself 410,
+       * would be a chain. Bare /solution keeps its own redirect above.
+       */
       {
-        source: '/solution/:path*',
-        destination: '/solutions/:path*',
+        source: '/solution/:path((?!generators/).*)',
+        destination: '/solutions/:path',
         permanent: true,
       },
       // Legacy URL redirects
@@ -1000,24 +1006,15 @@ const nextConfig: NextConfig = {
        *
        * Thika maps to Kiambu because Thika is in Kiambu county.
        */
-      { source: '/solutions/generators/eldoret', destination: '/kenya/uasin-gishu/generators', permanent: true },
-      { source: '/solutions/generators/kajiado', destination: '/kenya/kajiado/generators', permanent: true },
-      { source: '/solutions/generators/kakamega', destination: '/kenya/kakamega/generators', permanent: true },
-      { source: '/solutions/generators/kericho', destination: '/kenya/kericho/generators', permanent: true },
-      { source: '/solutions/generators/kiambu', destination: '/kenya/kiambu/generators', permanent: true },
-      { source: '/solutions/generators/kilifi', destination: '/kenya/kilifi/generators', permanent: true },
-      { source: '/solutions/generators/kirinyag', destination: '/kenya/kirinyaga/generators', permanent: true },
-      { source: '/solutions/generators/kisumu', destination: '/kenya/kisumu/generators', permanent: true },
-      { source: '/solutions/generators/lamu', destination: '/kenya/lamu/generators', permanent: true },
-      { source: '/solutions/generators/machakos', destination: '/kenya/machakos/generators', permanent: true },
-      { source: '/solutions/generators/makueni', destination: '/kenya/makueni/generators', permanent: true },
-      { source: '/solutions/generators/mombasa', destination: '/kenya/mombasa/generators', permanent: true },
-      { source: '/solutions/generators/murang', destination: '/kenya/muranga/generators', permanent: true },
-      { source: '/solutions/generators/nairobi', destination: '/kenya/nairobi/generators', permanent: true },
-      { source: '/solutions/generators/nakuru', destination: '/kenya/nakuru/generators', permanent: true },
-      { source: '/solutions/generators/nyeri', destination: '/kenya/nyeri/generators', permanent: true },
-      { source: '/solutions/generators/taita-taveta', destination: '/kenya/taita-taveta/generators', permanent: true },
-      { source: '/solutions/generators/thika', destination: '/kenya/kiambu/generators', permanent: true },
+      /*
+       * 2026-12-04 (SEO recovery, middleware guard 0-T): the 18 entries that
+       * stood here redirected /solutions/generators/<city> to
+       * /kenya/<county>/generators. That tier now answers 410 Gone, so each
+       * redirect had become a chain ending in a 410. Removed (git keeps them);
+       * guard 0-T answers 410 for these exact URLs in a single response.
+       * next.config redirects run BEFORE middleware, which is why the entries
+       * had to go rather than be overridden.
+       */
       // ═══════════════════════════════════════════════════════════════════
       // CONSOLIDATE DUPLICATE PAGES
       // ═══════════════════════════════════════════════════════════════════

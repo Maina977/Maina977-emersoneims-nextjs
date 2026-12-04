@@ -24,7 +24,6 @@ import {
   OPERATING_BASE,
 } from '@/lib/seo/locationFacts';
 import { notFound } from 'next/navigation';
-import { isIndexedLocationService } from '@/lib/seo/indexedMatrix';
 import ConstituencySiteConditions from '@/components/seo/ConstituencySiteConditions';
 import { countyForConstituency } from '@/lib/data/kenya-constituency-conditions';
 import { getCountyBySlug as getCountyRecord } from '@/lib/seo/kenyaLocations';
@@ -205,7 +204,7 @@ export default async function LocationPage({ params }: Props) {
               {!isCounty && county && (
                 <>
                   <li>/</li>
-                  <li><Link href={`/locations/${county.slug}`} className="hover:text-cyan-400">{county.name}</Link></li>
+                  <li><Link href={`/kenya/${county.slug}`} className="hover:text-cyan-400">{county.name}</Link></li>
                 </>
               )}
               <li>/</li>
@@ -260,11 +259,16 @@ export default async function LocationPage({ params }: Props) {
                * redirect" export (2026-10-16). Those cards now go to the
                * national page for the service instead.
                */
-              const local = isIndexedLocationService(locationSlug, service.slug);
+              /*
+               * 2026-12-04: /locations/<place>/<service> now answers 410 Gone
+               * for every place (middleware guard 0-T, SEO recovery plan step
+               * 2), so no card links there any more; every card goes to the
+               * national page for the service.
+               */
               return (
               <Link
                 key={service.slug}
-                href={local ? `/locations/${locationSlug}/${service.slug}` : getServicePath(service.slug)}
+                href={getServicePath(service.slug)}
                 className="group p-6 bg-slate-800/50 border border-slate-700 rounded-xl hover:border-cyan-500/50 hover:bg-slate-800 transition-all"
               >
                 <h3 className="text-xl font-semibold text-white mb-3 group-hover:text-cyan-400 transition-colors">
@@ -274,9 +278,7 @@ export default async function LocationPage({ params }: Props) {
                   {service.description}
                 </p>
                 <span className="text-cyan-400 text-sm font-medium group-hover:underline">
-                  {local
-                    ? `Learn more about ${service.shortName} in ${locationName} →`
-                    : `Learn more about ${service.shortName} →`}
+                  {`Learn more about ${service.shortName} →`}
                 </span>
               </Link>
               );
@@ -298,14 +300,15 @@ export default async function LocationPage({ params }: Props) {
               <div className="mb-8">
                 <h3 className="text-xl font-semibold text-cyan-400 mb-4">Constituencies</h3>
                 <div className="flex flex-wrap gap-3">
+                  {/* Plain text since 2026-12-04: only the fifteen MAJOR_TOWN_SLUGS
+                      pages remain under /locations; the rest answer 410 Gone. */}
                   {county.constituencies.map(constSlug => (
-                    <Link
+                    <span
                       key={constSlug}
-                      href={`/locations/${constSlug}`}
-                      className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-300 hover:border-cyan-500 hover:text-white transition-all"
+                      className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-300"
                     >
                       {constSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
-                    </Link>
+                    </span>
                   ))}
                 </div>
               </div>
@@ -316,15 +319,24 @@ export default async function LocationPage({ params }: Props) {
               <div>
                 <h3 className="text-xl font-semibold text-cyan-400 mb-4">Major Towns & Areas</h3>
                 <div className="flex flex-wrap gap-3">
-                  {county.majorTowns.map(townSlug => (
-                    <Link
-                      key={townSlug}
-                      href={`/locations/${townSlug}`}
-                      className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-300 hover:border-cyan-500 hover:text-white transition-all"
-                    >
-                      {townSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
-                    </Link>
-                  ))}
+                  {county.majorTowns.map(townSlug =>
+                    (MAJOR_TOWN_SLUGS as readonly string[]).includes(townSlug) ? (
+                      <Link
+                        key={townSlug}
+                        href={`/locations/${townSlug}`}
+                        className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-300 hover:border-cyan-500 hover:text-white transition-all"
+                      >
+                        {townSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                      </Link>
+                    ) : (
+                      <span
+                        key={townSlug}
+                        className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-300"
+                      >
+                        {townSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                      </span>
+                    ),
+                  )}
                 </div>
               </div>
             )}
@@ -470,7 +482,12 @@ export default async function LocationPage({ params }: Props) {
                 {facts.nearby.map((n, i) => (
                   <span key={n.slug}>
                     {i > 0 ? ', ' : ''}
-                    <Link href={`/locations/${n.slug}`}>{n.name}</Link>
+                    {/* Linked only when the place is one of the fifteen kept
+                        town pages; every other /locations/<place> answers 410
+                        Gone since 2026-12-04 (middleware guard 0-T). */}
+                    {(MAJOR_TOWN_SLUGS as readonly string[]).includes(n.slug)
+                      ? <Link href={`/locations/${n.slug}`}>{n.name}</Link>
+                      : n.name}
                   </span>
                 ))}
                 .
