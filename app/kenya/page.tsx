@@ -38,11 +38,11 @@ const REGIONS = {
   'Nairobi Metropolitan': ['nairobi', 'kiambu', 'machakos', 'kajiado'],
   'Coast': ['mombasa', 'kilifi', 'kwale', 'taita-taveta', 'tana-river', 'lamu'],
   'Central': ['muranga', 'nyeri', 'kirinyaga', 'nyandarua'],
-  'Eastern': ['makueni', 'kitui', 'embu', 'tharaka-nithi', 'meru', 'isiolo'],
+  'Eastern': ['makueni', 'kitui', 'embu', 'tharaka-nithi', 'meru', 'isiolo', 'marsabit'],
   'Nyanza': ['kisumu', 'siaya', 'homa-bay', 'kisii', 'nyamira', 'migori'],
   'Rift Valley': ['nakuru', 'narok', 'kericho', 'bomet', 'uasin-gishu', 'elgeyo-marakwet', 'nandi', 'baringo', 'laikipia', 'samburu', 'trans-nzoia', 'turkana', 'west-pokot'],
   'Western': ['kakamega', 'bungoma', 'busia', 'vihiga'],
-  'North Eastern': ['garissa', 'wajir', 'mandera', 'marsabit'],
+  'North Eastern': ['garissa', 'wajir', 'mandera'],
 };
 
 export default function KenyaPage() {

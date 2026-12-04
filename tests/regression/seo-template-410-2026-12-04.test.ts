@@ -17,7 +17,11 @@
  *   6. The hub pages that used to link into the families no longer do.
  *   7. No page can emit Review / AggregateRating markup (E.5 of the diagnosis).
  */
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
+
+// Several tests here scan the whole source tree. With the laptop's CPU capped for heat (2026-12-05)
+// they take about 6 s, over vitest's 5 s default, so this file allows 60 s per test.
+vi.setConfig({ testTimeout: 60_000 });
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
