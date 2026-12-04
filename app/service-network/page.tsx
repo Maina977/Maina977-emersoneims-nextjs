@@ -122,8 +122,8 @@ export default function ServiceNetworkPage() {
         <nav className="mb-8 text-sm" aria-label="Breadcrumb">
           <ol className="flex items-center gap-2 text-gray-400">
             <li><Link href="/" className="hover:text-white">Home</Link></li>
-            <li>/</li>
-            <li className="text-white">Service network</li>
+            <li aria-hidden="true">/</li>
+            <li className="text-white" aria-current="page">Service network</li>
           </ol>
         </nav>
 
@@ -164,7 +164,7 @@ export default function ServiceNetworkPage() {
           <figure>
             <Image
               src={HERO_IMAGE}
-              alt="A new VOLTKA VKS 44 super-silent generator strapped to a truck bed at night, ready for dispatch"
+              alt="A new VOLTKA VKS 44 super-silent generator loaded on a truck bed at night, ready for dispatch"
               width={1600}
               height={1204}
               priority
