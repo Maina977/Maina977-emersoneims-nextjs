@@ -192,10 +192,9 @@ const FOOTER_LINKS = {
      * are listed here; the full city list is on /site-directory.
      */
     { label: 'East Africa', href: '/east-africa' },
-    { label: 'Kampala, Uganda', href: '/uganda/kampala' },
-    { label: 'Dar es Salaam, Tanzania', href: '/tanzania/dar-es-salaam' },
-    { label: 'Kigali, Rwanda', href: '/rwanda/kigali' },
-    { label: 'Juba, South Sudan', href: '/south-sudan/juba' },
+    // Kampala, Dar es Salaam, Kigali and Juba city links removed 2026-12-04:
+    // /<country>/<city> answers 410 Gone (middleware guard 0-T, SEO recovery
+    // plan step 2). /east-africa above links the country hubs.
     { label: 'Site Directory — every page', href: '/site-directory' },
   ],
   legal: [

@@ -8,7 +8,6 @@ import {
   generateSectorFAQs,
   getSectorsByCategory,
 } from '@/lib/data/target-sectors';
-import { KENYA_LOCATIONS } from '@/lib/data/kenya-locations';
 
 type Props = {
   params: Promise<{ sector: string }>;
@@ -78,14 +77,6 @@ export default async function SectorPage({ params }: Props) {
 
   const faqs = generateSectorFAQs(sector, 'Kenya');
 
-  // Get priority counties
-  const priorityCounties = KENYA_LOCATIONS.filter(
-    (c) =>
-      ['nairobi', 'mombasa', 'kisumu', 'nakuru', 'kiambu', 'machakos', 'kajiado', 'nyeri', 'meru', 'eldoret'].includes(
-        c.slug
-      )
-  ).slice(0, 10);
-
   // Get related sectors in same category
   const relatedSectors = getSectorsByCategory(sector.category).filter((s) => s.slug !== sector.slug).slice(0, 5);
 
@@ -114,7 +105,7 @@ export default async function SectorPage({ params }: Props) {
                 Get Quote
               </Link>
               <Link
-                href={`/sectors/${sector.slug}/kenya/nairobi`}
+                href="/kenya/nairobi"
                 className="px-8 py-3 border border-cyan-400/30 text-cyan-400 rounded-lg hover:bg-cyan-400/10 transition-all"
               >
                 Find in Nairobi
@@ -187,17 +178,11 @@ export default async function SectorPage({ params }: Props) {
           <h2 className="text-3xl font-bold text-white mb-8 text-center">
             Find {sector.name} Power Solutions in Kenya
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-4xl mx-auto">
-            {priorityCounties.map((county) => (
-              <Link
-                key={county.slug}
-                href={`/sectors/${sector.slug}/kenya/${county.slug}`}
-                className="px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-center text-gray-300 hover:border-amber-400/30 hover:text-amber-400 transition-all text-sm"
-              >
-                {county.name}
-              </Link>
-            ))}
-          </div>
+          {/*
+            The 10-county grid that linked /sectors/<sector>/kenya/<county> was
+            removed 2026-12-04: that route family now answers 410 Gone
+            (middleware guard 0-T, SEO recovery plan step 2).
+          */}
           <div className="text-center mt-8">
             <Link href="/kenya" className="text-cyan-400 hover:text-cyan-300 text-sm">
               View all counties →

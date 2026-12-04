@@ -928,9 +928,10 @@ export function BrandSchema({
     // from the Google Business Profile, never invented here.
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': location
-        ? `https://www.emersoneims.com/brands/${brandName.toLowerCase().replace(/\s+/g, '-')}/kenya/${location.toLowerCase().replace(/\s+/g, '-')}`
-        : `https://www.emersoneims.com/brands/${brandName.toLowerCase().replace(/\s+/g, '-')}`
+      // Always the brand page. /brands/<brand>/kenya/<county> answers 410 Gone
+      // since 2026-12-04 (middleware guard 0-T), so `location` no longer
+      // changes the URL. The prop is kept so existing call signatures still compile.
+      '@id': `https://www.emersoneims.com/brands/${brandName.toLowerCase().replace(/\s+/g, '-')}`
     }
   };
 

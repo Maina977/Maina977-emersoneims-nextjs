@@ -1,5 +1,4 @@
 import { Metadata } from 'next';
-import EastAfricaCityLinks from '@/components/east-africa/EastAfricaCityLinks';
 
 export const metadata: Metadata = {
   title: 'Power Solutions Rwanda | Kigali Tech Hub',
@@ -212,7 +211,7 @@ export default function RwandaPage() {
         </div>
       </section>
 
-      <EastAfricaCityLinks country="rwanda" />
+      {/* City-link grid (EastAfricaCityLinks) removed 2026-12-04: /<country>/<city> answers 410 Gone (middleware guard 0-T, SEO recovery plan step 2). */}
     </div>
   );
 }

@@ -8,7 +8,7 @@ import CountySiteConditions from '@/components/seo/CountySiteConditions';
 import LocationEnquiry from '@/components/seo/LocationEnquiry';
 import LocationProof from '@/components/seo/LocationProof';
 import { SEO_SERVICES } from '@/lib/data/seo-services';
-import { CORE_SERVICE_SLUGS, COUNTY_SERVICE_SLUGS, isPriorityCounty } from '@/lib/seo/kenyaIndexable';
+import { CORE_SERVICE_SLUGS, COUNTY_SERVICE_SLUGS } from '@/lib/seo/kenyaIndexable';
 
 type Props = {
   params: Promise<{ county: string }>;
@@ -162,10 +162,11 @@ export default async function CountyPage({ params }: Props) {
     .filter(c => c.region === county.region && c.slug !== county.slug)
     .slice(0, 4);
 
-  // Constituency landing pages are only generated for priority counties
-  // (see kenyaIndexable.ts). For other counties, show the names as plain
-  // text so we never link to a 404.
-  const showConstituencyLinks = isPriorityCounty(county.slug);
+  // Constituency names render as plain text for every county. Until
+  // 2026-12-04 the priority counties linked them; /kenya/<county>/<anything>
+  // now answers 410 Gone (middleware guard 0-T, SEO recovery plan step 2), so
+  // nothing on this page links into that tier any more. The service grids and
+  // the OfferCatalog service URLs were unlinked for the same reason.
 
   return (
     <div className="eims-section min-h-screen pt-24 pb-12">
@@ -193,8 +194,7 @@ export default async function CountyPage({ params }: Props) {
                 '@type': 'Offer',
                 itemOffered: {
                   '@type': 'Service',
-                  name: `${service.name} in ${county.name}`,
-                  url: `https://www.emersoneims.com/kenya/${county.slug}/${service.slug}`
+                  name: `${service.name} in ${county.name}`
                 },
                 position: i + 1
               }))
@@ -283,15 +283,14 @@ export default async function CountyPage({ params }: Props) {
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {CORE_SERVICES.map((service) => (
-              <Link
+              <div
                 key={service.id}
-                href={`/kenya/${county.slug}/${service.slug}`}
-                className="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-amber-400/50 hover:bg-white/10 transition-all group"
+                className="p-4 rounded-xl bg-white/5 border border-white/10"
               >
-                <h3 className="text-white font-medium group-hover:text-amber-400 transition-colors text-center">
+                <h3 className="text-white font-medium text-center">
                   {service.shortName}
                 </h3>
-              </Link>
+              </div>
             ))}
           </div>
 
@@ -306,12 +305,9 @@ export default async function CountyPage({ params }: Props) {
               <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2">
                 {MORE_SERVICES.map((service) => (
                   <li key={service.id}>
-                    <Link
-                      href={`/kenya/${county.slug}/${service.slug}`}
-                      className="text-sm text-gray-400 hover:text-amber-400 underline-offset-4 hover:underline"
-                    >
+                    <span className="text-sm text-gray-400">
                       {service.shortName}
-                    </Link>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -328,26 +324,14 @@ export default async function CountyPage({ params }: Props) {
             We provide generator services in all {county.constituencies.length} constituencies
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            {county.constituencies.map((constituency) =>
-              showConstituencyLinks ? (
-                <Link
-                  key={constituency.slug}
-                  href={`/kenya/${county.slug}/${constituency.slug}`}
-                  className="p-3 rounded-lg bg-white/5 border border-white/10 hover:border-cyan-400/50 hover:bg-white/10 transition-all group text-center"
-                >
-                  <span className="text-white group-hover:text-cyan-400 transition-colors text-sm">
-                    {constituency.name}
-                  </span>
-                </Link>
-              ) : (
-                <div
-                  key={constituency.slug}
-                  className="p-3 rounded-lg bg-white/5 border border-white/10 text-center"
-                >
-                  <span className="text-white text-sm">{constituency.name}</span>
-                </div>
-              )
-            )}
+            {county.constituencies.map((constituency) => (
+              <div
+                key={constituency.slug}
+                className="p-3 rounded-lg bg-white/5 border border-white/10 text-center"
+              >
+                <span className="text-white text-sm">{constituency.name}</span>
+              </div>
+            ))}
           </div>
         </div>
 

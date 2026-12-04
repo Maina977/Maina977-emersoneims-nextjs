@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
-import EastAfricaCityLinks from '@/components/east-africa/EastAfricaCityLinks';
 
 export const metadata: Metadata = {
   title: 'Power Solutions Tanzania',
@@ -213,7 +212,7 @@ export default function TanzaniaPage() {
         </div>
       </section>
 
-      <EastAfricaCityLinks country="tanzania" />
+      {/* City-link grid (EastAfricaCityLinks) removed 2026-12-04: /<country>/<city> answers 410 Gone (middleware guard 0-T, SEO recovery plan step 2). */}
     </div>
   );
 }
