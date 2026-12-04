@@ -8,7 +8,8 @@
  *    code path here can produce a verified report. Verification needs an independent check
  *    (reviewer workflow, not built; Final Professional Report stays disabled).
  *  - The target is shown as "Reported drilling target — verification pending", evidence status
- *    "Professionally assessed (document unverified)". It is never a guaranteed depth. It is
+ *    "Indicative (document unverified)" (re-review B1: "Professionally assessed" needs a verified
+ *    reviewer, as for a pump-test recommendation). It is never a guaranteed depth. It is
  *    slot B, distinct from A (regional records) and C (completion record).
  *  - Text read from a document only pre-fills the form; the customer checks each figure. The
  *    hydrogeologist's name and registration are kept exactly as typed or read, never checked
@@ -16,7 +17,7 @@
  *  - The file itself stays in the browser: only its name, size and SHA-256 are kept.
  */
 export const REPORTED_TARGET_LABEL = 'Reported drilling target — verification pending';
-export const SURVEY_STATUS_LABEL = 'Professionally assessed (document unverified)';
+export const SURVEY_STATUS_LABEL = 'Indicative (document unverified)';
 export const SURVEY_UNVERIFIED_NOTE = 'Survey report supplied by the customer: UNVERIFIED until EmersonEIMS or an appointed reviewer checks it against the original. The name and registration are shown as typed; they have not been checked. A reported target is the hydrogeologist\'s recommendation, not a guaranteed depth: the depth at which water is found is known only after drilling.';
 export const FINAL_REPORT_DISABLED = 'Professional approval and the Final Professional Report are disabled until management appoints and verifies a reviewer.';
 
@@ -174,8 +175,12 @@ export async function sha256OfBytes(bytes: ArrayBuffer): Promise<string> {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** Re-review N4: survey files over this size are refused before reading (same cap as a project file). */
+export const MAX_SURVEY_FILE_BYTES = 50 * 1024 * 1024;
+
 /** Text of a PDF in the browser (pdfjs-dist, loaded on demand). Throws when it cannot be read. */
 export async function pdfTextInBrowser(bytes: ArrayBuffer): Promise<string> {
+  if (bytes.byteLength > MAX_SURVEY_FILE_BYTES) throw new Error(`The file is larger than ${MAX_SURVEY_FILE_BYTES / 1024 / 1024} MB.`);
   const pdfjs: any = await import('pdfjs-dist');
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
   const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise;

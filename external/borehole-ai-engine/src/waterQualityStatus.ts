@@ -42,7 +42,12 @@ export function waterQualityStatus(result: any): WaterQualityStatus {
     return { known: false, potability: WQ_NEEDS_LAB, treatment: 'NOT KNOWN', treatmentNote: 'Needs a laboratory test of a water sample (modelled water quality only)', safeToDrink: 'NOT KNOWN (needs a laboratory test)' };
   }
   const ok = !!result?.waterQuality?.isPotable;
-  return ok
-    ? { known: true, potability: 'Meets the guideline values on the parameters the laboratory tested', treatment: 'NO', treatmentNote: 'Disinfection only (standard)', safeToDrink: 'YES on the parameters the laboratory tested' }
-    : { known: true, potability: 'Treatment required (laboratory result)', treatment: 'YES', treatmentNote: 'Per the laboratory result', safeToDrink: 'NO without treatment (laboratory result)' };
+  if (!ok) return { known: true, potability: 'Treatment required (laboratory result)', treatment: 'YES', treatmentNote: 'Per the laboratory result', safeToDrink: 'NO without treatment (laboratory result)' };
+  // Re-review S2 (finding 5 on every surface): a passing result states nothing about suitability
+  // until the full core panel, microbiology included, was tested.
+  const missing = corePanelMissing(result);
+  if (missing.length) {
+    return { known: true, potability: `${NOT_ESTABLISHED} (not tested: ${missing.join(', ')})`, treatment: 'NOT KNOWN', treatmentNote: `Needs the full core panel; not tested: ${missing.join(', ')}`, safeToDrink: `${NOT_ESTABLISHED.toUpperCase()} (core panel incomplete; not tested: ${missing.join(', ')})` };
+  }
+  return { known: true, potability: 'Meets the guideline values on the parameters the laboratory tested', treatment: 'NO', treatmentNote: 'Disinfection only (standard)', safeToDrink: 'YES on the parameters the laboratory tested (full core panel, microbiology included)' };
 }

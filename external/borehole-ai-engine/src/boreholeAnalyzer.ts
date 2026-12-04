@@ -563,7 +563,7 @@ export class BoreholeAnalyzer {
     let graceData: any = undefined;
     let nearbyWells: any = undefined;
     // OpenStreetMap water-point lookup outcome (2026-12-03): "not queried" until the lookup answers.
-    const osmSink: { status: 'found' | 'none' | 'unavailable' | 'not queried'; count: number; radiusKm: number } = { status: 'not queried', count: 0, radiusKm: 0 };
+    const osmSink: { status: 'found' | 'none' | 'unavailable' | 'not queried'; count: number; radiusKm: number; source?: string } = { status: 'not queried', count: 0, radiusKm: 0 };
     let demHydrology: any = undefined;
     let vegetationGWProxy: any = undefined;
     let satelliteVegetation: any = undefined;
@@ -2752,7 +2752,7 @@ export class BoreholeAnalyzer {
       graceData: graceData ?? undefined,
       nearbyWells: nearbyWells ?? undefined,
       // A lookup that never answered (timeout, every server down) is "unavailable", never "none".
-      osmWaterPoints: { status: osmSink.status === 'not queried' ? 'unavailable' : osmSink.status, count: osmSink.count, radiusKm: osmSink.radiusKm },
+      osmWaterPoints: { status: osmSink.status === 'not queried' ? 'unavailable' : osmSink.status, count: osmSink.count, radiusKm: osmSink.radiusKm, ...(osmSink.source && osmSink.status !== 'unavailable' ? { source: osmSink.source } : {}) },
       demHydrology: demHydrology ?? undefined,
       lineamentAnalysis: lineamentAnalysis ?? undefined,
       vegetationGWProxy: vegetationGWProxy ?? undefined,

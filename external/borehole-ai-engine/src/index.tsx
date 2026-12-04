@@ -1869,7 +1869,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
                           <label key={k} style={{fontSize:11}}>{label}<input type={type} style={{width:'100%',padding:4,borderRadius:4,border:'1px solid var(--border)',background:'var(--bg-secondary)',color:'var(--text-primary)'}} onChange={e=>{const raw=e.target.value;setFieldDataInput((p: any)=>{const cur=p.professionalDrillingTarget||{drillingDepthM:NaN,source:'',reportReference:'',date:''};const next={...cur,[k]:k==='drillingDepthM'?parseFloat(raw):raw,reviewVerified:false};next.source=next.hydrogeologist||next.company||'survey report (customer supplied)';return{...p,professionalDrillingTarget:next};})}}/></label>
                         ))}
                       </div>
-                      {fieldDataInput.professionalDrillingTarget && <div style={{fontSize:10,color:'var(--text-secondary)',marginTop:4}}>Shown as "Reported drilling target — verification pending" (Professionally assessed, document unverified). Not a guaranteed depth; the drilling-cost and depth figures stay withheld until the report is verified.</div>}
+                      {fieldDataInput.professionalDrillingTarget && <div style={{fontSize:10,color:'var(--text-secondary)',marginTop:4}}>Shown as "Reported drilling target — verification pending" (Indicative, document unverified). Not a guaranteed depth; the drilling-cost and depth figures stay withheld until the report is verified.</div>}
                     </div>
                   </fieldset>
 
@@ -2431,7 +2431,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
           {g.cost && <div className="summary-card roi-card"><div className="summary-value" style={ecoPriced ? undefined : {fontSize:15}}>{!ecoPriced ? 'After quotation' : ecoPayback >= 240 ? 'None' : `${ecoPayback}mo`}</div><div className="summary-label">Payback Period</div></div>}
           </>); })()}
           <div className="summary-card risk-sc" style={{borderColor:getRiskColor(result.risk.overallRisk)}}><div className="summary-value" style={{color:getRiskColor(result.risk.overallRisk)}}>{(result.risk.overallRisk*100).toFixed(0)}%</div><div className="summary-label">Overall Risk</div></div>
-          <div className="summary-card wq-card"><div className="summary-value">{waterQualityStatus(result).treatment}</div><div className="summary-label">{waterQualityStatus(result).known ? 'Treatment (laboratory result)' : 'Treatment: needs a laboratory test'}</div></div>
+          <div className="summary-card wq-card"><div className="summary-value">{waterQualityStatus(result).treatment}</div><div className="summary-label">{waterQualityStatus(result).treatment === 'NOT KNOWN' ? (waterQualityStatus(result).known ? 'Treatment: needs the full core panel (incl. microbiology)' : 'Treatment: needs a laboratory test') : 'Treatment (laboratory result)'}</div></div>
         </div>
 
         {/* ═══ FINAL CONSENSUS — ONE authoritative answer ═══ */}

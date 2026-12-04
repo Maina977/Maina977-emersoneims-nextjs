@@ -71,11 +71,14 @@ describe('survey report: always UNVERIFIED; figures read only as pre-fill', () =
     expect(extractSurveyFields('Nothing useful here.')).toEqual([]);
     expect(extractSurveyFields('The recommended drilling depth is 85 m.').find((x) => x.field === 'targetDepthM')?.value).toBe(85);
   });
-  it('slot B: "Reported drilling target — verification pending", Professionally assessed, distinct from A and C; cost gate stays closed', () => {
+  // Re-review B1 (2026-12-03): an unverified customer report is Indicative, not "Professionally assessed".
+  it('slot B: "Reported drilling target — verification pending", Indicative, distinct from A and C; cost gate stays closed', () => {
     const fd = { professionalDrillingTarget: surveyForFieldData(survey()) };
     const r = { site: { latitude: THIKA.lat, longitude: THIKA.lon }, fieldData: fd, siteEvidence: siteEvidenceFrom(fd as any) } as unknown as AnalysisResult;
     const drill = threeDepths(r).find((x) => x.quantity === 'Drilling depth')!;
-    expect(drill.slots[1]).toMatchObject({ slot: 'B', status: 'Professionally assessed', value: `100-120 m (${REPORTED_TARGET_LABEL})` });
+    expect(drill.slots[1]).toMatchObject({ slot: 'B', status: 'Indicative', value: `100-120 m (${REPORTED_TARGET_LABEL})` });
+    expect(drill.slots[1].basis).not.toMatch(/Professionally assessed/);
+    expect(evidenceRegister(r).filter((f) => f.slot === 'B').every((f) => f.status === 'Indicative')).toBe(true);
     expect(drill.slots[1].basis).toMatch(/document unverified/);
     expect(drill.slots[1].basis).toMatch(/UNVERIFIED until checked against the original\. Not a guaranteed depth\./);
     expect(drill.slots[1].basis).toMatch(/registration WRA\/HG\/TEST-77, as typed, not checked/);
@@ -212,7 +215,8 @@ describe('screen: survey report upload → reported target → cost estimate', (
     await waitFor(() => expect((screen.getByLabelText(/^Survey 1 hydrogeologist/) as HTMLInputElement).value).toBe('Jane Test Wanjiku'));
     expect((screen.getByLabelText(/^Survey 1 or interval from/) as HTMLInputElement).value).toBe('100');
     const rows = screen.getByTestId('survey-report-0-rows').textContent ?? '';
-    expect(rows).toMatch(/B\. Reported drilling target — verification pending100-120 m\[Professionally assessed \(document unverified\)\]/);
+    expect(rows).toMatch(/B\. Reported drilling target — verification pending100-120 m\[Indicative \(document unverified\)\]/);
+    expect(document.body.textContent).not.toMatch(/Professionally assessed \(document unverified\)/);
     expect(rows).toMatch(/SHA-256 [0-9a-f]{64}/);
     expect(rows).toMatch(/Document statusUNVERIFIED/);
     const est = screen.getByTestId('survey-report-0-estimate').textContent ?? '';

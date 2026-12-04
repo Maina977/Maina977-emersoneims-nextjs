@@ -8,7 +8,7 @@
 import { useState, type CSSProperties } from 'react';
 import {
   emptySurveyReport, normaliseSurveyReport, validateSurveyReport, surveyReportRows, extractSurveyFields, applyExtracted, sha256OfBytes, pdfTextInBrowser,
-  REPORTED_TARGET_LABEL, SURVEY_UNVERIFIED_NOTE, FINAL_REPORT_DISABLED, type SurveyReportRecord,
+  REPORTED_TARGET_LABEL, SURVEY_UNVERIFIED_NOTE, FINAL_REPORT_DISABLED, MAX_SURVEY_FILE_BYTES, type SurveyReportRecord,
 } from './surveyReport';
 import { drillingCostEstimate, estimateRows, REQUEST_EIMS_QUOTATION } from './drillingCostEstimate';
 import type { Property } from './siteProperty';
@@ -40,6 +40,8 @@ export function SurveyReportPanel({ prop, setProp, now, readPdf = pdfTextInBrows
   const shown = (r: SurveyReportRecord, k: keyof SurveyReportRecord) => raw[r.id]?.[k as string] ?? (r[k] == null ? '' : String(r[k]));
 
   const onFile = async (r: SurveyReportRecord, f: File) => {
+    // Re-review N4: refuse files over the cap before reading any byte.
+    if (f.size > MAX_SURVEY_FILE_BYTES) { setMsg((m) => ({ ...m, [r.id]: [`${f.name} is larger than ${MAX_SURVEY_FILE_BYTES / 1024 / 1024} MB and was not read. Enter the figures from the report below.`] })); return; }
     setBusy((b) => ({ ...b, [r.id]: true }));
     const out: string[] = [];
     try {

@@ -1438,9 +1438,12 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       const modelledRisks = chemX.filter((e) => !e.measured && (e.risk === 'HIGH' || e.risk === 'ELEVATED'));
       // Re-review of f89698e8, BLOCKING 3: one status for the screen and every export (waterQualityStatus.ts).
       const wqS = waterQualityStatus(result);
-      const wqOk = wqS.known && !!wq?.isPotable;
+      // Re-review S2: "meets" only with the full core panel (waterQualityStatus treatment NO).
+      const wqOk = wqS.known && wqS.treatment === 'NO' && !!wq?.isPotable;
       const wqLine = wqOk
         ? 'MEETS THE GUIDELINE VALUES on the parameters the laboratory tested.'
+        : wqS.known && wqS.treatment === 'NOT KNOWN' && measuredFails.length === 0
+          ? `${wqS.potability.toUpperCase()}.`
         : measuredFails.length > 0
           ? `MEASURED EXCEEDANCE -- ${measuredFails.map((e) => `${e.name} ${e.value} (${e.source.replace(/^Measured: /, '')})`).join('; ')} above the WHO guideline. Do not use for drinking without treatment; treatment budgeted below.`
           : modelledRisks.length > 0
@@ -2061,7 +2064,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       })()],
       ['Treatment Required', waterQualityStatus(result).treatment, (() => {
         // Review of 126efdbc, B-3 / f89698e8 BLOCKING 3: a treatment conclusion needs a laboratory result.
-        if (!waterQualityStatus(result).known) return waterQualityStatus(result).treatmentNote;
+        if (!waterQualityStatus(result).known || waterQualityStatus(result).treatment === 'NOT KNOWN') return waterQualityStatus(result).treatmentNote;
         if (result.waterQuality?.isPotable) return 'Disinfection only (standard)';
         // Cite the SAME canonical economics the cost tables use — this row
         // used to quote "$1,200-1,500" while the budget carried $4,000.

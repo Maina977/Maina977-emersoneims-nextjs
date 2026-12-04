@@ -62,7 +62,7 @@ export function surveySections(p: Property): ReportSection[] {
 
 export function drillTargetB(p: Property): string {
   const n = (p.surveyReports ?? []).filter((r) => targetMetres(r)).length;
-  return n ? `B. ${REPORTED_TARGET_LABEL}: ${n} customer-supplied survey report${n === 1 ? '' : 's'}, Professionally assessed (document unverified). Not a guaranteed depth.` : DRILL_TARGET_B;
+  return n ? `B. ${REPORTED_TARGET_LABEL}: ${n} customer-supplied survey report${n === 1 ? '' : 's'}, Indicative (document unverified). Not a guaranteed depth.` : DRILL_TARGET_B;
 }
 
 /** The comparative report: photos and observations per location, each location's own evidence, flags, tests, records. */

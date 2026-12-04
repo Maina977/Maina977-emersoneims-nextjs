@@ -26,7 +26,15 @@ export const msgNoMatch = (radiusKm: number | string) =>
   `${OSM_NONE_MAPPED} Searched within ${radiusKm} km; ask the Water Resources Authority for completion records.`;
 
 export type OsmLookupStatus = 'found' | 'none' | 'unavailable';
-export interface OsmWaterPointsRecord { status: OsmLookupStatus; count: number; radiusKm: number }
+export interface OsmWaterPointsRecord { status: OsmLookupStatus; count: number; radiusKm: number; /** Which source answered: "OpenStreetMap Kenya extract via Geofabrik (<date>)" or an Overpass server URL. */ source?: string }
+
+/** Re-review N3: the attribution names the source actually used (the Geofabrik Kenya extract and its date, or Overpass). */
+export function osmSourceText(r: OsmWaterPointsRecord | null | undefined): string {
+  if (!r || r.status === 'unavailable') return 'OpenStreetMap contributors (ODbL 1.0); not checked: no source answered';
+  if (r.source && /Geofabrik/i.test(r.source)) return `${r.source}; OpenStreetMap contributors (ODbL 1.0)`;
+  if (r.source && /^https?:\/\//.test(r.source)) return `OpenStreetMap contributors (ODbL 1.0), via the Overpass API (${new URL(r.source).hostname})`;
+  return 'OpenStreetMap contributors (ODbL 1.0)';
+}
 
 /** The one line for screens and exports. No record (a result saved before the check existed) is "not checked" too. */
 export function osmWaterPointsLine(r: OsmWaterPointsRecord | null | undefined): string {

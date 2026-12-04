@@ -497,7 +497,7 @@ export interface NearbyBoreholeData {
 export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
   localOnly?: boolean;
   /** Receives the OpenStreetMap lookup outcome (2026-12-03): unavailable (no source answered), none, or found. */
-  osmSink?: { status: 'found' | 'none' | 'unavailable' | 'not queried'; count: number; radiusKm: number };
+  osmSink?: { status: 'found' | 'none' | 'unavailable' | 'not queried'; count: number; radiusKm: number; source?: string };
 }): Promise<NearbyBoreholeData | null> {
   // localOnly (2026-10-19 re-audit): read only the field-record files shipped
   // with the site (/data/...). Used when the full lookup — ~15 external sources
@@ -850,7 +850,8 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
     // A null answer is "not checked (source unavailable)", never "none found".
     if (opts?.osmSink) {
       const inRadius = data ? (data.elements ?? []).filter((el: any) => haversineDistance(lat, lon, el.lat, el.lon) <= searchRadius).length : 0;
-      Object.assign(opts.osmSink, data ? { status: inRadius > 0 ? 'found' : 'none', count: inRadius, radiusKm: searchRadius } : { status: 'unavailable', count: 0, radiusKm: searchRadius });
+      // Re-review N3: keep which source answered (the Geofabrik Kenya extract with its date, or an Overpass server).
+      Object.assign(opts.osmSink, data ? { status: inRadius > 0 ? 'found' : 'none', count: inRadius, radiusKm: searchRadius, source: String(data.source ?? '') } : { status: 'unavailable', count: 0, radiusKm: searchRadius });
     }
     if (data) {
       (data.elements ?? []).slice(0, 30).forEach((el: any) => {

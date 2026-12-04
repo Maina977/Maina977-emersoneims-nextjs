@@ -13,7 +13,7 @@ import { evidenceGate, provenanceText, COST_NEEDS, DRILL_TARGET_NEEDS } from './
 import { costSourcing, costLineText } from './costSources';
 import { locationStatusText, waterCheckStatusText, photoGpsConflictText } from './locationStatus';
 import { displayDepth, displayYield } from './displayFigures';
-import { waterQualityStatus } from './waterQualityStatus';
+import { waterQualityStatus, corePanelMissing, NOT_ESTABLISHED } from './waterQualityStatus';
 import { fmtKES } from './projectPricing';
 import { verificationRows } from './preReportVerification';
 import { evidenceRegisterRows, threeDepthRows, customerGuidanceLines } from './evidenceRegister';
@@ -113,7 +113,8 @@ export function governingSummary(result: AnalysisResult, locationText: string): 
       const x = n(lab[key]);
       wqRows.push([label, x === null ? 'not tested' : `${x}${unit ? ' ' + unit : ''}`, x === null ? 'Not in the laboratory report' : `${labBasis}${limit ? '. ' + limit : ''}`]);
     }
-    wqRows.push(['Safe to drink', lab.isPotable ? 'Yes, on the parameters tested' : 'Not confirmed', (lab.treatmentRequired ?? []).join('; ') || 'Coliform, fluoride, nitrate, arsenic and TDS must all be tested']);
+    // Re-review S2: "Yes" only with the full core panel, microbiology included.
+    wqRows.push(['Safe to drink', lab.isPotable ? (corePanelMissing(r).length ? `${NOT_ESTABLISHED} (not tested: ${corePanelMissing(r).join(', ')})` : 'Yes, on the parameters tested') : 'Not confirmed', (lab.treatmentRequired ?? []).join('; ') || 'Coliform, fluoride, nitrate, arsenic and TDS must all be tested']);
     sections.push({ title: 'Water quality', rows: wqRows, notes: (wq.regionalWarnings ?? []).map(String) });
   } else {
   // 2026-11-21: a modelled salinity is shown as a screening class only, never

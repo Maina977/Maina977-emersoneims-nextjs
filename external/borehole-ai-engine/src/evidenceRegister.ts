@@ -15,7 +15,7 @@
  * Excel, CSV, JSON) and the full exports.
  */
 import type { AnalysisResult } from './types';
-import { osmWaterPointsLine, type OsmWaterPointsRecord } from './evidenceCards';
+import { osmWaterPointsLine, osmSourceText, type OsmWaterPointsRecord } from './evidenceCards';
 import { reviewCounts } from './reviewerWorkflow';
 import { corePanelMissing, NOT_ESTABLISHED } from './waterQualityStatus';
 import { evidenceGate } from './evidenceGate';
@@ -135,7 +135,8 @@ export function threeDepths(result: AnalysisResult | null | undefined): DepthTri
   const drillB: DepthSlot = g.drillTarget && t
     ? { slot: 'B', title: SLOT_TITLES.B, status: 'Professionally assessed', value: `${Math.round(t.drillingDepthM)} m (drilling-depth target)`, basis: `${t.source}, ${t.date}, report ${t.reportReference}; approved by a verified reviewer` }
     : t && tDepth != null && tDepth > 0 && t.reviewVerified !== true
-      ? { slot: 'B', title: SLOT_TITLES.B, status: 'Professionally assessed', value: `${tInterval} (Reported drilling target — verification pending)`, basis: `Professionally assessed (document unverified): survey report supplied by the customer, ${t.hydrogeologist || t.source}${t.registrationNo ? ` (registration ${t.registrationNo}, as typed, not checked)` : ''}${t.company ? `, ${t.company}` : ''}, ${t.date || 'date not entered'}, report ${t.reportReference}. UNVERIFIED until checked against the original. Not a guaranteed depth.` }
+      // Re-review B1: unverified, so Indicative ("Professionally assessed" needs a verified reviewer).
+      ? { slot: 'B', title: SLOT_TITLES.B, status: 'Indicative', value: `${tInterval} (Reported drilling target — verification pending)`, basis: `Indicative (document unverified): survey report supplied by the customer, ${t.hydrogeologist || t.source}${t.registrationNo ? ` (registration ${t.registrationNo}, as typed, not checked)` : ''}${t.company ? `, ${t.company}` : ''}, ${t.date || 'date not entered'}, report ${t.reportReference}. UNVERIFIED until checked against the original. Not a guaranteed depth.` }
     : notYet('B', `the hydrogeologist's recommended drilling depth from a documented, reviewed survey report.${g.depth ? ' The survey entered gives the depth to the productive formation, which is not the drilling depth.' : ''}`);
 
   return [
@@ -220,7 +221,7 @@ export function evidenceRegister(result: AnalysisResult | null | undefined): Evi
   {
     const osm = r.osmWaterPoints as OsmWaterPointsRecord | undefined;
     out.push({ topic: 'OpenStreetMap water points', finding: osmWaterPointsLine(osm), status: osm?.status === 'found' ? 'Indicative' : 'Unknown',
-      source: 'OpenStreetMap contributors (ODbL 1.0), via the Overpass API', coverage: osm && osm.status !== 'unavailable' ? `Within ${osm.radiusKm} km of the site` : 'Not checked', date: 'This run',
+      source: osmSourceText(osm), coverage: osm && osm.status !== 'unavailable' ? `Within ${osm.radiusKm} km of the site` : 'Not checked', date: 'This run',
       assumptions: 'Volunteer-mapped points: most Kenyan boreholes are not mapped, and tagged depths or yields are not measurements. Neither a mapped point nor its absence says whether there is groundwater at this site.' });
   }
 
