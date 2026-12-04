@@ -718,19 +718,21 @@ export function middleware(request: NextRequest) {
   //
   //     WHAT. Every URL of these shapes answers 410 + X-Robots-Tag: noindex:
   //       F1 /sectors/<sector>/kenya/<county>
-  //       F2 /brands/<brand>/kenya/<county>    (8 with real clicks: one 301)
+  //       F2 /brands/<brand>/kenya/<county>
   //       F3 /kenya/<county>/<anything...>     (the 47 county hubs are untouched)
   //       F4 /locations/<place>, /locations/<place>/<service>
   //          EXCEPT the fifteen town pages in the sitemap (MAJOR_TOWN_SLUGS)
   //       F5 /<east-african-country>/<city>     (app/[country]/[city])
+  //       F6 /solutions/generators/<city>       (18 legacy pages, see below)
   //     Nothing in the sitemap matches; tests/regression/seo-template-410-
   //     2026-12-04.test.ts runs this middleware over all 433 sitemap URLs.
   //
   //     WHY 410 AND NOT 301. Redirecting doorway pages into real pages keeps the
   //     URLs alive in Google's view and consolidates their signals onto the
-  //     pages we need to rank (see guard 0b's 2026-09-29 note). Only the eight
-  //     brand x county URLs that earned real clicks in Search Console get a
-  //     single-hop 301 to their brand page, which is in the sitemap.
+  //     pages we need to rank (see guard 0b's 2026-09-29 note). Only the 24
+  //     template URLs that earned a real click in the Search Console Pages
+  //     export of 2026-12-04 get a single-hop 301 (TEMPLATE_REDIRECTS), each to
+  //     a sitemap URL that answers 200.
   //
   //     WHY HERE. Above every other guard and above the verified-crawler
   //     fast-path, so users and Googlebot get exactly the same answer. The route
@@ -745,10 +747,10 @@ export function middleware(request: NextRequest) {
   {
     const rawSegs = pathname.split('/').filter(Boolean);
     const first = (rawSegs[0] || '').toLowerCase();
+    const EA_COUNTRY_SLUGS = new Set(['uganda','tanzania','rwanda','south-sudan','drc','ethiopia','djibouti','eritrea','somaliland']);
     if (rawSegs.length >= 2 && (
       first === 'brands' || first === 'sectors' || first === 'kenya' || first === 'locations' ||
-      first === 'uganda' || first === 'tanzania' || first === 'rwanda' || first === 'south-sudan' ||
-      first === 'drc' || first === 'ethiopia' || first === 'djibouti' || first === 'eritrea' || first === 'somaliland'
+      first === 'solutions' || EA_COUNTRY_SLUGS.has(first)
     )) {
       const segs = rawSegs.map((s) => {
         try { return decodeURIComponent(s).toLowerCase(); } catch { return s.toLowerCase(); }
@@ -756,39 +758,64 @@ export function middleware(request: NextRequest) {
       // The fifteen town pages the sitemap publishes (lib/seo/majorTowns.ts).
       // Matched on the EXACT path, so these keep precisely today's behaviour.
       const KEEP_LOCATION_TOWNS = new Set(['thika','eldoret','malindi','kitale','naivasha','ruiru','juja','kikuyu','westlands','karen','ngong','ongata-rongai','mtwapa','nyali','diani']);
-      // Brand x county URLs with real Search Console clicks (the eight in
-      // lib/seo/templateIndexProtected.json). One hop, to a sitemap URL.
-      const BRAND_COUNTY_REDIRECTS: Record<string, string> = {
-        'caterpillar/kisii': '/brands/caterpillar',
-        'cummins/migori': '/brands/cummins',
-        'gesan/bomet': '/brands/gesan',
-        'himoinsa/nairobi': '/brands/himoinsa',
-        'honda/kisumu': '/brands/honda',
-        'perkins/narok': '/brands/perkins',
-        'weichai/mombasa': '/brands/weichai',
-        'weichai/nakuru': '/brands/weichai',
+      /*
+       * Every template URL with at least one click in the Search Console Pages
+       * export of 2026-12-04 (3 Sep - 2 Dec). One 301 hop each, to the closest
+       * page that is in the sitemap and answers 200: the brand page for a
+       * brand x county URL, the national service page for a place x service
+       * URL, the county hub for a county-named /locations page. Nothing else
+       * in these families is redirected.
+       */
+      const TEMPLATE_REDIRECTS: Record<string, string> = {
+        '/brands/caterpillar/kenya/kisii': '/brands/caterpillar',
+        '/brands/cummins/kenya/migori': '/brands/cummins',
+        '/brands/doosan/kenya/nairobi': '/brands/doosan',
+        '/brands/gesan/kenya/bomet': '/brands/gesan',
+        '/brands/himoinsa/kenya/nairobi': '/brands/himoinsa',
+        '/brands/honda/kenya/kisumu': '/brands/honda',
+        '/brands/perkins/kenya/narok': '/brands/perkins',
+        '/brands/volvo-penta/kenya/mombasa': '/brands/volvo-penta',
+        '/brands/weichai/kenya/mombasa': '/brands/weichai',
+        '/brands/weichai/kenya/nakuru': '/brands/weichai',
+        '/kenya/kakamega/generator-repairs': '/services/generator-repairs',
+        '/kenya/kilifi/kilifi-south/kilifi-south-central/ac-repair': '/services/ac-installation',
+        '/kenya/kilifi/malindi/pioneer-malindi-beach/ac-gas-refill': '/services/ac-installation',
+        '/kenya/kisii/plumbing-installation': '/services/plumbing',
+        '/kenya/machakos/machakos-town/machakos-town-central/generator-spare-parts': '/generators/spare-parts',
+        '/kenya/machakos/machakos-town/pioneer-machakos-town-trading-centre/generator-spare-parts': '/generators/spare-parts',
+        '/kenya/meru/motor-rewinding': '/services/motor-rewinding',
+        '/kenya/narok/generator-spare-parts': '/generators/spare-parts',
+        '/kenya/wajir/motor-rewinding': '/services/motor-rewinding',
+        '/locations/kilifi/motors': '/services/motor-rewinding',
+        '/locations/nairobi': '/kenya/nairobi',
+        '/locations/nakuru/spare-parts': '/generators/spare-parts',
+        '/locations/ruaraka/borehole': '/services/borehole-pumps',
+        '/locations/wamba/spare-parts': '/generators/spare-parts',
       };
       let family: string | null = null;
       if ((first === 'brands' || first === 'sectors') && segs.length === 4 && segs[2] === 'kenya') {
         family = first === 'brands' ? 'brand-county' : 'sector-county';
-        if (first === 'brands') {
-          const to = BRAND_COUNTY_REDIRECTS[`${segs[1]}/${segs[3]}`];
-          if (to) {
-            return NextResponse.redirect(new URL(to, request.url), {
-              status: 301,
-              headers: { 'X-Loc-Guard': 'template-brand-county-301' },
-            });
-          }
-        }
       } else if (first === 'kenya' && segs.length >= 3) {
         family = 'kenya-county-subpage';
       } else if (first === 'locations' && (segs.length === 2 || segs.length === 3)) {
         const kept = rawSegs.length === 2 && KEEP_LOCATION_TOWNS.has(rawSegs[1]);
         if (!kept) family = segs.length === 2 ? 'location-town' : 'location-town-service';
-      } else if (first !== 'brands' && first !== 'sectors' && first !== 'kenya' && first !== 'locations' && segs.length === 2) {
+      } else if (first === 'solutions' && segs.length === 3 && segs[1] === 'generators') {
+        // F6: the 18 legacy /solutions/generators/<city> pages. They used to
+        // 301 (next.config) to /kenya/<county>/generators, which is now 410;
+        // answering 410 here makes it one response instead of a chain.
+        family = 'legacy-solutions-generators-city';
+      } else if (EA_COUNTRY_SLUGS.has(first) && segs.length === 2) {
         family = 'east-africa-city';
       }
       if (family) {
+        const to = TEMPLATE_REDIRECTS['/' + segs.join('/')];
+        if (to) {
+          return NextResponse.redirect(new URL(to, request.url), {
+            status: 301,
+            headers: { 'X-Loc-Guard': `template-${family}-301` },
+          });
+        }
         return new NextResponse(
           '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page removed | EmersonEIMS</title><style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0f14;color:#e8edf2;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}main{max-width:520px}h1{font-size:1.6rem;margin:0 0 .5rem}p{line-height:1.5;color:#b8c2cc}a{color:#f5b301}ul{padding-left:1.1rem;line-height:1.9}</style></head><body><main><h1>This page has been removed</h1><p>This address is no longer part of emersoneims.com.</p><ul><li><a href="/services">Our services</a></li><li><a href="/kenya">Areas we serve in Kenya</a></li><li><a href="/">Home page</a></li><li><a href="/contact">Contact us</a> or call <a href="tel:+254768860665">0768 860 665</a></li></ul></main></body></html>',
           {

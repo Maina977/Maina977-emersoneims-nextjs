@@ -10,10 +10,12 @@
  * plan steps P1-P4 (owner approved steps 1-3 on 2026-12-04).
  *
  *   F1 /sectors/<sector>/kenya/<county>   410
- *   F2 /brands/<brand>/kenya/<county>     410; 8 URLs with real clicks -> 301
+ *   F2 /brands/<brand>/kenya/<county>     410
  *   F3 /kenya/<county>/<anything...>      410 (county hubs untouched)
  *   F4 /locations/<place>[/<service>]     410, except the 15 sitemap towns
  *   F5 /<east-african-country>/<city>     410
+ *   F6 /solutions/generators/<city>       410 (18 legacy pages)
+ * Any of these with a Search Console click (TEMPLATE_REDIRECTS) -> one 301.
  */
 
 /** lib/seo/majorTowns.ts MAJOR_TOWN_SLUGS: the only /locations pages kept. */
@@ -22,17 +24,43 @@ export const KEEP_LOCATION_TOWNS = [
   'westlands', 'karen', 'ngong', 'ongata-rongai', 'mtwapa', 'nyali', 'diani',
 ];
 
-/** The eight brand x county URLs with Search Console clicks: one 301 hop each. */
-export const BRAND_COUNTY_REDIRECTS = {
+/**
+ * Every template URL with at least one click in the Search Console Pages
+ * export of 2026-12-04: one 301 hop each to the closest 200 sitemap URL.
+ * Same literal as TEMPLATE_REDIRECTS in middleware guard 0-T.
+ */
+export const TEMPLATE_REDIRECTS = {
   '/brands/caterpillar/kenya/kisii': '/brands/caterpillar',
   '/brands/cummins/kenya/migori': '/brands/cummins',
+  '/brands/doosan/kenya/nairobi': '/brands/doosan',
   '/brands/gesan/kenya/bomet': '/brands/gesan',
   '/brands/himoinsa/kenya/nairobi': '/brands/himoinsa',
   '/brands/honda/kenya/kisumu': '/brands/honda',
   '/brands/perkins/kenya/narok': '/brands/perkins',
+  '/brands/volvo-penta/kenya/mombasa': '/brands/volvo-penta',
   '/brands/weichai/kenya/mombasa': '/brands/weichai',
   '/brands/weichai/kenya/nakuru': '/brands/weichai',
+  '/kenya/kakamega/generator-repairs': '/services/generator-repairs',
+  '/kenya/kilifi/kilifi-south/kilifi-south-central/ac-repair': '/services/ac-installation',
+  '/kenya/kilifi/malindi/pioneer-malindi-beach/ac-gas-refill': '/services/ac-installation',
+  '/kenya/kisii/plumbing-installation': '/services/plumbing',
+  '/kenya/machakos/machakos-town/machakos-town-central/generator-spare-parts': '/generators/spare-parts',
+  '/kenya/machakos/machakos-town/pioneer-machakos-town-trading-centre/generator-spare-parts': '/generators/spare-parts',
+  '/kenya/meru/motor-rewinding': '/services/motor-rewinding',
+  '/kenya/narok/generator-spare-parts': '/generators/spare-parts',
+  '/kenya/wajir/motor-rewinding': '/services/motor-rewinding',
+  '/locations/kilifi/motors': '/services/motor-rewinding',
+  '/locations/nairobi': '/kenya/nairobi',
+  '/locations/nakuru/spare-parts': '/generators/spare-parts',
+  '/locations/ruaraka/borehole': '/services/borehole-pumps',
+  '/locations/wamba/spare-parts': '/generators/spare-parts',
 };
+
+/** The 18 legacy /solutions/generators/<city> pages (F6), slugs as published. */
+export const LEGACY_SOLUTIONS_GENERATOR_CITIES = [
+  'eldoret', 'kajiado', 'kakamega', 'kericho', 'kiambu', 'kilifi', 'kirinyag', 'kisumu', 'lamu',
+  'machakos', 'makueni', 'mombasa', 'murang', 'nairobi', 'nakuru', 'nyeri', 'taita-taveta', 'thika',
+];
 
 /** lib/data/east-africa-locations.ts country slugs (app/[country]/[city]). */
 export const EA_COUNTRY_SLUGS = [
@@ -54,20 +82,20 @@ export function classifyTemplatePath(pathname) {
     try { return decodeURIComponent(s).toLowerCase(); } catch { return s.toLowerCase(); }
   });
   const first = segs[0];
+  const key = '/' + segs.join('/');
+  const done = (family) => (TEMPLATE_REDIRECTS[key]
+    ? { family, action: 'redirect', to: TEMPLATE_REDIRECTS[key] }
+    : { family, action: 'gone' });
   if ((first === 'brands' || first === 'sectors') && segs.length === 4 && segs[2] === 'kenya') {
-    if (first === 'brands') {
-      const to = BRAND_COUNTY_REDIRECTS[`/brands/${segs[1]}/kenya/${segs[3]}`];
-      if (to) return { family: 'brand-county', action: 'redirect', to };
-      return { family: 'brand-county', action: 'gone' };
-    }
-    return { family: 'sector-county', action: 'gone' };
+    return done(first === 'brands' ? 'brand-county' : 'sector-county');
   }
-  if (first === 'kenya' && segs.length >= 3) return { family: 'kenya-county-subpage', action: 'gone' };
+  if (first === 'kenya' && segs.length >= 3) return done('kenya-county-subpage');
   if (first === 'locations' && (segs.length === 2 || segs.length === 3)) {
     if (rawSegs.length === 2 && KEEP.has(rawSegs[1])) return { family: 'location-town', action: 'keep' };
-    return { family: segs.length === 2 ? 'location-town' : 'location-town-service', action: 'gone' };
+    return done(segs.length === 2 ? 'location-town' : 'location-town-service');
   }
-  if (EA.has(first) && segs.length === 2) return { family: 'east-africa-city', action: 'gone' };
+  if (first === 'solutions' && segs.length === 3 && segs[1] === 'generators') return done('legacy-solutions-generators-city');
+  if (EA.has(first) && segs.length === 2) return done('east-africa-city');
   return null;
 }
 

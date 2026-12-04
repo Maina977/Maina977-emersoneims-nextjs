@@ -7,7 +7,7 @@
  *      browser and for Googlebot alike.
  *   2. Every URL of every family, enumerated from the same registries the
  *      routes build from, answers 410 + X-Robots-Tag: noindex, apart from the
- *      fifteen sitemap towns (kept) and eight brand x county URLs with real
+ *      fifteen sitemap towns (kept) and the 24 template URLs with real
  *      Search Console clicks (one 301 hop to a sitemap URL).
  *   3. The 775 template URLs in the 2026-12-04 Search Console Pages export
  *      answer 410 or the single 301 (or are one of the kept sitemap towns).
@@ -27,7 +27,8 @@ import {
   classifyTemplatePath,
   isRemovedTemplatePath,
   KEEP_LOCATION_TOWNS,
-  BRAND_COUNTY_REDIRECTS,
+  TEMPLATE_REDIRECTS,
+  LEGACY_SOLUTIONS_GENERATOR_CITIES,
   EA_COUNTRY_SLUGS,
 } from '../../scripts/template-410-families.mjs';
 import { readAllowlist } from '../../scripts/kenya-guard.mjs';
@@ -44,6 +45,12 @@ const MW_SRC = fs.readFileSync(path.join(ROOT, 'middleware.ts'), 'utf8');
 
 const SITEMAP_PATHS = readLines('sitemap-paths.txt');
 const GSC_TEMPLATE_PATHS = readLines('gsc-template-paths.txt');
+/** "path,clicks" for every template-family URL with clicks > 0 in Pages.csv (2026-12-04 export). */
+const GSC_TEMPLATE_CLICKED = readLines('gsc-template-clicked.txt').map((l) => {
+  const [p, c] = l.split(',');
+  return { path: p, clicks: Number(c) };
+});
+const REDIRECTS = TEMPLATE_REDIRECTS as Record<string, string>;
 
 const UAS = {
   browser: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
@@ -66,12 +73,30 @@ beforeAll(async () => {
   middleware = (await import('@/middleware')).middleware as unknown as MW;
 });
 
+/** 410 + noindex, or, for a URL with Search Console clicks, one 301 hop to a 200 sitemap URL. */
 function expectGone(p: string) {
+  if (REDIRECTS[p]) {
+    expectSingleHop(p, REDIRECTS[p]);
+    return;
+  }
   for (const [who, ua] of Object.entries(UAS)) {
     const res = call(p, ua);
     expect(res.status, `${who} ${p}`).toBe(410);
     expect(res.headers.get('X-Robots-Tag'), `${who} ${p}`).toBe('noindex');
     expect(res.headers.get('location'), `${who} ${p}`).toBeNull();
+  }
+}
+
+function expectSingleHop(from: string, to: string) {
+  expect(SITEMAP_PATHS, `${to} must be a sitemap URL`).toContain(to);
+  for (const [who, ua] of Object.entries(UAS)) {
+    const res = call(from, ua);
+    expect(res.status, `${who} ${from}`).toBe(301);
+    expect(new URL(res.headers.get('location')!).pathname, `${who} ${from}`).toBe(to);
+    // Single hop: the target itself passes straight through to the page.
+    const next = call(to, ua);
+    expect(next.status, `${who} ${to}`).toBe(200);
+    expect(next.headers.get('x-middleware-next'), `${who} ${to}`).toBe('1');
   }
 }
 
@@ -129,6 +154,8 @@ describe('sitemap URLs are untouched', () => {
 
 describe('template families answer 410 Gone (guard 0-T)', () => {
   const fam = familyUrls();
+  const legacySolutions = LEGACY_SOLUTIONS_GENERATOR_CITIES.map((c: string) => `/solutions/generators/${c}`);
+  const allFamilyUrls = () => [...fam.sectorCounty, ...fam.brandCounty, ...fam.kenyaSub, ...fam.towns, ...fam.townService, ...fam.eaCity, ...legacySolutions];
 
   it('family sizes match the diagnosis (C.1)', () => {
     expect(fam.sectorCounty.length).toBe(1269);
@@ -137,40 +164,36 @@ describe('template families answer 410 Gone (guard 0-T)', () => {
     expect(fam.towns.length).toBe(567);
     expect(fam.townService.length).toBe(208);
     expect(fam.eaCity.length).toBe(68);
+    expect(legacySolutions.length).toBe(18);
   });
 
   it('F1 sector x county: all 1,269 answer 410', () => {
     fam.sectorCounty.forEach(expectGone);
+    expect(fam.sectorCounty.filter((p) => REDIRECTS[p])).toEqual([]);
   });
 
-  it('F2 brand x county: 791 answer 410, the 8 with clicks 301 once to their brand page', () => {
-    const redirects = Object.keys(BRAND_COUNTY_REDIRECTS);
-    expect(redirects.length).toBe(8);
-    for (const p of fam.brandCounty) {
-      if (redirects.includes(p)) continue;
-      expectGone(p);
-    }
-    for (const [from, to] of Object.entries(BRAND_COUNTY_REDIRECTS)) {
-      expect(fam.brandCounty).toContain(from);
-      expect(SITEMAP_PATHS, `${to} must be a sitemap URL`).toContain(to);
-      for (const ua of Object.values(UAS)) {
-        const res = call(from, ua);
-        expect(res.status, from).toBe(301);
-        expect(new URL(res.headers.get('location')!).pathname, from).toBe(to);
-        // Single hop: the target itself passes straight through.
-        const next = call(to, ua);
-        expect(next.status, to).toBe(200);
-        expect(next.headers.get('x-middleware-next'), to).toBe('1');
-      }
-    }
+  it('F2 brand x county: 789 answer 410, the 10 with clicks 301 once to their brand page', () => {
+    fam.brandCounty.forEach(expectGone);
+    const redirected = fam.brandCounty.filter((p) => REDIRECTS[p]);
+    expect(redirected.length).toBe(10);
+    for (const p of redirected) expect(REDIRECTS[p]).toBe('/brands/' + p.split('/')[2]);
   });
 
-  it('the eight redirects are exactly the brand x county URLs in templateIndexProtected.json', async () => {
-    const protectedList = (await import('@/lib/seo/templateIndexProtected.json')).default as string[];
-    expect(protectedList.filter((p) => /^\/brands\/[^/]+\/kenya\//.test(p)).sort()).toEqual(Object.keys(BRAND_COUNTY_REDIRECTS).sort());
+  it('every template URL with a click in the Pages export redirects once; no other URL is redirected', () => {
+    const clicked = GSC_TEMPLATE_CLICKED.filter((r) => classifyTemplatePath(r.path)?.action !== 'keep');
+    expect(clicked.length).toBe(24);
+    expect(clicked.every((r) => r.clicks > 0)).toBe(true);
+    expect(clicked.map((r) => r.path).sort()).toEqual(Object.keys(REDIRECTS).sort());
+    for (const [from, to] of Object.entries(REDIRECTS)) expectSingleHop(from, to);
+    // The 8 brand x county URLs of templateIndexProtected.json are among them.
+    return import('@/lib/seo/templateIndexProtected.json').then((m) => {
+      const protectedBrand = (m.default as string[]).filter((p) => p.startsWith('/brands/') && p.includes('/kenya/'));
+      expect(protectedBrand.length).toBe(8);
+      for (const p of protectedBrand) expect(REDIRECTS[p], p).toBeTruthy();
+    });
   });
 
-  it('F3 /kenya/<county>/<...>: all 2,978 formerly allowlisted sub-pages and the deeper tiers answer 410; the 47 hubs pass', () => {
+  it('F3 /kenya/<county>/<...>: all 2,978 formerly allowlisted sub-pages and the deeper tiers answer 410 (or one 301); the 47 hubs pass', () => {
     fam.kenyaSub.forEach(expectGone);
     ['/kenya/kilifi/malindi/pioneer-malindi-beach/ac-gas-refill', '/kenya/nairobi/zzz', '/kenya/nairobi/westlands/generators'].forEach(expectGone);
     for (const c of fam.counties) {
@@ -179,15 +202,15 @@ describe('template families answer 410 Gone (guard 0-T)', () => {
     }
   });
 
-  it('F4 /locations: 552 towns and 208 town x service answer 410; the 15 sitemap towns pass', () => {
+  it('F4 /locations: 551 towns and 208 town x service answer 410 (clicked ones 301); the 15 sitemap towns pass', () => {
     const keep = new Set(KEEP_LOCATION_TOWNS.map((t) => `/locations/${t}`));
     let gone = 0;
     for (const p of fam.towns) {
       if (keep.has(p)) continue;
       expectGone(p);
-      gone++;
+      if (!REDIRECTS[p]) gone++;
     }
-    expect(gone).toBe(552);
+    expect(gone).toBe(551);
     fam.townService.forEach(expectGone);
     for (const t of KEEP_LOCATION_TOWNS) {
       expectGone(`/locations/${t}/generators`);
@@ -201,6 +224,13 @@ describe('template families answer 410 Gone (guard 0-T)', () => {
     for (const p of ['/east-africa', '/east-africa/tanzania', '/east-africa/uganda', '/east-africa/rwanda']) {
       expect(call(p, UAS.googlebot).status, p).toBe(200);
     }
+  });
+
+  it('F6 the 18 legacy /solutions/generators/<city> pages answer 410 in one response; every route folder is covered', () => {
+    legacySolutions.forEach(expectGone);
+    const folders = fs.readdirSync(path.join(ROOT, 'app', 'solutions', 'generators'), { withFileTypes: true })
+      .filter((e) => e.isDirectory()).map((e) => e.name).sort();
+    expect(folders).toEqual([...LEGACY_SOLUTIONS_GENERATOR_CITIES].sort());
   });
 
   it('the hubs of the families keep answering as before', () => {
@@ -227,27 +257,57 @@ describe('template families answer 410 Gone (guard 0-T)', () => {
       }
       tally[c.action] = (tally[c.action] ?? 0) + 1;
     }
-    expect(tally).toEqual({ gone: 762, redirect: 8, keep: 5 });
+    expect(tally).toEqual({ gone: 746, redirect: 24, keep: 5 });
   });
 
   it('middleware and scripts/template-410-families.mjs agree on every family URL', () => {
-    const all = [...fam.sectorCounty, ...fam.brandCounty, ...fam.kenyaSub, ...fam.towns, ...fam.townService, ...fam.eaCity];
     const disagree: string[] = [];
-    for (const p of all) {
+    for (const p of allFamilyUrls()) {
       const c = classifyTemplatePath(p);
       const r = call(p, UAS.googlebot);
       const mw = r.status === 410 ? 'gone' : r.status === 301 ? 'redirect' : 'keep';
       if (!c || c.action !== mw) disagree.push(`${p} script=${c?.action} middleware=${mw}`);
+      if (mw === 'redirect' && new URL(r.headers.get('location')!).pathname !== c?.to) disagree.push(`${p} target`);
     }
     expect(disagree).toEqual([]);
   });
 
-  it('servable template-family URLs are a subset of the sitemap (15 of 5,889)', () => {
-    const all = [...fam.sectorCounty, ...fam.brandCounty, ...fam.kenyaSub, ...fam.towns, ...fam.townService, ...fam.eaCity];
-    expect(all.length).toBe(5889);
+  it('servable template-family URLs are a subset of the sitemap (15 of 5,907)', () => {
+    const all = allFamilyUrls();
+    expect(all.length).toBe(5907);
     const servable = all.filter((p) => call(p, UAS.googlebot).status === 200);
     expect(servable.length).toBe(15);
     expect(servable.filter((p) => !SITEMAP_PATHS.includes(p))).toEqual([]);
+  });
+});
+
+describe('no redirect lands on a removed URL, and none bypasses guard 0-T', () => {
+  /*
+   * next.config redirects run BEFORE middleware, so a next.config redirect
+   * whose SOURCE is in a family would bypass guard 0-T, and one whose
+   * DESTINATION is in a family is a chain ending in a 410.
+   */
+  const cfg = fs.readFileSync(path.join(ROOT, 'next.config.ts'), 'utf8');
+  const literal = (key: string) =>
+    [...cfg.matchAll(new RegExp(`${key}:\\s*['"\`]([^'"\`]+)['"\`]`, 'g'))].map((m) => m[1]);
+
+  it('no next.config redirect destination is a removed template URL', () => {
+    const dests = literal('destination');
+    expect(dests.length).toBeGreaterThan(100);
+    expect(dests.filter((d) => isRemovedTemplatePath(d.replace(/:[a-z]+\*?/gi, 'x')))).toEqual([]);
+  });
+
+  it('no next.config redirect source is in a removed family', () => {
+    const sources = literal('source');
+    expect(sources.filter((s) => isRemovedTemplatePath(s.replace(/:[a-z]+\*?/gi, 'x')))).toEqual([]);
+  });
+
+  it('every middleware redirect target in guard 0-T is a 200 sitemap URL', () => {
+    for (const to of Object.values(REDIRECTS)) expect(SITEMAP_PATHS).toContain(to);
+    // The middleware literal and the script literal are the same map.
+    const block = MW_SRC.slice(MW_SRC.indexOf('const TEMPLATE_REDIRECTS'), MW_SRC.indexOf('let family'));
+    const pairs = [...block.matchAll(/'(\/[^']+)': '(\/[^']+)'/g)].map((m) => [m[1], m[2]]);
+    expect(Object.fromEntries(pairs)).toEqual(REDIRECTS);
   });
 });
 
@@ -353,7 +413,10 @@ describe('no internal link points at a removed URL', () => {
       })(path.join(ROOT, top));
     }
     return out.filter((f) =>
-      !UNREACHABLE.includes(f) && !ONLY_USED_BY_UNREACHABLE.includes(f) && !f.startsWith('app/api/') && f !== 'app/sitemap.ts');
+      !UNREACHABLE.includes(f) && !ONLY_USED_BY_UNREACHABLE.includes(f) && !f.startsWith('app/api/') && f !== 'app/sitemap.ts' &&
+      // F6: every page under /solutions/generators is unreachable (the index
+      // 301s to /generators in next.config, the 18 city pages answer 410).
+      !f.startsWith('app/solutions/generators/'));
   }
 
   /** Components imported only by the unreachable routes above (asserted below). */

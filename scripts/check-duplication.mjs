@@ -68,13 +68,14 @@ const SIMILARITY_WARN = 65;
 {
   const mw = existsSync('middleware.ts') ? readFileSync('middleware.ts', 'utf8') : '';
   const start = mw.indexOf('// 0-T. TEMPLATE ROUTE FAMILIES');
-  const block = start >= 0 ? mw.slice(start, start + 12000) : '';
+  const end = start >= 0 ? mw.indexOf('// 0a-pre.', start) : -1;
+  const block = start >= 0 ? mw.slice(start, end > start ? end : start + 20000) : '';
   const problems = [];
   if (!block) problems.push('guard 0-T is missing from middleware.ts');
   else {
     if (!/status: 410/.test(block)) problems.push('guard 0-T no longer answers 410');
     if (!/'X-Robots-Tag': 'noindex'/.test(block)) problems.push('guard 0-T no longer sends X-Robots-Tag: noindex');
-    for (const shape of ["first === 'brands'", "first === 'sectors'", "first === 'kenya'", "first === 'locations'", "'east-africa-city'"]) {
+    for (const shape of ["first === 'brands'", "first === 'sectors'", "first === 'kenya'", "first === 'locations'", "'east-africa-city'", "'legacy-solutions-generators-city'"]) {
       if (!block.includes(shape)) problems.push(`guard 0-T no longer covers ${shape}`);
     }
     // Guard 0-T must run before any other routing decision, including the
