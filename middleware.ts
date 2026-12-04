@@ -750,7 +750,7 @@ export function middleware(request: NextRequest) {
     const EA_COUNTRY_SLUGS = new Set(['uganda','tanzania','rwanda','south-sudan','drc','ethiopia','djibouti','eritrea','somaliland']);
     if (rawSegs.length >= 2 && (
       first === 'brands' || first === 'sectors' || first === 'kenya' || first === 'locations' ||
-      first === 'solutions' || EA_COUNTRY_SLUGS.has(first)
+      first === 'solutions' || first === 'solution' || EA_COUNTRY_SLUGS.has(first)
     )) {
       const segs = rawSegs.map((s) => {
         try { return decodeURIComponent(s).toLowerCase(); } catch { return s.toLowerCase(); }
@@ -798,9 +798,13 @@ export function middleware(request: NextRequest) {
       } else if (first === 'kenya' && segs.length >= 3) {
         family = 'kenya-county-subpage';
       } else if (first === 'locations' && (segs.length === 2 || segs.length === 3)) {
-        const kept = rawSegs.length === 2 && KEEP_LOCATION_TOWNS.has(rawSegs[1]);
+        // Lower-cased, so /locations/Thika is not 410 (it falls through to
+        // the existing guards exactly as before).
+        const kept = segs.length === 2 && KEEP_LOCATION_TOWNS.has(segs[1]);
         if (!kept) family = segs.length === 2 ? 'location-town' : 'location-town-service';
-      } else if (first === 'solutions' && segs.length === 3 && segs[1] === 'generators') {
+      } else if ((first === 'solutions' || first === 'solution') && segs.length === 3 && segs[1] === 'generators') {
+        // /solution/generators/<city> (legacy singular) is excluded from the
+        // /solution/:path redirect in next.config so it is answered here too.
         // F6: the 18 legacy /solutions/generators/<city> pages. They used to
         // 301 (next.config) to /kenya/<county>/generators, which is now 410;
         // answering 410 here makes it one response instead of a chain.
@@ -824,6 +828,8 @@ export function middleware(request: NextRequest) {
               'X-Robots-Tag': 'noindex',
               'Content-Type': 'text/html; charset=utf-8',
               'X-Loc-Guard': `template-gone-${family}`,
+              // Short edge cache: cheap for repeat crawls, quick to undo.
+              'Cache-Control': 'public, max-age=0, s-maxage=3600',
             },
           },
         );

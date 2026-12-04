@@ -861,9 +861,15 @@ const nextConfig: NextConfig = {
         destination,
         permanent: true,
       })),
+      /*
+       * /solution/generators/<city> is EXCLUDED here (negative lookahead,
+       * 2026-12-04) so middleware guard 0-T can answer it 410 Gone directly:
+       * passing it on to /solutions/generators/<city>, which is itself 410,
+       * would be a chain. Bare /solution keeps its own redirect above.
+       */
       {
-        source: '/solution/:path*',
-        destination: '/solutions/:path*',
+        source: '/solution/:path((?!generators/).*)',
+        destination: '/solutions/:path',
         permanent: true,
       },
       // Legacy URL redirects

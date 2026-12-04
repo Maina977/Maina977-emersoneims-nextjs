@@ -128,7 +128,7 @@ describe('sitemap URLs are untouched', () => {
     const sitemap = (await import('@/app/sitemap')).default;
     const now = sitemap().map((e) => new URL(e.url).pathname.replace(/(.)\/$/, '$1'));
     expect(new Set(now)).toEqual(new Set(SITEMAP_PATHS));
-  });
+  }, 30_000); // importing app/sitemap pulls in the whole content registry
 
   it('no sitemap URL is in a removed family; the 15 kept towns are exactly the sitemap towns', () => {
     expect(SITEMAP_PATHS.filter(isRemovedTemplatePath)).toEqual([]);
@@ -233,6 +233,24 @@ describe('template families answer 410 Gone (guard 0-T)', () => {
     expect(folders).toEqual([...LEGACY_SOLUTIONS_GENERATOR_CITIES].sort());
   });
 
+  it('the legacy singular /solution/generators/<city> answers 410 directly (no chain via /solutions)', () => {
+    LEGACY_SOLUTIONS_GENERATOR_CITIES.forEach((c: string) => expectGone(`/solution/generators/${c}`));
+  });
+
+  it('a kept town in another letter case is not 410 (it falls through to the existing guards)', () => {
+    for (const p of ['/locations/Thika', '/locations/RUIRU', '/locations/Ongata-Rongai']) {
+      expect(classifyTemplatePath(p)?.action, p).toBe('keep');
+      for (const ua of Object.values(UAS)) expect(call(p, ua).status, p).not.toBe(410);
+    }
+  });
+
+  it('the 410 carries a short edge cache, the same for browsers and Googlebot', () => {
+    for (const ua of Object.values(UAS)) {
+      const r = call('/sectors/hotels/kenya/kericho', ua);
+      expect(r.headers.get('Cache-Control')).toBe('public, max-age=0, s-maxage=3600');
+    }
+  });
+
   it('the hubs of the families keep answering as before', () => {
     for (const p of ['/brands', '/sectors', '/kenya', '/locations', ...fam.brands.map((b) => `/brands/${b}`), ...fam.sectors.map((s) => `/sectors/${s}`)]) {
       expect(call(p, UAS.browser).status, p).toBe(200);
@@ -300,6 +318,16 @@ describe('no redirect lands on a removed URL, and none bypasses guard 0-T', () =
   it('no next.config redirect source is in a removed family', () => {
     const sources = literal('source');
     expect(sources.filter((s) => isRemovedTemplatePath(s.replace(/:[a-z]+\*?/gi, 'x')))).toEqual([]);
+  });
+
+  it('the /solution/:path redirect skips /solution/generators/<city> and still covers everything else', async () => {
+    // Next's own matcher for next.config redirects.
+    const { getPathMatch } = await import('next/dist/shared/lib/router/utils/path-match');
+    const sources = literal('source').filter((s) => s.startsWith('/solution/:path') || s === '/solution');
+    expect(sources.sort()).toEqual(['/solution', '/solution/:path((?!generators/).*)']);
+    const matches = (p: string) => sources.some((s) => getPathMatch(s, { removeUnnamedParams: true, strict: true })(p) !== false);
+    for (const c of LEGACY_SOLUTIONS_GENERATOR_CITIES) expect(matches(`/solution/generators/${c}`), c).toBe(false);
+    for (const p of ['/solution', '/solution/foo', '/solution/foo/bar', '/solution/generators-x/y']) expect(matches(p), p).toBe(true);
   });
 
   it('every middleware redirect target in guard 0-T is a 200 sitemap URL', () => {

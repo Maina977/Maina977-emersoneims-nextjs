@@ -91,10 +91,10 @@ export function classifyTemplatePath(pathname) {
   }
   if (first === 'kenya' && segs.length >= 3) return done('kenya-county-subpage');
   if (first === 'locations' && (segs.length === 2 || segs.length === 3)) {
-    if (rawSegs.length === 2 && KEEP.has(rawSegs[1])) return { family: 'location-town', action: 'keep' };
+    if (segs.length === 2 && KEEP.has(segs[1])) return { family: 'location-town', action: 'keep' };
     return done(segs.length === 2 ? 'location-town' : 'location-town-service');
   }
-  if (first === 'solutions' && segs.length === 3 && segs[1] === 'generators') return done('legacy-solutions-generators-city');
+  if ((first === 'solutions' || first === 'solution') && segs.length === 3 && segs[1] === 'generators') return done('legacy-solutions-generators-city');
   if (EA.has(first) && segs.length === 2) return done('east-africa-city');
   return null;
 }

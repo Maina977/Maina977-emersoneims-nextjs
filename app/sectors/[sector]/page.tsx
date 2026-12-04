@@ -176,7 +176,7 @@ export default async function SectorPage({ params }: Props) {
       <section className="py-16 border-t border-white/5">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-white mb-8 text-center">
-            Find {sector.name} Power Solutions in Kenya
+            Areas we serve
           </h2>
           {/*
             The 10-county grid that linked /sectors/<sector>/kenya/<county> was

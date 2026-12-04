@@ -218,7 +218,7 @@ export default async function BrandPage({ params }: Props) {
       <section className="py-16 border-t border-white/5">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-white mb-8 text-center">
-            Find {brand.name} Generators in Kenya
+            Areas we serve
           </h2>
           {/*
             The 10-county grid that linked /brands/<brand>/kenya/<county> was
