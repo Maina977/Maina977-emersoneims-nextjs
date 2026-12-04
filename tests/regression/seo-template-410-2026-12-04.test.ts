@@ -127,7 +127,11 @@ describe('sitemap URLs are untouched', () => {
     expect(SITEMAP_PATHS.length).toBe(433);
     const sitemap = (await import('@/app/sitemap')).default;
     const now = sitemap().map((e) => new URL(e.url).pathname.replace(/(.)\/$/, '$1'));
-    expect(new Set(now)).toEqual(new Set(SITEMAP_PATHS));
+    // Real pages added since the fixture was taken, each reviewed on its own
+    // (the fixture stays the 2026-12-04 record). None is a template family.
+    const ADDED_SINCE_FIXTURE = ['/service-network']; // owner-approved 2026-12-05
+    expect(ADDED_SINCE_FIXTURE.filter(isRemovedTemplatePath)).toEqual([]);
+    expect(new Set(now)).toEqual(new Set([...SITEMAP_PATHS, ...ADDED_SINCE_FIXTURE]));
   }, 30_000); // importing app/sitemap pulls in the whole content registry
 
   it('no sitemap URL is in a removed family; the 15 kept towns are exactly the sitemap towns', () => {

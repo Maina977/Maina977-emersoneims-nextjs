@@ -14,6 +14,12 @@ export const RESPONSE_NAIROBI_SHORT = '<4 h Nairobi metro';
 export const RESPONSE_ELSEWHERE = 'Other counties by mobile workshop — response time depends on distance';
 export const RESPONSE_ELSEWHERE_SHORT = 'By mobile workshop — depends on distance';
 export const RESPONSE_SUMMARY = `${RESPONSE_NAIROBI}; other counties by mobile workshop, time depends on distance.`;
+/**
+ * The nationwide window, owner-confirmed 2026-12-04: "3-12 hours, always under
+ * 12 hours", consistent with under 4 hours in the Nairobi metro. Used by
+ * /service-network and the county coverage line (lib/business/serviceNetwork.ts).
+ */
+export const RESPONSE_KENYA_WINDOW = 'on site within 3–12 hours';
 export const RESPONSE_ABROAD = 'Confirmed when you call — depends on location';
 /** What a visitor is told after sending a form. No promised hour count. */
 export const CALLBACK_PROMISE = 'Our team will contact you shortly.';

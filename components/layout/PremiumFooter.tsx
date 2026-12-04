@@ -179,6 +179,7 @@ const FOOTER_LINKS = {
   ],
   serviceAreas: [
     { label: 'All Kenya — 47 Counties', href: '/kenya' },
+    { label: 'Nationwide Service Network', href: '/service-network' },
     { label: 'Nairobi', href: '/kenya/nairobi' },
     { label: 'Mombasa', href: '/kenya/mombasa' },
     { label: 'Kisumu', href: '/kenya/kisumu' },

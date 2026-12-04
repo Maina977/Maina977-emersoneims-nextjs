@@ -9,6 +9,12 @@ import LocationEnquiry from '@/components/seo/LocationEnquiry';
 import LocationProof from '@/components/seo/LocationProof';
 import { SEO_SERVICES } from '@/lib/data/seo-services';
 import { CORE_SERVICE_SLUGS, COUNTY_SERVICE_SLUGS } from '@/lib/seo/kenyaIndexable';
+import { RESPONSE_KENYA_WINDOW } from '@/lib/business/responseTime';
+import {
+  COMMAND_CENTRE_DISPLAY,
+  COMMAND_CENTRE_TEL,
+  serviceRegionForCounty,
+} from '@/lib/business/serviceNetwork';
 
 type Props = {
   params: Promise<{ county: string }>;
@@ -157,6 +163,8 @@ export default async function CountyPage({ params }: Props) {
     notFound();
   }
 
+  const serviceRegion = serviceRegionForCounty(county.slug);
+
   // Get neighboring counties (same region)
   const neighboringCounties = KENYA_LOCATIONS
     .filter(c => c.region === county.region && c.slug !== county.slug)
@@ -245,6 +253,31 @@ export default async function CountyPage({ params }: Props) {
             </a>
           </div>
         </div>
+
+        {/*
+          COVERAGE LINE (owner-confirmed 2026-12-04, approved 2026-12-05).
+          One sentence, deliberately: it is the same on 47 sibling pages, so
+          it must stay small enough not to raise their overlap (compliance
+          gate rule 2; measured in tests/regression/county-coverage-overlap-
+          2026-12-05.test.tsx). The detail lives once, on /service-network.
+          Partner workshop names are not published.
+        */}
+        {serviceRegion && (
+          <aside
+            data-coverage-line=""
+            className="mb-12 max-w-3xl mx-auto text-center text-sm text-gray-300 rounded-xl bg-white/5 border border-white/10 px-4 py-3"
+          >
+            Served by our {serviceRegion} mobile workshop · partner workshop in {county.name} County
+            · {RESPONSE_KENYA_WINDOW} · 24-hour command centre{' '}
+            <a href={`tel:${COMMAND_CENTRE_TEL}`} className="text-amber-400 hover:underline">
+              {COMMAND_CENTRE_DISPLAY}
+            </a>
+            .{' '}
+            <Link href="/service-network" className="text-amber-400 hover:underline">
+              How our service network works
+            </Link>
+          </aside>
+        )}
 
         {/*
           Per-county engineering. This is the section that makes the 47 county

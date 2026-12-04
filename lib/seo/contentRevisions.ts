@@ -55,6 +55,9 @@ export const CONTENT_REVISIONS: Readonly<Record<string, string>> = {
   sectors: '2026-09-27',
   brands: '2026-09-21',
   'repair-centre': '2026-07-30',
+  // A single page, first published with the owner's approval of 2026-12-05.
+  // If it ships on a later day, move this to that day.
+  'service-network': '2026-12-05',
 };
 
 /**
