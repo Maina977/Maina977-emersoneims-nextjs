@@ -203,7 +203,7 @@ export function governingSummary(result: AnalysisResult, locationText: string): 
   const ds = nw?.densityAnalysis?.depthStats;
   if (ds && (nw.densityAnalysis.wellsWithDepth ?? 0) >= 3) evRows.push(['Drilled depths nearby (median, quartiles)', `${f(ds.median)} m (${f(ds.p25)}-${f(ds.p75)} m)`, `${nw.densityAnalysis.wellsWithDepth} records with a depth`]);
   const od = nw?.openData;
-  if (od?.bgsMaps) evRows.push(['Regional groundwater map (BGS)', `depth to water ${od.bgsMaps.depthToGroundwater ?? '—'}; yield ${od.bgsMaps.productivity ?? '—'}`, 'MacDonald et al. 2012, 5 km grid. Contains data supplied by permission of the Natural Environment Research Council [2023]']);
+  if (od?.bgsMaps) evRows.push(['Regional groundwater map (BGS)', `Indicative (continental map class, not a site figure): depth to water ${od.bgsMaps.depthToGroundwater ?? '—'}; yield ${od.bgsMaps.productivity ?? '—'}`, 'MacDonald et al. 2012, 5 km grid. Contains data supplied by permission of the Natural Environment Research Council [2023]']);
   if (od?.measured?.restWaterLevel) evRows.push(['Rest water level nearby (median)', `${f(od.measured.restWaterLevel.median, 1)} m`, `${od.measured.restWaterLevel.n} boreholes, measured`]);
   if (evRows.length) sections.push({ title: 'Evidence near the site', rows: evRows });
 

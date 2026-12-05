@@ -21,6 +21,8 @@ import { fetchElevation, fetchSoilGrids } from './remoteSensing';
 import { fetchNASAPowerMoisture, fetchNearbyBoreholeData } from './advancedHydroEngine';
 import { fetchGLDASGroundwaterData } from './gldasGroundwater';
 import { SOILGRIDS_REST_ENABLED, LOCAL_SOIL_DATASET } from './soilSource';
+import { drillingDepthTargetM } from './evidenceGate';
+import { DRILL_TARGET_PENDING, redactDepthFigures } from './drillTargetWithhold';
 
 // ─── TYPES ───
 
@@ -945,6 +947,18 @@ export async function runPreReportVerification(result: any): Promise<Verificatio
   // SCORING & VERDICT
   // ═══════════════════════════════════════════════════════════════
 
+  // Review of 8f5b2f75, B1 (2026-12-05): without a reviewed drilling target the checks still run on the
+  // modelled depth, but their text never quotes it: a depth check states that the figure is withheld,
+  // and any other metre figure next to a drilling word is withheld.
+  if (drillingDepthTargetM(result) == null) {
+    for (const c of checks) {
+      for (const k of ['message', 'expected', 'actual', 'tolerance'] as const) {
+        const v = c[k];
+        if (typeof v !== 'string') continue;
+        c[k] = /depth/i.test(c.name) && /\d\s?(m|metres|meters)\b/.test(v) ? `${c.name}: checked on the modelled depth, which is withheld (${DRILL_TARGET_PENDING})` : redactDepthFigures(v);
+      }
+    }
+  }
   const report = buildVerificationReport(checks, {
     attempted: apiRequeriesAttempted, performed: apiRequeriesPerformed, matched: apiRequeriesMatched,
   }, Date.now() - startTime);

@@ -19,7 +19,8 @@
  */
 
 import { finalVerdict, salinityEvidence, salinityFromWaterQuality, modelledSalinityLabel, labSourceLabel, nearbyProvenance, nearbyLabelText, tdsCount, chemEvidence, chemFromWaterQuality, chemCell, modelledChemLabel, labWaterResult, type ChemRisk } from './verdict';
-import { evidenceGate, provenanceText, drillingTargetDisplay, DRILL_TARGET_NOT_SUPPLIED, DRILL_TARGET_NEEDS } from './evidenceGate';
+import { evidenceGate, provenanceText, drillingTargetDisplay, drillingDepthTargetM, DRILL_TARGET_NOT_SUPPLIED, DRILL_TARGET_NEEDS } from './evidenceGate';
+import { DRILL_TARGET_PENDING, redactDepthFigures, INSTRUMENT_KEYS } from './drillTargetWithhold';
 import { displayDepth } from './displayFigures';
 import { sectionStatus } from './sectionStatus';
 import { withholdModelFigures } from './figureGate';
@@ -1516,7 +1517,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         // Typical depth from drilled records, not a registry average that mixes in regional estimates (2026-10-25 audit: "~200 m" at a 45 m site).
         { const fbB = (result as any).fieldDepthBand; const ciB = (result as any).boreholeRecords?.countyIntelligence;
           if (fbB?.med > 0) statBits.push(`typical drilled depth ~${fbB.med} m (median of ${fbB.n} productive boreholes within 20 km)`);
-          else if (Number(ciB?.avgDepth_m) > 0) statBits.push(`county typical depth ~${ciB.avgDepth_m} m`); }
+          else if (Number(ciB?.avgDepth_m) > 0) statBits.push(`county profile, Indicative estimate (not records near the site): typical drilled depth ~${ciB.avgDepth_m} m`); }
         const knownOutcomes = wellsB.filter((w) => w.outcome === 'Success' || w.outcome === 'Fail').length;
         if (knownOutcomes > 0) statBits.push(`${Math.round((nwB.successRate ?? 0) * 100)}% functional among ${knownOutcomes} with recorded status`);
         doc.text(statBits.length ? statBits.join('  •  ') : 'Depths/outcomes not published for most records -- names and positions are verified.', margin + 4, y + 11);
@@ -1778,7 +1779,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.setTextColor(30, 41, 59);
         doc.text('Regional drilled-borehole evidence (same hydrogeological unit)', margin, y); y += 6;
         if (ciR && Number(ciR.estimatedBoreholes ?? 0) > 0) {
-          const ciLine = `${ciR.county ?? 'County'} county profile (estimates, not individual records): ~${ciR.estimatedBoreholes} boreholes — success rate ${(Number(ciR.successRate ?? 0) * 100).toFixed(0)}%, average depth ${ciR.avgDepth_m ?? '—'} m (drilled band ${ciR.depthRange?.[0] ?? '—'}-${ciR.depthRange?.[1] ?? '—'} m), average tested yield ${ciR.avgYield_m3h ?? '—'} m³/hr (range ${ciR.yieldRange?.[0] ?? '—'}-${ciR.yieldRange?.[1] ?? '—'}). Geology: ${ciR.primaryGeology ?? '—'}. ` +
+          const ciLine = `${ciR.county ?? 'County'} county profile (Indicative estimates, not individual records): ~${ciR.estimatedBoreholes} boreholes — success rate ${(Number(ciR.successRate ?? 0) * 100).toFixed(0)}%, average depth ${ciR.avgDepth_m ?? '—'} m (drilled band ${ciR.depthRange?.[0] ?? '—'}-${ciR.depthRange?.[1] ?? '—'} m), average tested yield ${ciR.avgYield_m3h ?? '—'} m³/hr (range ${ciR.yieldRange?.[0] ?? '—'}-${ciR.yieldRange?.[1] ?? '—'}). Geology: ${ciR.primaryGeology ?? '—'}. ` +
             (Number.isFinite(result.recommendedDepth) && Array.isArray(ciR.depthRange) && result.recommendedDepth >= ciR.depthRange[0] && result.recommendedDepth <= ciR.depthRange[1]
               ? `This report's recommended depth (${Math.round(result.recommendedDepth)} m) is within the county's drilled band. The band is wide; a geophysical survey sets the depth for this plot.`
               : `Compare this report's recommended depth (${Math.round(result.recommendedDepth ?? 0)} m) against the drilled band during the ERT survey.`);
@@ -4106,7 +4107,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     }
     if (od?.bgsMaps) {
       const b = od.bgsMaps;
-      odRows.push(['Regional map (BGS)', `depth to groundwater ${b.depthToGroundwater ?? 'n/a'}; productivity ${b.productivity ?? 'n/a'}; storage ${b.storage ?? 'n/a'}`, 'MacDonald et al. 2012, 5 km grid (context, not a site measurement). Contains data supplied by permission of the Natural Environment Research Council [2023]']);
+      odRows.push(['Regional map (BGS)', `Indicative (continental map class): depth to groundwater ${b.depthToGroundwater ?? 'n/a'}; productivity ${b.productivity ?? 'n/a'}; storage ${b.storage ?? 'n/a'}`, 'MacDonald et al. 2012, 5 km grid (context, not a site measurement). Contains data supplied by permission of the Natural Environment Research Council [2023]']);
     }
     if (od?.igracWells?.length) odRows.push(['Monitoring wells (IGRAC)', `${od.igracWells.length} within ${nw.searchRadius_km} km, nearest ${od.igracWells[0].distance_km} km`, `UN IGRAC GGIS; provider licence per record: ${[...new Set(od.igracWells.map((w: { licence?: string }) => w.licence))].join('; ')}`]);
     if (od?.soilProfiles?.length) odRows.push(['Soil profiles (WoSIS)', `${od.soilProfiles.length} within 25 km, nearest ${od.soilProfiles[0].distance_km} km${od.soilProfiles[0].soilGroup ? ` (${od.soilProfiles[0].soilGroup})` : ''}`, 'ISRIC WoSIS (measured soil, not boreholes)']);
@@ -7282,7 +7283,8 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.setTextColor(50, 50, 50);
       doc.text('Driller Brief:', margin, y); y += 5;
       doc.setFontSize(8); doc.setFont('helvetica', 'normal');
-      const drillerLines = doc.splitTextToSize(hg.drillerBrief, 170);
+      // Review of 8f5b2f75, B1: the driller brief only with a reviewed drilling target.
+      const drillerLines = doc.splitTextToSize(drillingDepthTargetM(result) != null ? hg.drillerBrief : DRILL_TARGET_PENDING, 170);
       doc.text(drillerLines, margin, y); y += drillerLines.length * 3.5 + 4;
     }
 
@@ -11192,7 +11194,9 @@ export function redactDrillingFigures<T>(data: T): T {
   // drilling depth" 63m, "Recommended depth 63m is below the water table") are withheld too.
   const WITHHELD = '[withheld: drilling-depth target not yet supplied]';
   const DEPTH_TEXT = /((?:final |recommended |planned |target |governing )?(?:drilling|drill) depth|recommended depth)([^.;\n]{0,40}?)\b\d{1,4}(?:\.\d+)?(?:\s?[-–]\s?\d{1,4}(?:\.\d+)?)?\s?m\b(?!\s?(?:³|3|bgl))/gi;
-  const redactText = (s: string) => s.replace(DEPTH_TEXT, `$1$2${WITHHELD}`).replace(/\b\d{1,4}(?:\.\d+)?\s?m (drilling )?depth\b/gi, `${WITHHELD} $1depth`);
+  // Review of 8f5b2f75, B1: second layer, widened to any metre figure next to drill / target /
+  // planned / depth / bore / casing / screen (drillTargetWithhold.redactDepthFigures).
+  const redactText = (s: string) => redactDepthFigures(s.replace(DEPTH_TEXT, `$1$2${WITHHELD}`).replace(/\b\d{1,4}(?:\.\d+)?\s?m (drilling )?depth\b/gi, `${WITHHELD} $1depth`));
   // Kept blocks whose TEXT can still quote the modelled depth (verification messages): text only.
   const TEXT_ONLY = new Set(['verificationReport', 'report']);
   const walkText = (v: any, depth: number): any => {
@@ -11210,7 +11214,8 @@ export function redactDrillingFigures<T>(data: T): T {
     const out: any = {};
     for (const [k, x] of Object.entries(v)) {
       if (TEXT_ONLY.has(k)) { out[k] = walkText(x, depth + 1); continue; }
-      if (KEEP.has(k)) { out[k] = x; continue; }
+      if (KEEP.has(k) || INSTRUMENT_KEYS.has(k)) { out[k] = x; continue; }
+      if (k === 'drillerBrief' && typeof x === 'string') { out[k] = DRILL_TARGET_PENDING; continue; }
       if (DEPTH_KEY.test(k) && (typeof x === 'number' || Array.isArray(x))) { out[k] = null; continue; }
       if (COST_KEY.test(k) && typeof x === 'number') { out[k] = null; continue; }
       out[k] = walk(x, depth + 1);
