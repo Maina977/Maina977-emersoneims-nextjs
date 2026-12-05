@@ -34,6 +34,7 @@ import GoogleTags from '@/components/analytics/GoogleTags';
 import { BOOT_WATCHDOG_SCRIPT } from '@/lib/loading/bootWatchdog';
 import WebVitalsReporter from '@/components/analytics/WebVitalsReporter';
 import { ALL_SERVICES } from '@/lib/services/allServices';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/defaultOgImage';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // PERFORMANCE: All non-critical components loaded AFTER page is interactive
@@ -182,15 +183,9 @@ export async function generateMetadata(): Promise<Metadata> {
     siteName: "EmersonEIMS",
     title: "EmersonEIMS | B2B Power & Engineering Partner for Kenyan Industry",
     description: "Engineering-grade generators, solar, UPS, motors, HVAC, boreholes and incinerators for manufacturing, healthcare, telecom and commercial property in Kenya. SLA maintenance, 24/7 emergency response. Call +254768860665.",
-    images: [
-      {
-        url: `${siteUrl}/og-image.jpg`,
-        width: 1200,
-        height: 630,
-        alt: "EmersonEIMS - Best Generator Company in Kenya",
-        type: "image/jpeg",
-      }
-    ],
+    // Shared with pages that declare their own openGraph (which replaces this
+    // object wholesale): see lib/seo/defaultOgImage.ts.
+    images: DEFAULT_OG_IMAGES,
     countryName: "Kenya",
     phoneNumbers: ["+254 768 860 665", "+254 782 914 717"],
     emails: [
@@ -784,23 +779,15 @@ export default async function RootLayout({
         <meta name="msapplication-TileColor" content="#0EA5E9" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
         
-        {/* Multilingual Support - hreflang tags
-            Must match the `locales` array in middleware.ts (11 locales).
-            `en` is the default locale and is served at the root (no /en
-            prefix), all others are served at /<locale>. */}
-        <link rel="alternate" hrefLang="en-KE" href={`${siteUrl}`} />
-        <link rel="alternate" hrefLang="en" href={`${siteUrl}`} />
-        <link rel="alternate" hrefLang="sw" href={`${siteUrl}/sw`} />
-        <link rel="alternate" hrefLang="fr" href={`${siteUrl}/fr`} />
-        <link rel="alternate" hrefLang="de" href={`${siteUrl}/de`} />
-        <link rel="alternate" hrefLang="es" href={`${siteUrl}/es`} />
-        <link rel="alternate" hrefLang="pt" href={`${siteUrl}/pt`} />
-        <link rel="alternate" hrefLang="zh" href={`${siteUrl}/zh`} />
-        <link rel="alternate" hrefLang="nl" href={`${siteUrl}/nl`} />
-        <link rel="alternate" hrefLang="am" href={`${siteUrl}/am`} />
-        <link rel="alternate" hrefLang="so" href={`${siteUrl}/so`} />
-        <link rel="alternate" hrefLang="ar" href={`${siteUrl}/ar`} />
-        <link rel="alternate" hrefLang="x-default" href={`${siteUrl}`} />
+        {/* NO HREFLANG (removed 2026-12-05, website audit section 1).
+            Thirteen <link rel="alternate" hreflang> tags stood here on every
+            page. They pointed at the homepage and at /sw, /fr, /de, /es, /pt,
+            /zh, /nl, /am, /so and /ar, none of which is a translated page:
+            the locale prefixes serve the same English content canonicalised
+            to the English URL. So /contact told crawlers its French version
+            was the homepage. The site is English-only; each page's own
+            canonical is the only alternate signal it needs. Do not restore
+            hreflang unless real, human-maintained translations exist. */}
       </head>
       <body className={`${inter.className} antialiased`} suppressHydrationWarning lang={locale}>
         {/*

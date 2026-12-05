@@ -1,8 +1,16 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Generator Rental Kenya',
-  description: 'Generator rental services across all 47 Kenya counties. Rent generators from 7.5kVA to 2MVA for events, construction, emergencies. Delivery time confirmed when you book. Silent generators for weddings, concerts, corporate events. 24/7 support.',
+  /*
+   * ABSOLUTE TITLE, BRAND ONCE (2026-12-05, website audit section 1).
+   * app/generators/layout.tsx sets a plain-string title, so the root
+   * "%s | EmersonEIMS Kenya" template does not reach this segment and the
+   * served title was a bare 22-character "Generator Rental Kenya". Setting
+   * `absolute` here makes the result explicit and puts the brand in once.
+   * The description was 243 characters; Google shows about 155.
+   */
+  title: { absolute: 'Generator Rental Kenya | EmersonEIMS' },
+  description: 'Generator rental in all 47 Kenya counties: 7.5kVA to 2MVA for events, construction and emergencies. Delivery time confirmed when you book. 24/7 support.',
   keywords: [
     // Primary Rental Keywords
     'generator rental Kenya',
@@ -122,17 +130,10 @@ const jsonLd = {
         ],
       },
     },
-    {
-      '@type': 'RentalCarReservation', // Using generic rental schema
-      '@id': 'https://www.emersoneims.com/generators/rental/#rental',
-      provider: { '@id': 'https://www.emersoneims.com/#organization' },
-      itemOffered: {
-        '@type': 'Product',
-        name: 'Generator Rental Fleet',
-        description: 'Silent diesel generators from 7.5kVA to 2MVA',
-        brand: ['Cummins', 'Caterpillar', 'Perkins', 'FG Wilson'],
-      },
-    },
+    // A car-hire reservation node stood here until 2026-12-05. That schema
+    // type describes a booking record for a car, not a generator rental
+    // offer, so it was removed (website audit section 1; SEO-DIAGNOSIS P6).
+    // The Service node above already describes the rental and its offer.
     {
       '@type': 'FAQPage',
       '@id': 'https://www.emersoneims.com/generators/rental/#faq',

@@ -259,6 +259,7 @@ export default function GeneratorSizingCalculator() {
                 <label className="block text-sm text-gray-400 mb-2">Additional load (watts)</label>
                 <input
                   type="number"
+                  aria-label="Additional load (watts)"
                   value={customWatts || ''}
                   onChange={(e) => setCustomWatts(Number(e.target.value) || 0)}
                   placeholder="e.g., 5000"
@@ -351,6 +352,7 @@ export default function GeneratorSizingCalculator() {
                   )}
                   <input
                     type="text"
+                    aria-label="Your name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
@@ -358,6 +360,7 @@ export default function GeneratorSizingCalculator() {
                   />
                   <input
                     type="tel"
+                    aria-label="Your phone number"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="Your phone number"

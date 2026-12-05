@@ -469,7 +469,7 @@ export default function GuidedDiagnosisPanel() {
           <input aria-label="Describe the symptom" placeholder="Describe the symptom, e.g. cranks but will not start" value={symptom}
             onChange={(e) => setSymptom(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && route()}
             className="flex-1 rounded-md bg-slate-900 border border-slate-700 px-2 py-1.5 text-sm text-white" />
-          <button type="button" onClick={route} className="rounded-md bg-amber-600 hover:bg-amber-500 px-3 py-1.5 text-sm font-medium text-white">Find fault family</button>
+          <button type="button" onClick={route} className="rounded-md bg-amber-700 hover:bg-amber-800 px-3 py-1.5 text-sm font-medium text-white">Find fault family</button>
         </div>
         {symptom.trim() && !routed ? <p className="text-xs text-slate-400">No matching fault family; choose one below.</p> : null}
         <div className="grid gap-2 sm:grid-cols-2">

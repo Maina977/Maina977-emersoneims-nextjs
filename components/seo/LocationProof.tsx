@@ -258,7 +258,7 @@ export default function LocationProof({ countySlug, locationName, serviceCategor
               card.local ? 'border-amber-500/40 bg-amber-400/5' : 'border-white/10 bg-white/5'
             }`}
           >
-            <div className="text-xs uppercase tracking-wider text-gray-500 mb-2">{card.label}</div>
+            <div className="text-xs uppercase tracking-wider text-gray-400 mb-2">{card.label}</div>
             <div className="text-lg font-semibold text-white mb-1">{card.client}</div>
             {card.place ? <div className="text-sm text-amber-300/90 mb-3">{card.place}</div> : null}
             <p className="text-sm text-gray-400 mb-3">{card.body}</p>

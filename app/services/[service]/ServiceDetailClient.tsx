@@ -126,7 +126,7 @@ export default function ServiceDetailClient({
               {category && (
                 <>
                   <li>/</li>
-                  <li className="text-slate-500">{category.name}</li>
+                  <li className="text-slate-400">{category.name}</li>
                 </>
               )}
               <li>/</li>
@@ -355,7 +355,7 @@ export default function ServiceDetailClient({
                         ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-black'
                         : tab.id === 'bible'
                           ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-black'
-                          : 'bg-cyan-500 text-white'
+                          : 'bg-cyan-700 text-white'
                     : 'text-slate-400 hover:text-white hover:bg-slate-800'
                 }`}
               >
@@ -506,7 +506,7 @@ export default function ServiceDetailClient({
                       }`}
                     >
                       {tier.popular && (
-                        <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-cyan-500 text-white text-sm font-medium rounded-full">
+                        <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-cyan-700 text-white text-sm font-medium rounded-full">
                           Most Popular
                         </span>
                       )}
@@ -533,7 +533,7 @@ export default function ServiceDetailClient({
                         rel="noopener noreferrer"
                         className={`block w-full py-3 text-center rounded-lg font-semibold transition-all ${
                           tier.popular
-                            ? 'bg-cyan-500 text-white hover:bg-cyan-400'
+                            ? 'bg-cyan-700 text-white hover:bg-cyan-800'
                             : 'bg-slate-700 text-white hover:bg-slate-600'
                         }`}
                       >
@@ -620,7 +620,7 @@ export default function ServiceDetailClient({
                   <div className="flex flex-wrap justify-center gap-4">
                     <a
                       href={`tel:${contact.phoneIntl}`}
-                      className="px-6 py-3 bg-cyan-500 text-white rounded-lg font-semibold hover:bg-cyan-400 transition-all"
+                      className="px-6 py-3 bg-cyan-700 text-white rounded-lg font-semibold hover:bg-cyan-800 transition-all"
                     >
                       Call {contact.phoneDisplay}
                     </a>
@@ -802,7 +802,7 @@ export default function ServiceDetailClient({
             })}
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={`tel:${contact.phoneIntl}`} className="px-5 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm">
+            <a href={`tel:${contact.phoneIntl}`} className="px-5 py-2.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-semibold text-sm">
               📞 Call {contact.phoneDisplay}
             </a>
             <a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className="px-5 py-2.5 rounded-lg bg-green-600 hover:bg-green-500 text-white font-semibold text-sm">

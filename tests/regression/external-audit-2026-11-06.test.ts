@@ -27,7 +27,8 @@ describe('external audit, November 2026', () => {
 
   it('P2: one warranty and one free-servicing period', () => {
     expect(CUMMINS_BRAND_INFO.warranty.years).toBe(2);
-    expect(CUMMINS_BRAND_INFO.freeService.years).toBe(1);
+    // Owner 2026-12-05 (439d1217): free first service, not a free year.
+    expect(CUMMINS_BRAND_INFO.freeService.label).toBe('free first service');
     expect(code('app/generators/GeneratorsPageClient.tsx') + code('app/generators/GeneratorsStaticSections.tsx')).not.toMatch(/first 6 months/);
   });
 

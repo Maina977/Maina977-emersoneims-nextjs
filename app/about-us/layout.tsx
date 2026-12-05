@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/defaultOgImage';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.emersoneims.com';
 
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
       'Cummins, Perkins & FG Wilson generator specialist. Multi-brand engineering partner for 47 Kenya counties. SLA maintenance, 24/7 support.',
     url: `${siteUrl}/about-us`,
     type: 'website',
+    // A page-level openGraph replaces the root one, images included.
+    images: DEFAULT_OG_IMAGES,
   },
   robots: { index: true, follow: true },
 };

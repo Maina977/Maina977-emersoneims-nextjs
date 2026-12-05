@@ -445,7 +445,7 @@ export function Diagram({ title, svg, hotspots, source }: DiagramProps) {
             onBlur={() => setActive(null)}
             onClick={() => setActive(active === i ? null : i)}
             style={{ left: `${h.x}%`, top: `${h.y}%` }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-cyan-500 text-white text-xs font-bold flex items-center justify-center border-2 border-white shadow-lg hover:scale-110 transition-transform"
+            className="absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-cyan-700 text-white text-xs font-bold flex items-center justify-center border-2 border-white shadow-lg hover:scale-110 transition-transform"
             aria-label={h.label}
           >
             {i + 1}
@@ -463,7 +463,7 @@ export function Diagram({ title, svg, hotspots, source }: DiagramProps) {
             }`}
           >
             <div className="flex items-center gap-2 mb-0.5">
-              <span className="w-5 h-5 rounded-full bg-cyan-500 text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="w-5 h-5 rounded-full bg-cyan-700 text-white text-[10px] font-bold flex items-center justify-center">
                 {i + 1}
               </span>
               <span className="font-semibold text-slate-100">{h.label}</span>
