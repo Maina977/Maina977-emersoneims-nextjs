@@ -1,0 +1,23 @@
+/**
+ * 2026-12-06: pages were sent with an empty <main> (a loading bar) and the content in hidden streaming
+ * blocks, because route-level loading.tsx files wrapped every page in a Suspense boundary. Crawlers that
+ * do not run JavaScript (most AI assistant crawlers) saw "Loading". These route loaders must not return
+ * for the marketing and sales pages. See components/loading/retired-route-loaders/README.md.
+ */
+import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+
+describe('marketing pages are not wrapped in a route-level loading boundary', () => {
+  for (const f of ['app/loading.tsx', 'app/(pages)/loading.tsx', 'app/generators/loading.tsx', 'app/contact/loading.tsx', 'app/services/loading.tsx', 'app/(pages)/services/loading.tsx']) {
+    it(`${f} does not exist`, () => {
+      expect(existsSync(path.join(root, f))).toBe(false);
+    });
+  }
+  it('the retired loaders are kept, not deleted', () => {
+    expect(existsSync(path.join(root, 'components/loading/retired-route-loaders/root-loading.tsx'))).toBe(true);
+    expect(existsSync(path.join(root, 'components/loading/retired-route-loaders/README.md'))).toBe(true);
+  });
+});

@@ -1,0 +1,28 @@
+# Retired route loaders (2026-12-06)
+
+These four files were `loading.tsx` route files:
+
+| File here | Was at | Added in |
+|---|---|---|
+| `root-loading.tsx` | `app/loading.tsx` | cfacbd54 (2026-02-01); slim bar since 438ce5e3 (2026-05-01) |
+| `pages-group-loading.tsx` | `app/(pages)/loading.tsx` | cfacbd54 (2026-02-01) |
+| `generators-loading.tsx` | `app/generators/loading.tsx` | cfacbd54 (2026-02-01) |
+| `contact-loading.tsx` | `app/contact/loading.tsx` | cfacbd54 (2026-02-01) |
+
+**Why they were moved (measured on production, 6 Dec 2026).** A `loading.tsx` file wraps its routes
+in a Suspense boundary. Every page, even the pre-built ones served from cache (`x-vercel-cache: HIT`,
+`x-nextjs-prerender: 1`), was sent with an empty `<main>` holding only the loading bar. The real page
+text came later in the same response, inside hidden `<div hidden id="S:n">` blocks that JavaScript moves
+into place. For /services/motor-rewinding, `<main>` held 87 characters of text before JavaScript and the
+page content sat in hidden blocks.
+
+Google runs JavaScript, so it saw the page. Crawlers that do not run JavaScript, which includes most AI
+assistant crawlers (GPTBot, ClaudeBot, PerplexityBot) and many link-preview and directory bots, saw an
+empty page that said "Loading". Without these files the server sends each page with its content already
+in `<main>`.
+
+The interactive tools (Generator Oracle, AquaScan, diagnostics, Building Suite, EIMS Pro) keep their own
+loaders. They are apps, and their loading screens are part of the app.
+
+The components are kept here unchanged so they can be reused, for example as an explicit `<Suspense>`
+fallback around a slow client-only widget. They are no longer route files.
