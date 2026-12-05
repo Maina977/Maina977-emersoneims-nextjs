@@ -1385,8 +1385,12 @@ export function middleware(request: NextRequest) {
         // dynamic, from getAllServiceSlugs()
         'ac-installation','ats-changeover','borehole-pumps','cummins-generators','distribution-boards',
         'generator-repairs','hospital-incinerators','motor-rewinding','plumbing','solar-energy','ups-systems',
+        // 2026-12-05 Electronic Security division (dynamic slugs)
+        'electric-fencing','cctv-installation',
         // static route folders under app/services
         'air-conditioning','borehole-drilling','solar-inverters',
+        // 2026-12-05 Electronic Security division hub (static folder)
+        'security-systems',
       ]);
       const OK_BLOG = new Set([
         // dynamic, from BLOG_ARTICLES
