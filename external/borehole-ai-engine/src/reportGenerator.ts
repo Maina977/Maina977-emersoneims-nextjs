@@ -18,7 +18,10 @@
  *   - JSON (raw data dump)
  */
 
-import { finalVerdict, salinityEvidence, salinityFromWaterQuality, modelledSalinityLabel, labSourceLabel, nearbyProvenance, nearbyLabelText, tdsCount, chemEvidence, chemFromWaterQuality, chemCell, modelledChemLabel, labWaterResult, type ChemRisk } from './verdict';
+import { drillingCostEstimate, ESTIMATE_LABEL, REQUEST_EIMS_QUOTATION } from './drillingCostEstimate';
+import { emptySurveyReport } from './surveyReport';
+import { STATUTORY_DISCLAIMER } from './statutoryFees';
+import { finalVerdict, salinityEvidence, salinityFromWaterQuality, modelledSalinityLabel, labSourceLabel, nearbyProvenance, nearbyLabelText, nearbyStatus, tdsCount, chemEvidence, chemFromWaterQuality, chemCell, modelledChemLabel, labWaterResult, type ChemRisk } from './verdict';
 import { evidenceGate, provenanceText, drillingTargetDisplay, drillingDepthTargetM, DRILL_TARGET_NOT_SUPPLIED, DRILL_TARGET_NEEDS } from './evidenceGate';
 import { DRILL_TARGET_PENDING, redactDepthFigures, INSTRUMENT_KEYS } from './drillTargetWithhold';
 import { displayDepth } from './displayFigures';
@@ -1780,7 +1783,10 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         doc.text('Regional drilled-borehole evidence (same hydrogeological unit)', margin, y); y += 6;
         if (ciR && Number(ciR.estimatedBoreholes ?? 0) > 0) {
           const ciLine = `${ciR.county ?? 'County'} county profile (Indicative estimates, not individual records): ~${ciR.estimatedBoreholes} boreholes — success rate ${(Number(ciR.successRate ?? 0) * 100).toFixed(0)}%, average depth ${ciR.avgDepth_m ?? '—'} m (drilled band ${ciR.depthRange?.[0] ?? '—'}-${ciR.depthRange?.[1] ?? '—'} m), average tested yield ${ciR.avgYield_m3h ?? '—'} m³/hr (range ${ciR.yieldRange?.[0] ?? '—'}-${ciR.yieldRange?.[1] ?? '—'}). Geology: ${ciR.primaryGeology ?? '—'}. ` +
-            (Number.isFinite(result.recommendedDepth) && Array.isArray(ciR.depthRange) && result.recommendedDepth >= ciR.depthRange[0] && result.recommendedDepth <= ciR.depthRange[1]
+            // Re-review of 94be91dc: without a reviewed drilling target no depth of this report is quoted here.
+            (drillingDepthTargetM(result) == null
+              ? `${DRILL_TARGET_PENDING}. The county band above is a statistic of other boreholes, not a depth for this plot.`
+              : Number.isFinite(result.recommendedDepth) && Array.isArray(ciR.depthRange) && result.recommendedDepth >= ciR.depthRange[0] && result.recommendedDepth <= ciR.depthRange[1]
               ? `This report's recommended depth (${Math.round(result.recommendedDepth)} m) is within the county's drilled band. The band is wide; a geophysical survey sets the depth for this plot.`
               : `Compare this report's recommended depth (${Math.round(result.recommendedDepth ?? 0)} m) against the drilled band during the ERT survey.`);
           const ciLines = doc.splitTextToSize(ciLine, pw - 8);
@@ -4166,7 +4172,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(25, 118, 210);
       doc.text('How Nearby Water Points Calibrate This Prediction:', margin, y); y += 5;
       doc.setFontSize(7.5); doc.setFont('helvetica', 'normal'); doc.setTextColor(60, 60, 60);
-      if (nw.averageDepth != null) { doc.text(`- Depth calibration: average depth of the listed nearby boreholes is ${Math.round(nw.averageDepth)} m; the recommended depth (${Math.round(result.recommendedDepth ?? 0)} m) is weighted towards the field records within 20 km.`, margin + 2, y); y += 3.5; }
+      if (nw.averageDepth != null) { doc.text(`- Depth calibration: average depth of the listed nearby boreholes is ${Math.round(nw.averageDepth)} m${drillingDepthTargetM(result) == null ? ` (Indicative: other boreholes, not a depth for this plot). ${DRILL_TARGET_PENDING}.` : `; the recommended depth (${Math.round(result.recommendedDepth ?? 0)} m) is weighted towards the field records within 20 km.`}`, margin + 2, y); y += 3.5; }
       else { doc.text('- Depth calibration: registry wells carry no published depths — import WRA completion records to anchor depth.', margin + 2, y); y += 3.5; }
       if (nw.averageYield != null) { doc.text(`- Yield validation: Nearby yields (${sf(nw.averageYield, 1)} m³/h avg) provide ground-truth bounds for expected productivity.`, margin + 2, y); y += 3.5; }
       if (lithologies.length > 0) { doc.text(`- Lithology confirmation: Observed lithologies (${lithologies.join(', ')}) validate geological model assumptions.`, margin + 2, y); y += 3.5; }
@@ -11187,7 +11193,10 @@ export function redactModelledChemistry<T>(data: T): T {
  * evidence register are kept as they are. Pure.
  */
 export function redactDrillingFigures<T>(data: T): T {
-  const KEEP = new Set(['fieldData', 'fieldEvidence', 'nearbyWells', 'boreholeRecords', 'regionalGuidance', 'evidenceRegister', 'threeDepths', 'whatThisMeansForYou', 'siteEvidence', 'openData', 'pumpTestTimeSeries', 'pumpTestAnalysis', 'report', 'verificationReport']);
+  const KEEP = new Set(['fieldData', 'fieldEvidence', 'nearbyWells', 'boreholeRecords', 'regionalGuidance', 'evidenceRegister', 'threeDepths', 'whatThisMeansForYou', 'siteEvidence', 'openData', 'pumpTestTimeSeries', 'pumpTestAnalysis', 'report', 'verificationReport',
+    // Allow-list projection blocks (noTargetJsonProjection): labelled statistics of other boreholes and
+    // the fixed-quantity estimate lines and statutory fees (no line is priced on a depth).
+    'nearbyRecords', 'countyProfile', 'costEstimate', 'statutoryFees']);
   const DEPTH_KEY = /^(recommendedDepth|recommendedDepth_m|depth_m|depthRange|depthRange_m|targetDepth_m|optimalDepth_m|casingDepth_m|screenInterval_m|drillingDepth_m|drillDepth_m|totalDepth_m|correctedDepth_m|predictedDepth_m|calibratedDepth)$/;
   const COST_KEY = /(cost|price|usd|kes|npv|irr|payback|roi|budget|capex|opex)/i;
   // 2026-12-05 (release check rc-0d2a908f): modelled drilling depths written INTO text ("Final
@@ -11227,6 +11236,132 @@ export function redactDrillingFigures<T>(data: T): T {
   const red = walk(data, 0);
   red.drillingDepthTarget = { status: 'Not yet supplied', note: `${DRILL_TARGET_NEEDS} Modelled drilling-depth and cost figures are withheld from this export.` };
   return red;
+}
+
+/** Placeholder for every modelled depth or target block left out of the no-target JSON. */
+export const JSON_TARGET_PLACEHOLDER = 'not yet supplied (needs a hydrogeologist\'s survey)';
+/** Report sections whose evidence status the no-target JSON lists (sectionStatus.ts). */
+const JSON_SECTION_TITLES = ['Executive summary', 'Nearby borehole records', 'Geophysics survey', 'Pump test', 'Water quality', 'Cost', 'Drilling plan', 'Climate', 'Location', 'Permits and regulations', 'Data sources'];
+/** Result blocks the no-target JSON leaves out, each with the reason (shown in the export). */
+const JSON_EXCLUDED_BLOCKS = 'Modelled drilling depth and every block built on it: recommended depth, depth ranges and uncertainty, geophysics drill points and the ERT target specification, calibration, confidence-weighted and engineer-confidence depths, well design, development (airlift) and abandonment plans, model predictions and the raw engine result.';
+
+/**
+ * Review of 94be91dc (2026-12-05): the full JSON WITHOUT a reviewed drilling target is an
+ * ALLOW-LIST projection, never the raw result. Only blocks that cannot carry the modelled drilling
+ * depth are copied: site identity and coordinates, the evidence register and section statuses,
+ * regional guidance and nearby-record statistics (labelled, with n, radius and source), photo and
+ * location observations, the customer's entered data (with statuses), the statutory fees, the cost
+ * estimate lines ("Request an EmersonEIMS quotation" where no rate or quantity), disclaimers, data
+ * sources and the plain-language guidance. Every modelled depth or target block is replaced by
+ * JSON_TARGET_PLACEHOLDER. A reported (unreviewed) target, entered by the customer, is shown with
+ * its "verification pending" label. Pure.
+ */
+export function noTargetJsonProjection(result: AnalysisResult, report: Record<string, unknown>): Record<string, unknown> {
+  const r: any = result;
+  const g = evidenceGate(result);
+  const lat = Number(r.site?.latitude), lon = Number(r.site?.longitude);
+  const site = Number.isFinite(lat) && Number.isFinite(lon) && (lat !== 0 || lon !== 0) ? { lat, lon } : null;
+  const reported = drillingTargetDisplay(result);
+  const nw = r.nearbyWells;
+  const nwN = Number(nw?.sampleSize) || 0;
+  const br = r.boreholeRecords;
+  const ci = br?.countyIntelligence;
+  const est = drillingCostEstimate(emptySurveyReport('json-no-target'), site);
+  const photos: any[] = Array.isArray(r.sitePhotos) ? r.sitePhotos : [];
+  return {
+    report: { ...report, type: 'full report without a reviewed drilling target: modelled drilling depths are not included' },
+    exportBasis: `Allow-list export: only blocks that carry no modelled drilling depth are included. Left out: ${JSON_EXCLUDED_BLOCKS}`,
+    drillingTarget: reported ? reported.text : JSON_TARGET_PLACEHOLDER,
+    drillingTargetNeeds: DRILL_TARGET_NEEDS,
+    site: {
+      location: getLocationString(result),
+      coordinates: getCoords(result),
+      latitude: site?.lat ?? null, longitude: site?.lon ?? null,
+      gpsSource: r.gpsSource ?? null,
+      gpsAccuracy_m: Number.isFinite(r.gpsAccuracy) ? r.gpsAccuracy : null,
+      locationMethod: r.locationMethod ?? null,
+      resolvedLocation: r.resolvedLocation ?? null,
+    },
+    evidenceRegister: evidenceRegister(result),
+    threeDepths: threeDepths(result).map((t) => ({ quantity: t.quantity, slots: t.slots.map(({ range: _r, ...s }) => s) })),
+    sectionStatuses: JSON_SECTION_TITLES.map((section) => ({ section, ...sectionStatus(section, result) })),
+    regionalGuidance: r.regionalGuidance ?? null,
+    nearbyRecords: nw ? {
+      label: nearbyLabelText(nwN, nw.searchRadius_km),
+      status: nearbyStatus(nwN),
+      n: nwN,
+      searchRadius_km: nw.searchRadius_km ?? null,
+      sources: nw.dataSources ?? [],
+      note: 'Statistics of other boreholes near the site, not a depth or yield for this plot.',
+      averageDepth_m: nw.averageDepth ?? null, averageDepthN: nw.averageDepthN ?? null,
+      averageYield_m3h: nw.averageYield ?? null, averageYieldN: nw.averageYieldN ?? null,
+      averageWaterLevel_m: nw.averageWaterLevel ?? null,
+      successRate: nw.successRate ?? null,
+      records: (nw.nearbyWells ?? []).map((w: any) => ({ id: w.id, distance_km: w.distance_km, depth_m: w.depth_m, yield_m3h: w.yield_m3h ?? null, waterLevel_m: w.waterLevel_m ?? null, aquiferType: w.aquiferType ?? null, lithology: w.lithology ?? null, outcome: w.outcome ?? null, source: w.source })),
+    } : null,
+    countyProfile: ci && Number(ci.estimatedBoreholes ?? 0) > 0 ? {
+      label: 'Indicative estimates of the county, not individual records and not a depth for this plot',
+      county: ci.county ?? null, estimatedBoreholes: ci.estimatedBoreholes, successRate: ci.successRate ?? null,
+      avgDepth_m: ci.avgDepth_m ?? null, depthRange_m: ci.depthRange ?? null, avgYield_m3h: ci.avgYield_m3h ?? null, yieldRange_m3h: ci.yieldRange ?? null,
+      primaryGeology: ci.primaryGeology ?? null, source: ci.source ?? br?.source ?? null,
+    } : null,
+    observations: {
+      locationStatus: locationStatusText(result),
+      photoGpsNote: photoGpsConflictText(result),
+      waterCheck: waterCheckStatusText(result),
+      photos: photos.map((p) => ({ fileName: p.fileName ?? null, width: p.width, height: p.height, isPrimary: !!p.isPrimary, exifGps: p.exifGps ?? null })),
+      reliableTerrainImage: r.isReliableTerrainImage ?? null,
+      note: 'Photo and location observations; a photograph does not show what is underground.',
+    },
+    // Customer-entered data, at the same keys as before (fieldEvidence, fieldData, pumpTestTimeSeries).
+    customerEnteredDataStatus: 'fieldEvidence, fieldData and pumpTestTimeSeries are as entered by the customer with their source; documents are not verified unless stated',
+    fieldEvidence: {
+      productiveFormation: { source: g.citations.depth ?? null, note: 'Geophysical survey as entered: evidence of the productive formation, not a drilling depth' },
+      drillingDepthTarget: { status: 'Not yet supplied', needs: DRILL_TARGET_NEEDS },
+      yield: { value_m3h: result.estimatedYield, source: g.citations.yield ?? null },
+      cost: { status: 'Quotation after survey', basis: 'Drilling is priced per metre of the drilling-depth target, which is not yet supplied' },
+    },
+    fieldData: result.fieldData ?? null,
+    ...(r.pumpTestTimeSeries ? { pumpTestTimeSeries: r.pumpTestTimeSeries } : {}),
+    // The interpretation of the customer's measured test (Theis / Cooper-Jacob / recovery / step test),
+    // with its evidence status. Not on the redaction keep-list, so a depth tied to the modelled drilling
+    // depth inside it is still withheld; measured drawdown, transmissivity and the like are kept.
+    pumpTestInterpretation: {
+      evidence: sectionStatus('Pump test', result),
+      analysis: r.pumpTestAnalysis ?? null,
+      observation: r.pumpTestObservation ?? null,
+      insufficient: r.pumpTestInsufficient ?? null,
+      evidenceRequired: r.pumpTestEvidenceRequired ?? null,
+      rejected: r.pumpTestRejected ?? null,
+    },
+    statutoryFees: { rows: est.statutory, disclaimer: STATUTORY_DISCLAIMER },
+    costEstimate: {
+      status: 'Quotation after survey: drilling is priced per metre of the drilling-depth target, which is not yet supplied',
+      label: ESTIMATE_LABEL,
+      lines: est.lines.map((l) => ({ item: l.item, detail: l.detail, state: l.state, low_kes: l.low, high_kes: l.high, price: l.state === 'request' ? REQUEST_EIMS_QUOTATION : l.state === 'excluded' ? 'not included' : null, basis: l.basis })),
+      subtotal_kes: est.subtotal, subtotalLabel: est.subtotalLabel, requestCount: est.requestCount, complete: est.complete,
+    },
+    whatThisMeansForYou: customerGuidance(result),
+    disclaimers: [
+      'A desktop pre-screen from public data and nearby records. It does not replace the hydrogeological survey the law requires before drilling, a pump test, or a laboratory test of the water. Figures marked as estimates are not measurements.',
+      `${DRILL_TARGET_PENDING}.`,
+      ESTIMATE_LABEL,
+      STATUTORY_DISCLAIMER,
+    ],
+    dataSources: { credit: AQUASCAN_DATA_SOURCES_LINE, nearbyRecords: nw?.dataSources ?? [], regional: r.regionalGuidance?.drillingDepth?.sources ?? [] },
+    // The modelled depth field keeps its key (null, as before); excluded blocks are named with the placeholder.
+    recommendedDepth: null,
+    excludedBlocks: {
+      recommendedDepth: JSON_TARGET_PLACEHOLDER,
+      geophysicsDrillPoints: JSON_TARGET_PLACEHOLDER,
+      ertTargetSpec: JSON_TARGET_PLACEHOLDER,
+      calibratedDepth: JSON_TARGET_PLACEHOLDER,
+      confidenceWeightedDepth: JSON_TARGET_PLACEHOLDER,
+      uncertaintyDepth: JSON_TARGET_PLACEHOLDER,
+      wellDesign: JSON_TARGET_PLACEHOLDER,
+      developmentAndAbandonmentPlans: JSON_TARGET_PLACEHOLDER,
+    },
+  };
 }
 
 /**
@@ -11272,20 +11407,10 @@ export function jsonReportData(result: AnalysisResult): Record<string, unknown> 
   const cs = costSourcing(eco);
   // 2026-12-03: without the hydrogeologist's drilling-depth target (B) the full JSON carries no
   // drilling depth and no price (redactDrillingFigures); the survey is the productive formation.
+  // Review of 94be91dc: an allow-list projection (noTargetJsonProjection), never the raw result;
+  // the redaction stays as a second layer.
   if (!g.drillTarget) {
-    return redactModelledChemistry(redactDrillingFigures({
-      report,
-      fieldEvidence: {
-        productiveFormation: { source: g.citations.depth ?? null, note: 'Geophysical survey as entered: evidence of the productive formation, not a drilling depth' },
-        drillingDepthTarget: { status: 'Not yet supplied', needs: DRILL_TARGET_NEEDS },
-        yield: { value_m3h: result.estimatedYield, source: g.citations.yield ?? null },
-        cost: { status: 'Quotation after survey', basis: 'Drilling is priced per metre of the drilling-depth target, which is not yet supplied' },
-      },
-      ...result,
-      ...evidenceBlock,
-      ...((result as any).verificationReport ? { verificationReport: normalizeVerificationReport((result as any).verificationReport) } : {}),
-      ...((result as any).engineerConfidence && !trustScoreDisplay(result).issued ? { engineerConfidence: { ...(result as any).engineerConfidence, engineerTrustScore: null, trustGrade: null, trustScoreStatus: trustScoreDisplay(result).text } } : {}),
-    }));
+    return redactModelledChemistry(redactDrillingFigures(noTargetJsonProjection(result, report)));
   }
   return redactModelledChemistry({
     report,
