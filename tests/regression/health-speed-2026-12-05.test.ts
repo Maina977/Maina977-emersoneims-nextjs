@@ -138,10 +138,15 @@ describe('/aquascan-pro-v3', () => {
 
   it('view-only panels are next/dynamic imports (ssr:false)', () => {
     expect(engine).toMatch(/^import dynamic from 'next\/dynamic';/m);
-    for (const m of ['FieldEvidencePanel', 'PumpTestTimeSeriesView', 'SitePhotoWorkflow']) {
+    for (const m of ['FieldEvidencePanel', 'SitePhotoWorkflow']) {
       expect(engine, m).not.toMatch(new RegExp(`^import \\{ ${m} \\} from`, 'm'));
       expect(engine, m).toMatch(new RegExp(`const ${m} = dynamic\\(\\s*\\(\\) => importWithRetry\\(\\(\\) => import\\('\\./${m}'\\)\\)\\.then\\(\\(m\\) => m\\.${m}\\),\\s*\\{ ssr: false, loading: panelPlaceholder \\}`));
     }
+  });
+
+  it('the pump-test time-series view is a static import (part of the result; exports read its rows)', () => {
+    expect(engine).toMatch(/^import \{ PumpTestTimeSeriesView \} from '\.\/PumpTestTimeSeriesView';/m);
+    expect(engine).not.toMatch(/const PumpTestTimeSeriesView = dynamic\(/);
     expect(engine).not.toMatch(/from '\.\/terrainMapper'/);
   });
 });

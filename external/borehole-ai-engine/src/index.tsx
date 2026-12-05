@@ -39,17 +39,17 @@ import { installReliableFetch } from './reliableFetch';
 import EvidenceCards from './EvidenceCardsView';
 import { osmWaterPointsLine } from './evidenceCards';
 import EvidenceRegisterView, { TabStatusLine } from './EvidenceRegisterView';
-// Panels shown only when the user opens their view or tab (field evidence,
-// pump-test time series, site photos) load on first open (speed 2026-12-05).
-// The placeholder reserves space while the chunk arrives; a failed download is
-// retried 3 times (1 s, 2 s) like the tool itself.
+// The pump-test time-series view stays a STATIC import: it is part of the
+// analysis result (Pump Test tab and the JSON/PDF exports read its rows), so it
+// must be present the moment the tab opens. Loading it lazily left the tab
+// without its table on the r5 preview check (timeseries 93/10, 2026-12-05).
+import { PumpTestTimeSeriesView } from './PumpTestTimeSeriesView';
+// Panels shown only when the user opens their view (field evidence, site
+// photos) load on first open (speed 2026-12-05). The placeholder reserves space
+// while the chunk arrives; a failed download is retried 3 times (1 s, 2 s).
 const panelPlaceholder = () => <div aria-busy="true" style={{ minHeight: 320 }} />;
 const FieldEvidencePanel = dynamic(
   () => importWithRetry(() => import('./FieldEvidencePanel')).then((m) => m.FieldEvidencePanel),
-  { ssr: false, loading: panelPlaceholder }
-);
-const PumpTestTimeSeriesView = dynamic(
-  () => importWithRetry(() => import('./PumpTestTimeSeriesView')).then((m) => m.PumpTestTimeSeriesView),
   { ssr: false, loading: panelPlaceholder }
 );
 const SitePhotoWorkflow = dynamic(
