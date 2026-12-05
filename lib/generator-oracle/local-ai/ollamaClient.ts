@@ -27,6 +27,7 @@ import {
   groqVision,
   groqPing,
   isGroqConfigured,
+  getGroqEnv,
   GroqUnavailableError,
   GroqResponseError,
 } from './groqClient';
@@ -98,7 +99,9 @@ export async function ollamaChat(opts: {
   // the abstraction keeps them backend-agnostic. Errors are remapped onto the
   // existing typed error classes so `instanceof OllamaUnavailableError` still
   // triggers the same `AI_UNAVAILABLE` envelope.
-  if (!env.baseUrl && isGroqConfigured()) {
+  // Messages with photos skip Groq when it has no vision model configured (see ollamaVision).
+  const hasImages = opts.messages.some((m) => Array.isArray(m.images) && m.images.length > 0);
+  if (!env.baseUrl && isGroqConfigured() && (!hasImages || getGroqEnv().visionModel)) {
     try {
       const r = await groqChat(opts);
       return {
@@ -205,7 +208,8 @@ export async function ollamaVision(opts: {
 
   // Same provider routing as ollamaChat — Groq first (free), then Gemini.
   // Both providers' multimodal models handle vision with this call surface.
-  if (!env.baseUrl && isGroqConfigured()) {
+  // Groq has had no production vision model since 2026-07-17; with none configured, photos go to Gemini.
+  if (!env.baseUrl && isGroqConfigured() && getGroqEnv().visionModel) {
     try {
       const r = await groqVision(opts);
       return {

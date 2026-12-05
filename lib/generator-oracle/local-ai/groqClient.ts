@@ -23,10 +23,14 @@
  * @copyright 2026 EmersonEIMS / Generator Oracle
  */
 
-const DEFAULT_TEXT_MODEL = 'llama-3.3-70b-versatile';
-// Groq's current multimodal model; override with GROQ_VISION_MODEL if Groq
-// rotates model ids. Vision is optional — text is the critical path.
-const DEFAULT_VISION_MODEL = 'meta-llama/llama-4-scout-17b-16e-instruct';
+// 2026-12-05: Groq retired llama-3.3-70b-versatile on 2026-08-16 (production answered
+// "404 model does not exist", so every chat fell back to the rule engine). Groq's
+// recommended replacement is openai/gpt-oss-120b (console.groq.com/docs/deprecations).
+export const DEFAULT_TEXT_MODEL = 'openai/gpt-oss-120b';
+// meta-llama/llama-4-scout-17b-16e-instruct was retired on 2026-07-17 and Groq lists no
+// production vision model. Vision stays off unless GROQ_VISION_MODEL names one; calls
+// with images then fail as "unavailable" (callers fall back), never to a dead model id.
+export const DEFAULT_VISION_MODEL = '';
 const API_BASE = 'https://api.groq.com/openai/v1';
 
 export interface GroqEnv {
@@ -109,6 +113,9 @@ async function complete(opts: {
     messages: opts.messages,
     temperature: opts.temperature ?? 0.2,
     max_tokens: opts.maxTokens ?? env.maxOutputTokens,
+    // gpt-oss models reason before answering, and reasoning tokens count against
+    // max_tokens. Low effort keeps latency and token use close to the old model.
+    ...(String(opts.model).startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
     ...(opts.format === 'json' ? { response_format: { type: 'json_object' } } : {}),
   };
 
@@ -192,9 +199,11 @@ export async function groqChat(opts: {
 
   // Pick the vision model if any image parts are present.
   const hasImages = opts.messages.some((m) => m.images && m.images.length);
+  const model = opts.model ?? (hasImages ? env.visionModel : env.textModel);
+  if (!model) throw new GroqUnavailableError('No Groq vision model is configured (GROQ_VISION_MODEL)');
   return complete({
     messages,
-    model: opts.model ?? (hasImages ? env.visionModel : env.textModel),
+    model,
     format: opts.format,
     temperature: opts.temperature,
     maxTokens: opts.maxTokens,
@@ -219,9 +228,11 @@ export async function groqVision(opts: {
       image_url: { url: b64.startsWith('data:') ? b64 : `data:image/jpeg;base64,${b64}` },
     });
   }
+  const model = opts.model ?? env.visionModel;
+  if (!model) throw new GroqUnavailableError('No Groq vision model is configured (GROQ_VISION_MODEL)');
   return complete({
     messages: [{ role: 'user', content }],
-    model: opts.model ?? env.visionModel,
+    model,
     format: opts.format,
     temperature: opts.temperature,
     maxTokens: opts.maxTokens,
