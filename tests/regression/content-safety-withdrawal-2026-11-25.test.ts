@@ -36,8 +36,14 @@ describe('content-safety withdrawal 2026-11-25', () => {
     }, 120000);
 
     it('titles, OG/Twitter titles, canonicals and robots match the pre-change snapshot', () => {
+      // Deliberate title changes made after the snapshot, each reviewed on its own. Canonical and robots
+      // must still match. 2026-12-06: service-title rewrites allowed once the template removal shipped.
+      const T = 'Generator Repair Nairobi & Kenya | 24/7 | EmersonEIMS';
+      const INTENDED_TITLES: Record<string, { title: string; ogTitle: string; twitterTitle: string }> = {
+        '/services/generator-repairs': { title: T, ogTitle: T, twitterTitle: T },
+      };
       for (const [route, before] of Object.entries(snapshot.routes as Record<string, RouteMeta>)) {
-        expect(identityOf(now[route]), route).toEqual(identityOf(before));
+        expect(identityOf(now[route]), route).toEqual({ ...identityOf(before), ...(INTENDED_TITLES[route] ?? {}) });
       }
     });
 

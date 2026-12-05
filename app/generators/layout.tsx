@@ -21,7 +21,9 @@ export const metadata: Metadata = {
    * implied a choice between two makes and split the keyword; the real
    * flagship line is named VOLTKA Cummins (VKS 44 through VKS 275).
    */
-  title: "VOLTKA Cummins Generators | 10-3000kVA",
+  // 2026-12-06: buyers search "generator dealers Kenya new and used"; the page sells both (new VOLTKA,
+  // inspected used sets of other makes), so the title says so. Truthful, ~40 chars before the template.
+  title: "Generators for Sale in Kenya: New & Used",
   /*
    * KEEP THIS UNDER ~155 CHARACTERS.
    * The previous version ran to 260 and Google cut it mid-sentence, which
@@ -40,10 +42,10 @@ export const metadata: Metadata = {
   // 2026-11-05: owner-confirmed VOLTKA prices only (100-750 kVA, prime,
   // ex-warehouse, excl. VAT). "from KES 280,000" removed: not confirmed, and
   // "from 2.1M" alone would imply nothing smaller is sold.
-  description: "New VOLTKA generators, 10-3000kVA, open or silent. 100-750kVA KES 2.1M-9.1M (prime, ex-warehouse, excl. VAT); other sizes on request.",
+  description: "New VOLTKA generators on Cummins engines, 10-3000 kVA (100-750 kVA KES 2.1M-9.1M ex-VAT) and inspected used sets. 2-year warranty on every set sold.",
   // NOTE: keywords meta tag removed - Google ignores it since 2009
   openGraph: {
-    title: 'Cummins & Voltka Generators Kenya | 10-3000kVA',
+    title: 'Generators for Sale in Kenya: New VOLTKA & Used Sets',
     description: 'New VOLTKA generators with a 2-year warranty and a free first service. Used sets of other makes, servicing and repairs across all 47 counties.',
     type: 'website',
     url: 'https://www.emersoneims.com/generators',
@@ -59,8 +61,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Cummins Generators Kenya',
-    description: 'Buy NEW Cummins generators in Kenya, 10kVA-3000kVA. Supplied, installed and commissioned.',
+    title: 'Generators for Sale in Kenya: New VOLTKA & Used Sets',
+    description: 'New VOLTKA generators on Cummins engines, 10-3000 kVA, and inspected used sets. Supplied, installed and serviced across Kenya.',
   },
   /*
    * NO `alternates.canonical` HERE — a layout's metadata is inherited by every

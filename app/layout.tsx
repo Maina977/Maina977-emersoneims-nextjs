@@ -293,8 +293,15 @@ export default async function RootLayout({
     // schema declared only "EmersonEIMS", so the two did not corroborate each
     // other. The trading name stays primary; the registered listing name is now
     // carried as alternateName so both match something.
+    //
+    // 2026-12-06: the Business Profile name is now "EMERSON INDUSTRIAL MAINTENANCE SERVICES LIMITED"
+    // (owner screenshot 2026-12-05), so alternateName/legalName follow it. Search engines and AI
+    // assistants confuse "Emerson" with Emerson Electric Co. (USA): measured 2026-12-06, a search for
+    // the company name returned only emerson.com. disambiguatingDescription states the difference.
     "name": "EmersonEIMS",
-    "alternateName": "EMERSON INDUSTRIAL MAINTENANCE SERVICES - GENERATOR SALES AND MAINTENANCE IN KENYA",
+    "legalName": "Emerson Industrial Maintenance Services Limited",
+    "alternateName": ["Emerson Industrial Maintenance Services Limited", "Emerson EIMS"],
+    "disambiguatingDescription": "Independent Kenyan electrical and power engineering company founded in 2011 in Nairobi; not connected with Emerson Electric Co. (USA).",
     "url": siteUrl,
     "logo": `${siteUrl}/images/logo-tagline.png`,
     "image": `${siteUrl}/og-image.jpg`,

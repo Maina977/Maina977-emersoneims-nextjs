@@ -373,8 +373,9 @@ MAINTENANCE CONTRACTS: Prevention is better than cure. Our Annual Maintenance Co
       '/images/spare-parts.png'
     ],
 
-    metaTitle: 'Generator Repair Kenya | All Brands, 24/7 | EmersonEIMS',
-    metaDescription: 'Professional generator repair services in Kenya. 24/7 emergency response, all brands serviced. Cummins, Perkins, CAT experts. Annual maintenance contracts. Call +254768860665',
+    // 2026-12-06: Nairobi head office; under 4 h in the Nairobi metro and 24/7 line are owner-confirmed.
+    metaTitle: 'Generator Repair Nairobi & Kenya | 24/7 | EmersonEIMS',
+    metaDescription: 'Generator repair in Nairobi and across Kenya: 24-hour line, under 4 hours in the Nairobi metro, all makes, 6-month repair warranty. Call +254768860665',
     keywords: [
       'generator repair Kenya',
       'generator service Kenya',
@@ -1228,8 +1229,9 @@ QUALITY ASSURANCE: Every rewound motor undergoes comprehensive testing including
       '/images/motor-testing.png'
     ],
 
-    metaTitle: 'Motor Rewinding & Electric Motor Repair | EmersonEIMS',
-    metaDescription: 'Professional motor rewinding in Kenya. All motor sizes 0.5HP-500HP. Single-phase, three-phase, DC motors. Fast turnaround. Quality testing. Call +254768860665',
+    // 2026-12-06: workshop in Embakasi, Nairobi; mobile workshops in all 47 counties; 6-month warranty (owner).
+    metaTitle: 'Motor Rewinding Nairobi & Kenya | EmersonEIMS',
+    metaDescription: 'Motor rewinding in Nairobi: single-phase, three-phase and DC motors, pumps and alternators, tested before return. 6-month warranty. Call +254768860665',
     keywords: [
       'motor rewinding Kenya',
       'motor rewinding Nairobi',
