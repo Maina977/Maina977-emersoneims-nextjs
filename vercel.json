@@ -3,7 +3,7 @@
   "buildCommand": "next build",
   "outputDirectory": ".next",
   "framework": "nextjs",
-  "regions": ["cpt1"],
+  "regions": ["bom1"],
   "git": {
     "deploymentEnabled": true
   },

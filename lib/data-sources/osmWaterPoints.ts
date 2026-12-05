@@ -3,7 +3,7 @@
  * browser lookup used by AquaScan. OSM data (c) OpenStreetMap contributors, ODbL 1.0.
  *
  * 2026-12-03 (r2 preview): the public Overpass servers refused or dropped every request from
- * the Vercel server region (cpt1) while answering ordinary browsers at once, so the server route
+ * the Vercel server region (cpt1 until 2026-12-05, now bom1) while answering ordinary browsers at once, so the server route
  * /api/aquascan/osm-water-points answered 503 and AquaScan lost its mapped water points. Production
  * has always asked Overpass from the visitor's browser, which works. The browser now asks the
  * servers directly (no Vercel function call, so no cost to us); see fetchOsmWaterPoints for the
