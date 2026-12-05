@@ -32,7 +32,7 @@ export default function FAQSchema() {
         "name": "What is the warranty on generators sold by EmersonEIMS?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "New generators carry a 2-year warranty covering the engine, alternator and control system, plus 1 year of free servicing from commissioning. Used generators also carry a 2-year warranty; what it covers on each unit is written on that unit's quotation and invoice. Repairs, servicing and motor rewinding carry 6 months on our workmanship. Installations (solar, UPS, borehole pumps, AC, plumbing, distribution boards) carry 1 year on workmanship. Solar panels, inverters and spare parts carry their manufacturer's warranty, stated in the quotation."
+          "text": "New generators carry a 2-year warranty covering the engine, alternator and control system, plus a free first service after commissioning. Used generators also carry a 2-year warranty; what it covers on each unit is written on that unit's quotation and invoice. Repairs, servicing and motor rewinding carry 6 months on our workmanship. Installations (solar, UPS, borehole pumps, AC, plumbing, distribution boards) carry 1 year on workmanship. Solar panels, inverters and spare parts carry their manufacturer's warranty, stated in the quotation."
         }
       },
       {

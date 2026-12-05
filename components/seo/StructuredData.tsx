@@ -115,7 +115,7 @@ export function OrganizationSchema() {
      * Google Business Profile in step so the two corroborate.
      */
     sameAs: [
-      'https://x.com/mitumba_s',
+      // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
       'https://www.facebook.com/profile.php?id=100090175376280',
       'https://www.instagram.com/emersoneims',
       'https://www.tiktok.com/@emersoneims'
@@ -706,7 +706,7 @@ export function ComprehensiveLocalBusinessSchema({
       // guessed vanity URLs rather than confirmed accounts; LinkedIn returns
       // HTTP 404. Only the account named on the verified Google Business
       // Profile remains.
-      'https://x.com/mitumba_s'
+      // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
     ]
   };
 

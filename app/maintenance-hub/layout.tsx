@@ -166,7 +166,7 @@ const structuredData = {
         { '@type': 'Country', name: 'Rwanda' },
       ],
       sameAs: [
-        'https://x.com/mitumba_s',
+        // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
         'https://www.linkedin.com/company/emerson-eims',
       ],
     },

@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   // NOTE: keywords meta tag removed - Google ignores it since 2009
   openGraph: {
     title: 'Cummins & Voltka Generators Kenya | 10-3000kVA',
-    description: 'New VOLTKA generators with a 2-year warranty and 1 year free servicing. Used sets of other makes, servicing and repairs across all 47 counties.',
+    description: 'New VOLTKA generators with a 2-year warranty and a free first service. Used sets of other makes, servicing and repairs across all 47 counties.',
     type: 'website',
     url: 'https://www.emersoneims.com/generators',
     siteName: 'EmersonEIMS',

@@ -56,14 +56,14 @@ describe('2. warranty and free servicing', () => {
   it('the sitewide FAQ schema states the confirmed terms', () => {
     const f = read('components/seo/FAQSchema.tsx');
     expect(f).not.toMatch(/6 months of free maintenance|12-month warranty|warranties ranging from 12-24 months/);
-    expect(f).toMatch(/2-year warranty covering the engine, alternator and control system, plus 1 year of free servicing/);
+    expect(f).toMatch(/2-year warranty covering the engine, alternator and control system, plus a free first service/);
   });
 
   it('used-generator cover is stated per unit', () => {
     expect(PRODUCT_WARRANTY['used-generator'].duration).toBe('2 years');
     expect(PRODUCT_WARRANTY['used-generator'].partsCovered).toMatch(/each unit/i);
     expect(GENERATOR_WARRANTIES.used[0].coverage.join(' ')).not.toMatch(/3-month free maintenance|Fully load-tested/);
-    expect(COMMERCIAL_POLICY.newSetTermsLine).toBe('2-year warranty and 1 year free servicing on new generator sets');
+    expect(COMMERCIAL_POLICY.newSetTermsLine).toBe('2-year warranty and a free first service on new generator sets');
   });
 });
 

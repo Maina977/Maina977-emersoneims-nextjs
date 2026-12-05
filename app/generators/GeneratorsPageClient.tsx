@@ -1555,7 +1555,7 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
             10kVA to 3000kVA, sized to your actual load rather than a catalogue guess.
             <br />
             <span className="text-[#fbbf24]">
-              2-year warranty on new sets {'\u2022'} 1 year free servicing {'\u2022'} mobile workshop in all 47 counties
+              2-year warranty on new sets {'\u2022'} free first service {'\u2022'} mobile workshop in all 47 counties
             </span>
           </p>
           <div
@@ -1610,7 +1610,7 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
               <ul className="space-y-3 text-white/75">
                 <li className="flex gap-3">
                   <span className="text-brand-gold font-bold">✓</span>
-                  <span>2-year warranty and 1 year free servicing on new sets</span>
+                  <span>2-year warranty and a free first service on new sets</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-brand-gold font-bold">✓</span>
@@ -1760,7 +1760,7 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
                   'Cummins engine components and factory defects',
                   'Alternator and starter motor coverage',
                   'Control panel and electrical wiring',
-                  '1 year free servicing on new sets',
+                  'Free first service on new sets',
                   '24/7 emergency breakdown support'
                 ].map((item, i) => (
                   <li
@@ -1806,7 +1806,7 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-2xl font-bold text-white">1 Year Free Servicing</h3>
+                  <h3 className="text-2xl font-bold text-white">Free First Service</h3>
                   <p className="text-sm text-gray-400">Complimentary maintenance on new sets</p>
                 </div>
               </div>

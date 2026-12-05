@@ -68,7 +68,7 @@ export default function LocalBusinessSchema({
       // a URL that 404s gives it nothing to match and asserts a presence the
       // business does not have. x.com/mitumba_s is the account named on the
       // verified Google Business Profile.
-      "https://x.com/mitumba_s"
+      // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
     ]
   };
 

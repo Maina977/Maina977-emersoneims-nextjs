@@ -50,7 +50,7 @@ export default function AdvancedSEO() {
             numberOfEmployees: '50+',
             slogan: 'Reliable Power. Without Limits.',
             sameAs: [
-              'https://x.com/mitumba_s',
+              // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
               'https://www.instagram.com/emersoneims',
               'https://www.youtube.com/@emersoneims',
             ],

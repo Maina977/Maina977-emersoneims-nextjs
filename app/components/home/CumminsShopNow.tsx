@@ -208,7 +208,7 @@ export default function CumminsShopNow() {
               {/* Owner confirmed 2026-08-29: the universal warranty period is
                   two years. This said three. */}
               <div className="text-3xl font-bold text-amber-400 mb-2">2 Years</div>
-              <p className="text-gray-300">Full warranty · free maintenance first 12 months</p>
+              <p className="text-gray-300">2-year warranty · free first service</p>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold text-amber-400 mb-2">24/7</div>

@@ -25,13 +25,14 @@ export const CUMMINS_BRAND_INFO = {
     description: '2 Years Comprehensive Warranty'
   },
   freeService: {
-    years: 1,
-    description: '1 Year Free Servicing & Maintenance on new sets'
+    // Owner 2026-12-05: the free maintenance is the first service only.
+    label: 'free first service',
+    description: 'Free first service on new sets'
   },
   taglines: [
     'Cummins Sales & Service Across Kenya',
     'Powered by Voltka - Trusted Worldwide',
-    '2 Years Warranty + 1 Year Free Servicing on new sets',
+    '2 Years Warranty + Free First Service on new sets',
     '10KVA to 2000KVA - All Power Needs Covered',
     'Genuine Cummins Parts & Expert Service'
   ],
@@ -42,8 +43,8 @@ export const CUMMINS_BRAND_INFO = {
       icon: 'shield'
     },
     {
-      title: '1 Year Free Servicing',
-      description: 'Scheduled maintenance included for the first year on new generator sets',
+      title: 'Free First Service',
+      description: 'The first scheduled service on new generator sets is free',
       icon: 'wrench'
     },
     {
@@ -151,15 +152,15 @@ export const CUMMINS_FAQ = [
   },
   {
     question: "What warranty do Cummins generators come with?",
-    answer: "All Cummins generators from EmersonEIMS come with a comprehensive 2-year warranty covering parts and labor, plus 1 year of free service and maintenance included."
+    answer: "All Cummins generators from EmersonEIMS come with a comprehensive 2-year warranty covering parts and labor, plus a free first service after commissioning."
   },
   {
     question: "What sizes of Cummins generators are available?",
     answer: "We stock Cummins generators ranging from 10KVA for small offices to 2000KVA for utility-scale power plants. Popular sizes include 20KVA, 50KVA, 100KVA, 250KVA, 500KVA, and 1000KVA."
   },
   {
-    question: "What is included in the 1 year free servicing?",
-    answer: "One year of free servicing on new generator sets: scheduled maintenance visits, oil and filter changes, system inspections and technical support. It runs from commissioning, and the visit schedule is set out in your written quotation."
+    question: "What is included in the free first service?",
+    answer: "The first scheduled service on a new generator set is free: oil and filter change, system inspection and technical check, at the interval set out in your written quotation. Later services are charged, or covered by an annual maintenance contract if you choose one."
   },
   {
     question: "Do you provide installation services?",

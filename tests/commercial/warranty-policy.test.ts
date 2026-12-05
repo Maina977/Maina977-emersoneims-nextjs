@@ -20,10 +20,11 @@ describe('new generator terms — the confirmed figures', () => {
     expect(product?.duration).toBe('2 Years');
   });
 
-  it('gives one year of free servicing, not six months', () => {
+  // Owner 2026-12-05: the free maintenance is the FIRST SERVICE only (was 1 year).
+  it('gives a free first service, not a free year or six months', () => {
     const service = GENERATOR_WARRANTIES.new.find((w) => w.type === 'service');
-    expect(service?.duration).toBe('1 Year');
-    expect(service?.duration).not.toBe('6 Months');
+    expect(service?.duration).toBe('First service');
+    expect(JSON.stringify(GENERATOR_WARRANTIES.new)).not.toMatch(/first 1 year|for the first year|12 months/i);
   });
 
   it('states one free-service period, never two', () => {

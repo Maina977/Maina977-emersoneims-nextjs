@@ -26,6 +26,9 @@
  *   Warranty        2 years, NEW GENERATOR SETS ONLY.
  *   Free servicing  1 year, on those same new sets.
  *
+ * SUPERSEDED 2026-12-05 (owner): "the free maintenance is for the first
+ * service only". Free servicing is now the FIRST SERVICE on new sets.
+ *
  * The scope is the load-bearing half. "New generator sets only" means the
  * term does NOT extend to used or refurbished sets, to solar, UPS, inverters,
  * motors or pumps, or to repair labour — each of which carries its own terms,
@@ -83,19 +86,19 @@ export const COMMERCIAL_POLICY = {
     'it requires of you are stated in the written quotation for your specific machine.',
 
   /**
-   * Owner-confirmed 2026-09-02: one year, on NEW GENERATOR SETS. Use this
-   * only where the surrounding copy makes that scope explicit.
+   * Owner-confirmed 2026-12-05: the FIRST SERVICE on NEW GENERATOR SETS is
+   * free (was "1 year", 2026-09-02). Use only where the scope is explicit.
    */
-  freeServicingNewSets: '1 year free servicing on new generator sets',
+  freeServicingNewSets: 'Free first service on new generator sets',
 
   /** What the free servicing is. The same wording wherever it is explained. */
   freeServicingDetail:
-    'One year of free servicing on new generator sets, from commissioning: the scheduled ' +
-    'service visits, oil and filter changes and inspections set out in your written quotation. ' +
-    'Parts replaced because of wear or misuse, and call-outs for faults outside the warranty, are charged.',
+    'The first scheduled service on new generator sets is free: oil and filter change and inspection, ' +
+    'at the interval set out in your written quotation. Later services, parts replaced because of wear ' +
+    'or misuse, and call-outs for faults outside the warranty are charged.',
 
   /** New-set warranty plus free servicing, in one line. */
-  newSetTermsLine: '2-year warranty and 1 year free servicing on new generator sets',
+  newSetTermsLine: '2-year warranty and a free first service on new generator sets',
 
   /** Used sets: the term is fixed, the cover is per unit. */
   usedSetTermsLine:

@@ -39,7 +39,7 @@ export default function FlagshipProductSchema(p: FlagshipSchemaProps) {
       name: 'EmersonEIMS',
       url: SITE,
       logo: `${SITE}/logo.png`,
-      sameAs: [        'https://x.com/mitumba_s',      ],
+      sameAs: [], // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
       email: 'info@emersoneims.com',
       telephone: '+254768860665',
     },

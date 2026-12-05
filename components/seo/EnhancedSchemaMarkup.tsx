@@ -309,7 +309,7 @@ export function LocalBusinessWithAreasSchema() {
       }
     ],
     sameAs: [
-      'https://x.com/mitumba_s',
+      // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
       'https://www.youtube.com/@EmersonEIMS'
     ]
   };

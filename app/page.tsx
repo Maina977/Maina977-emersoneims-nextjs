@@ -509,7 +509,7 @@ export default function HomePage() {
               { '@type': 'GeoCircle', geoMidpoint: { '@type': 'GeoCoordinates', latitude: -1.286389, longitude: 36.817223 }, geoRadius: '2000 km' }
             ],
             sameAs: [
-              'https://x.com/mitumba_s'
+              // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
             ],
             hasOfferCatalog: {
               '@type': 'OfferCatalog',

@@ -81,7 +81,7 @@ export function LocationServiceSchema({
     // ratings" when several schema blocks coexist on one URL.
     sameAs: [
       // linkedin.com/company/emersoneims removed 2026-08-29: returns HTTP 404.
-      'https://x.com/mitumba_s'
+      // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
     ]
   };
 

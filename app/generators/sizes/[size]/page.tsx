@@ -272,7 +272,7 @@ export default async function GeneratorSizePage({ params }: Props) {
             ['Rating', `${g.kva} kVA`, `${kw} kW at 0.8 pf`],
             ['Phase', g.phase === 'three' ? 'Three phase' : 'Single phase', g.phase === 'three' ? '415 V' : '240 V'],
             ['Suits', g.suits, ''],
-            ['Warranty', `${CUMMINS_BRAND_INFO.warranty.years} years`, `+ ${CUMMINS_BRAND_INFO.freeService.years} year free service`],
+            ['Warranty', `${CUMMINS_BRAND_INFO.warranty.years} years`, `+ ${CUMMINS_BRAND_INFO.freeService.label}`],
           ].map(([label, value, note]) => (
             <div key={label} className="eims-card p-5">
               <p className="text-xs uppercase tracking-wider text-white/45">{label}</p>

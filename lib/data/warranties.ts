@@ -29,7 +29,7 @@ export const GENERATOR_WARRANTIES: {
         "Engine components and factory defects",
         "Alternator and starter motor coverage",
         "Control panel and electrical wiring",
-        "Free service for the first 1 year",
+        "Free first service after commissioning",
         "24/7 emergency breakdown support"
       ],
       type: "product",
@@ -53,16 +53,19 @@ export const GENERATOR_WARRANTIES: {
        * comparing two pages was told two different things about the same
        * purchase. Nothing distinguished the two entries; they described the
        * same complimentary servicing on the same new sets.
+       *
+       * SUPERSEDED 2026-12-05 (owner): "the free maintenance is for the first
+       * service only". The free servicing is the FIRST SERVICE, not a year.
        */
-      duration: "1 Year",
+      duration: "First service",
       coverage: [
-        "Scheduled service visits, from commissioning",
-        "Oil and filter changes",
-        "Inspections",
-        "Visit schedule set out in your written quotation"
+        "The first scheduled service after commissioning",
+        "Oil and filter change",
+        "Inspection",
+        "Service interval set out in your written quotation"
       ],
       type: "service",
-      details: "Complimentary maintenance service for the first year, on new generator sets"
+      details: "Free first service on new generator sets"
     }
   ],
   used: [

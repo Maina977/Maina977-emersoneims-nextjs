@@ -416,7 +416,7 @@ export default async function RootLayout({
      * Put the same URLs in the Google Business Profile so the two agree.
      */
     "sameAs": [
-      "https://x.com/mitumba_s",
+      // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
       "https://www.facebook.com/profile.php?id=100090175376280",
       "https://www.instagram.com/emersoneims",
       "https://www.tiktok.com/@emersoneims"

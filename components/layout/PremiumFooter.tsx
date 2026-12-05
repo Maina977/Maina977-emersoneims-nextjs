@@ -22,7 +22,7 @@ import CookieSettingsButton from '@/components/compliance/CookieSettingsButton';
  * 400 to every automated request so it cannot be checked from here either way.
  */
 const SOCIAL_LINKS = [
-  { label: 'X', href: 'https://x.com/mitumba_s' },
+  // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
   { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=100090175376280' },
   { label: 'Instagram', href: 'https://www.instagram.com/emersoneims' },
   { label: 'TikTok', href: 'https://www.tiktok.com/@emersoneims' },

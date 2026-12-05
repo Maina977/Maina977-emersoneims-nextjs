@@ -43,9 +43,7 @@ export const generatorsJsonLd = {
         postalCode: '00521',
         addressCountry: 'KE',
       },
-      sameAs: [
-        'https://x.com/mitumba_s',
-      ],
+      sameAs: [], // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
     },
     {
       '@type': 'WebPage',
@@ -54,7 +52,7 @@ export const generatorsJsonLd = {
       name: 'Generators - Cummins & Voltka Diesel Generators Kenya',
       isPartOf: { '@id': 'https://www.emersoneims.com/#website' },
       about: { '@id': 'https://www.emersoneims.com/#organization' },
-      description: 'New VOLTKA diesel generators in Kenya, 10 to 3000 kVA: 2-year warranty and 1 year free servicing on new sets.',
+      description: 'New VOLTKA diesel generators in Kenya, 10 to 3000 kVA: 2-year warranty and a free first service on new sets.',
     },
     {
       '@type': 'Product',

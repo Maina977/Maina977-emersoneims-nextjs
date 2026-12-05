@@ -334,7 +334,7 @@ export const BrandComparisonTable = () => {
   // source behind them. Replaced with facts a buyer can check, and the
   // datasheet figures that actually separate one set from another.
   const brands = [
-    { name: 'VOLTKA', engine: 'Cummins', parent: 'VOLTKA', weSell: 'New (2-year warranty, 1 year free servicing)' },
+    { name: 'VOLTKA', engine: 'Cummins', parent: 'VOLTKA', weSell: 'New (2-year warranty, free first service)' },
     { name: 'Cummins', engine: 'Cummins', parent: 'Cummins Inc. (USA)', weSell: 'Used, unit by unit' },
     { name: 'Perkins', engine: 'Perkins', parent: 'Caterpillar Inc.', weSell: 'Used, unit by unit' },
     { name: 'Caterpillar', engine: 'Cat', parent: 'Caterpillar Inc. (USA)', weSell: 'Used, unit by unit' },
