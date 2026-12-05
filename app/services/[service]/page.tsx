@@ -297,6 +297,20 @@ export default async function ServiceDetailPage({ params }: Props) {
               <Link href="/services/solar-energy" className="text-brand-gold hover:underline">solar</Link> and{' '}
               <Link href="/generators" className="text-brand-gold hover:underline">generator</Link> power services.
             </p>
+            {/* 2026-12-05: the full illustrated guide lives once, on the hub; link to its sections. */}
+            <nav aria-label="Security guide" className="mt-6 flex flex-wrap gap-2 text-sm">
+              {[
+                ['materials', 'Illustrated materials guide'],
+                ['planner', 'Property planner'],
+                ['positioning', service.slug === 'electric-fencing' ? 'Fence positioning' : 'Camera positioning tool'],
+                ['power', 'Solar & generator backup'],
+                ['troubleshooting', 'Operating & troubleshooting'],
+              ].map(([id, label]) => (
+                <Link key={id} href={`/services/security-systems#${id}`} className="rounded-full border border-brand-gold/40 px-3 py-1 text-brand-gold hover:bg-brand-gold/10">
+                  {label}
+                </Link>
+              ))}
+            </nav>
           </div>
         </section>
       )}
