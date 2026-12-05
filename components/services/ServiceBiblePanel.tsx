@@ -14,6 +14,8 @@
 import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { ServiceBible } from '@/lib/services/serviceBibles';
+// Diagrams (ssr:false) download when the grid nears the viewport (speed 2026-12-05).
+import LazyOnVisible from '@/components/perf/LazyOnVisible';
 
 const BibleDiagram = dynamic(() => import('./BibleDiagrams'), { ssr: false });
 
@@ -211,11 +213,13 @@ export default function ServiceBiblePanel({ bible, contactPhoneDisplay, contactW
         {bible.diagrams.length > 0 && (
           <section id="bible-diagrams" className="mb-14 scroll-mt-32">
             <h3 className="text-2xl font-bold text-white mb-4">Schematics & Diagrams</h3>
-            <div className="grid md:grid-cols-2 gap-5">
-              {bible.diagrams.map(id => (
-                <BibleDiagram key={id} id={id} />
-              ))}
-            </div>
+            <LazyOnVisible minHeight="min-h-[400px]" rootMargin="800px">
+              <div className="grid md:grid-cols-2 gap-5">
+                {bible.diagrams.map(id => (
+                  <BibleDiagram key={id} id={id} />
+                ))}
+              </div>
+            </LazyOnVisible>
           </section>
         )}
 

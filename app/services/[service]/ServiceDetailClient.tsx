@@ -137,8 +137,13 @@ export default function ServiceDetailClient({
           <div className="grid lg:grid-cols-2 gap-12 items-start">
             {/* Left Column - Main Content */}
             <div>
+              {/* initial={false} (speed 2026-12-05): the hero text was
+                  server-rendered at opacity 0 and stayed invisible until this
+                  whole client tree had hydrated, so the LCP text waited on
+                  JavaScript (6.0 s on /services/motor-rewinding). It now paints
+                  with the HTML, in its final position. Same text and layout. */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
               >
@@ -228,7 +233,7 @@ export default function ServiceDetailClient({
 
             {/* Right Column - Quick Quote Box */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
+              initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
               className="bg-slate-800/50 border border-slate-700 rounded-2xl p-6 lg:sticky lg:top-4"
@@ -374,8 +379,10 @@ export default function ServiceDetailClient({
         </div>
       </section>
 
-      {/* Tab Content */}
-      <AnimatePresence mode="wait">
+      {/* Tab Content. initial={false} on AnimatePresence (speed 2026-12-05):
+          the tab shown on first load is server-rendered visible instead of at
+          opacity 0 until hydration; switching tabs still animates as before. */}
+      <AnimatePresence mode="wait" initial={false}>
         {/* AI Borehole Analyzer Tab - Only for borehole services */}
         {activeTab === 'ai-analyzer' && isBoreholeService && (
           <motion.div

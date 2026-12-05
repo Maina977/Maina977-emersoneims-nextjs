@@ -1,30 +1,21 @@
-'use client';
+// SERVER component since 2026-12-05 (speed). The page was 'use client', so the
+// h1, the B2B band and the ToolSeoContent text below the tool were downloaded
+// and hydrated as JavaScript. They now render as plain HTML; the tool loader
+// is the only client piece (./AquaScanProTool.tsx). Markup and text unchanged.
 
 // Wired to the NEW AquaScan / Borehole AI engine from G:\EMERSONEIMS-AQUASCANPRO (May 2026 source)
 // Old AquaScanProComplete preserved at components/borehole/AquaScanProComplete.tsx as fallback.
 import { ToolAppShell } from '@/components/tools/ToolAppShell';
-import { resilient } from '@/lib/loading/ResilientModule';
 import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
 import ToolSeoContent from '@/components/seo/ToolSeoContent';
+import AquaScanProV2 from './AquaScanProTool';
 // Engine stylesheet imported HERE (statically) instead of inside the
 // dynamically-imported engine: this ships it in the initial page <head>,
 // eliminating the lazy CSS chunk whose fetch failure crashed the tool with
 // ChunkLoadError on 2026-07-09 (twice, same chunk, across deployments).
 // An initial-page stylesheet cannot throw — worst case is unstyled content.
 import '@/external/borehole-ai-engine/src/styles.css';
-
-/**
- * THIS import is where every user-facing ChunkLoadError on this page has
- * originated: it pulls the tool's JS + CSS chunks, and a single failed fetch
- * (network blip) used to crash straight to the error boundary. It is now
- * retried with back-off, shows a slow note with Reload after 12 s (a stalled
- * request never fails) and a Try again after 3 failures (lib/loading, 2026-11-21).
- */
-const AquaScanProV2 = resilient(
-  () => import('@/components/aquascan-modules/AquaScanProV2'),
-  { name: 'AquaScan Pro' }
-);
 
 export default function AquaScanProV3Page() {
   return (
