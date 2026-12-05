@@ -488,7 +488,12 @@ export class AIFloorPlanGenerator {
           },
           signal: AbortSignal.timeout(8000), // 8 second timeout - fallback to local if slow
           body: JSON.stringify({
-            model: 'llama-3.1-8b-instant', // Faster model
+            // 2026-12-05: Groq shut down llama-3.1-8b-instant on 2026-08-16 (every call failed and fell
+            // back to the local parser). Groq's listed replacement is openai/gpt-oss-20b; low reasoning
+            // effort keeps it inside the 8 s timeout, and JSON mode matches the prompt's contract.
+            model: 'openai/gpt-oss-20b',
+            reasoning_effort: 'low',
+            response_format: { type: 'json_object' },
             messages: [
               {
                 role: 'system',
@@ -514,7 +519,8 @@ export class AIFloorPlanGenerator {
               }
             ],
             temperature: 0.3,
-            max_tokens: 500,
+            // gpt-oss reasoning tokens count against max_tokens; 500 left too little for the JSON.
+            max_tokens: 1500,
           }),
         });
 

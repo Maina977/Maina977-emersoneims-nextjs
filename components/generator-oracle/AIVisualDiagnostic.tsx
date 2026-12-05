@@ -8,7 +8,7 @@
  * CAPABILITIES (real, no marketing inflation):
  * - Vision-language analysis of uploaded photos via the Generator Oracle
  *   AI provider stack: self-hosted Ollama (Qwen2.5-VL) when LOCAL_AI_BASE_URL
- *   is configured, with Google Gemini (gemini-2.0-flash, multimodal) as a
+ *   is configured, with Google Gemini (gemini-3.6-flash, multimodal) as a
  *   hosted fallback when only GEMINI_API_KEY is set. NO Anthropic / Claude
  *   is used in the diagnostic path.
  * - Component / fault-code / nameplate / damage / wiring analysis modes

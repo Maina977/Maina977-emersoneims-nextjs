@@ -13,7 +13,7 @@
  *
  * Why Gemini for this app:
  *   - Single provider that handles both text reasoning AND vision
- *     (gemini-2.0-flash is multimodal), so AIVisualDiagnostic, AIAnalyzer
+ *     (gemini-3.6-flash is multimodal), so AIVisualDiagnostic, AIAnalyzer
  *     and ExpertAIChat can all be served by the same key.
  *   - Free tier with generous limits for low-traffic deployments
  *     (rotating keys / quotas are user-controlled, never embedded).
@@ -30,8 +30,12 @@
  * @copyright 2026 EmersonEIMS / Generator Oracle
  */
 
-const DEFAULT_TEXT_MODEL = 'gemini-2.0-flash';
-const DEFAULT_VISION_MODEL = 'gemini-2.0-flash';
+// 2026-12-05: Google shut down gemini-2.0-flash on 2026-06-01, so every photo analysis
+// (Groq has no vision model) failed. Google's listed replacement is gemini-3.6-flash:
+// stable, no shutdown date announced, image input and JSON output supported
+// (ai.google.dev/gemini-api/docs/deprecations). GEMINI_*_MODEL still override.
+export const DEFAULT_TEXT_MODEL = 'gemini-3.6-flash';
+export const DEFAULT_VISION_MODEL = 'gemini-3.6-flash';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
 export interface GeminiEnv {
@@ -52,7 +56,9 @@ export function getGeminiEnv(): GeminiEnv {
     textModel: process.env.GEMINI_TEXT_MODEL?.trim() || DEFAULT_TEXT_MODEL,
     visionModel: process.env.GEMINI_VISION_MODEL?.trim() || DEFAULT_VISION_MODEL,
     timeoutMs: Number(process.env.GEMINI_TIMEOUT_MS) || 60_000,
-    maxOutputTokens: Number(process.env.GEMINI_MAX_TOKENS) || 4096,
+    // Gemini 3.x models think before answering and thinking counts against this limit;
+    // 8192 leaves room for the JSON answer (was 4096 for gemini-2.0-flash, which did not think).
+    maxOutputTokens: Number(process.env.GEMINI_MAX_TOKENS) || 8192,
   };
 }
 
