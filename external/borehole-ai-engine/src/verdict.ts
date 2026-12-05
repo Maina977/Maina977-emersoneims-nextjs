@@ -9,6 +9,7 @@
  * next; only field-validated results (ERT, pump test) can say "drill".
  */
 import type { AnalysisResult } from './types';
+import { REGIONAL_MIN_N } from './regionalGuidance';
 
 export interface FinalVerdict {
   prob: number;
@@ -34,6 +35,8 @@ export type SalinityRisk = 'HIGH' | 'ELEVATED' | 'LOW';
 export interface SalinityEvidence {
   basis: 'lab' | 'nearby' | 'modelled' | 'none';
   measured: boolean;
+  /** Values used for a nearby median (2026-12-05). */
+  nearbyN?: number;
   /** The governing internal figure (mg/L). Display it only when `measured`. */
   tds: number | null;
   risk: SalinityRisk | null;
@@ -90,9 +93,31 @@ export function nearbyProvenance(mq: any): string {
   return `(${src}sample dates not given per borehole)`;
 }
 
+/**
+ * 2026-12-05 (management, consistency with the approved regional minimum): a statistic of nearby
+ * measured records is a "Regional estimate" only with at least REGIONAL_MIN_N values; with fewer it
+ * is "Indicative" and says so. The n is the count of values actually used.
+ */
+export function nearbyStatus(n: number): 'Regional estimate' | 'Indicative' {
+  return n >= REGIONAL_MIN_N ? 'Regional estimate' : 'Indicative';
+}
+/** "Regional estimate: median of N boreholes within R km" or "Indicative: measured at N boreholes within R km …; too few records for a regional estimate". */
+export function nearbyLabelText(n: number, radiusKm: number | null | undefined, extra = '', provenance = ''): string {
+  const r = radiusKm != null ? ` within ${radiusKm} km` : ' nearby';
+  return nearbyStatus(n) === 'Regional estimate'
+    ? `Regional estimate: median of ${n} boreholes${r}${extra}${provenance ? ` ${provenance}` : ''}`
+    : `Indicative: measured at ${n} boreholes${r}${extra}${provenance ? ` ${provenance}` : ''}, median; too few records for a regional estimate`;
+}
+/** TDS values used for the nearby median: measured TDS, or EC × 0.65 (count and how many converted). */
+export function tdsCount(mq: any): { n: number; fromEc: number } {
+  if (mq?.tds && Number.isFinite(Number(mq.tds.n))) return { n: Number(mq.tds.n), fromEc: Number(mq.tds.fromEc) || 0 };
+  return { n: Number(mq?.ec?.n) || 0, fromEc: 0 }; // results saved before 2026-12-05
+}
+const tdsConversion = (c: { n: number; fromEc: number }) => (c.fromEc ? ` (TDS from EC × 0.65 for ${c.fromEc} of ${c.n})` : '');
+
 /** True when the water-quality TDS is the median of 3 or more measured boreholes nearby. */
 export function tdsMeasuredNearby(wq: any): boolean {
-  return Number(wq?.measuredNearby?.ec?.n) >= 3 && Number.isFinite(Number(wq?.tds));
+  return tdsCount(wq?.measuredNearby).n >= 3 && Number.isFinite(Number(wq?.tds));
 }
 
 /**
@@ -115,11 +140,11 @@ export function salinityFromWaterQuality(wq: any, lab?: any): SalinityEvidence {
   }
   if (tdsMeasuredNearby(wq)) {
     const mq = wq.measuredNearby;
-    const where = `median of ${mq.ec.n} boreholes${mq.radius_km != null ? ` within ${mq.radius_km} km` : ' nearby'}`;
+    const c = tdsCount(mq);
     return {
-      basis: 'nearby', measured: true, tds, risk: salinityRisk(tds),
-      value: fmtMgL(tds), source: `Measured: ${where} ${nearbyProvenance(mq)}`,
-      sentence: `Measured nearby: TDS ${fmtMgL(tds)} (${where}); the drinking-water limit (KS EAS 12) is 1,000 mg/L.`,
+      basis: 'nearby', measured: true, tds, risk: salinityRisk(tds), nearbyN: c.n,
+      value: fmtMgL(tds), source: nearbyLabelText(c.n, mq.radius_km, tdsConversion(c), nearbyProvenance(mq)),
+      sentence: `Measured at boreholes nearby: TDS ${fmtMgL(tds)} (${nearbyLabelText(c.n, mq.radius_km, tdsConversion(c))}); the drinking-water limit (KS EAS 12) is 1,000 mg/L.`,
     };
   }
   const risk = salinityRisk(tds);
@@ -164,6 +189,8 @@ export interface ChemEvidence {
   name: string;
   basis: 'lab' | 'nearby' | 'modelled' | 'none';
   measured: boolean;
+  /** Values used for a nearby median (2026-12-05). */
+  nearbyN?: number;
   /** The governing internal figure (mg/L). Display it only when `measured`. */
   mgL: number | null;
   risk: ChemRisk | null;
@@ -236,11 +263,11 @@ export function chemFromWaterQuality(param: ChemParam, wq: any, lab?: any): Chem
   }
   if (chemMeasuredNearby(param, wq)) {
     const mq = wq.measuredNearby;
-    const where = `median of ${mq[param].n} boreholes${mq.radius_km != null ? ` within ${mq.radius_km} km` : ' nearby'}`;
+    const n = Number(mq[param].n);
     return {
-      param, name, basis: 'nearby', measured: true, mgL: v, risk: cls(v),
-      value: fmtChem(param, v), source: `Measured: ${where} ${nearbyProvenance(mq)}`,
-      sentence: `Measured nearby: ${name.toLowerCase()} ${fmtChem(param, v)} (${where}); ${guideline}.`,
+      param, name, basis: 'nearby', measured: true, mgL: v, risk: cls(v), nearbyN: n,
+      value: fmtChem(param, v), source: nearbyLabelText(n, mq.radius_km, '', nearbyProvenance(mq)),
+      sentence: `Measured at boreholes nearby: ${name.toLowerCase()} ${fmtChem(param, v)} (${nearbyLabelText(n, mq.radius_km)}); ${guideline}.`,
     };
   }
   const risk = cls(v);
@@ -279,9 +306,13 @@ export function finalVerdict(result: AnalysisResult): FinalVerdict {
   const salNote = (): string | null => {
     if (sal.basis === 'lab' || sal.basis === 'nearby') {
       const t = sal.tds as number;
-      const src = sal.basis === 'lab' ? 'laboratory test' : sal.source.replace(/^Measured: /, '');
-      if (t >= 3000) return `measured salinity is high (TDS ${fmtMgL(t)}, ${src}; the drinking-water limit is 1,000 mg/L): too salty for drinking without desalination`;
-      if (t >= 1000) return `measured salinity is above the 1,000 mg/L drinking-water limit (TDS ${fmtMgL(t)}, ${src}): budget for reverse osmosis`;
+      // 2026-12-05 (release check rc-0d2a908f): a nearby median is a regional statistic of measured
+      // records, so it carries the "Regional estimate" label beside its n, radius and source.
+      // Nearby: the source text itself starts with its label (Regional estimate, or Indicative below the minimum) and n.
+      const src = sal.basis === 'lab' ? 'laboratory test' : sal.source;
+      const where = sal.basis === 'nearby' ? ' nearby' : '';
+      if (t >= 3000) return `measured salinity${where} is high (TDS ${fmtMgL(t)}, ${src}; the drinking-water limit is 1,000 mg/L): too salty for drinking without desalination`;
+      if (t >= 1000) return `measured salinity${where} is above the 1,000 mg/L drinking-water limit (TDS ${fmtMgL(t)}, ${src}): budget for reverse osmosis`;
       return null;
     }
     if (sal.risk === 'HIGH') return `${modelledSalinityLabel('HIGH')}. Regional data indicate a high risk of saline groundwater here, which may be too salty to drink without desalination`;

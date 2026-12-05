@@ -18,7 +18,7 @@
  *   - JSON (raw data dump)
  */
 
-import { finalVerdict, salinityEvidence, salinityFromWaterQuality, modelledSalinityLabel, labSourceLabel, nearbyProvenance, chemEvidence, chemFromWaterQuality, chemCell, modelledChemLabel, labWaterResult, type ChemRisk } from './verdict';
+import { finalVerdict, salinityEvidence, salinityFromWaterQuality, modelledSalinityLabel, labSourceLabel, nearbyProvenance, nearbyLabelText, tdsCount, chemEvidence, chemFromWaterQuality, chemCell, modelledChemLabel, labWaterResult, type ChemRisk } from './verdict';
 import { evidenceGate, provenanceText, drillingTargetDisplay, DRILL_TARGET_NOT_SUPPLIED, DRILL_TARGET_NEEDS } from './evidenceGate';
 import { displayDepth } from './displayFigures';
 import { sectionStatus } from './sectionStatus';
@@ -3085,9 +3085,12 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
   // the same answer as the page and the other exports.
   const _lab = ['laboratory test needed', 'LAB TEST NEEDED'] as const;
   const _mn = (result.waterQuality as any)?.measuredNearby || {};
-  const _meas = (k: string) => Number(_mn?.[k]?.n) >= 3;
+  // 2026-12-05: n is the number of values the median uses (TDS: measured TDS or EC × 0.65); the
+  // label is "Regional estimate" only with at least the regional minimum, otherwise "Indicative".
+  const _n = (k: string) => (k === 'ec' ? tdsCount(_mn).n : Number(_mn?.[k]?.n) || 0);
+  const _meas = (k: string) => _n(k) >= 3;
   const _st = (k: string, ok: boolean, aesthetic: boolean) => (ok ? (_meas(k) ? 'Within limit (measured nearby)' : 'Within limit (estimate)') : aesthetic ? 'AESTHETIC CONCERN' : 'HEALTH EXCEEDANCE');
-  const _src = (k: string, otherwise: string) => (_meas(k) ? `Measured: median of ${_mn[k].n} boreholes within ${_mn.radius_km ?? 25} km ${nearbyProvenance(_mn)}` : otherwise);
+  const _src = (k: string, otherwise: string) => (_meas(k) ? (k === 'ec' ? salinityEvidence({ waterQuality: result.waterQuality } as AnalysisResult).source : nearbyLabelText(_n(k), _mn.radius_km ?? 25, '', nearbyProvenance(_mn))) : otherwise);
   autoTable(doc, {
     startY: y,
     head: [['Parameter', 'Value', 'WHO GDWQ reference', 'Basis', 'Status', 'Data Source']],
@@ -4094,10 +4097,11 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     const odRows: string[][] = [];
     if (od?.measured) {
       const m = od.measured;
-      if (m.ec) odRows.push(['Salinity (EC)', `median ${m.ec.median} µS/cm; ${m.ec.over1500} of ${m.ec.n} above 1,500, ${m.ec.over3000} above 3,000`, `${m.ec.n} boreholes within ${m.radius_km} km (measured)`]);
-      if (m.fluoride) odRows.push(['Fluoride', `median ${m.fluoride.median} mg/L, max ${m.fluoride.max}; ${m.fluoride.over1_5} of ${m.fluoride.n} above 1.5`, `${m.fluoride.n} boreholes (laboratory)`]);
-      if (m.restWaterLevel) odRows.push(['Rest water level', `median ${m.restWaterLevel.median} m (quartiles ${m.restWaterLevel.p25}-${m.restWaterLevel.p75} m)`, `${m.restWaterLevel.n} boreholes (measured)`]);
-      if (m.firstStrike) odRows.push(['First water strike', `median ${m.firstStrike.median} m`, `${m.firstStrike.n} borehole logs`]);
+      // 2026-12-05: each nearby statistic carries its label (Regional estimate, or Indicative with too few records) and n.
+      if (m.ec) odRows.push(['Salinity (EC)', `median ${m.ec.median} µS/cm; ${m.ec.over1500} of ${m.ec.n} above 1,500, ${m.ec.over3000} above 3,000`, `${nearbyLabelText(m.ec.n, m.radius_km)} (measured)`]);
+      if (m.fluoride) odRows.push(['Fluoride', `median ${m.fluoride.median} mg/L, max ${m.fluoride.max}; ${m.fluoride.over1_5} of ${m.fluoride.n} above 1.5`, `${nearbyLabelText(m.fluoride.n, m.radius_km)} (laboratory)`]);
+      if (m.restWaterLevel) odRows.push(['Rest water level', `median ${m.restWaterLevel.median} m (quartiles ${m.restWaterLevel.p25}-${m.restWaterLevel.p75} m)`, `${nearbyLabelText(m.restWaterLevel.n, m.radius_km)} (measured)`]);
+      if (m.firstStrike) odRows.push(['First water strike', `median ${m.firstStrike.median} m`, `${nearbyLabelText(m.firstStrike.n, m.radius_km)} (borehole logs)`]);
       for (const a of m.areaSurveys ?? []) odRows.push([a.name.split(' (')[0] + ' survey', `${a.shallowWellsAndSprings.faecalColiformPositive}/${a.shallowWellsAndSprings.n} shallow sources with faecal coliforms; ${a.shallowWellsAndSprings.nitrateOver50} above 50 mg/L nitrate; boreholes fluoride ${a.boreholes.fluoride_mgL.join(', ')} mg/L`, `NERC Groundwater2030, ${a.sampled}`]);
     }
     if (od?.bgsMaps) {
@@ -11184,16 +11188,35 @@ export function redactDrillingFigures<T>(data: T): T {
   const KEEP = new Set(['fieldData', 'fieldEvidence', 'nearbyWells', 'boreholeRecords', 'regionalGuidance', 'evidenceRegister', 'threeDepths', 'whatThisMeansForYou', 'siteEvidence', 'openData', 'pumpTestTimeSeries', 'pumpTestAnalysis', 'report', 'verificationReport']);
   const DEPTH_KEY = /^(recommendedDepth|recommendedDepth_m|depth_m|depthRange|depthRange_m|targetDepth_m|optimalDepth_m|casingDepth_m|screenInterval_m|drillingDepth_m|drillDepth_m|totalDepth_m|correctedDepth_m|predictedDepth_m|calibratedDepth)$/;
   const COST_KEY = /(cost|price|usd|kes|npv|irr|payback|roi|budget|capex|opex)/i;
+  // 2026-12-05 (release check rc-0d2a908f): modelled drilling depths written INTO text ("Final
+  // drilling depth" 63m, "Recommended depth 63m is below the water table") are withheld too.
+  const WITHHELD = '[withheld: drilling-depth target not yet supplied]';
+  const DEPTH_TEXT = /((?:final |recommended |planned |target |governing )?(?:drilling|drill) depth|recommended depth)([^.;\n]{0,40}?)\b\d{1,4}(?:\.\d+)?(?:\s?[-–]\s?\d{1,4}(?:\.\d+)?)?\s?m\b(?!\s?(?:³|3|bgl))/gi;
+  const redactText = (s: string) => s.replace(DEPTH_TEXT, `$1$2${WITHHELD}`).replace(/\b\d{1,4}(?:\.\d+)?\s?m (drilling )?depth\b/gi, `${WITHHELD} $1depth`);
+  // Kept blocks whose TEXT can still quote the modelled depth (verification messages): text only.
+  const TEXT_ONLY = new Set(['verificationReport', 'report']);
+  const walkText = (v: any, depth: number): any => {
+    if (depth > 40 || v == null) return v;
+    if (typeof v === 'string') return redactText(v);
+    if (typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map((x) => walkText(x, depth + 1));
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walkText(x, depth + 1)]));
+  };
   const walk = (v: any, depth: number): any => {
-    if (depth > 40 || v == null || typeof v !== 'object') return v;
+    if (depth > 40 || v == null) return v;
+    if (typeof v === 'string') return redactText(v);
+    if (typeof v !== 'object') return v;
     if (Array.isArray(v)) return v.map((x) => walk(x, depth + 1));
     const out: any = {};
     for (const [k, x] of Object.entries(v)) {
+      if (TEXT_ONLY.has(k)) { out[k] = walkText(x, depth + 1); continue; }
       if (KEEP.has(k)) { out[k] = x; continue; }
       if (DEPTH_KEY.test(k) && (typeof x === 'number' || Array.isArray(x))) { out[k] = null; continue; }
       if (COST_KEY.test(k) && typeof x === 'number') { out[k] = null; continue; }
       out[k] = walk(x, depth + 1);
     }
+    // A table row naming a drilling depth carries no modelled figure.
+    if (typeof out.metric === 'string' && /drilling depth|drill depth|recommended depth/i.test(out.metric) && typeof out.predicted === 'string') out.predicted = WITHHELD;
     return out;
   };
   const red = walk(data, 0);

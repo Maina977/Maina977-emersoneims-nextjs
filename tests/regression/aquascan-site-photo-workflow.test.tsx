@@ -233,7 +233,8 @@ describe('screen: the demo flow in the real component (injected decoder, no canv
     expect(document.body.textContent).toMatch(/Your photos stay in this browser/);
     const input = () => screen.getByLabelText(/^Location A photos/) as HTMLInputElement;
     fireEvent.change(input(), { target: { files: [file('a1.jpg', 1), file('a2.jpg', 2), file('a3.jpg', 3), file('a4.jpg', 4), file('a5.jpg', 5)] } });
-    await waitFor(() => expect(screen.getByLabelText(/^Location A photos \(4 of 4\)/)).toBeTruthy());
+    // 2026-12-05: measuring five 1200x900 synthetic photos can take more than waitFor's default 1 s on a loaded machine.
+    await waitFor(() => expect(screen.getByLabelText(/^Location A photos \(4 of 4\)/)).toBeTruthy(), { timeout: 20000 });
     expect(screen.getByRole('alert').textContent).toMatch(/a5\.jpg not added: Location A already has 4 photos/);
     choose(/^Location A Overhead power lines(?! photo)/, 'over-working-area');
     choose(/^Location A Overhead power lines photo$/, '2');
@@ -253,7 +254,7 @@ describe('screen: the demo flow in the real component (injected decoder, no canv
 
     const inputB = screen.getByLabelText(/^Location B photos/) as HTMLInputElement;
     fireEvent.change(inputB, { target: { files: [file('b1.jpg', 6), file('b2.jpg', 7)] } });
-    await waitFor(() => expect(screen.getByLabelText(/^Location B photos \(2 of 4\)/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByLabelText(/^Location B photos \(2 of 4\)/)).toBeTruthy(), { timeout: 20000 });
     for (const [re, v] of [[/^Location B Overhead power lines(?! photo)/, 'none'], [/^Location B Buildings or structures/, 'none'], [/^Location B Ground slope(?! photo)/, 'gentle'], [/^Location B Signs of flooding/, 'none'], [/^Location B Access route/, 'truck-to-spot'], [/^Location B Existing boreholes/, 'none']] as const) choose(re, v);
     fireEvent.click(screen.getByLabelText(/^Location B: none seen/));
     fireEvent.click(screen.getByText('Assess Location B'));

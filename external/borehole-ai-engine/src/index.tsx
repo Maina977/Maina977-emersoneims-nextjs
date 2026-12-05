@@ -3,7 +3,7 @@ import { evidenceGate, evidenceChecklist, gated, DEPTH_NEEDS, YIELD_NEEDS, COST_
 import { costSourcing, costLineText } from './costSources';
 import { PRICE_STATE, PRICING_CATEGORY_LABEL, COST_ITEMS, COST_ITEM_LABEL, REFERENCE_QUOTATION_TEXT, ENTRY_LABEL, USER_ENTERED_LABEL, projectPricingOf, validateQuotation, fmtKES } from './projectPricing';
 import { geocodeSearchUrl } from '../../../lib/data-sources/geocodeClient';
-import { finalVerdict, salinityEvidence, chemEvidence } from './verdict';
+import { finalVerdict, salinityEvidence, chemEvidence, nearbyLabelText } from './verdict';
 import { governingSummary, last12Months, probabilityBand, SCORE_NOT_PROBABILITY } from './governingSummary';
 import { parseCoordPair } from './coordParse';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
@@ -3218,10 +3218,11 @@ const AIBoreholeAnalyzer: React.FC = () => {
                     if (!od) return null;
                     const m = od.measured, b = od.bgsMaps;
                     const rows: [string, string, string][] = [];
-                    if (m?.ec) rows.push(['Salinity (EC)', `median ${m.ec.median} µS/cm; ${m.ec.over1500} of ${m.ec.n} above 1,500, ${m.ec.over3000} above 3,000`, `${m.ec.n} boreholes within ${m.radius_km} km, measured`]);
-                    if (m?.fluoride) rows.push(['Fluoride', `median ${m.fluoride.median} mg/L, max ${m.fluoride.max}; ${m.fluoride.over1_5} of ${m.fluoride.n} above 1.5`, `${m.fluoride.n} boreholes, laboratory`]);
-                    if (m?.restWaterLevel) rows.push(['Rest water level', `median ${m.restWaterLevel.median} m (quartiles ${m.restWaterLevel.p25}–${m.restWaterLevel.p75} m)`, `${m.restWaterLevel.n} boreholes, measured`]);
-                    if (m?.firstStrike) rows.push(['First water strike', `median ${m.firstStrike.median} m`, `${m.firstStrike.n} borehole logs`]);
+                    // 2026-12-05: each nearby statistic carries its label (Regional estimate, or Indicative with too few records) and n.
+                    if (m?.ec) rows.push(['Salinity (EC)', `median ${m.ec.median} µS/cm; ${m.ec.over1500} of ${m.ec.n} above 1,500, ${m.ec.over3000} above 3,000`, `${nearbyLabelText(m.ec.n, m.radius_km)}, measured`]);
+                    if (m?.fluoride) rows.push(['Fluoride', `median ${m.fluoride.median} mg/L, max ${m.fluoride.max}; ${m.fluoride.over1_5} of ${m.fluoride.n} above 1.5`, `${nearbyLabelText(m.fluoride.n, m.radius_km)}, laboratory`]);
+                    if (m?.restWaterLevel) rows.push(['Rest water level', `median ${m.restWaterLevel.median} m (quartiles ${m.restWaterLevel.p25}–${m.restWaterLevel.p75} m)`, `${nearbyLabelText(m.restWaterLevel.n, m.radius_km)}, measured`]);
+                    if (m?.firstStrike) rows.push(['First water strike', `median ${m.firstStrike.median} m`, `${nearbyLabelText(m.firstStrike.n, m.radius_km)}, borehole logs`]);
                     for (const a of m?.areaSurveys ?? []) rows.push([`${a.name.split(' (')[0]} survey`, `${a.shallowWellsAndSprings.faecalColiformPositive}/${a.shallowWellsAndSprings.n} shallow sources had faecal coliforms; ${a.shallowWellsAndSprings.nitrateOver50} above 50 mg/L nitrate; boreholes fluoride ${a.boreholes.fluoride_mgL.join(', ')} mg/L`, `NERC Groundwater2030, ${a.sampled}`]);
                     if (b) rows.push(['Regional map (BGS)', `depth to groundwater ${b.depthToGroundwater ?? 'n/a'}; productivity ${b.productivity ?? 'n/a'}; storage ${b.storage ?? 'n/a'}`, 'MacDonald et al. 2012, 5 km grid: context, not a site measurement. Contains data supplied by permission of the Natural Environment Research Council [2023]']);
                     if (od.igracWells?.length) rows.push(['Monitoring wells (IGRAC)', `${od.igracWells.length} within ${result.nearbyWells!.searchRadius_km} km, nearest ${od.igracWells[0].distance_km} km`, `UN IGRAC GGIS; provider licence per record: ${[...new Set(od.igracWells.map((w: { licence?: string }) => w.licence))].join('; ')}`]);
