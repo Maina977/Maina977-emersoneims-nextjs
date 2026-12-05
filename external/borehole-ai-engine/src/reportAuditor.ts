@@ -752,7 +752,8 @@ function auditDrillDecision(result: AnalysisResult): AuditCheck {
     return { ...base, severity: 'WARN', details: `Contradiction: success score ${dd.successProbability}/100 but ${dd.expectedYield_m3hr} m3/hr yield. High yield prediction conflicts with low success score.` };
   }
 
-  const evOk = (result as any).siteEvidence?.depth && (result as any).siteEvidence?.yield;
+  // Review of 8f5b2f75, B1: the depth only with the reviewed drilling target (not the survey alone).
+  const evOk = (result as any).siteEvidence?.drillTarget && (result as any).siteEvidence?.yield;
   return { ...base, severity: 'PASS', details: evOk
     ? `Primary point: ${dd.primaryPoint.lat.toFixed(4)}, ${dd.primaryPoint.lon.toFixed(4)}. Depth: ${dd.targetDepth_m}m. Yield: ${dd.expectedYield_m3hr} m3/hr. Success: ${Math.round(Number(dd.successProbability) || 0)}/100.`
     : `Primary point: ${dd.primaryPoint.lat.toFixed(4)}, ${dd.primaryPoint.lon.toFixed(4)}. Depth and yield are shown only with a field survey and a pumping test. Success: ${Math.round(Number(dd.successProbability) || 0)}/100.` };

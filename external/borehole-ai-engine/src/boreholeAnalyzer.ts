@@ -33,6 +33,7 @@ import {
 } from './advancedHydroEngine';
 import { realGraceAt } from './advancedHydroEngine';
 import { osmWaterPointsLine, type OsmWaterPointsRecord } from './evidenceCards';
+import { withholdDrillingDepths } from './drillTargetWithhold';
 import { classifyRockType, estimateWeatheringProfile, ROCK_PROPERTIES, type RockClassification } from './rockClassifier';
 import { advancedRockMapping } from './advancedRockMapper';
 import { applyLearningCorrections } from './feedbackLearningLoop';
@@ -4074,6 +4075,10 @@ export class BoreholeAnalyzer {
       (result as any).regionalGuidance = null;
       console.warn('[Pipeline] Regional guidance failed:', e);
     }
+
+    // Review of 8f5b2f75, B1 (2026-12-05): without a reviewed drilling target, the driller brief and
+    // every drill instruction or depth-bearing text of the result is withheld at the source.
+    withholdDrillingDepths(result);
 
     return result;
   }

@@ -79,6 +79,7 @@ describe('full JSON without a target: no modelled drilling depth anywhere, text 
   it('the nearby-records summary is a labelled regional statistic, not a drilling depth', () => {
     const src = engine('advancedHydroEngine.ts');
     expect(src).not.toMatch(/Typical drilling depth:/);
-    expect(src).toMatch(/Regional estimate from \$\{validDepths\.length\} nearby records within \$\{searchRadius\} km: drilled depths of other boreholes/);
+    // Review of 8f5b2f75, S2: the label follows the regional minimum (Indicative below 10) and the source is named.
+    expect(src).toMatch(/\$\{nearbyLbl\(validDepths\.length\)\} within \$\{searchRadius\} km \(source: \$\{nearbySources\}\): drilled depths of other boreholes/);
   });
 });

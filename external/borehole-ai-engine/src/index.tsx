@@ -1,5 +1,6 @@
 import { inKenya } from './kenyaLand';
-import { evidenceGate, evidenceChecklist, gated, DEPTH_NEEDS, YIELD_NEEDS, COST_NEEDS, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
+import { evidenceGate, evidenceChecklist, gated, drillingDepthTargetM, DEPTH_NEEDS, YIELD_NEEDS, COST_NEEDS, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
+import { DRILL_TARGET_PENDING } from './drillTargetWithhold';
 import { costSourcing, costLineText } from './costSources';
 import { PRICE_STATE, PRICING_CATEGORY_LABEL, COST_ITEMS, COST_ITEM_LABEL, REFERENCE_QUOTATION_TEXT, ENTRY_LABEL, USER_ENTERED_LABEL, projectPricingOf, validateQuotation, fmtKES } from './projectPricing';
 import { geocodeSearchUrl } from '../../../lib/data-sources/geocodeClient';
@@ -3130,7 +3131,8 @@ const AIBoreholeAnalyzer: React.FC = () => {
                     {/* Depth distribution */}
                     {(result.nearbyWells as any).densityAnalysis.depthStats && (
                       <div style={{marginBottom:8,fontSize:12}}>
-                        <strong>Depth range:</strong> {(result.nearbyWells as any).densityAnalysis.depthStats.min}-{(result.nearbyWells as any).densityAnalysis.depthStats.max}m (median {(result.nearbyWells as any).densityAnalysis.depthStats.median}m, IQR {(result.nearbyWells as any).densityAnalysis.depthStats.p25}-{(result.nearbyWells as any).densityAnalysis.depthStats.p75}m)
+                        {/* Review of 8f5b2f75, S2: the label (Regional estimate from 10 records, Indicative below), n and source in the row. */}
+                        <strong>Depth range of other boreholes ({nearbyLabelText((result.nearbyWells as any).densityAnalysis.wellsWithDepth ?? 0, (result.nearbyWells as any).searchRadius_km)}; source: {((result.nearbyWells as any).densityAnalysis.sourceBreakdown ?? []).slice(0, 3).map((s: any) => `${s.source} (${s.count})`).join('; ') || 'nearby borehole records'}; not a drilling depth for this site):</strong> {(result.nearbyWells as any).densityAnalysis.depthStats.min}-{(result.nearbyWells as any).densityAnalysis.depthStats.max}m (median {(result.nearbyWells as any).densityAnalysis.depthStats.median}m, IQR {(result.nearbyWells as any).densityAnalysis.depthStats.p25}-{(result.nearbyWells as any).densityAnalysis.depthStats.p75}m)
                         {(result.nearbyWells as any).densityAnalysis.depthDistribution && (result.nearbyWells as any).densityAnalysis.depthDistribution.length > 0 && (
                           <span style={{marginLeft:8,color:'var(--text-muted)'}}>
                             | Distribution: {(result.nearbyWells as any).densityAnalysis.depthDistribution.map((d: any) => `${d.range}: ${d.count}`).join(', ')}
@@ -3140,7 +3142,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
                     )}
                     {(result.nearbyWells as any).densityAnalysis.yieldStats && (
                       <div style={{marginBottom:8,fontSize:12}}>
-                        <strong>Yield range:</strong> {(result.nearbyWells as any).densityAnalysis.yieldStats.min.toFixed(1)}-{(result.nearbyWells as any).densityAnalysis.yieldStats.max.toFixed(1)} m³/h (median {(result.nearbyWells as any).densityAnalysis.yieldStats.median.toFixed(1)}, IQR {(result.nearbyWells as any).densityAnalysis.yieldStats.p25.toFixed(1)}-{(result.nearbyWells as any).densityAnalysis.yieldStats.p75.toFixed(1)})
+                        <strong>Yield range of other boreholes ({nearbyLabelText((result.nearbyWells as any).densityAnalysis.wellsWithYield ?? 0, (result.nearbyWells as any).searchRadius_km)}; source: {((result.nearbyWells as any).densityAnalysis.sourceBreakdown ?? []).slice(0, 3).map((s: any) => `${s.source} (${s.count})`).join('; ') || 'nearby borehole records'}; not a yield for this site):</strong> {(result.nearbyWells as any).densityAnalysis.yieldStats.min.toFixed(1)}-{(result.nearbyWells as any).densityAnalysis.yieldStats.max.toFixed(1)} m³/h (median {(result.nearbyWells as any).densityAnalysis.yieldStats.median.toFixed(1)}, IQR {(result.nearbyWells as any).densityAnalysis.yieldStats.p25.toFixed(1)}-{(result.nearbyWells as any).densityAnalysis.yieldStats.p75.toFixed(1)})
                       </div>
                     )}
                     {/* Source breakdown */}
@@ -3224,7 +3226,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
                     if (m?.restWaterLevel) rows.push(['Rest water level', `median ${m.restWaterLevel.median} m (quartiles ${m.restWaterLevel.p25}–${m.restWaterLevel.p75} m)`, `${nearbyLabelText(m.restWaterLevel.n, m.radius_km)}, measured`]);
                     if (m?.firstStrike) rows.push(['First water strike', `median ${m.firstStrike.median} m`, `${nearbyLabelText(m.firstStrike.n, m.radius_km)}, borehole logs`]);
                     for (const a of m?.areaSurveys ?? []) rows.push([`${a.name.split(' (')[0]} survey`, `${a.shallowWellsAndSprings.faecalColiformPositive}/${a.shallowWellsAndSprings.n} shallow sources had faecal coliforms; ${a.shallowWellsAndSprings.nitrateOver50} above 50 mg/L nitrate; boreholes fluoride ${a.boreholes.fluoride_mgL.join(', ')} mg/L`, `NERC Groundwater2030, ${a.sampled}`]);
-                    if (b) rows.push(['Regional map (BGS)', `depth to groundwater ${b.depthToGroundwater ?? 'n/a'}; productivity ${b.productivity ?? 'n/a'}; storage ${b.storage ?? 'n/a'}`, 'MacDonald et al. 2012, 5 km grid: context, not a site measurement. Contains data supplied by permission of the Natural Environment Research Council [2023]']);
+                    if (b) rows.push(['Regional map (BGS)', `Indicative (continental map class): depth to groundwater ${b.depthToGroundwater ?? 'n/a'}; productivity ${b.productivity ?? 'n/a'}; storage ${b.storage ?? 'n/a'}`, 'MacDonald et al. 2012, 5 km grid: context, not a site measurement. Contains data supplied by permission of the Natural Environment Research Council [2023]']);
                     if (od.igracWells?.length) rows.push(['Monitoring wells (IGRAC)', `${od.igracWells.length} within ${result.nearbyWells!.searchRadius_km} km, nearest ${od.igracWells[0].distance_km} km`, `UN IGRAC GGIS; provider licence per record: ${[...new Set(od.igracWells.map((w: { licence?: string }) => w.licence))].join('; ')}`]);
                     if (od.soilProfiles?.length) rows.push(['Soil profiles (WoSIS)', `${od.soilProfiles.length} within 25 km, nearest ${od.soilProfiles[0].distance_km} km${od.soilProfiles[0].soilGroup ? ` (${od.soilProfiles[0].soilGroup})` : ''}`, 'ISRIC WoSIS: measured soil, not boreholes']);
                     if (!rows.length) return null;
@@ -5501,7 +5503,8 @@ const AIBoreholeAnalyzer: React.FC = () => {
                     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:16}}>
                       <div style={{padding:12,borderRadius:10,background:'rgba(59,130,246,0.04)',border:'1px solid rgba(59,130,246,0.15)'}}>
                         <div style={{fontWeight:700,fontSize:12,color:'#3b82f6',marginBottom:6}}>Driller Brief</div>
-                        <div style={{fontSize:11,lineHeight:1.5}}>{hg.drillerBrief}</div>
+                        {/* Review of 8f5b2f75, B1: the driller brief only with a reviewed drilling target. */}
+                        <div style={{fontSize:11,lineHeight:1.5}}>{drillingDepthTargetM(result) != null ? hg.drillerBrief : DRILL_TARGET_PENDING}</div>
                       </div>
                       <div style={{padding:12,borderRadius:10,background:'rgba(139,92,246,0.04)',border:'1px solid rgba(139,92,246,0.15)'}}>
                         <div style={{fontWeight:700,fontSize:12,color:'#8b5cf6',marginBottom:6}}>Client Brief</div>

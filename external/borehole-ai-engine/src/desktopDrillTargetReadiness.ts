@@ -287,7 +287,7 @@ export function computeDesktopDrillTargetReadiness(
   add('Historical analogue & depth calibration', analogScore, 11, 'Borehole outcomes',
     `${drilledOutcomes.length} drilled-outcome analogue(s); ${measuredDepths.length} offset record(s) with measured depth` +
     (measuredDepths.length >= 5 ? ` (median ${medianDepth} m — model depth ${recDepth} m ${depthConcordant ? 'within 25-35% of the measured median' : 'differs from the measured median by more than 25-35%'})` : '') +
-    (countyHasDrilled ? `; regional drilled-borehole intelligence: ~${countyIntel.estimatedBoreholes} boreholes (${countyIntel.county ?? 'county'}), success rate ${(Number(countyIntel.successRate) * 100).toFixed(0)}%, drilled depths ${Number.isFinite(countyDepthLo) ? `${countyDepthLo}-${countyDepthHi} m` : 'n/a'}${countyConcordant ? ' — model depth INSIDE the drilled band' : ''}` : '') +
+    (countyHasDrilled ? `; regional drilled-borehole intelligence (Indicative county profile, not records near the site): ~${countyIntel.estimatedBoreholes} boreholes (${countyIntel.county ?? 'county'}), success rate ${(Number(countyIntel.successRate) * 100).toFixed(0)}%, drilled depths ${Number.isFinite(countyDepthLo) ? `${countyDepthLo}-${countyDepthHi} m` : 'n/a'}${countyConcordant ? ' — model depth INSIDE the drilled band' : ''}` : '') +
     `${bt ? '; intelligence/back-test module present' : ''}.`,
     'Add REAL successful AND failed borehole outcomes in the same geological/structural unit; calibrate probability against them (§6).');
 

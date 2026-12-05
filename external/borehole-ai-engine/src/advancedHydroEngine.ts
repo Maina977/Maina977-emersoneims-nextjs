@@ -58,6 +58,7 @@ const SOURCE_ENABLED: Record<string, boolean> = {
 };
 /** OpenStreetMap water points: browser to Overpass first, the site's server route as the backup. */
 import { fetchOsmWaterPoints } from '../../../lib/data-sources/osmWaterPoints';
+import { REGIONAL_MIN_N } from './regionalGuidance';
 
 async function sourceFetch(key: string, url: string, timeoutMs: number): Promise<Response> {
   if (!SOURCE_ENABLED[key]) throw new Error(`${key}: public endpoint retired (see SOURCE_ENABLED)`);
@@ -932,7 +933,7 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
   tasks.push((async () => {
     bgsMaps = await bgsGroundwaterMaps(lat, lon);
     if (bgsMaps) {
-      dataSources.push(`BGS Africa groundwater maps (MacDonald et al. 2012, 5 km): depth to groundwater ${bgsMaps.depthToGroundwater ?? 'n/a'}, productivity ${bgsMaps.productivity ?? 'n/a'}, storage ${bgsMaps.storage ?? 'n/a'}${bgsMaps.cellOffset_km > 3 ? ` (nearest mapped cell, ${bgsMaps.cellOffset_km} km)` : ''}`);
+      dataSources.push(`BGS Africa groundwater maps (MacDonald et al. 2012, 5 km; Indicative continental map classes, not site figures): depth to groundwater ${bgsMaps.depthToGroundwater ?? 'n/a'}, productivity ${bgsMaps.productivity ?? 'n/a'}, storage ${bgsMaps.storage ?? 'n/a'}${bgsMaps.cellOffset_km > 3 ? ` (nearest mapped cell, ${bgsMaps.cellOffset_km} km)` : ''}`);
     }
   })());
 
@@ -1190,12 +1191,15 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
   const depthStats = computeStats(validDepths);
   const yieldStats = computeStats(validYields);
   let siteAssessment = `${dedupWells.length} water points found within ${searchRadius}km (density: ${densityPerKm2.toFixed(2)}/km²). `;
+  // 2026-12-05 (review of 8f5b2f75, S2): a statistic of nearby records with its label (Regional estimate
+  // from 10 records, Indicative below: nearbyStatus), n, radius and source; not a figure for the site.
+  const nearbySources = [...sourceMap].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([s, c]) => `${s} (${c})`).join('; ') || 'nearby borehole records';
+  const nearbyLbl = (n: number) => (n >= REGIONAL_MIN_N ? `Regional estimate from ${n} nearby records` : `Indicative (too few records for a regional estimate): ${n} nearby records`);
   if (validDepths.length > 0) {
-    // 2026-12-05 (release check rc-0d2a908f): a statistic of nearby records, labelled with n and radius; not a drilling depth for the site.
-    siteAssessment += `Regional estimate from ${validDepths.length} nearby records within ${searchRadius} km: drilled depths of other boreholes ${depthStats!.p25}-${depthStats!.p75}m (median ${depthStats!.median}m), not a drilling depth for this site. `;
+    siteAssessment += `${nearbyLbl(validDepths.length)} within ${searchRadius} km (source: ${nearbySources}): drilled depths of other boreholes ${depthStats!.p25}-${depthStats!.p75}m (median ${depthStats!.median}m), not a drilling depth for this site. `;
   }
   if (validYields.length > 0) {
-    siteAssessment += `Regional estimate from ${validYields.length} nearby records within ${searchRadius} km: recorded yields of other boreholes ${yieldStats!.p25.toFixed(1)}-${yieldStats!.p75.toFixed(1)} m³/h (median ${yieldStats!.median.toFixed(1)}), not a yield for this site. `;
+    siteAssessment += `${nearbyLbl(validYields.length)} within ${searchRadius} km (source: ${nearbySources}): recorded yields of other boreholes ${yieldStats!.p25.toFixed(1)}-${yieldStats!.p75.toFixed(1)} m³/h (median ${yieldStats!.median.toFixed(1)}), not a yield for this site. `;
   }
   if (successfulWells + failedWells > 0) {
     const sr = successfulWells / (successfulWells + failedWells);
