@@ -33,7 +33,16 @@ import Image from 'next/image';
 // ═══════════════════════════════════════════════════════════════════════════════
 
 // Light components - loaded immediately
-import { SectionLead, GeneratorCalculator } from "@/components/generators";
+// Direct file imports, not the "@/components/generators" barrel (speed
+// 2026-12-05): the barrel also re-exports MTBFChart and MaintenanceCharts
+// (react-chartjs-2 + chart.js registration), the sales booster, price list,
+// sizing calculator and education panel. With no "sideEffects": false in
+// package.json the bundler keeps every re-exported module, which pulled those
+// statically into this page's first-load chunk and defeated their dynamic
+// imports below. Same two components.
+import SectionLead from "@/components/generators/SectionLead";
+import GeneratorCalculator from "@/components/generators/generatorscalculator";
+import LazyOnVisible from '@/components/perf/LazyOnVisible';
 import { cumminsGenerators } from "@/app/lib/data/cumminsgenerators";
 import { generatorServices } from "@/app/lib/data/generatorservices";
 import ErrorBoundary from '@/components/error/ErrorBoundary';
@@ -1906,11 +1915,14 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
       <section className="relative py-20 bg-gradient-to-b from-black via-gray-900 to-black overflow-hidden">
         {!isLite && (
           <div className="absolute inset-0 opacity-30">
-            <Suspense fallback={null}>
-              <ErrorBoundary fallback={null}>
-                <InteractiveBlobs className="w-full h-full" />
-              </ErrorBoundary>
-            </Suspense>
+            {/* Decorative WebGL loads near the viewport (speed 2026-12-05). */}
+            <LazyOnVisible minHeight="min-h-0" rootMargin="800px" className="w-full h-full">
+              <Suspense fallback={null}>
+                <ErrorBoundary fallback={null}>
+                  <InteractiveBlobs className="w-full h-full" />
+                </ErrorBoundary>
+              </Suspense>
+            </LazyOnVisible>
           </div>
         )}
         <div className="relative z-10 eims-shell py-0">
@@ -1996,10 +2008,13 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
           
           <div className="mt-12 grid lg:grid-cols-2 gap-8">
             <GeneratorCalculator />
-            <div className="space-y-8">
-              <MTBFChart />
-              <ErrorFrequencyChart />
-            </div>
+            {/* Charts (ssr:false, chart.js) load near the viewport (speed 2026-12-05). */}
+            <LazyOnVisible minHeight="min-h-[544px]" rootMargin="800px">
+              <div className="space-y-8">
+                <MTBFChart />
+                <ErrorFrequencyChart />
+              </div>
+            </LazyOnVisible>
           </div>
         </div>
       </section>
@@ -2171,11 +2186,13 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
       <section className="relative py-20 bg-gradient-to-b from-gray-900 via-black to-gray-900 overflow-hidden">
         {!isLite && (
           <div className="absolute inset-0 opacity-25">
-            <Suspense fallback={null}>
-              <ErrorBoundary fallback={null}>
-                <AbstractFloatingShapes className="w-full h-full" interactive={true} />
-              </ErrorBoundary>
-            </Suspense>
+            <LazyOnVisible minHeight="min-h-0" rootMargin="800px" className="w-full h-full">
+              <Suspense fallback={null}>
+                <ErrorBoundary fallback={null}>
+                  <AbstractFloatingShapes className="w-full h-full" interactive={true} />
+                </ErrorBoundary>
+              </Suspense>
+            </LazyOnVisible>
           </div>
         )}
         <div className="relative z-10 eims-shell py-0">
@@ -2344,7 +2361,9 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
               Calculate your perfect generator solution with our scientific calculator
             </p>
           </div>
-          <GeneratorSizingCalculator />
+          <LazyOnVisible minHeight="min-h-[600px]" rootMargin="800px">
+            <GeneratorSizingCalculator />
+          </LazyOnVisible>
         </div>
       </section>
 
@@ -2362,10 +2381,12 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
               Sized to your measured load, with a 2-year warranty on new sets
             </p>
           </div>
-          <div className="grid lg:grid-cols-2 gap-8">
-            <GeneratorSalesBooster />
-            <SizingCalculatorNew />
-          </div>
+          <LazyOnVisible minHeight="min-h-[600px]" rootMargin="800px">
+            <div className="grid lg:grid-cols-2 gap-8">
+              <GeneratorSalesBooster />
+              <SizingCalculatorNew />
+            </div>
+          </LazyOnVisible>
         </div>
       </section>
 
@@ -2397,7 +2418,9 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
       </section>
 
       {/* EDUCATIONAL CONTENT - Generator Knowledge Center */}
-      <GeneratorEducationPanel />
+      <LazyOnVisible minHeight="min-h-[600px]" rootMargin="800px">
+        <GeneratorEducationPanel />
+      </LazyOnVisible>
 
       {/* ═══════════════════════════════════════════════════════════════════
           ENGINEERING REFERENCE — sizing, derating, fuel, power quality, TCO

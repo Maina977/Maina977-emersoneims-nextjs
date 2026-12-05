@@ -13,6 +13,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ServiceDiagnostics, CalculatorKey } from '@/lib/services/serviceDiagnostics';
+import LazyOnVisible from '@/components/perf/LazyOnVisible';
 
 const CalculatorLoader = (
   <div className="p-8 text-center text-slate-400">Loading calculator…</div>
@@ -108,7 +109,12 @@ export default function ServiceDiagnosticsPanel({
               {diagnostics.formula}
             </code>
           </div>
-          <Calculator />
+          {/* The calculator chunk (ssr:false) downloads when this area comes
+              within ~800 px of the viewport, not on page load (speed
+              2026-12-05). The placeholder reserves height until then. */}
+          <LazyOnVisible minHeight="min-h-[600px]" rootMargin="800px">
+            <Calculator />
+          </LazyOnVisible>
         </div>
 
         {/* Q&A + Gauges grid */}

@@ -11,6 +11,8 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { drillRatePerM, mobilisationUSD, countyRateBand, KES_PER_USD } from './costModel';
 import { BoreholeAnalyzer } from './boreholeAnalyzer';
 import type { ClientLocation } from './boreholeAnalyzer';
+import dynamic from 'next/dynamic';
+import { importWithRetry } from '../../../lib/loading/resilientImport';
 import { AnalysisResult, FieldValidationData, SitePhoto } from './types';
 import * as SCI from './scienceData';
 import { generateVerificationResult, getOSINTChecklist } from './locationVerifier';
@@ -27,7 +29,9 @@ import { recordDrillingOutcome, getLearningStats, exportOutcomes, importOutcomes
 import { computeBacktest, parseBacktestCSV, type BacktestRecord } from './backtestEngine';
 import { parseWRARecords, wraRecordsToJSON, WRA_LOCALSTORAGE_KEY, type WRAIngestResult } from './wraIngestEngine';
 import type { AIScanResult } from './aiScanner';
-import { render2DAnnotatedMap, render2DCrossSection, render3DTerrain, render3DSubsurface } from './terrainMapper';
+// terrainMapper (2-D/3-D canvas renderers) was imported here but never called
+// in this file; the unused import kept it in the first-load chunk. The module
+// itself is unchanged (speed 2026-12-05).
 import { computeDrillReadiness } from './drillReadiness';
 import { wellKind, displayOutcome, cleanWellsForDisplay } from './wellDisplay';
 import { invertVES, type VESInversionResult, type VESDataPoint } from './vesInversionEngine';
@@ -35,9 +39,23 @@ import { installReliableFetch } from './reliableFetch';
 import EvidenceCards from './EvidenceCardsView';
 import { osmWaterPointsLine } from './evidenceCards';
 import EvidenceRegisterView, { TabStatusLine } from './EvidenceRegisterView';
-import { FieldEvidencePanel } from './FieldEvidencePanel';
-import { PumpTestTimeSeriesView } from './PumpTestTimeSeriesView';
-import { SitePhotoWorkflow } from './SitePhotoWorkflow';
+// Panels shown only when the user opens their view or tab (field evidence,
+// pump-test time series, site photos) load on first open (speed 2026-12-05).
+// The placeholder reserves space while the chunk arrives; a failed download is
+// retried 3 times (1 s, 2 s) like the tool itself.
+const panelPlaceholder = () => <div aria-busy="true" style={{ minHeight: 320 }} />;
+const FieldEvidencePanel = dynamic(
+  () => importWithRetry(() => import('./FieldEvidencePanel')).then((m) => m.FieldEvidencePanel),
+  { ssr: false, loading: panelPlaceholder }
+);
+const PumpTestTimeSeriesView = dynamic(
+  () => importWithRetry(() => import('./PumpTestTimeSeriesView')).then((m) => m.PumpTestTimeSeriesView),
+  { ssr: false, loading: panelPlaceholder }
+);
+const SitePhotoWorkflow = dynamic(
+  () => importWithRetry(() => import('./SitePhotoWorkflow')).then((m) => m.SitePhotoWorkflow),
+  { ssr: false, loading: panelPlaceholder }
+);
 import { chanceText, photoOnlyLocation, PHOTO_ONLY_NO_CHANCE } from './photoOnlyGate';
 import { hasRainfallSeries } from './historicalData';
 import { withholdModelFigures } from './figureGate';
