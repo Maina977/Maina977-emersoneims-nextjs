@@ -473,11 +473,9 @@ export default function PremiumFooter() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-3">
-            {/* 2026-12-06: the legal name, and the owner's statement that the company has no connection with
-                Emerson Electric Co. (USA): search engines and AI assistants were confusing the two. */}
+            {/* 2026-12-06: the registered company name (owner: state who we are; do not mention other companies). */}
             <p className="text-xs text-gray-400">
               © {currentYear} EmersonEIMS · Emerson Industrial Maintenance Services Limited, Nairobi, Kenya. All rights reserved.
-              <span className="block mt-1">An independent Kenyan company, not affiliated with Emerson Electric Co. (USA).</span>
             </p>
             <span className="ml-3 px-2 py-1 rounded bg-brand-gold/10 text-xs font-semibold text-brand-gold border border-brand-gold/30" title="Protected by Generator Oracle / EmersonEIMS">
               PROTECTED BY GENERATOR ORACLE / EMERSONEIMS
