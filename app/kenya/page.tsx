@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { KENYA_LOCATIONS } from '@/lib/data/kenya-locations';
 import { SEO_SERVICES } from '@/lib/data/seo-services';
+import { SERVICE_REGIONS, countiesInRegion } from '@/lib/business/serviceNetwork';
 
 export const metadata: Metadata = {
   title: 'Generator Services Across Kenya',
@@ -33,17 +34,13 @@ export const metadata: Metadata = {
   },
 };
 
-// Group counties by region
-const REGIONS = {
-  'Nairobi Metropolitan': ['nairobi', 'kiambu', 'machakos', 'kajiado'],
-  'Coast': ['mombasa', 'kilifi', 'kwale', 'taita-taveta', 'tana-river', 'lamu'],
-  'Central': ['muranga', 'nyeri', 'kirinyaga', 'nyandarua'],
-  'Eastern': ['makueni', 'kitui', 'embu', 'tharaka-nithi', 'meru', 'isiolo', 'marsabit'],
-  'Nyanza': ['kisumu', 'siaya', 'homa-bay', 'kisii', 'nyamira', 'migori'],
-  'Rift Valley': ['nakuru', 'narok', 'kericho', 'bomet', 'uasin-gishu', 'elgeyo-marakwet', 'nandi', 'baringo', 'laikipia', 'samburu', 'trans-nzoia', 'turkana', 'west-pokot'],
-  'Western': ['kakamega', 'bungoma', 'busia', 'vihiga'],
-  'North Eastern': ['garissa', 'wajir', 'mandera'],
-};
+// Group counties by the mobile workshop that serves them. Single source:
+// lib/business/serviceNetwork.ts (county-to-workshop table confirmed by the owner 2026-12-05).
+// Replaces the former 'Nairobi Metropolitan' grouping, which put Kiambu, Machakos and Kajiado
+// under Nairobi while their county pages name the Central, Eastern and Rift Valley workshops.
+const REGIONS: Record<string, readonly string[]> = Object.fromEntries(
+  SERVICE_REGIONS.map((r) => [r, countiesInRegion(r)] as const),
+);
 
 export default function KenyaPage() {
   const totalPopulation = KENYA_LOCATIONS.reduce((sum, c) => sum + c.population, 0);
@@ -149,6 +146,7 @@ export default function KenyaPage() {
                 <h3 className="text-xl font-bold text-amber-400 mb-4 border-b border-white/10 pb-2">
                   {region} Region
                 </h3>
+                <p className="-mt-2 mb-4 text-sm text-gray-400">Served by our {region} mobile workshop</p>
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
                   {regionCounties.map((county) => (
                     <Link
