@@ -313,15 +313,15 @@ function CumminsBannerInner({
              
               className="text-center px-5 py-3 bg-gradient-to-br from-green-500/20 to-green-600/10 rounded-2xl border border-green-500/30"
             >
-              <p className="text-green-400 font-bold">3 Years</p>
+              <p className="text-green-400 font-bold">2 Years</p>
               <p className="text-white text-sm">Warranty</p>
             </div>
             <div
              
               className="text-center px-5 py-3 bg-gradient-to-br from-blue-500/20 to-blue-600/10 rounded-2xl border border-blue-500/30"
             >
-              <p className="text-blue-400 font-bold">1 Year</p>
-              <p className="text-white text-sm">Free Service</p>
+              <p className="text-blue-400 font-bold">Free</p>
+              <p className="text-white text-sm">First Service</p>
             </div>
             {showCTA && (
               <div>

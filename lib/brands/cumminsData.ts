@@ -160,7 +160,7 @@ export const CUMMINS_FAQ = [
   },
   {
     question: "What is included in the free first service?",
-    answer: "The first scheduled service on a new generator set is free: oil and filter change, system inspection and technical check, at the interval set out in your written quotation. Later services are charged, or covered by an annual maintenance contract if you choose one."
+    answer: "The first scheduled service on a new generator set is free: oil and filter change, system inspection and technical check, at the interval set out in your written quotation. Later services are charged."
   },
   {
     question: "Do you provide installation services?",

@@ -80,6 +80,7 @@ export async function getLocalAiHealth(): Promise<LocalAiHealth> {
       reason: retrieval.reason,
     },
     textModel: groq?.textModel ?? gemini?.textModel ?? env.textModel,
-    visionModel: groq?.visionModel ?? gemini?.visionModel ?? env.visionModel,
+    // Groq has no production vision model (2026-12-05): photos are routed to Gemini, so say so.
+    visionModel: groq ? (groq.visionModel || 'none on Groq (photos go to Gemini when configured)') : (gemini?.visionModel ?? env.visionModel),
   };
 }
