@@ -301,6 +301,7 @@ export default function GeneratorEducationPanel() {
           <div className="relative">
             <input
               type="text"
+              aria-label="Search generator problems"
               placeholder="Search problems... (e.g., 'won't start', 'overheating')"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

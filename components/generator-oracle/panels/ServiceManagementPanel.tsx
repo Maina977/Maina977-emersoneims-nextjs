@@ -30,7 +30,7 @@ import { DEVICE_ONLY_NOTICE, HOLD_REASSESSMENT_LABEL, HOLD_REASSESSMENT_NOTICE, 
 const inp = 'w-full min-w-0 rounded-md bg-slate-900 border border-slate-700 px-2 py-1.5 text-sm text-white focus:border-amber-500 outline-none';
 const lbl = 'block text-xs text-slate-300';
 const box = 'min-w-0 rounded-xl border border-slate-700 bg-slate-900/60 p-4 space-y-3';
-const btn = 'rounded-md bg-amber-600 hover:bg-amber-500 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50';
+const btn = 'rounded-md bg-amber-700 hover:bg-amber-800 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50';
 const btn2 = 'rounded-md border border-slate-600 hover:border-slate-400 px-3 py-1.5 text-sm text-slate-200';
 const h3 = 'text-lg font-semibold text-amber-300 break-words';
 const th = 'py-1 pr-2 font-medium';

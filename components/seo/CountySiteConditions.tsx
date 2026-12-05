@@ -288,12 +288,12 @@ export default function CountySiteConditions({
         <div className="rounded-lg border border-amber-500/20 bg-white/5 p-5">
           <div className="text-sm text-gray-400 mb-1">Reference altitude</div>
           <div className="text-3xl font-bold text-amber-300">{fmt(c.elevationM)}&nbsp;m</div>
-          <div className="text-sm text-gray-500 mt-1">at {c.hq}</div>
+          <div className="text-sm text-gray-400 mt-1">at {c.hq}</div>
         </div>
         <div className="rounded-lg border border-amber-500/20 bg-white/5 p-5">
           <div className="text-sm text-gray-400 mb-1">Design ambient</div>
           <div className="text-3xl font-bold text-amber-300">{c.p95MaxC}&nbsp;°C</div>
-          <div className="text-sm text-gray-500 mt-1">
+          <div className="text-sm text-gray-400 mt-1">
             hotter than 95% of 2025 days
           </div>
         </div>
@@ -310,14 +310,14 @@ export default function CountySiteConditions({
               <div className="text-3xl font-bold text-amber-300">
                 {total > 0 ? `≈ ${total}%` : 'negligible'}
               </div>
-              <div className="text-sm text-gray-500 mt-1">
+              <div className="text-sm text-gray-400 mt-1">
                 {altDerate}% altitude + {tempDerate}% heat
               </div>
             </div>
             <div className="rounded-lg border border-amber-500/20 bg-white/5 p-5">
               <div className="text-sm text-gray-400 mb-1">To deliver 100&nbsp;kVA here</div>
               <div className="text-3xl font-bold text-amber-300">≈ {fmt(needed)}&nbsp;kVA</div>
-              <div className="text-sm text-gray-500 mt-1">
+              <div className="text-sm text-gray-400 mt-1">
                 {total > 0 ? 'nameplate required' : 'no uplift needed'}
               </div>
             </div>
@@ -329,7 +329,7 @@ export default function CountySiteConditions({
             <div className="rounded-lg border border-amber-500/20 bg-white/5 p-5">
               <div className="text-sm text-gray-400 mb-1">Optimal fixed tilt</div>
               <div className="text-3xl font-bold text-amber-300">{sun.tilt}°</div>
-              <div className="text-sm text-gray-500 mt-1">
+              <div className="text-sm text-gray-400 mt-1">
                 from latitude, floored at 10° for dust shedding
               </div>
             </div>
@@ -338,7 +338,7 @@ export default function CountySiteConditions({
               <div className="text-3xl font-bold text-amber-300">
                 {sun.nearEquator ? 'N or S' : sun.facing === 'true north' ? 'North' : 'South'}
               </div>
-              <div className="text-sm text-gray-500 mt-1">
+              <div className="text-sm text-gray-400 mt-1">
                 {Math.abs(c.lat).toFixed(1)}°{c.lat < 0 ? 'S' : 'N'} of the equator
               </div>
             </div>
@@ -352,7 +352,7 @@ export default function CountySiteConditions({
               <div className="text-3xl font-bold text-amber-300">
                 {motorAltDerate > 0 ? `≈ ${motorAltDerate}%` : 'none'}
               </div>
-              <div className="text-sm text-gray-500 mt-1">
+              <div className="text-sm text-gray-400 mt-1">
                 {motorAltDerate > 0
                   ? 'above the 1,000 m IEC 60034-1 datum'
                   : 'within the 1,000 m datum'}
@@ -363,7 +363,7 @@ export default function CountySiteConditions({
               <div className="text-3xl font-bold text-amber-300">
                 {ambientHeadroom > 0 ? `${ambientHeadroom} °C` : 'none'}
               </div>
-              <div className="text-sm text-gray-500 mt-1">
+              <div className="text-sm text-gray-400 mt-1">
                 against the 40&nbsp;°C rating datum
               </div>
             </div>
@@ -375,7 +375,7 @@ export default function CountySiteConditions({
             <div className="rounded-lg border border-amber-500/20 bg-white/5 p-5">
               <div className="text-sm text-gray-400 mb-1">Water boils at</div>
               <div className="text-3xl font-bold text-amber-300">{boilC}&nbsp;°C</div>
-              <div className="text-sm text-gray-500 mt-1">
+              <div className="text-sm text-gray-400 mt-1">
                 at {fmt(c.elevationM)}&nbsp;m, not 100&nbsp;°C
               </div>
             </div>
@@ -384,7 +384,7 @@ export default function CountySiteConditions({
               <div className="text-3xl font-bold text-amber-300">
                 {Math.round((boilC - 60) * 10) / 10}&nbsp;°C
               </div>
-              <div className="text-sm text-gray-500 mt-1">
+              <div className="text-sm text-gray-400 mt-1">
                 between a 60&nbsp;°C store and boiling here
               </div>
             </div>
@@ -396,12 +396,12 @@ export default function CountySiteConditions({
             <div className="rounded-lg border border-amber-500/20 bg-white/5 p-5">
               <div className="text-sm text-gray-400 mb-1">Distance from our base</div>
               <div className="text-3xl font-bold text-amber-300">{fmt(km)}&nbsp;km</div>
-              <div className="text-sm text-gray-500 mt-1">{bearing} of Embakasi</div>
+              <div className="text-sm text-gray-400 mt-1">{bearing} of Embakasi</div>
             </div>
             <div className="rounded-lg border border-amber-500/20 bg-white/5 p-5">
               <div className="text-sm text-gray-400 mb-1">Peak recorded 2025</div>
               <div className="text-3xl font-bold text-amber-300">{c.absMaxC}&nbsp;°C</div>
-              <div className="text-sm text-gray-500 mt-1">absolute maximum at {c.hq}</div>
+              <div className="text-sm text-gray-400 mt-1">absolute maximum at {c.hq}</div>
             </div>
           </>
         )}
@@ -797,7 +797,7 @@ export default function CountySiteConditions({
                 : ' work this far out is planned around parts availability: we carry the consumables and wear items for the visit rather than making a second trip for a filter.'}
         </p>
 
-        <p className="text-sm text-gray-500 border-t border-white/10 pt-5">
+        <p className="text-sm text-gray-400 border-t border-white/10 pt-5">
           <strong className="text-gray-400">How to read these figures.</strong>{' '}
           Altitude and temperature are for {c.hq}, the {countyName} County
           headquarters — counties span wide ranges, so these are county reference

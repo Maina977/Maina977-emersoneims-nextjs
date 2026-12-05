@@ -8,6 +8,7 @@ import CountySiteConditions from '@/components/seo/CountySiteConditions';
 import LocationEnquiry from '@/components/seo/LocationEnquiry';
 import LocationProof from '@/components/seo/LocationProof';
 import { SEO_SERVICES } from '@/lib/data/seo-services';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/defaultOgImage';
 import { CORE_SERVICE_SLUGS, COUNTY_SERVICE_SLUGS } from '@/lib/seo/kenyaIndexable';
 import { RESPONSE_KENYA_WINDOW } from '@/lib/business/responseTime';
 import {
@@ -148,6 +149,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: 'en_KE',
       url: `https://www.emersoneims.com/kenya/${county.slug}`,
       siteName: 'EmersonEIMS',
+      // A page-level openGraph replaces the root one, images included.
+      images: DEFAULT_OG_IMAGES,
     },
     alternates: {
       canonical: `https://www.emersoneims.com/kenya/${county.slug}`,
@@ -235,7 +238,7 @@ export default async function CountyPage({ params }: Props) {
             Professional generator installation, repair, maintenance, and rental services
             across all <span className="text-cyan-400 font-bold">{county.constituencies.length} constituencies</span> in {county.name} County.
           </p>
-          <p className="text-gray-500 mb-8">
+          <p className="text-gray-400 mb-8">
             Serving {county.population.toLocaleString()}+ residents with 24/7 emergency support
           </p>
           <div className="flex flex-wrap justify-center gap-4">
@@ -399,7 +402,7 @@ export default async function CountyPage({ params }: Props) {
             <div className="text-center p-6 rounded-xl bg-white/5 border border-white/10">
               <div className="text-4xl font-bold text-amber-400 mb-2">24/7</div>
               <div className="text-gray-400">Emergency Support</div>
-              <p className="text-xs text-gray-500 mt-2">Available across {county.name}</p>
+              <p className="text-xs text-gray-400 mt-2">Available across {county.name}</p>
             </div>
             <div className="text-center p-6 rounded-xl bg-white/5 border border-white/10">
               {/*
@@ -412,17 +415,17 @@ export default async function CountyPage({ params }: Props) {
               */}
               <div className="text-4xl font-bold text-cyan-400 mb-2">2011</div>
               <div className="text-gray-400">Operating in Kenya since</div>
-              <p className="text-xs text-gray-500 mt-2">Engineering-led, owner-run</p>
+              <p className="text-xs text-gray-400 mt-2">Engineering-led, owner-run</p>
             </div>
             <div className="text-center p-6 rounded-xl bg-white/5 border border-white/10">
               <div className="text-4xl font-bold text-purple-400 mb-2">{county.constituencies.length}</div>
               <div className="text-gray-400">Areas Covered</div>
-              <p className="text-xs text-gray-500 mt-2">In {county.name} County</p>
+              <p className="text-xs text-gray-400 mt-2">In {county.name} County</p>
             </div>
             <div className="text-center p-6 rounded-xl bg-white/5 border border-white/10">
               <div className="text-4xl font-bold text-green-400 mb-2">1000+</div>
               <div className="text-gray-400">Happy Clients</div>
-              <p className="text-xs text-gray-500 mt-2">Nationwide</p>
+              <p className="text-xs text-gray-400 mt-2">Nationwide</p>
             </div>
           </div>
         </div>
@@ -441,7 +444,7 @@ export default async function CountyPage({ params }: Props) {
                   className="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-purple-400/50 hover:bg-white/10 transition-all text-center"
                 >
                   <div className="text-white font-medium">{nearbyCounty.name}</div>
-                  <div className="text-xs text-gray-500">{nearbyCounty.constituencies.length} constituencies</div>
+                  <div className="text-xs text-gray-400">{nearbyCounty.constituencies.length} constituencies</div>
                 </Link>
               ))}
             </div>
@@ -471,7 +474,7 @@ export default async function CountyPage({ params }: Props) {
               href="https://wa.me/254768860665?text=Hello%20EmersonEIMS%2C%20I%20would%20like%20to%20ask%20about%20your%20services."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block bg-green-600 text-white px-8 py-4 rounded-full font-bold hover:bg-green-500 transition-colors"
+              className="inline-block bg-green-700 text-white px-8 py-4 rounded-full font-bold hover:bg-green-800 transition-colors"
             >
               WhatsApp Us
             </a>

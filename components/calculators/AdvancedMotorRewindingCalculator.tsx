@@ -12,7 +12,7 @@
 
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useId, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Chart as ChartJS,
@@ -80,6 +80,9 @@ const INSULATION_CLASSES = [
 ];
 
 export default function AdvancedMotorRewindingCalculator() {
+  // Every label is tied to its control (axe "label" x4 and "select-name" x4
+  // on /services/motor-rewinding, website audit 2026-12-05).
+  const uid = useId();
   const [activeTab, setActiveTab] = useState<'motor-specs' | 'winding' | 'results' | 'cost'>('motor-specs');
 
   const [motorData, setMotorData] = useState({
@@ -233,8 +236,9 @@ export default function AdvancedMotorRewindingCalculator() {
             >
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Motor Type</label>
+                  <label htmlFor={`${uid}-motor-type`} className="text-xs text-gray-400 block mb-1">Motor Type</label>
                   <select
+                    id={`${uid}-motor-type`}
                     value={motorData.motorType}
                     onChange={(e) => setMotorData({...motorData, motorType: e.target.value})}
                     className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
@@ -245,8 +249,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Power (kW)</label>
+                  <label htmlFor={`${uid}-power-kw`} className="text-xs text-gray-400 block mb-1">Power (kW)</label>
                   <input
+                    id={`${uid}-power-kw`}
                     type="number"
                     step="0.1"
                     value={motorData.power}
@@ -255,8 +260,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Voltage (V)</label>
+                  <label htmlFor={`${uid}-voltage-v`} className="text-xs text-gray-400 block mb-1">Voltage (V)</label>
                   <select
+                    id={`${uid}-voltage-v`}
                     value={motorData.voltage}
                     onChange={(e) => setMotorData({...motorData, voltage: parseInt(e.target.value)})}
                     className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
@@ -271,8 +277,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Poles</label>
+                  <label htmlFor={`${uid}-poles`} className="text-xs text-gray-400 block mb-1">Poles</label>
                   <select
+                    id={`${uid}-poles`}
                     value={motorData.poles}
                     onChange={(e) => setMotorData({...motorData, poles: parseInt(e.target.value)})}
                     className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
@@ -287,8 +294,9 @@ export default function AdvancedMotorRewindingCalculator() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Frequency (Hz)</label>
+                  <label htmlFor={`${uid}-frequency-hz`} className="text-xs text-gray-400 block mb-1">Frequency (Hz)</label>
                   <select
+                    id={`${uid}-frequency-hz`}
                     value={motorData.frequency}
                     onChange={(e) => setMotorData({...motorData, frequency: parseInt(e.target.value)})}
                     className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
@@ -298,8 +306,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Rated RPM</label>
+                  <label htmlFor={`${uid}-rated-rpm`} className="text-xs text-gray-400 block mb-1">Rated RPM</label>
                   <input
+                    id={`${uid}-rated-rpm`}
                     type="number"
                     value={motorData.rpm}
                     onChange={(e) => setMotorData({...motorData, rpm: parseInt(e.target.value)})}
@@ -307,8 +316,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Efficiency (%)</label>
+                  <label htmlFor={`${uid}-efficiency`} className="text-xs text-gray-400 block mb-1">Efficiency (%)</label>
                   <input
+                    id={`${uid}-efficiency`}
                     type="number"
                     value={motorData.efficiency}
                     onChange={(e) => setMotorData({...motorData, efficiency: parseFloat(e.target.value)})}
@@ -316,8 +326,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Power Factor</label>
+                  <label htmlFor={`${uid}-power-factor`} className="text-xs text-gray-400 block mb-1">Power Factor</label>
                   <input
+                    id={`${uid}-power-factor`}
                     type="number"
                     step="0.01"
                     value={motorData.powerFactor}
@@ -359,8 +370,9 @@ export default function AdvancedMotorRewindingCalculator() {
             >
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Number of Slots</label>
+                  <label htmlFor={`${uid}-number-of-slots`} className="text-xs text-gray-400 block mb-1">Number of Slots</label>
                   <input
+                    id={`${uid}-number-of-slots`}
                     type="number"
                     value={motorData.slots}
                     onChange={(e) => setMotorData({...motorData, slots: parseInt(e.target.value)})}
@@ -368,8 +380,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Turns per Coil</label>
+                  <label htmlFor={`${uid}-turns-per-coil`} className="text-xs text-gray-400 block mb-1">Turns per Coil</label>
                   <input
+                    id={`${uid}-turns-per-coil`}
                     type="number"
                     value={motorData.turnsPerCoil}
                     onChange={(e) => setMotorData({...motorData, turnsPerCoil: parseInt(e.target.value)})}
@@ -377,8 +390,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Wire Gauge (SWG)</label>
+                  <label htmlFor={`${uid}-wire-gauge-swg`} className="text-xs text-gray-400 block mb-1">Wire Gauge (SWG)</label>
                   <select
+                    id={`${uid}-wire-gauge-swg`}
                     value={motorData.wireGauge}
                     onChange={(e) => setMotorData({...motorData, wireGauge: parseInt(e.target.value)})}
                     className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
@@ -389,8 +403,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Parallel Wires</label>
+                  <label htmlFor={`${uid}-parallel-wires`} className="text-xs text-gray-400 block mb-1">Parallel Wires</label>
                   <input
+                    id={`${uid}-parallel-wires`}
                     type="number"
                     min="1"
                     max="6"
@@ -403,8 +418,9 @@ export default function AdvancedMotorRewindingCalculator() {
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Connection</label>
+                  <label htmlFor={`${uid}-connection`} className="text-xs text-gray-400 block mb-1">Connection</label>
                   <select
+                    id={`${uid}-connection`}
                     value={motorData.connection}
                     onChange={(e) => setMotorData({...motorData, connection: e.target.value as 'star' | 'delta'})}
                     className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
@@ -414,8 +430,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Insulation Class</label>
+                  <label htmlFor={`${uid}-insulation-class`} className="text-xs text-gray-400 block mb-1">Insulation Class</label>
                   <select
+                    id={`${uid}-insulation-class`}
                     value={motorData.insulationClass}
                     onChange={(e) => setMotorData({...motorData, insulationClass: e.target.value})}
                     className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
@@ -426,8 +443,9 @@ export default function AdvancedMotorRewindingCalculator() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Coils per Group</label>
+                  <label htmlFor={`${uid}-coils-per-group`} className="text-xs text-gray-400 block mb-1">Coils per Group</label>
                   <input
+                    id={`${uid}-coils-per-group`}
                     type="number"
                     value={motorData.coilsPerGroup}
                     onChange={(e) => setMotorData({...motorData, coilsPerGroup: parseInt(e.target.value)})}

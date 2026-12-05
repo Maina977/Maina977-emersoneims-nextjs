@@ -103,7 +103,7 @@ export default function ServicesPage() {
                 href={BUSINESS_CONTACT.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-green-700 text-white text-sm font-semibold rounded-lg hover:bg-green-800 transition-colors"
               >
                 <span aria-hidden="true">💬</span>
                 <span>WhatsApp Us</span>
@@ -342,7 +342,7 @@ export default function ServicesPage() {
               href={BUSINESS_CONTACT.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors"
+              className="px-6 py-3 bg-green-700 text-white font-semibold rounded-lg hover:bg-green-800 transition-colors"
             >
               💬 WhatsApp
             </a>

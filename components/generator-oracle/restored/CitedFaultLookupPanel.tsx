@@ -73,7 +73,7 @@ export default function CitedFaultLookupPanel({ surface = 'fault-code-lookup' }:
       <p className="text-xs text-slate-400">Look up a J1939 engine code (for example “SPN 100 FMI 1”) or a published controller alarm name. Only codes with a cited public source are given a meaning; anything else is said plainly.</p>
       <form onSubmit={(e) => { e.preventDefault(); void search(); }} className="flex flex-col gap-2 sm:flex-row">
         <input aria-label="Fault code or alarm" value={q} onChange={(e) => setQ(e.target.value)} maxLength={120} placeholder="SPN 100 FMI 1, OVERSPEED, oil pressure…" className="flex-1 rounded-lg bg-slate-800 px-3 py-2 text-white" />
-        <button type="submit" disabled={busy || !q.trim()} className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Looking up…' : 'Look up'}</button>
+        <button type="submit" disabled={busy || !q.trim()} className="rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Looking up…' : 'Look up'}</button>
       </form>
       <label className="flex items-center gap-2 text-xs text-slate-300">
         <input type="checkbox" checked={shutdown} onChange={(e) => setShutdown(e.target.checked)} /> The controller shows it as a shutdown / protective alarm

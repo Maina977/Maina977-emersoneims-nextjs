@@ -258,6 +258,7 @@ export default function GeneratorSizingCalculator() {
                               <input
                                 type="number"
                                 min="1"
+                                aria-label={`Quantity: ${load.name}`}
                                 value={load.quantity}
                                 onChange={(e) => updateLoad(load.name, 'quantity', Number(e.target.value))}
                                 className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white"
@@ -270,6 +271,7 @@ export default function GeneratorSizingCalculator() {
                                 min="0"
                                 max="24"
                                 step="0.5"
+                                aria-label={`Hours per day: ${load.name}`}
                                 value={load.hoursPerDay}
                                 onChange={(e) => updateLoad(load.name, 'hoursPerDay', Number(e.target.value))}
                                 className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white"
@@ -354,6 +356,7 @@ export default function GeneratorSizingCalculator() {
                       min="1"
                       max="24"
                       step="1"
+                      aria-label="Average daily runtime (hours)"
                       value={runHours}
                       onChange={(e) => setRunHours(Number(e.target.value))}
                       className="w-full h-3 bg-white/10 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gradient-to-r [&::-webkit-slider-thumb]:from-orange-400 [&::-webkit-slider-thumb]:to-red-500"
@@ -374,6 +377,7 @@ export default function GeneratorSizingCalculator() {
                     min="100"
                     max="300"
                     step="5"
+                    aria-label="Current diesel price (KES per litre)"
                     value={fuelPriceKES}
                     onChange={(e) => setFuelPriceKES(Number(e.target.value))}
                     className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white text-2xl font-bold text-center"

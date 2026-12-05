@@ -453,8 +453,9 @@ function SciFiContactForm() {
       {/* Name & Email Row */}
       <div className="grid md:grid-cols-2 gap-6">
         <div className="relative">
-          <label className={labelClasses}>Full name <span className="text-red-400">*</span></label>
+          <label htmlFor="contact-name" className={labelClasses}>Full name <span className="text-red-400">*</span></label>
           <input
+            id="contact-name"
             type="text"
             placeholder="Your name"
             value={formData.name}
@@ -467,8 +468,9 @@ function SciFiContactForm() {
         </div>
 
         <div className="relative">
-          <label className={labelClasses}>Work email <span className="text-red-400">*</span></label>
+          <label htmlFor="contact-email" className={labelClasses}>Work email <span className="text-red-400">*</span></label>
           <input
+            id="contact-email"
             type="email"
             placeholder="you@company.com"
             value={formData.email}
@@ -484,8 +486,9 @@ function SciFiContactForm() {
       {/* Company & Phone Row (Company is key for B2B qualification) */}
       <div className="grid md:grid-cols-2 gap-6">
         <div>
-          <label className={labelClasses}>Company / organisation</label>
+          <label htmlFor="contact-company" className={labelClasses}>Company / organisation</label>
           <input
+            id="contact-company"
             type="text"
             placeholder="e.g. Acme Manufacturing Ltd"
             value={formData.company}
@@ -496,8 +499,9 @@ function SciFiContactForm() {
           />
         </div>
         <div>
-          <label className={labelClasses}>Phone / WhatsApp</label>
+          <label htmlFor="contact-phone" className={labelClasses}>Phone / WhatsApp</label>
           <input
+            id="contact-phone"
             type="tel"
             placeholder="+254 7XX XXX XXX"
             value={formData.phone}
@@ -511,8 +515,9 @@ function SciFiContactForm() {
 
       {/* Service */}
       <div>
-        <label className={labelClasses}>What do you need?</label>
+        <label htmlFor="contact-service" className={labelClasses}>What do you need?</label>
         <select
+          id="contact-service"
           value={formData.service}
           onChange={(e) => setFormData({ ...formData, service: e.target.value })}
           onFocus={() => setFocusedField('service')}
@@ -536,8 +541,8 @@ function SciFiContactForm() {
 
       {/* Urgency Level */}
       <div>
-        <label className={labelClasses}>Priority</label>
-        <div className="flex gap-3 sm:gap-4">
+        <span id="contact-priority-label" className={labelClasses}>Priority</span>
+        <div role="group" aria-labelledby="contact-priority-label" className="flex gap-3 sm:gap-4">
           {[
             { value: 'low', label: 'Standard', color: 'green' },
             { value: 'normal', label: 'Priority', color: 'amber' },
@@ -548,6 +553,7 @@ function SciFiContactForm() {
               type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
+              aria-pressed={formData.urgency === level.value}
               onClick={() => setFormData({ ...formData, urgency: level.value })}
               className={`flex-1 py-3 px-4 rounded-xl border-2 transition-all duration-300 text-sm font-semibold ${
                 formData.urgency === level.value
@@ -570,8 +576,9 @@ function SciFiContactForm() {
 
       {/* Message */}
       <div>
-        <label className={labelClasses}>How can we help? <span className="text-red-400">*</span></label>
+        <label htmlFor="contact-message" className={labelClasses}>How can we help? <span className="text-red-400">*</span></label>
         <textarea
+          id="contact-message"
           placeholder="Tell us about your site, load, timeline or the problem you're solving…"
           value={formData.message}
           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
@@ -615,7 +622,7 @@ function SciFiContactForm() {
         </span>
       </m.button>
 
-      <p className="text-center text-xs text-gray-500">
+      <p className="text-center text-xs text-gray-400">
         Prefer to talk now? WhatsApp or call{' '}
         <a href={`tel:${CONTACT_PHONE.replace(/\s/g, '')}`} className="text-amber-400 hover:underline">{CONTACT_PHONE}</a>
       </p>
@@ -852,30 +859,28 @@ function SciFiContactPageInner() {
             transition={{ delay: 0.7 }}
             className="flex flex-wrap justify-center gap-4"
           >
-            <a href="tel:+254782914717">
-              <m.button
-                whileHover={{ scale: 1.05, boxShadow: '0 0 40px rgba(251,191,36,0.4)' }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold rounded-xl flex items-center gap-3 shadow-lg"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                EMERGENCY LINE
-              </m.button>
-            </a>
-            <a href="#contact-form">
-              <m.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 border-2 border-white/20 text-white font-bold rounded-xl backdrop-blur-sm hover:bg-white/10 transition-colors flex items-center gap-3"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
-                SEND MESSAGE
-              </m.button>
-            </a>
+            <m.a
+              href="tel:+254782914717"
+              whileHover={{ scale: 1.05, boxShadow: '0 0 40px rgba(251,191,36,0.4)' }}
+              whileTap={{ scale: 0.95 }}
+              className="px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold rounded-xl flex items-center gap-3 shadow-lg"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
+              EMERGENCY LINE
+            </m.a>
+            <m.a
+              href="#contact-form"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="px-8 py-4 border-2 border-white/20 text-white font-bold rounded-xl backdrop-blur-sm hover:bg-white/10 transition-colors flex items-center gap-3"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+              SEND MESSAGE
+            </m.a>
           </m.div>
 
           {/* Scroll Indicator */}
@@ -886,7 +891,7 @@ function SciFiContactPageInner() {
             className="absolute bottom-10 left-1/2 -translate-x-1/2"
           >
             <div className="flex flex-col items-center gap-2 eims-bob-10">
-              <span className="text-xs text-gray-500 uppercase tracking-widest font-mono">Scroll Down</span>
+              <span className="text-xs text-gray-400 uppercase tracking-widest font-mono">Scroll Down</span>
               <div className="w-6 h-10 rounded-full border-2 border-white/20 flex items-start justify-center p-2">
                 <div className="w-1.5 h-3 bg-amber-500 rounded-full eims-bob-12" />
               </div>
@@ -927,7 +932,7 @@ function SciFiContactPageInner() {
               title="VOICE_LINK"
               value="+254782914717"
               subtext="Direct line to our operations center. Available 24/7 for emergencies."
-              href="tel:+254782914717"
+            href="tel:+254782914717"
               delay={0}
               gradient="from-green-500 to-emerald-600"
             />
@@ -1031,7 +1036,7 @@ function SciFiContactPageInner() {
                 <p className="text-blue-500 text-sm mt-2 font-mono">📘 Facebook</p>
               </div>
             </div>
-            <p className="text-gray-500 text-xs mt-3">Scan with your phone camera to connect instantly</p>
+            <p className="text-gray-400 text-xs mt-3">Scan with your phone camera to connect instantly</p>
           </m.div>
         </div>
       </section>
@@ -1145,18 +1150,17 @@ function SciFiContactPageInner() {
               we&apos;ve got Kenya covered. Connect with us today.
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-4">
-              <a href="tel:+254768860665">
-                <m.button
-                  whileHover={{ scale: 1.05, boxShadow: '0 0 50px rgba(251,191,36,0.5)' }}
-                  whileTap={{ scale: 0.95 }}
-                  className="px-10 py-5 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white font-bold rounded-xl text-lg shadow-2xl flex items-center gap-3"
-                >
-                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  Call Now: +254 768 860 665
-                </m.button>
-              </a>
+              <m.a
+                href="tel:+254768860665"
+                whileHover={{ scale: 1.05, boxShadow: '0 0 50px rgba(251,191,36,0.5)' }}
+                whileTap={{ scale: 0.95 }}
+                className="px-10 py-5 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white font-bold rounded-xl text-lg shadow-2xl flex items-center gap-3"
+              >
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+                Call Now: +254 768 860 665
+              </m.a>
             </div>
           </m.div>
         </div>
