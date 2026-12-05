@@ -11,7 +11,7 @@ import path from 'node:path';
 const root = process.cwd();
 
 describe('marketing pages are not wrapped in a route-level loading boundary', () => {
-  for (const f of ['app/loading.tsx', 'app/(pages)/loading.tsx', 'app/generators/loading.tsx', 'app/contact/loading.tsx', 'app/services/loading.tsx', 'app/(pages)/services/loading.tsx']) {
+  for (const f of ['app/loading.tsx', 'app/(pages)/loading.tsx', 'app/generators/loading.tsx', 'app/contact/loading.tsx', 'app/services/loading.tsx', 'app/services/[service]/loading.tsx', 'app/solar/loading.tsx']) {
     it(`${f} does not exist`, () => {
       expect(existsSync(path.join(root, f))).toBe(false);
     });

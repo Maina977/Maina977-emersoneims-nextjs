@@ -1,6 +1,6 @@
 # Retired route loaders (2026-12-06)
 
-These four files were `loading.tsx` route files:
+These seven files were `loading.tsx` route files:
 
 | File here | Was at | Added in |
 |---|---|---|
@@ -8,6 +8,9 @@ These four files were `loading.tsx` route files:
 | `pages-group-loading.tsx` | `app/(pages)/loading.tsx` | cfacbd54 (2026-02-01) |
 | `generators-loading.tsx` | `app/generators/loading.tsx` | cfacbd54 (2026-02-01) |
 | `contact-loading.tsx` | `app/contact/loading.tsx` | cfacbd54 (2026-02-01) |
+| `services-loading.tsx` | `app/services/loading.tsx` | cfacbd54 (2026-02-01) |
+| `service-detail-loading.tsx` | `app/services/[service]/loading.tsx` | 051df850 (2026-03-17) |
+| `solar-loading.tsx` | `app/solar/loading.tsx` | cfacbd54 (2026-02-01) |
 
 **Why they were moved (measured on production, 6 Dec 2026).** A `loading.tsx` file wraps its routes
 in a Suspense boundary. Every page, even the pre-built ones served from cache (`x-vercel-cache: HIT`,
