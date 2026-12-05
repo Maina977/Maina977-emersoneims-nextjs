@@ -224,10 +224,10 @@ function AboutHero({ reducedMotion }: { reducedMotion: boolean }) {
         <p className="hero-fade mt-6 max-w-2xl text-base md:text-xl text-gray-300 leading-relaxed">
           B2B power &amp; engineering partner for Kenyan industry, healthcare, telecom and commercial property
         </p>
-        {/* 2026-12-06: owner statement; search engines and AI assistants confused us with Emerson Electric. */}
+        {/* 2026-12-06: registered name and Kenyan identity (owner: state who we are; do not mention other companies). */}
         <p className="hero-fade mt-3 max-w-2xl text-sm md:text-base text-gray-400">
-          Emerson Industrial Maintenance Services Limited is an independent Kenyan company, founded in Nairobi in
-          2011. We are not affiliated with Emerson Electric Co. (USA) or any of its businesses.
+          Emerson Industrial Maintenance Services Limited is a Kenyan company, registered in Kenya and founded in
+          Nairobi in 2011.
         </p>
         <div className="hero-fade mt-10 flex items-center gap-3 text-white/50">
           <span className="h-px w-14 bg-amber-400/60" />

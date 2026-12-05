@@ -322,13 +322,13 @@ export default async function RootLayout({
     // carried as alternateName so both match something.
     //
     // 2026-12-06: the Business Profile name is now "EMERSON INDUSTRIAL MAINTENANCE SERVICES LIMITED"
-    // (owner screenshot 2026-12-05), so alternateName/legalName follow it. Search engines and AI
-    // assistants confuse "Emerson" with Emerson Electric Co. (USA): measured 2026-12-06, a search for
-    // the company name returned only emerson.com. disambiguatingDescription states the difference.
+    // (owner screenshot 2026-12-05), so alternateName/legalName follow it. The registered name is
+    // stated in full so search engines and AI assistants can identify the company. Owner 2026-12-06:
+    // describe who we are (registered in Kenya, founded 2011) and do not mention any other company.
     "name": "EmersonEIMS",
     "legalName": "Emerson Industrial Maintenance Services Limited",
     "alternateName": ["Emerson Industrial Maintenance Services Limited", "Emerson EIMS"],
-    "disambiguatingDescription": "Independent Kenyan electrical and power engineering company founded in 2011 in Nairobi; not connected with Emerson Electric Co. (USA).",
+    "disambiguatingDescription": "Kenyan electrical and power engineering company registered in Kenya, founded in 2011 in Nairobi.",
     "url": siteUrl,
     "logo": `${siteUrl}/images/logo-tagline.png`,
     "image": `${siteUrl}/og-image.jpg`,
