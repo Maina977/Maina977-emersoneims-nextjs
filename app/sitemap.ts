@@ -166,6 +166,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/contact`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${BASE_URL}/privacy`, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${BASE_URL}/terms`, changeFrequency: 'monthly', priority: 0.4 },
+    // Nationwide service network (owner-approved 2026-12-05). One page, not a
+    // family: there are no per-region or per-town copies of it. lastmod comes
+    // from CONTENT_REVISIONS['service-network'].
+    { url: `${BASE_URL}/service-network`, changeFrequency: 'monthly', priority: 0.8 },
     /*
      * Pricing. /pricing has existed for a long time and was never listed here,
      * which is part of why price intent found nothing: of 1,385 sitemap URLs,

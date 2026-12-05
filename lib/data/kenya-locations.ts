@@ -2524,7 +2524,7 @@ export const KENYA_LOCATIONS: County[] = [
     name: 'Marsabit',
     slug: 'marsabit',
     code: '010',
-    region: 'North Eastern',
+    region: 'Eastern', // former Eastern Province (corrected 2026-12-05; was North Eastern)
     population: 459785,
     constituencies: [
       {

@@ -44,7 +44,10 @@ describe('content-safety withdrawal 2026-11-25', () => {
     it('sitemap URLs match the pre-change snapshot', async () => {
       const sitemap = (await import('@/app/sitemap')).default;
       const urls = (await sitemap()).map((e) => e.url).sort();
-      expect(urls).toEqual(snapshot.sitemapUrls);
+      // Real pages added after the snapshot, each reviewed on its own. The
+      // snapshot itself stays the 2026-11-25 record.
+      const ADDED_SINCE_SNAPSHOT = ['https://www.emersoneims.com/service-network']; // owner-approved 2026-12-05
+      expect(urls).toEqual([...snapshot.sitemapUrls, ...ADDED_SINCE_SNAPSHOT].sort());
     }, 120000);
   });
 

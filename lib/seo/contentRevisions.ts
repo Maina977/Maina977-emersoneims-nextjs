@@ -48,13 +48,16 @@
 
 /** Route-family prefix -> ISO date its content last genuinely changed. */
 export const CONTENT_REVISIONS: Readonly<Record<string, string>> = {
-  kenya: '2026-09-29',
+  kenya: '2026-12-05', // county pages: service-network coverage line + Marsabit region fix
   locations: '2026-09-29',
   services: '2026-09-29',
   generators: '2026-09-29',
   sectors: '2026-09-27',
   brands: '2026-09-21',
   'repair-centre': '2026-07-30',
+  // A single page, first published with the owner's approval of 2026-12-05.
+  // If it ships on a later day, move this to that day.
+  'service-network': '2026-12-05',
 };
 
 /**
