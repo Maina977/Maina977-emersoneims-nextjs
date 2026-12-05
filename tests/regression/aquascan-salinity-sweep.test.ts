@@ -61,7 +61,8 @@ describe('governing summary: measured salinity keeps its figure and source', () 
   it('median of 7 boreholes within 25 km', () => {
     const salRow = row(measured(5850), 'Water quality', 'Salinity (TDS)')!;
     expect(salRow[1]).toBe('5,850 mg/L');
-    expect(salRow[2]).toMatch(/^Measured: median of 7 boreholes within 25 km/);
+    // 2026-12-05 (management): 7 records are fewer than the regional minimum (10): Indicative, with n.
+    expect(salRow[2]).toMatch(/^Indicative: measured at 7 boreholes within 25 km/);
     expect(salRow[2]).not.toMatch(/Regional screening/);
   });
   it('a measured high salinity sizes and prices reverse osmosis as before', () => {
@@ -110,7 +111,8 @@ describe('hydrochemistry panel (page and PDF section 32)', () => {
   });
   it('a measured nearby median keeps its figure in the description', () => {
     const out = harmonizeHydrochem(hc(), { tds: 5850, fluoride: 0.6, measuredNearby: MQ });
-    expect(out.waterTypeDescription).toMatch(/measured salinity \(TDS 5,850 mg\/L, median of 7 boreholes within 25 km \(sample dates not given per borehole\)\)/);
+    // 2026-12-05 (management): fewer than 10 records -> Indicative, with n and source.
+    expect(out.waterTypeDescription).toMatch(/measured salinity \(TDS 5,850 mg\/L, Indicative: measured at 7 boreholes within 25 km \(sample dates not given per borehole\), median; too few records for a regional estimate\)/);
     expect(out.predictions.find((p: any) => p.parameter === 'TDS').displayValue).toBeUndefined();
   });
 });
@@ -132,7 +134,8 @@ describe('JSON download and screening values', () => {
   it('the screening values decide on measured salinity only', () => {
     expect(screeningValues(modelled(8495).waterQuality).tds).toBeNull();
     expect(screeningValues(measured(5850).waterQuality).tds).toBe(5850);
-    expect(salinityFromWaterQuality(measured(5850).waterQuality).source).toBe('Measured: median of 7 boreholes within 25 km (sample dates not given per borehole)');
+    // 2026-12-05 (management): fewer than 10 records -> Indicative, with n and source.
+    expect(salinityFromWaterQuality(measured(5850).waterQuality).source).toBe('Indicative: measured at 7 boreholes within 25 km (sample dates not given per borehole), median; too few records for a regional estimate');
   });
 });
 
@@ -151,7 +154,8 @@ describe('measured values cannot be confused with modelled risk (Word, Excel, CS
   });
   it('nearby measurements name their sources and say the dataset gives no per-borehole date', () => {
     const r = base({ tds: 5850, measuredNearby: { ...MQ, sources: ['UNICEF Turkana borehole chemistry (UNESCO IHP-WINS)'] } });
-    expect(row(r, 'Water quality', 'Salinity (TDS)')![2]).toMatch(/^Measured: median of 7 boreholes within 25 km \(sources: UNICEF Turkana borehole chemistry \(UNESCO IHP-WINS\); sample dates not given per borehole\)/);
+    // 2026-12-05 (management): fewer than 10 records -> Indicative, with n and source.
+    expect(row(r, 'Water quality', 'Salinity (TDS)')![2]).toMatch(/^Indicative: measured at 7 boreholes within 25 km \(sources: UNICEF Turkana borehole chemistry \(UNESCO IHP-WINS\); sample dates not given per borehole\), median; too few records for a regional estimate/);
   });
   it('a modelled value shows only a class marked "not measured at this site", never "Measured"', () => {
     const salRow = row(modelled(1800), 'Water quality', 'Salinity (TDS)')!;

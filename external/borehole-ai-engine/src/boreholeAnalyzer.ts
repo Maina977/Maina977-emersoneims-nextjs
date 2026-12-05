@@ -100,7 +100,7 @@ async function fieldRecordsWithin(lat: number, lon: number, km: number): Promise
 import { getKenyaHydroPrior } from './kenyaHydroPriors';
 import { nearestKenyaBaseline } from './kenyaBaseline';
 import { buildVerificationReport } from './preReportVerification';
-import { salinityFromWaterQuality, modelledSalinityLabel, salinityRisk, chemFromWaterQuality, chemMeasuredNearby, fluorideRisk, nitrateRisk, modelledChemLabel, type ChemRisk } from './verdict';
+import { salinityFromWaterQuality, modelledSalinityLabel, salinityRisk, chemFromWaterQuality, chemMeasuredNearby, tdsCount, fluorideRisk, nitrateRisk, modelledChemLabel, type ChemRisk } from './verdict';
 
 /**
  * One chemistry model (2026-10-29 audit: the PDF printed the rock-type model's
@@ -1010,9 +1010,13 @@ export class BoreholeAnalyzer {
         if (mq) {
           const used: string[] = [];
           const warns: string[] = [];
-          if (mq.ec && mq.ec.n >= 3 && mq.tdsMedian_mgL != null) {
+          // 2026-12-05: n is the number of TDS values the median uses (measured TDS, or EC × 0.65).
+          const tdsN = tdsCount(mq);
+          if (tdsN.n >= 3 && mq.tdsMedian_mgL != null) {
             waterQuality.tds = mq.tdsMedian_mgL;
-            used.push(`TDS ${mq.tdsMedian_mgL} mg/L (median of ${mq.ec.n} boreholes; EC median ${mq.ec.median} µS/cm, ${mq.ec.over1500} of ${mq.ec.n} above 1,500)`);
+            used.push(`TDS ${mq.tdsMedian_mgL} mg/L (median of ${tdsN.n} values${tdsN.fromEc ? `, TDS from EC × 0.65 for ${tdsN.fromEc} of ${tdsN.n}` : ''}${mq.ec ? `; EC median ${mq.ec.median} µS/cm, ${mq.ec.over1500} of ${mq.ec.n} above 1,500` : ''})`);
+          }
+          if (mq.ec && mq.ec.n >= 3 && mq.tdsMedian_mgL != null) {
             if (mq.ec.over3000 > 0) warns.push(`MEASURED: ${mq.ec.over3000} of ${mq.ec.n} boreholes within 25 km have EC above 3,000 µS/cm (saline). Test salinity before equipping.`);
           }
           if (mq.fluoride && mq.fluoride.n >= 3 && mq.fluoride.median != null) {

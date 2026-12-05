@@ -19,7 +19,7 @@ import { osmWaterPointsLine, osmSourceText, type OsmWaterPointsRecord } from './
 import { reviewCounts } from './reviewerWorkflow';
 import { corePanelMissing, NOT_ESTABLISHED } from './waterQualityStatus';
 import { evidenceGate } from './evidenceGate';
-import { salinityEvidence, chemEvidence, finalVerdict } from './verdict';
+import { salinityEvidence, chemEvidence, finalVerdict, nearbyStatus } from './verdict';
 import { waterQualityStatus } from './waterQualityStatus';
 import { screeningIndicator } from './successScore';
 import type { DataTier, DataCategory } from './engineerConfidenceEngine';
@@ -236,12 +236,13 @@ export function evidenceRegister(result: AnalysisResult | null | undefined): Evi
   // 7. Water quality: the existing basis decides the status.
   const sal = salinityEvidence(result as AnalysisResult);
   // 2026-12-05 (release check rc-0d2a908f): a nearby median is a regional statistic; its n, radius
-  // and source go in the finding itself, beside the "Regional estimate" status, on every surface.
+  // and source go in the finding itself, on every surface. Below the regional minimum it is
+  // Indicative, not a Regional estimate (management 2026-12-05).
   const nearbyFinding = (value: string, source: string) => `${value} (${source.replace(/^Measured: /, '')})`;
-  out.push({ topic: 'Salinity (TDS)', finding: sal.basis === 'nearby' ? nearbyFinding(sal.value, sal.source) : sal.value, status: statusFromChemBasis(sal.basis), source: sal.source, coverage: sal.basis === 'lab' ? 'This borehole' : sal.basis === 'nearby' ? 'Boreholes within 25 km' : sal.basis === 'modelled' ? 'Regional model' : '—', date: sal.basis === 'lab' ? 'As entered' : '—', assumptions: sal.sentence });
+  out.push({ topic: 'Salinity (TDS)', finding: sal.basis === 'nearby' ? nearbyFinding(sal.value, sal.source) : sal.value, status: sal.basis === 'nearby' ? nearbyStatus(sal.nearbyN ?? 0) : statusFromChemBasis(sal.basis), source: sal.source, coverage: sal.basis === 'lab' ? 'This borehole' : sal.basis === 'nearby' ? 'Boreholes within 25 km' : sal.basis === 'modelled' ? 'Regional model' : '—', date: sal.basis === 'lab' ? 'As entered' : '—', assumptions: sal.sentence });
   for (const p of ['fluoride', 'nitrate'] as const) {
     const c = chemEvidence(result as AnalysisResult, p);
-    out.push({ topic: c.name, finding: c.basis === 'nearby' ? nearbyFinding(c.value, c.source) : c.value, status: statusFromChemBasis(c.basis), source: c.source, coverage: c.basis === 'lab' ? 'This borehole' : c.basis === 'nearby' ? 'Boreholes within 25 km' : c.basis === 'modelled' ? 'Regional model' : '—', date: c.basis === 'lab' ? 'As entered' : '—', assumptions: c.sentence });
+    out.push({ topic: c.name, finding: c.basis === 'nearby' ? nearbyFinding(c.value, c.source) : c.value, status: c.basis === 'nearby' ? nearbyStatus(c.nearbyN ?? 0) : statusFromChemBasis(c.basis), source: c.source, coverage: c.basis === 'lab' ? 'This borehole' : c.basis === 'nearby' ? 'Boreholes within 25 km' : c.basis === 'modelled' ? 'Regional model' : '—', date: c.basis === 'lab' ? 'As entered' : '—', assumptions: c.sentence });
   }
   const wqs = waterQualityStatus(result);
   // Review finding 5 (2026-12-03): a passing result is a finding only with the full core panel,

@@ -16,8 +16,9 @@ import type { AnalysisResult } from '@/external/borehole-ai-engine/src/types';
 const engine = (f: string) => fs.readFileSync(path.join(process.cwd(), 'external', 'borehole-ai-engine', 'src', f), 'utf8');
 const SITE = { lat: -0.4532, lon: 39.6461 }; // Garissa area (synthetic records)
 const near = (i: number) => ({ lat: SITE.lat + 0.004 * (i % 6), lon: SITE.lon + 0.005 * Math.floor(i / 6) });
-/** Every figure in a sentence must have "Regional estimate" and n or a source in the same sentence. */
-const unlabelled = (s: string) => s.split(/(?<=[.!?])\s+(?=[A-Z])/).filter((x) => /\d\s?m(³|3)\/h|\b\d{2,3}\s?m\b|\d[\d,]*\s?mg\/L/.test(x) && !(/Regional estimate/.test(x) && /\b\d+\s+(nearby\s+)?(records?|boreholes?)\b|source/i.test(x)));
+/** Every figure in a sentence must be labelled: "Regional estimate" + n or source, or "Indicative" + n. */
+const unlabelled = (s: string) => s.split(/(?<=[.!?])\s+(?=[A-Z])/).filter((x) => /\d\s?m(³|3)\/h|\b\d{2,3}\s?m\b|\d[\d,]*\s?mg\/L/.test(x)
+  && !((/Regional estimate/.test(x) && /\b\d+\s+(nearby\s+)?(records?|boreholes?)\b|source/i.test(x)) || (/Indicative/.test(x) && /\b\d+\s+(nearby\s+)?(records?|boreholes?)\b/.test(x))));
 
 describe('customer guidance ("What we found"): every regional figure is labelled with n and source', () => {
   const wra = Array.from({ length: 14 }, (_, i) => ({ ...near(i), source: 'TEST completion records', depth_m: 150 + 8 * i, yield_m3h: 5 + i, outcome: 'Success' }));
@@ -31,14 +32,27 @@ describe('customer guidance ("What we found"): every regional figure is labelled
   });
 });
 
-describe('salinity from measured boreholes nearby: a labelled regional statistic everywhere', () => {
-  const r = { site: { latitude: SITE.lat, longitude: SITE.lon }, probability: 0.3, risk: { overallRisk: 0.7 }, waterQuality: { tds: 8495, measuredNearby: { radius_km: 25, ec: { n: 3, median: 13069 }, tdsMedian_mgL: 8495, sources: ['TEST measured dataset'] } } } as unknown as AnalysisResult;
-  it('the verdict sentence and the register row carry "Regional estimate", n and source', () => {
+describe('salinity from measured boreholes nearby: labelled everywhere; Indicative below the regional minimum', () => {
+  const wq = (n: number, tds: { n: number; fromEc: number } | undefined) => ({ site: { latitude: SITE.lat, longitude: SITE.lon }, probability: 0.3, risk: { overallRisk: 0.7 }, waterQuality: { tds: 8495, measuredNearby: { radius_km: 25, ec: { n, median: 13069 }, tdsMedian_mgL: 8495, ...(tds ? { tds } : {}), sources: ['TEST measured dataset'] } } }) as unknown as AnalysisResult;
+  it('3 boreholes (all EC-converted): Indicative with n, radius, source and the conversion, in verdict and register', () => {
+    const r = wq(3, { n: 3, fromEc: 3 });
     const v = finalVerdict(r);
-    expect(v.next).toMatch(/measured salinity nearby is high \(Regional estimate: TDS 8,495 mg\/L, median of 3 boreholes within 25 km/);
+    expect(v.next).toMatch(/measured salinity nearby is high \(TDS 8,495 mg\/L, Indicative: measured at 3 boreholes within 25 km \(TDS from EC × 0\.65 for 3 of 3\) \(sources: TEST measured dataset; sample dates not given per borehole\), median; too few records for a regional estimate/);
+    const row = evidenceRegister(r).find((f) => f.topic === 'Salinity (TDS)')!;
+    expect(row.status).toBe('Indicative');
+    expect(row.finding).toMatch(/^8,495 mg\/L \(Indicative: measured at 3 boreholes within 25 km/);
+    expect(JSON.stringify(row)).not.toMatch(/Regional estimate:/);
+  });
+  it('12 measured TDS values: Regional estimate, and n is the TDS count, not the EC count', () => {
+    const r = wq(20, { n: 12, fromEc: 0 });
     const row = evidenceRegister(r).find((f) => f.topic === 'Salinity (TDS)')!;
     expect(row.status).toBe('Regional estimate');
-    expect(row.finding).toMatch(/^8,495 mg\/L \(median of 3 boreholes within 25 km/);
+    expect(row.finding).toMatch(/^8,495 mg\/L \(Regional estimate: median of 12 boreholes within 25 km \(sources:/);
+    expect(row.finding).not.toMatch(/EC × 0\.65/);
+  });
+  it('measuredGroundwaterNear records the TDS count and how many were converted from EC', () => {
+    const src = engine('openGroundwaterData.ts');
+    expect(src).toMatch(/tds: tdsAll\.length \? \{ n: tdsAll\.length, fromEc: tds\.length >= 3 \? 0 : tdsAll\.length \} : null/);
   });
 });
 

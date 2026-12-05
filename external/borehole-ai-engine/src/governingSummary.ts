@@ -122,7 +122,7 @@ export function governingSummary(result: AnalysisResult, locationText: string): 
   const sal = salinityFromWaterQuality(wq);
   // Re-review of f89698e8, BLOCKING 3: the potability status as on the screen.
   wqRows.push(['Potability', waterQualityStatus(r).potability, 'A potability or treatment conclusion needs a laboratory result']);
-  if (sal.basis === 'nearby') wqRows.push(['Salinity (TDS)', sal.value, `${sal.source}. ${mq.ec.over1500} of ${mq.ec.n} above EC 1,500 µS/cm. Drinking limit ${tdsLimit} mg/L`]);
+  if (sal.basis === 'nearby') wqRows.push(['Salinity (TDS)', sal.value, `${sal.source}.${mq.ec ? ` ${mq.ec.over1500} of ${mq.ec.n} above EC 1,500 µS/cm.` : ''} Drinking limit ${tdsLimit} mg/L`]);
   else if (sal.basis === 'modelled') wqRows.push(['Salinity (TDS)', sal.value, `${sal.source}. ${sal.sentence}`]);
   else wqRows.push(['Salinity (TDS)', 'laboratory test needed', 'No salinity estimate for this site']);
   // 2026-11-21: fluoride and nitrate follow the salinity rule. The median of 3+

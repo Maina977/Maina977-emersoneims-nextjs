@@ -45,9 +45,10 @@ describe('screen data and Word/Excel/CSV rows (governing summary)', () => {
   it('measured nearby medians keep their figure and the Measured label', () => {
     const r = base({ fluoride: 3.2, nitrate: 62, measuredNearby: MQ });
     expect(row(r, 'Fluoride')[1]).toBe('3.2 mg/L');
-    expect(row(r, 'Fluoride')[2]).toMatch(/^Measured: median of 6 boreholes within 25 km/);
+    // 2026-12-05 (management): fewer than 10 records -> Indicative, with n.
+    expect(row(r, 'Fluoride')[2]).toMatch(/^Indicative: measured at 6 boreholes within 25 km/);
     expect(row(r, 'Nitrate')[1]).toBe('62 mg/L');
-    expect(row(r, 'Nitrate')[2]).toMatch(/^Measured: median of 4 boreholes within 25 km/);
+    expect(row(r, 'Nitrate')[2]).toMatch(/^Indicative: measured at 4 boreholes within 25 km/);
   });
   it('one or two nearby tests are reported as measurements at those boreholes, the site value stays a class', () => {
     const r = base({ fluoride: 5.5, fluorideAreaSurvey: { name: 'Kisumu', sampled: '2014', values: [5.5, 9.9] } });

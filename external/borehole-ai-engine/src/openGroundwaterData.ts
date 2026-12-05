@@ -101,6 +101,8 @@ export interface MeasuredGroundwater {
   ec: { n: number; median: number | null; p75: number | null; over1500: number; over3000: number } | null;
   /** TDS estimated from EC (x0.65) where TDS was not measured; measured TDS kept as is. */
   tdsMedian_mgL: number | null;
+  /** Values behind tdsMedian_mgL: how many, and how many were converted from EC (× 0.65). */
+  tds?: { n: number; fromEc: number } | null;
   fluoride: { n: number; median: number | null; max: number | null; over1_5: number } | null;
   nitrate: { n: number; median: number | null; over50: number } | null;
   restWaterLevel: { n: number; median: number | null; p25: number | null; p75: number | null } | null;
@@ -132,6 +134,8 @@ export async function measuredGroundwaterNear(lat: number, lon: number, radiusKm
     nearest_km: near.length ? round(Math.min(...near.map((x) => x.km))) : null,
     ec: ec.length ? { n: ec.length, median: round(median(ec), 0), p75: round(pct(ec, 0.75), 0), over1500: ec.filter((v) => v > 1500).length, over3000: ec.filter((v) => v > 3000).length } : null,
     tdsMedian_mgL: tdsAll.length ? round(median(tdsAll), 0) : null,
+    // 2026-12-05: the values the TDS median actually uses (measured TDS, or EC × 0.65 for all of them).
+    tds: tdsAll.length ? { n: tdsAll.length, fromEc: tds.length >= 3 ? 0 : tdsAll.length } : null,
     fluoride: fl.length ? { n: fl.length, median: round(median(fl), 2), max: round(fl[fl.length - 1], 2), over1_5: fl.filter((v) => v > 1.5).length } : null,
     nitrate: no3.length ? { n: no3.length, median: round(median(no3), 1), over50: no3.filter((v) => v > 50).length } : null,
     restWaterLevel: swl.length ? { n: swl.length, median: round(median(swl), 1), p25: round(pct(swl, 0.25), 1), p75: round(pct(swl, 0.75), 1) } : null,

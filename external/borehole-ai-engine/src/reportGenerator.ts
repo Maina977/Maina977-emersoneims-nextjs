@@ -18,7 +18,7 @@
  *   - JSON (raw data dump)
  */
 
-import { finalVerdict, salinityEvidence, salinityFromWaterQuality, modelledSalinityLabel, labSourceLabel, nearbyProvenance, chemEvidence, chemFromWaterQuality, chemCell, modelledChemLabel, labWaterResult, type ChemRisk } from './verdict';
+import { finalVerdict, salinityEvidence, salinityFromWaterQuality, modelledSalinityLabel, labSourceLabel, nearbyProvenance, nearbyLabelText, tdsCount, chemEvidence, chemFromWaterQuality, chemCell, modelledChemLabel, labWaterResult, type ChemRisk } from './verdict';
 import { evidenceGate, provenanceText, drillingTargetDisplay, DRILL_TARGET_NOT_SUPPLIED, DRILL_TARGET_NEEDS } from './evidenceGate';
 import { displayDepth } from './displayFigures';
 import { sectionStatus } from './sectionStatus';
@@ -3085,9 +3085,12 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
   // the same answer as the page and the other exports.
   const _lab = ['laboratory test needed', 'LAB TEST NEEDED'] as const;
   const _mn = (result.waterQuality as any)?.measuredNearby || {};
-  const _meas = (k: string) => Number(_mn?.[k]?.n) >= 3;
+  // 2026-12-05: n is the number of values the median uses (TDS: measured TDS or EC × 0.65); the
+  // label is "Regional estimate" only with at least the regional minimum, otherwise "Indicative".
+  const _n = (k: string) => (k === 'ec' ? tdsCount(_mn).n : Number(_mn?.[k]?.n) || 0);
+  const _meas = (k: string) => _n(k) >= 3;
   const _st = (k: string, ok: boolean, aesthetic: boolean) => (ok ? (_meas(k) ? 'Within limit (measured nearby)' : 'Within limit (estimate)') : aesthetic ? 'AESTHETIC CONCERN' : 'HEALTH EXCEEDANCE');
-  const _src = (k: string, otherwise: string) => (_meas(k) ? `Measured: median of ${_mn[k].n} boreholes within ${_mn.radius_km ?? 25} km ${nearbyProvenance(_mn)}` : otherwise);
+  const _src = (k: string, otherwise: string) => (_meas(k) ? (k === 'ec' ? salinityEvidence({ waterQuality: result.waterQuality } as AnalysisResult).source : nearbyLabelText(_n(k), _mn.radius_km ?? 25, '', nearbyProvenance(_mn))) : otherwise);
   autoTable(doc, {
     startY: y,
     head: [['Parameter', 'Value', 'WHO GDWQ reference', 'Basis', 'Status', 'Data Source']],
@@ -4094,10 +4097,11 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     const odRows: string[][] = [];
     if (od?.measured) {
       const m = od.measured;
-      if (m.ec) odRows.push(['Salinity (EC)', `median ${m.ec.median} µS/cm; ${m.ec.over1500} of ${m.ec.n} above 1,500, ${m.ec.over3000} above 3,000`, `${m.ec.n} boreholes within ${m.radius_km} km (measured)`]);
-      if (m.fluoride) odRows.push(['Fluoride', `median ${m.fluoride.median} mg/L, max ${m.fluoride.max}; ${m.fluoride.over1_5} of ${m.fluoride.n} above 1.5`, `${m.fluoride.n} boreholes (laboratory)`]);
-      if (m.restWaterLevel) odRows.push(['Rest water level', `median ${m.restWaterLevel.median} m (quartiles ${m.restWaterLevel.p25}-${m.restWaterLevel.p75} m)`, `${m.restWaterLevel.n} boreholes (measured)`]);
-      if (m.firstStrike) odRows.push(['First water strike', `median ${m.firstStrike.median} m`, `${m.firstStrike.n} borehole logs`]);
+      // 2026-12-05: each nearby statistic carries its label (Regional estimate, or Indicative with too few records) and n.
+      if (m.ec) odRows.push(['Salinity (EC)', `median ${m.ec.median} µS/cm; ${m.ec.over1500} of ${m.ec.n} above 1,500, ${m.ec.over3000} above 3,000`, `${nearbyLabelText(m.ec.n, m.radius_km)} (measured)`]);
+      if (m.fluoride) odRows.push(['Fluoride', `median ${m.fluoride.median} mg/L, max ${m.fluoride.max}; ${m.fluoride.over1_5} of ${m.fluoride.n} above 1.5`, `${nearbyLabelText(m.fluoride.n, m.radius_km)} (laboratory)`]);
+      if (m.restWaterLevel) odRows.push(['Rest water level', `median ${m.restWaterLevel.median} m (quartiles ${m.restWaterLevel.p25}-${m.restWaterLevel.p75} m)`, `${nearbyLabelText(m.restWaterLevel.n, m.radius_km)} (measured)`]);
+      if (m.firstStrike) odRows.push(['First water strike', `median ${m.firstStrike.median} m`, `${nearbyLabelText(m.firstStrike.n, m.radius_km)} (borehole logs)`]);
       for (const a of m.areaSurveys ?? []) odRows.push([a.name.split(' (')[0] + ' survey', `${a.shallowWellsAndSprings.faecalColiformPositive}/${a.shallowWellsAndSprings.n} shallow sources with faecal coliforms; ${a.shallowWellsAndSprings.nitrateOver50} above 50 mg/L nitrate; boreholes fluoride ${a.boreholes.fluoride_mgL.join(', ')} mg/L`, `NERC Groundwater2030, ${a.sampled}`]);
     }
     if (od?.bgsMaps) {
