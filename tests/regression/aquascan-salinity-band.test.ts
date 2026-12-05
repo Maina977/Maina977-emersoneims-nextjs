@@ -45,7 +45,8 @@ describe('AquaScan verdict: measured salinity keeps its figure and source', () =
   it('median of 6 boreholes within 25 km is stated as measured, with the figure', () => {
     const v = finalVerdict(nearby(5850));
     expect(v.level).toBe('unfavourable');
-    expect(v.next).toMatch(/measured salinity is high \(TDS 5,850 mg\/L, median of 6 boreholes within 25 km/);
+    // 2026-12-05 (release check rc-0d2a908f): the nearby median is labelled "Regional estimate" beside n and source.
+    expect(v.next).toMatch(/measured salinity nearby is high \(Regional estimate: TDS 5,850 mg\/L, median of 6 boreholes within 25 km/);
     expect(v.next).not.toMatch(/regional screening/);
   });
   it('fewer than 3 boreholes nearby is not a measurement', () => {

@@ -11184,16 +11184,35 @@ export function redactDrillingFigures<T>(data: T): T {
   const KEEP = new Set(['fieldData', 'fieldEvidence', 'nearbyWells', 'boreholeRecords', 'regionalGuidance', 'evidenceRegister', 'threeDepths', 'whatThisMeansForYou', 'siteEvidence', 'openData', 'pumpTestTimeSeries', 'pumpTestAnalysis', 'report', 'verificationReport']);
   const DEPTH_KEY = /^(recommendedDepth|recommendedDepth_m|depth_m|depthRange|depthRange_m|targetDepth_m|optimalDepth_m|casingDepth_m|screenInterval_m|drillingDepth_m|drillDepth_m|totalDepth_m|correctedDepth_m|predictedDepth_m|calibratedDepth)$/;
   const COST_KEY = /(cost|price|usd|kes|npv|irr|payback|roi|budget|capex|opex)/i;
+  // 2026-12-05 (release check rc-0d2a908f): modelled drilling depths written INTO text ("Final
+  // drilling depth" 63m, "Recommended depth 63m is below the water table") are withheld too.
+  const WITHHELD = '[withheld: drilling-depth target not yet supplied]';
+  const DEPTH_TEXT = /((?:final |recommended |planned |target |governing )?(?:drilling|drill) depth|recommended depth)([^.;\n]{0,40}?)\b\d{1,4}(?:\.\d+)?(?:\s?[-–]\s?\d{1,4}(?:\.\d+)?)?\s?m\b(?!\s?(?:³|3|bgl))/gi;
+  const redactText = (s: string) => s.replace(DEPTH_TEXT, `$1$2${WITHHELD}`).replace(/\b\d{1,4}(?:\.\d+)?\s?m (drilling )?depth\b/gi, `${WITHHELD} $1depth`);
+  // Kept blocks whose TEXT can still quote the modelled depth (verification messages): text only.
+  const TEXT_ONLY = new Set(['verificationReport', 'report']);
+  const walkText = (v: any, depth: number): any => {
+    if (depth > 40 || v == null) return v;
+    if (typeof v === 'string') return redactText(v);
+    if (typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map((x) => walkText(x, depth + 1));
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walkText(x, depth + 1)]));
+  };
   const walk = (v: any, depth: number): any => {
-    if (depth > 40 || v == null || typeof v !== 'object') return v;
+    if (depth > 40 || v == null) return v;
+    if (typeof v === 'string') return redactText(v);
+    if (typeof v !== 'object') return v;
     if (Array.isArray(v)) return v.map((x) => walk(x, depth + 1));
     const out: any = {};
     for (const [k, x] of Object.entries(v)) {
+      if (TEXT_ONLY.has(k)) { out[k] = walkText(x, depth + 1); continue; }
       if (KEEP.has(k)) { out[k] = x; continue; }
       if (DEPTH_KEY.test(k) && (typeof x === 'number' || Array.isArray(x))) { out[k] = null; continue; }
       if (COST_KEY.test(k) && typeof x === 'number') { out[k] = null; continue; }
       out[k] = walk(x, depth + 1);
     }
+    // A table row naming a drilling depth carries no modelled figure.
+    if (typeof out.metric === 'string' && /drilling depth|drill depth|recommended depth/i.test(out.metric) && typeof out.predicted === 'string') out.predicted = WITHHELD;
     return out;
   };
   const red = walk(data, 0);

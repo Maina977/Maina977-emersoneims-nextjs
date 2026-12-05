@@ -279,9 +279,13 @@ export function finalVerdict(result: AnalysisResult): FinalVerdict {
   const salNote = (): string | null => {
     if (sal.basis === 'lab' || sal.basis === 'nearby') {
       const t = sal.tds as number;
+      // 2026-12-05 (release check rc-0d2a908f): a nearby median is a regional statistic of measured
+      // records, so it carries the "Regional estimate" label beside its n, radius and source.
       const src = sal.basis === 'lab' ? 'laboratory test' : sal.source.replace(/^Measured: /, '');
-      if (t >= 3000) return `measured salinity is high (TDS ${fmtMgL(t)}, ${src}; the drinking-water limit is 1,000 mg/L): too salty for drinking without desalination`;
-      if (t >= 1000) return `measured salinity is above the 1,000 mg/L drinking-water limit (TDS ${fmtMgL(t)}, ${src}): budget for reverse osmosis`;
+      const lbl = sal.basis === 'nearby' ? 'Regional estimate: ' : '';
+      const where = sal.basis === 'nearby' ? ' nearby' : '';
+      if (t >= 3000) return `measured salinity${where} is high (${lbl}TDS ${fmtMgL(t)}, ${src}; the drinking-water limit is 1,000 mg/L): too salty for drinking without desalination`;
+      if (t >= 1000) return `measured salinity${where} is above the 1,000 mg/L drinking-water limit (${lbl}TDS ${fmtMgL(t)}, ${src}): budget for reverse osmosis`;
       return null;
     }
     if (sal.risk === 'HIGH') return `${modelledSalinityLabel('HIGH')}. Regional data indicate a high risk of saline groundwater here, which may be too salty to drink without desalination`;

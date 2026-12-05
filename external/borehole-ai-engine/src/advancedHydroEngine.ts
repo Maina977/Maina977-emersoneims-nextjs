@@ -1191,10 +1191,11 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
   const yieldStats = computeStats(validYields);
   let siteAssessment = `${dedupWells.length} water points found within ${searchRadius}km (density: ${densityPerKm2.toFixed(2)}/km²). `;
   if (validDepths.length > 0) {
-    siteAssessment += `Typical drilling depth: ${depthStats!.p25}-${depthStats!.p75}m (median ${depthStats!.median}m). `;
+    // 2026-12-05 (release check rc-0d2a908f): a statistic of nearby records, labelled with n and radius; not a drilling depth for the site.
+    siteAssessment += `Regional estimate from ${validDepths.length} nearby records within ${searchRadius} km: drilled depths of other boreholes ${depthStats!.p25}-${depthStats!.p75}m (median ${depthStats!.median}m), not a drilling depth for this site. `;
   }
   if (validYields.length > 0) {
-    siteAssessment += `Typical yield: ${yieldStats!.p25.toFixed(1)}-${yieldStats!.p75.toFixed(1)} m³/h (median ${yieldStats!.median.toFixed(1)}). `;
+    siteAssessment += `Regional estimate from ${validYields.length} nearby records within ${searchRadius} km: recorded yields of other boreholes ${yieldStats!.p25.toFixed(1)}-${yieldStats!.p75.toFixed(1)} m³/h (median ${yieldStats!.median.toFixed(1)}), not a yield for this site. `;
   }
   if (successfulWells + failedWells > 0) {
     const sr = successfulWells / (successfulWells + failedWells);

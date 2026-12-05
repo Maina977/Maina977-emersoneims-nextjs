@@ -235,10 +235,13 @@ export function evidenceRegister(result: AnalysisResult | null | undefined): Evi
 
   // 7. Water quality: the existing basis decides the status.
   const sal = salinityEvidence(result as AnalysisResult);
-  out.push({ topic: 'Salinity (TDS)', finding: sal.value, status: statusFromChemBasis(sal.basis), source: sal.source, coverage: sal.basis === 'lab' ? 'This borehole' : sal.basis === 'nearby' ? 'Boreholes within 25 km' : sal.basis === 'modelled' ? 'Regional model' : '—', date: sal.basis === 'lab' ? 'As entered' : '—', assumptions: sal.sentence });
+  // 2026-12-05 (release check rc-0d2a908f): a nearby median is a regional statistic; its n, radius
+  // and source go in the finding itself, beside the "Regional estimate" status, on every surface.
+  const nearbyFinding = (value: string, source: string) => `${value} (${source.replace(/^Measured: /, '')})`;
+  out.push({ topic: 'Salinity (TDS)', finding: sal.basis === 'nearby' ? nearbyFinding(sal.value, sal.source) : sal.value, status: statusFromChemBasis(sal.basis), source: sal.source, coverage: sal.basis === 'lab' ? 'This borehole' : sal.basis === 'nearby' ? 'Boreholes within 25 km' : sal.basis === 'modelled' ? 'Regional model' : '—', date: sal.basis === 'lab' ? 'As entered' : '—', assumptions: sal.sentence });
   for (const p of ['fluoride', 'nitrate'] as const) {
     const c = chemEvidence(result as AnalysisResult, p);
-    out.push({ topic: c.name, finding: c.value, status: statusFromChemBasis(c.basis), source: c.source, coverage: c.basis === 'lab' ? 'This borehole' : c.basis === 'nearby' ? 'Boreholes within 25 km' : c.basis === 'modelled' ? 'Regional model' : '—', date: c.basis === 'lab' ? 'As entered' : '—', assumptions: c.sentence });
+    out.push({ topic: c.name, finding: c.basis === 'nearby' ? nearbyFinding(c.value, c.source) : c.value, status: statusFromChemBasis(c.basis), source: c.source, coverage: c.basis === 'lab' ? 'This borehole' : c.basis === 'nearby' ? 'Boreholes within 25 km' : c.basis === 'modelled' ? 'Regional model' : '—', date: c.basis === 'lab' ? 'As entered' : '—', assumptions: c.sentence });
   }
   const wqs = waterQualityStatus(result);
   // Review finding 5 (2026-12-03): a passing result is a finding only with the full core panel,
@@ -307,7 +310,8 @@ export function customerGuidance(result: AnalysisResult | null | undefined): Cus
   if (rg) {
     found.push(rg.availability.status === 'Unknown' ? `${rg.availability.statement}` : rg.availability.statement);
     for (const x of [rg.depthToWater, rg.drillingDepth, rg.yield]) {
-      if (x.status === 'Regional estimate') found.push(`${x.label}: other boreholes within ${x.radiusKm} km mostly fall between ${rangeValueText(x).split(' (')[0]} (${x.n} records${x.quantity === 'yield' && x.dryOrFailed != null ? `; ${dryText(x.dryOrFailed, x.n)}, counted at 0 m³/h` : ''}). This is the area, not your plot.`);
+      // 2026-12-05 (release check rc-0d2a908f): the "Regional estimate" label, n and source in the same sentence as the figures.
+      if (x.status === 'Regional estimate') found.push(`${x.label}: Regional estimate from ${x.n} records of other boreholes within ${x.radiusKm} km (source: ${x.sources.join('; ') || 'shipped borehole records'}): they mostly fall between ${rangeValueText(x).split(' (')[0]}${x.quantity === 'yield' && x.dryOrFailed != null ? ` (${dryText(x.dryOrFailed, x.n)}, counted at 0 m³/h)` : ''}. This is the area, not your plot.`);
     }
     if (rg.bgs?.productivity) found.push(`The continental groundwater map (BGS) puts this area in the "${rg.bgs.productivity}" aquifer productivity class: background only.`);
   } else {
