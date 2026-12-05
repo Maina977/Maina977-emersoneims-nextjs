@@ -133,7 +133,7 @@ describe('sitemap URLs are untouched', () => {
     const now = sitemap().map((e) => new URL(e.url).pathname.replace(/(.)\/$/, '$1'));
     // Real pages added since the fixture was taken, each reviewed on its own
     // (the fixture stays the 2026-12-04 record). None is a template family.
-    const ADDED_SINCE_FIXTURE = ['/service-network', '/services/security-systems', '/services/electric-fencing', '/services/cctv-installation']; // owner-approved 2026-12-05 (network; security division)
+    const ADDED_SINCE_FIXTURE = ['/service-network', '/services/security-systems', '/services/electric-fencing', '/services/cctv-installation', '/warranty']; // owner-approved 2026-12-05 (network; security division); /warranty 2026-12-06: an existing page rewritten to owner terms
     expect(ADDED_SINCE_FIXTURE.filter(isRemovedTemplatePath)).toEqual([]);
     expect(new Set(now)).toEqual(new Set([...SITEMAP_PATHS, ...ADDED_SINCE_FIXTURE]));
   }, 30_000); // importing app/sitemap pulls in the whole content registry
