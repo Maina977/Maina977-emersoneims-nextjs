@@ -493,6 +493,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/services/air-conditioning`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE_URL}/services/borehole-drilling`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE_URL}/services/solar-inverters`, changeFrequency: 'weekly', priority: 0.8 },
+    // 2026-12-05: Electronic Security division hub (static route, not in ALL_SERVICES).
+    // /services/electric-fencing and /services/cctv-installation come from getAllServiceSlugs().
+    { url: `${BASE_URL}/services/security-systems`, changeFrequency: 'weekly', priority: 0.8 },
 
     // The three tool sub-pages that carry their own crawlable article. The
     // other four mount ssr:false components, carry no unique text and are

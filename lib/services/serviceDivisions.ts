@@ -304,6 +304,24 @@ export const SERVICE_DIVISIONS: ServiceDivision[] = [
       { label: 'General maintenance hub', href: '/maintenance-hub/general' },
     ],
   },
+  {
+    // 2026-12-05: new venture (owner). Only the two services actually offered are listed.
+    no: '13',
+    id: 'security',
+    title: 'Electronic Security & Perimeter Protection',
+    strapline: ['Electric fencing', 'CCTV', 'Solar security', 'Backup power', 'Repairs'],
+    blurb:
+      'Electric fencing and CCTV installed by electrical engineers, with the battery, solar or generator backup, earthing and surge protection that keep them working through a power cut.',
+    icon: '🛡️',
+    hub: { label: 'Security systems', href: '/services/security-systems' },
+    items: [
+      { label: 'Electric fence installation', href: '/services/electric-fencing' },
+      { label: 'Electric fence repairs and maintenance', href: '/services/electric-fencing' },
+      { label: 'CCTV installation', href: '/services/cctv-installation' },
+      { label: 'CCTV repairs and maintenance', href: '/services/cctv-installation' },
+      { label: 'Fence, CCTV and backup-power calculators', href: '/services/security-systems' },
+    ],
+  },
 ];
 
 /** Every distinct href the divisions publish — used by the build guard. */

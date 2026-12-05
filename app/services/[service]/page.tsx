@@ -7,6 +7,7 @@
 
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import {
   getServiceBySlug,
   getRelatedServices,
@@ -21,6 +22,7 @@ import ServiceRepairLinks from '@/components/repair-centre/ServiceRepairLinks';
 import RepairFieldPhotos from '@/components/services/RepairFieldPhotos';
 import ServiceDeepDive from '@/components/services/ServiceDeepDive';
 import UPSVisualPack from '@/components/services/UPSVisualPack';
+import SecurityCalculators from '@/components/security/SecurityCalculators';
 
 // Import client components
 import ServiceDetailClient from './ServiceDetailClient';
@@ -100,6 +102,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Pricing tiers that state an amount (quote-only tiers are left out of structured data). */
+function pricedTiers(service: NonNullable<ReturnType<typeof getServiceBySlug>>) {
+  return service.pricingTiers.filter((t) => /\d/.test(t.price));
+}
+
 // Structured Data for Service
 function generateStructuredData(service: NonNullable<ReturnType<typeof getServiceBySlug>>) {
   return {
@@ -126,20 +133,27 @@ function generateStructuredData(service: NonNullable<ReturnType<typeof getServic
           '@type': 'Country',
           name: 'Kenya'
         },
-        hasOfferCatalog: {
-          '@type': 'OfferCatalog',
-          name: `${service.name} Pricing`,
-          itemListElement: service.pricingTiers.map(tier => ({
-            '@type': 'Offer',
-            name: tier.name,
-            description: tier.description,
-            priceSpecification: {
-              '@type': 'PriceSpecification',
-              price: tier.price,
-              priceCurrency: 'KES'
+        // 2026-12-05: quote-only services (security) have no price; an Offer whose
+        // "price" is the text "Request a quote" is invalid structured data, so the
+        // catalogue is emitted only for tiers that carry a figure.
+        ...(pricedTiers(service).length
+          ? {
+              hasOfferCatalog: {
+                '@type': 'OfferCatalog',
+                name: `${service.name} Pricing`,
+                itemListElement: pricedTiers(service).map(tier => ({
+                  '@type': 'Offer',
+                  name: tier.name,
+                  description: tier.description,
+                  priceSpecification: {
+                    '@type': 'PriceSpecification',
+                    price: tier.price,
+                    priceCurrency: 'KES'
+                  }
+                }))
+              }
             }
-          }))
-        }
+          : {})
       },
       {
         '@type': 'FAQPage',
@@ -250,6 +264,42 @@ export default async function ServiceDetailPage({ params }: Props) {
           shadowing this dynamic route and suppressing the bible, deep-dive,
           diagnostics, pricing, FAQs and structured data for this slug. */}
       {service.slug === 'ups-systems' && <UPSVisualPack />}
+
+      {/* Electronic Security division (2026-12-05): planning calculators and the
+          link back to the division hub. The calculators are client-side and
+          estimate only; the heading and text here are server-rendered. */}
+      {service.category === 'security' && (
+        <section id="planning-calculators" className="py-16 bg-black scroll-mt-28">
+          <div className="max-w-6xl mx-auto px-6">
+            <h2 className="text-3xl md:text-4xl font-display text-brand-gold mb-3">
+              {service.slug === 'electric-fencing' ? 'Electric fence planning calculator' : 'CCTV planning calculator'}
+            </h2>
+            <p className="text-white/80 mb-8 max-w-3xl">
+              {service.slug === 'electric-fencing'
+                ? 'Estimate the wire, supports, insulators, signs and earth spikes for your perimeter, and the battery or solar supply that keeps the fence live through a power cut.'
+                : 'Estimate the recorder storage for the days of footage you need, the PoE switch budget, and the backup power that keeps the cameras recording through an outage.'}
+            </p>
+            <SecurityCalculators
+              initial={service.slug === 'electric-fencing' ? 'fence' : 'cctv'}
+              only={service.slug === 'electric-fencing' ? ['fence', 'power'] : ['cctv', 'power']}
+            />
+            <p className="mt-8 text-white/75">
+              Part of our{' '}
+              <Link href="/services/security-systems" className="text-brand-gold hover:underline">
+                electronic security and perimeter protection
+              </Link>{' '}
+              division: {service.slug === 'electric-fencing' ? (
+                <Link href="/services/cctv-installation" className="text-brand-gold hover:underline">CCTV installation</Link>
+              ) : (
+                <Link href="/services/electric-fencing" className="text-brand-gold hover:underline">electric fencing</Link>
+              )}, backed by our{' '}
+              <Link href="/services/ups-systems" className="text-brand-gold hover:underline">UPS</Link>,{' '}
+              <Link href="/services/solar-energy" className="text-brand-gold hover:underline">solar</Link> and{' '}
+              <Link href="/generators" className="text-brand-gold hover:underline">generator</Link> power services.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/*
         LEAD CAPTURE — one section, all ten service pages.

@@ -84,6 +84,10 @@ const FOOTER_LINKS = {
     { label: 'Steel Fabrication', href: '/solutions/fabrication' },
     { label: 'AC / HVAC Installation', href: '/services/ac-installation' },
     { label: 'Plumbing & Water Systems', href: '/services/plumbing' },
+    // 2026-12-05: Electronic Security & Perimeter Protection division.
+    { label: 'Electric Fencing', href: '/services/electric-fencing' },
+    { label: 'CCTV Installation', href: '/services/cctv-installation' },
+    { label: 'Security Systems', href: '/services/security-systems' },
   ],
   servicesSpecialised: [
     { label: 'Hospital Incinerators', href: '/services/hospital-incinerators' },
@@ -266,7 +270,7 @@ export default function PremiumFooter() {
             {[
               { title: 'Power & Generators', items: FOOTER_LINKS.servicesPower },
               { title: 'Renewable & UPS', items: FOOTER_LINKS.servicesRenewable },
-              { title: 'Electrical, HVAC & Plumbing', items: FOOTER_LINKS.servicesElectrical },
+              { title: 'Electrical, HVAC, Plumbing & Security', items: FOOTER_LINKS.servicesElectrical },
               { title: 'Specialised & AI Suites', items: FOOTER_LINKS.servicesSpecialised },
             ].map((group) => (
               <div key={group.title}>

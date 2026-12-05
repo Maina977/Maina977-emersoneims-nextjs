@@ -246,6 +246,15 @@ const MEGA_MENUS = {
         ],
       },
       {
+        // 2026-12-05: new Electronic Security & Perimeter Protection division.
+        title: 'Security Systems',
+        items: [
+          { href: '/services/security-systems', label: 'Security Systems', icon: '🛡️', desc: 'Fencing · CCTV · backup power', badge: 'NEW' },
+          { href: '/services/electric-fencing', label: 'Electric Fencing', icon: '⚡', desc: 'Install · repair · maintain' },
+          { href: '/services/cctv-installation', label: 'CCTV Installation', icon: '📹', desc: 'Cameras · recording · remote view' },
+        ],
+      },
+      {
         title: 'HVAC · Water · Waste',
         items: [
           { href: '/services/ac-installation', label: 'AC Installation', icon: '❄️', desc: 'HVAC & refrigeration' },

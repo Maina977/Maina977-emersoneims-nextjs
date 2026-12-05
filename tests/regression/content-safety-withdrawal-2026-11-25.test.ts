@@ -46,7 +46,7 @@ describe('content-safety withdrawal 2026-11-25', () => {
       const urls = (await sitemap()).map((e) => e.url).sort();
       // Real pages added after the snapshot, each reviewed on its own. The
       // snapshot itself stays the 2026-11-25 record.
-      const ADDED_SINCE_SNAPSHOT = ['https://www.emersoneims.com/service-network']; // owner-approved 2026-12-05
+      const ADDED_SINCE_SNAPSHOT = ['https://www.emersoneims.com/service-network', 'https://www.emersoneims.com/services/cctv-installation', 'https://www.emersoneims.com/services/electric-fencing', 'https://www.emersoneims.com/services/security-systems']; // owner-approved 2026-12-05 (network; security division)
       expect(urls).toEqual([...snapshot.sitemapUrls, ...ADDED_SINCE_SNAPSHOT].sort());
     }, 120000);
   });

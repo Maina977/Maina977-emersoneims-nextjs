@@ -112,7 +112,7 @@ export interface Service {
   secondaryCTA: string;
 
   // Category
-  category: 'power' | 'renewable' | 'electrical' | 'hvac' | 'water' | 'waste' | 'fabrication';
+  category: 'power' | 'renewable' | 'electrical' | 'hvac' | 'water' | 'waste' | 'fabrication' | 'security';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -2412,6 +2412,367 @@ WE PROVIDE:
     secondaryCTA: 'Compliance Assessment',
 
     category: 'waste'
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 12. ELECTRIC FENCING (Electronic Security & Perimeter Protection, 2026-12-05)
+  //
+  // Owner 2026-12-05: new venture. No prices ("Request a quote" only); 6 months
+  // workmanship warranty plus the manufacturer's equipment warranty; PSRA
+  // registration is being applied for, so NO licence claim is made anywhere.
+  // Brands are named as equipment we install, never as a dealership.
+  // ═══════════════════════════════════════════════════════════════════════════
+  {
+    id: 'electric-fencing',
+    slug: 'electric-fencing',
+    name: 'Electric Fence Installation & Repairs',
+    shortName: 'Electric Fencing',
+    tagline: 'Perimeter protection designed, installed, powered and maintained by electrical engineers',
+    description: 'Electric fence installation, upgrades, repairs and maintenance in Kenya: wall-top and free-standing security fences, solar-powered fences, multi-zone alarm monitoring and farm fencing, with backup power and proper earthing.',
+    longDescription: `An electric fence is an electrical installation first and a fence second. It only deters and detects when the energiser, the earth system, the insulation and the alarm wiring are right, and it only keeps working through a power cut when its supply is planned. EmersonEIMS installs and maintains electric fences the way we install every other electrical system: designed from a site survey, built to the relevant safety standard, tested, documented and serviced.
+
+WHAT WE DO:
+- Site survey: perimeter measurement, wall or post condition, gates, vegetation, neighbours and public frontage, power and earth conditions
+- System design: strand count and height, energiser selection, zones, earth system, gate crossings, warning signs and alarm integration
+- Wall-top electric fencing on existing perimeter walls, with brackets, insulators and tensioned wire
+- Free-standing security fences on their own posts, and combined mesh-plus-electric perimeters
+- Agricultural fencing for livestock, crops and wildlife protection
+- Solar-powered fences with battery backup for sites without reliable mains
+- Multi-zone systems that show which section was cut, shorted or touched
+- Alarm and monitoring integration: sirens, strobes, GSM alerts and links to CCTV
+- Repairs: fault-finding on low fence voltage, shorts, broken wires, cracked insulators, failed energisers and poor earths
+- Upgrades of old or non-compliant fences, and preventive maintenance contracts
+
+WHY AN ELECTRICAL ENGINEERING COMPANY:
+Most fence failures we are called to are electrical: a corroded or undersized earth, vegetation shorting the bottom wires, an energiser on an unprotected supply that died in a storm, or a fence that stops at the first power cut. We size the earth system, protect the energiser against surges and lightning, and give the fence the backup power it needs, from a battery and charger to solar or the site generator. One contractor is then responsible for the fence and the power behind it.
+
+SAFETY:
+Energisers are installed to the manufacturer's instructions and the IEC 60335-2-76 safety standard for electric fence energisers, with warning signs along the fence. The fence is tested at commissioning and the readings are recorded.`,
+
+    icon: '⚡',
+    heroImage: '/og-image.jpg',
+    images: [],
+
+    metaTitle: 'Electric Fence Installation & Repairs Kenya | EmersonEIMS',
+    metaDescription: 'Electric fence installation, solar electric fences, repairs and maintenance in Kenya. Wall-top, free-standing and farm fences with backup power and alarm zones.',
+    keywords: [
+      'electric fence installation Kenya',
+      'electric fencing Nairobi',
+      'electric fence repairs Kenya',
+      'solar electric fence Kenya',
+      'wall top electric fence',
+      'farm electric fencing Kenya',
+      'electric fence energiser',
+      'electric fence maintenance'
+    ],
+
+    benefits: [
+      { title: 'Engineered, not just strung', description: 'Strand count, energiser, zones and earth system are designed from a site survey, and the readings are recorded at commissioning.', icon: '📐' },
+      { title: 'Works through power cuts', description: 'Battery backup, solar charging or a feed from the site generator, sized for the energiser and alarm load.', icon: '🔋' },
+      { title: 'Earthing and surge protection', description: 'Earth systems sized for the soil and lightning protection on the energiser, the two things that decide whether a fence keeps working.', icon: '🌩️' },
+      { title: 'Know where the breach is', description: 'Multi-zone energisers and alarm panels report which section was cut, shorted or touched, and can trigger sirens, lights or GSM alerts.', icon: '🚨' },
+      { title: 'Repairs on any fence', description: 'We fault-find and repair existing fences, whoever installed them, and give a written report of what was found.', icon: '🔧' }
+    ],
+
+    features: [
+      'Site survey and perimeter measurement',
+      'Wall-top and free-standing installations',
+      'Galvanised, aluminium or high-tensile fence wire',
+      'UV-stable insulators and wire tensioners',
+      'Single and multi-zone energisers',
+      'Earth spike systems with measured results',
+      'Lightning and surge protection',
+      'Battery backup, solar or generator supply',
+      'Gate under-runs in insulated HT cable',
+      'Gate contacts and zone monitoring',
+      'Sirens, strobes and GSM alarm diallers',
+      'Warning signs along the fence',
+      'Commissioning test record',
+      'Preventive maintenance and vegetation control'
+    ],
+
+    targetCustomers: [
+      'Homes and residential estates',
+      'Schools and colleges',
+      'Factories and warehouses',
+      'Farms and flower farms',
+      'Hotels and lodges',
+      'Hospitals and clinics',
+      'Offices and commercial premises',
+      'Utility and telecom sites'
+    ],
+
+    useCases: [
+      'New wall-top fence on a perimeter wall',
+      'Free-standing fence for a large compound or farm',
+      'Solar fence at a site without reliable power',
+      'Upgrading an old single-zone fence to monitored zones',
+      'Fault-finding a fence that reads low or keeps alarming',
+      'Adding backup power to a fence that fails in power cuts',
+      'Livestock and wildlife fencing',
+      'Linking the fence alarm to CCTV and security lighting'
+    ],
+
+    priceRange: 'Priced after a site survey',
+    startingPrice: 'Request a quote',
+    pricingTiers: [
+      {
+        name: 'Repairs & Fault-Finding',
+        price: 'Request a quote',
+        description: 'Existing fences that read low, alarm falsely or have failed',
+        features: ['Fence voltage and earth tests', 'Short and break location', 'Energiser and alarm checks', 'Insulator and wire repairs', 'Written report of findings']
+      },
+      {
+        name: 'New Installation',
+        price: 'Request a quote',
+        description: 'Wall-top or free-standing security fence',
+        features: ['Site survey and design', 'Energiser, wire, insulators and brackets', 'Earth system and surge protection', 'Zones, gate contacts and siren', 'Commissioning test record'],
+        popular: true
+      },
+      {
+        name: 'Maintenance Contract',
+        price: 'Request a quote',
+        description: 'Scheduled inspection and servicing',
+        features: ['Voltage and earth readings each visit', 'Wire tensioning and insulator checks', 'Vegetation clearance check', 'Battery and backup test', 'Priority call-outs']
+      }
+    ],
+
+    faqs: [
+      {
+        question: 'How much does an electric fence cost in Kenya?',
+        answer: 'It depends on the perimeter length, the number of strands, whether the fence sits on a wall or needs its own posts, the number of gates and zones, and the backup power needed. We price each fence after a site survey, so the quote covers your actual perimeter rather than a per-metre guess. The calculator on this page gives a material estimate you can use for planning.'
+      },
+      {
+        question: 'Will the fence keep working during a power cut?',
+        answer: 'Only if it is designed to. We fit a battery and charger as standard where the energiser supports it, and for long outages or sites without mains we size a solar supply or connect the fence to the site generator or UPS.'
+      },
+      {
+        question: 'Why does my electric fence read low or keep alarming?',
+        answer: 'The common causes are vegetation touching the lower wires, a broken or loose wire, cracked insulators, a poor or corroded earth system, or a failing energiser. We test the fence and the earth, locate the fault section by section and repair it, whoever installed the fence.'
+      },
+      {
+        question: 'Is an electric fence safe?',
+        answer: 'A correctly installed security fence uses an energiser built to the IEC 60335-2-76 safety standard, which limits the energy and timing of each pulse. We install to the manufacturer’s instructions, fit warning signs along the fence and test it at commissioning.'
+      },
+      {
+        question: 'How many strands do I need?',
+        answer: 'Wall-top fences commonly use between four and twelve strands, depending on the wall height and the level of security; free-standing security fences use more. We recommend the strand count and spacing after seeing the site.'
+      },
+      {
+        question: 'Can the fence be linked to CCTV and an alarm?',
+        answer: 'Yes. Zone alarms can trigger sirens, strobes and security lighting, send a GSM alert and mark the event for the CCTV recorder, so the camera covering that section can be checked immediately.'
+      },
+      {
+        question: 'What warranty do you give?',
+        answer: 'Six months’ workmanship warranty on installations and repairs, plus the manufacturer’s warranty on the energiser and other equipment.'
+      },
+      {
+        question: 'Do you maintain fences you did not install?',
+        answer: 'Yes. We start with a test visit, record the fence and earth readings, repair what is needed and can then put the fence on a maintenance schedule.'
+      }
+    ],
+
+    testimonials: [],
+
+    stats: [
+      { label: 'Workmanship warranty', value: '6 months' },
+      { label: 'Design', value: 'From a site survey' },
+      { label: 'Backup power', value: 'Battery, solar or generator' },
+      { label: 'Repairs', value: 'Any make of fence' }
+    ],
+
+    warranties: [
+      '6 months workmanship warranty on installation and repairs',
+      'Manufacturer’s warranty on energisers and equipment'
+    ],
+
+    certifications: [],
+
+    relatedServices: ['cctv-installation', 'solar-energy', 'ups-systems', 'cummins-generators'],
+
+    primaryCTA: 'Book a Site Survey',
+    secondaryCTA: 'Report a Fence Fault',
+
+    category: 'security'
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 13. CCTV INSTALLATION (Electronic Security & Perimeter Protection, 2026-12-05)
+  // Same owner rules as electric fencing above.
+  // ═══════════════════════════════════════════════════════════════════════════
+  {
+    id: 'cctv-installation',
+    slug: 'cctv-installation',
+    name: 'CCTV Installation & Maintenance',
+    shortName: 'CCTV Installation',
+    tagline: 'Surveillance that keeps recording: designed coverage, correct storage and the power to run through outages',
+    description: 'CCTV installation, upgrades, repairs and maintenance in Kenya: IP and HD analogue cameras, 4K and night-vision cameras, PTZ, solar CCTV, NVR storage, remote viewing and backup power.',
+    longDescription: `A CCTV system is judged on the day you need the footage. It has to cover the right places at a usable resolution, record for long enough, keep recording through a power cut and be viewable by the right people. EmersonEIMS designs each system from a site survey and builds the power, network and storage behind the cameras as carefully as the cameras themselves.
+
+WHAT WE DO:
+- Site survey and coverage design: what each camera must show (detect, recognise or identify), mounting positions, lighting and lens choice
+- IP camera systems on PoE switches and network video recorders (NVR)
+- HD analogue (coaxial) systems on digital video recorders (DVR), including upgrades of older systems
+- 4K, night-vision (infrared and colour low-light), PTZ and panoramic cameras
+- AI-enabled cameras with person and vehicle detection and line-crossing alerts
+- Solar-powered CCTV for gates, farms, construction sites and remote assets
+- Recording design: storage sized for your retention period, surveillance-grade drives and optional redundancy
+- Network and cabling: CAT6, fibre for long runs, outdoor enclosures, poles and surge protection
+- Remote viewing on phones and computers, set up with secure passwords and user accounts
+- Backup power: UPS, batteries, solar or the site generator, so recording continues in outages
+- Repairs, health checks, firmware updates and preventive maintenance contracts
+
+WHY AN ELECTRICAL ENGINEERING COMPANY:
+Most CCTV failures are power and infrastructure failures: a recorder that corrupted its drive in a power cut, cameras lost to a lightning surge on a long cable, or a PoE switch loaded beyond its budget. We size the PoE budget, protect long cable runs, earth the poles and give the system the backup power it needs, and one contractor is responsible for the cameras and the power behind them.
+
+DATA PROTECTION:
+Footage of people is personal data under Kenya's Data Protection Act, 2019. We set retention periods to match your policy, fit CCTV notices where cameras are in use, lock down remote access, and avoid pointing cameras into neighbouring property. The system owner remains the data controller and may need to register with the Office of the Data Protection Commissioner.`,
+
+    icon: '📹',
+    heroImage: '/og-image.jpg',
+    images: [],
+
+    metaTitle: 'CCTV Installation & Maintenance Kenya | EmersonEIMS',
+    metaDescription: 'CCTV installation, upgrades, repairs and maintenance in Kenya. IP, 4K, night-vision and solar CCTV, NVR storage, remote viewing and backup power, designed from a site survey.',
+    keywords: [
+      'CCTV installation Kenya',
+      'CCTV installation Nairobi',
+      'CCTV maintenance Kenya',
+      'IP camera installation Kenya',
+      'solar CCTV Kenya',
+      'CCTV repairs Nairobi',
+      'NVR installation',
+      'CCTV backup power'
+    ],
+
+    benefits: [
+      { title: 'Coverage that answers the question', description: 'Each camera is chosen for what it must show at that spot: detect movement, recognise a person or identify a face or number plate.', icon: '🎯' },
+      { title: 'Storage sized for your retention', description: 'Recorder and drives sized for the number of cameras, resolution and days of footage you need to keep.', icon: '💾' },
+      { title: 'Records through power cuts', description: 'UPS, battery, solar or generator supply so the recorder, switches and cameras keep running.', icon: '🔋' },
+      { title: 'Protected against surges', description: 'Surge protection on long cable runs, earthed poles and a protected supply: lightning is a common CCTV killer.', icon: '🌩️' },
+      { title: 'Secure remote viewing', description: 'Phone and computer access set up with individual accounts and changed default passwords.', icon: '📱' }
+    ],
+
+    features: [
+      'Site survey and camera coverage plan',
+      'IP (PoE) and HD analogue systems',
+      '4K, night-vision and colour low-light cameras',
+      'PTZ and panoramic cameras',
+      'AI person and vehicle detection',
+      'NVR / DVR with surveillance-grade drives',
+      'PoE switches sized with power headroom',
+      'CAT6 and fibre cabling, outdoor enclosures',
+      'Camera poles, brackets and junction boxes',
+      'Surge protection and earthing',
+      'UPS, battery, solar or generator backup',
+      'Remote viewing on phone and computer',
+      'Commissioning and handover record',
+      'Health checks, repairs and maintenance contracts'
+    ],
+
+    targetCustomers: [
+      'Homes and residential estates',
+      'Shops and supermarkets',
+      'Offices and commercial buildings',
+      'Factories and warehouses',
+      'Schools and hospitals',
+      'Hotels and lodges',
+      'Farms and construction sites',
+      'Fuel stations and depots'
+    ],
+
+    useCases: [
+      'New CCTV system for a home, shop or office',
+      'Warehouse and yard surveillance',
+      'Gate and number-plate cameras',
+      'Solar CCTV at a site without power',
+      'Upgrading an old analogue system to IP or HD',
+      'Adding storage for longer retention',
+      'Repairing cameras lost to power surges',
+      'Linking CCTV to an electric fence and alarm'
+    ],
+
+    priceRange: 'Priced after a site survey',
+    startingPrice: 'Request a quote',
+    pricingTiers: [
+      {
+        name: 'Repairs & Health Check',
+        price: 'Request a quote',
+        description: 'Existing systems with offline cameras, lost recording or no remote view',
+        features: ['Camera, cable and power tests', 'Recorder and drive health check', 'Remote viewing restored', 'Firmware and password review', 'Written report of findings']
+      },
+      {
+        name: 'New Installation',
+        price: 'Request a quote',
+        description: 'Cameras, recorder, cabling and backup power',
+        features: ['Site survey and coverage plan', 'Cameras, NVR/DVR and drives', 'Cabling, PoE switch and surge protection', 'Backup power for the recorder', 'Remote viewing set up'],
+        popular: true
+      },
+      {
+        name: 'Maintenance Contract',
+        price: 'Request a quote',
+        description: 'Scheduled servicing for one site or many',
+        features: ['Camera cleaning and focus check', 'Recording and retention verified', 'Drive and UPS health checks', 'Firmware updates', 'Priority call-outs']
+      }
+    ],
+
+    faqs: [
+      {
+        question: 'How much does CCTV installation cost in Kenya?',
+        answer: 'It depends on the number and type of cameras, how long footage must be kept, the cable distances, whether poles or solar power are needed, and the backup power. We price after a site survey so the quote matches the coverage you need. The storage calculator on this page shows how many terabytes your retention period needs.'
+      },
+      {
+        question: 'How long will my CCTV keep footage?',
+        answer: 'That is set by the recorder’s storage. Retention depends on the number of cameras, resolution, compression (H.265 uses about half the space of H.264), frame rate and whether recording is continuous or on motion. We size the drives for the number of days you need.'
+      },
+      {
+        question: 'Will the cameras keep recording during a power cut?',
+        answer: 'Only with backup power. We put the recorder, network switch and cameras on a UPS or battery supply sized for the outage you expect, and can connect it to solar or the site generator.'
+      },
+      {
+        question: 'IP or analogue cameras?',
+        answer: 'IP cameras give higher resolution, smart detection and one cable for power and data (PoE), and suit new installations. HD analogue cameras can reuse existing coaxial cable and can be a cost-effective upgrade of an older system. We recommend after seeing what is already on site.'
+      },
+      {
+        question: 'Can I view the cameras on my phone?',
+        answer: 'Yes. We set up the manufacturer’s app or a secure connection for each authorised user, change all default passwords and explain who can see what.'
+      },
+      {
+        question: 'Do I need permission to install CCTV?',
+        answer: 'CCTV footage of people is personal data under Kenya’s Data Protection Act, 2019. Owners should display CCTV notices, keep footage only as long as needed, avoid covering neighbouring property and may need to register with the Office of the Data Protection Commissioner. We set up the system to support this.'
+      },
+      {
+        question: 'What warranty do you give?',
+        answer: 'Six months’ workmanship warranty on installations and repairs, plus the manufacturer’s warranty on cameras, recorders and other equipment.'
+      },
+      {
+        question: 'Do you service CCTV systems installed by others?',
+        answer: 'Yes. We start with a health check of the cameras, recorder, drives, power and remote access, give a written report and repair or upgrade what is needed.'
+      }
+    ],
+
+    testimonials: [],
+
+    stats: [
+      { label: 'Workmanship warranty', value: '6 months' },
+      { label: 'Design', value: 'From a site survey' },
+      { label: 'Backup power', value: 'UPS, solar or generator' },
+      { label: 'Repairs', value: 'Any make of system' }
+    ],
+
+    warranties: [
+      '6 months workmanship warranty on installation and repairs',
+      'Manufacturer’s warranty on cameras, recorders and equipment'
+    ],
+
+    certifications: [],
+
+    relatedServices: ['electric-fencing', 'ups-systems', 'solar-energy', 'distribution-boards'],
+
+    primaryCTA: 'Book a Site Survey',
+    secondaryCTA: 'Report a CCTV Fault',
+
+    category: 'security'
   }
 ];
 
@@ -2451,6 +2812,8 @@ export const SERVICE_CATEGORIES = [
   { id: 'hvac', name: 'HVAC', icon: '❄️' },
   { id: 'water', name: 'Water Systems', icon: '💧' },
   { id: 'waste', name: 'Waste Management', icon: '🔥' },
+  // 2026-12-05: Electronic Security & Perimeter Protection (electric fencing, CCTV).
+  { id: 'security', name: 'Security Systems', icon: '🛡️' },
 ] as const;
 
 // Trust badges for display - only verifiable claims
