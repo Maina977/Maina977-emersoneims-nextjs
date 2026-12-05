@@ -38,32 +38,14 @@ const defaultLocale = 'en';
 
 // Known malicious bot user agents and scrapers
 const BLOCKED_USER_AGENTS = [
-  // SEO/Analysis bots
-  'semrushbot',
-  'ahrefsbot',
-  'mj12bot',
-  'dotbot',
-  'rogerbot',
-  'seznambot',
-  'yandexbot',
-  'baiduspider',
-  'sogou',
-  'exabot',
-  'gigabot',
-
-  // Web scrapers and crawlers
-  'scrapy',
-  'nutch',
-  'archive.org_bot',
-  'ia_archiver',
-  'wget',
-  'curl',
-  'python-requests',
-  'python-urllib',
-  'go-http-client',
-  'java/',
-  'libwww',
-  'lwp-trivial',
+  // 2026-12-06 (owner: "every tool in the world must be able to load our website"): search engines
+  // (seznambot, sogou, exabot; yandexbot/baiduspider were already overridden by ALLOWED_BOTS), SEO tools
+  // (semrushbot, ahrefsbot - which also runs the Yep search engine - mj12bot, dotbot, rogerbot), the
+  // Internet Archive (archive.org_bot, ia_archiver) and generic HTTP clients used by validators, link
+  // checkers and monitors (curl, wget, python-requests, python-urllib, go-http-client, java/, libwww,
+  // lwp-trivial) were removed from this list. Measured that day: AhrefsBot, SemrushBot, curl and
+  // python-requests all received 403 on the home page. Rate limiting below still applies to them.
+  // Copiers, attack scanners and named scraping services stay blocked.
 
   // Website copiers
   'sitesucker',
@@ -181,6 +163,13 @@ const ALLOWED_BOTS = [
   'qwenbot',             // Alibaba Qwen
   'youbot',              // You.com
   'meta-externalagent',  // Meta AI
+  // 2026-12-06: more search engines, the Internet Archive and chat link previews.
+  'seznambot',           // Seznam search (IndexNow partner)
+  'petalbot',            // Huawei Petal search
+  'archive.org_bot',     // Internet Archive / Wayback Machine
+  'ia_archiver',         // Internet Archive
+  'discordbot',          // Discord link preview
+  'slackbot',            // Slack link preview
   // Monitoring
   'vercel',
   'uptimerobot',
