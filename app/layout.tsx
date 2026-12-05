@@ -90,6 +90,33 @@ const INTER_PRIMARY_FAMILY = inter.style.fontFamily.split(',')[0].trim();
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.emersoneims.com';
 
+/*
+ * 2026-12-06 (owner: "we have so many products and services that are never mentioned"). The catalogue
+ * below listed only the 13 registry services, so search engines were told nothing about generator
+ * sales, rental, leasing, used sets, spare parts, overhauls, high-voltage work, fabrication, the repair
+ * centre, security, AC, borehole drilling or solar inverters. Each entry is a real service with its own
+ * existing page; name and URL only (no descriptions, no prices), and no @id because these pages do not
+ * declare a matching Service node.
+ */
+const MORE_OFFERS: ReadonlyArray<readonly [string, string]> = [
+  ['New VOLTKA Generators (10–3000 kVA)', '/voltka'],
+  ['Used Generators for Sale', '/generators/used'],
+  ['Generator Installation', '/generators/installation'],
+  ['Generator Maintenance & Overhaul', '/generators/maintenance'],
+  ['Generator Workshop Repairs & Rebuilds', '/generators/workshop-services'],
+  ['Generator Rental', '/generators/rental'],
+  ['Generator Leasing', '/generators/leasing'],
+  ['Generator Spare Parts', '/generators/spare-parts'],
+  ['Electric Fencing & CCTV', '/services/security-systems'],
+  ['Air Conditioning', '/services/air-conditioning'],
+  ['Borehole Drilling', '/services/borehole-drilling'],
+  ['Solar Inverters', '/services/solar-inverters'],
+  ['High-Voltage Systems (11/33 kV)', '/solutions/high-voltage'],
+  ['Steel Fabrication, Canopies & Fuel Tanks', '/fabrication'],
+  ['Electronics, Inverter & UPS Repair Centre', '/repair-centre'],
+  ['Maintenance Contracts', '/maintenance-hub'],
+];
+
 const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 const yandexVerification = process.env.NEXT_PUBLIC_YANDEX_VERIFICATION;
 // Bing/MSN ownership verification. Set NEXT_PUBLIC_BING_SITE_VERIFICATION to the
@@ -496,7 +523,7 @@ export default async function RootLayout({
       // /services/<slug> page where the per-service Service + FAQPage
       // schema lives. White-hat: no keyword stuffing, just a complete
       // and accurate machine-readable catalog of what we actually do.
-      "itemListElement": ALL_SERVICES.map((svc) => ({
+      "itemListElement": [...ALL_SERVICES.map((svc) => ({
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
@@ -534,7 +561,23 @@ export default async function RootLayout({
             "name": "Kenya",
           },
         },
-      })),
+      })), ...MORE_OFFERS.map(([name, path]) => ({
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": name,
+          "url": `${siteUrl}${path}`,
+          "provider": {
+            "@type": "LocalBusiness",
+            "@id": `${siteUrl}/#organization`,
+            "name": "EmersonEIMS",
+          },
+          "areaServed": {
+            "@type": "Country",
+            "name": "Kenya",
+          },
+        },
+      }))],
     }
   };
 

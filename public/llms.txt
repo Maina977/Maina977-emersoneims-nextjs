@@ -35,17 +35,55 @@ Head office: Embakasi, off Airport North Road, Nairobi, Kenya. Workshop hours Mo
 - Online payment (M-Pesa checkout) is not active on the website; orders are
   confirmed by phone, WhatsApp or email.
 
-## Services
-- [Generators: sales, installation, repair, maintenance](https://www.emersoneims.com/generators) — VOLTKA new sets and inspected used sets
-- [VOLTKA generators](https://www.emersoneims.com/voltka) — the new range, 10–3000 kVA
-- [Generator repairs](https://www.emersoneims.com/services/generator-repairs) — all makes, 24-hour emergency line
-- [Motor rewinding](https://www.emersoneims.com/services/motor-rewinding) — motors, pumps and alternators
-- [Solar power](https://www.emersoneims.com/solar) — grid-tie, hybrid, off-grid and solar water pumping
+## Services (complete list; every link is a page on the site)
+
+### Generators
+- [Generators hub](https://www.emersoneims.com/generators) — new and used generators for sale in Kenya, with installation and after-sales service
+- [New VOLTKA generators](https://www.emersoneims.com/voltka) — the only make sold new: Cummins-engined, 10–3000 kVA, open or acoustic canopy; 100–750 kVA prices published
+- [Cummins-engined generator sets](https://www.emersoneims.com/services/cummins-generators) — VOLTKA sets on Cummins engines and used Cummins sets
+- [Used generators for sale](https://www.emersoneims.com/generators/used) — Perkins, Caterpillar, Volvo Penta, Cummins and other makes, inspected before sale, 2-year warranty
+- [Generator repair (Nairobi and all Kenya)](https://www.emersoneims.com/services/generator-repairs) — all makes, 24-hour emergency line
+- [Generator installation](https://www.emersoneims.com/generators/installation) — site survey, foundations, exhaust, cabling and commissioning
+- [Generator maintenance and overhaul](https://www.emersoneims.com/generators/maintenance) — scheduled servicing and engine overhauls
+- [Generator workshop repairs and rebuilds](https://www.emersoneims.com/generators/workshop-services) — engine, alternator and canopy work in the workshop
+- [Generator rental](https://www.emersoneims.com/generators/rental) — short-term and event or site power
+- [Generator leasing](https://www.emersoneims.com/generators/leasing) — longer-term supply without the capital outlay
+- [Generator spare parts](https://www.emersoneims.com/generators/spare-parts) — filters, batteries, controllers, alternator and engine parts
+- [Automatic transfer switches and changeovers](https://www.emersoneims.com/services/ats-changeover) — supply, installation and repair
+- [Engine brands serviced](https://www.emersoneims.com/brands) — one page per make
+
+### Electrical and power
+- [Distribution boards and panels](https://www.emersoneims.com/services/distribution-boards) — design, fabrication and installation
+- [High-voltage systems (11/33 kV)](https://www.emersoneims.com/solutions/high-voltage) — intake and switchgear work under a permit system
+- [Generator controls and automation](https://www.emersoneims.com/solutions/diesel-automation)
+- [Motor rewinding and repair (Nairobi and all Kenya)](https://www.emersoneims.com/services/motor-rewinding) — motors, pumps and alternators, 6-month warranty
 - [UPS systems](https://www.emersoneims.com/services/ups-systems) — critical power and battery backup
-- [Electric fencing & CCTV](https://www.emersoneims.com/services/security-systems) — installation, repairs and maintenance, with backup power; complete illustrated guide, property planner and calculators
-- [Maintenance contracts](https://www.emersoneims.com/maintenance-hub) — generators, solar, UPS, pumps
-- [Fabrication](https://www.emersoneims.com/fabrication) — acoustic canopies, fuel tanks, incinerators, structural steel
+- [Electronics, inverter and UPS repair centre](https://www.emersoneims.com/repair-centre) — controllers, PCBs, drives (VFDs), inverters and UPS units
+
+### Solar
+- [Solar power](https://www.emersoneims.com/solar) — grid-tie, hybrid and off-grid systems, and solar water pumping
+- [Solar energy installation](https://www.emersoneims.com/services/solar-energy)
+- [Solar inverters](https://www.emersoneims.com/services/solar-inverters) — selection, installation and repair
+
+### Water
+- [Borehole drilling](https://www.emersoneims.com/services/borehole-drilling) — survey to commissioning (survey and WRA authorisation required)
+- [Borehole pumps](https://www.emersoneims.com/services/borehole-pumps) — submersible and solar pumps, installation and repair
+- [Plumbing and hot water systems](https://www.emersoneims.com/services/plumbing)
+
+### Buildings and facilities
+- [Air conditioning](https://www.emersoneims.com/services/air-conditioning) and [AC installation and repair](https://www.emersoneims.com/services/ac-installation)
+- [Hospital incinerators](https://www.emersoneims.com/services/hospital-incinerators) — supply, installation and maintenance
+- [Steel fabrication](https://www.emersoneims.com/fabrication) — acoustic canopies, fuel tanks, frames and structural steel
+- [Building engineering solutions](https://www.emersoneims.com/solutions/building)
+
+### Security
+- [Electric fencing and CCTV](https://www.emersoneims.com/services/security-systems) — complete illustrated guide, property planner and calculators
+- [Electric fencing](https://www.emersoneims.com/services/electric-fencing) · [CCTV installation](https://www.emersoneims.com/services/cctv-installation)
+
+### Support
+- [Maintenance contracts](https://www.emersoneims.com/maintenance-hub) — generators, solar, UPS, pumps, motors, HVAC, incinerators
 - [Service network](https://www.emersoneims.com/service-network) — how the mobile workshops cover every county
+- [Industries served](https://www.emersoneims.com/industries) — hospitals, banks, hotels, schools, farms, factories, government
 - [All services](https://www.emersoneims.com/services) · [Warranty terms](https://www.emersoneims.com/warranty)
 
 ## Free engineering tools

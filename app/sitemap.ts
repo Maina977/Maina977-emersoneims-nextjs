@@ -415,6 +415,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // internal link and not in the sitemap. That is how a page built around
     // naming six competitors survived unreviewed. Rebuilt and listed 2026-08-03.
     { url: `${BASE_URL}/why-emersoneims`, changeFrequency: 'monthly', priority: 0.7 },
+    // /warranty was live and linked from the footer of llms.txt but missing here. Listed 2026-12-06,
+    // the same release that rewrote it to the owner-confirmed terms (2 years on generators sold,
+    // 6 months on repairs and services).
+    { url: `${BASE_URL}/warranty`, changeFrequency: 'monthly', priority: 0.6 },
     // /counties is permanently redirected to /kenya — keep only the canonical.
     { url: `${BASE_URL}/kenya`, changeFrequency: 'daily', priority: 0.9 },
 
