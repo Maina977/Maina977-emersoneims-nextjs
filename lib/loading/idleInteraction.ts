@@ -59,7 +59,8 @@ export function onIdleAfterInteraction(fn: () => void, fallbackMs = INTERACTION_
   let done = false;
   let cancelLoad: () => void = () => {};
   let cancelIdle: () => void = () => {};
-  let fallback: number | undefined;
+  // trigger is a hoisted function; the timer can only fire after this function returns.
+  const fallback = window.setTimeout(trigger, fallbackMs);
   const opts: AddEventListenerOptions = { passive: true, capture: true };
 
   const removeListeners = () => {
@@ -77,7 +78,6 @@ export function onIdleAfterInteraction(fn: () => void, fallbackMs = INTERACTION_
   }
 
   for (const ev of INTERACTION_EVENTS) window.addEventListener(ev, trigger, opts);
-  fallback = window.setTimeout(trigger, fallbackMs);
 
   return () => {
     done = true;
