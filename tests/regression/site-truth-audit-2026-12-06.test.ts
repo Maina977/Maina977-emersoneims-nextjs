@@ -458,4 +458,14 @@ describe('site truth audit 2026-12-06', () => {
     expect(p).toMatch(/Fourteenth Schedule/);
     expect(p).toMatch(/whoLimit: '0\.1 ng I-TEQ\/Nm³/);
   });
+
+  it('batch 14d: high-voltage and fabrication pages carry no unsourced prices; unconfirmed portfolio values withdrawn', () => {
+    for (const f of ['app/solutions/high-voltage/page.tsx', 'app/solutions/fabrication/page.tsx']) {
+      const v = visible(read(f));
+      expect(v, f).not.toMatch(/KES \d/);
+      expect(v, f).toMatch(/priceRange: "On quotation",\s*leadTime: "Confirmed with the quote"/);
+    }
+    const fab = visible(read('app/solutions/fabrication/page.tsx'));
+    expect(fab).not.toMatch(/Project Portfolio|Major Cement Manufacturer|\{project\.value\}|\{project\.client\}/);
+  });
 });
