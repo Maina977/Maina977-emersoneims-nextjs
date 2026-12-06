@@ -148,7 +148,7 @@ const TOOLS: Record<string, ToolCopy> = {
   fabrication: {
     h2: 'Fabrication & Engineering Works — Canopies, Tanks, Structures & Custom Steelwork',
     intro:
-      'EmersonEIMS fabrication delivers generator canopies and acoustic enclosures, fuel tanks, exhaust systems, structural steel, incinerators and custom metalwork — designed, built and installed by certified welders and engineers.',
+      'EmersonEIMS fabrication delivers generator canopies and acoustic enclosures, fuel tanks, exhaust systems, structural steel, incinerators and custom metalwork — designed, built and installed by qualified welders and engineers.',
     capabilities: [
       'Sound-attenuated generator canopies and drop-over enclosures to 85 dBA @ 1 m and below',
       'Bunded fuel tanks and day-tank systems with gauges and fire valves',

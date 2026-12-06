@@ -13,7 +13,7 @@ export const ENHANCED_SERVICES_PART4: EnhancedServiceCategory[] = [
     iconBg: 'from-red-500 to-rose-600',
     shortDescription: 'Professional welding and metal fabrication including steel structures, gates, grilles, repairs, and custom work.',
     fullDescription: {
-      overview: `Metal fabrication and welding services form a critical part of construction, manufacturing, and maintenance activities across Kenya. From structural steel for buildings to security gates for homes, from industrial equipment repairs to custom fabrication projects, skilled welding is essential for creating strong, durable metal assemblies. Emerson EiMS provides comprehensive welding and fabrication services backed by certified welders and quality materials.
+      overview: `Metal fabrication and welding services form a critical part of construction, manufacturing, and maintenance activities across Kenya. From structural steel for buildings to security gates for homes, from industrial equipment repairs to custom fabrication projects, skilled welding is essential for creating strong, durable metal assemblies. Emerson EiMS provides comprehensive welding and fabrication services backed by qualified welders and quality materials.
 
 Our welding capabilities span all common processes including shielded metal arc welding (SMAW/stick), gas metal arc welding (GMAW/MIG), gas tungsten arc welding (GTAW/TIG), and oxy-fuel welding and cutting. Each process has specific applications, and our welders are certified in multiple processes to address any project requirement. We select the appropriate process based on material type, thickness, position, and quality requirements.
 
@@ -37,7 +37,7 @@ Industrial equipment repair saves significant cost compared to equipment replace
 
 Custom fabrication creates products tailored to specific requirements. Whether you need a specialized tool, a one-of-a-kind fixture, or a production run of custom components, we can deliver. Our process includes design consultation, material selection, fabrication, finishing, and delivery.`,
 
-      whyChooseUs: `Certified welders demonstrate verified skill through testing to international standards. Our welders hold certifications to AWS D1.1 (structural steel), AWS D1.2 (aluminum), and ASME Section IX (pressure vessels). Certification requires passing practical tests that verify ability to produce sound welds consistently. This investment in certification reflects our commitment to quality.
+      whyChooseUs: `Qualified welders demonstrate verified skill through testing to international standards. Our welders hold certifications to AWS D1.1 (structural steel), AWS D1.2 (aluminum), and ASME Section IX (pressure vessels). Certification requires passing practical tests that verify ability to produce sound welds consistently. This investment in certification reflects our commitment to quality.
 
 Quality materials from reputable suppliers ensure weld integrity. We use specified filler metals matched to base materials, shielding gases appropriate for the process and material, and base materials with proper mill certifications. Avoiding substandard materials that can produce defective welds is essential for reliability.
 
@@ -56,7 +56,7 @@ Residential and commercial property owners invest in security products including
     href: '/services#welding',
     color: 'from-red-600/20 to-rose-700/20',
     glowColor: 'shadow-red-500/20',
-    features: ['Arc Welding', 'MIG/TIG Welding', 'Steel Structures', 'Gate Fabrication', 'Repairs', 'Custom Work', 'On-Site Welding', 'Certified Welders'],
+    features: ['Arc Welding', 'MIG/TIG Welding', 'Steel Structures', 'Gate Fabrication', 'Repairs', 'Custom Work', 'On-Site Welding', 'Qualified Welders'],
     stats: { value: '100+', label: 'Projects Monthly' },
     subServices: [
       {
@@ -92,12 +92,12 @@ Residential and commercial property owners invest in security products including
       {
         name: 'Pipe Welding',
         description: 'Welding of piping systems for process, utilities, and structural applications.',
-        benefits: ['All materials', 'Pressure rated', 'Certified welders', 'Testing available']
+        benefits: ['All materials', 'Pressure rated', 'Qualified welders', 'Testing available']
       },
       {
         name: 'Aluminum Welding',
         description: 'Specialized welding of aluminum for boats, vehicles, and architectural applications.',
-        benefits: ['TIG process', 'Certified welders', 'Quality materials', 'Finishing options']
+        benefits: ['TIG process', 'Qualified welders', 'Quality materials', 'Finishing options']
       }
     ],
     detailedProblems: [
@@ -293,7 +293,7 @@ Burns to welders result from contact with hot metal, spatter penetrating clothin
         emergencyProtocol: 'For fire: Alert others, call fire services if significant. Use extinguisher only if fire is small and you have clear escape route. Evacuate if fire cannot be quickly controlled. For burns: Cool immediately with running water for at least 10 minutes. Cover with clean dressing. Seek medical attention for any significant burn.'
       }
     ],
-    certifications: ['AWS Certified Welders', 'Kenya Bureau of Standards Certified Workshop'],
+    certifications: ['AWS Qualified Welders', 'Kenya Bureau of Standards Certified Workshop'],
     warranty: '12 months on structural work, 90 days on general fabrication'
   },
   {

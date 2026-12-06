@@ -96,7 +96,7 @@ export default function HighVoltage({ performanceTier }: HighVoltageProps) {
             <span className="text-4xl">⚠️</span>
             <div>
               <h3 className="text-red-400 font-bold text-lg">High Voltage Warning</h3>
-              <p className="text-slate-300">All HV work is performed by certified engineers with proper permits and KPLC coordination. Safety is our top priority.</p>
+              <p className="text-slate-300">All HV work is performed by registered engineers with proper permits and KPLC coordination. Safety is our top priority.</p>
             </div>
           </div>
         </motion.div>

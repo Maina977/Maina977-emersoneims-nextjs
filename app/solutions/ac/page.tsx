@@ -41,7 +41,7 @@ const AC_OVERVIEW = [
   },
   {
     title: "Understanding Refrigerants and Environmental Impact",
-    content: `Refrigerants have evolved significantly to reduce environmental impact. Older R22 (HCFC) refrigerant depletes the ozone layer and is being phased out globally under the Montreal Protocol. Modern systems use R410A, R32, or R290 (propane) with zero ozone depletion potential. R32 has become increasingly popular as it has lower global warming potential than R410A while offering similar or better efficiency. When servicing older R22 systems, conversion to drop-in alternatives like R407C is possible but requires careful consideration of compatibility and performance implications. Environmental regulations require proper refrigerant handling, recovery, and disposal by certified technicians. Our team is trained in all refrigerant types and follows best practices for environmental compliance.`
+    content: `Refrigerants have evolved significantly to reduce environmental impact. Older R22 (HCFC) refrigerant depletes the ozone layer and is being phased out globally under the Montreal Protocol. Modern systems use R410A, R32, or R290 (propane) with zero ozone depletion potential. R32 has become increasingly popular as it has lower global warming potential than R410A while offering similar or better efficiency. When servicing older R22 systems, conversion to drop-in alternatives like R407C is possible but requires careful consideration of compatibility and performance implications. Environmental regulations require proper refrigerant handling, recovery, and disposal by qualified technicians. Our team is trained in all refrigerant types and follows best practices for environmental compliance.`
   },
   {
     title: "Installation Quality: The Foundation of Performance",
@@ -347,7 +347,7 @@ const REFRIGERANT_INFO = {
     { name: 'R134a (HFC)', gwp: '1430', odp: '0', status: 'CURRENT', notes: 'Chillers, automotive', replacement: 'R1234yf', pressure: '~180 psi discharge' },
   ],
   handling: [
-    'Only certified technicians should handle refrigerants',
+    'Only qualified technicians should handle refrigerants',
     'Always recover refrigerant before system opening',
     'Never vent refrigerant to atmosphere',
     'Store cylinders upright in cool, ventilated area',

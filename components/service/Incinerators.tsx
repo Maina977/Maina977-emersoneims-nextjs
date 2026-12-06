@@ -10,7 +10,7 @@ const incineratorServices = [
   {
     title: 'Medical Waste Incinerators',
     description: 'Safe disposal of infectious and hazardous medical waste',
-    features: ['Hospital waste', 'Laboratory waste', 'Pharmaceutical waste', 'NEMA compliant'],
+    features: ['Hospital waste', 'Laboratory waste', 'Pharmaceutical waste', 'Designed to NEMA emission limits'],
     icon: '🏥',
   },
   {

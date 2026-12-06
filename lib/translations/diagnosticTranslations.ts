@@ -177,7 +177,7 @@ export const TRANSLATIONS: Record<string, TranslationStrings> = {
     availableNow: 'Available 24/7',
 
     poweredBy: 'Powered by EmersonEIMS',
-    disclaimer: 'For informational purposes. Consult certified technicians for repairs.',
+    disclaimer: 'For informational purposes. Consult qualified technicians for repairs.',
   },
 
   // ========== SWAHILI (Kenya) ==========

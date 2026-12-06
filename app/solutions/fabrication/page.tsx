@@ -598,7 +598,7 @@ const QUALITY_STANDARDS: QualityStandard[] = [
     description: "Structural welding and fabrication",
     requirements: [
       "Qualified welding procedures (WPS/PQR)",
-      "Certified welders (6G/EN 287)",
+      "Qualified welders (6G/EN 287)",
       "Visual inspection per AWS D1.1",
       "NDT as per design requirements",
       "Dimensional tolerance per EN 1090-2"
@@ -914,7 +914,7 @@ const FabricationPage = () => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               {[
                 { value: "3,000", label: "Tons Annual Capacity" },
-                { value: "50+", label: "Certified Welders" },
+                { value: "50+", label: "Qualified Welders" },
                 { value: "ASME", label: "U-Stamp Certified" },
                 { value: "2011", label: "Operating in Kenya since" }
               ].map((stat, index) => (

@@ -177,6 +177,24 @@ describe('site truth audit 2026-12-06', () => {
     expect(visible(read('lib/maintenance-hub/comprehensive-services-data.ts'))).not.toMatch(/Nairobi Hospital - We maintain|TechHub Kenya - /);
   });
 
+  it('batch 6: no unrecorded certification claims anywhere in rendered source', () => {
+    // Owner-confirmed: ISO 9001, KEBS, registered engineers. Technician/welder certification is not on record;
+    // NEMA licenses facilities and does not certify equipment; KEBS certifies products, not installations.
+    const { readdirSync, statSync } = require('node:fs') as typeof import('node:fs');
+    const walk = (d: string): string[] => readdirSync(d).flatMap((n) => {
+      const p = `${d}/${n}`;
+      return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) && !/Withdrawn\.tsx$|withdrawn-data\.ts$/.test(n) ? [p] : [];
+    });
+    const bad: string[] = [];
+    for (const root of ['app', 'components', 'lib']) {
+      for (const f of walk(root)) {
+        const t = visible(read(f));
+        if (/certified (technician|welder|engineer)|NEMA [Cc]ompliant|KEBS electrical installation certification/i.test(t)) bad.push(f);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('batch 5: power-factor and fuel arithmetic quoted on the site is correct', () => {
     // industryData: 0.75 -> 0.95 PF cuts kVA for the same kW by about 21%.
     expect(1 - 0.75 / 0.95).toBeCloseTo(0.2105, 3);

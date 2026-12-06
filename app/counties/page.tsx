@@ -200,7 +200,7 @@ export default function CountiesPage() {
             <p>
               Our nationwide network covers all 400+ constituencies and thousands of villages, ensuring that 
               no location is too remote for our expert services. Whether you need a diesel generator installation 
-              in Mombasa, solar panels in Kisumu, or UPS systems in Nakuru, our certified engineers are ready 
+              in Mombasa, solar panels in Kisumu, or UPS systems in Nakuru, our registered engineers are ready 
               to serve you with 24/7 emergency support.
             </p>
 

@@ -253,7 +253,7 @@ export default function NairobiCountyPage() {
               </div>
               <div>
                 {/*
-                  REMOVED 2026-09-27: "15+ Cummins/CAT Certified Technicians".
+                  REMOVED 2026-09-27: "15+ Cummins/CAT Qualified Technicians".
                   Two unevidenced claims in one stat — a headcount no record
                   supports, and third-party CERTIFICATION by Cummins and
                   Caterpillar. scripts/check-claims.mjs already warns on
@@ -324,7 +324,7 @@ export default function NairobiCountyPage() {
             </p>
 
             <p>
-              With 24/7 emergency service and certified engineers, we guarantee reliable power solutions 
+              With 24/7 emergency service and registered engineers, we guarantee reliable power solutions 
               for all {COUNTY_DATA.population.toLocaleString()}+ residents of {COUNTY_DATA.name} County.
             </p>
           </div>

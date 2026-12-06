@@ -204,7 +204,7 @@ export default async function ServiceLocationPage({ params }: Props) {
                   <span className="text-cyan-400 text-xl">✓</span>
                   <div>
                     <strong className="text-white">Certified Professionals</strong>
-                    <p className="text-slate-400 text-sm">Trained and certified technicians with proven expertise</p>
+                    <p className="text-slate-400 text-sm">Trained and qualified technicians with proven expertise</p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">

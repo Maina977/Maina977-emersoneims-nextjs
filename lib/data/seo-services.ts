@@ -268,7 +268,7 @@ export const SEO_SERVICES: SEOService[] = [
     category: 'generators',
     metaTemplate: {
       title: 'Generator Maintenance Companies in {location}',
-      description: 'Top generator maintenance companies in {location}. Professional preventive maintenance, AMC contracts, 24/7 service. Certified technicians. Call +254768860665',
+      description: 'Top generator maintenance companies in {location}. Professional preventive maintenance, AMC contracts, 24/7 service. Qualified technicians. Call +254768860665',
       h1: 'Generator Maintenance Companies in {location}'
     },
     features: [
@@ -1818,12 +1818,12 @@ export const SEO_SERVICES: SEOService[] = [
     category: 'incinerators',
     metaTemplate: {
       title: 'Incinerators in {location}',
-      description: 'Incinerators in {location}. Medical, hospital & industrial incinerators. NEMA compliant. Installation & maintenance. Call +254768860665',
+      description: 'Incinerators in {location}. Medical, hospital & industrial incinerators. Designed to NEMA emission limits. Installation & maintenance. Call +254768860665',
       h1: 'Incinerators in {location}'
     },
-    features: ['Medical waste incinerators', 'Hospital incinerators', 'Industrial incinerators', 'NEMA compliant', 'Installation service', 'Maintenance contracts'],
+    features: ['Medical waste incinerators', 'Hospital incinerators', 'Industrial incinerators', 'Designed to NEMA emission limits', 'Installation service', 'Maintenance contracts'],
     faqs: [
-      { question: 'What types of incinerators do you supply in {location}?', answer: 'We supply medical waste, hospital, industrial, and general waste incinerators in {location}. All NEMA compliant.' },
+      { question: 'What types of incinerators do you supply in {location}?', answer: 'We supply medical waste, hospital, industrial, and general waste incinerators in {location}. All designed to NEMA emission limits.' },
       { question: 'How much do incinerators cost in {location}?', answer: 'Incinerator prices in {location} range from KES 500,000 to KES 5,000,000+ depending on capacity.' },
       { question: 'Do your incinerators meet NEMA standards?', answer: 'Yes, all our incinerators meet NEMA environmental standards for emissions. We assist with approvals.' }
     ]

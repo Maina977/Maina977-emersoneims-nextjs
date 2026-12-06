@@ -2255,7 +2255,7 @@ WE PROVIDE:
       'hospital incinerator Kenya',
       'medical waste incinerator Kenya',
       'incinerator installation Kenya',
-      'NEMA compliant incinerator',
+      'Incinerator designed to NEMA emission limits',
       'healthcare waste disposal Kenya',
       'infectious waste incinerator',
       'incinerator maintenance Kenya'

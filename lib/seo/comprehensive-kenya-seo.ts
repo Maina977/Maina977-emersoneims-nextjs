@@ -104,7 +104,7 @@ export const EMERSON_SERVICES = [
     id: 'welding',
     name: 'Welding & Fabrication',
     fullName: 'Steel Fabrication, Welding & Metal Works',
-    description: 'Structural steel, gates, grills, tanks, and custom fabrication. AWS certified welders.',
+    description: 'Structural steel, gates, grills, tanks, and custom fabrication. AWS qualified welders.',
     warranty: '1 YEAR',
     keywords: ['welding Kenya', 'steel fabrication', 'gate fabrication', 'tank fabrication', 'structural steel Kenya', 'metal works'],
     targetAudience: ['construction', 'factories', 'residential', 'commercial'],

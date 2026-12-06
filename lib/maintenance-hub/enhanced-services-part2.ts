@@ -97,7 +97,7 @@ Building management and HVAC systems use numerous motors for fans, pumps, and co
       {
         name: 'High Voltage Motors',
         description: 'Rewinding service for medium voltage motors from 3.3kV to 11kV.',
-        benefits: ['Specialized expertise', 'High-pot testing', 'Premium insulation', 'Certified technicians']
+        benefits: ['Specialized expertise', 'High-pot testing', 'Premium insulation', 'Qualified technicians']
       }
     ],
     detailedProblems: [

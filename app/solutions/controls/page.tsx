@@ -1038,7 +1038,7 @@ export default function ControlsSolutionHub() {
         <div className="bg-gradient-to-r from-purple-900/30 to-blue-900/30 rounded-3xl p-8 md:p-12 border border-purple-500/30 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">Need Controller Programming Support?</h2>
           <p className="text-gray-400 max-w-2xl mx-auto mb-8">
-            Our certified technicians have programmed thousands of DeepSea and PowerWizard controllers. 
+            Our qualified technicians have programmed thousands of DeepSea and PowerWizard controllers. 
             From basic commissioning to complex parallel systems, we have the expertise you need.
           </p>
           <div className="flex flex-wrap gap-4 justify-center">

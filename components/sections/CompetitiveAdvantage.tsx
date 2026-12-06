@@ -64,7 +64,7 @@ const COMPARISON_POINTS = [
 const VALUE_PROPOSITIONS = [
   {
     title: 'Engineering-First Approach',
-    description: 'Every solution designed by certified engineers with deep technical expertise, not sales-driven recommendations.',
+    description: 'Every solution designed by registered engineers with deep technical expertise, not sales-driven recommendations.',
     icon: '🔬',
   },
   {

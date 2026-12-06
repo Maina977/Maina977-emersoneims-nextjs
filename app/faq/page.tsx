@@ -164,7 +164,7 @@ const FAQ_DATA = [
     id: 'srv-4',
     category: 'Services',
     question: 'Do you provide installation services?',
-    answer: 'Yes! All our equipment comes with professional installation by certified technicians. Installation includes site survey, civil/electrical preparation, equipment mounting, connection, testing, commissioning, and operator training.',
+    answer: 'Yes! All our equipment comes with professional installation by qualified technicians. Installation includes site survey, civil/electrical preparation, equipment mounting, connection, testing, commissioning, and operator training.',
     tags: ['installation', 'setup', 'commissioning', 'training']
   },
   {

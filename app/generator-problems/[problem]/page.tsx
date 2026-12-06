@@ -508,7 +508,7 @@ export default function GeneratorProblemPage() {
           <h2 className="text-2xl font-bold text-white mb-4">Need Professional Help?</h2>
           <p className="text-slate-300 mb-8 max-w-2xl mx-auto">
             If you're not comfortable diagnosing or repairing this issue yourself,
-            our certified technicians are available 24/7 across Kenya.
+            our qualified technicians are available 24/7 across Kenya.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link

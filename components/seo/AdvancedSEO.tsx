@@ -324,7 +324,7 @@ export default function AdvancedSEO() {
             name: 'Do you offer 24/7 emergency generator repairs?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Yes! EmersonEIMS provides 24/7 emergency generator repair services across all 47 Kenyan counties. We have certified technicians on standby. Call +254768860665 for immediate assistance.',
+              text: 'Yes! EmersonEIMS provides 24/7 emergency generator repair services across all 47 Kenyan counties. We have qualified technicians on standby. Call +254768860665 for immediate assistance.',
             },
           },
           {
