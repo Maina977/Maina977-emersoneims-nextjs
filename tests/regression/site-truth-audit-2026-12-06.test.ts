@@ -316,4 +316,52 @@ describe('site truth audit 2026-12-06', () => {
     const g = visible(read('app/gallery/page.tsx'));
     expect(g).not.toMatch(/100% Reliability|30% Cost Reduction|95% Downtime Reduction|KSh 1\.8M|70% Bill Reduction|reducing electricity bills by 70%|80% Energy Savings|10-Year Warranty|EPA Compliant|KPLC Approved|Welding Certified|5-Year Contract|Same-Day Dispatch|500-Hour Intervals/);
   });
+
+  it('batch 11: data-driven blog articles carry no invented prices, stats or contradictory engineering', () => {
+    const src = read('lib/data/blog-articles.ts');
+    const art = (slug: string) => {
+      const a = src.indexOf(`    id: '${slug}',`);
+      expect(a).toBeGreaterThan(-1);
+      const z = src.indexOf('\n  },', a + 10); // end of this article object, before the next one's audit comment
+      return src.slice(a, z === -1 ? undefined : z);
+    };
+    expect(art('generator-maintenance-tips-kenya')).not.toMatch(/4-8 power outages|20,000\+ hours|Maintenance Packages|KES 50,000-200,000/);
+    expect(art('generator-cost-saving-strategies')).not.toMatch(/40%|708,000|12-16/);
+    const buy = art('generator-buying-guide-kenya');
+    expect(buy).not.toMatch(/2,100,000|1,400,000|20-40% above|5-10% discount|5-15% typical|910,000|100,000 to several million|showroom in Nairobi|Cash transactions only|certified refurbished/);
+    expect(buy).toMatch(/2-year warranty on every generator we sell, new or used/);
+    expect(675 + (1200 - 200)).toBe(1675);
+    expect((1675 * 1.25) / 1000 / 0.8).toBeCloseTo(2.6, 1);
+    const safety = art('generator-safety-tips-kenya');
+    expect(safety).not.toMatch(/Over 100 Kenyans|family of four|dozens of Kenyans|2\.4m|Class C for electrical|criminal charges|KEBS standards/);
+    expect(safety).toMatch(/Kisii County/);
+    expect(art('generator-fire-safety-prevention')).not.toMatch(/\(Class C\)|2kg minimum|every 5 years|1\.5m clearance|5\+ minutes/);
+    const solar = art('solar-energy-solutions-kenya');
+    expect(solar).not.toMatch(/KES 750,000|350,000-500,000|15-20% in recent|Zero VAT|Tier-1 panel|20-30% reduction| 150 \| 24 \| 3\.6/);
+    expect((2.75 * 1.3) / 5).toBeCloseTo(0.72, 2);
+    expect(1.6 / 0.8 / 0.9).toBeCloseTo(2.2, 1);
+    expect(art('weather-impact-generators-kenya-counties')).not.toMatch(/~20%|~24%|~80kVA|compensation kit|winter-grade|150-200 hours/);
+    expect(art('diesel-generator-best-practices')).not.toMatch(/50-80%|Total, Shell, Rubis|20,000-30,000|3-4 years|3-5 minutes/);
+    const roi = art('generator-roi-analysis-kenya');
+    expect(roi).not.toMatch(/6-18 months|4-8 outages|3-5% of purchase|2\.25 years|1\.7 years|Free consultation/);
+    expect(0.273 * 12 + 0.033 * 16).toBeCloseTo(3.804, 3);
+    expect(3.804 * 100 * 170).toBeCloseTo(64668, 0);
+    expect(art('solar-installation-tips-kenya')).not.toMatch(/ERC license|5-10% discount|5-15% typically|30-40% deposit/);
+    expect(art('generator-procurement-kenya')).not.toMatch(/KES 700-900K|10-20% potential|40-60% cost|45-50%|25% import duty|Authorized Local Dealers/);
+    expect(art('generator-servicing-cost-kenya')).not.toMatch(/KES \d|match or beat|2-3x longer|15,000-20,000 Hours/);
+    const kwh = art('true-cost-per-kwh-kenya');
+    expect(kwh).not.toMatch(/8-15|40-55|40-70%|3-5 years|nearly twice/);
+    expect((0.273 * 60 + 0.033 * 80) * 170 / 60).toBeCloseTo(53.9, 1);
+    expect((0.273 * 20 + 0.033 * 80) / 20 / ((0.273 * 64 + 0.033 * 80) / 64)).toBeCloseTo(1.29, 2);
+    expect(art('power-factor-correction-kenya')).not.toMatch(/within 12 months|within a year|0\.7-0\.8/);
+    expect(200 * (Math.tan(Math.acos(0.75)) - Math.tan(Math.acos(0.95)))).toBeCloseTo(110.6, 0);
+    expect(art('hv-intake-upgrade-kenya')).toMatch(/132kV, 220kV and 400kV/);
+  });
+
+  it('batch 11: /generators no longer mounts the invented "Hot Generator Deals" widget; sizing counts surge once', () => {
+    const g = visible(read('app/generators/GeneratorsPageClient.tsx'));
+    expect(g).not.toMatch(/<GeneratorSalesBooster|Hot Generator Deals|import\('@\/components\/generators\/GeneratorSalesBooster'\)/);
+    const calc = read('components/generators/GeneratorSizingCalculator.tsx');
+    expect(calc).toMatch(/appliance\.watts \* Math\.max\(appliance\.startupMultiplier - 1, 0\)/);
+  });
 });

@@ -185,7 +185,7 @@ describe('/generators', () => {
       ['MTBFChart', '@/components/generators/MTBFChart'],
       ['ErrorFrequencyChart', '@/components/generators/ErrorFrequencyChart'],
       ['GeneratorSizingCalculator', '@/components/calculators/GeneratorSizingCalculator'],
-      ['GeneratorSalesBooster', '@/components/generators/GeneratorSalesBooster'],
+      // GeneratorSalesBooster is no longer mounted (site truth audit 2026-12-06, batch 11: invented deals).
       ['SizingCalculatorNew', '@/components/generators/GeneratorSizingCalculator'],
       ['GeneratorEducationPanel', '@/components/generators/GeneratorEducationPanel'],
     ]) {
@@ -193,7 +193,7 @@ describe('/generators', () => {
     }
     expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<div className="space-y-8">\s*<MTBFChart \/>\s*<ErrorFrequencyChart \/>/);
     expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<GeneratorSizingCalculator \/>/);
-    expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<div className="grid lg:grid-cols-2 gap-8">\s*<GeneratorSalesBooster \/>\s*<SizingCalculatorNew \/>/);
+    expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<div className="max-w-3xl mx-auto">\s*<SizingCalculatorNew \/>/);
     expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<GeneratorEducationPanel \/>/);
     expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<Suspense fallback=\{null\}>\s*<ErrorBoundary fallback=\{null\}>\s*<InteractiveBlobs/);
     expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<Suspense fallback=\{null\}>\s*<ErrorBoundary fallback=\{null\}>\s*<AbstractFloatingShapes/);

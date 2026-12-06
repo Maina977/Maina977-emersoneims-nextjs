@@ -97,14 +97,17 @@ export default function GeneratorSizingCalculator() {
       const appliance = COMMON_APPLIANCES.find(a => a.id === id);
       if (appliance) {
         totalRunning += appliance.watts;
-        const startupWatts = appliance.watts * appliance.startupMultiplier;
-        if (startupWatts > maxStartup) maxStartup = startupWatts;
+        // Extra power the largest motor draws while it starts, over and above its running power (which is
+        // already in totalRunning). Site truth audit 2026-12-06: this used to add the full starting power on top
+        // of the running total, counting that appliance's running power twice and oversizing the set.
+        const startupSurge = appliance.watts * Math.max(appliance.startupMultiplier - 1, 0);
+        if (startupSurge > maxStartup) maxStartup = startupSurge;
       }
     });
 
     totalRunning += customWatts;
 
-    // Add 25% safety margin
+    // Peak = everything running + the largest starting surge; then a 25% margin for growth.
     const totalWithMargin = (totalRunning + maxStartup) * 1.25;
 
     // Convert to KVA (assuming 0.8 power factor)

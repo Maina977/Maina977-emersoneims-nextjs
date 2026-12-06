@@ -36,6 +36,9 @@ export const BLOG_CATEGORIES = [
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   // Article 1: Generator Maintenance Tips
+  // Site truth audit 2026-12-06 (batch 11): removed three priced "maintenance packages" (KES 15,000 / 25,000 / 45,000 a
+  // year with free or unlimited call-outs) that were never an offer, repair-cost bands, "4-8 outages a month",
+  // "20,000 vs 5,000 hours" and a derate rule that contradicted the altitude article.
   {
     id: 'generator-maintenance-tips-kenya',
     slug: 'generator-maintenance-tips-kenya',
@@ -55,11 +58,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     faqs: [
       {
         question: 'How often should I service my generator in Kenya?',
-        answer: 'For generators used regularly, service every 250 running hours or every 6 months, whichever comes first. In dusty areas like parts of Turkana or Marsabit, service more frequently due to increased air filter contamination.'
+        answer: 'Follow the interval in your engine maker\'s manual; for many sets in regular use it is in the region of 250 running hours or 6 months, whichever comes first. In dusty areas such as parts of Turkana or Marsabit, check and change air filters more often.'
       },
       {
         question: 'What oil should I use for my diesel generator in Kenya?',
-        answer: 'Use SAE 15W-40 diesel engine oil for most conditions in Kenya. For highland areas like Nairobi, Nyeri, or Eldoret with cooler temperatures, 10W-30 works well. Always use API CI-4 or higher rated oil.'
+        answer: 'Use the viscosity and quality grade in your engine maker\'s manual. SAE 15W-40 diesel engine oil suits most Kenyan conditions; the API service category must meet or exceed what the maker specifies.'
       },
       {
         question: 'Can I perform generator maintenance myself?',
@@ -69,11 +72,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     content: `
 ## Why Generator Maintenance Matters in Kenya
 
-Kenya experiences an average of 4-8 power outages per month depending on your location. Your generator is your lifeline during these blackouts. Proper maintenance ensures it starts when you need it most.
+Power outages are common for Kenyan businesses: in the World Bank's 2018 Enterprise Survey of Kenya, 885 of the 1,001 firms interviewed reported outages in the previous year. Your generator is your lifeline during these blackouts. Proper maintenance ensures it starts when you need it most.
 
 After 15+ years of servicing generators across all 47 counties in Kenya, we've seen what separates reliable generators from problematic ones: **consistent maintenance**.
 
-A well-maintained generator can last 20,000+ hours. A neglected one fails at 5,000 hours. That's the difference between 20 years and 5 years of service life.
+Engine life depends on hours, load, fuel and care. What maintenance decides most directly is whether the set starts and carries the load when the mains fails, and how soon expensive wear appears.
 
 ## Daily Maintenance Checklist (5 Minutes)
 
@@ -157,7 +160,7 @@ Fine dust clogs filters faster than anywhere else:
 
 ### Highland Areas (Nairobi, Nyeri, Nakuru)
 Higher altitude means less oxygen for combustion:
-- Generators are derated by 3.5% per 300m above sea level
+- Output falls with altitude; size from the engine maker's derate curve (see our altitude derating guide)
 - May need altitude kit for optimal performance
 - Use lighter oil grade in cold seasons
 - Watch for condensation in fuel tank during cold mornings
@@ -193,6 +196,8 @@ ${CONTENT_SAFETY_WITHDRAWN_MESSAGE}
 
 ## Recommended Maintenance Schedule
 
+Typical intervals for many diesel sets; your engine maker's manual takes precedence.
+
 | Component | Interval | Notes |
 |-----------|----------|-------|
 | Engine oil | 250 hours or 6 months | Use manufacturer grade |
@@ -208,35 +213,19 @@ ${CONTENT_SAFETY_WITHDRAWN_MESSAGE}
 
 We see this too often - a customer calls with a failed generator that hasn't been serviced in years. Here's what neglect costs:
 
-- **Clogged air filter**: Causes engine damage - repair cost KES 50,000-200,000
-- **Old oil**: Causes premature wear - can halve engine life
-- **Water in fuel**: Damages injectors - replacement KES 80,000-300,000
-- **Corroded connections**: Causes no-start - diagnostic cost KES 5,000-15,000
-- **Overheating**: Can crack cylinder head - repair KES 150,000-500,000
+- **Clogged air filter**: Raises fuel use and smoke and lets dust wear the engine
+- **Old oil**: Loses its protection and speeds wear
+- **Water in fuel**: Damages injectors and the injection pump
+- **Corroded connections**: Cause no-starts and false alarms
+- **Overheating**: Can warp or crack the cylinder head
 
-Compare this to preventive maintenance cost of KES 15,000-35,000 per year.
+Each of these costs far more to repair than the service that would have caught it.
 
-## Emerson EiMS Maintenance Packages
+## Emerson EiMS Maintenance Contracts
 
-We offer comprehensive maintenance packages across all 47 Kenya counties:
-
-### Basic Package - KES 15,000/year
-- Quarterly service visits
-- Oil and filter changes
-- Detailed inspection reports
-- Phone support
-
-### Standard Package - KES 25,000/year
-- Monthly service visits
-- All consumables included
-- Emergency call-out (1 free per year)
-- WhatsApp support
-
-### Premium Package - KES 45,000/year
-- Monthly visits plus on-call service
-- All parts and consumables included
-- Unlimited emergency call-outs
-- 24/7 priority support
+We service generators across all 47 counties. A maintenance contract is quoted for your set and site: the visit
+frequency, what is included and the price are agreed in writing before it starts. Repairs and services carry a
+6-month warranty, and the first service on a generator we sell is free.
 
 ## Contact Us for Generator Maintenance
 
@@ -252,12 +241,16 @@ Schedule your maintenance service today and keep your power running reliably.
   },
 
   // Article 2: Cost-Saving Strategies for Generator Owners
+  // Site truth audit 2026-12-06 (batch 11): content rewritten. Removed "cut costs by 40%", "thousands of customers",
+  // the invented fuel/ROI tables (KES 708,000 a year), a "Chinese budget vs premium" 10-year comparison, diesel and
+  // KPLC prices (KES 12-16/kWh; the sourced SC3 rate is KES 29.73) and per-item fuel penalties. Figures now come from
+  // the HOMER manual's linear fuel curve (F1 0.273, F0 0.033) and are labelled as examples.
   {
     id: 'generator-cost-saving-strategies',
     slug: 'generator-cost-saving-strategies',
-    title: 'How to Cut Generator Running Costs by 40%: Proven Strategies for Kenya',
-    excerpt: 'Discover proven strategies to reduce your generator fuel consumption and maintenance costs. Real savings for Kenyan homes and businesses.',
-    description: 'Learn practical ways to reduce generator running costs in Kenya. Fuel efficiency tips, load management, maintenance savings. Save up to 40% on your generator expenses.',
+    title: "How to Cut Generator Running Costs: Proven Strategies for Kenya",
+    excerpt: "Where generator fuel goes, worked from the linear fuel curve, and the practical steps that cut it: loading, load management, fuel quality, maintenance and fewer running hours.",
+    description: "Practical ways to reduce generator running costs in Kenya: fuel per kWh at different loads, load management, fuel quality, maintenance and cutting generator hours, with worked figures.",
     category: 'Cost Savings',
     tags: ['cost savings', 'fuel efficiency', 'generator tips', 'Kenya'],
     date: '2025-01-18',
@@ -270,281 +263,110 @@ Schedule your maintenance service today and keep your power running reliably.
     relatedCounties: ['nairobi', 'kiambu', 'nakuru'],
     faqs: [
       {
-        question: 'What is the most fuel-efficient generator brand in Kenya?',
-        answer: 'Cummins, Perkins, and FG Wilson diesel generators are known for fuel efficiency. At 75% load, a quality 20kVA diesel generator consumes about 4-5 liters per hour. Cheaper brands may consume 20-30% more fuel for the same output.'
+        question: "What is the most fuel-efficient generator in Kenya?",
+        answer: "Compare sets on the maker's data-sheet fuel consumption at your expected load, not on brand. A set sized so it runs at a good share of its rating uses fewer litres per kWh than an oversized one, whatever the make."
       },
       {
-        question: 'Is it cheaper to run a generator or use Kenya Power?',
-        answer: 'Kenya Power is cheaper for base load at KES 12-16 per kWh. Generator power costs KES 35-60 per kWh depending on fuel prices and efficiency. However, generators are essential for backup during outages to prevent losses that far exceed running costs.'
+        question: "Is it cheaper to run a generator or use Kenya Power?",
+        answer: "Grid power is usually cheaper. A small-commercial customer in the top KPLC band pays about KES 29.73 per kWh including pass-through charges and VAT (rate as at November 2026), while a diesel set at 75% load uses about 0.32 L per kWh, which at KES 170 per litre (example price) is about KES 54 per kWh in fuel alone."
       },
       {
-        question: 'How can I reduce generator fuel consumption?',
-        answer: 'Run generator at 50-80% load capacity (not underloaded), use LED lighting, turn off unnecessary loads, maintain proper service schedules, and ensure fuel quality. These steps can reduce consumption by 20-40%.'
+        question: "How can I reduce generator fuel consumption?",
+        answer: "Run the set at a good share of its rating, avoid idling, group heavy loads while it runs, keep the fuel clean, service it at the maker's intervals, and cut running hours with an automatic transfer switch, a UPS for short interruptions or solar where it pays. Measure litres per kWh before and after to see the saving."
       }
     ],
     content: `
-## The Real Cost of Running a Generator in Kenya
+## Where Generator Money Goes
 
-With diesel prices at KES 180-195 per liter in 2025, generator running costs have become a major concern for homes and businesses across Kenya. But here's the good news: most people are spending 30-50% more than necessary.
+A generator's running cost is mostly fuel, plus servicing, parts and repairs. How the split falls depends on how many hours the set runs: a set that runs every day is dominated by fuel; a standby set that rarely runs is dominated by servicing. Measure before you cut: log the hours run, the litres bought and the kWh delivered for a month.
 
-After helping thousands of customers optimize their power systems, we've compiled the most effective cost-saving strategies that actually work in Kenya.
+## How a Diesel Uses Fuel
 
-## Understanding Your Generator Costs
+Fuel use is close to a straight line: a fixed amount every hour the engine turns, plus an amount for each kW delivered. The HOMER energy-modelling manual's own example (a 50 kW set using 8.48 L/h at 25 kW and 15.3 L/h at full load) gives a slope of 0.273 L/h per kW of output and a no-load coefficient of 0.033 L/h per kW of rating. Using those coefficients for a 40 kW (50 kVA) set:
 
-Before cutting costs, you need to know where your money goes:
+| Load | Fuel | Litres per kWh | Fuel cost per kWh at KES 170/L (example price) |
+|------|------|----------------|------------------------------------------------|
+| 10 kW (25%) | 4.05 L/h | 0.405 | KES 68.9 |
+| 15 kW (38%) | 5.42 L/h | 0.361 | KES 61.4 |
+| 30 kW (75%) | 9.51 L/h | 0.317 | KES 53.9 |
 
-### Typical Cost Breakdown
-- **Fuel**: 60-70% of total running cost
-- **Maintenance**: 15-20%
-- **Parts replacement**: 10-15%
-- **Repairs**: 5-10% (preventable with good maintenance)
+Check your own set against its data sheet at your real load, and use the current pump price (EPRA publishes it monthly). For comparison, a small-commercial KPLC customer in the top band pays about KES 29.73 per kWh including pass-through charges and VAT (see our solar ROI article for the breakdown), so generator power typically costs around twice grid power in fuel alone.
 
-The biggest opportunity? Fuel efficiency. If you can cut fuel consumption by 30%, you save 20% of your total generator costs.
+## Strategy 1: Load the Set Properly
 
-## Strategy 1: Right-Size Your Generator Load
+Litres per kWh fall as load rises, because the fixed no-load fuel is spread over more output. Long periods below about 30% load also cause wet-stacking (unburnt fuel and carbon in the exhaust).
 
-This is the single biggest mistake we see: generators running at wrong load levels.
+- Measure the real load before buying or replacing a set, and size from it.
+- Run heavy jobs while the set is already running rather than starting it later for a small load.
+- Avoid leaving the set idling "just in case": a 40 kW set burns about 1.3 L every hour it idles (0.033 x 40).
 
-### The Optimal Load Range
-Diesel generators are most efficient at **50-80% of rated capacity**:
+## Strategy 2: Manage the Loads
 
-| Load Level | Fuel Efficiency | Problem |
-|------------|----------------|---------|
-| Under 30% | Very poor | Wet stacking, carbon buildup |
-| 30-50% | Poor | Inefficient combustion |
-| 50-80% | Optimal | Best fuel economy |
-| 80-100% | Good | Acceptable, less reserve |
-| Over 100% | Dangerous | Damage, shortened life |
+Split loads into critical (security, refrigeration, essential lighting, communications), important (computers, pumps, some air conditioning) and deferrable (water heating, laundry, non-essential lighting). On generator, supply the first group, schedule the second and hold back the third. Motors draw several times their running current when starting direct-on-line, so stagger large motor starts or use soft starters or drives; this protects the voltage and lets a smaller set carry the site.
 
-### Real Example
-A 50kVA generator running at 15kW (30% load):
-- Consumes: 8 liters/hour
-- Cost per kWh: KES 101
+## Strategy 3: Fuel Quality
 
-Same generator running at 35kW (70% load):
-- Consumes: 11 liters/hour
-- Cost per kWh: KES 60
+- Buy from reliable stations and keep the receipts.
+- Fit and drain a water separator; drain water from the tank bottom regularly.
+- Keep tanks reasonably full to limit condensation, and rotate stored fuel; sample fuel stored for months for water and microbial growth.
+- Bulk storage needs proper bunding and must meet the applicable regulations; the saving depends on the supply terms you can negotiate.
 
-**Savings: 40% per kWh just by optimizing load!**
+## Strategy 4: Maintenance
 
-### How to Optimize
-- Audit your actual power needs
-- Consider downsizing if consistently under 40% load
-- Add non-critical loads during generator operation
-- Schedule heavy equipment to run together
+Dirty air filters, worn injectors and wrong valve clearances raise fuel use and cause black smoke. Service at the intervals in the engine maker's manual. There is no single percentage that maintenance saves: compare litres per kWh before and after a service to see what yours does.
 
-## Strategy 2: Implement Load Management
+## Strategy 5: Cut Generator Hours
 
-Smart load management can dramatically reduce runtime and fuel consumption.
+The surest saving is running fewer hours:
 
-### Priority Load System
-Categorize your electrical loads:
+- **Automatic transfer switch** with sensible delays, so the set stops promptly when the mains returns.
+- **UPS** for loads that only need to ride through short interruptions, so brief blips do not start the set.
+- **Solar with batteries** where the set runs many hours by day; how much it saves depends on your load profile and should be modelled.
+- **Monitoring** of hours, fuel level and load to spot waste and theft.
 
-**Critical (Always On)**
-- Security systems
-- Refrigeration
-- Essential lighting
-- Communications
+## Strategy 6: Operate Sensibly
 
-**Important (Scheduled)**
-- Air conditioning
-- Computers/office equipment
-- Water pumps
+- Give the engine a short warm-up before full load and a cool-down run before stopping, as the maker's manual specifies.
+- Avoid very short runs, which waste the starting fuel and wet-stack the engine.
+- Exercise standby sets on load: NFPA 110 asks for at least 30 minutes a month at 30% or more of nameplate kW.
 
-**Deferrable (Can Wait)**
-- Water heating
-- Laundry
-- Non-essential lighting
+## Choosing a Set: Look at Life Cost
 
-### Load Shedding During Generator Operation
-When running on generator:
-- Turn off water heaters (use solar or off-peak)
-- Reduce AC temperature settings
-- Switch to essential lighting only
-- Defer heavy equipment startup
+Compare sets on purchase price plus fuel and servicing over the years you will run them, using each maker's data-sheet fuel figures at your load, the service intervals and parts availability in Kenya. A cheaper set that burns more fuel or cannot get parts can cost more over its life; the comparison has to be made with real data sheets, not brand names.
 
-### Stagger Motor Startups
-Motors draw 3-6x running current during startup. Starting multiple motors simultaneously:
-- Causes voltage dips
-- Increases fuel consumption
-- Risks generator overload
+## Quick Checks You Can Do Today
 
-**Solution**: Use soft starters or sequence motor startups 30-60 seconds apart.
+1. Read the load on the controller: is the set lightly loaded for long periods?
+2. Check the air filter restriction indicator and the service hours.
+3. Drain the water separator.
+4. Switch remaining incandescent or halogen lamps to LED (about 85% less power for the same light).
+5. Note litres bought and hours run this month, and compare next month.
 
-## Strategy 3: Fuel Quality and Management
+## Need Help Lowering Your Generator Costs?
 
-Bad fuel is expensive fuel. In Kenya, fuel quality varies significantly.
-
-### Fuel Quality Issues
-- Water contamination (especially during rainy season)
-- Microbial growth in storage tanks
-- Adultered fuel from unreliable sources
-
-### Best Practices
-- Buy from reputable stations (Total, Shell, Rubis, National Oil)
-- Use fuel stabilizer if storing more than 30 days
-- Install water separator filter
-- Drain water from tanks monthly
-- Keep tanks full to reduce condensation
-
-### Bulk Fuel Savings
-For high-volume users:
-- Negotiate direct supply contracts
-- Install bulk storage (1000-5000 liters)
-- Typical savings: KES 5-15 per liter
-
-## Strategy 4: Preventive Maintenance ROI
-
-Preventive maintenance isn't a cost - it's an investment with measurable returns.
-
-### Maintenance Impact on Fuel Efficiency
-
-| Neglected Item | Fuel Penalty |
-|---------------|--------------|
-| Dirty air filter | +5-10% fuel |
-| Old engine oil | +3-5% fuel |
-| Incorrect valve clearance | +5-8% fuel |
-| Clogged fuel filter | +3-5% fuel |
-| Poor coolant condition | +2-4% fuel |
-
-A poorly maintained generator can consume 20-30% more fuel than a well-maintained one.
-
-### Maintenance ROI Example
-20kVA generator running 200 hours/month:
-
-**Without Maintenance**
-- Fuel consumption: 5.5 L/hr = 1,100 L/month
-- Fuel cost: KES 203,500/month
-- Repair costs: KES 30,000/month average
-
-**With Proper Maintenance**
-- Fuel consumption: 4.5 L/hr = 900 L/month
-- Fuel cost: KES 166,500/month
-- Maintenance cost: KES 8,000/month
-
-**Monthly Savings: KES 59,000**
-**Annual Savings: KES 708,000**
-
-## Strategy 5: Consider Hybrid Solutions
-
-Combining generators with other power sources offers significant savings.
-
-### Solar + Generator Hybrid
-- Solar handles daytime load
-- Generator runs only at night or during extended outages
-- Typical fuel reduction: 40-60%
-
-### Grid + Generator + UPS
-- UPS handles brief outages (under 10 minutes)
-- Generator only starts for extended outages
-- Reduces generator runtime by 30-50%
-
-### Case Study: Nairobi Office
-Before hybrid: Generator running 6 hours daily
-After solar hybrid: Generator running 1 hour daily
-Fuel savings: 83% reduction
-
-## Strategy 6: Smart Monitoring and Control
-
-Modern technology offers unprecedented control over generator costs.
-
-### Remote Monitoring Benefits
-- Track fuel consumption in real-time
-- Receive maintenance alerts before problems occur
-- Monitor load patterns for optimization
-- Prevent unauthorized use (fuel theft prevention)
-
-### Automatic Start/Stop Systems
-- Starts generator only when needed
-- Stops when mains power returns
-- Eliminates unnecessary runtime
-
-### Smart ATS Features
-- Programmable delays
-- Load-based starting (only for heavy loads)
-- Time-of-day scheduling
-
-## Strategy 7: Operational Best Practices
-
-Small changes in daily operation add up to big savings.
-
-### Generator Warm-Up and Cool-Down
-- Allow 3-5 minutes warm-up before applying load
-- Allow 3-5 minutes cool-down before shutdown
-- Prevents thermal stress and extends engine life
-
-### Avoid Short-Cycling
-Starting and stopping frequently:
-- Increases fuel consumption (startup uses extra fuel)
-- Causes excessive wear
-- Leads to wet stacking
-
-**Minimum run time**: 30 minutes under load
-
-### Regular Exercise
-If generator sits idle:
-- Run weekly for 30 minutes under load
-- Prevents fuel degradation
-- Keeps seals lubricated
-- Ensures reliability when needed
-
-## Cost Comparison: Quality vs Cheap Generators
-
-The initial purchase price is misleading. Here's a 10-year comparison:
-
-### Chinese Budget Generator (50kVA)
-- Purchase: KES 800,000
-- Fuel efficiency: 6 L/hr at 70% load
-- Lifespan: 5,000-8,000 hours
-- Replacement: Need 2 units over 10 years
-
-**10-Year Total Cost: KES 5,200,000**
-
-### Premium Generator (Cummins/Perkins 50kVA)
-- Purchase: KES 1,800,000
-- Fuel efficiency: 4.5 L/hr at 70% load
-- Lifespan: 20,000+ hours
-- Replacement: Not needed
-
-**10-Year Total Cost: KES 3,800,000**
-
-**Savings with quality: KES 1,400,000 over 10 years**
-
-## Quick Wins You Can Implement Today
-
-1. **Check your load percentage** - If under 50%, you're wasting fuel
-2. **Change your air filter** - A clogged filter wastes 5-10% fuel
-3. **Audit connected loads** - Remove unnecessary equipment
-4. **Switch to LED lighting** - 80% less power than incandescent
-5. **Service your generator** - If overdue, schedule now
-6. **Check fuel quality** - Drain any water from the tank
-
-## Need Help Optimizing Your Generator Costs?
-
-Our engineers can conduct a comprehensive audit of your power system and identify specific savings opportunities.
-
-**A Power Audit Includes:**
-- Load analysis
-- Fuel consumption assessment
-- Efficiency recommendations
-- Cost-benefit analysis for upgrades
+We measure the load and fuel use on site and tell you what is worth changing; the cost of the visit is confirmed before we come.
 
 **Contact Emerson EiMS:**
 - Phone: +254 768 860 665 / +254 782 914 717
 - Email: info@emersoneims.com
 - WhatsApp: +254 768 860 665
 
-Serving all 47 counties in Kenya with expert power solutions.
+Serving all 47 counties in Kenya.
     `
   },
 
   // Article 3: Generator Buying Guide and Bargaining Tips
+  // Site truth audit 2026-12-06 (batch 11): content rewritten. Removed invented prices and percentages ("KES 100,000 to
+  // several million", petrol KES 2.1M vs diesel KES 1.4M over 5 years, "Premium 20-40% above average", cash discounts
+  // 5-10%, negotiable 5-15%, cost-share table, a KES 910,000 20 kVA example), brand rankings with no source, "cash only"
+  // for marketplaces, a "showroom", and a used-set FAQ that conflicted with our 2-year warranty on used sets. Sizing
+  // example corrected (peak = running + largest starting surge) and ISO 8528 ratings added.
   {
     id: 'generator-buying-guide-kenya',
     slug: 'generator-buying-guide-kenya',
-    title: 'Generator Buying Guide Kenya 2025: Expert Tips to Get the Best Deal',
-    excerpt: 'Complete guide to buying a generator in Kenya. Learn what to look for, how to negotiate, and avoid costly mistakes.',
-    description: 'Expert guide to buying generators in Kenya. Compare brands, understand sizing, negotiation tips, and avoid common mistakes. Save money with insider knowledge from Emerson EiMS.',
+    title: "Generator Buying Guide for Kenya: Sizing, Ratings, New or Used, and Comparing Quotations",
+    excerpt: "How to size a generator from your real load, which ISO 8528 rating to buy, diesel or petrol, new or used, and what every quotation should state before you compare prices.",
+    description: "Generator buying guide for Kenya: load sizing with a worked example, standby vs prime ratings (ISO 8528), diesel vs petrol, checking a used set, and the items every quotation should include.",
     category: 'Buying Guide',
     tags: ['buying guide', 'generator purchase', 'bargaining tips', 'Kenya'],
     date: '2025-01-16',
@@ -557,372 +379,200 @@ Serving all 47 counties in Kenya with expert power solutions.
     relatedCounties: ['nairobi', 'mombasa', 'kisumu', 'nakuru'],
     faqs: [
       {
-        question: 'What is the best generator brand to buy in Kenya?',
-        answer: 'For reliability and parts availability, Cummins, Perkins, FG Wilson, and Caterpillar are top choices for commercial use. For residential backup, Honda, Kipor, and Elemax offer good value. The best brand depends on your specific needs, budget, and usage pattern.'
+        question: "What is the best generator brand to buy in Kenya?",
+        answer: "There is no single best brand. Compare the engine and alternator data sheets, the site rating for your altitude, fuel use at your load, and above all which parts and trained engineers are available in Kenya. We sell new VOLTKA sets on Cummins engines from 10 to 3,000 kVA and used sets on engines such as Perkins, Cummins, CAT and Volvo Penta, and we service all makes."
       },
       {
-        question: 'How much should I pay for a generator in Kenya?',
-        answer: 'We publish confirmed prices only for new VOLTKA sets from 100 to 750 kVA (prime rated, ex-warehouse, excluding VAT, ATS, delivery, installation and commissioning) on our /generators page. Smaller sizes are priced on request. When you compare quotes, check that each one states the same things: prime or standby rating, VAT, ATS, delivery, installation and commissioning.'
+        question: "How much should I pay for a generator in Kenya?",
+        answer: "We publish confirmed prices only for new VOLTKA sets from 100 to 750 kVA (prime rated, ex-warehouse, excluding VAT, ATS, delivery, installation and commissioning) on our /generators page. Smaller sizes are priced on request. When you compare quotes, check that each one states the same things: prime or standby rating, VAT, ATS, delivery, installation and commissioning."
       },
       {
-        question: 'Should I buy new or used generator?',
-        answer: 'New generators offer warranty and known history. Quality used generators (under 3,000 hours) can save 30-50% but require careful inspection. We recommend certified refurbished units from reputable dealers over unknown used generators.'
+        question: "Should I buy a new or used generator?",
+        answer: "A new set gives a known history from day one; a used set costs less for the same size, and its condition and service history decide its value. Every generator we sell, new or used, carries a 2-year warranty, and the first service is free."
       }
     ],
     content: `
-## Introduction: Making the Right Generator Investment
+## Introduction: Buying the Right Generator
 
-Buying a generator in Kenya is a significant investment - anywhere from KES 100,000 to several million shillings. Make the wrong choice, and you're stuck with years of headaches, excessive fuel costs, or frequent breakdowns.
+A generator is bought once and run for years. The decisions that matter most are the size, the rating, the engine and the support behind it, and whether the quotation states everything you are paying for. This guide takes them in order.
 
-This guide shares everything we've learned from 15+ years of selling, installing, and servicing generators across all 47 counties in Kenya.
+## Step 1: Size From Your Real Load
 
-## Step 1: Determine Your Power Requirements
+### Small sites: list the loads
 
-Before looking at any generator, you need to know exactly how much power you need.
+List everything that must run during an outage, with its running power and, for motors and compressors, its starting power. The figures below are typical examples; use the nameplates of your own equipment.
 
-### Calculate Your Load
-
-List every item you need to power during an outage:
-
-**Residential Example:**
-| Item | Running Watts | Starting Watts |
+| Item | Running power | Starting power |
 |------|---------------|----------------|
-| LED lights (10) | 100W | 100W |
-| Refrigerator | 200W | 1,200W |
-| TV | 150W | 150W |
-| Fans (2) | 160W | 160W |
-| WiFi router | 15W | 15W |
-| Phone chargers | 50W | 50W |
-| **Total** | **675W** | **1,675W** |
+| LED lights (10) | 100 W | 100 W |
+| Refrigerator | 200 W | 1,200 W |
+| TV | 150 W | 150 W |
+| Fans (2) | 160 W | 160 W |
+| WiFi router | 15 W | 15 W |
+| Phone chargers | 50 W | 50 W |
+| **Total running** | **675 W** | |
 
-**Minimum Generator Size:** 675W + 1,200W (largest starting) = 1,875W
+**Worked example:**
+- Running load: 675 W
+- The largest motor (the fridge compressor) needs an extra 1,200 - 200 = 1,000 W while it starts
+- Peak while the fridge starts: 675 + 1,000 = 1,675 W
+- With a 25% margin for load growth (our practice; choose your own): 1,675 x 1.25 = about 2.1 kW
+- At a power factor of 0.8 that is 2.1 / 0.8 = about 2.6 kVA
 
-**Recommended:** Add 25% buffer = **2.5kVA minimum, 3.5kVA recommended**
+Check whether a set is rated in kW or kVA, and at what power factor, before comparing sizes.
 
-### Commercial Calculation
-For businesses, hire an electrician to measure actual consumption or use your Kenya Power bill:
+### Businesses: measure, don't guess
 
-Monthly kWh / 720 hours = Average kW demand
-Peak kW = Average x 1.5 to 2
+- **Commercial and industrial (CI) customers:** your Kenya Power bill shows the maximum demand in kVA, because CI tariffs carry a demand charge. That is your starting point.
+- **Smaller customers:** domestic and small-commercial bills show energy (kWh) only, which does not tell you the peak. Have the load measured with a logger over a normal working week.
+- **List the largest motors** (pumps, compressors, lifts) and how they start: direct-on-line, star-delta, soft starter or drive. Motor starting often decides the size, not the running load.
 
-### Quick Sizing Guide
+## Step 2: Choose the Right Rating
 
-| Application | Recommended Size |
-|-------------|-----------------|
-| Small apartment | 2.5-3.5 kVA |
-| 3-bedroom house | 5-7.5 kVA |
-| Large home with AC | 10-15 kVA |
-| Small shop | 5-10 kVA |
-| Medium office | 15-30 kVA |
-| Restaurant | 30-60 kVA |
-| Small factory | 60-150 kVA |
-| Large factory | 200-2000 kVA |
+ISO 8528-1 defines how generating sets are rated. The same set carries different ratings for different duties:
 
-## Step 2: Choose Diesel vs Petrol
+- **Standby (ESP):** for supply during mains failures only. Makers commonly limit standby running to around 200 hours a year at a variable load.
+- **Prime (PRP):** for unlimited hours a year at a variable load, as the main supply or for long outages.
+- **Continuous (COP):** for constant load for unlimited hours.
 
-### Choose Diesel If:
-- Running more than 4 hours daily
-- Need reliability for business
-- Size requirement over 10kVA
-- Want 15-20+ year lifespan
-- Prioritize fuel efficiency
+A quotation that gives one kVA figure without saying which rating it is cannot be compared with one that does. Our published VOLTKA prices are for prime-rated sets.
 
-### Choose Petrol If:
-- Emergency use only (under 200 hours/year)
-- Need portability
-- Budget is primary concern
-- Size requirement under 5kVA
-- Noise is major concern
+## Step 3: Diesel or Petrol
 
-### Cost Comparison Over 5 Years
+- **Diesel** sets use less fuel per kWh, are built for long running hours and are the norm above a few kVA and for any business use.
+- **Small petrol sets** are cheaper to buy and portable, but use more fuel per kWh and are designed for shorter running hours. They suit occasional household backup.
 
-**5kVA at 4 hours/day:**
-- Petrol: KES 2,100,000 (including 1-2 replacements)
-- Diesel: KES 1,400,000 (no replacement needed)
+To compare running costs, ask each supplier for the maker's fuel consumption at your expected load (litres per hour at 50% and 75%), and multiply by your expected hours and today's fuel price.
 
-## Step 3: Understand Generator Brands
+## Step 4: The Engine, Alternator and Controller
 
-### Premium Brands (Highest Quality, Longest Life)
-**Cummins (USA/UK)**
-- Industry standard for reliability
-- Excellent parts availability in Kenya
-- Fuel efficient engines
-- Price: Premium (20-40% above average)
-- Best for: Commercial, industrial, critical power
+Whatever the brand, ask for and compare:
 
-**Perkins (UK)**
-- Trusted British engineering
-- Good local support network
-- Wide range of sizes
-- Price: Premium
-- Best for: Commercial, agricultural
+- **Engine and alternator makers and models,** with the data sheet for each
+- **Site rating** for your altitude and air temperature (see our altitude derating guide)
+- **Fuel consumption** at 50%, 75% and 100% load
+- **Controller:** automatic start on mains failure, protection shutdowns, an hour meter and fault log
+- **Voltage regulation:** an automatic voltage regulator (AVR) as standard
+- **Enclosure:** open or canopied, and the stated noise level at a stated distance
+- **Fuel tank size** and the running hours it gives at your load
+- **Parts:** which parts are held in Kenya, and the lead time for those that are not
 
-**Caterpillar/CAT (USA)**
-- Extremely durable
-- Excellent for harsh conditions
-- Higher initial cost
-- Price: Premium
-- Best for: Mining, construction, heavy industry
+### What we sell
 
-**FG Wilson (UK)**
-- Quality mid-range option
-- Good value for money
-- Reliable performance
-- Price: Mid-premium
-- Best for: Commercial, light industrial
+New: VOLTKA generators on Cummins engines, from 10 to 3,000 kVA, open or canopied; other new makes on request. Used, when in stock: sets on engines such as Perkins, Cummins, CAT and Volvo Penta, inspected and sold unit by unit. We service all makes.
 
-### Mid-Range Brands
-**SDMO (France)**
-- Good European quality
-- Growing Kenya presence
-- Competitive pricing
-- Best for: Commercial backup
+## Step 5: Choose the Supplier
 
-**Himoinsa (Spain)**
-- Solid engineering
-- Good support network
-- Reasonable prices
-- Best for: Commercial, rental
+A supplier you can rely on for years usually has:
 
-### Budget-Conscious Options
-**Kipor/Kama (China)**
-- Affordable pricing
-- Acceptable for light use
-- Shorter lifespan expected
-- Best for: Residential backup
-
-**Lutian/Tigmax (China)**
-- Entry-level pricing
-- Basic functionality
-- Limited longevity
-- Best for: Very occasional use
-
-## Step 4: Key Features to Look For
-
-### Essential Features
-- **Automatic Voltage Regulator (AVR):** Stable power output
-- **Circuit breaker:** Overload protection
-- **Oil pressure shutdown:** Engine protection
-- **Fuel gauge:** Obvious but often missing on cheap units
-- **Hour meter:** Track runtime for maintenance
-
-### Valuable Features
-- **Electric start:** Convenience, especially for larger units
-- **Automatic Transfer Switch (ATS) compatibility:** Seamless power transfer
-- **Low noise enclosure:** For residential areas
-- **Digital controller:** Better monitoring and control
-- **Water-cooled engine:** For continuous duty
-
-### Features for Business Use
-- **Remote monitoring capability:** Track status from anywhere
-- **Parallel operation capability:** Scalability
-- **Extended fuel tank:** Longer runtime
-- **Built-in ATS:** Simplified installation
-
-## Step 5: Where to Buy in Kenya
-
-### Established suppliers (recommended)
-**Pros:**
-- Genuine products with warranty
-- Factory-trained technicians
-- Authentic spare parts
-- After-sales support
-
-**Cons:**
-- Higher prices
-- Less negotiation room
-
-**How to tell one:**
 - A physical workshop you can visit, not just an office
-- Their own engineers, not subcontracted labour
+- Its own engineers, not subcontracted labour
 - Genuine parts held in stock, with part numbers quoted
 - Written warranty terms in the quotation before you pay
+- References you can call for sets of a similar size
 
-### Direct Importers
-**Pros:**
-- Competitive prices
-- Wider selection
+Online listings can be cheaper, but check who stands behind the set after the sale.
 
-**Cons:**
-- Warranty may be limited
-- Parts availability uncertain
-- Service quality varies
+## Step 6: Compare Quotations Like for Like
 
-### Online Marketplaces (Jiji, PigiaMe)
-**Pros:**
-- Lowest prices often
-- Wide selection
+Get quotations from more than one supplier, and check that each states:
 
-**Cons:**
-- No warranty typically
-- Risk of counterfeit/substandard
-- No after-sales support
-- Cash transactions only
+- The rating (prime or standby, ISO 8528) in kVA and kW
+- Engine and alternator makers and models
+- Whether VAT is included
+- ATS (automatic transfer switch) and its rating
+- Delivery, offloading and placement
+- Installation: cabling, earthing, exhaust and the plinth
+- Commissioning and load testing
+- Warranty terms and what they cover
+- The first service and who does it
 
-**Our Recommendation:** Buy from an established supplier with physical premises, its own service capability and a verifiable track record.
+A low price that leaves out the ATS, installation or commissioning is not a low price.
 
-## Step 6: Negotiation Strategies That Work
+## Step 7: New or Used
 
-### Do Your Homework First
-- Get quotes from at least 3 suppliers
-- Know the typical market price for your size/brand
-- Research what's included (ATS, installation, delivery)
+### New
 
-### Timing Your Purchase
-**Best times to negotiate:**
-- End of month (sales targets)
-- End of quarter (even better)
-- December/January (slow season)
-- When they have excess stock
+- Full known history from day one
+- The latest controller and emissions technology
+- Choice of exact size and enclosure
 
-### Negotiation Tactics
+### Used
 
-**1. Bundle for Savings**
-Ask for package deals including:
-- ATS (automatic transfer switch)
-- First service free
-- Extended warranty
-- Installation
-- Fuel (initial fill)
+- A lower purchase price for a given size
+- Proven engine types with parts widely available in Kenya
+- The condition and service history decide its value
 
-**2. Cash Discount**
-Cash payments often get 5-10% discount. Ask: "What's your best cash price?"
-
-**3. The Walk-Away**
-"I've got a quote from [competitor] for KES X. Can you match it?" Be prepared to actually walk away.
-
-**4. Trade-In Value**
-If replacing an old generator, negotiate trade-in value as part of the deal.
-
-**5. Financing Terms**
-If financing, negotiate:
-- Lower deposit
-- Interest rate
-- Flexible payment terms
-
-### What's Negotiable
-- Generator price (5-15% typical)
-- Installation charges
-- Delivery fees
-- ATS and accessories
-- Extended warranty
-- Service packages
-
-### What's Usually Not Negotiable
-- Manufacturer warranty terms
-- Genuine parts pricing
-- Technical specifications
-
-## Step 7: New vs Used - Making the Right Choice
-
-### Buy New If:
-- This is critical/business power
-- You want full warranty
-- Budget allows
-- You need specific features
-- Peace of mind matters
-
-### Consider Used If:
-- Budget is tight
-- For backup/occasional use
-- You can inspect thoroughly
-- Seller is reputable
-- Service history is available
-
-### Used Generator Inspection Checklist
+### Checking a used set
 
 **Engine:**
-- Check running hours (under 3,000 ideal)
-- Look for oil leaks
-- Check exhaust color (should be clear)
-- Check oil condition (dipstick)
-
+- Running hours, and whether the hour meter has been replaced
+- Oil leaks, and the condition of the oil on the dipstick
+- Exhaust smoke colour under load
 ${CONTENT_SAFETY_WITHDRAWN_MESSAGE}
 
 **Alternator:**
-- Test output voltage stability
-- Check for overheating signs
-- Inspect windings if accessible
+- Voltage and frequency stability under load
+- Signs of overheating
+- Insulation resistance of the windings
 
 **General:**
-- Check all panels and controls
-- Inspect fuel system
-- Test all safety shutdowns
-- Review maintenance records
-- Verify serial numbers match
+- Panels, controls and all safety shutdowns
+- Fuel system condition
+- Maintenance records
+- Serial numbers that match the documents
 
-**Red Flags - Walk Away:**
-- No running hours meter
-- Unknown service history
-- Multiple owners
-- Suspiciously low price
-- Pressure to decide quickly
+**Walk away if:** there is no service history, the hour meter has clearly been replaced, the price is far below the market, or you are pressed to decide quickly.
 
-## Step 8: What to Expect in Total Cost
+## Step 8: The Total Cost
 
-Your total investment includes more than just the generator:
+The generator is only part of the cost. Ask for each of these to be priced or confirmed as excluded:
 
-### Complete Cost Breakdown
-
-| Item | Percentage of Total |
-|------|---------------------|
-| Generator | 60-70% |
-| ATS | 10-15% |
-| Installation | 10-15% |
-| Wiring/Electrical | 5-10% |
-| Delivery | 2-5% |
-| Base/Enclosure | 3-5% |
-
-### Example: 20kVA Installation
-- Generator: KES 700,000
-- ATS: KES 80,000
-- Installation labor: KES 50,000
-- Wiring materials: KES 40,000
-- Concrete base: KES 25,000
-- Delivery: KES 15,000
-- **Total: KES 910,000**
-
-### Hidden Costs to Ask About
-- ATS programming
-- Electrical panel modifications
-- Permits (if required)
-- Earth pit installation
-- Fuel storage tank
-- Noise enclosure (if needed)
+- The generator set
+- ATS
+- Installation labour and cabling
+- Plinth or base
+- Exhaust system and, where needed, a silencer
+- Earthing
+- Delivery and offloading
+- Fuel storage, if a larger external tank is needed
+- Commissioning
+- Approvals, where required
 
 ## Common Mistakes to Avoid
 
-1. **Buying undersized:** Save money now, regret later
-2. **Choosing only on price:** Cheap generators cost more long-term
-3. **Ignoring brand reputation:** Parts availability matters
-4. **Skipping professional installation:** Safety and warranty issues
-5. **Not getting warranty in writing:** Verbal promises mean nothing
-6. **Forgetting about maintenance:** Factor in ongoing costs
+1. **Sizing without a load study:** too small trips; too large wastes fuel and causes wet stacking
+2. **Comparing prices without comparing ratings:** standby and prime figures for the same set differ
+3. **Ignoring altitude and temperature:** the nameplate applies at reference conditions
+4. **Skipping professional installation:** safety, earthing and warranty depend on it
+5. **Not getting the warranty in writing**
+6. **Forgetting running costs:** fuel and maintenance over the years cost more than the set
 
-## Our Guarantee
+## What You Get From Emerson EiMS
 
-At Emerson EiMS, we offer:
-- Genuine products from authorized sources
-- Full manufacturer warranty
-- Professional installation by qualified technicians
-- Comprehensive after-sales support
-- Fair, transparent pricing
+- A 2-year warranty on every generator we sell, new or used
+- The first service free on generators we sell
+- Installation and commissioning by our own engineers
+- A written quotation that states the rating and everything included
 
-## Get a Personalized Quote
+## Get a Quotation
 
-Tell us your power needs and budget, and we'll recommend the best options:
+Tell us your load, your largest motors and your location, and we will size the set and quote in writing:
 
 **Contact Emerson EiMS:**
 - Phone: +254 768 860 665 / +254 782 914 717
 - Email: info@emersoneims.com
 - WhatsApp: +254 768 860 665
-- Visit: Our showroom in Nairobi
 
-Serving all 47 counties in Kenya with quality power solutions.
+Serving all 47 counties in Kenya.
     `
   },
 
   // Article 4: Generator Safety Tips
+  // Site truth audit 2026-12-06 (batch 11): removed "over 100 Kenyans die annually" and "dozens of Kenyans" (no
+  // source; CPSC US figure cited instead), a "2024 Nairobi family of four" incident that could not be found in any
+  // report (replaced by The Star, 19 Aug 2025, Kisii generator room), unsourced clearances/cool-down times, the US
+  // "Class C electrical" extinguisher class, "criminal charges", and "KEBS" for wiring (EPRA licensing applies).
   {
     id: 'generator-safety-tips-kenya',
     slug: 'generator-safety-tips-kenya',
@@ -942,11 +592,11 @@ Serving all 47 counties in Kenya with quality power solutions.
     faqs: [
       {
         question: 'How far should a generator be from the house?',
-        answer: 'Place generators at least 6 meters (20 feet) away from any windows, doors, or vents. Exhaust should point away from the building. Never operate inside garages, even with doors open.'
+        answer: 'Keep a portable generator outdoors and at least 6 metres (20 feet) from windows, doors and vents, with the exhaust pointing away from the building, as the US CDC advises. Never run one in a garage, even with the door open. Permanent standby sets belong in a canopy or a ventilated plant room with the exhaust piped outside, designed by an engineer.'
       },
       {
         question: 'Can generator fumes kill you?',
-        answer: 'Yes. Generator exhaust contains carbon monoxide (CO), an odorless, colorless gas that can kill within minutes in enclosed spaces. Over 100 Kenyans die annually from generator-related CO poisoning. Always ensure proper ventilation.'
+        answer: 'Yes. Generator exhaust contains carbon monoxide (CO), an odorless, colorless gas that can kill within minutes in enclosed spaces. Kenyan news reports record deaths of people who slept in or near generator rooms with a set running. Never run a generator where its exhaust can collect.'
       },
       {
         question: 'Is it safe to run a generator in the rain?',
@@ -956,7 +606,7 @@ Serving all 47 counties in Kenya with quality power solutions.
     content: `
 ## The Silent Danger: Generator Safety in Kenya
 
-Every year, dozens of Kenyans die from generator-related accidents - most of which are entirely preventable. Carbon monoxide poisoning, electrical shocks, and fires claim lives that could be saved with proper knowledge.
+Carbon monoxide poisoning, electric shock and fire from generators kill people every year, and almost every case is preventable. In the United States alone, the Consumer Product Safety Commission estimates that nearly 100 people a year die of carbon monoxide poisoning from portable generators (2017-2019 data).
 
 This guide covers everything you need to know to operate your generator safely.
 
@@ -966,7 +616,7 @@ This guide covers everything you need to know to operate your generator safely.
 Carbon monoxide (CO) is produced by all fuel-burning generators. It's:
 - Colorless - you cannot see it
 - Odorless - you cannot smell it
-- Deadly - can kill within 5 minutes in high concentrations
+- Deadly - can kill within minutes in high concentrations
 
 ### CO Poisoning Symptoms
 Early signs (often mistaken for other illnesses):
@@ -990,19 +640,19 @@ Severe poisoning:
 - Run generator in partially enclosed areas
 
 **ALWAYS:**
-- Position 6+ meters from buildings
+- Keep portable sets at least 6 metres from windows, doors and vents
 - Point exhaust away from structures
 - Ensure cross-ventilation around generator
 - Install CO detectors in your home/business
 
-### Real Incident: Nairobi Family Tragedy
-In 2024, a family of four in Nairobi died after running their generator in the garage during an overnight blackout. The garage door was closed, and CO accumulated to lethal levels within hours. This tragedy was entirely preventable.
+### It Happens Here
+In August 2025, The Star reported that two people died in a generator room in Kisii County after sleeping there with the generator running; police attributed the deaths to carbon monoxide. A generator room is for the generator, never for sleeping or storage.
 
 ## Electrical Safety
 
 ### Proper Grounding
 - Generator must be properly grounded
-- Use copper grounding rod driven 2.4m into earth
+- Earth electrode and conductors sized and installed to the wiring regulations
 - Have electrician verify installation
 
 ### Backfeed Prevention
@@ -1010,7 +660,6 @@ Backfeeding (connecting generator directly to house wiring) can:
 - Electrocute Kenya Power workers
 - Damage your generator
 - Cause fires
-- Result in criminal charges
 
 **Solution:** Always use a properly installed transfer switch.
 
@@ -1030,25 +679,25 @@ Backfeeding (connecting generator directly to house wiring) can:
 ## Fire Safety
 
 ### Fire Prevention
-- Maintain 1-meter clearance around generator
+- Keep the clearances around the set that the maker's installation manual specifies
 - Keep away from combustible materials
 - Clean up fuel spills immediately
 - Never store fuel near generator when running
 - Allow engine to cool before refueling
 
 ### Refueling Safety
-- Turn off generator and let cool (5 minutes minimum)
+- Turn off the generator and let the engine and exhaust cool
 - Refuel in well-ventilated area
 - Use approved fuel containers
-- No smoking within 3 meters
+- No smoking or naked flames anywhere near fuel
 - Use funnel to prevent spills
 - Never overfill fuel tank
 
 ### Fire Extinguisher
 Keep appropriate fire extinguisher nearby:
-- Class B for fuel fires
-- Class C for electrical fires
-- ABC multi-purpose is ideal
+- For fuel fires (Class B): foam, CO2 or dry powder
+- For live electrical equipment: CO2 or dry powder, never water or foam
+- An ABC dry powder extinguisher covers both
 
 Know how to use it: PASS method
 - Pull the pin
@@ -1059,16 +708,16 @@ Know how to use it: PASS method
 ## Safe Installation Guidelines
 
 ### Location Requirements
-- Outdoors only
+- Portable sets: outdoors only. Permanent sets: canopy or ventilated plant room with the exhaust piped outside
 - Level, stable surface
-- Minimum 6m from buildings
+- Portable sets at least 6 metres from windows, doors and vents
 - Protected from flooding
 - Adequate ventilation
 - Away from children's play areas
 
 ### Enclosure Requirements
 If using enclosure or canopy:
-- Minimum 0.5m clearance on all sides
+- The clearances the maker's installation manual specifies
 - Open on at least two sides
 - Fire-resistant materials
 - Proper drainage
@@ -1080,9 +729,9 @@ Proper installation requires:
 - Appropriate circuit breakers
 - Proper grounding
 - Weather-protected connections
-- Compliance with KEBS standards
+- Compliance with the electrical installation regulations
 
-Always hire licensed electrician for installation.
+Always use an EPRA-licensed electrical contractor for installation.
 
 ## Operating Safety Checklist
 
@@ -1103,7 +752,7 @@ ${CONTENT_SAFETY_WITHDRAWN_MESSAGE}
 
 ### Shutdown Procedure
 1. Reduce load gradually
-2. Allow 3-5 minutes at light/no load
+2. Run at light or no load for the cool-down time in the maker's manual
 3. Turn off generator
 4. Allow to cool before covering
 5. Turn off fuel if storing
@@ -1117,19 +766,19 @@ ${CONTENT_SAFETY_WITHDRAWN_MESSAGE}
 - Never let children refuel or operate
 
 ### Hot Surfaces
-Generator parts reach temperatures above 100C:
+Some generator parts get hot enough to cause severe burns:
 - Exhaust system
 - Engine block
 - Muffler
 
-These can cause severe burns. Allow 15 minutes cooling before approaching.
+Let them cool fully before touching or covering the set.
 
 ## Emergency Procedures
 
 ### CO Poisoning Response
 If you suspect CO poisoning:
 1. Get everyone outside immediately
-2. Call for help (999 or local emergency)
+2. Call for help (999 or 112)
 3. Do not re-enter building
 4. Open all windows and doors if safe
 5. Turn off generator from outside
@@ -1145,7 +794,7 @@ If you suspect CO poisoning:
 
 ### Fire Response
 1. Alert everyone to evacuate
-2. Call fire brigade (999)
+2. Call the fire brigade (999 or 112)
 3. If small and contained, use fire extinguisher
 4. Never use water on electrical fire
 5. Do not re-enter building
@@ -1170,10 +819,10 @@ If you suspect CO poisoning:
 ## Legal and Regulatory
 
 ### Kenya Standards
-Generators must comply with:
-- KEBS standards for electrical equipment
-- County noise ordinances
-- Environmental regulations for emissions
+Rules that commonly apply:
+- Electrical installation work by an EPRA-licensed electrical contractor
+- Noise limits under the Environmental Management and Co-ordination (Noise and Excessive Vibration Pollution) (Control) Regulations, 2009, and county by-laws
+- NEMA environmental requirements, including for fuel storage and emissions
 
 ### Insurance Considerations
 Improper generator installation may void:
@@ -1223,6 +872,9 @@ Your safety is our priority. Serving all 47 counties in Kenya.
   },
 
   // Article 5: Fire Safety for Generators
+  // Site truth audit 2026-12-06 (batch 11): removed unsourced clearances, cool-down times, hose and extinguisher
+  // replacement intervals and extinguisher sizes, and the US "Class C electrical" class (Class C is gas fires
+  // under the EN 2 / ISO classes used in Kenya).
   {
     id: 'generator-fire-safety-prevention',
     slug: 'generator-fire-safety-prevention',
@@ -1246,7 +898,7 @@ Your safety is our priority. Serving all 47 counties in Kenya.
       },
       {
         question: 'What type of fire extinguisher for generators?',
-        answer: 'Use ABC dry powder or CO2 fire extinguishers for generator fires. These handle both fuel (Class B) and electrical (Class C) fires. Never use water on a generator fire as it can cause electrical shock and spread burning fuel.'
+        answer: 'Use ABC dry powder or CO2 fire extinguishers for generator fires. These are suitable for both fuel (Class B) fires and live electrical equipment. Never use water on a generator fire as it can cause electrical shock and spread burning fuel.'
       },
       {
         question: 'How do I prevent my generator from catching fire?',
@@ -1273,7 +925,7 @@ Understanding fire risks and prevention measures can protect your investment and
 
 **Prevention:**
 - Inspect fuel system weekly
-- Replace fuel lines every 5 years
+- Replace fuel hoses at the maker's interval, or sooner if cracked, hard or weeping
 - Never overfill tank (leave expansion room)
 
 ${CONTENT_SAFETY_WITHDRAWN_MESSAGE}
@@ -1320,7 +972,7 @@ ${CONTENT_SAFETY_WITHDRAWN_MESSAGE}
 - Dry grass or leaves near exhaust
 
 **Prevention:**
-- Clear 2-meter zone around exhaust
+- Keep the area around the exhaust clear of grass, leaves and anything combustible
 - Inspect exhaust system monthly
 - Replace damaged exhaust components
 - Keep area around generator clean
@@ -1335,7 +987,7 @@ ${CONTENT_SAFETY_WITHDRAWN_MESSAGE}
 - Static discharge igniting fuel vapors
 
 **Prevention:**
-- ALWAYS turn off and let cool 5+ minutes
+- ALWAYS turn off the set and let the engine and exhaust cool
 - Use proper fuel containers
 - Use funnel to prevent spills
 - Ground yourself before refueling
@@ -1343,10 +995,10 @@ ${CONTENT_SAFETY_WITHDRAWN_MESSAGE}
 ## Fire Prevention Checklist
 
 ### Installation Requirements
-- Minimum 1.5m clearance on all sides
+- The clearances the maker's installation manual specifies
 - Non-combustible surface (concrete ideal)
-- No overhead combustibles within 3 meters
-- Fire extinguisher within 5 meters
+- Nothing combustible above or beside the set or its exhaust
+- A fire extinguisher close by, on the escape route
 - Clear access for emergency response
 
 ### Daily Checks
@@ -1376,17 +1028,15 @@ ${CONTENT_SAFETY_WITHDRAWN_MESSAGE}
 ### Type of Extinguisher
 For generator fires, you need:
 - **Class B**: For flammable liquid fires (fuel)
-- **Class C**: For electrical fires
+- **Live electrical equipment**: CO2 or dry powder, never water or foam
 
-**Best choice**: ABC dry powder extinguisher (covers all types)
+**Common choice**: an ABC dry powder extinguisher covers both; CO2 leaves no residue on electrical equipment
 
 ### Size Recommendations
-- Residential generator: 2kg minimum
-- Commercial generator: 4.5kg minimum
-- Industrial generator: 9kg minimum
+- Size and number of extinguishers come from the site's fire risk assessment; at workplaces the Fire Risk Reduction Rules apply
 
 ### Placement
-- Within 5 meters of generator
+- Close to the generator, on the way out
 - Easily accessible
 - Not behind the generator
 - Protected from weather
@@ -1395,14 +1045,13 @@ For generator fires, you need:
 ### Maintenance
 - Monthly visual inspection
 - Annual professional service
-- Replace after use (even partial)
-- Replace every 5-10 years
+- Recharge or replace after any use, even partial
 
 ## Emergency Response Procedures
 
 ### If You Discover a Generator Fire
 
-**Small, contained fire (flames under 1 meter):**
+**Small, contained fire:**
 1. Alert others to clear the area
 2. If safe, turn off generator (use emergency stop)
 3. Cut fuel supply if accessible
@@ -1494,12 +1143,16 @@ Protecting your investment and your safety across all 47 counties.
   },
 
   // Article 6: Solar Energy Solutions in Kenya
+  // Site truth audit 2026-12-06 (batch 11): content rewritten. Removed unsourced price and saving tables, a KES 750,000
+  // 5 kW ROI example, "tariffs up 15-20%", county sun-hour rankings, "20-30% rainy-season reduction", "zero VAT on solar"
+  // (changed by successive Finance Acts), installation day counts, "Tier-1 panels only" and a fridge sized at
+  // 150 W x 24 h. Irradiation now cited (KIPPRA / Ministry of Energy, 4-6 kWh/m2/day); sizing worked step by step.
   {
     id: 'solar-energy-solutions-kenya',
     slug: 'solar-energy-solutions-kenya',
-    title: 'Solar Energy Solutions in Kenya 2025: Complete Guide for Homes and Businesses',
-    excerpt: 'Everything you need to know about solar power in Kenya. System types, costs, ROI, installation, and how to choose the right solution.',
-    description: 'Comprehensive guide to solar energy in Kenya. Learn about solar panel systems, battery storage, costs, ROI calculations, and choosing the right installer. Expert advice from Emerson EiMS.',
+    title: "Solar Energy in Kenya: System Types, Sizing, Costs and Choosing an Installer",
+    excerpt: "How solar systems work in Kenya, how to size the array and battery from your own load with worked examples, how to judge a quotation, net metering, and what to check in an installer.",
+    description: "Guide to solar power in Kenya: grid-tied, hybrid and off-grid systems, array and battery sizing worked step by step, payback method, net metering rules, EPRA licensing and maintenance.",
     category: 'Solar',
     tags: ['solar energy', 'solar panels', 'solar Kenya', 'renewable energy'],
     date: '2025-01-10',
@@ -1512,299 +1165,170 @@ Protecting your investment and your safety across all 47 counties.
     relatedCounties: ['nairobi', 'mombasa', 'kisumu', 'nakuru', 'kiambu'],
     faqs: [
       {
-        question: 'Is solar worth it in Kenya?',
-        answer: 'Yes, Kenya has excellent solar conditions with 5-6 peak sun hours daily. A properly sized system pays for itself in 3-5 years and provides 20+ years of free electricity. With Kenya Power tariffs rising and solar costs falling, ROI has never been better.'
+        question: "Is solar worth it in Kenya?",
+        answer: "Often, yes. Kenya receives about 4 to 6 kWh of solar energy per square metre per day, and every solar kWh you use on site avoids the grid tariff (about KES 29.73 per kWh all-in for a small-commercial customer in the top KPLC band, November 2026). Whether it pays for you depends on how much of the output you use and the installed cost: divide the cost by the annual saving to get the simple payback."
       },
       {
-        question: 'How much does solar cost in Kenya?',
-        answer: 'A complete solar system costs approximately: 3kW home system (KES 350,000-500,000), 5kW home system (KES 550,000-800,000), 10kW office system (KES 1,000,000-1,500,000). Prices include panels, inverter, batteries, and installation.'
+        question: "How much does solar cost in Kenya?",
+        answer: "It depends on the system size, equipment, roof and battery, so we quote each system after a site survey. Compare quotations on the same basis: array size in kWp, panel and inverter makes and models, battery usable kWh, warranties, and whether VAT, mounting, cabling, protection and commissioning are included."
       },
       {
-        question: 'Can I run my whole house on solar in Kenya?',
-        answer: 'Yes, with proper sizing. A typical 3-bedroom house needs 5-8kW system with 10-15kWh battery storage for full independence. Larger homes with AC may need 10-15kW. We recommend hybrid systems that use grid as backup for reliability.'
+        question: "Can I run my whole house on solar in Kenya?",
+        answer: "Yes, with correct sizing. Size the array from your daily kWh and your site's sun hours, and the battery from the energy needed at night and during outages, worst month first. Large loads such as electric showers, cookers and air conditioning raise the size and cost sharply, so many homes choose a hybrid system that keeps the grid as backup."
       }
     ],
     content: `
-## Why Solar Makes Sense in Kenya
+## Why Solar Suits Kenya
 
-Kenya sits along the equator, receiving some of the best solar irradiance in the world: 5-6 peak sun hours daily, compared to 3-4 hours in Europe. This means solar panels in Kenya produce significantly more power than in most other countries.
-
-Combined with rising Kenya Power tariffs (up 15-20% in recent years) and falling solar panel prices, there has never been a better time to go solar.
+Kenya lies on the equator and receives strong sunshine for most of the year. National estimates put the daily solar energy at about 4 to 6 kWh per square metre (KIPPRA, citing the Ministry of Energy's solar resource assessment), with the drier north and east at the top of the range. For your own site, look up the daily figure in the free Global Solar Atlas (World Bank) rather than relying on a county average.
 
 ## Understanding Solar Power Systems
 
 ### System Components
 
 **1. Solar Panels**
-Convert sunlight to DC electricity. Key specifications:
-- Wattage (commonly 400-550W per panel)
-- Efficiency (18-22% for quality panels)
-- Type (monocrystalline recommended)
-- Warranty (25 years standard)
+Convert sunlight to DC electricity. Compare on the data sheet:
+- Rated power (Wp) and efficiency
+- Temperature coefficient (how much output falls as the panel heats up)
+- Product warranty and performance warranty, which are separate
+- Certification to IEC 61215 and IEC 61730
 
 **2. Inverter**
-Converts DC from panels to AC for your home/business:
-- String inverters (most common)
-- Hybrid inverters (with battery integration)
-- Microinverters (panel-level)
+Converts DC from the panels to AC:
+- Grid-tied inverters (no battery)
+- Hybrid inverters (with battery)
+- Off-grid inverters
 
 **3. Battery Storage**
-Stores excess solar for use at night/during outages:
-- Lithium Iron Phosphate (LiFePO4) - recommended
-- Lithium NMC
-- Lead-acid (budget option)
+Stores solar energy for night and outages:
+- Lithium iron phosphate (LiFePO4): long cycle life and good thermal stability
+- Lead-acid: lower purchase price, shorter life and lower usable depth of discharge
+- See our battery chemistries guide for the comparison
 
 **4. Mounting System**
-Secures panels to your roof or ground:
-- Roof-mount (most common)
-- Ground-mount (if roof unsuitable)
-- Carport/shade structures
+Roof, ground or carport structures, fixed so they withstand wind and do not let water into the roof.
 
-**5. Monitoring System**
-Tracks performance and alerts to issues:
-- App-based monitoring
-- Real-time production data
-- Fault notifications
+**5. Monitoring**
+App or web monitoring of production, consumption and faults.
 
 ### System Types
 
 **Grid-Tied (No Battery)**
 - Connected to Kenya Power
-- Exports excess to grid (where net metering available)
-- No backup during outages
-- Lowest cost option
+- Lowest cost per kWh produced
+- Shuts down during a grid outage (a safety requirement)
 
 **Hybrid (Grid + Battery)**
 - Connected to Kenya Power
-- Battery provides backup during outages
-- Most popular choice in Kenya
-- Best balance of cost and functionality
+- The battery carries chosen loads through outages
 
-**Off-Grid (Full Independence)**
+**Off-Grid**
 - No Kenya Power connection
-- Larger battery bank required
-- Generator backup recommended
-- Highest cost, full independence
+- Needs a larger battery and usually a generator for long cloudy spells
 
-## Solar Potential Across Kenya
+### Seasons
 
-### Best Counties for Solar
-
-**Excellent (6+ peak sun hours):**
-- Turkana
-- Marsabit
-- Garissa
-- Isiolo
-- Mandera
-- Wajir
-
-**Very Good (5.5-6 peak sun hours):**
-- Nairobi
-- Machakos
-- Kajiado
-- Nakuru
-- Narok
-- Laikipia
-
-**Good (5-5.5 peak sun hours):**
-- Mombasa
-- Kisumu
-- Eldoret
-- Nyeri
-- Meru
-
-All of Kenya has sufficient solar resources for cost-effective solar power.
-
-### Seasonal Variations
-
-**Peak Production (January-March):**
-- Lowest cloud cover
-- Maximum sun hours
-- Optimal panel temperature
-
-**Reduced Production (April-May, October-November):**
-- Rainy season
-- 20-30% reduction in output
-- System still productive
-
-**Design Note:** Systems should be sized for worst-case scenario (rainy season) to ensure year-round reliability.
+Output is lower in the long rains (March to May) and the short rains (October to December), when cloud cover is higher. Design an off-grid or backup system on the lowest month in your site's data, not the annual average.
 
 ## System Sizing Guide
 
-### Step 1: Determine Your Usage
+### Step 1: Your Daily Energy
 
-Check your Kenya Power bill for:
-- Monthly kWh consumption
-- Peak demand (kW)
+Use your Kenya Power bill (monthly kWh divided by the days in the period) or add up your appliances. A refrigerator's compressor cycles on and off, so use the daily kWh on its energy label, not its wattage times 24 hours.
 
-**Or calculate manually:**
 | Appliance | Watts | Hours/Day | Daily kWh |
 |-----------|-------|-----------|-----------|
 | LED lights (10) | 100 | 6 | 0.6 |
-| Refrigerator | 150 | 24 | 3.6 |
+| Refrigerator (from energy label) | | | 1.0 |
 | TV | 100 | 5 | 0.5 |
 | Laptop | 50 | 8 | 0.4 |
 | Washing machine | 500 | 0.5 | 0.25 |
-| **Total** | | | **5.35 kWh** |
+| **Total** | | | **2.75 kWh** |
 
-### Step 2: Size Your System
+### Step 2: Size the Array
 
-**Formula:**
-Daily kWh x 1.3 (losses) / Peak Sun Hours = kW system needed
+**Array (kWp) = daily kWh x loss allowance / peak sun hours**
 
-**Example:**
-5.35 x 1.3 / 5.5 hours = 1.26 kW minimum
+The loss allowance covers heat, dust, wiring, inverter and battery losses; 1.3 is a common allowance for a battery system. Peak sun hours equal your site's daily kWh per square metre.
 
-**Practical sizing:** Add 20-30% for growth and efficiency losses = 1.6-2 kW
+**Worked example** (5.0 peak sun hours as an example value; use your site's figure):
+2.75 x 1.3 / 5.0 = 0.72 kWp
 
-### Step 3: Size Your Battery
+Add any margin for future loads separately, and say so in the design.
 
-For hybrid systems:
-- Essential loads only: 0.5 x daily kWh
-- Overnight backup: 1 x daily kWh
-- Full day backup: 2 x daily kWh
+### Step 3: Size the Battery
 
-**Example for 5.35 kWh daily usage:**
-- Essential backup: 2.7 kWh battery
-- Full night: 5.4 kWh battery
-- Full day: 10.7 kWh battery
+**Nominal battery (kWh) = energy the battery must supply / allowed depth of discharge / inverter efficiency**
 
-## Cost Breakdown (2025 Prices)
+Take the allowed depth of discharge from the battery data sheet and the efficiency from the inverter data sheet.
 
-### Residential Systems
+**Worked example:** the evening and night loads above use about 1.6 kWh (lights 0.6, TV 0.5 and half the fridge's 1.0). With 80% depth of discharge and 90% inverter efficiency (example values): 1.6 / 0.8 / 0.9 = 2.2 kWh nominal.
 
-| System Size | Panels | Battery | Total Cost | Monthly Savings |
-|-------------|--------|---------|------------|-----------------|
-| 3 kW | 6x500W | 5 kWh | KES 400,000-550,000 | KES 5,000-8,000 |
-| 5 kW | 10x500W | 10 kWh | KES 650,000-900,000 | KES 10,000-15,000 |
-| 8 kW | 16x500W | 15 kWh | KES 1,000,000-1,400,000 | KES 15,000-22,000 |
-| 10 kW | 20x500W | 20 kWh | KES 1,300,000-1,800,000 | KES 20,000-30,000 |
+## What It Costs and What It Saves
 
-### Commercial Systems
+Prices depend on the equipment, the roof and the battery size, so we quote each system after a site survey. To judge any quotation:
 
-| System Size | Application | Total Cost | Annual Savings |
-|-------------|-------------|------------|----------------|
-| 15 kW | Small office | KES 2,000,000-2,800,000 | KES 300,000-450,000 |
-| 30 kW | Medium business | KES 3,800,000-5,200,000 | KES 600,000-900,000 |
-| 50 kW | Large commercial | KES 6,000,000-8,500,000 | KES 1,000,000-1,500,000 |
-| 100 kW+ | Industrial | Custom quote | Significant savings |
+- **Annual saving** = the solar kWh you use on site in a year x the tariff you would otherwise pay per kWh (all-in: energy, fuel and forex charges, levies and VAT from your bill)
+- **Simple payback** = installed cost / annual saving
+- Battery replacement within the system's life must be counted as a cost
 
-### ROI Calculation Example
-
-**5 kW Residential System:**
-- Investment: KES 750,000
-- Annual savings: KES 144,000
-- Payback period: 5.2 years
-- System lifespan: 25 years
-- Total savings (25 years): KES 3,600,000
-- Net profit: KES 2,850,000
+For a small-commercial customer in the top KPLC band, the all-in grid price was about KES 29.73 per kWh as at November 2026. Each kWh of solar used on site avoids that.
 
 ## Choosing the Right Installer
 
 ### What to Look For
 
-**Essential:**
-- ERC (Energy Regulatory Commission) license
-- Proven track record (ask for references)
-- Warranty on workmanship (minimum 2 years)
-- After-sales support capability
-- Proper insurance coverage
-
-**Preferred:**
-- Multiple brand partnerships
-- In-house technical team
-- Remote monitoring capability
-- Financing options available
-- Experience with your system size
+- **An EPRA solar PV licence** for the contractor and technicians (Energy (Solar Photovoltaic Systems) Regulations 2012; EPRA replaced the ERC in 2019). Ask for the licence numbers.
+- **References** for systems of a similar size
+- **A written warranty** on workmanship, with the equipment warranties from the makers
+- **A design** showing array size, string layout, cable sizes, protection and earthing
+- **After-sales support** you can reach
 
 ### Red Flags
-- No physical office or showroom
-- Significantly lower prices than market
+
+- No design, only a price
+- Prices far below other quotations for the same equipment
 - Pressure to sign immediately
 - No written warranty
-- Unwilling to provide references
-
-### Questions to Ask
-1. Do you hold an EPRA solar licence? (Ask for the licence number; EPRA replaced the ERC in 2019)
-2. How many similar systems have you installed?
-3. Can I contact previous customers?
-4. What warranty do you provide on installation?
-5. What brands do you recommend and why?
-6. How do you handle after-sales service?
-7. What monitoring system is included?
+- Unwilling to give references
 
 ## Installation Process
 
-### Timeline
-1. **Site Assessment** (Day 1): Roof inspection, shading analysis, electrical audit
-2. **Design** (Days 2-5): System design, equipment selection, proposal
-3. **Approval** (Days 6-10): Customer approval, permits if required
-4. **Equipment Procurement** (Days 11-20): Order and delivery
-5. **Installation** (Days 21-25): Physical installation
-6. **Commissioning** (Day 26): Testing and handover
-7. **Grid Connection** (If applicable): Kenya Power approval process
+1. **Site assessment:** roof condition, shading, the electrical installation and your loads
+2. **Design and proposal:** equipment, layout, protection and the quotation
+3. **Procurement and installation**
+4. **Commissioning:** tests and handover with the documentation
+5. **Grid connection** (net metering only): Kenya Power's application process
 
-### What to Expect During Installation
-- Minimal disruption to daily activities
-- Power may be off for 2-4 hours during connection
-- Roof penetrations will be sealed properly
-- All wiring concealed where possible
-- Full testing before handover
+The site's power is off only for a short period while the system is connected to the board.
 
-## Maintenance Requirements
+## Net Metering
 
-### Monthly
-- Visual inspection of panels
-- Check for shading from growing trees
-- Monitor production via app
+Under the Energy (Net-Metering) Regulations, 2024, customers can connect systems below 1 MW and offset exported energy against energy imported. Systems above 10 kW need a feasibility report by an engineer. The application goes through Kenya Power.
 
-### Quarterly
-- Clean panels (dust reduces output 5-10%)
-- Check all visible connections
-- Verify inverter status
+## Taxes
 
-### Annually
-- Professional inspection
-- Electrical connection tightening
-- Battery health check
-- System performance verification
+The VAT treatment of solar panels and batteries has been changed by successive Finance Acts and was under review again in 2025 and 2026. Ask for VAT to be shown separately on every quotation.
 
-### Cleaning Tips
-- Use soft brush or water hose
-- Clean early morning when panels are cool
-- Avoid abrasive materials
-- Rainwater usually sufficient in most areas
+## Maintenance
 
-## Government Incentives
-
-### Current Benefits (2025)
-- Zero VAT on solar products
-- Import duty exemptions on solar equipment
-- Potential net metering (check with Kenya Power)
-- Green building certifications
-
-### Future Developments
-- Feed-in tariff programs under discussion
-- Carbon credit opportunities
-- Corporate tax incentives being considered
+- **Monthly:** check the monitoring for falling output and look for new shading
+- **Regularly:** clean panels when dust builds up, early in the morning with water and a soft brush; no abrasives
+- **Annually:** inspection, tightening of connections, battery health check and a performance check against the design
 
 ## Why Choose Emerson EiMS for Solar
 
-**Our Advantages:**
-- 15 years of engineering work in Kenya
-- Registered engineers design and install every system
-- Tier-1 panel brands only
-- Premium LiFePO4 batteries
-- 1-year warranty on installation workmanship
-- 24/7 monitoring and support
+- Registered engineers design every system
+- A 1-year warranty on installation workmanship
+- 24/7 support
 - Nationwide coverage (47 counties)
 
 **Our Process:**
 1. Site survey and load assessment
-2. Custom system design
-3. Transparent quotation
-4. Professional installation
-5. Thorough commissioning
+2. System design
+3. Written quotation
+4. Installation by our own team
+5. Commissioning and handover
 6. Ongoing support
 
 **Contact Us:**
@@ -1812,12 +1336,14 @@ For hybrid systems:
 - Email: info@emersoneims.com
 - WhatsApp: +254 768 860 665
 - Website: www.emersoneims.com
-
-Start your solar journey today. Free quotation in Nairobi and surrounding areas.
     `
   },
 
   // Article 7: Weather Impact on Generators by County
+  // Site truth audit 2026-12-06 (batch 11): the altitude table (Nairobi ~20%, Eldoret ~24%, "100 kVA delivers ~80")
+  // applied the rule from sea level and contradicted the altitude article; replaced with the same pressures and
+  // rule. Removed "altitude compensation kits", winter-grade oil and battery blankets, a regional oil table and
+  // invented adjusted oil-change hours (makers' severe-duty schedules apply).
   {
     id: 'weather-impact-generators-kenya-counties',
     slug: 'weather-impact-generators-kenya-counties',
@@ -1837,7 +1363,7 @@ Start your solar journey today. Free quotation in Nairobi and surrounding areas.
     faqs: [
       {
         question: 'Does altitude affect generator performance?',
-        answer: 'Yes, generators lose approximately 3.5% power for every 300 meters above sea level due to lower oxygen levels. Nairobi (1,795m) requires about 20% derating. Highland areas like Nyeri or Eldoret may need altitude compensation kits.'
+        answer: 'Yes. At Nairobi the air pressure is about 81.5 kPa, 82% of the 100 kPa ISO 8528 reference, so each cylinder-full holds less oxygen. How much output a set loses depends on the engine: a rule often quoted for naturally aspirated engines (3.5% per 300 m above 1,000 m) gives about 9% at Nairobi and 13% at Eldoret, while a turbocharged set with a high altitude rating may lose nothing. Size from the engine maker\'s derate curve.'
       },
       {
         question: 'How does humidity affect diesel generators?',
@@ -1904,22 +1430,22 @@ Salt and humidity accelerate corrosion of:
 
 ### Climate Characteristics
 - Altitude: 1,500-2,500+ meters
-- Temperatures: 10-25°C
-- Lower oxygen levels
+- Cool to mild temperatures
+- Thinner air (lower oxygen per cylinder-full)
 - Cool nights, warm days
 - Significant temperature swings
 
 ### Impact on Generators
 
 **Altitude Derating:**
-| Location | Altitude | Power Loss |
-|----------|----------|------------|
-| Nairobi | 1,795m | ~20% |
-| Nakuru | 1,850m | ~21% |
-| Eldoret | 2,100m | ~24% |
-| Nyeri | 1,759m | ~20% |
+| Location | Altitude | Air pressure | Derate by a typical rule* |
+|----------|----------|--------------|---------------------------|
+| Nyeri | ~1,750 m | 82.0 kPa | 8.8% |
+| Nairobi | ~1,795 m | 81.5 kPa | 9.3% |
+| Nakuru | ~1,850 m | 81.0 kPa | 9.9% |
+| Eldoret | ~2,100 m | 78.5 kPa | 12.8% |
 
-A 100kVA generator in Nairobi effectively delivers ~80kVA.
+*3.5% per 300 m above 1,000 m, a rule often quoted for naturally aspirated engines. Turbocharged sets may lose less or nothing; the engine maker's derate curve decides. See our altitude derating guide.
 
 **Cold Starting:**
 - Difficult starts in early morning
@@ -1935,24 +1461,22 @@ A 100kVA generator in Nairobi effectively delivers ~80kVA.
 
 **Daily:**
 - Check for condensation in fuel tank
-- Monitor oil viscosity (cold mornings)
 - Verify battery charge
 
 **Seasonal (Cold Season):**
-- Consider block heater installation
-- Use winter-grade oil (10W-30)
-- Battery blanket for extreme cold areas
+- A coolant heater on standby sets that must start and take load quickly
+- Oil of the viscosity grade the maker specifies for your lowest temperature
 
 **Recommended Solutions:**
-- Altitude compensation kit
-- Block heater for cold starts
+- A set rated for your altitude (from the maker's derate curve)
+- Coolant heater for standby sets
 - Water-absorbing fuel filter
 - Battery tender/maintainer
 
 ## Northern Arid Region: Turkana, Marsabit, Garissa, Wajir, Mandera, Isiolo
 
 ### Climate Characteristics
-- Extreme heat (35-45°C)
+- High temperatures, often above 35°C
 - Very low humidity
 - Minimal rainfall
 - Fine dust/sand
@@ -2068,21 +1592,11 @@ A 100kVA generator in Nairobi effectively delivers ~80kVA.
 
 ### Recommended Oil Grades
 
-| Region | Temperature Range | Recommended Oil |
-|--------|-------------------|-----------------|
-| Coastal | 24-32°C | SAE 15W-40 |
-| Highland | 10-25°C | SAE 10W-30 or 15W-40 |
-| Arid/Hot | 30-45°C | SAE 15W-40 or 20W-50 |
-| Lake Region | 20-30°C | SAE 15W-40 |
+SAE 15W-40 diesel engine oil suits most Kenyan conditions. The engine maker's manual gives the viscosity grades allowed for each ambient temperature range, and the minimum API (or ACEA) quality category; follow it.
 
 ### Oil Change Intervals by Condition
 
-| Condition | Standard Interval | Adjusted Interval |
-|-----------|-------------------|-------------------|
-| Normal operation | 250 hours | 250 hours |
-| Extreme heat | 250 hours | 150-200 hours |
-| High dust | 250 hours | 150-200 hours |
-| Coastal/humid | 250 hours | 200 hours |
+Engine makers publish a normal schedule and a shorter one for severe duty: high heat, heavy dust, poor fuel or long periods at light load. Sets in the arid north, dusty sites and the coast usually fall under the severe-duty schedule. Oil analysis at each change shows whether the interval is right for your site.
 
 ## Enclosure Recommendations by Region
 
@@ -2220,8 +1734,8 @@ Not all generator maintenance requires a technician. Many tasks are simple and s
 5. Check for debris around unit
 
 ### Monthly Tasks (30 minutes)
-1. Run generator under load for 30 minutes
-2. Clean air filter
+1. Run generator under load for 30 minutes (NFPA 110 asks for at least 30% of the nameplate kW)
+2. Check the air filter or its restriction indicator
 3. Check coolant level
 4. Clean exterior
 5. Test all indicators and gauges
@@ -2241,10 +1755,10 @@ Not all generator maintenance requires a technician. Many tasks are simple and s
 1. Turn off generator and let cool
 2. Locate air filter housing (usually has clips or screws)
 3. Remove air filter carefully
-4. Hold filter up to light - if you cannot see through it, clean or replace
-5. Tap gently to remove loose dust
-6. Use compressed air from inside out (or soft brush)
-7. Inspect for damage - replace if torn
+4. Check it against the maker's instructions: many paper elements must be replaced, not cleaned, and a restriction indicator (where fitted) tells you when
+5. If the maker allows cleaning, tap out loose dust and use low-pressure air from the inside out only
+6. Wipe the housing clean without letting dust into the intake
+7. Inspect for damage - replace if torn or if the seal is damaged
 8. Reinstall securely
 9. Close housing properly
 
@@ -2315,6 +1829,9 @@ Serving all 47 Kenya counties with expert generator service.
   },
 
   // Article 9: Best Practices for Diesel Generators
+  // Site truth audit 2026-12-06 (batch 11): load bands ("optimal 50-80%", "above 90% reduces lifespan") replaced by
+  // the ISO 8528-1 prime-rating rule and makers' light-load minimum; removed named fuel brands, "30 days", fixed
+  // warm-up/cool-down minutes, battery "every 3-4 years" and "20,000-30,000 hours" life.
   {
     id: 'diesel-generator-best-practices',
     slug: 'diesel-generator-best-practices',
@@ -2332,9 +1849,9 @@ Serving all 47 Kenya counties with expert generator service.
     relatedServices: ['diesel-generators', 'generator-maintenance'],
     relatedCounties: ['nairobi', 'mombasa', 'kisumu', 'nakuru'],
     faqs: [
-      { question: 'What is the ideal load for a diesel generator?', answer: 'Diesel generators operate most efficiently at 50-80% of rated capacity. Running below 30% causes wet stacking and carbon buildup. Running above 90% continuously reduces lifespan.' },
-      { question: 'How long can a diesel generator run continuously?', answer: 'Quality diesel generators can run 24/7 for extended periods with proper maintenance. However, plan for regular service intervals (usually every 250-500 hours) and allow cool-down periods when possible.' },
-      { question: 'What is wet stacking and how do I prevent it?', answer: 'Wet stacking occurs when diesel generators run at low loads, causing unburned fuel to accumulate. Prevent it by running at proper load levels (50%+) and exercising generator under load regularly.' }
+      { question: 'What is the ideal load for a diesel generator?', answer: 'Fuel used per kWh falls as load rises, so a set is most economical well up its rating. Long running at light load (engine makers commonly give about 30% as the minimum) leads to wet stacking and carbon build-up. At the top end, stay within the rating: for a prime-rated set, ISO 8528-1 limits the average load over 24 hours to 70% of the prime rating unless the maker agrees otherwise.' },
+      { question: 'How long can a diesel generator run continuously?', answer: 'A prime- or continuous-rated set is built to run for unlimited hours a year within its rating; a standby-rated set is not (makers commonly limit standby use to around 200 hours a year). Long runs need the services at the hours the maker sets, so plan the stops for them.' },
+      { question: 'What is wet stacking and how do I prevent it?', answer: 'Wet stacking occurs when diesel generators run at low loads, causing unburned fuel to accumulate. Prevent it by sizing the set to the real load, avoiding long idling, and exercising it regularly under a meaningful load (NFPA 110 asks for at least 30% of nameplate kW in the monthly exercise).' }
     ],
     content: `## Why Diesel Generators Dominate in Kenya
 
@@ -2343,17 +1860,16 @@ Diesel generators are the backbone of backup power in Kenya for good reason. The
 ## Fuel Management Best Practices
 
 ### Fuel Quality
-Kenya's fuel quality varies significantly. Poor fuel causes:
+Contaminated or adulterated fuel causes:
 - Injector damage
 - Filter clogging
 - Reduced efficiency
 - Engine wear
 
 **Best Practices:**
-- Buy from reputable stations (Total, Shell, Rubis)
-- Avoid fuel from roadside vendors
+- Buy from licensed stations, never from roadside vendors
 - Check for water contamination
-- Use fuel stabilizer for storage over 30 days
+- Turn stored fuel over, or treat it, as the maker advises for long storage
 
 ### Fuel Storage
 - Use clean, dedicated containers
@@ -2365,13 +1881,13 @@ Kenya's fuel quality varies significantly. Poor fuel causes:
 ## Load Management
 
 ### Optimal Load Range
-| Load Level | Effect |
+| Load level | Effect |
 |------------|--------|
-| 0-30% | Wet stacking, carbon buildup, inefficient |
-| 30-50% | Acceptable for short periods |
-| 50-80% | Optimal efficiency and performance |
-| 80-100% | Good, but reduces reserve |
-| 100%+ | Dangerous, causes damage |
+| Light (below about 30%) for long periods | Wet stacking, carbon build-up, more fuel per kWh |
+| Moderate to high | Lower fuel per kWh, clean combustion |
+| Above the rating | Overload: protection trips, overheating, damage |
+
+For a prime-rated set, ISO 8528-1 limits the average load over 24 hours to 70% of the prime rating unless the maker agrees otherwise.
 
 ### Avoid Wet Stacking
 Wet stacking occurs when unburned fuel accumulates in exhaust system due to low loads. Signs include:
@@ -2381,7 +1897,7 @@ Wet stacking occurs when unburned fuel accumulates in exhaust system due to low 
 - Reduced performance
 
 **Prevention:**
-- Run at 50%+ load
+- Size the set to the real load
 - Exercise generator monthly under proper load
 - Avoid extended idle periods
 
@@ -2392,15 +1908,14 @@ Wet stacking occurs when unburned fuel accumulates in exhaust system due to low 
 2. Check battery voltage
 3. Ensure load is disconnected
 4. Start generator
-5. Allow 3-5 minutes warm-up at no load
+5. Warm up for the time the maker's manual gives
 6. Gradually apply load
 7. Monitor gauges during warm-up
 
 ### Proper Shutdown
 1. Reduce load gradually
-2. Run 3-5 minutes at no/light load
-3. Allow engine to cool
-4. Turn off generator
+2. Run at no or light load for the cool-down time the maker's manual gives
+3. Turn off generator
 5. If storing, follow storage procedures
 
 ### Why This Matters
@@ -2424,8 +1939,7 @@ Proper procedures prevent:
 - Verify fan operation
 
 ### Annual Service
-- Flush cooling system
-- Replace coolant
+- Replace the coolant at the interval for its type (from the maker)
 - Pressure test
 - Thermostat check
 
@@ -2435,7 +1949,7 @@ Proper procedures prevent:
 - Keep terminals clean
 - Check electrolyte level (if applicable)
 - Test voltage regularly
-- Replace every 3-4 years proactively
+- Replace on test results or at the maker's interval, before it fails a start
 
 ### Load Connections
 - Use appropriate cable sizes
@@ -2445,9 +1959,9 @@ Proper procedures prevent:
 
 ## Extending Generator Lifespan
 
-A diesel generator can last 20,000-30,000 hours with proper care. Key longevity factors:
+How many hours a diesel engine lasts before overhaul depends on its design, rating, load and care. Key longevity factors:
 
-1. **Proper loading** - Stay in 50-80% range
+1. **Proper loading** - Sized to the real load, within the rating
 2. **Quality fuel** - Clean, water-free diesel
 3. **Regular maintenance** - Follow schedule strictly
 4. **Proper operation** - Warm up and cool down
@@ -2474,12 +1988,16 @@ For professional diesel generator service across Kenya:
   },
 
   // Article 10: Generator ROI Analysis
+  // Site truth audit 2026-12-06 (batch 11): content rewritten. Removed invented payback examples (KES 900,000 / 2.25 years,
+  // KES 2.5M / 1.7 years, home KES 350,000 / 3.5 years), "pays for itself in 6-18 months", "4-8 outages monthly",
+  // maintenance "3-5% a year", ATS and installation price bands, a 4 L/h fuel line, a revenue-based loss formula (lost
+  // margin is the right measure) and "free consultation". Now a method with a fuel figure worked from the HOMER curve.
   {
     id: 'generator-roi-analysis-kenya',
     slug: 'generator-roi-analysis-kenya',
-    title: 'Generator ROI Analysis: Is a Generator Worth the Investment in Kenya?',
-    excerpt: 'Detailed financial analysis of generator ownership in Kenya. Calculate your potential savings and determine if a generator makes financial sense.',
-    description: 'Complete ROI analysis for generators in Kenya. Calculate costs, savings from avoided losses, and determine payback period. Financial guide for business and home generators.',
+    title: "Generator ROI in Kenya: How to Work Out Whether a Generator Pays",
+    excerpt: "A step-by-step method to work out generator payback: your outage cost from lost margin, fuel from the fuel curve, running costs and simple payback, with worked examples.",
+    description: "How to calculate generator ROI in Kenya: annual outage cost from lost margin, fuel cost from the linear fuel curve, maintenance, and simple payback, with worked examples and when a UPS or solar is the better answer.",
     category: 'Cost Savings',
     tags: ['ROI', 'generator investment', 'financial analysis', 'Kenya'],
     date: '2025-01-02',
@@ -2491,125 +2009,114 @@ For professional diesel generator service across Kenya:
     relatedServices: ['generators', 'generator-companies'],
     relatedCounties: ['nairobi', 'mombasa', 'kisumu'],
     faqs: [
-      { question: 'How long does it take for a generator to pay for itself?', answer: 'For businesses, generators often pay for themselves in 6-18 months through avoided losses during outages. For homes, the calculation depends on frequency of outages and the value you place on continuous power.' },
-      { question: 'What is the true cost of owning a generator?', answer: 'Total cost includes: purchase price, installation, fuel, maintenance (3-5% of purchase annually), and eventual replacement. Over 10 years, operating costs often exceed initial purchase price.' },
-      { question: 'Is it worth buying a generator for home use in Kenya?', answer: 'With Kenya experiencing 4-8 outages monthly in many areas, a home generator provides significant value in convenience, food preservation, security system operation, and work-from-home capability.' }
+      {
+        question: "How long does it take for a generator to pay for itself?",
+        answer: "It depends on what outages cost you. Divide the one-off cost (set, ATS, installation, commissioning) by the net annual benefit: the margin and stock you no longer lose to outages, minus fuel and maintenance. A business with long, frequent outages and high losses per hour can pay back quickly; a site with rare, short outages may never."
+      },
+      {
+        question: "What is the true cost of owning a generator?",
+        answer: "The purchase, ATS and installation, then fuel, maintenance at the maker's intervals, batteries and consumables every year. Fuel usually dominates: work it as litres per hour at your load (from the data sheet) x running hours x the fuel price."
+      },
+      {
+        question: "Is it worth buying a generator for home use in Kenya?",
+        answer: "It depends on how long and how often your power goes off and what you need to keep running. For short outages, a UPS or inverter with batteries covers lights, internet and security more cheaply and silently; for long outages or heavy loads such as pumps, a generator, or solar with batteries, makes more sense."
+      }
     ],
-    content: `## The Real Cost of Power Outages in Kenya
+    content: `## What Outages Cost You
 
-Before calculating generator ROI, understand what outages actually cost you.
+Before working out whether a generator pays, put a figure on what outages cost you now. Kenyan firms know the problem well: in the World Bank's 2018 Enterprise Survey of Kenya, 885 of the 1,001 firms interviewed reported power outages in the previous year.
 
 ### Business Outage Costs
 
-**Direct Costs:**
-- Lost sales during outage
-- Spoiled inventory (restaurants, supermarkets)
-- Production downtime
-- Equipment damage from sudden shutoff
+**Direct:**
+- Margin lost on sales you could not make
+- Spoiled stock (restaurants, supermarkets, pharmacies)
+- Production downtime and scrapped batches
+- Equipment damage from sudden shutdowns
 - Data loss
 
-**Indirect Costs:**
-- Customer dissatisfaction
-- Employee idle time
-- Missed deadlines
-- Reputation damage
+**Indirect:**
+- Staff paid while idle
 - Overtime to catch up
+- Missed deadlines and lost customers
 
 ### Home Outage Costs
-- Spoiled food (fridge/freezer)
-- Security system downtime
+- Spoiled food
+- Security systems and lighting down
 - Work-from-home disruption
-- Inconvenience and discomfort
-- Health equipment interruption
+- Medical equipment interruption
 
-## Calculating Your Outage Cost
+## Step 1: Your Annual Outage Cost
 
-### For Businesses
+**Annual outage cost = (margin lost per outage hour + other costs per hour) x outage hours a year + losses per event x events a year**
 
-**Formula:**
-Hourly Revenue x Outage Hours x Outage Frequency = Annual Outage Cost
+Use lost **margin**, not lost revenue: if you cannot sell, you also do not buy the goods you would have sold. Take outage hours from your own log, or from the generator or UPS event record.
 
-**Example - Small Restaurant:**
-- Hourly revenue: KES 5,000
-- Average outage: 3 hours
-- Outages per month: 6
-- Annual cost: 5,000 x 3 x 6 x 12 = **KES 1,080,000/year**
+## Step 2: The Cost of Owning a Generator
 
-### For Homes
+**One-off:**
+- The generator set
+- ATS
+- Installation, cabling, earthing, plinth and exhaust
+- Commissioning
 
-Consider value of:
-- Frozen food (KES 5,000-20,000 per spoilage event)
-- Work disruption (hourly wage x hours lost)
-- Security concerns
-- Comfort and convenience
+Get these from a written quotation; each varies with size and site.
 
-## Generator Total Cost of Ownership
+**Running, per year:**
+- Fuel = litres per hour at your load x running hours x fuel price
+- Maintenance, at the maker's service intervals (ask for a quotation)
+- Battery and consumables
 
-### Initial Investment
-| Item | Typical Cost |
-|------|-------------|
-| 20kVA Generator | Request current price |
-| ATS | KES 60,000-120,000 |
-| Installation | KES 40,000-80,000 |
-| **Total Initial** | **KES 100,000-200,000 plus the generator** |
+### Worked fuel example
 
-### Annual Operating Costs
-| Item | Annual Cost |
-|------|------------|
-| Fuel (200 hrs @ 4L/hr @ KES 190) | KES 152,000 |
-| Maintenance | KES 25,000-50,000 |
-| Parts | KES 10,000-20,000 |
-| **Total Annual** | **KES 187,000-222,000** |
+A 20 kVA set (16 kW at 0.8 power factor) carrying 12 kW. Using the linear fuel curve from the HOMER manual (0.273 L/h per kW of output plus 0.033 L/h per kW of rating):
 
-## ROI Calculation Examples
+- Fuel = 0.273 x 12 + 0.033 x 16 = 3.28 + 0.53 = **3.8 L/h**
+- For 100 outage hours a year (example) at KES 170 per litre (example price): 3.804 x 100 x 170 = **about KES 64,700 a year**
 
-### Example 1: Small Business
-**Investment:** KES 900,000
-**Annual outage losses prevented:** KES 600,000
-**Annual operating cost:** KES 200,000
-**Net annual benefit:** KES 400,000
-**Payback period:** 2.25 years
+Use the maker's data-sheet consumption for the set you are quoted, your own outage hours and today's pump price.
 
-### Example 2: Medium Manufacturing
-**Investment:** KES 2,500,000
-**Annual outage losses prevented:** KES 2,000,000
-**Annual operating cost:** KES 500,000
-**Net annual benefit:** KES 1,500,000
-**Payback period:** 1.7 years
+## Step 3: Payback
 
-### Example 3: Home User
-**Investment:** KES 350,000
-**Annual food spoilage avoided:** KES 60,000
-**Security value:** KES 30,000
-**Convenience value:** KES 50,000
-**Annual operating cost:** KES 40,000
-**Net annual benefit:** KES 100,000
-**Payback period:** 3.5 years
+**Net annual benefit = annual outage cost avoided - annual running cost**
+
+**Simple payback (years) = one-off cost / net annual benefit**
+
+### Worked example (all inputs are examples)
+
+A restaurant loses KES 3,000 of margin for every hour without power, and 100 outage hours a year:
+
+- Outage cost avoided: 3,000 x 100 = KES 300,000 a year
+- Fuel, from above: KES 64,700 a year
+- Maintenance: from the service quotation (say M)
+- Net annual benefit: 300,000 - 64,700 - M
+- Payback: the quoted one-off cost / that net benefit
+
+If the payback is short compared with the set's life, the generator pays. If outage hours are few, a UPS for short interruptions may give most of the benefit for less.
 
 ## Making the Decision
 
-### Generator is clearly worth it if:
-- Monthly losses exceed KES 50,000
-- Critical operations depend on power
-- Outages are frequent (4+ per month)
-- Safety/security concerns are high
+### A generator usually pays if:
+- Outages cost you more each year than the set costs to run
+- Critical operations, stock or safety depend on power
+- Outages are long as well as frequent
 
 ### Consider alternatives if:
-- Outages are rare (1-2 per month)
-- Losses are minimal
-- Budget is very limited
-- Can easily relocate during outages
+- Outages are short: a UPS or inverter with batteries may cover them
+- You have daytime loads and roof space: solar with batteries may cut both grid and generator hours
+- Losses per outage are small
 
 ## Contact Emerson EiMS
 
-Let us help you calculate your specific ROI:
+Send us your outage log and your loads and we will size the set and quote it in writing, so you can work the payback with real figures:
 - Phone: +254 768 860 665 / +254 782 914 717
 - Email: info@emersoneims.com
-- Free consultation available
     `
   },
 
   // Article 11: Solar Installation Tips Kenya
+  // Site truth audit 2026-12-06 (batch 11): removed negotiation "timing" and percentages (5-15% negotiable, 5-10%
+  // cash discount, 30-40/40-50/10-20% payment split), "ERC licence" (EPRA since 2019) and undefined panel "tiers".
   {
     id: 'solar-installation-tips-kenya',
     slug: 'solar-installation-tips-kenya',
@@ -2627,9 +2134,9 @@ Let us help you calculate your specific ROI:
     relatedServices: ['solar-installation'],
     relatedCounties: ['nairobi', 'kiambu', 'nakuru', 'mombasa'],
     faqs: [
-      { question: 'How can I get a better price on solar installation?', answer: 'Get at least 3 quotes, ask for package deals including installation, negotiate during slow seasons (May-June, November), consider financing options, and ask about any available promotions or discounts.' },
-      { question: 'What should I check before hiring a solar installer?', answer: 'Verify ERC license, check references from previous customers, confirm warranty terms in writing, ensure they provide after-sales support, and verify they use quality tier-1 components.' },
-      { question: 'Is it better to pay cash or finance solar?', answer: 'Cash payment often gets 5-10% discount and provides best overall value. However, financing allows you to start saving immediately while paying over time. The choice depends on your cash flow and available funds.' }
+      { question: 'How can I get a better price on solar installation?', answer: 'Get several quotations for the same design, and compare them line by line: array kWp, panel, inverter and battery makes and models, usable battery kWh, mounting, cabling and protection, commissioning, warranties and VAT. The cheapest total is not the best price if it leaves items out or uses a smaller battery.' },
+      { question: 'What should I check before hiring a solar installer?', answer: 'Check the contractor\'s EPRA solar PV licence (EPRA replaced the ERC in 2019), call references for similar systems, get the warranty terms in writing, confirm after-sales support, and ask for the data sheets and IEC 61215 / IEC 61730 certificates of the panels offered.' },
+      { question: 'Is it better to pay cash or finance solar?', answer: 'Paying cash avoids interest, so over the system\'s life it usually costs less. Financing lets the savings start now while you pay over time; compare the total repayments with the savings you expect. The choice depends on your cash flow.' }
     ],
     content: `## Getting the Best Solar Deal in Kenya
 
@@ -2670,30 +2177,25 @@ Solar installation is a significant investment. These insider tips will help you
 
 ## Negotiation Strategies
 
-### Timing Matters
-**Best times to negotiate:**
-- End of month/quarter (sales targets)
-- Rainy season (slower demand)
-- November-December (year-end deals)
+### Compare Like for Like
+Before you discuss price, make sure every quotation states:
+- Array size (kWp) and panel make and model
+- Inverter make, model and rating
+- Battery chemistry, make and usable kWh
+- Mounting, cabling, protection and earthing
+- Commissioning and handover documents
+- Workmanship and equipment warranties
+- Whether VAT is included
 
-### What is Negotiable
-- Overall price (5-15% typically)
+### What You Can Discuss
 - Installation charges
-- Extended warranty
-- Additional panels/battery
-- Service packages
-- Payment terms
-
-### Effective Negotiation Phrases
-- "I have a quote from [competitor] for KES X"
-- "What is your best cash price?"
-- "Can you include the installation/ATS at this price?"
-- "I am ready to proceed today if the price is right"
+- Payment terms and milestones
+- Service and monitoring after handover
 
 ## Red Flags to Watch
 
 ### Avoid Installers Who:
-- Cannot provide ERC license number
+- Cannot give an EPRA solar PV licence number
 - Refuse to give references
 - Pressure you to decide immediately
 - Quote significantly below market
@@ -2701,7 +2203,7 @@ Solar installation is a significant investment. These insider tips will help you
 - Have no physical office
 
 ### Watch Out For:
-- Tier-2 or Tier-3 panels sold as premium
+- Panels described only as "tier 1" with no make, model, data sheet or IEC certificate
 - Undersized systems
 - Hidden costs in contracts
 - Vague warranty terms
@@ -2711,7 +2213,6 @@ Solar installation is a significant investment. These insider tips will help you
 
 ### Cash vs Financing
 **Cash Advantages:**
-- 5-10% discount typically
 - No interest payments
 - Full ownership immediately
 
@@ -2721,10 +2222,7 @@ Solar installation is a significant investment. These insider tips will help you
 - Spread cost over time
 
 ### Payment Schedule
-**Recommended structure:**
-- 30-40% deposit on signing
-- 40-50% on delivery of equipment
-- 10-20% on commissioning/completion
+Tie payments to milestones you can check, such as delivery of the equipment listed in the quotation, and keep the final payment until the system is commissioned and you have the handover documents.
 
 ## After Installation
 
@@ -2754,12 +2252,16 @@ Registered engineers. Quality components. Honest pricing.
   },
 
   // Article 12: Generator Procurement in Kenya
+  // Site truth audit 2026-12-06 (batch 11): content rewritten. Removed a 20 kVA price table (KES 350K-900K), savings
+  // percentages for imports (10-20%) and used sets (40-60%), "25% duty, 45-50% total taxes" (the rate depends on the
+  // tariff line and is gazetted each July), "6-12 weeks", "authorized dealers" wording, and "used: no warranty" (we
+  // warrant used sets for 2 years). Public procurement now points to the PPADA 2015.
   {
     id: 'generator-procurement-kenya',
     slug: 'generator-procurement-kenya',
-    title: 'Generator Procurement in Kenya: Local Sourcing vs Import Guide',
-    excerpt: 'Complete guide to sourcing generators in Kenya. Compare local dealers, direct imports, and find the best procurement strategy for your needs.',
-    description: 'Guide to generator procurement in Kenya. Compare local dealers vs imports, understand pricing, customs, and find reliable suppliers. Expert advice for businesses and institutions.',
+    title: "Generator Procurement in Kenya: Local Supplier, Direct Import or Used",
+    excerpt: "The three routes to buying a generator in Kenya, what each really involves, how import taxes are made up, and how to compare quotations and check a supplier.",
+    description: "Generator procurement guide for Kenya: local supplier vs direct import vs used, how import duty, VAT and levies are made up, comparing quotations, public procurement under the PPADA 2015, and supplier checks.",
     category: 'Buying Guide',
     tags: ['procurement', 'generator sourcing', 'import', 'Kenya suppliers'],
     date: '2024-12-25',
@@ -2771,108 +2273,106 @@ Registered engineers. Quality components. Honest pricing.
     relatedServices: ['generators', 'diesel-generators', 'generator-companies'],
     relatedCounties: ['nairobi', 'mombasa'],
     faqs: [
-      { question: 'Is it cheaper to import a generator directly?', answer: 'Direct imports can save 10-20% on large orders but come with risks: no local warranty, import duties and logistics, and no after-sales support. For most buyers, an established local supplier offers better overall value.' },
-      { question: 'Where can I find genuine generators in Kenya?', answer: 'Buy from a supplier that holds genuine parts, quotes part numbers, and services what it sells. Ask to see the workshop and ask who carries out the warranty work.' },
-      { question: 'What import duties apply to generators in Kenya?', answer: 'Generators attract 25% import duty plus 16% VAT on the duty-inclusive value. Total taxes can add 45-50% to CIF price. Some industrial generators may qualify for duty exemptions with proper documentation.' }
+      {
+        question: "Is it cheaper to import a generator directly?",
+        answer: "Sometimes, on large orders, but compare the landed cost, not the factory price: import duty, VAT and levies, shipping, insurance, clearing, then installation, commissioning and local service, which you must still arrange. Warranty claims also go back to the factory abroad."
+      },
+      {
+        question: "Where can I find genuine generators in Kenya?",
+        answer: "Buy from a supplier that holds genuine parts, quotes part numbers, and services what it sells. Ask to see the workshop and ask who carries out the warranty work."
+      },
+      {
+        question: "What import duties apply to generators in Kenya?",
+        answer: "Generating sets fall under HS heading 8502. Imports pay import duty at the EAC Common External Tariff rate for the exact tariff line, 16% VAT on the duty-inclusive value, the Import Declaration Fee and the Railway Development Levy. Rates are revised each July in the EAC Gazette and by the Finance Act, so confirm the current line with a licensed clearing agent or KRA."
+      }
     ],
     content: `## Generator Sourcing Options in Kenya
 
-Understanding your procurement options helps you make the best decision for your specific needs.
+There are three main routes to a generator in Kenya. Each suits a different buyer.
 
-## Option 1: Authorized Local Dealers
+## Option 1: An Established Local Supplier
 
 ### Advantages
-- Full manufacturer warranty
-- Local after-sales support
-- Genuine parts availability
-- Professional installation
-- Regulatory compliance
-- Financing options available
+- Warranty handled locally, by people you can visit
+- After-sales service and genuine parts in the country
+- Installation and commissioning by the supplier's own engineers
+- One party responsible for the set, the installation and the warranty
 
 ### Disadvantages
-- Higher prices than imports
-- Limited negotiation room
-- Brand-specific inventory
+- Choice limited to the makes the supplier sells and supports
 
 ### Best For
-- Businesses needing reliability
-- First-time buyers
-- Warranty-important applications
-- Those wanting full support
+- Businesses that need the set to work every time
+- Buyers who want one point of responsibility
 
 ## Option 2: Direct Import
 
 ### Advantages
-- 10-20% potential savings on large orders
 - Access to models not stocked locally
-- Direct relationship with manufacturer
+- A direct relationship with the factory on large orders
 
 ### Disadvantages
-- No local warranty support
-- Import duties (25%) and VAT (16%)
-- Shipping and clearing costs
-- Lead time (6-12 weeks)
+- Import duty, VAT and levies, plus shipping, insurance and clearing
+- Lead time for manufacture and shipping
 - Risk of damage in transit
-- No local service support
+- Warranty claims go back to the factory abroad
+- Installation, commissioning and service must still be arranged locally
 
 ### Best For
-- Large volume purchases
-- Buyers with technical expertise
-- Companies with import experience
-- Non-critical applications
+- Buyers with import experience and their own engineers
+- Large, planned projects
 
-## Option 3: Used/Refurbished Market
+## Option 3: Used Generators
 
 ### Advantages
-- 40-60% cost savings
-- Immediate availability
-- Proven track record (if well-documented)
+- A lower purchase price for a given size
+- Proven engine types, often with parts widely available in Kenya
+- Available sooner than a factory order
 
 ### Disadvantages
-- Unknown history risk
-- Limited or no warranty
-- Shorter remaining life
-- May need immediate service
+- The condition and service history decide the value
+- Hours already used reduce the life remaining before overhaul
 
 ### Best For
-- Budget-constrained buyers
-- Temporary needs
-- Non-critical backup
-- Buyers with technical knowledge
+- Buyers who check the set carefully, or buy it from a supplier who warrants it
 
-## Price Comparison (20kVA Diesel)
+Every generator we sell, new or used, carries a 2-year warranty.
 
-| Source | Price Range | Warranty | Support |
-|--------|-------------|----------|---------|
-| Established supplier | KES 700-900K | 1-2 years | Full |
-| Direct Import | KES 550-700K | Varies | Limited |
-| Used (Good condition) | KES 350-500K | None | None |
+## Import Taxes
+
+Generating sets are classified under HS heading 8502. Imports pay import duty at the EAC Common External Tariff rate for the exact tariff line, VAT (16%) on the duty-inclusive value, the Import Declaration Fee and the Railway Development Levy. The rates are changed in the EAC Gazette each July and by Kenya's Finance Acts, so get a current landed-cost estimate from a licensed clearing agent, or check the tariff line with KRA, before comparing an import price with a local quotation.
+
+## Comparing Prices
+
+Compare quotations for the same thing:
+- The rating (prime or standby, ISO 8528) in kVA and kW
+- Engine and alternator makes and models
+- What is included: ATS, delivery, installation, commissioning
+- Warranty length, what it covers and who does the work
+- VAT shown separately
 
 ## Procurement Process Tips
 
-### For Institutions/Government
-- Follow procurement guidelines
-- Get minimum 3 quotations
-- Verify supplier registration
-- Check past performance
-- Ensure warranty compliance
+### For Public Bodies
+- Follow the Public Procurement and Asset Disposal Act, 2015 and its Regulations
+- Specify by performance (rating, site conditions, emissions, noise), not by brand
+- Ask for evidence of comparable installations and after-sales capability
+- Include commissioning, training and the warranty in the specification
 
 ### For Businesses
-- Assess total cost of ownership
-- Consider service availability
-- Verify supplier stability
-- Negotiate service contracts
-- Document everything
+- Assess the total cost of ownership, not the purchase price alone
+- Check service availability where the set will be installed
+- Agree the service contract with the purchase
+- Keep every document: data sheets, test reports, warranty
 
 ## Finding Reliable Suppliers
 
 ### Verification Steps
-1. Check company registration (eCitizen)
-2. Verify brand authorization
-3. Visit physical premises
-4. Check references
-5. Review service capability
-6. Assess parts availability
+1. Check the company's registration (Business Registration Service, via eCitizen)
+2. Visit the premises and workshop
+3. Call references for similar installations
+4. Review service capability and response arrangements
+5. Check which parts are held in stock
 
 ### What a trustworthy source looks like
 - Holds genuine parts and quotes part numbers, not descriptions
@@ -2882,21 +2382,26 @@ Understanding your procurement options helps you make the best decision for your
 
 ## Contact Emerson EiMS
 
-For procurement assistance and competitive quotes:
+For procurement support and a formal quotation:
 - Phone: +254 768 860 665 / +254 782 914 717
 - Email: info@emersoneims.com
 - Request: Formal quotation for procurement
 
-Supplied, installed and serviced by our own engineers. Competitive pricing. Full support.
+Supplied, installed and serviced by our own engineers.
     `
   },
   // Article: Generator Servicing Cost in Kenya - SEO Critical
+  // Site truth audit 2026-12-06 (batch 11): content rewritten. Every price in the old article was unsourced: service and
+  // overhaul bands, parts and component prices, labour rates by town, call-out and per-km charges, AMC prices and
+  // "save 15-25%", volume discounts, "genuine parts last 2-3x longer", cost-if-ignored bands, overhaul "every
+  // 15,000-20,000 hours" and "we match or beat competitors". Now explains what decides the cost, with the owner's
+  // policy (cost and turnaround confirmed before work starts; 6-month warranty; first service free on sets we sell).
   {
     id: 'generator-servicing-cost-kenya',
     slug: 'generator-servicing-cost-kenya',
-    title: 'Generator Servicing Cost in Kenya 2025: Complete Price Guide',
-    excerpt: 'How much does generator servicing cost in Kenya? Complete breakdown of maintenance costs, repair prices, and parts costs across Nairobi, Mombasa, and all 47 counties.',
-    description: 'Complete guide to generator servicing costs in Kenya 2025. Routine maintenance KES 15,000-45,000. Major repairs KES 50,000-500,000. Parts prices, labor rates, and money-saving tips from qualified technicians.',
+    title: "Generator Servicing Cost in Kenya: What Decides the Price",
+    excerpt: "What decides the cost of a generator service in Kenya: the maker's schedule, engine size, parts, location and what the inspection finds, and how our written quotations work.",
+    description: "Generator servicing cost in Kenya explained: what a routine and a major service include, what drives the price, how to keep costs down, and our written-quotation policy with a 6-month warranty.",
     category: 'Cost Savings',
     tags: ['generator servicing cost', 'generator maintenance price Kenya', 'diesel generator repair cost', 'generator parts price'],
     date: '2025-03-01',
@@ -2910,160 +2415,90 @@ Supplied, installed and serviced by our own engineers. Competitive pricing. Full
     relatedCounties: ['nairobi', 'mombasa', 'kisumu', 'nakuru', 'uasin-gishu'], // was 'eldoret' (a town; /kenya/eldoret 308s)
     faqs: [
       {
-        question: 'How much does basic generator servicing cost in Kenya?',
-        answer: 'Basic generator servicing in Kenya typically costs KES 15,000-25,000 for small generators (up to 30kVA), KES 25,000-45,000 for medium generators (30-100kVA), and KES 45,000-80,000 for large generators (100kVA+). This includes oil change, filter replacement, and basic inspection.'
+        question: "How much does generator servicing cost in Kenya?",
+        answer: "It depends on the engine, the size of the set, the service level the maker's schedule calls for, the parts, and the site. We quote in writing before any work starts; send us the make, model, kVA, running hours and location for a quotation."
       },
       {
-        question: 'What is included in generator servicing?',
-        answer: 'Standard servicing includes: engine oil change, oil filter replacement, fuel filter replacement, air filter cleaning/replacement, coolant level check, battery inspection, belt tension check, electrical connections tightening, and load bank testing where applicable.'
+        question: "What is included in generator servicing?",
+        answer: "The maker's schedule decides. A routine service on many diesel sets covers the engine oil and filter, fuel filters and water separator, the air filter check, coolant, battery and charger, belts and hoses, a controller check and a run on load with readings recorded."
       },
       {
-        question: 'How often should I service my generator in Kenya?',
-        answer: 'Service your generator every 250-500 running hours or every 6 months, whichever comes first. For standby generators with minimal use, annual servicing is sufficient. In dusty environments, service more frequently.'
+        question: "How often should I service my generator in Kenya?",
+        answer: "At the intervals in the engine maker's schedule, in running hours or months, whichever comes first. Standby sets that run little still need servicing by time. Dusty sites, heat and light loading usually call for the maker's severe-duty schedule."
       },
       {
-        question: 'Why is generator servicing more expensive in Kenya?',
-        answer: 'Generator servicing costs in Kenya reflect: imported genuine parts (shipping and taxes), skilled labor rates, transportation to site for large generators, and specialized diagnostic equipment. However, preventive maintenance saves money by avoiding costly breakdowns.'
+        question: "What warranty comes with a service or repair?",
+        answer: "Repairs and services carry a 6-month warranty. The first service on a generator we sell is free."
       }
     ],
     content: `
-# Generator Servicing Cost in Kenya: Complete 2025 Price Guide
+# Generator Servicing Cost in Kenya: What Decides the Price
 
-Understanding generator servicing costs helps you budget properly and avoid overcharging. This guide provides transparent pricing based on current market rates across Kenya.
+There is no single price for "a generator service". The cost depends on the engine, the size of the set, what the maker's schedule calls for at this service, where the set is, and what the inspection finds. This guide explains each part, so you can read a quotation and compare like with like.
 
-## Quick Cost Summary
+## What Decides the Cost
 
-| Service Type | Small Gen (≤30kVA) | Medium (30-100kVA) | Large (100kVA+) |
-|-------------|-------------------|-------------------|-----------------|
-| Basic Service | KES 15,000-25,000 | KES 25,000-45,000 | KES 45,000-80,000 |
-| Major Service | KES 35,000-60,000 | KES 60,000-120,000 | KES 120,000-250,000 |
-| Overhaul | KES 150,000-300,000 | KES 300,000-600,000 | KES 600,000-1.5M |
+### 1. The service level in the maker's schedule
+Engine makers set what is done at each interval (in running hours, or months for standby sets that run little). A routine service and a major service at a higher-hour interval are very different jobs.
 
-## What's Included in Generator Servicing?
+### 2. The engine and the size of the set
+Oil capacity, the number and type of filters, coolant volume and the time the work takes all rise with engine size. Parts for some makes cost more, or must be ordered in.
 
-### Basic Service (Every 250 Hours or 6 Months)
-- Engine oil change (4-20 liters depending on size)
-- Oil filter replacement
-- Fuel filter replacement
-- Air filter inspection/cleaning
-- Coolant level check
-- Battery terminal cleaning
-- Visual inspection
-- Run test
+### 3. Parts: genuine or equivalent
+Genuine parts, or parts that meet the maker's specification, cost more than unknown equivalents and protect the engine and any warranty. Our spare-parts catalogue shows current prices for parts we hold in stock.
 
-**Typical Cost:** KES 15,000 - 45,000
+### 4. Location and access
+Travel to the site, and access to the set (a rooftop, a basement plant room), affect the labour time.
 
-### Major Service (Every 500-1000 Hours or Annually)
-Everything in basic service PLUS:
-- Air filter replacement
-- Fuel injector cleaning
-- Valve adjustment check
-- Compression test
+### 5. What the inspection finds
+Worn belts, leaking hoses, a weak battery or a fault found on the load test add parts and labour. We report them and price them before doing the work.
+
+## What a Routine Service Usually Includes
+
+The maker's schedule decides; a routine service on many diesel sets covers:
+- Engine oil and oil filter change
+- Fuel filter(s) and water separator
+- Air filter check or replacement (by the restriction indicator or the schedule)
+- Coolant level and condition
+- Battery, charger and terminals
+- Belts and hoses
+- Leak and visual inspection
+- Controller check: alarms, protections and fault log
+- A run on load, with readings recorded
+
+## Major Work
+
+At higher-hour intervals, or when tests show it is needed:
+- Valve clearance adjustment
+- Injector testing or service
+- Coolant change
+- Alternator insulation test and inspection
 - Load bank test
-- Alternator inspection
-- Control panel diagnostics
-- Coolant flush (if due)
+- Engine overhaul, at the end of the engine's life before overhaul or after a failure
 
-**Typical Cost:** KES 35,000 - 120,000
+An overhaul is quoted only after the engine is inspected and the extent of the wear is known.
 
-### Overhaul (Every 15,000-20,000 Hours)
-Complete engine rebuild including:
-- Piston and ring replacement
-- Bearing replacement
-- Head gasket replacement
-- Injector overhaul
-- Turbocharger service
-- Alternator rewinding if needed
-- Complete testing
+## How Our Pricing Works
 
-**Typical Cost:** KES 150,000 - 1,500,000+
+- **Written quotation first.** We confirm the cost and the turnaround time with you before any work starts.
+- **Findings priced before they are fixed.** Anything found during the service is reported and priced; nothing extra is done without your approval.
+- **Warranty.** Repairs and services carry a 6-month warranty, and the first service on a generator we sell is free.
+- **Maintenance contracts.** Quoted per set and site: visit frequency, what is included and the price are agreed in writing.
 
-## Common Parts Costs in Kenya
+## How to Keep Servicing Costs Down
 
-### Filters
-| Part | Price Range (KES) |
-|------|------------------|
-| Oil Filter | 1,500 - 8,000 |
-| Fuel Filter | 2,000 - 12,000 |
-| Air Filter | 3,000 - 25,000 |
-| Coolant Filter | 2,500 - 15,000 |
-
-### Consumables
-| Item | Price Range (KES) |
-|------|------------------|
-| Engine Oil (per liter) | 800 - 1,500 |
-| Coolant (per liter) | 500 - 1,200 |
-| Battery (12V) | 15,000 - 45,000 |
-| Drive Belt | 3,000 - 15,000 |
-
-### Major Components
-| Component | Price Range (KES) |
-|-----------|------------------|
-| Starter Motor | 25,000 - 80,000 |
-| Alternator | 80,000 - 350,000 |
-| Radiator | 45,000 - 200,000 |
-| Fuel Pump | 35,000 - 150,000 |
-| Injector Set | 60,000 - 250,000 |
-| Control Panel | 80,000 - 500,000 |
-
-## Labor Rates in Kenya
-
-### By Location
-- **Nairobi CBD/Industrial Area:** KES 2,500-4,000/hour
-- **Nairobi Suburbs:** KES 2,000-3,500/hour
-- **Mombasa:** KES 2,000-3,500/hour
-- **Kisumu/Nakuru:** KES 1,800-3,000/hour
-- **Other Counties:** KES 1,500-2,500/hour + transport
-
-### Call-Out Charges
-- **Within Nairobi:** KES 3,000-5,000
-- **Outside Nairobi (per km):** KES 50-80
-- **Emergency (after hours):** +50-100% surcharge
-
-## How to Save on Generator Servicing
-
-### 1. Annual Maintenance Contracts (AMC)
-Save 15-25% with annual contracts:
-- **Small Generator AMC:** KES 60,000-100,000/year
-- **Medium Generator AMC:** KES 120,000-200,000/year
-- **Large Generator AMC:** KES 200,000-400,000/year
-
-Benefits:
-- Priority response
-- Fixed pricing
-- Genuine parts guaranteed
-- Records maintained
-
-### 2. Bundle Services
-Service multiple generators together for volume discounts (10-20% savings).
-
-### 3. Preventive Maintenance
-Regular maintenance prevents expensive repairs:
-- Neglected generator: KES 500,000+ in repairs
-- Well-maintained: KES 100,000/year in servicing
-
-### 4. Use Genuine Parts
-While cheaper alternatives exist, genuine parts:
-- Last 2-3x longer
-- Maintain warranty
-- Prevent secondary damage
-- Better resale value
-
-## Warning Signs: When to Service Immediately
-
-**Don't ignore these - they lead to expensive repairs:**
-1. Black smoke → KES 50,000-150,000 if ignored
-2. Hard starting → KES 30,000-100,000 if ignored
-3. Low power output → KES 80,000-200,000 if ignored
-4. Unusual noises → KES 100,000-500,000 if ignored
-5. Oil leaks → KES 20,000-100,000 if ignored
+1. **Service on schedule.** Oil, filters and a check cost far less than the damage they prevent.
+2. **Keep fuel clean.** Water and dirt in fuel damage injectors and the injection pump.
+3. **Exercise standby sets on load.** Long idling and light loading cause wet stacking and carbon build-up.
+4. **Act on warning signs early:** black smoke, hard starting, low power, new noises and leaks all get more expensive the longer they run.
+5. **Keep records.** A service log lets the technician see what is due and what is changing.
 
 ## Get a Quote from Emerson EiMS
 
 ### Why Choose Us?
-- **Transparent pricing** - No hidden costs
-- **Genuine parts** - Full warranty
-- **Specialist technicians** - Experienced across all major brands
+- **Written quotations** before work starts
+- **Genuine parts** or parts to the maker's specification
+- **Experience across all major makes**
 - **All 47 counties** - Kenya-wide coverage
 - **24/7 emergency** - under 4 hours in the Nairobi metro
 
@@ -3072,25 +2507,27 @@ While cheaper alternatives exist, genuine parts:
 - **WhatsApp:** +254 768 860 665
 - **Email:** info@emersoneims.com
 
-### What We Need for Accurate Quote
-1. Generator brand and model
+### What We Need for an Accurate Quote
+1. Generator make and model
 2. kVA rating
 3. Running hours
 4. Last service date
 5. Any current issues
 6. Location
-
-**Request your free quote today - we match or beat competitors on genuine parts!**
     `
   },
 
   // Article 16: Generator altitude derating in Kenya
+  // Site truth audit 2026-12-06 (batch 11): the earlier table contradicted its own rule ("3-4% per 300 m above 1,000 m" but
+  // Nairobi ~5.5% and Eldoret ~7.7%; the rule gives ~9% and ~13%). Rewritten: air pressure per town from the standard
+  // atmosphere against the ISO 8528 reference (100 kPa, 25 degC), the rule applied consistently and labelled as an
+  // illustration, and the maker's derate curve as the figure to size with.
   {
     id: 'generator-altitude-derating-kenya',
     slug: 'generator-altitude-derating-kenya',
     title: 'Why Your Generator Loses Power in Nairobi & Eldoret: Altitude Derating Explained',
-    excerpt: 'A "100 kVA" generator delivered to Eldoret can be a real 92 kVA machine. Here is the altitude and temperature derating maths every Kenyan buyer should know — before they overload a set that was never the size they paid for.',
-    description: 'Generator altitude derating in Kenya explained: why diesel sets lose 3-4% output per 300m above 1000m, a derate table for Nairobi, Nakuru, Eldoret and the coast, the formula, and how to size correctly. From Emerson EiMS.',
+    excerpt: "Thin air on the Kenyan plateau can cut a generator's usable output below its nameplate. Here is how much thinner the air is in each town, what a typical derate rule gives, and why the engine maker's curve is the figure to size with.",
+    description: "Generator altitude derating in Kenya explained: air pressure in Nairobi, Nakuru, Eldoret, Kisumu and the coast against the ISO 8528 reference, an illustrative derate table, temperature effects and how to size correctly.",
     category: 'Buying Guide',
     tags: ['generator sizing', 'altitude derating', 'diesel generator', 'Kenya', 'kVA'],
     date: '2026-06-13',
@@ -3103,73 +2540,87 @@ While cheaper alternatives exist, genuine parts:
     relatedCounties: ['nairobi', 'nakuru', 'uasin-gishu'],
     faqs: [
       {
-        question: 'How much power does a generator lose at altitude in Kenya?',
-        answer: 'As a rule of thumb a naturally-aspirated diesel engine loses about 3-4% of its rated output for every 300 m above 1,000 m, plus roughly 1-2% for every 5-6 degC above the rating reference temperature. At Nairobi (~1,795 m) that is about 5-6%; at Eldoret (~2,100 m) about 7-8%. Turbocharged engines tolerate altitude better but are not immune.'
+        question: "How much power does a generator lose at altitude in Kenya?",
+        answer: "It depends on the engine. At Nairobi the air pressure is about 81.5 kPa, 82% of the 100 kPa ISO 8528 reference. A rule often quoted for naturally aspirated engines (3.5% per 300 m above 1,000 m) gives about 9% less output there, while a turbocharged set with a high altitude rating may lose nothing. Size from the engine maker's derate curve for your site."
       },
       {
-        question: 'Does this mean I should always buy a bigger generator?',
-        answer: 'Not blindly. You should size against the site-corrected rating for your altitude and worst-case temperature, after a proper load study. Oversizing wastes fuel and causes wet stacking; the right answer is the correct size for your real, derated conditions — not simply "the next model up".'
+        question: "Does this mean I should always buy a bigger generator?",
+        answer: "Not blindly. Size against the site-corrected rating for your altitude and worst-case temperature, after a proper load study. Oversizing wastes fuel and causes wet stacking; the right answer is the correct size for your real load at your site's derated output."
       },
       {
-        question: 'Is altitude a problem at the coast (Mombasa, Diani)?',
-        answer: 'No — the coast is near sea level, so altitude derating is negligible. There the derate is driven by high ambient temperature and salt-laden humidity, which also dictate the corrosion-protection specification.'
+        question: "Is altitude a problem at the coast (Mombasa, Diani)?",
+        answer: "No. The coast is near sea level, so altitude derating is negligible. There the derate is driven by high air temperature, and the salt-laden air dictates the corrosion protection."
       }
     ],
     content: `
-## The mistake that overloads "oversized" generators
+## Why Altitude Matters
 
-Most generators sold in Kenya are rated at the international reference condition of sea level and 25-40 degC. The trouble is that almost nobody in this country operates there. A diesel engine breathes air, and the thinner air of the Kenyan plateau carries less oxygen, so the engine simply makes less power.
+A diesel engine burns fuel with the oxygen in the air it draws in. Higher up, the air is thinner, so each cylinder-full holds less oxygen. ISO 8528 rates generating sets at reference conditions of 100 kPa air pressure and 25 degC; most of Kenya's plateau is well above that altitude.
 
-The result is a quiet, expensive surprise: a factory buys a "100 kVA" set, installs it in Eldoret, and then cannot understand why it trips on overload every time the compressors and chillers run together. The capacity was never there. It was de-rated away by physics the supplier ignored.
+## How Much Thinner Is the Air?
 
-## The derating rule of thumb
+Using the standard atmosphere, the air pressure at each town compared with the 100 kPa reference is:
 
-For a naturally-aspirated diesel engine:
-
-- **Altitude:** lose roughly **3-4% of rated output for every 300 m above 1,000 m**.
-- **Temperature:** lose a further **~1-2% for every 5-6 degC above the reference** (often 25-40 degC).
-
-A useful approximation of the usable power at your site is:
-
-**P_site ≈ P_rated × (1 − altitude_derate) × (1 − temperature_derate)**
-
-Worked example — a 100 kVA set in Eldoret (~2,100 m, 30 degC): altitude loss ≈ 7.7%, temperature loss ≈ 1%, so usable output ≈ 100 × 0.923 × 0.99 ≈ **91 kVA**, before any canopy airflow restriction.
-
-## Derate across major Kenyan towns
-
-| Location | Elevation | Approx. altitude derate | A 100 kVA set delivers ≈ |
+| Location | Elevation | Air pressure | Share of reference |
 |---|---|---|---|
-| Mombasa / Diani | ~15 m | 0% | 100 kVA |
-| Kisumu | ~1,130 m | ~1% | 99 kVA |
-| Nairobi | ~1,795 m | ~5.5% | 94 kVA |
-| Nakuru | ~1,850 m | ~6% | 94 kVA |
-| Nyeri | ~1,750 m | ~5% | 95 kVA |
-| Eldoret | ~2,100 m | ~7.7% | 92 kVA |
+| Mombasa / Diani | ~15 m | 101.1 kPa | 101% |
+| Kisumu | ~1,130 m | 88.5 kPa | 89% |
+| Nyeri | ~1,750 m | 82.0 kPa | 82% |
+| Nairobi | ~1,795 m | 81.5 kPa | 82% |
+| Nakuru | ~1,850 m | 81.0 kPa | 81% |
+| Eldoret | ~2,100 m | 78.5 kPa | 79% |
 
-(Indicative, naturally-aspirated diesel. Turbocharged engines lose less; always confirm against the engine manufacturer's derate curve.)
+An engine does not lose power in direct proportion, because it is rated with some excess air in hand. How much output it actually loses depends on the engine: naturally aspirated engines lose the most; turbocharged and after-cooled engines lose much less, and many are rated for full output up to a stated altitude.
 
-## How to size correctly for Kenyan conditions
+## The Maker's Derate Curve Decides
 
-1. **Do a load study first.** Size in kW against your real demand profile, including the largest motor that can start while everything else runs.
-2. **Apply the site correction.** Use the altitude and worst-case radiator air-on temperature (not shade temperature) for your location.
-3. **Allow for the canopy.** An acoustic enclosure with restricted airflow adds its own small derate.
-4. **Then choose the rating** (standby / prime / continuous per ISO 8528) that matches your duty.
+Every engine maker publishes the altitude and temperature at which the set gives full output and the derate above them. That curve is the only figure to size with. Ask for it with the quotation, for your altitude and your hottest air-on temperature at the radiator.
 
-## The bottom line
+## Illustration: What a Typical Rule Gives
 
-A generator's brochure kVA is a sea-level promise. In Nairobi, Nakuru or Eldoret the machine you actually own is several percent smaller — and that gap is exactly the margin that disappears on the hottest afternoon when your heaviest loads coincide.
+A rule often quoted for naturally aspirated engines is about 3.5% of output for every 300 m above 1,000 m. Applied consistently, it gives:
 
-**Send us your location, altitude and largest motors and we will return a site-corrected sizing — free, and in writing. Call +254 768 860 665 or +254 782 914 717.**
+| Location | Derate by this rule | A 100 kVA set delivers about |
+|---|---|---|
+| Mombasa / Diani | 0% | 100 kVA |
+| Kisumu | 1.5% | 98.5 kVA |
+| Nyeri | 8.8% | 91.2 kVA |
+| Nairobi | 9.3% | 90.7 kVA |
+| Nakuru | 9.9% | 90.1 kVA |
+| Eldoret | 12.8% | 87.2 kVA |
+
+(Derate = (elevation - 1,000) / 300 x 3.5%.) A turbocharged set with a high altitude rating may lose nothing at Nairobi, which is exactly why the maker's figure, not a rule, must be used.
+
+## Temperature Adds to It
+
+Hot air is also thinner. Above the maker's reference temperature, output falls further; in hot plant rooms and at the coast this often matters more than altitude. Use the air temperature entering the radiator on the hottest afternoon, not the shade temperature.
+
+## How to Size Correctly
+
+1. **Do a load study first.** Size in kW against your real demand, including the largest motor that can start while everything else runs.
+2. **Apply the site correction** from the maker's derate curve for your altitude and air-on temperature.
+3. **Allow for the enclosure.** An acoustic canopy that restricts airflow raises the air-on temperature.
+4. **Choose the rating** (standby, prime or continuous per ISO 8528) that matches your duty.
+
+## The Bottom Line
+
+The nameplate kVA applies at reference conditions. On the Kenyan plateau the usable output can be lower, by an amount only the engine maker's curve can tell you. Size from that figure and you will not run out of capacity on the hottest afternoon.
+
+**Send us your location, altitude and largest motors and we will return a site-corrected sizing in writing with your quotation. Call +254 768 860 665 or +254 782 914 717.**
     `
   },
 
   // Article 17: True cost per kWh — solar vs diesel vs grid
+  // Site truth audit 2026-12-06 (batch 11): content rewritten. Removed unsourced "solar KSh 8-15/kWh", "diesel 40-55",
+  // "grid ~25-30", "payback 3-5 years", "hybrid cuts diesel 40-70%", "5.0-6.0 peak sun hours", "free" modelling, and
+  // "25% load burns nearly twice the fuel per kWh of 80%" (the HOMER curve gives 0.41 vs 0.31 L/kWh, about 1.3x).
+  // Diesel now worked from the HOMER curve; grid from the sourced KPLC SC3 figure; solar as a method.
   {
     id: 'true-cost-per-kwh-kenya',
     slug: 'true-cost-per-kwh-kenya',
-    title: 'Solar vs Diesel vs Grid: The True Cost per kWh in Kenya (2026)',
-    excerpt: 'Diesel generation costs roughly KSh 40-55 per kWh; commercial grid power is far less; well-designed solar lands around KSh 8-15. Here is the maths behind those numbers — and why it changes how you should power your business.',
-    description: 'A clear cost-per-kWh comparison of solar PV, diesel generators and grid electricity for Kenyan businesses in 2026, with the formulas, assumptions and the case for solar-plus-generator hybrids. From Emerson EiMS.',
+    title: "Solar vs Diesel vs Grid: The True Cost per kWh in Kenya",
+    excerpt: "How to compare diesel, grid and solar on cost per kWh: diesel worked from the fuel curve (about KES 54 per kWh in fuel at an example KES 170 a litre), the all-in KPLC rate, and the levelised cost method for solar.",
+    description: "Cost per kWh of diesel generators, Kenya Power grid supply and solar PV for Kenyan businesses: worked diesel figures from the HOMER fuel curve, the all-in grid tariff, and how to calculate solar levelised cost.",
     category: 'Cost Savings',
     tags: ['cost per kWh', 'solar Kenya', 'diesel generator', 'energy cost', 'LCOE'],
     date: '2026-06-13',
@@ -3182,65 +2633,73 @@ A generator's brochure kVA is a sea-level promise. In Nairobi, Nakuru or Eldoret
     relatedCounties: ['nairobi', 'mombasa', 'nakuru'],
     faqs: [
       {
-        question: 'How much does it cost to generate a kWh with a diesel generator in Kenya?',
-        answer: 'Once you include fuel (around KSh 165/litre), oil and maintenance, diesel generation typically costs KSh 40-55 per kWh — and more at light load, where engines burn far more fuel per useful unit. That is why a generator should be backup, not your main daytime supply.'
+        question: "How much does it cost to generate a kWh with a diesel generator in Kenya?",
+        answer: "At 75% load a diesel set uses about 0.32 litres per kWh (HOMER linear fuel curve), so at KES 170 a litre (example price) fuel alone is about KES 54 per kWh. At light load it is more: about 0.41 L/kWh at 25% load. Oil, filters, servicing and the eventual overhaul come on top."
       },
       {
-        question: 'Is solar really cheaper per kWh than the grid in Kenya?',
-        answer: 'Over a 25-year life, a well-designed solar PV system delivers electricity at roughly KSh 8-15 per kWh (its levelised cost), which is below typical commercial grid tariffs and far below diesel. The catch is upfront capital — but for daytime-heavy commercial loads the payback is often 3-5 years.'
+        question: "Is solar really cheaper per kWh than the grid in Kenya?",
+        answer: "Work it out for your site: levelised cost = (installed cost + maintenance + inverter and battery replacements) divided by the lifetime kWh you will actually use. Compare that with your all-in grid price (total bill / kWh); for a small-commercial customer in the top KPLC band it was about KES 29.73 per kWh in November 2026."
       },
       {
-        question: 'Should I replace my generator with solar?',
-        answer: 'Usually you pair them. Solar carries the cheap daytime load, the generator becomes true backup for outages and night peaks, and a battery bridges where the tariff justifies it. This hybrid approach commonly cuts a site\'s diesel bill by 40-70% while keeping full resilience.'
+        question: "Should I replace my generator with solar?",
+        answer: "Usually you combine them. Solar cuts daytime grid and generator kWh; the generator stays for long outages and night loads, running fewer hours. How much diesel that saves depends on when your outages happen and how much of your load is in daylight; model it from your outage log and bills."
       }
     ],
     content: `
-## Why "cost per kWh" is the only fair comparison
+## Why Cost per kWh Is the Fair Comparison
 
-Comparing a generator's price to a solar system's price tells you almost nothing — they buy different things, over different lifespans. The honest comparison is **cost per kilowatt-hour (kWh)** delivered over the life of the system, including fuel and maintenance. That single number reframes the whole energy decision.
+Comparing a generator's price with a solar system's price tells you little: they buy different things over different lives. The fair comparison is the **cost per kilowatt-hour (kWh)** delivered, including fuel, maintenance and replacements.
 
-## Diesel generation: KSh 40-55 per kWh
+## Diesel Generation
 
-A modern diesel set burns roughly **0.25-0.30 litres of diesel per kWh at full load** — and significantly more at light load, because the engine still has fixed friction and pumping losses to overcome. A set idling at 25% load can burn nearly twice as much fuel per useful kWh as the same set at 80%.
+Fuel use is close to a straight line in the load. The HOMER Energy manual's linear fuel curve (its own 50 kW example) uses **0.273 L/h per kW of output plus 0.033 L/h per kW of rated capacity**. Litres per kWh therefore rise as the load falls:
 
-**Cost per kWh ≈ (litres/hour × fuel price) ÷ kW delivered + maintenance share.**
-
-At 75% load on a 100 kVA set burning ~17 L/h, with diesel near KSh 165/litre: 17 × 165 ÷ 60 kW ≈ **KSh 47/kWh** before maintenance. That is the real cost of "just running the generator" as primary power — and it is why the cheapest kWh is the one you never generate on diesel.
-
-## Grid electricity: cheaper, but not always there
-
-Commercial grid tariffs in Kenya sit well below diesel per kWh, which is why the grid should carry base load wherever it is reliable. The problem is reliability — outages and voltage events push businesses onto expensive diesel exactly when they can least afford the disruption.
-
-## Solar PV: KSh 8-15 per kWh over its life
-
-A well-built solar system in Kenya's strong sun (5.0-6.0 peak sun hours across most of the country) delivers electricity at a **levelised cost of roughly KSh 8-15 per kWh over 25 years**. After payback, the marginal cost of a solar kWh is essentially zero.
-
-**Levelised cost ≈ total lifetime cost ÷ total lifetime kWh generated.**
-
-Indicative cost per kWh (lifetime levelised):
-
-| Source | Approx. KSh/kWh |
+| Load on the set | Litres per kWh |
 |---|---|
-| Solar PV (well designed) | 8-15 |
-| Grid (commercial) | ~25-30 |
-| Diesel generator | 40-55 |
+| 100% | 0.31 |
+| 80% | 0.31 |
+| 25% | 0.41 |
 
-## The winning architecture: solar + generator hybrid
+At 25% load the set burns about 30% more fuel per kWh than at 80%, and long light-load running also causes wet stacking.
 
-For most Kenyan businesses the answer is not one source but the right mix:
+**Worked example:** a 100 kVA set (80 kW at 0.8 power factor) carrying 60 kW (75%):
+- Fuel = 0.273 x 60 + 0.033 x 80 = 19.0 L/h, or 0.317 L/kWh
+- At KES 170 per litre (example price; EPRA sets pump prices monthly): 19.0 x 170 / 60 = **about KES 54 per kWh in fuel alone**
+- Add oil, filters, servicing and the eventual overhaul on top
 
-- **Solar** carries the cheap daytime base load.
-- **Grid** supplements where reliable.
-- **A correctly sized generator** becomes genuine backup for outages and night peaks — running far fewer hours, so its fuel bill collapses.
-- **Battery storage** is added where the tariff and outage profile justify it.
+Use the maker's data-sheet consumption for your set and today's pump price.
 
-This hybrid commonly cuts a site's diesel spend by **40-70%** while keeping full resilience — the diesel you do not burn is the cheapest saving of all.
+## Grid Electricity
 
-## The bottom line
+A small-commercial customer in the top KPLC band paid about **KES 29.73 per kWh** all-in as at November 2026: the 20.18 energy charge plus fuel cost, forex, levies and 16% VAT. Commercial and industrial (CI) tariffs have a lower energy charge plus a monthly demand charge per kVA, so the all-in figure depends on your load factor; work it out from your own bill (total paid / kWh).
 
-Treat your generator as insurance, not as your power station. Put your base load on the cheapest reliable kWh — increasingly your own solar — and size the generator to cover the gaps.
+On these figures the grid is far cheaper per kWh than diesel. The grid's weakness is outages, not price.
 
-**Send us your last 12 utility bills and your location and we will model your real cost per kWh and a solar-plus-generator option with payback — free. Call +254 768 860 665 or +254 782 914 717.**
+## Solar PV
+
+Once installed, a solar kWh has almost no running cost. Its true cost is the levelised cost:
+
+**Levelised cost per kWh = (installed cost + lifetime maintenance + inverter and battery replacements) / lifetime kWh used**
+
+**Lifetime kWh = array kWp x specific yield (kWh per kWp per year) x years x a factor for panel degradation**
+
+Get the specific yield for your site from the free Global Solar Atlas, the installed cost from a written quotation, and the degradation rate and replacement intervals from the data sheets. Count only the kWh you actually use (or export under net metering); energy wasted when batteries are full has no value.
+
+## Combining the Sources
+
+For most Kenyan businesses the answer is a mix:
+- **Grid** carries the load wherever it is available
+- **Solar** cuts grid and generator kWh during the day
+- **Batteries** where the outage pattern or the tariff justifies them
+- **A correctly sized generator** for long outages, running far fewer hours
+
+How much diesel this saves depends on when your outages happen and how much of your load is in daylight hours; model it from your own outage log and bills.
+
+## The Bottom Line
+
+Treat the generator as insurance for outages, not your power station. Put your load on the cheapest reliable kWh, and work the comparison with your own bills, your outage log and written quotations.
+
+**Send us your last 12 utility bills, your outage log and your location, and we will model your cost per kWh and a solar-plus-generator option with its payback. Call +254 768 860 665 or +254 782 914 717.**
     `
   },
 
@@ -3306,7 +2765,7 @@ If the autonomy you need runs to hours rather than minutes, the honest answer is
 | Line-interactive | 2-6 ms | Voltage regulation | Networks, CCTV, POS |
 | Online double-conversion | 0 ms | Full (voltage + frequency) | Servers, medical, PLC, lab |
 
-Much of Kenya's grid is not just outage-prone but *dirty* — sags, spikes and frequency wander that age sensitive electronics. For anything critical, online double-conversion is the safe choice because the load is fully isolated from the incoming supply.
+Many sites see more than outages: voltage sags, spikes and frequency wander that age sensitive electronics. For anything critical, online double-conversion is the safe choice because the load is fully isolated from the incoming supply.
 
 ## Redundancy for the things that cannot fail
 
@@ -3325,8 +2784,8 @@ Size on watts, respect the battery's non-linear runtime, choose the topology you
     id: 'power-factor-correction-kenya',
     slug: 'power-factor-correction-kenya',
     title: 'Power Factor Correction in Kenya: How to Cut Your KPLC Bill',
-    excerpt: 'If your KPLC bill carries a reactive-power penalty, a capacitor bank can pay for itself within a year. Here is what power factor is, how the penalty works, and the maths for sizing the correction.',
-    description: 'Power factor correction for Kenyan businesses: what power factor is, how the KPLC reactive-energy penalty works, the kVAr sizing formula, detuned banks for sites with harmonics, and typical payback. From Emerson EiMS.',
+    excerpt: 'If your KPLC bill carries a power factor surcharge, a correctly sized capacitor bank removes it. Here is what power factor is, how the surcharge works, how to size the correction and how to work out the payback.',
+    description: 'Power factor correction for Kenyan businesses: what power factor is, how the KPLC reactive-energy penalty works, the kVAr sizing formula, detuned banks for sites with harmonics, and how to work out the payback. From Emerson EiMS.',
     category: 'Cost Savings',
     tags: ['power factor', 'capacitor bank', 'KPLC bill', 'energy cost', 'Kenya'],
     date: '2026-06-13',
@@ -3340,11 +2799,11 @@ Size on watts, respect the battery's non-linear runtime, choose the topology you
     faqs: [
       {
         question: 'What is a good power factor for a business in Kenya?',
-        answer: 'Aim for 0.95 or better. Many industrial sites full of motors run at 0.7-0.8, which draws excess reactive current and attracts a KPLC reactive-energy charge. Correcting to ~0.95 typically removes the penalty and frees up transformer and cable capacity.'
+        answer: 'Aim for 0.95 or better. Sites with many lightly loaded induction motors can run well below 0.9, which draws extra current and, for customers billed for demand, attracts the KPLC power factor surcharge that applies below 0.9. Correcting to about 0.95 removes the surcharge with a margin and frees transformer and cable capacity.'
       },
       {
         question: 'How quickly does power factor correction pay for itself?',
-        answer: 'On a site that is currently being penalised, an automatic capacitor bank often pays back within 12 months purely on the avoided reactive-energy charge — before counting the freed capacity and reduced losses.'
+        answer: 'Divide the installed cost of the bank by the surcharge you pay in a year (it is shown on your bill). Where the surcharge is large, the payback can be short; the freed capacity and lower cable losses come on top.'
       },
       {
         question: 'Can capacitors cause problems with VFDs?',
@@ -3356,11 +2815,11 @@ Size on watts, respect the battery's non-linear runtime, choose the topology you
 
 Motors, transformers and fluorescent gear draw two kinds of current: the **real** current that does useful work (kW) and the **reactive** current that builds the magnetic fields they need but does no work (kVAr). Together they make the **apparent** current the supply must actually carry (kVA). **Power factor** is the ratio of useful to total — kW ÷ kVA — and a low power factor means you are drawing a lot of reactive current for not much useful output.
 
-A site full of induction motors can sit at a power factor of 0.7-0.8. That reactive current still heats your cables, loads your transformer and travels back to KPLC — who charge you for it.
+A site full of lightly loaded induction motors can sit well below 0.9. That reactive current still heats your cables, loads your transformer and travels back to KPLC — who charge you for it.
 
 ## How the KPLC penalty works
 
-Kenya Power meters reactive energy and applies a **reactive-power charge** when your power factor falls below a threshold. The poorer your power factor, the bigger the penalty line on your bill. Many businesses pay this every month without realising it is both avoidable and a symptom of wasted capacity.
+For customers billed for demand, Kenya Power applies a **power factor surcharge** when the average power factor falls below 0.9, set in the EPRA-approved tariff schedule. The poorer the power factor, the bigger the surcharge line on your bill. Many businesses pay this every month without realising it is both avoidable and a symptom of wasted capacity.
 
 ## The fix: a capacitor bank
 
@@ -3384,7 +2843,7 @@ On modern sites with VFDs, UPS rectifiers and lots of electronics, plain capacit
 
 ## The bottom line
 
-If your KPLC bill shows a reactive-power charge, you are paying a penalty that a correctly sized capacitor bank usually eliminates within a year — while making your whole installation run cooler and freeing capacity for growth.
+If your KPLC bill shows a power factor surcharge, a correctly sized capacitor bank removes it, and the payback is simply the bank's installed cost divided by the surcharge you pay in a year. It also makes the installation run cooler and frees capacity for growth.
 
 **Send us a recent KPLC bill and we will tell you whether you are being penalised and size the correction. Call +254 768 860 665 or +254 782 914 717.**
     `
@@ -3498,7 +2957,7 @@ Test first, size to the yield, calculate the real head, match the duty point, an
     content: `
 ## Why transmit high and use low
 
-Power is voltage times current, but the losses in a cable rise with the **square of the current**. Push the same power at a higher voltage and the current — and therefore the loss and the conductor size — falls dramatically. That is why Kenya's grid steps up to 220kV and 400kV for transmission, distributes at 33kV and 11kV, and only drops to 415/240V at the customer transformer.
+Power is voltage times current, but the losses in a cable rise with the **square of the current**. Push the same power at a higher voltage and the current — and therefore the loss and the conductor size — falls dramatically. That is why Kenya's grid steps up to 132kV, 220kV and 400kV for transmission, distributes at 33kV and 11kV, and only drops to 415/240V at the customer transformer.
 
 ## The signs you have outgrown LV
 
@@ -3518,7 +2977,7 @@ A transformer has two loss streams:
 - **Iron (no-load) losses** — present every second it is energised, magnetising the core, whether or not it serves any load.
 - **Copper (load) losses** — rise with the square of the load current.
 
-A transformer is most efficient where these two are roughly equal, usually around 40-60% of rating. Grossly oversizing it wastes money continuously through standing iron loss; undersizing it overheats and shortens its life. The efficiency at a load fraction x is:
+A transformer is most efficient where these two are equal, at the load fraction x = square root of (P_iron / P_cu); for modern low-loss distribution transformers that is often between about 30% and 50% of rating. Grossly oversizing it wastes money continuously through standing iron loss; undersizing it overheats and shortens its life. The efficiency at a load fraction x is:
 
 **η = (x·S·PF) ÷ (x·S·PF + P_iron + x²·P_cu)**
 
@@ -3589,6 +3048,8 @@ Comparing battery prices by their kWh rating is misleading, because you cannot u
 | Sealed AGM / gel | ~50% | 600-1,200 | Maintenance-free standby (UPS) |
 | LiFePO4 (LFP) | 80-90% | 3,000-6,000 | Daily solar cycling, best lifetime cost |
 | NMC lithium | 80-90% | 2,000-4,000 | Compact, weight-sensitive sites |
+
+Cycle figures are typical data-sheet ranges at the depth of discharge shown; use the data sheet of the battery you are offered, which states its own cycle life, temperature and test conditions.
 
 For a system that charges and discharges every single day (solar self-consumption), those cycle numbers translate directly into years of service — and lithium wins decisively.
 
