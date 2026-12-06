@@ -41,7 +41,7 @@ const FAQS: GuideFaq[] = [
   },
   {
     q: 'Which codes do the calculators follow?',
-    a: 'Each result names its clause: ASCE 7-22 and EN 1991-1-4 for wind, ASCE 7-22 and EN 1998-1 for seismic loads, EN 1992-1-1 for concrete, EN 1993-1-8 for bolts, EN 1997-1 for bearing and sliding, EN 12354-1 Annex B for sound insulation, BS EN ISO 6946 for U-values, BRE Digest 310 for daylight, IBC 2021 for egress and ASHRAE 62.1 for ventilation. The suite does not quote a Kenyan building code: check the code and approvals that apply to your project with the county.',
+    a: 'Each result names its clause: ASCE 7-22 and EN 1991-1-4 for wind, ASCE 7-22 and EN 1998-1 for seismic loads, EN 1992-1-1 for concrete, EN 1993-1-8 for bolts, EN 1997-1 for bearing and sliding, EN 12354-1 Annex B for sound insulation, BS EN ISO 6946 for U-values, BRE Digest 310 for daylight, IBC 2021 for egress and ASHRAE 62.1 for ventilation. Structural design in Kenya is to the KS EN Eurocodes under the National Building Code 2024 (Legal Notice 47 of 2024). Results use the EN recommended values or UK National Annex values, as each result states: check the Kenya National Annex, and the approvals that apply to your project with the county.',
   },
   {
     q: 'Why does a calculator refuse to give an answer?',
@@ -96,7 +96,7 @@ export default function BuildingSuiteGuide() {
           cols={2}
           items={[
             { title: 'Peak runoff and time of concentration', text: 'Peak flow by the rational method, Q = C·i·A / 360 (m³/s, with i in mm/h and A in hectares), time of concentration by Kirpich, Tc = 0.0195·L^0.77·S^−0.385 minutes, and a table of typical runoff coefficients by surface.' },
-            { title: 'Detention storage', text: 'Preliminary storage volume by the modified rational method, V = 60·[Qi·Td − Qo·(Td + Tc)/2], for one storm or several durations to find the critical one. The outlet still has to be checked by routing before construction.' },
+            { title: 'Detention storage', text: 'Preliminary storage volume by the modified rational method, V = 60·[Qi·Td − Qo·(Td + Tc)/2] (Iowa SUDAS Design Manual §2G-1, Eq. 2G-1.02), for one storm or several durations to find the critical one. Applicability limits vary by manual (SUDAS: sites of about 2 ha or less). The outlet still has to be checked by routing before construction.' },
           ]}
         />
       </GuideSection>
