@@ -91,7 +91,11 @@ const repairHubs = new Set(
  * directory per hub, so an empty directory listing is expected and is NOT the
  * same as "no hubs exist". Fall back to the hub ids in the data.
  */
-if (repairHubs.size === 0) {
+// 2026-12-07: always merge the data hub ids. r11 added two real directories
+// (cable-sizing, measurements), so the directory set was no longer empty, the
+// fallback never ran, and every data-driven /repair-centre/<hub> link was reported
+// as missing (gate rc-c01948f3). Both kinds of hub page exist side by side.
+{
   for (const f of ['lib/repair-centre/index.ts']) {
     if (existsSync(join(ROOT, f))) {
       for (const m of read(f).matchAll(/(?:slug|id):\s*'([a-z0-9-]+)'/g)) repairHubs.add(m[1]);
