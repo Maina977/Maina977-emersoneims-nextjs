@@ -16,7 +16,7 @@ export const metadata = {
    */
   title: 'Combination Verifier',
   description:
-    'Quote + Load + Combination Verifier. Check whether a vendor proposal will actually power your appliances, expose missing items and risks, and compare 10-year cost against a cheaper-but-safe and a premium alternative.',
+    'Check whether a solar or backup quote will power your appliances: inverter kW and surge, battery voltage and BMS, night-time energy, solar output and the cost over time from your own prices.',
 };
 
 export default function VerifierPage() {
@@ -24,7 +24,7 @@ export default function VerifierPage() {
     <HubShell
       active="/hub/verifier"
       title="Combination Verifier"
-      caption="Enter your appliances, the quote you received and your budget. Get a verdict, find what is missing, and compare 10-year cost against a cheaper-safe and a premium alternative."
+      caption="Enter your appliances and the quote you received. Get a verdict with the reasons, the sizes your loads need, and the cost over time from your own prices."
     >
       <VerifierClient />
     </HubShell>

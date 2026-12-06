@@ -51,12 +51,13 @@ export default function ReportExportButtons({ buildPayload, className = '' }: Pr
     >
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold text-ink-primary">
-          Download a comprehensive report
+          Download the audit report
         </div>
+        {/* 2026-12-06 (audit C5): the blurb promised "benchmarks" and "tier alternatives" and called the
+            report "indicative pricing"; those were withdrawn from the exporters, so the text says what it holds. */}
         <p className="mt-0.5 text-xs text-ink-muted">
-          Includes every line — generators, ATS, switchgear, batteries, racking,
-          cabling, accessories — with benchmarks, findings, scope coverage and
-          tier alternatives. Indicative pricing; final quote on letterhead.
+          Every line as quoted, the findings, the items expected for this kind of quote and how each check
+          was made. An audit of the quote you entered, not a price offer.
         </p>
       </div>
 
