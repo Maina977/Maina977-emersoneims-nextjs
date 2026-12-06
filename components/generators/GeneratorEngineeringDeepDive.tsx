@@ -131,7 +131,7 @@ export default function GeneratorEngineeringDeepDive() {
         </p>
         <p>
           Nairobi sits at about 1,795&nbsp;m, Nakuru at 1,850&nbsp;m, Eldoret at roughly 2,100&nbsp;m. A &quot;100&nbsp;kVA&quot;
-          set delivered to a factory in Eldoret can be a genuine 80&nbsp;kVA machine on a hot afternoon. Buyers then wonder why
+          set delivered to a factory in Eldoret can be nearer an 85&nbsp;kVA machine on a hot afternoon (the rule above gives about 12.8% for altitude alone). Buyers then wonder why
           their &quot;oversized&quot; generator trips on overload every time the chillers and compressors coincide. The capacity
           was never there — it was de-rated away by physics the supplier ignored.
         </p>
@@ -204,38 +204,41 @@ export default function GeneratorEngineeringDeepDive() {
       {/* 5 ── Fuel & economics */}
       <DeepDiveBlock heading="5. Fuel burn and the economics of diesel vs grid">
         <p>
-          Over a ten-year life, fuel — not the purchase price — is where most of the money goes. A modern diesel set burns
-          roughly <strong>0.25–0.30 litres of diesel per kWh generated at full load</strong>, but specific consumption climbs
-          sharply at light load because the engine still has fixed friction and pumping losses to overcome. A set running at 25%
-          load can burn nearly twice as much fuel per useful kWh as the same set at 80%. The curve below is why right-sizing and
-          loading discipline matter more than any spec-sheet efficiency claim.
+          Over a ten-year life, fuel — not the purchase price — is where most of the money goes. Fuel use is close to a
+          straight line in the load: the linear fuel curve in the HOMER Energy manual uses 0.273 litres an hour per kW of
+          output plus 0.033 per kW of rating, which gives about <strong>0.31 litres per kWh at full load</strong>, rising to
+          0.41 at 25% load, roughly 30% more fuel per useful kWh than at 80%. Long light-load running also causes wet
+          stacking, which is why right-sizing and loading discipline matter more than any spec-sheet efficiency claim.
         </p>
         <p>
           Translate that into shillings and the case for treating a generator as <strong>backup, not base-load</strong> becomes
-          obvious. At a pump price around KSh&nbsp;165/litre, diesel generation lands near KSh&nbsp;40–55 per kWh once you include
-          oil and maintenance — well above commercial grid tariffs. The sets that wreck a budget are the ones quietly running as
+          obvious. At the EPRA maximum pump price for Nairobi of KSh&nbsp;227.76 a litre (15 November to 14 December 2026), a
+          set at 75% load spends about KSh&nbsp;72 per kWh on fuel alone, before oil and maintenance, against about
+          KSh&nbsp;29.73 per kWh all-in for a small-commercial customer in the top KPLC band. The sets that wreck a budget are
+          the ones quietly running as
           primary supply because nobody trusts the changeover, or because a solar-plus-storage layer was never added to carry the
           daytime base load.
         </p>
         <p>
           This is the conversation we have with every serious B2B client: the cheapest kWh is the one you do not generate on
           diesel. A correctly sized genset for genuine outage cover, paired with solar PV and (where the tariff justifies it)
-          battery storage, routinely cuts a site&apos;s diesel bill by 40–70% while keeping the resilience.
+          battery storage, cuts the hours the set runs while keeping the resilience; how much depends on when the
+          outages fall and how much of the load is in daylight, so we model it from your own outage log and bills.
         </p>
       </DeepDiveBlock>
 
       <DataChart
         kind="line"
         accent="amber"
-        title="Specific fuel consumption vs load — typical 100 kVA / 80 kW diesel set"
+        title="Fuel use vs load — 100 kVA / 80 kW diesel set (HOMER linear fuel curve)"
         xLabel="Engine load (%)"
         yLabel="Litres of diesel per hour"
         unit=" L"
         data={[
-          { x: '25%', y: 7 },
-          { x: '50%', y: 12 },
-          { x: '75%', y: 17 },
-          { x: '100%', y: 23 },
+          { x: '25%', y: 8.1 },
+          { x: '50%', y: 13.6 },
+          { x: '75%', y: 19.0 },
+          { x: '100%', y: 24.5 },
         ]}
       />
 
@@ -244,11 +247,11 @@ export default function GeneratorEngineeringDeepDive() {
         expression="Cost/kWh = (L/h × P_fuel) ÷ kW_out + C_maint"
         where={[
           ['L/h', 'fuel burn at the operating load'],
-          ['P_fuel', 'diesel price per litre (≈ KSh 165)'],
+          ['P_fuel', 'diesel price per litre (EPRA Nairobi maximum KSh 227.76, 15 Nov to 14 Dec 2026)'],
           ['kW_out', 'real power delivered'],
           ['C_maint', 'oil + service cost apportioned per kWh'],
         ]}
-        example={<>At 75% load: 17&nbsp;L/h × 165 ÷ 60&nbsp;kW ≈ KSh&nbsp;47/kWh before maintenance — roughly double a typical commercial grid rate, which is exactly why the set should run only when the grid is down.</>}
+        example={<>At 75% load: 19.0&nbsp;L/h × 227.76 ÷ 60&nbsp;kW ≈ KSh&nbsp;72/kWh before maintenance — about two and a half times the KSh&nbsp;29.73 all-in small-commercial grid rate, which is exactly why the set should run only when the grid is down.</>}
         accent="amber"
       />
 

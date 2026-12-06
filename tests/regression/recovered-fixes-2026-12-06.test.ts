@@ -19,7 +19,12 @@ describe('recovered fixes 2026-12-06', () => {
   });
   it('hub verifier and solar fault codes controls have accessible names', () => {
     const v = read('components/hub/VerifierClient.tsx');
-    expect(v).toMatch(/aria-label=\{`Quote line \$\{idx \+ 1\}: product`\}/);
+    // r11 (7ad91e40) rewrote the verifier: quote-line controls are HubForm fields, each wrapped in
+    // a <label> with visible text, so the old per-line aria-label is no longer needed.
+    expect(v).toMatch(/<SelectField label="Item" value=\{l\.category\}/);
+    expect(v).toMatch(/<TextField label="Description on the quote"/);
+    expect(v).toMatch(/aria-label="Add a typical appliance"/);
+    expect(read('components/hub/HubForm.tsx')).toMatch(/<label className="grid min-w-0 gap-0\.5">\s*<span className="text-xs text-ink-secondary">\{label\}/);
     expect(read('components/solar-modules/crc/components/decision/FaultCodesAI.tsx')).toMatch(/aria-label="Filter by inverter brand"/);
   });
   it('size pages link to used generators without a per-unit warranty caveat', () => {

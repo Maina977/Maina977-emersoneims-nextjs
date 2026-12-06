@@ -268,7 +268,7 @@ Schedule your maintenance service today and keep your power running reliably.
       },
       {
         question: "Is it cheaper to run a generator or use Kenya Power?",
-        answer: "Grid power is usually cheaper. A small-commercial customer in the top KPLC band pays about KES 29.73 per kWh including pass-through charges and VAT (rate as at November 2026), while a diesel set at 75% load uses about 0.32 L per kWh, which at KES 170 per litre (example price) is about KES 54 per kWh in fuel alone."
+        answer: "Grid power is usually cheaper. A small-commercial customer in the top KPLC band pays about KES 29.73 per kWh including pass-through charges and VAT (rate as at November 2026), while a diesel set at 75% load uses about 0.32 L per kWh, which at KES 227.76 per litre (EPRA maximum pump price, Nairobi, 15 Nov to 14 Dec 2026) is about KES 72 per kWh in fuel alone."
       },
       {
         question: "How can I reduce generator fuel consumption?",
@@ -284,13 +284,15 @@ A generator's running cost is mostly fuel, plus servicing, parts and repairs. Ho
 
 Fuel use is close to a straight line: a fixed amount every hour the engine turns, plus an amount for each kW delivered. The HOMER energy-modelling manual's own example (a 50 kW set using 8.48 L/h at 25 kW and 15.3 L/h at full load) gives a slope of 0.273 L/h per kW of output and a no-load coefficient of 0.033 L/h per kW of rating. Using those coefficients for a 40 kW (50 kVA) set:
 
-| Load | Fuel | Litres per kWh | Fuel cost per kWh at KES 170/L (example price) |
-|------|------|----------------|------------------------------------------------|
-| 10 kW (25%) | 4.05 L/h | 0.405 | KES 68.9 |
-| 15 kW (38%) | 5.42 L/h | 0.361 | KES 61.4 |
-| 30 kW (75%) | 9.51 L/h | 0.317 | KES 53.9 |
+| Load | Fuel | Litres per kWh | Fuel cost per kWh at KES 227.76/L |
+|------|------|----------------|-----------------------------------|
+| 10 kW (25%) | 4.05 L/h | 0.405 | KES 92.2 |
+| 15 kW (38%) | 5.42 L/h | 0.361 | KES 82.2 |
+| 30 kW (75%) | 9.51 L/h | 0.317 | KES 72.2 |
 
-Check your own set against its data sheet at your real load, and use the current pump price (EPRA publishes it monthly). For comparison, a small-commercial KPLC customer in the top band pays about KES 29.73 per kWh including pass-through charges and VAT (see our solar ROI article for the breakdown), so generator power typically costs around twice grid power in fuel alone.
+(KES 227.76 per litre is the EPRA maximum pump price, Nairobi, 15 Nov to 14 Dec 2026.)
+
+Check your own set against its data sheet at your real load, and use the current pump price (EPRA publishes it monthly). For comparison, a small-commercial KPLC customer in the top band pays about KES 29.73 per kWh including pass-through charges and VAT (see our solar ROI article for the breakdown), so generator power costs around two and a half times grid power in fuel alone.
 
 ## Strategy 1: Load the Set Properly
 
@@ -2072,7 +2074,7 @@ Get these from a written quotation; each varies with size and site.
 A 20 kVA set (16 kW at 0.8 power factor) carrying 12 kW. Using the linear fuel curve from the HOMER manual (0.273 L/h per kW of output plus 0.033 L/h per kW of rating):
 
 - Fuel = 0.273 x 12 + 0.033 x 16 = 3.28 + 0.53 = **3.8 L/h**
-- For 100 outage hours a year (example) at KES 170 per litre (example price): 3.804 x 100 x 170 = **about KES 64,700 a year**
+- For 100 outage hours a year (example) at KES 227.76 per litre (EPRA maximum pump price, Nairobi, 15 Nov to 14 Dec 2026): 3.804 x 100 x 227.76 = **about KES 86,600 a year**
 
 Use the maker's data-sheet consumption for the set you are quoted, your own outage hours and today's pump price.
 
@@ -2087,9 +2089,9 @@ Use the maker's data-sheet consumption for the set you are quoted, your own outa
 A restaurant loses KES 3,000 of margin for every hour without power, and 100 outage hours a year:
 
 - Outage cost avoided: 3,000 x 100 = KES 300,000 a year
-- Fuel, from above: KES 64,700 a year
+- Fuel, from above: KES 86,600 a year
 - Maintenance: from the service quotation (say M)
-- Net annual benefit: 300,000 - 64,700 - M
+- Net annual benefit: 300,000 - 86,600 - M
 - Payback: the quoted one-off cost / that net benefit
 
 If the payback is short compared with the set's life, the generator pays. If outage hours are few, a UPS for short interruptions may give most of the benefit for less.
@@ -2619,7 +2621,7 @@ The nameplate kVA applies at reference conditions. On the Kenyan plateau the usa
     id: 'true-cost-per-kwh-kenya',
     slug: 'true-cost-per-kwh-kenya',
     title: "Solar vs Diesel vs Grid: The True Cost per kWh in Kenya",
-    excerpt: "How to compare diesel, grid and solar on cost per kWh: diesel worked from the fuel curve (about KES 54 per kWh in fuel at an example KES 170 a litre), the all-in KPLC rate, and the levelised cost method for solar.",
+    excerpt: "How to compare diesel, grid and solar on cost per kWh: diesel worked from the fuel curve (about KES 72 per kWh in fuel at the November 2026 Nairobi pump price), the all-in KPLC rate, and the levelised cost method for solar.",
     description: "Cost per kWh of diesel generators, Kenya Power grid supply and solar PV for Kenyan businesses: worked diesel figures from the HOMER fuel curve, the all-in grid tariff, and how to calculate solar levelised cost.",
     category: 'Cost Savings',
     tags: ['cost per kWh', 'solar Kenya', 'diesel generator', 'energy cost', 'LCOE'],
@@ -2634,7 +2636,7 @@ The nameplate kVA applies at reference conditions. On the Kenyan plateau the usa
     faqs: [
       {
         question: "How much does it cost to generate a kWh with a diesel generator in Kenya?",
-        answer: "At 75% load a diesel set uses about 0.32 litres per kWh (HOMER linear fuel curve), so at KES 170 a litre (example price) fuel alone is about KES 54 per kWh. At light load it is more: about 0.41 L/kWh at 25% load. Oil, filters, servicing and the eventual overhaul come on top."
+        answer: "At 75% load a diesel set uses about 0.32 litres per kWh (HOMER linear fuel curve), so at KES 227.76 a litre (EPRA maximum pump price, Nairobi, 15 Nov to 14 Dec 2026) fuel alone is about KES 72 per kWh. At light load it is more: about 0.41 L/kWh at 25% load. Oil, filters, servicing and the eventual overhaul come on top."
       },
       {
         question: "Is solar really cheaper per kWh than the grid in Kenya?",
@@ -2664,7 +2666,7 @@ At 25% load the set burns about 30% more fuel per kWh than at 80%, and long ligh
 
 **Worked example:** a 100 kVA set (80 kW at 0.8 power factor) carrying 60 kW (75%):
 - Fuel = 0.273 x 60 + 0.033 x 80 = 19.0 L/h, or 0.317 L/kWh
-- At KES 170 per litre (example price; EPRA sets pump prices monthly): 19.0 x 170 / 60 = **about KES 54 per kWh in fuel alone**
+- At KES 227.76 per litre (EPRA maximum pump price, Nairobi, 15 Nov to 14 Dec 2026; EPRA revises it monthly): 19.02 x 227.76 / 60 = **about KES 72 per kWh in fuel alone**
 - Add oil, filters, servicing and the eventual overhaul on top
 
 Use the maker's data-sheet consumption for your set and today's pump price.
