@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Manufacturing Power Solutions',
-  description: 'Reliable industrial power for factories and manufacturing plants across Kenya. Generator sizing, load analysis, preventive maintenance, emergency backup. 60% cost savings typical.',
+  description: 'Reliable industrial power for factories and manufacturing plants across Kenya. Generator sizing, load analysis, preventive maintenance, emergency backup.',
   /*
    * CONSOLIDATED 2026-09-21. This page is one of THREE covering the same
    * subject, all indexable, all self-canonical, two of them carrying the
@@ -76,7 +76,7 @@ export default function ManufacturingIndustriesPage() {
                   <span className="text-green-400">✓</span> Right-sized generators (AI load analysis prevents overspending)
                 </li>
                 <li className="flex gap-3 text-gray-300">
-                  <span className="text-green-400">✓</span> Smart load management (20-40% fuel savings)
+                  <span className="text-green-400">✓</span> Smart load management (fuel saving modelled for your plant)
                 </li>
                 <li className="flex gap-3 text-gray-300">
                   <span className="text-green-400">✓</span> Solar + battery hybrid (reduce grid dependency)
@@ -85,7 +85,7 @@ export default function ManufacturingIndustriesPage() {
                   <span className="text-green-400">✓</span> Predictive maintenance (catch issues before failure)
                 </li>
                 <li className="flex gap-3 text-gray-300">
-                  <span className="text-green-400">✓</span> 99.5% uptime guarantee (SLA-backed)
+                  <span className="text-green-400">✓</span> 99.5% uptime guarantee, written into the service contract
                 </li>
               </ul>
             </div>
@@ -105,7 +105,7 @@ export default function ManufacturingIndustriesPage() {
                 power: '50-150 kVA',
                 features: '2-phase generator + ATS + preventive maintenance SLA',
                 cost: 'KES 400K - 1.2M',
-                savings: '20-30% fuel savings typical',
+                savings: 'Saving modelled for your site before you commit',
                 timeline: '1-2 weeks',
               },
               {
@@ -113,7 +113,7 @@ export default function ManufacturingIndustriesPage() {
                 power: '200-500 kVA',
                 features: '3-phase industrial generator + load sharing + harmonic filtering',
                 cost: 'KES 2M - 6M',
-                savings: '40-50% fuel savings typical',
+                savings: 'Saving modelled for your site before you commit',
                 timeline: '3-4 weeks',
               },
               {
@@ -121,7 +121,7 @@ export default function ManufacturingIndustriesPage() {
                 power: '300-1000 kVA',
                 features: 'Redundant generators + UPS for sensitive processes + real-time monitoring',
                 cost: 'KES 4M - 12M',
-                savings: '60% fuel + downtime prevention worth 2-5x investment',
+                savings: 'Saving modelled for your site before you commit',
                 timeline: '4-6 weeks',
               },
               {
@@ -171,69 +171,16 @@ export default function ManufacturingIndustriesPage() {
         </div>
       </section>
 
-      {/* Case Studies */}
-      <section className="py-20 px-4 bg-black">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Factory Success Stories</h2>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            {[
-              {
-                factory: 'Steel works (Nairobi)',
-                issue: 'Grid outages causing production stops (KES 200K/hour loss), monthly equipment damage',
-                solution: '250 kVA generator + solar canopy + predictive maintenance SLA',
-                result: '99.7% uptime, KES 60M annual production protected, 50% fuel savings',
-                investment: 'KES 3.2M',
-              },
-              {
-                factory: 'Beverage plant (Nairobi)',
-                issue: 'Refrigeration failures destroying product batches (KES 500K-1M per incident)',
-                solution: 'Dedicated UPS for cold-chain + 150 kVA backup + temperature monitoring',
-                result: 'Zero product loss in 18 months, KES 12M+ damage prevention',
-                investment: 'KES 1.8M',
-              },
-              {
-                factory: 'Textiles manufacturer (Kisumu)',
-                issue: 'Expensive diesel consumption (KES 800K/month), inefficient oversized generator',
-                solution: 'Right-sized 80 kVA + smart load management + preventive maintenance',
-                result: '45% fuel cost reduction (KES 360K/month savings), 36-month ROI',
-                investment: 'KES 900K',
-              },
-              {
-                factory: 'Pharmaceutical manufacturer',
-                issue: 'Production compliance risk: uninterrupted cold chain required for ISO 13485',
-                solution: 'Redundant UPS + generator backup + real-time monitoring + SLA guarantee',
-                result: '99.95% uptime verified, audit compliance maintained, zero production delays',
-                investment: 'KES 2.5M',
-              },
-            ].map((study, idx) => (
-              <div key={idx} className="p-6 bg-slate-900/50 border border-yellow-500/20 rounded-lg">
-                <h3 className="text-lg font-bold text-yellow-400 mb-4">{study.factory}</h3>
-
-                <div className="space-y-3">
-                  <div className="bg-black/40 p-3 rounded">
-                    <p className="text-xs text-gray-400 font-bold mb-1">Problem</p>
-                    <p className="text-sm text-gray-300">{study.issue}</p>
-                  </div>
-
-                  <div className="bg-black/40 p-3 rounded">
-                    <p className="text-xs text-gray-400 font-bold mb-1">Solution</p>
-                    <p className="text-sm text-gray-300">{study.solution}</p>
-                  </div>
-
-                  <div className="bg-green-900/20 border border-green-500/30 p-3 rounded">
-                    <p className="text-xs text-green-400 font-bold mb-1">Result</p>
-                    <p className="text-sm text-green-300">{study.result}</p>
-                  </div>
-
-                  <div className="border-t border-white/10 pt-3">
-                    <p className="text-xs text-gray-400">Investment</p>
-                    <p className="text-lg font-bold text-yellow-400">{study.investment}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* Site truth audit 2026-12-06: this section showed unnamed "case studies" with uptime, savings and
+          outcome figures (added 2026-07-24) that are not in data/caseStudies.ts and have no evidence behind
+          them. Removed; the verified, client-named projects are on /case-studies. */}
+      <section className="py-16 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl font-bold mb-4">Verified projects</h2>
+          <p className="text-gray-300">
+            Our published project records name the client and show what was installed. Read them on the{' '}
+            <Link href="/case-studies" className="text-amber-400 underline">case studies page</Link>.
+          </p>
         </div>
       </section>
 
