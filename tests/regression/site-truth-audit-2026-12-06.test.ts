@@ -392,7 +392,8 @@ describe('site truth audit 2026-12-06', () => {
     expect(read('lib/generator-oracle/controller-repair-manuals.ts')).not.toMatch(/availability: 'in-stock'\s*[,}]/);
     const el = read('app/maintenance-hub/electrical/page.tsx');
     expect(el).not.toMatch(/15\.80\/kWh|14\.50\/kWh|KES 150\/month|KES 1,600|16mm² minimum from pole|ERC registered|≤20Ω/);
-    expect(el).toMatch(/KES 12\.22 \/ 16\.40 \/ 20\.18 per kWh/);
+    // Either the literal sourced table (truth branch) or r11's table built from lib/solar-genius/kplc-tariff-2023.json.
+    expect(el).toMatch(/KES 12\.22 \/ 16\.40 \/ 20\.18 per kWh|KPLC_TARIFF_2023\.smallCommercial/);
     const sc3 = 20.18 + 3.54 + 1.0031 + 0.013606 + 0.03 + 0.05 * 20.18 + 0.16 * (20.18 + 3.54 + 1.0031);
     expect(sc3).toBeCloseTo(29.73, 2);
     const bh = read('app/maintenance-hub/borehole/page.tsx');
