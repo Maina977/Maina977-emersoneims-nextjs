@@ -1940,14 +1940,14 @@ const FabricationPage = () => {
                   {[
                     {
                       title: "Workmanship Warranty",
-                      duration: "12 Months",
+                      duration: "Per quotation",
                       icon: Wrench,
                       coverage: [
                         "Welding defects",
                         "Fabrication errors",
                         "Dimensional accuracy",
                         "Assembly issues",
-                        "Re-work at no cost"
+                        "Re-work of defects within the warranty term"
                       ]
                     },
                     {
@@ -1964,12 +1964,12 @@ const FabricationPage = () => {
                     },
                     {
                       title: "Coating Warranty",
-                      duration: "2-5 Years",
+                      duration: "Per coating system",
                       icon: Shield,
                       coverage: [
                         "Surface preparation",
                         "DFT compliance",
-                        "Adhesion guarantee",
+                        "Adhesion tested to the specification",
                         "No peeling/flaking",
                         "Touch-up service"
                       ]

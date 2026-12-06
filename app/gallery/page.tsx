@@ -282,7 +282,7 @@ const GALLERY_DATA = {
       description: 'Complete engine overhaul services with genuine parts and factory specifications.',
       image: '/images/ENGINE PARTS.png',
       year: 2024,
-      highlights: ['Complete Overhaul', 'Factory Specs', 'Quality Guarantee', 'Extended Life']
+      highlights: ['Complete Overhaul', 'Factory Specs', '6-Month Warranty', 'Tested Before Return']
     },
     {
       id: 27,

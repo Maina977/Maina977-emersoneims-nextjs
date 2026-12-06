@@ -339,7 +339,7 @@ const SOLAR_FAQ = [
   },
   {
     question: 'How long does solar installation take?',
-    answer: 'Installation time depends on system size: residential systems (1-10kW) take 2-5 days, commercial systems (10-50kW) take 1-2 weeks, and industrial installations (100kW+) take 3-6 weeks. This includes site preparation, panel mounting, electrical wiring, and commissioning. We work to minimize disruption to your daily activities.'
+    answer: 'Installation time depends on system size and site: as a rough guide, residential systems (1-10kW) usually take a few days, commercial systems (10-50kW) one to two weeks, and industrial installations (100kW+) several weeks; the programme for your site is agreed in the quotation. This includes site preparation, panel mounting, electrical wiring, and commissioning. We work to minimize disruption to your daily activities.'
   },
 ];
 
@@ -366,7 +366,7 @@ const SOLAR_GUARANTEES = [
     icon: '⚡'
   },
   {
-    title: 'Certified Installation',
+    title: 'Engineered Installation',
     description: 'Designed and installed by our registered engineers to IEC standards',
     icon: '✅'
   },

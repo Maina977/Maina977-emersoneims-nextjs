@@ -253,4 +253,20 @@ describe('site truth audit 2026-12-06', () => {
     expect(faq).not.toMatch(/reduce your electricity bill by 50-80%|We handle the entire KPLC application and approval/);
     expect(visible(read('app/generators/GeneratorsPageClient.tsx'))).not.toMatch(/typically save 40%/);
   });
+
+  it('batch 9: guarantees and warranties match owner-confirmed terms; incinerator blog states the reference conditions', () => {
+    const gs = visible(read('app/generators/GeneratorsStaticSections.tsx'));
+    expect(gs).not.toMatch(/Used and refurbished sets carry different terms|Money-Back|Price Match/);
+    expect(gs).toMatch(/Warranty on Every Set We Sell/);
+    const fab = visible(read('app/solutions/fabrication/page.tsx'));
+    expect(fab).not.toMatch(/"12 Months"|"2-5 Years"|Adhesion guarantee|Re-work at no cost/);
+    const solar = visible(read('app/solar/page.tsx'));
+    expect(solar).not.toMatch(/Certified Installation|take 2-5 days/);
+    expect(visible(read('app/maintenance-hub/general/page.tsx'))).not.toMatch(/Guaranteed Work/);
+    expect(visible(read('app/gallery/page.tsx'))).not.toMatch(/Quality Guarantee/);
+    const inc = visible(read('app/blog/incinerator-systems-waste-management/page.tsx'));
+    expect(inc).not.toMatch(/30\+ seconds|non-hazardous|compliance guaranteed|KES \d|48 hours|Desktop/);
+    expect(inc).toMatch(/850°C for at least 2 seconds/);
+    expect(inc).toMatch(/2010\/75\/EU/);
+  });
 });
