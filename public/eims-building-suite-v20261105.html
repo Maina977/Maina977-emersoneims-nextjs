@@ -2685,7 +2685,7 @@ function drawTypes(n){
 /* ============ ROLE PANELS ============ */
 function roleTab(role,n){
     if(role==='Architect')return c('Architect\'s Review',fga('Design Intent','arch_intent','Philosophy, aesthetics...')+fgs('Efficiency','arch_eff',['85% Standard','88% Good','92% Excellent'])+fgs('Daylight','arch_dl',['2% Min','3% Good','5% BREEAM']));
-    if(role==='Structural Engineer')return c('Structural Analysis','<div class="row r3">'+fgs('Concrete','str_c',['C20/25','C25/30','C30/37','C35/45'])+fgs('Steel','str_s',['Y425','Y500','Y550'])+fgs('Code','str_code',['Eurocode','BS 8110','ACI 318'])+'</div><div class="row r2">'+fgn('Dead Load (kN/m\u00B2)','str_dl','number','5.0')+fgn('Live Load (kN/m\u00B2)','str_ll','number','2.0')+'</div>'+fgs('Seismic','str_seis',['Zone 1 Low','Zone 2 Moderate','Zone 3 High']));
+    if(role==='Structural Engineer')return c('Structural Analysis','<div class="row r3">'+fgs('Concrete','str_c',['C20/25','C25/30','C30/37','C35/45'])+fgs('Steel','str_s',['Y425','Y500','Y550'])+fgs('Code','str_code',['Eurocode','BS 8110 (superseded for new Kenyan work)','ACI 318'])+'</div><div class="row r2">'+fgn('Dead Load (kN/m\u00B2)','str_dl','number','5.0')+fgn('Live Load (kN/m\u00B2)','str_ll','number','2.0')+'</div>'+fgs('Seismic','str_seis',['Zone 1 Low','Zone 2 Moderate','Zone 3 High']));
     if(role==='Site Engineer')return c('Site Assessment',fgs('Access','site_acc',['Good - Paved','Moderate - Murram','Poor - Track'])+fga('Clearance','site_clear','Trees, debris, levels...')+
         '<label class="chk"><input type="checkbox" checked> Site hoarding</label><label class="chk"><input type="checkbox"> Dewatering</label><label class="chk"><input type="checkbox" checked> Temp access road</label>');
     if(role==='QS'||role==='Quantity Surveyor')return c('QS Measurement','<div class="row r2">'+fgs('Standard','qs_std',['NRM (RICS International)','SMM7 (UK)','POMI (Kenya)','RSMeans (USA)','AIQS (Australia)','DIN 276 (Germany)','CSI MasterFormat'])+fgs('Method','qs_meth',['Bill of Quantities','Approximate Qty','Cost Plan','Elemental Estimate'])+'</div>'+fgs('Contingency','qs_cont',['5%','10%','15%','20%'])+fga('QS Notes','qs_notes','Provisional sums, daywork...'));
@@ -7302,7 +7302,7 @@ const PRO_CATALOG = [
     ]},
   {id:'en_geo_ec7', grp:'Engineering+', title:'Bearing resistance (EN 1997-1 Annex D, DA1)',
     ep:'/api/geotech/bearing/ec7', mth:'POST',
-    refs:['EN 1997-1 Annex D','Design Approach 1 (C1, C2)'],
+    refs:['EN 1997-1 Annex D','Design Approach 1 (C1, C2)','Sliding: EN 1997-1 §6.5.3(10) ("may" provision; the National Annex may differ)'],
     f:[
       {k:'condition',type:'select',opts:['drained','undrained'],def:'drained',l:'Condition'},
       {k:'c_kPa',type:'number',def:5,l:"Drained: c′ (kPa)"},
@@ -7318,7 +7318,7 @@ const PRO_CATALOG = [
       {k:'H_kN',type:'number',def:'',l:'Horizontal load H (kN, along B; blank = none)'},
       {k:'H_type',type:'select',opts:['variable','permanent'],def:'variable',l:'Horizontal load type (wind is variable)'},
       {k:'phi_cv_deg',type:'number',def:'',l:"Drained sliding: critical-state φ′cv (°; needed with H, §6.5.3(10))"},
-      {k:'base_type',type:'select',opts:['cast_in_place','precast_smooth'],def:'cast_in_place',l:'Base (sets δd = φ′cv,d or ⅔·φ′cv,d)'},
+      {k:'base_type',type:'select',opts:['cast_in_place','precast_smooth'],def:'cast_in_place',l:'Base (sets δd = φ′cv,d or ⅔·φ′cv,d; §6.5.3(10) "may" provision, the National Annex may differ)'},
       {k:'shape',type:'select',opts:['rectangular','strip'],def:'rectangular',l:'Shape (strip: leave L blank, per metre run)'},
     ]},
   {id:'en_pad', grp:'Engineering+', title:'Pad footing (size, bending, shear, punching)',
@@ -7430,7 +7430,7 @@ const PRO_CATALOG = [
     ]},
   {id:'en_hy3', grp:'Engineering+', title:'Detention storage (modified rational method)',
     ep:'/api/hydro/pond', mth:'POST',
-    refs:['Modified rational method: V = 60·[Qi·Td − Qo·(Td + Tc)/2] (trapezoidal inflow hydrograph)'],
+    refs:['Modified rational method: V = 60·[Qi·Td − Qo·(Td + Tc)/2] (trapezoidal inflow hydrograph)','Iowa SUDAS Design Manual §2G-1, Eq. 2G-1.02; limited there to sites of about 2 ha (5 acres) or less'],
     desc:'Preliminary storage volume. Give the allowed release, Tc and one storm, or several storm durations (each with its rational peak inflow) to find the critical storm. Route the outlet before construction.',
     f:[
       {k:'allowed_outflow_m3_s',type:'number',def:'',step:'0.01',l:'Allowed outflow Qo (m³/s)'},

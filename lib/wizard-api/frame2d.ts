@@ -238,7 +238,10 @@ export function frameAnalyze(b: Body) {
     sx += gx; sy += gy; sm += mx * gy - my * gx;
     scale = Math.max(scale, Math.abs(W));
   }
-  const resid = Math.max(Math.abs(sx), Math.abs(sy)) / scale;
+  // ΣFx, ΣFy and ΣM about the origin (independent review 2026-12-06: the moment sum was computed but not
+  // checked). The moment residual is normalised by scale × the longest member, so all three are fractions.
+  const Lmax = Math.max(1, ...mems.map((m) => m.L));
+  const resid = Math.max(Math.abs(sx) / scale, Math.abs(sy) / scale, Math.abs(sm) / (scale * Lmax));
 
   const maxDisp = Math.max(...[...Array(nN).keys()].map((n) => Math.hypot(D[3 * n], D[3 * n + 1])));
   const minL = Math.min(...mems.map((m) => m.L));

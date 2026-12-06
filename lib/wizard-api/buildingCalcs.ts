@@ -94,8 +94,11 @@ export function runCalc(fn: (b: Body) => unknown, b: Body): unknown {
       // A blank demand (M_Ed, Fv,Ed ...) leaves its check out: say so beside the
       // verdict (2026-10-29 audit: a blank M_Ed showed a bare "PASS").
       const notChecked = Array.isArray(o.not_checked) && o.not_checked.length ? ` — not checked: ${(o.not_checked as string[]).join('; ')}` : '';
+      // Items outside a check's scope (e.g. column bars and links, sway, fire cover) are named beside the
+      // verdict too, so a PASS never reads as a complete design check (independent review 2026-12-06).
+      const outside = Array.isArray(o.scope_excludes) && o.scope_excludes.length ? ` — outside this check: ${(o.scope_excludes as string[]).join('; ')}` : '';
       const overall = checks.length
-        ? { overall: (failed.length ? `FAIL: ${failed.length} of ${checks.length} ${checks.length === 1 ? 'check fails' : failed.length === 1 ? 'checks fails' : 'checks fail'} (${failed.join('; ')})` : notChecked ? `PARTIAL: ${checks.length === 1 ? 'the 1 check made passes' : `the ${checks.length} checks made all pass`}, but this is not a full check` : `PASS: all ${checks.length} checks pass`) + notChecked, all_checks_pass: !failed.length && !notChecked }
+        ? { overall: (failed.length ? `FAIL: ${failed.length} of ${checks.length} ${checks.length === 1 ? 'check fails' : failed.length === 1 ? 'checks fails' : 'checks fail'} (${failed.join('; ')})` : notChecked ? `PARTIAL: ${checks.length === 1 ? 'the 1 check made passes' : `the ${checks.length} checks made all pass`}, but this is not a full check` : `PASS: all ${checks.length} checks pass`) + notChecked + outside, all_checks_pass: !failed.length && !notChecked }
         : {};
       return { ...overall, ...o, disclaimer: CALC_DISCLAIMER };
     }
@@ -978,7 +981,7 @@ export function rcBeam(b: Body) {
     As_min_mm2: Math.ceil(AsMin),
     checks,
     ...(Med === undefined ? { not_checked: ['M_Ed not given, so the moment demand was not checked'] } : {}),
-    assumptions: ['Singly reinforced; compression steel ignored', 'αcc = 0.85 (UK/Kenya practice; recommended value is 1.0)', 'Shear and deflection are separate checks (EC2 shear, span/depth); crack width not checked'],
+    assumptions: ['Singly reinforced; compression steel ignored', 'αcc = 0.85 (UK National Annex value; the EN recommended value is 1.0); check the Kenya National Annex', 'Shear and deflection are separate checks (EC2 shear, span/depth); crack width not checked'],
     method: 'EN 1992-1-1:2004 §3.1.7 rectangular stress block, §6.1',
   };
 }
@@ -1214,7 +1217,7 @@ export function bearingEc7(b: Body) {
     'Central load, level ground, horizontal base (eccentric loads: use B′ = B − 2e)',
     dw === undefined ? 'Water table assumed deeper than Df + B (give water_depth_m if not)' : `Water table ${dw} m below ground: effective stresses used`,
     'No depth factors (EN 1997-1 Annex D has none); settlement is a separate check',
-    'Design Approach 1 (UK/Kenya practice): C1 = A1+M1+R1, C2 = A2+M2+R1; γR,v = 1.0',
+    'Design Approach 1 (UK National Annex choice; check the Kenya National Annex): C1 = A1+M1+R1, C2 = A2+M2+R1; γR,v = 1.0',
     ...(Lgiven === undefined && Number.isFinite(L) ? ['L_m not given: a square footing (L = B) was assumed'] : []),
   ];
   const combos = [
@@ -1330,7 +1333,7 @@ export function bearingEc7(b: Body) {
   }
   if (Hk > 0) assumptions.push(`Horizontal load treated as ${hType} (γ = ${hType === 'permanent' ? '1.35 / 1.0' : '1.5 / 1.3'} in C1 / C2), acting together with Qk with no ψ reduction`);
   if (Hk > 0) assumptions.push(cond === 'drained'
-    ? `Sliding: R_h,d = (G_k − water uplift)·tan δd, δd = ${kDelta === 1 ? 'φ′cv,d (cast-in-place base)' : '(2/3)·φ′cv,d (smooth precast base)'} with φ′cv,k = ${phiCvK}° (EN 1997-1 §6.5.3(10)); c′ neglected; passive resistance ignored`
+    ? `Sliding: R_h,d = (G_k − water uplift)·tan δd, δd = ${kDelta === 1 ? 'φ′cv,d (cast-in-place base)' : '(2/3)·φ′cv,d (smooth precast base)'} with φ′cv,k = ${phiCvK}° (EN 1997-1 §6.5.3(10), a "may" provision: the National Annex may differ); c′ neglected; passive resistance ignored`
     : 'Sliding: R_h,d = A·cu,d, at most 0.4·G_k (§6.5.3(12): water or air may reach the interface); passive resistance ignored');
   if (Gk === undefined) assumptions.push('No loads given: design resistances only. Give Gk_kN and Qk_kN (characteristic, including the footing and backfill) to check the footing.');
   return {
@@ -1429,11 +1432,12 @@ export function detentionPond(b: Body) {
     ...(Qo! >= Math.max(...rows.map((x) => x.peak_inflow_m3_s)) ? { note: 'The allowed outflow is not less than the peak inflow: no storage is needed for these storms.' } : {}),
     ...(rows.length === 1 ? { warning: 'One storm duration only: the critical storm is the duration that gives the largest storage. Enter several durations (each with its rational peak from the local IDF curve) in storms.' } : {}),
     assumptions: [
-      'Peak inflows from the rational method (catchments up to about 80 ha): Qi = C·i·A/360 with i for each storm duration',
+      'Peak inflows from the rational method: Qi = C·i·A/360 with i for each storm duration',
       'Inflow hydrograph trapezoidal (rise and recession over Tc); outflow rising linearly to the allowed release Qo',
+      'Applicability limits for this method vary by manual: Iowa SUDAS limits it to sites of 5 acres (about 2 ha) or less; route larger catchments with a hydrograph method',
       'Preliminary sizing only: the outlet and pond must be checked by routing (stage-storage-discharge) before construction, and freeboard and the spillway are separate',
     ],
-    method: 'Modified rational method: V = 60·[Qi·Td − Qo·(Td + Tc)/2]',
+    method: 'Modified rational method: V = 60·[Qi·Td − Qo·(Td + Tc)/2] (Iowa SUDAS Design Manual §2G-1, Eq. 2G-1.02; times in minutes)',
   };
 }
 
@@ -1778,7 +1782,7 @@ export function rcColumn(b: Body) {
     scope_excludes: ['bar diameter, spacing and links (§9.5.2, §9.5.3)', 'unbraced (sway) columns and frames needing a global second-order analysis', 'cover for durability and fire'],
     assumptions: [
       'Braced, isolated column of rectangular section; As split equally between the two faces in each plane (4 corner bars or bars along two faces). Bars spread along all four sides give a somewhat different resistance: use a full section analysis for those.',
-      `fcd = αcc·fck/γc with αcc = 0.85 (UK/Kenya practice; the recommended value is 1.0), γc = 1.5, γs = 1.15`,
+      `fcd = αcc·fck/γc with αcc = 0.85 (UK National Annex value; the EN recommended value is 1.0; check the Kenya National Annex), γc = 1.5, γs = 1.15`,
       `Imperfection ei = l0/400 (§5.2(9)); minimum eccentricity e0 = max(h/30, 20 mm) applied about each axis separately, not in the biaxial check`,
       `λlim: A = ${phiEf !== undefined ? `1/(1 + 0.2·${phiEf}) = ${r(A, 3)}` : '0.7 (φef not given)'}, B = √(1 + 2ω) = ${r(B, 3)}, C = 1.7 − rm`,
       l0b === undefined ? `Effective length for bending in the b plane taken equal to l0 = ${l0} m (give l0_b_m if it differs)` : `Effective length in the b plane l0_b = ${l0b} m`,
