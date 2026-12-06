@@ -445,4 +445,13 @@ describe('site truth audit 2026-12-06', () => {
     for (const r of roiRows.filter((l) => !/VOLTKA/.test(l))) expect(r, r.slice(0, 80)).not.toMatch(/KES|KSh|~70%|10–15%|year 5/);
     expect(read('components/services/ServiceBiblePanel.tsx')).not.toMatch(/typical\s+ranges for the Kenyan market/);
   });
+
+  it('batch 14b: /solutions/incinerators carries no unsourced prices; FAQ schema attributes the 850 °C / 2 s rule to EU IED', () => {
+    const p = read('app/solutions/incinerators/page.tsx');
+    expect(p).not.toMatch(/'KES [\d,]+ - [\d,]+'/);
+    expect(p).toMatch(/price: 'On quotation', installation: 'Quoted per site'/);
+    const l = read('app/solutions/incinerators/layout.tsx');
+    expect(l).not.toMatch(/KES|Add 20-30%|<50mg\/Nm³/);
+    expect(l).toMatch(/2010\/75\/EU, Article 50/);
+  });
 });

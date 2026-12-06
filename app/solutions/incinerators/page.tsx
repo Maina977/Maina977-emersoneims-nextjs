@@ -94,7 +94,7 @@ const INCINERATOR_TYPES = [
     features: ['Auto ignition system', 'Continuous temperature monitoring', 'Negative pressure operation', 'Automatic ash removal', 'Air pollution control ready'],
     wasteTypes: ['Infectious waste', 'Sharps', 'Pathological waste', 'Pharmaceutical waste', 'Cytotoxic waste'],
     standards: 'WHO Guidelines, NEMA Kenya, EU WID compliant',
-    priceRange: 'KES 800,000 - 15,000,000'
+    priceRange: 'On quotation'
   },
   {
     type: 'General/Municipal Waste Incinerator',
@@ -106,7 +106,7 @@ const INCINERATOR_TYPES = [
     features: ['Continuous feed option', 'Heat recovery boiler', 'Large loading door', 'Automated controls', 'Ash conveyor system'],
     wasteTypes: ['Domestic waste', 'Commercial waste', 'Non-hazardous industrial waste', 'Paper and cardboard', 'Food waste'],
     standards: 'NEMA Kenya guidelines',
-    priceRange: 'KES 3,000,000 - 50,000,000'
+    priceRange: 'On quotation'
   },
   {
     type: 'Animal/Pet Cremator',
@@ -118,7 +118,7 @@ const INCINERATOR_TYPES = [
     features: ['Batch operation', 'Clean ash production', 'Low smoke design', 'Optional afterburner', 'Easy ash collection'],
     wasteTypes: ['Deceased pets', 'Farm animals', 'Abattoir waste', 'Animal carcasses'],
     standards: 'Animal welfare regulations',
-    priceRange: 'KES 500,000 - 8,000,000'
+    priceRange: 'On quotation'
   },
   {
     type: 'Industrial Hazardous Waste Incinerator',
@@ -130,7 +130,7 @@ const INCINERATOR_TYPES = [
     features: ['Rotary kiln design', 'High temperature capability', 'Advanced emission controls', 'Continuous emission monitoring', 'PLC automation'],
     wasteTypes: ['Chemical waste', 'Solvent waste', 'Oil sludge', 'Contaminated materials', 'Pesticides'],
     standards: 'Basel Convention, NEMA Special License',
-    priceRange: 'KES 20,000,000 - 200,000,000'
+    priceRange: 'On quotation'
   },
   {
     type: 'Mobile Incinerator',
@@ -142,7 +142,7 @@ const INCINERATOR_TYPES = [
     features: ['Trailer mounted', 'Quick setup', 'Generator powered option', 'Self-contained', 'Easy transport'],
     wasteTypes: ['Medical waste', 'Camp waste', 'Emergency waste'],
     standards: 'WHO emergency guidelines',
-    priceRange: 'KES 2,000,000 - 10,000,000'
+    priceRange: 'On quotation'
   }
 ];
 
@@ -400,31 +400,33 @@ const FAULT_DATABASE = [
 
 // Pricing
 const INCINERATOR_PRICING = [
-  { capacity: '10-20 kg/hr', type: 'Medical', chambers: 'Dual', price: 'KES 800,000 - 1,500,000', installation: 'KES 200,000 - 400,000', application: 'Small clinic, vet clinic' },
-  { capacity: '30-50 kg/hr', type: 'Medical', chambers: 'Dual', price: 'KES 1,500,000 - 2,500,000', installation: 'KES 400,000 - 700,000', application: 'Medium clinic, laboratory' },
-  { capacity: '50-100 kg/hr', type: 'Medical', chambers: 'Dual', price: 'KES 2,500,000 - 4,500,000', installation: 'KES 600,000 - 1,000,000', application: 'District hospital' },
-  { capacity: '100-200 kg/hr', type: 'Medical', chambers: 'Dual', price: 'KES 4,500,000 - 8,000,000', installation: 'KES 1,000,000 - 1,500,000', application: 'Regional hospital' },
-  { capacity: '200-500 kg/hr', type: 'Medical', chambers: 'Dual', price: 'KES 8,000,000 - 15,000,000', installation: 'KES 1,500,000 - 3,000,000', application: 'Teaching hospital, waste company' },
-  { capacity: '50-100 kg/load', type: 'Pet Cremator', chambers: 'Dual', price: 'KES 500,000 - 1,200,000', installation: 'KES 150,000 - 300,000', application: 'Vet clinic' },
-  { capacity: '100-200 kg/load', type: 'Pet Cremator', chambers: 'Dual', price: 'KES 1,200,000 - 2,500,000', installation: 'KES 300,000 - 500,000', application: 'Pet crematorium, farm' },
-  { capacity: '200-500 kg/hr', type: 'General Waste', chambers: 'Single/Dual', price: 'KES 3,000,000 - 8,000,000', installation: 'KES 800,000 - 1,500,000', application: 'Hotel, factory, camp' },
-  { capacity: '500-1000 kg/hr', type: 'General Waste', chambers: 'Dual', price: 'KES 8,000,000 - 20,000,000', installation: 'KES 2,000,000 - 4,000,000', application: 'Municipality, large factory' },
-  { capacity: '1000-2000 kg/hr', type: 'Industrial', chambers: 'Multi', price: 'KES 20,000,000 - 50,000,000', installation: 'KES 5,000,000 - 10,000,000', application: 'Industrial complex' },
+  // 2026-12-06 truth audit: every price, installation and delivery figure on this page had no
+  // source; quoted per site and per delivery (owner policy: cost and timing confirmed before work).
+  { capacity: '10-20 kg/hr', type: 'Medical', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Small clinic, vet clinic' },
+  { capacity: '30-50 kg/hr', type: 'Medical', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Medium clinic, laboratory' },
+  { capacity: '50-100 kg/hr', type: 'Medical', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'District hospital' },
+  { capacity: '100-200 kg/hr', type: 'Medical', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Regional hospital' },
+  { capacity: '200-500 kg/hr', type: 'Medical', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Teaching hospital, waste company' },
+  { capacity: '50-100 kg/load', type: 'Pet Cremator', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Vet clinic' },
+  { capacity: '100-200 kg/load', type: 'Pet Cremator', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Pet crematorium, farm' },
+  { capacity: '200-500 kg/hr', type: 'General Waste', chambers: 'Single/Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Hotel, factory, camp' },
+  { capacity: '500-1000 kg/hr', type: 'General Waste', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Municipality, large factory' },
+  { capacity: '1000-2000 kg/hr', type: 'Industrial', chambers: 'Multi', price: 'On quotation', installation: 'Quoted per site', application: 'Industrial complex' },
 ];
 
 // Shipping Info
 const SHIPPING_INFO = {
   nairobi: { cost: 'Included in installation', note: 'Installation includes delivery within Nairobi', time: '1-2 days' },
-  centralKenya: { regions: ['Kiambu', 'Muranga', 'Nyeri', 'Thika'], cost: 'KES 30,000 - 80,000', time: '1-2 days' },
-  riftValley: { regions: ['Nakuru', 'Eldoret', 'Naivasha', 'Kericho'], cost: 'KES 50,000 - 120,000', time: '2-3 days' },
-  western: { regions: ['Kisumu', 'Kakamega', 'Bungoma'], cost: 'KES 80,000 - 150,000', time: '2-4 days' },
-  coast: { regions: ['Mombasa', 'Malindi', 'Lamu'], cost: 'KES 100,000 - 200,000', time: '3-5 days' },
+  centralKenya: { regions: ['Kiambu', 'Muranga', 'Nyeri', 'Thika'], cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+  riftValley: { regions: ['Nakuru', 'Eldoret', 'Naivasha', 'Kericho'], cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+  western: { regions: ['Kisumu', 'Kakamega', 'Bungoma'], cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+  coast: { regions: ['Mombasa', 'Malindi', 'Lamu'], cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
   eastAfrica: {
     countries: [
-      { country: 'Uganda', cities: 'Kampala, Jinja', cost: 'KES 150,000 - 300,000', time: '5-7 days' },
-      { country: 'Tanzania', cities: 'Arusha, Dar es Salaam', cost: 'KES 200,000 - 400,000', time: '5-10 days' },
-      { country: 'Rwanda', cities: 'Kigali', cost: 'KES 180,000 - 350,000', time: '5-8 days' },
-      { country: 'South Sudan', cities: 'Juba', cost: 'KES 300,000 - 600,000', time: '7-14 days' },
+      { country: 'Uganda', cities: 'Kampala, Jinja', cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+      { country: 'Tanzania', cities: 'Arusha, Dar es Salaam', cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+      { country: 'Rwanda', cities: 'Kigali', cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+      { country: 'South Sudan', cities: 'Juba', cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
     ]
   }
 };
