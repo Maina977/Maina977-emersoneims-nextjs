@@ -34,6 +34,31 @@ describe('site truth audit 2026-12-06', () => {
     expect(a).toMatch(/name: 'VOLTKA', description: 'Our own make on Cummins engines, 10–3000 kVA/);
   });
 
+  it('batch 2: brand pages carry no unsourced third-party kVA ranges or wrong founding claims', () => {
+    const b = visible(read('lib/data/generator-brands.ts'));
+    expect(b).not.toMatch(/\d ?kVA to [\d,]+ ?kVA/);
+    expect(b).not.toMatch(/powerRange: '[\d.]+kVA/);
+    expect(b).not.toMatch(/Volvo has built diesel engines in Sweden since 1927/);
+    expect(b).not.toMatch(/John Deere has built engines in the USA since 1837/);
+    expect(visible(read('app/brands/[brand]/page.tsx'))).not.toMatch(/offers generators across this power range/);
+  });
+
+  it('batch 2: new sets are VOLTKA 10–3000 kVA; other makes are not offered new', () => {
+    expect(visible(read('app/faq/page.tsx'))).toMatch(/our own VOLTKA sets on Cummins engines, 10 to 3000 kVA/);
+    expect(visible(read('app/east-africa/tanzania/page.tsx'))).not.toMatch(/Cummins, Perkins, FG Wilson — 20 kVA to 2000 kVA/);
+    for (const p of ['app/africa/page.tsx', 'app/east-africa/page.tsx', 'lib/data/seo-services.ts']) {
+      expect(visible(read(p)), p).not.toMatch(/20 kVA to 2000 kVA|10kVA to 2000kVA/);
+    }
+  });
+
+  it('batch 2: no NEMA certification claim and no fixed fabrication days', () => {
+    for (const p of ['app/fabrication/page.tsx', 'components/sections/PremiumServicesShowcase.tsx']) {
+      const t = visible(read(p));
+      expect(t, p).not.toMatch(/NEMA Certified|NEMA-approved|NEMA Compliant/);
+    }
+    expect(visible(read('app/fabrication/page.tsx'))).not.toMatch(/Most projects in 5-10 days/);
+  });
+
   it('motor rewinding: no fixed repair days; 6-month warranty', () => {
     const page = visible(read('app/solutions/motor-rewinding/page.tsx'));
     expect(page).not.toMatch(/turnaround: '\d+-\d+ days'/);

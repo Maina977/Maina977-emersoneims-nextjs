@@ -97,11 +97,12 @@ const services = [
   {
     id: 'incinerators',
     title: 'Hospital Incinerators',
-    subtitle: 'Medical Waste • NEMA Compliant',
-    description: 'NEMA-approved hospital waste incinerators. Complete installation and maintenance.',
+    subtitle: 'Medical Waste • Built for NEMA Licensing',
+    description: 'Hospital waste incinerators built for NEMA licensing. Complete installation and maintenance.',
     icon: '🏥',
     color: 'from-red-500 to-orange-600',
-    stats: { capacity: 'Up to 500kg/hr', compliance: 'NEMA Certified' },
+    // site truth audit 2026-12-06: was 'NEMA Certified' / 'NEMA-approved' (NEMA licenses the incinerator installation, not the maker).
+    stats: { capacity: 'Up to 500kg/hr', compliance: 'Built for NEMA licensing' },
     features: ['Medical Waste', 'Emission Control', 'Auto-Feed', 'Remote Monitoring'],
     href: '/services/incinerators',
   },

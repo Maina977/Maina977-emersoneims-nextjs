@@ -223,7 +223,7 @@ export default function AfricaPage() {
               <h3 className="text-xl font-bold text-yellow-400 mb-6">Equipment & Systems</h3>
               <ul className="space-y-3">
                 {[
-                  'Generators 20 kVA to 2000 kVA (all major brands)',
+                  'Generators: new VOLTKA 10 to 3000 kVA; used sets and servicing for all major makes',
                   'UPS & battery backup systems (all grades)',
                   'Solar & hybrid renewable systems',
                   'ATS/automatic changeover panels',

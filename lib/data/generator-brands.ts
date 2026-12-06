@@ -103,7 +103,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Cummins generators in {location}. Supply, installation, servicing and genuine spare parts, with a mobile workshop covering all 47 counties. Call +254768860665',
       h1: 'Cummins Generators in {location}'
     },
-    powerRange: '7.5kVA - 3500kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Industrial', 'Commercial', 'Data Centers', 'Hospitals', 'Mining'],
     features: [
       'World-class reliability',
@@ -152,7 +152,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Perkins generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Perkins Generators in {location}'
     },
-    powerRange: '6kVA - 2500kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Commercial', 'Industrial', 'Agriculture', 'Telecom', 'Construction'],
     features: [
       'Proven UK engineering',
@@ -168,7 +168,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         // Was: "renowned for reliability ... one of the most trusted brands".
         // Replaced with what we can show: the engine families we actually hold
         // parts for, which is also what a buyer with a running set needs.
-        answer: 'Perkins has built diesel engines in the UK since 1932, powering sets from 6kVA to 2500kVA. We hold a parts catalogue across ten Perkins engine families, including the 1104C, 1106C, 3054C, 403C and 404C.'
+        answer: 'Perkins has built diesel engines in the UK since 1932, powering generator sets across a wide range of ratings. We hold a parts catalogue across ten Perkins engine families, including the 1104C, 1106C, 3054C, 403C and 404C.'
       },
       {
         question: 'Where can I get Perkins parts in {location}?',
@@ -194,7 +194,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'SDMO generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'SDMO Generators in {location}'
     },
-    powerRange: '3kVA - 3300kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Residential', 'Commercial', 'Industrial', 'Rental', 'Marine'],
     features: [
       'French engineering quality',
@@ -208,7 +208,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       {
         question: 'What makes SDMO generators special in {location}?',
         // Was: "premium ... excellent build quality, reliability". Unevidenced.
-        answer: 'SDMO has built generating sets in France since 1966, with a range from 3kVA to 3300kVA — small standby units through to power-plant scale.'
+        answer: 'SDMO has built generating sets in France since 1966, from small standby units through to large industrial sets; SDMO is now part of Kohler.'
       },
       {
         question: 'Do you service SDMO residential generators in {location}?',
@@ -234,7 +234,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Volvo Penta generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Volvo Penta Generators in {location}'
     },
-    powerRange: '85kVA - 700kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Industrial', 'Marine', 'Mining', 'Construction', 'Data Centers'],
     features: [
       'Swedish premium quality',
@@ -249,11 +249,12 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         question: 'Why choose Volvo Penta generators in {location}?',
         // Was: "premium ... excellent fuel efficiency ... outstanding
         // reliability". No fuel or emissions figures exist here to support it.
-        answer: 'Volvo Penta is the industrial and marine engine arm of Volvo, Swedish-built since 1907. The generator sets it powers run 85kVA to 700kVA.'
+        // Site truth audit 2026-12-06: the fixed 85-700 kVA range was unsourced; Volvo Penta's own range pages give ratings by engine and emissions stage (e.g. D8 150-291, D13 302-502, D16 462-800 kVA prime, 50 Hz).
+        answer: 'Volvo Penta is the industrial and marine engine arm of Volvo, Swedish-built since 1907. Its generator engines power industrial and standby sets; the kVA rating depends on the engine and its emissions stage, so check the data sheet of the exact engine.'
       },
       {
         question: 'Do you service Volvo Penta industrial generators in {location}?',
-        answer: 'We maintain, repair and supply parts for Volvo Penta industrial sets in {location}, across the 85kVA to 700kVA band they cover. The generators we sell are our own VOLTKA brand, Cummins-powered.'
+        answer: 'We maintain, repair and supply parts for Volvo Penta industrial sets in {location}, whatever their size. The generators we sell are our own VOLTKA brand, Cummins-powered.'
       },
       {
         question: 'Where can I get Volvo Penta parts in {location}?',
@@ -275,7 +276,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Volvo generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Volvo Generators in {location}'
     },
-    powerRange: '100kVA - 800kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Industrial', 'Commercial', 'Construction', 'Mining', 'Agriculture'],
     features: [
       'Swedish engineering',
@@ -289,13 +290,14 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       {
         question: 'Are Volvo generators available in {location}?',
         // Supply claim kept; "Swedish quality and exceptional durability" went.
-        answer: 'We service and repair Volvo-powered generators in {location} and supply parts for them. Volvo builds its engines in Sweden and the sets run 100kVA to 800kVA. The generators we sell are our own VOLTKA brand.'
+        answer: 'We service and repair Volvo-powered generators in {location} and supply parts for them. Volvo Penta builds these engines in Sweden. The generators we sell are our own VOLTKA brand.'
       },
       {
         question: 'How reliable are Volvo generators in {location}?',
         // Was: "highly reliable with excellent fuel efficiency and long service
         // life" — three unevidenced performance claims in one sentence.
-        answer: 'Volvo has built diesel engines in Sweden since 1927. The generator sets it powers run 100kVA to 800kVA, which is the industrial and standby band rather than the portable one.'
+        // Site truth audit 2026-12-06: 1927 is the year Volvo was founded (as a car maker), not the start of its diesel engines; the 100-800 kVA range was unsourced.
+        answer: 'Volvo was founded in Sweden in 1927. Generator sets sold under the Volvo name use Volvo Penta industrial engines, which power industrial and standby sets rather than portable ones; the kVA rating depends on the engine, so check its data sheet.'
       },
       {
         question: 'Do you service Volvo generators in {location}?',
@@ -317,7 +319,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Honda generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Honda Generators in {location}'
     },
-    powerRange: '1kVA - 10kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Residential', 'Portable', 'Camping', 'Events', 'Small Business'],
     features: [
       'Japanese reliability',
@@ -356,7 +358,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Lister Petter generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Lister Petter Generators in {location}'
     },
-    powerRange: '5kVA - 25kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Rural', 'Agriculture', 'Remote Sites', 'Telecom', 'Water Pumping'],
     features: [
       'British engineering heritage',
@@ -371,7 +373,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         question: 'Are Lister Petter generators good for rural areas in {location}?',
         // "Designed for harsh conditions and remote areas" is a real design
         // brief and stays. "Very reliable" was a rating and went.
-        answer: 'Lister Petter has built engines in the UK since 1867, designed for remote and off-grid duty in the 5kVA to 25kVA band, using air-cooled and simple mechanical designs that can be serviced far from a workshop.'
+        answer: 'Lister Petter has built engines in the UK since 1867, known for small, simple engines built for remote and off-grid duty that can be serviced far from a workshop.'
       },
       {
         question: 'Do you have Lister Petter parts in {location}?',
@@ -379,7 +381,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       },
       {
         question: 'What sizes of Lister Petter generators are available?',
-        answer: 'We service and repair Lister Petter generators in {location}, across the 5kVA to 25kVA band they cover, and supply parts for them.'
+        answer: 'We service and repair Lister Petter generators in {location} and supply parts for them.'
       }
     ]
   },
@@ -397,7 +399,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Doosan generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Doosan Generators in {location}'
     },
-    powerRange: '60kVA - 700kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Industrial', 'Construction', 'Mining', 'Commercial', 'Marine'],
     features: [
       'Korean quality',
@@ -412,7 +414,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         question: 'Are Doosan generators reliable in {location}?',
         // Was: "excellent reliability with Korean engineering quality at
         // competitive prices" — adjectives, no figures.
-        answer: 'Doosan traces to 1896 and builds its engines in South Korea. The generator range runs 60kVA to 700kVA, aimed at industrial and commercial standby.'
+        answer: 'Doosan traces to 1896 and builds its engines in South Korea. Its generator engines are aimed at industrial and commercial standby.'
       },
       {
         question: 'Where can I get Doosan generator service in {location}?',
@@ -420,7 +422,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       },
       {
         question: 'What capacity Doosan generators are available?',
-        answer: 'We service and repair Doosan generators in {location}, across the 60kVA to 700kVA band, and supply parts for them.'
+        answer: 'We service and repair Doosan generators in {location} and supply parts for them.'
       }
     ]
   },
@@ -438,7 +440,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Caterpillar generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Caterpillar Generators in {location}'
     },
-    powerRange: '10kVA - 17500kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Industrial', 'Mining', 'Data Centers', 'Hospitals', 'Oil & Gas', 'Power Plants'],
     features: [
       'World-leading brand',
@@ -456,7 +458,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         // reliability ranking nobody here can evidence. The range figure is
         // checkable against powerRange in this file, so it stays and the
         // ranking goes.
-        answer: 'Caterpillar has built engines in the USA since 1925 and its generator range runs 10kVA to 17,500kVA. We maintain and repair Caterpillar sets and hold a parts catalogue for the C6.6 and C7.1 engine families.'
+        answer: 'Caterpillar has built engines in the USA since 1925 and builds generator sets from small standby units to power-plant scale. We maintain and repair Caterpillar sets and hold a parts catalogue for the C6.6 and C7.1 engine families.'
       },
       {
         question: 'Do you service CAT generators in {location}?',
@@ -482,7 +484,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Iveco generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Iveco Generators in {location}'
     },
-    powerRange: '30kVA - 500kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Commercial', 'Industrial', 'Telecom', 'Healthcare', 'Hotels'],
     features: [
       'Italian engineering',
@@ -497,7 +499,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         question: 'Are Iveco generators available in {location}?',
         // Supply claim kept; "Italian quality with competitive pricing" went.
         // The FPT answer below already carries the substantive fact.
-        answer: 'We service and repair Iveco-powered generators in {location} and supply parts for them. Iveco builds in Italy and its sets cover 30kVA to 500kVA.'
+        answer: 'We service and repair Iveco-powered generators in {location} and supply parts for them. Iveco engines (now FPT Industrial) are built in Italy.'
       },
       {
         question: 'What is FPT Iveco?',
@@ -523,7 +525,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'MAN generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'MAN Generators in {location}'
     },
-    powerRange: '100kVA - 3000kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Industrial', 'Power Plants', 'Marine', 'Mining', 'Commercial'],
     features: [
       'German precision',
@@ -542,7 +544,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       },
       {
         question: 'What capacity MAN generators are available?',
-        answer: 'We service and repair MAN generators in {location}, from 100kVA to 3000kVA, and supply parts for them.'
+        answer: 'We service and repair MAN generators in {location} and supply parts for them.'
       },
       {
         question: 'Do you service MAN engines in {location}?',
@@ -564,7 +566,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Gesan generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Gesan Generators in {location}'
     },
-    powerRange: '5kVA - 2500kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Residential', 'Commercial', 'Industrial', 'Rental', 'Telecom'],
     features: [
       'Spanish quality',
@@ -579,7 +581,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         question: 'Are Gesan generators reliable in {location}?',
         // Was: "reliable ... at competitive prices". Kept the two checkable
         // facts: where it is built and the band it covers.
-        answer: 'Gesan has built generating sets in Spain since 1987, across a 5kVA to 2500kVA range and on several different engine makes depending on the model.'
+        answer: 'Gesan has built generating sets in Spain since 1987, on several different engine makes depending on the model.'
       },
       {
         question: 'Do you have Gesan silent generators?',
@@ -605,7 +607,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Himoinsa generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Himoinsa Generators in {location}'
     },
-    powerRange: '3kVA - 3000kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Rental', 'Construction', 'Events', 'Industrial', 'Mining', 'Telecom'],
     features: [
       'Spanish engineering',
@@ -628,7 +630,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         question: 'What makes Himoinsa different?',
         // Was: "... with Spanish quality." The product lines are factual; the
         // quality flourish at the end was not.
-        answer: 'Himoinsa has built generating sets in Spain since 1982, and its range covers generators from 3kVA to 3000kVA alongside lighting towers and hybrid units.'
+        answer: 'Himoinsa has built generating sets in Spain since 1982, alongside lighting towers and hybrid units.'
       }
     ]
   },
@@ -646,7 +648,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Weichai generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Weichai Generators in {location}'
     },
-    powerRange: '20kVA - 2000kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Industrial', 'Commercial', 'Construction', 'Marine', 'Agriculture'],
     features: [
       'Competitive pricing',
@@ -661,7 +663,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         question: 'Are Weichai generators reliable in {location}?',
         // Was: "has improved significantly ... good value for budget-conscious
         // buyers". Both are opinions about a manufacturer we cannot source.
-        answer: 'Weichai has built diesel engines in China since 1946 and is one of the largest engine makers by volume. We service and repair Weichai sets across the 20kVA to 2000kVA range and supply parts for them.'
+        answer: 'Weichai has built diesel engines in China since 1946 and is one of the largest engine makers by volume. We service and repair Weichai sets and supply parts for them.'
       },
       {
         question: 'Do you supply Weichai parts in {location}?',
@@ -669,7 +671,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       },
       {
         question: 'What capacity Weichai generators are available?',
-        answer: 'We service and repair Weichai generators in {location}, across the 20kVA to 2000kVA range, and supply parts for them.'
+        answer: 'We service and repair Weichai generators in {location} and supply parts for them.'
       }
     ]
   },
@@ -687,7 +689,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'John Deere generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'John Deere Generators in {location}'
     },
-    powerRange: '20kVA - 500kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Agriculture', 'Industrial', 'Commercial', 'Construction', 'Rural'],
     features: [
       'American quality',
@@ -703,7 +705,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         // Was: "excellent for agricultural applications. Reliable American
         // engines with easy maintenance." Kept the agricultural association,
         // which is real, and dropped the ratings.
-        answer: 'John Deere has built engines in the USA since 1837 and is long established in agriculture. The generator sets it powers run 20kVA to 500kVA, which covers most farm and light industrial loads.'
+        answer: 'John Deere was founded in the USA in 1837 as a plough maker and is long established in agriculture. Its industrial diesel engines power generator sets used on farms and in light industry.'
       },
       {
         question: 'Do you service John Deere generators in {location}?',
@@ -729,7 +731,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Olympian generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Olympian Generators in {location}'
     },
-    powerRange: '9kVA - 750kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Commercial', 'Industrial', 'Healthcare', 'Hotels', 'Retail'],
     features: [
       'Caterpillar backed',
@@ -750,7 +752,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         // commercial applications." The Caterpillar ownership is factual and
         // is stated in the answer above; inheriting a reliability rating from
         // it is not.
-        answer: 'Olympian sets are built under Caterpillar ownership and run 9kVA to 750kVA, positioned below the Caterpillar-branded range rather than alongside it.'
+        answer: 'Olympian sets are built under Caterpillar ownership, positioned below the Caterpillar-branded range rather than alongside it.'
       },
       {
         question: 'Do you service Olympian generators in {location}?',
@@ -772,7 +774,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
       description: 'Leyland generator repair, maintenance and genuine spare parts in {location}. Mobile workshop covering all 47 counties. The generators we sell are our own VOLTKA brand, Cummins-powered. Call +254768860665',
       h1: 'Leyland Generators in {location}'
     },
-    powerRange: '15kVA - 500kVA',
+    powerRange: 'All ratings serviced', // site truth audit 2026-12-06: makers' catalogue ranges were unsourced and change; we service every rating
     applications: ['Commercial', 'Industrial', 'Agriculture', 'Construction', 'Backup Power'],
     features: [
       'British heritage',
@@ -788,7 +790,7 @@ export const GENERATOR_BRANDS: GeneratorBrand[] = [
         // Supply claim kept verbatim — owner-confirmed 2026-09-20, see the
         // STOCK AND SUPPLY note at the head of this file. Only the trailing
         // "proven reliability and competitive pricing" was replaced.
-        answer: 'We service, maintain and repair Leyland generators in {location} and supply parts for them. The Leyland engine lineage runs back to 1896 in the UK, and the sets cover 15kVA to 500kVA.'
+        answer: 'We service, maintain and repair Leyland generators in {location} and supply parts for them. The Leyland engine lineage runs back to 1896 in the UK.'
       },
       {
         question: 'How reliable are Leyland generators?',

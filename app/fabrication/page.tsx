@@ -19,7 +19,7 @@ const fabricationServices = [
       'Ventilation and cooling',
       'Access doors and panels',
       'Fire-resistant materials',
-      'NEMA noise compliance',
+      'Designed to the EMCA noise limits (NEMA)',
       'Custom sizes available'
     ],
     applications: ['Residential', 'Commercial', 'Industrial', 'Hospital'],
@@ -52,7 +52,7 @@ const fabricationServices = [
       'Level gauges and sensors',
       'Lockable fill points',
       'Overflow protection',
-      'NEMA environmental compliance'
+      'Spill containment (bund) option'
     ],
     applications: ['Generators', 'Backup systems', 'Industrial'],
     pricing: 'From KSh 60,000'
@@ -232,7 +232,7 @@ export default function FabricationPage() {
                 <span className="text-amber-400 font-semibold">✓ Custom Design</span>
               </div>
               <div className="bg-green-500/10 backdrop-blur-sm border border-green-500/30 rounded-lg px-6 py-3">
-                <span className="text-green-400 font-semibold">✓ NEMA Compliant</span>
+                <span className="text-green-400 font-semibold">✓ Designed to NEMA Limits</span>
               </div>
               <div className="bg-cyan-500/10 backdrop-blur-sm border border-cyan-500/30 rounded-lg px-6 py-3">
                 <span className="text-cyan-400 font-semibold">✓ Fast Turnaround</span>
@@ -360,8 +360,9 @@ export default function FabricationPage() {
               { icon: '🎯', title: 'Custom Design', desc: 'Tailored to your exact requirements' },
               { icon: '🏭', title: 'In-House Shop', desc: 'Full fabrication workshop in Nairobi' },
               { icon: '⚙️', title: 'Quality Materials', desc: 'Galvanized steel, stainless steel, powder coating' },
-              { icon: '✓', title: 'NEMA Certified', desc: 'Environmental and noise compliance' },
-              { icon: '⚡', title: 'Fast Turnaround', desc: 'Most projects in 5-10 days' },
+              // Site truth audit 2026-12-06: NEMA (Kenya) licenses projects and incinerators; it does not certify fabricators, and no NEMA document is on file. Timelines: confirmed per quotation, never a fixed number of days.
+              { icon: '✓', title: 'NEMA Requirements', desc: 'Noise and emission limits checked at design stage' },
+              { icon: '⚡', title: 'Agreed Timeline', desc: 'Delivery date confirmed in your quotation' },
               { icon: '🛡️', title: 'Warranty', desc: '12 months on all fabrication' },
               { icon: '🚚', title: 'Installation', desc: 'Complete installation service' },
               { icon: '💰', title: 'Competitive', desc: 'Best rates in Kenya' }

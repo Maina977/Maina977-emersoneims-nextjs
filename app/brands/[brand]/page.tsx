@@ -166,12 +166,14 @@ export default async function BrandPage({ params }: Props) {
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-2 gap-12">
             <div>
-              <h2 className="text-3xl font-bold text-white mb-6">Power Range</h2>
+              {/* Site truth audit 2026-12-06: was "Power Range" with the maker's catalogue range
+                  (unsourced, and it changes); now what we actually do for every rating. */}
+              <h2 className="text-3xl font-bold text-white mb-6">Ratings We Service</h2>
               <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-white/10 rounded-2xl p-8">
                 <div className="text-4xl font-bold text-amber-400 mb-4">{brand.powerRange}</div>
                 <p className="text-gray-400">
-                  {brand.name} offers generators across this power range, suitable for residential, commercial, and
-                  industrial applications.
+                  We service, repair and supply parts for {brand.name} sets of every rating. The rating of a particular set
+                  is on its nameplate and in the maker’s data sheet.
                 </p>
               </div>
             </div>

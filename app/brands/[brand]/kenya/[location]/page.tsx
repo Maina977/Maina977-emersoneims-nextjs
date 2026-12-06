@@ -207,7 +207,7 @@ export default async function BrandLocationPage({ params }: Props) {
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-3 gap-6">
             <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-white/10 rounded-xl p-6">
-              <h3 className="text-lg font-semibold text-white mb-2">Power Range</h3>
+              <h3 className="text-lg font-semibold text-white mb-2">Ratings We Service</h3>
               <p className="text-2xl font-bold text-amber-400">{brand.powerRange}</p>
             </div>
             <div className="bg-gradient-to-br from-gray-900 to-gray-950 border border-white/10 rounded-xl p-6">

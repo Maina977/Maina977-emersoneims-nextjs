@@ -83,11 +83,11 @@ export const SEO_SERVICES: SEOService[] = [
     category: 'generators',
     metaTemplate: {
       title: 'Generators in {location}',
-      description: 'Premium generators in {location}. 10kVA to 2000kVA diesel generators. Cummins, Perkins, CAT. Installation & warranty. Call +254768860665',
+      description: 'Generators in {location}: new VOLTKA diesel sets 10 to 3000 kVA on Cummins engines, quality used sets of other makes, installation and a 2-year warranty. Call +254768860665',
       h1: 'Generators in {location}'
     },
     features: [
-      '10kVA to 2000kVA range',
+      'New VOLTKA sets 10 to 3000 kVA',
       'Silent and open type',
       'Automatic transfer switch',
       'Fuel efficient models',
@@ -157,7 +157,7 @@ export const SEO_SERVICES: SEOService[] = [
     category: 'generators',
     metaTemplate: {
       title: 'Generator Lease & Rental in {location}',
-      description: 'Generator lease and rental services in {location}. Daily, weekly, monthly options. 10kVA to 1000kVA. Call +254768860665',
+      description: 'Generator lease and rental services in {location}. Daily, weekly, monthly options, sized to your load. Call +254768860665',
       h1: 'Generator Lease in {location}'
     },
     features: [
