@@ -13,14 +13,14 @@ const STRUCTURAL = [
   { tag: 'Wind', title: 'Wind loads to ASCE 7-22', text: 'Velocity pressure from Eq. 26.10-1 (§26.10): basic wind speed, mean roof height, exposure B, C or D, enclosure class, the topographic factor Kzt and the ground elevation factor Ke (about 0.82 at Nairobi altitude).' },
   { tag: 'Wind', title: 'Wind to EN 1991-1-4', text: 'Peak velocity pressure qp(z) = [1 + 7·Iv(z)]·½·ρ·vm(z)² (§4.2 to 4.5) from the basic wind velocity, reference height, terrain category 0 to IV, air density (about 1.0 kg/m³ at Nairobi) and orography. Recommended values: check the National Annex.' },
   { tag: 'Seismic', title: 'Seismic base shear', text: 'ASCE 7-22 §12.8 equivalent lateral force: period Ta = Ct·hn^x, seismic coefficient Cs with its upper and lower limits, V = Cs·W. Also the EN 1998-1 §4.3.3.2 lateral force method, Fb = Sd(T1)·m·λ, with the §3.2.2.5 design spectrum.' },
-  { tag: 'Concrete', title: 'RC beam, shear, column and deflection', text: 'EN 1992-1-1: bending of a singly reinforced rectangular section (§6.1, rectangular stress block, αcc 0.85, γc 1.5, γs 1.15); shear VRd,c and, with links, VRd,s and VRd,max by the variable strut method (§6.2); concentric column resistance with the §5.8.3.1 slenderness limit and §9.5.2 steel limits; span/depth deflection check (§7.4.2, Eq. 7.16).' },
+  { tag: 'Concrete', title: 'RC beam, shear and deflection', text: 'EN 1992-1-1: bending of a singly reinforced rectangular section (§6.1, rectangular stress block, αcc 0.85, γc 1.5, γs 1.15); shear VRd,c and, with links, VRd,s and VRd,max by the variable strut method (§6.2); span/depth deflection check (§7.4.2, Eq. 7.16). A column check is being completed and is not offered yet.' },
   { tag: 'Steel', title: 'Bolt capacity to EN 1993-1-8', text: 'Shear, bearing, tension and combined shear and tension for M12 to M30 bolts in grades 4.6 to 10.9 (Table 3.4, γM2 = 1.25), with edge and end distances, ply thickness and single-lap limits.' },
   { tag: 'Foundations', title: 'Bearing capacity and pad footings', text: 'The classical bearing equation (Terzaghi form and shape factors, Prandtl–Reissner Nc and Nq, Vesić Nγ); EN 1997-1 Annex D bearing resistance, drained or undrained, Design Approach 1, with groundwater and horizontal load; and a square pad footing sized on allowable pressure, then checked for bending, shear at d and punching at 2d (§6.4).' },
 ];
 
 const PHYSICS = [
-  { title: 'Daylight', text: 'Average daylight factor (BRE Digest 310, BS 8206-2): ADF = T·Aw·θ·M / (A·(1 − R²)), from glass transmittance, window area, sky angle, room surface area, reflectance and frame and maintenance factors.' },
-  { title: 'Room acoustics', text: 'Reverberation time by Sabine, T = 0.161·V / ΣSα, or Eyring for absorbent rooms. Airborne sound insulation of a single heavy wall by the EN 12354-1 Annex B mass law (Rw = 37.5·lg m′ − 42 dB, valid from 150 kg/m²); flanking is not included.' },
+  { title: 'Daylight', text: 'Average daylight factor by the BRE method (BRE Digest 310, BS 8206-2; not the newer BS EN 17037 assessment): ADF = T·Aw·θ·M / (A·(1 − R²)), from glass transmittance, window area, sky angle, room surface area, reflectance and frame and maintenance factors.' },
+  { title: 'Room acoustics', text: 'Reverberation time by Sabine, T = 0.161·V / ΣSα, or Eyring for absorbent rooms.' },
   { title: 'U-value', text: 'BS EN ISO 6946: U = 1 / (Rsi + Σ d/λ + Rse), layer by layer, with the surface resistances for horizontal, upward or downward heat flow.' },
   { title: 'Sun position', text: 'Solar altitude and azimuth for any latitude, longitude and moment, from the NOAA general solar position equations (about ±0.5°), for checking shading and overhangs.' },
   { title: 'Egress and ventilation', text: 'Occupant load, number of exits and egress widths to IBC 2021 Chapter 10; outdoor air for one zone by the ASHRAE 62.1 Ventilation Rate Procedure, Vbz = Rp·Pz + Ra·Az.' },
@@ -30,7 +30,7 @@ const PHYSICS = [
 const FAQS: GuideFaq[] = [
   {
     q: 'Is the Building Suite free?',
-    a: 'Yes. The calculators run in your browser and cost nothing. They are written and maintained by EmersonEIMS engineers in Nairobi.',
+    a: 'Yes. The calculators cost nothing and need no sign-up; your inputs are sent to our server, calculated and returned. They are written and maintained by EmersonEIMS engineers in Nairobi.',
   },
   {
     q: 'Can I submit these results for building approval?',
@@ -46,7 +46,7 @@ const FAQS: GuideFaq[] = [
   },
   {
     q: 'Do the wind calculators work for Kenya?',
-    a: 'Yes, with site values. The ASCE 7 wind map does not cover Kenya, so take the basic wind speed from the EN 1991-1-4 approach and enter the lower air density and elevation factor that apply at altitude.',
+    a: 'Yes, with site values, and the two methods must not be mixed. EN 1991-1-4 uses a 10-minute mean basic wind velocity; ASCE 7 uses a 3-second gust speed, which is much higher for the same site. Never enter a Eurocode basic wind velocity into the ASCE calculator: the wind load would come out roughly 2.5 to 3 times too low. For Kenyan sites the Eurocode calculator is the natural choice: enter the basic wind velocity for the site from a recognised source and the lower air density that applies at altitude (about 1.0 kg/m³ at Nairobi).',
   },
   {
     q: 'Some tabs say “not online yet”. Why?',
@@ -88,12 +88,11 @@ export default function BuildingSuiteGuide() {
         <GuideCards items={PHYSICS} />
       </GuideSection>
 
-      <GuideSection id="drainage" eyebrow="Engineering+ tab" title="Storm drainage and quantities">
+      <GuideSection id="drainage" eyebrow="Engineering+ tab" title="Storm drainage">
         <GuideCards
           cols={2}
           items={[
             { title: 'Peak runoff and time of concentration', text: 'Peak flow by the rational method, Q = C·i·A / 360 (m³/s, with i in mm/h and A in hectares), time of concentration by Kirpich, Tc = 0.0195·L^0.77·S^−0.385 minutes, and a table of typical runoff coefficients by surface.' },
-            { title: 'Slab concrete and currency', text: 'Net in-situ concrete volume of a rectangular slab with its openings deducted. No wastage, reinforcement or formwork is added, because those depend on the design. Exchange rates come from published reference rates, for comparing imported materials.' },
           ]}
         />
       </GuideSection>
@@ -115,7 +114,7 @@ export default function BuildingSuiteGuide() {
           items={[
             'Anything going to the county for approval: plans and structural calculations are prepared and signed by registered professionals.',
             'Foundations without a soil investigation: bearing results are only as good as the cohesion, friction angle and water level you enter.',
-            'Slender columns or columns in bending: the column check covers axial load and the slenderness limit only, and says so.',
+            'Columns: a column check is not offered yet. Column design needs an engineer.',
             'Frames, transfer structures, tall or unusual buildings: frame analysis is not online, and those need a full structural model.',
             'Fire strategy: the egress check gives widths and exit numbers to IBC 2021; the fire officer’s requirements for your building still govern.',
             'Cracks, settlement or movement in an existing building: get it inspected on site.',
