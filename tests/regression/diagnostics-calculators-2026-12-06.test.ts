@@ -10,7 +10,7 @@ import {
 } from '@/lib/calculators/generatorSizing';
 import {
   sizeBoreholePump, hazenWilliams_m, atmosphericHead_m, surfaceSuctionLimit_m,
-  type PumpDemand, type PumpBorehole, type PumpConfig, type PumpResult,
+  type PumpDemand, type PumpBorehole, type PumpConfig,
 } from '@/lib/calculators/boreholePump';
 import { costLineText, marketLine } from '@/external/borehole-ai-engine/src/costSources';
 import { PRICE_STATE } from '@/external/borehole-ai-engine/src/projectPricing';
