@@ -966,7 +966,7 @@ export default function GeneralServicesBible() {
             {[
               { icon: '🏆', title: 'Experienced Technicians', desc: 'Field engineers from our Nairobi workshop; credentials with your quotation' },
               { icon: '⚡', title: 'Fast Response', desc: RESPONSE_SUMMARY },
-              { icon: '🛡️', title: 'Guaranteed Work', desc: 'All work comes with warranty and after-service support' },
+              { icon: '🛡️', title: 'Warranted Work', desc: '6-month warranty on repairs and services, with after-service support' },
               { icon: '💰', title: 'Fair Pricing', desc: 'Transparent pricing with no hidden charges' }
             ].map((item, idx) => (
               <div key={idx} className="bg-slate-800/50 border border-slate-700 rounded-xl p-6 text-center">

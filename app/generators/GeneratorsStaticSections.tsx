@@ -712,8 +712,8 @@ export const GuaranteeSection = () => {
             */}
             <div className="p-6 rounded-xl bg-black/50 border border-emerald-500/30">
               <h3 className="text-2xl font-bold text-emerald-400 mb-2">2-Year</h3>
-              <p className="text-white font-semibold">Warranty on New Sets</p>
-              <p className="text-gray-400 text-sm mt-2">Engine, alternator and control system. Used and refurbished sets carry different terms, stated in your quotation.</p>
+              <p className="text-white font-semibold">Warranty on Every Set We Sell</p>
+              <p className="text-gray-400 text-sm mt-2">Engine, alternator and control system, on new and used sets alike (owner-confirmed 6 Nov 2026). Repairs and services carry 6 months.</p>
             </div>
             <div className="p-6 rounded-xl bg-black/50 border border-emerald-500/30">
               <h3 className="text-2xl font-bold text-emerald-400 mb-2">24/7</h3>
