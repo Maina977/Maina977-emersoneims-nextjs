@@ -1,6 +1,8 @@
 // MODULE 13: FAULT CODES AI
-// Database of 1,200+ inverter error codes with semantic search
-// Supports Deye, Solis, Growatt, etc.
+// Inverter error codes with keyword search (2026-12-06: the comment claimed
+// 1,200+ codes; the file holds 79). Deye codes are copied from Deye's manual
+// and marked verified; every other brand is marked NOT yet verified (see the
+// _provenance block of data/fault-codes.json).
 
 import React, { useState, useCallback, useMemo } from 'react';
 import faultCodesData from '../../data/fault-codes.json';
@@ -20,6 +22,9 @@ export interface FaultCode {
   solution: string[];
   relatedCodes: string[];
   tags: string[];
+  /** True only when the entry was checked against the manufacturer's manual named in `source`. */
+  verified?: boolean;
+  source?: string;
 }
 
 interface SemanticSearchIndex {
@@ -46,6 +51,8 @@ class FaultCodeSearchEngine {
       solution: Array.isArray(f.solution) ? f.solution : (f.solution ? [String(f.solution)] : []),
       relatedCodes: Array.isArray(f.relatedCodes) ? f.relatedCodes : [],
       tags: Array.isArray(f.tags) ? f.tags : [],
+      verified: f.verified === true,
+      source: f.source || 'Source not recorded',
     }));
     this.searchIndex = this.buildSearchIndex();
   }
@@ -234,7 +241,7 @@ export const FaultCodesAI: React.FC = () => {
     <div className="fault-codes-container">
       <div className="fault-header">
         <h2>🔧 Inverter Fault Codes</h2>
-        <p>Search solar error codes from all brands</p>
+        <p>Search inverter error codes. Deye codes are copied from Deye&apos;s own manual; other makes are marked &quot;not yet verified&quot;: confirm them in your inverter&apos;s manual.</p>
       </div>
 
       <div className="search-section">
@@ -281,13 +288,13 @@ export const FaultCodesAI: React.FC = () => {
             <div className="result-list">
               {results.map(fault => (
                 <div
-                  key={fault.code}
-                  className={`result-item ${selectedFault?.code === fault.code ? 'active' : ''} severity-${fault.severity}`}
+                  key={`${fault.brand}-${fault.code}`}
+                  className={`result-item ${selectedFault?.code === fault.code && selectedFault?.brand === fault.brand ? 'active' : ''} severity-${fault.severity}`}
                   onClick={() => setSelectedFault(fault)}
                 >
                   <div className="result-code">{fault.code}</div>
                   <div className="result-brand">{fault.brand}</div>
-                  <div className="result-title">{fault.title}</div>
+                  <div className="result-title">{fault.title}{fault.verified ? '' : ' (not yet verified)'}</div>
                   <div className="result-severity">
                     <span className={`severity-badge ${fault.severity}`}>
                       {fault.severity.toUpperCase()}
@@ -321,6 +328,12 @@ export const FaultCodesAI: React.FC = () => {
             <div className="detail-section">
               <h3>Brand</h3>
               <p className="brand-name">{selectedFault.brand}</p>
+            </div>
+
+            <div className="detail-section" role="note">
+              <h3>{selectedFault.verified ? 'Source (checked against the manual)' : 'Not yet verified'}</h3>
+              <p>{selectedFault.source}</p>
+              <p>Safety: any check on PV, battery or inverter terminals is for a qualified, licensed technician after switching off the PV (DC) switch, the battery breaker and the AC supply. PV modules stay live in daylight.</p>
             </div>
 
             <div className="detail-section">
@@ -368,8 +381,9 @@ export const FaultCodesAI: React.FC = () => {
                       className="related-code-btn"
                       onClick={() => {
                         setQuery(code);
+                        // Same brand only: F48 means different things on different makes.
                         setSelectedFault(
-                          FAULT_CODES.find(f => f.code === code) || null
+                          searchEngine.getFaultsByBrand(selectedFault.brand).find(f => f.code === code) || null
                         );
                       }}
                     >
@@ -381,8 +395,13 @@ export const FaultCodesAI: React.FC = () => {
             )}
 
             <div className="detail-actions">
-              <button className="btn-download">📥 Download Repair Guide</button>
-              <button className="btn-contact">📞 Contact Support</button>
+              {/* "Download Repair Guide" had no handler and no guide existed (2026-12-06): removed. */}
+              <a
+                className="btn-contact"
+                href={`https://wa.me/254768860665?text=${encodeURIComponent(`Hi EmersonEIMS, my ${selectedFault.brand} inverter shows ${selectedFault.code} (${selectedFault.title}). Can a technician help?`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >📞 Ask a technician on WhatsApp</a>
             </div>
           </div>
         )}
