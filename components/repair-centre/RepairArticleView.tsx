@@ -7,6 +7,7 @@ import SystemComponentDiagram from './SystemComponentDiagram';
 import DiagnosticSequenceDiagram from './DiagnosticSequenceDiagram';
 import RepairStageDiagram from './RepairStageDiagram';
 import SafetyChecksWithdrawnNotice from '@/components/safety/SafetyChecksWithdrawnNotice';
+import InstrumentGuideLinks from '@/components/measurements/InstrumentGuideLinks';
 
 /**
  * Server component. Every section renders into the initial HTML so the whole
@@ -268,7 +269,7 @@ export default function RepairArticleView({ article }: { article: RepairArticle 
               <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
                 <div><dt className="text-slate-500">Inspect</dt><dd className="text-slate-300">{s.inspect}</dd></div>
                 <div><dt className="text-slate-500">Where</dt><dd className="text-slate-300">{s.where}</dd></div>
-                <div><dt className="text-slate-500">Instrument</dt><dd className="text-slate-300">{s.instrument}</dd></div>
+                <div><dt className="text-slate-500">Instrument</dt><dd className="text-slate-300">{s.instrument}<InstrumentGuideLinks instrument={s.instrument} /></dd></div>
                 <div><dt className="text-slate-500">Expected result</dt><dd className="text-emerald-300">{s.expected}</dd></div>
                 <div className="sm:col-span-2"><dt className="text-slate-500">If the result is abnormal</dt><dd className="text-slate-300">{s.ifAbnormal}</dd></div>
                 <div className="sm:col-span-2"><dt className="text-slate-500">Next</dt><dd className="text-cyan-300">{s.next}</dd></div>
