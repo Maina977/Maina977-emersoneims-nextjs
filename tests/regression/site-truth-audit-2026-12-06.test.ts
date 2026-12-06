@@ -204,4 +204,30 @@ describe('site truth audit 2026-12-06', () => {
     expect(15 * 0.7457 * 1.3).toBeGreaterThan(14.5);
     expect(15 * 0.7457 * 1.5).toBeLessThan(17);
   });
+
+  it('batch 7: maintenance companion counts match the module; no AI predictor, parts prices or stock claims', async () => {
+    const { partsDatabase, availabilityLabels } = await import('@/lib/maintenance-companion/partsDatabase');
+    const hub = visible(read('app/generators/GeneratorsPageClient.tsx'));
+    expect(hub).toContain(`>${partsDatabase.length}</span>`);
+    expect(hub).not.toMatch(/AI Failure Predictor|AI Predictions|predict failures|30\+ parts with prices|50\+<\/span>/);
+    const catalog = visible(read('components/maintenance-companion/PartsCatalog.tsx'));
+    expect(catalog).not.toMatch(/1,560\+|KES \{part\.priceRange/);
+    expect(catalog).toMatch(/On quotation/);
+    expect(Object.values(availabilityLabels)).not.toContain('In Stock');
+    expect(visible(read('app/brands/page.tsx'))).not.toMatch(/machine learning|AI Diagnostics|smart grids/i);
+  });
+
+  it('batch 7: PMI predictor withdrawn from /calculators; borehole blog states no invented rates', () => {
+    const calc = read('app/calculators/page.tsx');
+    expect(visible(calc)).not.toMatch(/id: 'pmi'|<PMICalculator \/>|proprietary algorithms/);
+    const blog = visible(read('app/blog/borehole-drilling-avoid-dry-holes/page.tsx'));
+    expect(blog).not.toMatch(/±20%|95%|1 in 5|Success Rates by County|30-50% less|Accuracy: 90%|KES \d/);
+    expect(blog).toMatch(/Water Act 2016/);
+    // Thiem: doubling radius 0.1 -> 0.2 m with R = 300 m raises yield ~10% at equal drawdown.
+    const gain = Math.log(300 / 0.1) / Math.log(300 / 0.2);
+    expect(gain).toBeCloseTo(1.095, 2);
+    expect(blog).toMatch(/ln 3,000 = 8\.01/);
+    expect(blog).toMatch(/ln 1,500 = 7\.31/);
+    expect(blog).toMatch(/about 10%/);
+  });
 });

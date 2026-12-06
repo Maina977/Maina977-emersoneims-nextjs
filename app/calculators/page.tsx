@@ -32,7 +32,7 @@ export default function CalculatorsPage() {
             Power Calculators
           </h1>
           <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
-            Professional-grade engineering calculators powered by EmersonEIMS proprietary algorithms
+            Engineering calculators for first sizing figures. Each shows its method; a site survey confirms the final design.
           </p>
         </motion.div>
 
@@ -45,7 +45,11 @@ export default function CalculatorsPage() {
             { id: 'ups', label: 'UPS Sizing', icon: '🔋' },
             { id: 'ac', label: 'AC/HVAC Sizing', icon: '❄️' },
             { id: 'motor', label: 'Motor Calculator', icon: '🔄' },
-            { id: 'pmi', label: 'PMI™ Predictor', icon: '🔮' }
+            // Site truth audit 2026-12-06: the 'PMI™ Predictor' tab was withdrawn. calculatePMI() returns index, dates and
+            // costOfInaction, but the panel read failureProbability, daysToFailure, estimatedCost and recommendations, so
+            // pressing Calculate threw on estimatedCost.toLocaleString(). Its MTBF table (8,000 h generator etc.), climate
+            // factors and 'KES 50,000 per point' had no source, and it was labelled a 'proprietary model' from field data
+            // that does not exist. PMICalculator below is kept unmounted for the record.
           ].map(calc => (
             <button
               key={calc.id}
@@ -80,8 +84,7 @@ export default function CalculatorsPage() {
         {/* Motor Calculator */}
         {activeCalculator === 'motor' && <MotorCalculator />}
 
-        {/* PMI Predictor */}
-        {activeCalculator === 'pmi' && <PMICalculator />}
+        {/* PMI Predictor withdrawn 2026-12-06 (see the tab list above); PMICalculator is no longer rendered. */}
       </div>
 
       {/* SCIENTIFIC CALCULATOR & FUNCTION GRAPHER (dependency-free) */}
