@@ -164,10 +164,16 @@ export interface Lifecycle {
 
 export function verify(apps: Appliance[], lines: QuoteLine[], s: Settings): VerifierResult {
   const f: Finding[] = [];
+  // Out-of-range settings fall back to the stated defaults, and a note says which value was used
+  // (review 2026-12-06: the replacement used to be silent).
   const pf = fin(s.pf) && s.pf >= 0.5 && s.pf <= 1 ? s.pf : 0.8;
   const psh = fin(s.psh) && s.psh > 0 && s.psh <= 9 ? s.psh : 5;
   const nightShare = fin(s.nightShare) && s.nightShare >= 0 && s.nightShare <= 1 ? s.nightShare : 0.5;
   const years = fin(s.analysisYears) && s.analysisYears >= 1 && s.analysisYears <= 30 ? Math.round(s.analysisYears) : 10;
+  if (pf !== s.pf) f.push({ severity: 'info', title: 'Power factor setting not used', detail: `The power factor must be between 0.5 and 1; ${fin(s.pf) ? s.pf : 'blank'} was entered, so ${pf} is used.` });
+  if (psh !== s.psh) f.push({ severity: 'info', title: 'Peak sun hours setting not used', detail: `Peak sun hours must be more than 0 and at most 9; ${fin(s.psh) ? s.psh : 'blank'} was entered, so ${psh} is used.` });
+  if (nightShare !== s.nightShare) f.push({ severity: 'info', title: 'Night-time share setting not used', detail: `The share of energy used after dark must be 0 to 100 %; ${fin(s.nightShare) ? Math.round(s.nightShare * 100) : 'blank'} % was entered, so ${Math.round(nightShare * 100)} % is used.` });
+  if (years !== s.analysisYears) f.push({ severity: 'info', title: 'Analysis period adjusted', detail: `The analysis period must be a whole number of years from 1 to 30; ${fin(s.analysisYears) ? s.analysisYears : 'blank'} was entered, so ${years} years is used.` });
   const a = applianceTotals(apps);
   const ql = lines.filter((l) => fin(l.qty) && l.qty > 0);
 

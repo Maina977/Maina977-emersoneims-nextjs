@@ -299,7 +299,7 @@ export default function VerifierClient() {
           'Battery voltage: units must make whole series strings at the inverter’s DC voltage (within 8 %, so 51.2 V lithium modules suit 48 V inverters).',
           'Battery management: lithium (LFP, NMC) must have a BMS; lead-acid is judged on depth of discharge and life.',
           `Solar energy: kWp × peak sun hours × ${PERFORMANCE_RATIO} performance ratio (assumption).`,
-          'Battery replacements: whole replacements needed within the period, ceil(period ÷ life) − 1, each at your quoted battery price. Life defaults (assumed): lithium 8 years, lead-acid 3 years; the warranty or data-sheet cycle life replaces them.',
+          'Battery replacements: whole replacements needed within the period, ceil(period ÷ life) − 1, each at your quoted battery price. Assumed life unless you enter the maker’s figure: lithium 8 years, lead-acid 3 years. Use the cycle life on the battery data sheet where you have it.',
           'Price notes appear only where an item matches a sourced, dated market reference (panels 550–620 W, LiFePO₄ 48/51.2 V, 5 kW 48 V and 3 kW 24 V hybrid inverters). They are indicative ranges, not a verdict on the supplier.',
         ]} />
         <p className="mt-3 text-xs text-ink-muted">
