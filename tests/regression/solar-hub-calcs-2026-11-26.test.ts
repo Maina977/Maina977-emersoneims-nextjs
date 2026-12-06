@@ -57,16 +57,16 @@ describe('UPS runtime and surge (shared by UPS Live Lab and Solar & UPS)', () =>
     expect(surgeWatts([{ watts: 600, qty: 7, startMult: 1.3 }, { watts: 200, qty: 2, startMult: 4 }])).toBe(5860);
   });
   it('UPS Lab flags the overload the old max(running, one group) rule missed (SAFETY)', () => {
-    // Eaton 9PX 6 kVA × pf 0.9 = 5,400 W; overload threshold 1.05 × 5,400 = 5,670 W.
+    // Example online 6 kVA × pf 0.9 = 5,400 W; overload threshold 1.05 × 5,400 = 5,670 W.
     // Old surge = max(4,600, 5,460, 1,600) = 5,460 < 5,670 → not flagged. New 5,860 > 5,670.
-    const r = upsLabCompute({ ups: [{ modelId: 'eaton-9px-6', qty: 1 }], loads: [{ kind: 'server', qty: 7 }, { kind: 'fridge', qty: 2 }], mainsPresent: true });
+    const r = upsLabCompute({ ups: [{ modelId: 'online-6kva', qty: 1 }], loads: [{ kind: 'server', qty: 7 }, { kind: 'fridge', qty: 2 }], mainsPresent: true });
     expect(r.loadStartingW).toBe(5860);
     expect(r.isOverloaded).toBe(true);
   });
   it('UPS Lab default: surge 1,770 W, runtime 50.4 min, pf shown is the pf (0.90), not the efficiency', () => {
     // 2 servers 1,200 + 2 switches 120 + 2 monitors 90 = 1,410 W; extra = 1,200 × 0.3 = 360 → 1,770 W.
     // runtime = 1,400 × 0.9 × 0.94 ÷ 1,410 × 60 = 50.4 min.
-    const r = upsLabCompute({ ups: [{ modelId: 'eaton-9px-6', qty: 1 }], loads: [{ kind: 'server', qty: 2 }, { kind: 'switch', qty: 2 }, { kind: 'monitor', qty: 2 }], mainsPresent: true });
+    const r = upsLabCompute({ ups: [{ modelId: 'online-6kva', qty: 1 }], loads: [{ kind: 'server', qty: 2 }, { kind: 'switch', qty: 2 }, { kind: 'monitor', qty: 2 }], mainsPresent: true });
     expect(r.loadStartingW).toBe(1770);
     expect(r.runtimeMin).toBeCloseTo(50.4, 1);
     expect(r.upsAvgPf).toBeCloseTo(0.9, 6);
@@ -242,12 +242,18 @@ describe('Smart Sizing follow-up: generator overload alarm, kW limit, Runtime/da
     expect(r.overloaded).toBe(false);
   });
   it('sizing respects the kW rating: 160 kW at PF 1.0 needs 160 / 0.8 × 1.25 = 250 kVA (was 200), and that set does not alarm', () => {
-    const g = sizeGenerator(unity);
+    // 2026-12-06 (M8): the motor-start case now includes the running base load, so this kW-rule
+    // check uses no motor (start case 80 kW / 1.0 × 1.6 = 128 kVA, below the running case).
+    const g = sizeGenerator({ ...unity, startingKva: 0 });
     expect(g.requiredKva).toBeCloseTo(250, 6);
     expect(g.ratedKva).toBe(250);
     expect(generatorOverloaded(160, g.ratedKva, g.derate).overloaded).toBe(false);
     // PF 0.8 or below is kVA-limited and unchanged: 160 / 0.7 × 1.25 = 285.7 kVA → 300.
-    expect(sizeGenerator({ ...unity, powerFactor: 0.7 }).ratedKva).toBe(300);
+    expect(sizeGenerator({ ...unity, startingKva: 0, powerFactor: 0.7 }).ratedKva).toBe(300);
+    // With the 90 kVA motor: (80 / 1.0 + 90) × 1.6 = 272 kVA governs → 300 kVA.
+    const m = sizeGenerator(unity);
+    expect(m.requiredKva).toBeCloseTo(272, 6);
+    expect(m.ratedKva).toBe(300);
   });
   it('Runtime/day drives litres per day and days per tank', () => {
     // 400 kVA × 0.8 × 0.75 = 240 kW × 0.27 L/kWh = 64.8 L/h; 500 L → 7.72 h;
@@ -273,18 +279,18 @@ describe('Smart Sizing follow-up: generator overload alarm, kW limit, Runtime/da
 // ═════════════════════════════════════════════════════════════════════════
 
 describe('R1/R2: UPS Lab rejects deliberately overloaded systems as a FAULT', () => {
-  // Eaton 9PX 6 kVA: rated 6 × 0.9 = 5,400 W and 6,000 VA; surge allowance 1.05 × 5,400 = 5,670 W.
-  // Vertiv APM 20 kVA: rated 20 × 0.95 = 19,000 W and 20,000 VA; surge allowance 19,950 W.
+  // Example online 6 kVA: rated 6 × 0.9 = 5,400 W and 6,000 VA; surge allowance 1.05 × 5,400 = 5,670 W.
+  // Example modular 20 kVA: rated 20 × 0.95 = 19,000 W and 20,000 VA; surge allowance 19,950 W.
   // Loads: heater 2,000 W pf 1.0 ×1.0; cooker 2,400 W pf 1.0 ×1.0; LED bulb 9 W pf 0.9 ×1.0; server 600 W pf 0.95 ×1.3.
   type L = { kind: 'heater' | 'cooker' | 'led-bulb' | 'server'; qty: number };
-  const eaton = (loads: L[]) => upsLabCompute({ ups: [{ modelId: 'eaton-9px-6', qty: 1 }], loads, mainsPresent: true });
-  const vertiv = (loads: L[]) => upsLabCompute({ ups: [{ modelId: 'vertiv-apm-20', qty: 1 }], loads, mainsPresent: true });
-  const fault = (r: ReturnType<typeof eaton>) => r.isOverloaded && r.signals.some((x) => x.id === 'overload' && x.severity === 'fault');
+  const example6 = (loads: L[]) => upsLabCompute({ ups: [{ modelId: 'online-6kva', qty: 1 }], loads, mainsPresent: true });
+  const modular20 = (loads: L[]) => upsLabCompute({ ups: [{ modelId: 'modular-20kva', qty: 1 }], loads, mainsPresent: true });
+  const fault = (r: ReturnType<typeof example6>) => r.isOverloaded && r.signals.some((x) => x.id === 'overload' && x.severity === 'fault');
 
   it('101 % of rated W → FAULT (was only the > 85 % warning)', () => {
     // 2 heaters 4,000 W + 162 LEDs 1,458 W = 5,458 W = 101.1 % of 5,400 W.
     // VA = 4,000 + 1,458 / 0.9 = 5,620 VA (93.7 %); surge = 5,458 W (no inrush) < 5,670 W.
-    const r = eaton([{ kind: 'heater', qty: 2 }, { kind: 'led-bulb', qty: 162 }]);
+    const r = example6([{ kind: 'heater', qty: 2 }, { kind: 'led-bulb', qty: 162 }]);
     expect(r.loadContinuousW).toBe(5458);
     expect(r.loadVa).toBeCloseTo(5620, 6);
     expect(fault(r)).toBe(true);
@@ -294,58 +300,58 @@ describe('R1/R2: UPS Lab rejects deliberately overloaded systems as a FAULT', ()
   it('105 % of rated W (just under the surge allowance) → FAULT', () => {
     // heater 2,000 + cooker 2,400 + 141 LEDs 1,269 = 5,669 W = 104.98 %; surge 5,669 ≤ 5,670 (surge rule silent);
     // VA = 4,400 + 1,410 = 5,810 VA (96.8 %). Only the continuous-W limit catches it.
-    const r = eaton([{ kind: 'heater', qty: 1 }, { kind: 'cooker', qty: 1 }, { kind: 'led-bulb', qty: 141 }]);
+    const r = example6([{ kind: 'heater', qty: 1 }, { kind: 'cooker', qty: 1 }, { kind: 'led-bulb', qty: 141 }]);
     expect(r.loadContinuousW).toBe(5669);
     expect(fault(r)).toBe(true);
     expect(r.overloadReasons.map((x) => x.split(' ')[0])).toEqual(['continuous']);
   });
   it('150 % of rated W → FAULT on every limit', () => {
     // 4 heaters 8,000 + 11 LEDs 99 = 8,099 W = 150.0 %; VA = 8,000 + 110 = 8,110 VA (135 %); surge 8,099 > 5,670.
-    const r = eaton([{ kind: 'heater', qty: 4 }, { kind: 'led-bulb', qty: 11 }]);
+    const r = example6([{ kind: 'heater', qty: 4 }, { kind: 'led-bulb', qty: 11 }]);
     expect(r.loadContinuousW).toBe(8099);
     expect(fault(r)).toBe(true);
     expect(r.overloadReasons.map((x) => x.split(' ')[0])).toEqual(['surge', 'continuous', 'apparent']);
   });
   it('exactly 100 % of rated W and VA is AT the limit and passes; one more bulb faults', () => {
     // 600 LEDs = 5,400 W (100.0 %) and 600 × 10 = 6,000 VA (100.0 %); surge 5,400 ≤ 5,670. Rule: ≤ 100 % passes, > 100 % faults.
-    const at = eaton([{ kind: 'led-bulb', qty: 600 }]);
+    const at = example6([{ kind: 'led-bulb', qty: 600 }]);
     expect(at.loadContinuousW).toBe(5400);
     expect(at.loadVa).toBeCloseTo(6000, 6);
     expect(at.isOverloaded).toBe(false);
     // 601 LEDs = 5,409 W (100.17 %) and 6,010 VA → FAULT on both.
-    const over = eaton([{ kind: 'led-bulb', qty: 601 }]);
+    const over = example6([{ kind: 'led-bulb', qty: 601 }]);
     expect(fault(over)).toBe(true);
     expect(over.overloadReasons.map((x) => x.split(' ')[0])).toEqual(['continuous', 'apparent']);
   });
-  it('Vertiv APM 20 kVA with 2,216 LEDs: 19,944 W, 22,160 VA (110.8 %) → FAULT', () => {
+  it('Example modular 20 kVA with 2,216 LEDs: 19,944 W, 22,160 VA (110.8 %) → FAULT', () => {
     // 2,216 × 9 = 19,944 W (> 19,000 W rated: 105.0 %), 19,944 / 0.9 = 22,160 VA = 110.8 % of 20,000 VA;
     // surge 19,944 ≤ 19,950, so the old surge-only check passed it.
-    const r = vertiv([{ kind: 'led-bulb', qty: 2216 }]);
+    const r = modular20([{ kind: 'led-bulb', qty: 2216 }]);
     expect(r.loadVa).toBeCloseTo(22160, 6);
     expect(fault(r)).toBe(true);
     expect(r.overloadReasons.some((x) => /^apparent/.test(x))).toBe(true);
   });
   it('inside rated W but over rated VA → still FAULT (VA alone)', () => {
     // 2,100 LEDs = 18,900 W (99.5 % of 19,000 W), 21,000 VA (105 % of 20,000 VA), surge 18,900 < 19,950.
-    const r = vertiv([{ kind: 'led-bulb', qty: 2100 }]);
+    const r = modular20([{ kind: 'led-bulb', qty: 2100 }]);
     expect(fault(r)).toBe(true);
     expect(r.overloadReasons.map((x) => x.split(' ')[0])).toEqual(['apparent']);
   });
   it('inside rated W and VA but over the surge allowance → still FAULT (surge alone)', () => {
     // 8 servers = 4,800 W (88.9 %), VA = 4,800 / 0.95 = 5,053 VA (84.2 %);
     // surge = 4,800 + 4,800 × 0.3 = 6,240 W > 5,670 W.
-    const r = eaton([{ kind: 'server', qty: 8 }]);
+    const r = example6([{ kind: 'server', qty: 8 }]);
     expect(r.loadStartingW).toBe(6240);
     expect(fault(r)).toBe(true);
     expect(r.overloadReasons.map((x) => x.split(' ')[0])).toEqual(['surge']);
   });
   it('just inside EVERY modelled limit → no fault', () => {
-    // Vertiv, 2,000 LEDs = 18,000 W (94.7 %), 20,000 VA (100.0 %, at the limit), surge 18,000 ≤ 19,950.
-    const r = vertiv([{ kind: 'led-bulb', qty: 2000 }]);
+    // Example modular 20 kVA, 2,000 LEDs = 18,000 W (94.7 %), 20,000 VA (100.0 %, at the limit), surge 18,000 ≤ 19,950.
+    const r = modular20([{ kind: 'led-bulb', qty: 2000 }]);
     expect(r.isOverloaded).toBe(false);
     expect(r.signals.some((x) => x.severity === 'fault')).toBe(false);
-    // Eaton, 7 servers = 4,200 W, 4,421 VA, surge 4,200 × 1.3 = 5,460 ≤ 5,670.
-    expect(eaton([{ kind: 'server', qty: 7 }]).isOverloaded).toBe(false);
+    // Example 6 kVA, 7 servers = 4,200 W, 4,421 VA, surge 4,200 × 1.3 = 5,460 ≤ 5,670.
+    expect(example6([{ kind: 'server', qty: 7 }]).isOverloaded).toBe(false);
   });
   it('limits the catalogue cannot check (overload curve, ambient, altitude) are said on screen, not assumed', () => {
     const src = read('components/hub/UpsLabClient.tsx');
@@ -357,7 +363,7 @@ describe('R1/R2: UPS Lab rejects deliberately overloaded systems as a FAULT', ()
 
 describe('R8: the staggered-start surge assumption is stated, with the simultaneous figure', () => {
   it('7 servers + 2 fridges: staggered 5,860 W; all at once Σ W × startMult = 5,460 + 1,600 = 7,060 W', () => {
-    const r = upsLabCompute({ ups: [{ modelId: 'eaton-9px-6', qty: 1 }], loads: [{ kind: 'server', qty: 7 }, { kind: 'fridge', qty: 2 }], mainsPresent: true });
+    const r = upsLabCompute({ ups: [{ modelId: 'online-6kva', qty: 1 }], loads: [{ kind: 'server', qty: 7 }, { kind: 'fridge', qty: 2 }], mainsPresent: true });
     expect(r.loadStartingW).toBe(5860);
     expect(r.loadSimultaneousStartW).toBe(7060);
     expect(read('components/hub/UpsLabClient.tsx')).toMatch(/assuming load groups start one at a time; all at once:/);
@@ -454,10 +460,10 @@ describe('R7: the generator fuel figure is one labelled assumption', () => {
 });
 
 describe('Review of 4ccbd681: N1-N3 (UPS Lab)', () => {
-  const eaton = (loads: { kind: 'server' | 'fridge' | 'led-bulb'; qty: number }[]) => upsLabCompute({ ups: [{ modelId: 'eaton-9px-6', qty: 1 }], loads, mainsPresent: true });
+  const example6 = (loads: { kind: 'server' | 'fridge' | 'led-bulb'; qty: number }[]) => upsLabCompute({ ups: [{ modelId: 'online-6kva', qty: 1 }], loads, mainsPresent: true });
   it('N1: nothing tripping is "within the checked limits", not a green "All systems nominal"', () => {
     // Default composition: 1,410 W, 1,484 VA, surge 1,770 W, all-at-once 1,791 W on 5,400 W / 6,000 VA → no signal.
-    const r = eaton([{ kind: 'server', qty: 2 }]);
+    const r = example6([{ kind: 'server', qty: 2 }]);
     expect(r.signals).toHaveLength(0);
     render(React.createElement(UpsLabClient));
     expect(screen.getAllByText(UPS_CLEAR_TEXT).length).toBeGreaterThan(0);
@@ -472,22 +478,22 @@ describe('Review of 4ccbd681: N1-N3 (UPS Lab)', () => {
   it('N2: an all-at-once start above the 105 % allowance warns, even when the staggered surge passes', () => {
     // 6 servers + 2 fridges: running 3,600 + 400 = 4,000 W; staggered surge 4,000 + max(1,080, 1,200) = 5,200 W ≤ 5,670 → no fault.
     // All at once: 3,600 × 1.3 + 400 × 4 = 4,680 + 1,600 = 6,280 W > 5,670 → WARN.
-    const r = eaton([{ kind: 'server', qty: 6 }, { kind: 'fridge', qty: 2 }]);
+    const r = example6([{ kind: 'server', qty: 6 }, { kind: 'fridge', qty: 2 }]);
     expect(r.loadStartingW).toBe(5200);
     expect(r.loadSimultaneousStartW).toBe(6280);
     expect(r.isOverloaded).toBe(false);
     expect(r.signals.map((x) => x.id)).toEqual(['simultaneous-start']);
     expect(r.signals[0].severity).toBe('warn');
     // 4 servers + 1 fridge: all at once 2,400 × 1.3 + 200 × 4 = 3,920 W ≤ 5,670 → no warning.
-    expect(eaton([{ kind: 'server', qty: 4 }, { kind: 'fridge', qty: 1 }]).signals.some((x) => x.id === 'simultaneous-start')).toBe(false);
+    expect(example6([{ kind: 'server', qty: 4 }, { kind: 'fridge', qty: 1 }]).signals.some((x) => x.id === 'simultaneous-start')).toBe(false);
   });
   it('N3: the 85 % high-load warning also checks kVA', () => {
-    // Vertiv APM 20 kVA, 1,750 LEDs: 15,750 W = 82.9 % of 19,000 W (under 85 %),
+    // Example modular 20 kVA, 1,750 LEDs: 15,750 W = 82.9 % of 19,000 W (under 85 %),
     // 15,750 / 0.9 = 17,500 VA = 87.5 % of 20,000 VA (over 85 %) → WARN (kW-only rule was silent).
-    const r = upsLabCompute({ ups: [{ modelId: 'vertiv-apm-20', qty: 1 }], loads: [{ kind: 'led-bulb', qty: 1750 }], mainsPresent: true });
+    const r = upsLabCompute({ ups: [{ modelId: 'modular-20kva', qty: 1 }], loads: [{ kind: 'led-bulb', qty: 1750 }], mainsPresent: true });
     expect(r.isOverloaded).toBe(false);
     expect(r.signals.map((x) => x.id)).toEqual(['high-load']);
     // 1,500 LEDs: 13,500 W (71 %), 15,000 VA (75 %) → no warning.
-    expect(upsLabCompute({ ups: [{ modelId: 'vertiv-apm-20', qty: 1 }], loads: [{ kind: 'led-bulb', qty: 1500 }], mainsPresent: true }).signals).toHaveLength(0);
+    expect(upsLabCompute({ ups: [{ modelId: 'modular-20kva', qty: 1 }], loads: [{ kind: 'led-bulb', qty: 1500 }], mainsPresent: true }).signals).toHaveLength(0);
   });
 });

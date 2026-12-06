@@ -1,222 +1,178 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { Card, SectionHeading, SampleBadge, HubConnectStrip } from '@/components/hub/HubShell';
-import {
-  KPICard,
-  Gauge,
-  StatusBar,
-  LockedChart,
-  formatValue,
-  statusPalette,
-  type StatusKey,
-} from '@/components/charts/dataviz';
+import { KPICard, statusPalette, type StatusKey } from '@/components/charts/dataviz';
+import { serviceDue, serviceDueText, todayIso, isoDaysBefore, type ServiceStatus } from '@/lib/hub/serviceDue';
+import { parseNumber } from '@/lib/hub/num';
 
 /**
- * Safety & Diagnostics Cockpit — client island.
+ * Service-due tracker + fault-finding guides (rewritten 2026-12-06, audit C6).
  *
- * Live engineering values from generator / UPS / solar plant.
- * Every value rendered with units; urgency uses the shared status logic.
+ * Withdrawn: the "Live · Engineering instruments" cockpit. Its gauges, KPIs, 12-hour trends,
+ * tank levels and event log were fixed sample numbers, and its seven assets carried fixed 2026
+ * service dates compared with today's date, so the page read as a live site with every asset
+ * overdue (ATS-01 "96 d overdue"). Nothing on this page is live telemetry now.
+ *
+ * Now the user enters each asset's last service and its interval in days and/or run hours, and
+ * lib/hub/serviceDue.ts works out what is due as of today (whichever limit comes first). The
+ * starting rows are an EXAMPLE with dates relative to today. Fault-finding links come from the
+ * server page, built from the repair-centre registry, so each one is a published guide.
  */
 
-interface FaultEvent {
-  ts: string;
-  code: string;
-  asset: string;
-  message: string;
-  severity: Extract<StatusKey, 'success' | 'info' | 'warning' | 'danger'>;
-}
+export type AssetType = 'Generator' | 'UPS' | 'Inverter' | 'Solar PV' | 'ATS';
+export interface GuideRef { title: string; href: string }
 
-const SAMPLE_EVENTS: FaultEvent[] = [
-  { ts: '14:02', code: 'SPN 100 FMI 1', asset: 'GEN-01', message: 'Engine oil pressure low warning', severity: 'warning' },
-  { ts: '13:48', code: 'SPN 110 FMI 0', asset: 'GEN-01', message: 'Coolant temperature high warning', severity: 'warning' },
-  { ts: '12:15', code: 'UPS-Bypass',    asset: 'UPS-A',  message: 'On bypass — inverter overload cleared', severity: 'info' },
-  { ts: '09:33', code: 'PV-Iso-Low',    asset: 'PV-S2',  message: 'String 2 isolation 0.62 MΩ', severity: 'danger' },
-  { ts: '08:10', code: 'ATS-Trans-OK',  asset: 'ATS-01', message: 'Mains restored; transferred to utility', severity: 'success' },
-];
-
-interface AssetStatus {
+interface Asset {
   id: string;
-  type: 'Generator' | 'UPS' | 'Solar PV' | 'ATS';
-  state: StatusKey;
-  detail: string;
-  nextDueISO: string;            // next planned maintenance date (ISO yyyy-mm-dd)
-  lastServiceISO: string;        // last completed maintenance
-  serviceWindow: string;         // e.g. "500 h interval" or "6 months"
+  name: string;
+  type: AssetType;
+  lastServiceIso: string;
+  intervalDays: string;
+  intervalHours: string;
+  hoursAtService: string;
+  hoursNow: string;
 }
 
-function daysUntil(iso: string): number {
-  const target = new Date(iso + 'T00:00:00Z').getTime();
-  const now = Date.now();
-  return Math.round((target - now) / 86_400_000);
-}
+const TYPES: AssetType[] = ['Generator', 'UPS', 'Inverter', 'Solar PV', 'ATS'];
 
-function maintenanceStatus(daysLeft: number): StatusKey {
-  if (daysLeft < 0) return 'danger';
-  if (daysLeft <= 7) return 'warning';
-  if (daysLeft <= 30) return 'info';
-  return 'success';
-}
-
-const SAMPLE_ASSETS: AssetStatus[] = [
-  { id: 'GEN-01', type: 'Generator', state: 'warning', detail: 'Running · oil pressure low warning',          nextDueISO: '2026-05-10', lastServiceISO: '2026-02-08', serviceWindow: '500 h / 90 d' },
-  { id: 'GEN-02', type: 'Generator', state: 'success', detail: 'Standby · ready',                              nextDueISO: '2026-07-20', lastServiceISO: '2026-01-20', serviceWindow: '500 h / 180 d' },
-  { id: 'UPS-A',  type: 'UPS',       state: 'info',    detail: 'On bypass · 32 % load',                        nextDueISO: '2026-04-30', lastServiceISO: '2025-10-30', serviceWindow: '6 months' },
-  { id: 'UPS-B',  type: 'UPS',       state: 'success', detail: 'Online · 41 % load · 14 min autonomy',          nextDueISO: '2026-08-15', lastServiceISO: '2026-02-15', serviceWindow: '6 months' },
-  { id: 'PV-S1',  type: 'Solar PV',  state: 'success', detail: 'Generating 84 kW · isolation 12 MΩ',           nextDueISO: '2026-06-01', lastServiceISO: '2026-03-01', serviceWindow: 'Quarterly' },
-  { id: 'PV-S2',  type: 'Solar PV',  state: 'danger',  detail: 'String isolation low · 0.62 MΩ',               nextDueISO: '2026-05-05', lastServiceISO: '2026-02-05', serviceWindow: 'Quarterly' },
-  { id: 'ATS-01', type: 'ATS',       state: 'success', detail: 'Closed on utility',                            nextDueISO: '2026-09-01', lastServiceISO: '2026-03-01', serviceWindow: 'Annual' },
+/** Example rows: dates are days before today; intervals are examples to replace from the manuals. */
+const EXAMPLE: Array<Omit<Asset, 'lastServiceIso'> & { daysAgo: number }> = [
+  { id: 'ex-gen', name: 'Standby generator', type: 'Generator', daysAgo: 120, intervalDays: '', intervalHours: '', hoursAtService: '', hoursNow: '' },
+  { id: 'ex-ups', name: 'Server-room UPS', type: 'UPS', daysAgo: 170, intervalDays: '180', intervalHours: '', hoursAtService: '', hoursNow: '' },
+  { id: 'ex-pv', name: 'Rooftop PV array', type: 'Solar PV', daysAgo: 40, intervalDays: '90', intervalHours: '', hoursAtService: '', hoursNow: '' },
+  { id: 'ex-ats', name: 'Changeover (ATS)', type: 'ATS', daysAgo: 400, intervalDays: '365', intervalHours: '', hoursAtService: '', hoursNow: '' },
 ];
 
-const HOURS = Array.from({ length: 12 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`);
+const STATUS_KEY: Record<ServiceStatus, StatusKey> = { overdue: 'danger', 'due-soon': 'warning', ok: 'success', incomplete: 'info' };
+const STATUS_TEXT: Record<ServiceStatus, string> = { overdue: 'Overdue', 'due-soon': 'Due soon', ok: 'Not yet due', incomplete: 'Needs details' };
 
-const SAMPLE_TEMP   = [78, 80, 82, 84, 86, 87, 88, 90, 92, 94, 93, 91];
-const SAMPLE_LOAD_KW = [110, 132, 146, 158, 162, 158, 154, 152, 156, 160, 154, 142];
+const inputCls = 'w-full rounded-md border bg-surface-base px-2 py-1 text-xs tabular-nums';
+const inputStyle = { borderColor: 'var(--color-border-subtle)' } as const;
 
-export default function DiagnosticsClient() {
-  const open = SAMPLE_EVENTS.filter(e => e.severity === 'warning' || e.severity === 'danger').length;
+export default function DiagnosticsClient({ guides }: { guides: Partial<Record<AssetType, GuideRef[]>> }) {
+  // Seeded after mount: a server-rendered date would be the build date, not today.
+  const [today, setToday] = React.useState<string | null>(null);
+  const [assets, setAssets] = React.useState<Asset[]>([]);
+  const [edited, setEdited] = React.useState(false);
+  React.useEffect(() => {
+    const t = todayIso();
+    setToday(t);
+    setAssets(EXAMPLE.map(({ daysAgo, ...a }) => ({ ...a, lastServiceIso: isoDaysBefore(t, daysAgo) })));
+  }, []);
+
+  const update = (id: string, patch: Partial<Asset>) => { setEdited(true); setAssets((p) => p.map((a) => (a.id === id ? { ...a, ...patch } : a))); };
+  const remove = (id: string) => { setEdited(true); setAssets((p) => p.filter((a) => a.id !== id)); };
+  const add = () => { setEdited(true); setAssets((p) => [...p, { id: `a-${Date.now()}`, name: '', type: 'Generator', lastServiceIso: '', intervalDays: '', intervalHours: '', hoursAtService: '', hoursNow: '' }]); };
+
+  const day = today ?? '';
+  const rows = assets.map((a) => ({
+    a,
+    r: serviceDue({
+      lastServiceIso: a.lastServiceIso || null,
+      intervalDays: parseNumber(a.intervalDays),
+      intervalHours: parseNumber(a.intervalHours),
+      hoursAtService: parseNumber(a.hoursAtService),
+      hoursNow: parseNumber(a.hoursNow),
+    }, day),
+  }));
+  const count = (s: ServiceStatus) => rows.filter((x) => x.r.status === s).length;
+  const typesShown = Array.from(new Set(assets.map((a) => a.type)));
 
   return (
     <div className="space-y-6">
-      {/* Top KPIs ─────────────────────── */}
       <div className="grid gap-3 md:grid-cols-4">
-        <KPICard
-          label="Open warnings"
-          value={open}
-          unit=""
-          thresholds={{ warning: 1, danger: 3, invert: true }}
-          caption="Across all monitored assets · sample"
-        />
-        <KPICard
-          label="Generator output"
-          value={158}
-          unit="kW"
-          thresholds={{ warning: 200, danger: 220, invert: true }}
-        />
-        <KPICard
-          label="Coolant temperature"
-          value={88}
-          unit="°C"
-          thresholds={{ warning: 95, danger: 105, invert: true }}
-        />
-        <KPICard
-          label="UPS autonomy"
-          value={14}
-          unit="min"
-          thresholds={{ danger: 5, warning: 10, success: 15 }}
-        />
+        <KPICard label="Overdue" value={count('overdue')} unit="assets" status={count('overdue') ? 'danger' : 'success'} decimals={0} caption={edited ? 'From your entries' : 'Example rows'} />
+        <KPICard label="Due within 14 days" value={count('due-soon')} unit="assets" status={count('due-soon') ? 'warning' : 'success'} decimals={0} />
+        <KPICard label="Not yet due" value={count('ok')} unit="assets" status="success" decimals={0} />
+        <KPICard label="Need an interval or date" value={count('incomplete')} unit="assets" status="info" decimals={0} />
       </div>
 
-      {/* Live gauges ─────────────────── */}
       <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <SectionHeading eyebrow="Live" title="Engineering instruments" />
-          <SampleBadge />
-        </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Gauge label="Frequency"   value={49.94} min={48} max={52} unit="Hz" decimals={2}
-            thresholds={{ warning: 49,  danger: 48.5, success: 49.8 }} />
-          <Gauge label="Voltage L-N" value={236}   min={200} max={260} unit="V"  decimals={0}
-            thresholds={{ danger: 210, warning: 220, success: 230 }} />
-          <Gauge label="Power factor" value={0.91} min={0.6} max={1.0} unit=""  decimals={2}
-            thresholds={{ danger: 0.7, warning: 0.8, success: 0.9 }} />
-          <Gauge label="Battery SOC" value={42}    min={0} max={100} unit="%" decimals={0}
-            thresholds={{ danger: 20, warning: 40, success: 80 }} />
-        </div>
-      </Card>
-
-      {/* Asset grid + chart ──────────── */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
-            <SectionHeading eyebrow="Trends" title="Generator load and temperature" caption="Last 12 h" />
-            <SampleBadge />
-          </div>
-          <LockedChart
-            type="line"
-            title="GEN-01 trends"
-            unit="" /* mixed units — see series labels */
-            labels={HOURS}
-            series={[
-              { label: 'Load (kW)',        data: SAMPLE_LOAD_KW },
-              { label: 'Coolant (°C)',     data: SAMPLE_TEMP, statusKey: 'warning' },
-            ]}
-            caption="Load in kW, coolant in °C — sample"
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <SectionHeading
+            eyebrow="Service due"
+            title="Your assets"
+            caption="Example — replace with your assets. Enter the last service date and the interval from the maker's manual in days and/or run hours; the asset is due at whichever comes first."
           />
-        </Card>
-
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <SectionHeading eyebrow="Assets" title="State of plant" />
-            <SampleBadge />
-          </div>
+          {!edited && <SampleBadge label="Example" />}
+        </div>
+        {today === null ? (
+          <p className="text-sm text-ink-muted">Reading today&rsquo;s date…</p>
+        ) : (
           <ul className="space-y-2">
-            {SAMPLE_ASSETS.map(a => {
-              const p = statusPalette(a.state);
-              const dleft = daysUntil(a.nextDueISO);
-              const mk = maintenanceStatus(dleft);
+            {rows.map(({ a, r }) => {
+              const sk = STATUS_KEY[r.status];
+              const p = statusPalette(sk);
               return (
-                <li
-                  key={a.id}
-                  className="flex items-start gap-3 rounded-md border bg-surface-base p-2"
-                  style={{ borderColor: 'var(--color-border-subtle)' }}
-                >
-                  <span aria-hidden className="mt-1 inline-block h-2.5 w-2.5 rounded-full" style={{ background: p.solid }} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-mono text-xs">{a.id}</span>
-                      <span className="text-xs text-ink-muted">{a.type}</span>
-                    </div>
-                    <p className="text-sm text-ink-secondary">{a.detail}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                      <span className={`status-chip status-chip--${mk}`}>
-                        Next service {dleft < 0 ? `${Math.abs(dleft)} d overdue` : `in ${dleft} d`}
-                      </span>
-                      <span className="text-ink-muted">
-                        Due {a.nextDueISO} · last {a.lastServiceISO} · {a.serviceWindow}
-                      </span>
-                    </div>
+                <li key={a.id} className="rounded-md border p-3" style={{ borderColor: p.border, background: p.bg }}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-sm font-semibold">{a.name || 'Unnamed asset'} <span className="text-xs font-normal text-ink-muted">· {a.type}</span></span>
+                    <span className={`status-chip status-chip--${sk}`}>{STATUS_TEXT[r.status]}</span>
+                  </div>
+                  <div className="mt-0.5 font-mono text-xs tabular-nums" style={{ color: p.fg }}>{serviceDueText(r)}</div>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-3 lg:grid-cols-7">
+                    <label className="grid gap-0.5 text-[11px] text-ink-muted">Name
+                      <input value={a.name} onChange={(e) => update(a.id, { name: e.target.value })} className={inputCls} style={inputStyle} />
+                    </label>
+                    <label className="grid gap-0.5 text-[11px] text-ink-muted">Type
+                      <select value={a.type} onChange={(e) => update(a.id, { type: e.target.value as AssetType })} className={inputCls} style={inputStyle}>
+                        {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                      </select>
+                    </label>
+                    <label className="grid gap-0.5 text-[11px] text-ink-muted">Last service
+                      <input type="date" value={a.lastServiceIso} max={day} onChange={(e) => update(a.id, { lastServiceIso: e.target.value })} className={inputCls} style={inputStyle} />
+                    </label>
+                    <label className="grid gap-0.5 text-[11px] text-ink-muted">Interval (days)
+                      <input inputMode="numeric" value={a.intervalDays} placeholder="from the manual" onChange={(e) => update(a.id, { intervalDays: e.target.value })} className={inputCls} style={inputStyle} />
+                    </label>
+                    <label className="grid gap-0.5 text-[11px] text-ink-muted">Interval (run h)
+                      <input inputMode="decimal" value={a.intervalHours} placeholder="optional" onChange={(e) => update(a.id, { intervalHours: e.target.value })} className={inputCls} style={inputStyle} />
+                    </label>
+                    <label className="grid gap-0.5 text-[11px] text-ink-muted">Hours at service
+                      <input inputMode="decimal" value={a.hoursAtService} onChange={(e) => update(a.id, { hoursAtService: e.target.value })} className={inputCls} style={inputStyle} />
+                    </label>
+                    <label className="grid gap-0.5 text-[11px] text-ink-muted">Hours now
+                      <input inputMode="decimal" value={a.hoursNow} onChange={(e) => update(a.id, { hoursNow: e.target.value })} className={inputCls} style={inputStyle} />
+                    </label>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                    {r.problems.length > 0 ? <span className="text-xs" style={{ color: statusPalette('danger').fg }}>{r.problems.join(' ')}</span> : <span />}
+                    <button type="button" onClick={() => remove(a.id)} className="text-[11px] text-ink-muted underline">Remove</button>
                   </div>
                 </li>
               );
             })}
           </ul>
-        </Card>
-      </div>
+        )}
+        <button type="button" onClick={add} className="mt-3 rounded-md border px-3 py-1.5 text-xs font-semibold text-ink-secondary" style={inputStyle}>+ Add an asset</button>
+        <p className="mt-2 text-xs text-ink-muted">Entries stay in this browser tab only; nothing is sent to us. Due soon = within 14 days, or within 10 % of the hours interval.</p>
+      </Card>
 
-      {/* Plant levels ───────────────── */}
       <Card>
-        <SectionHeading eyebrow="Levels" title="Tanks, batteries, ventilation" />
-        <div className="grid gap-4 md:grid-cols-3">
-          <StatusBar label="Day tank fuel" value={310} max={500} unit="L" thresholds={{ danger: 75, warning: 150, success: 250 }} />
-          <StatusBar label="Bulk tank fuel" value={2_450} max={5_000} unit="L" thresholds={{ danger: 750, warning: 1_500, success: 3_000 }} />
-          <StatusBar label="Battery autonomy" value={14} max={30} unit="min" thresholds={{ danger: 5, warning: 10, success: 15 }} />
-          <StatusBar label="Engine room temp" value={32} max={45} unit="°C" thresholds={{ warning: 38, danger: 42, invert: true }} />
-          <StatusBar label="DC bus voltage" value={538} max={600} unit="V DC" thresholds={{ danger: 480, warning: 510, success: 540 }} />
-          <StatusBar label="Vent airflow" value={1_650} max={2_400} unit="m³/h" thresholds={{ danger: 800, warning: 1_200, success: 1_800 }} />
+        <SectionHeading eyebrow="Fault finding" title="Something already wrong?" caption="Step-by-step guides published on this site, for the asset types in your list. Isolate safely first; live work is for qualified people." />
+        <div className="grid gap-4 md:grid-cols-2">
+          {(typesShown.length ? typesShown : TYPES).map((t) => (guides[t]?.length ? (
+            <div key={t}>
+              <div className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">{t}</div>
+              <ul className="space-y-1 text-sm">
+                {guides[t]!.map((g) => <li key={g.href}><Link href={g.href} className="text-ink-link">{g.title}</Link></li>)}
+              </ul>
+            </div>
+          ) : null))}
         </div>
       </Card>
 
-      {/* Event log ─────────────────── */}
       <Card>
-        <SectionHeading eyebrow="Events" title="Fault and event log" caption="Last 6 h (sample)" />
-        <ol className="divide-y" style={{ borderColor: 'var(--color-border-subtle)' }}>
-          {SAMPLE_EVENTS.map((e, i) => (
-            <li key={i} className="flex items-start gap-3 py-2">
-              <span className="w-12 shrink-0 font-mono text-xs text-ink-muted">{e.ts}</span>
-              <span className={`status-chip status-chip--${e.severity} shrink-0`}>{e.severity}</span>
-              <span className="font-mono text-xs text-ink-muted">{e.code}</span>
-              <span className="text-xs text-ink-muted">{e.asset}</span>
-              <span className="flex-1 text-sm text-ink-primary">{e.message}</span>
-            </li>
-          ))}
-        </ol>
+        <SectionHeading eyebrow="Use this with" title="Connected workflow" />
+        <p className="text-sm text-ink-secondary">
+          Plan task-level work in the{' '}
+          <Link href="/hub/maintenance" className="text-ink-link">Maintenance Planner</Link>, check the supply in{' '}
+          <Link href="/hub/power-quality" className="text-ink-link">Power Quality</Link>, and browse every guide in the{' '}
+          <Link href="/hub/library" className="text-ink-link">Library</Link>.
+        </p>
       </Card>
-
-      <p className="text-xs text-ink-muted">
-        Diagnostics shown are illustrative. Live integration with controller telemetry
-        replaces the {formatValue(SAMPLE_EVENTS.length, { unit: 'events' })} sample feed.
-      </p>
 
       <HubConnectStrip active="/hub/diagnostics" />
     </div>

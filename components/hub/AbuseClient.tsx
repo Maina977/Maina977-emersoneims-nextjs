@@ -2,13 +2,18 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, SectionHeading, SampleBadge, HubConnectStrip, ProOnly } from '@/components/hub/HubShell';
-import { KPICard, LockedChart, statusPalette, type StatusKey } from '@/components/charts/dataviz';
+import { Card, SectionHeading, HubConnectStrip } from '@/components/hub/HubShell';
+import { statusPalette } from '@/components/charts/dataviz';
 
 /**
- * Abuse / Misuse Predictor — what happens to the asset when normal-use
- * boundaries are crossed: over-discharge, no-AVR, undervoltage running,
- * dust accumulation, deep-cycling lead-acid, ignoring firmware.
+ * Misuse guide (rewritten 2026-12-06, audit M3).
+ *
+ * Withdrawn: the state-of-health curves, "expected life normal / abuse" years and "10-year cost
+ * multiplier" for each scenario. None had a source, and one was wrong in kind: an unwashed PV
+ * array was drawn ageing to 61 % health with a 12-year life, but soiling is a RECOVERABLE yield
+ * loss that cleaning removes, not ageing. How fast equipment wears under misuse depends on the
+ * product and the site, so the page now gives what can be said generally: what breaks, the
+ * early warnings, and the habit that prevents it. Operating limits are the data sheet's.
  */
 
 interface Scenario {
@@ -16,76 +21,60 @@ interface Scenario {
   title: string;
   caption: string;
   asset: string;
-  // sample state-of-health curve over 24 months under abuse
-  curveAbuse: number[];
-  curveNormal: number[];
-  expectedLifeYearsNormal: number;
-  expectedLifeYearsAbuse: number;
-  failureMode: string;
+  whatHappens: string;
+  recoverable: string;
   earlyWarnings: string[];
-  costMultiplier: number;     // how many times more expensive over 10 years
+  instead: string[];
 }
 
 const SCENARIOS: Scenario[] = [
   {
     id: 'overdischarge',
-    title: 'Over-discharging lithium below 10 % SOC',
-    asset: 'Lithium battery',
-    caption: 'Skipping the BMS low-cut and running the bank flat to extend evening hours.',
-    curveAbuse:  Array.from({ length: 25 }, (_, m) => Math.max(50, 100 - m * 2.0)),
-    curveNormal: Array.from({ length: 25 }, (_, m) => Math.max(80, 100 - m * 0.6)),
-    expectedLifeYearsNormal: 8,
-    expectedLifeYearsAbuse: 3,
-    failureMode: 'Permanent capacity loss, BMS lock-out, eventual cell swelling.',
-    earlyWarnings: ['Voltage sags more than 5 % under load', 'Run-time dropping month over month', 'BMS reports increasing internal resistance'],
-    costMultiplier: 2.4,
+    title: 'Running a battery below its low-voltage cut-off',
+    asset: 'Battery (lithium or lead-acid)',
+    caption: 'Overriding the BMS or inverter cut-off to get more evening hours.',
+    whatHappens: 'Deep discharge beyond the maker’s limit causes permanent capacity loss. Lead-acid plates sulphate when left discharged; lithium cells driven too low can be damaged and the BMS may lock the battery out.',
+    recoverable: 'Usually not fully recoverable. Lead-acid may partly recover with a controlled charge; damaged lithium cells do not.',
+    earlyWarnings: ['Runtime getting shorter month by month', 'Voltage dropping sharply as soon as a load starts', 'BMS alarms or cell-imbalance warnings in the app'],
+    instead: ['Keep the cut-off and depth of discharge at the battery data sheet values', 'Size the battery for the evening load instead of draining it', 'Recharge promptly after an outage'],
   },
   {
-    id: 'noavr',
-    title: 'Running inverter without AVR / mains stabiliser',
+    id: 'no-protection',
+    title: 'Running electronics with no surge or voltage protection',
     asset: 'Inverter / electronics',
-    caption: 'Ignoring 180–260 V Kenya mains swings; letting electronics absorb the variation.',
-    curveAbuse:  Array.from({ length: 25 }, (_, m) => Math.max(45, 100 - m * 2.4)),
-    curveNormal: Array.from({ length: 25 }, (_, m) => Math.max(85, 100 - m * 0.5)),
-    expectedLifeYearsNormal: 10,
-    expectedLifeYearsAbuse: 4,
-    failureMode: 'Electrolytic capacitor degradation, MOSFET avalanche, board failure.',
-    earlyWarnings: ['Audible coil whine on certain loads', 'Cooling fan running constantly', 'Random restarts during voltage dips'],
-    costMultiplier: 1.8,
+    caption: 'No SPD and no voltage protection on a supply with surges and swings.',
+    whatHappens: 'Surges and repeated over- or under-voltage stress power electronics: input stages, capacitors and control boards are the usual casualties.',
+    recoverable: 'Board-level repair is sometimes possible; a surge can also destroy the unit outright.',
+    earlyWarnings: ['Random restarts or alarms during voltage dips', 'Cooling fans running hard at light load', 'Failures clustered after storms or supply switching'],
+    instead: ['Fit SPDs at the main board (and on PV DC lines)', 'Use the inverter’s or a separate under/over-voltage protection set to the equipment’s input range from its data sheet', 'Measure the supply first: see Power Quality'],
   },
   {
     id: 'undervolt',
-    title: 'Running motors at <200 V single phase',
+    title: 'Running motors and pumps on low voltage',
     asset: 'Motors / pumps',
-    caption: 'Refusing to wait out the brown-out; the pump runs anyway.',
-    curveAbuse:  Array.from({ length: 25 }, (_, m) => Math.max(40, 100 - m * 2.6)),
-    curveNormal: Array.from({ length: 25 }, (_, m) => Math.max(85, 100 - m * 0.5)),
-    expectedLifeYearsNormal: 12,
-    expectedLifeYearsAbuse: 4,
-    failureMode: 'Winding overheat → insulation breakdown → short to ground.',
-    earlyWarnings: ['Motor smells hot after 5 minutes', 'Starting current trips the breaker', 'Bearings sound rough'],
-    costMultiplier: 1.6,
+    caption: 'Letting the pump run through a brown-out.',
+    whatHappens: 'At low voltage a loaded motor draws more current to deliver the same output, so the windings run hotter; insulation ages faster and can fail to earth.',
+    recoverable: 'A burnt winding needs rewinding or a new motor.',
+    earlyWarnings: ['Motor body hotter than usual', 'Overload trips or slow starting', 'Hum or rough running'],
+    instead: ['Fit under-voltage and overload protection matched to the motor nameplate', 'Check the supply voltage at the motor terminals under load', 'Size cables so the voltage drop at start is acceptable'],
   },
   {
     id: 'dust',
-    title: 'PV array left unwashed in dusty / coastal site',
+    title: 'Leaving PV modules dirty',
     asset: 'PV modules',
-    caption: 'Ignoring the quarterly wash; soiling builds up.',
-    curveAbuse:  Array.from({ length: 25 }, (_, m) => Math.max(60, 100 - m * 1.6)),
-    curveNormal: Array.from({ length: 25 }, (_, m) => Math.max(92, 100 - m * 0.3)),
-    expectedLifeYearsNormal: 25,
-    expectedLifeYearsAbuse: 12,
-    failureMode: 'Hot-spotting, bypass-diode failure, encapsulant browning.',
-    earlyWarnings: ['Daily yield 15 % below first-year baseline', 'Visible patchy soiling', 'IR scan shows >10 K hot cells'],
-    costMultiplier: 1.5,
+    caption: 'Dust, bird droppings or leaves left on the array.',
+    whatHappens: 'Soiling cuts the light reaching the cells, so energy yield falls; this is a loss you get back by cleaning, not ageing. Heavy, uneven dirt (a dropping covering a cell) can make that cell run hot.',
+    recoverable: 'Yes: cleaning restores the yield lost to soiling. Hot spots that have already damaged a cell are not recoverable.',
+    earlyWarnings: ['Daily yield falling against the same sunny days last month', 'Visible patchy dirt or droppings', 'A thermal image showing single hot cells'],
+    instead: ['Clean as often as your site’s yield data shows it pays', 'Clean with water and a soft brush, from the ground or with fall protection, never by standing on modules', 'Follow the module maker’s cleaning instructions'],
   },
 ];
 
 export default function AbuseClient() {
   const [id, setId] = React.useState<string>(SCENARIOS[0].id);
   const s = SCENARIOS.find((x) => x.id === id)!;
-  const lifeRatio = s.expectedLifeYearsAbuse / s.expectedLifeYearsNormal;
-  const lifeStatus: StatusKey = lifeRatio < 0.4 ? 'danger' : lifeRatio < 0.7 ? 'warning' : 'success';
+  const warn = statusPalette('warning');
+  const ok = statusPalette('success');
 
   return (
     <div className="space-y-6">
@@ -93,7 +82,7 @@ export default function AbuseClient() {
         <SectionHeading
           eyebrow="Pick a scenario"
           title="What happens if you ignore the rule?"
-          caption="Sample degradation curves and failure modes — calibrate against the site log before client commitment."
+          caption="General engineering guidance. How quickly equipment wears depends on the product, the site and how far the limit is exceeded, so no life or cost figure is given."
         />
         <div className="grid gap-2 md:grid-cols-2">
           {SCENARIOS.map((x) => {
@@ -103,6 +92,7 @@ export default function AbuseClient() {
                 key={x.id}
                 type="button"
                 onClick={() => setId(x.id)}
+                aria-pressed={on}
                 className="rounded-md border px-3 py-2 text-left text-xs"
                 style={{
                   borderColor: on ? 'var(--color-brand-blue)' : 'var(--color-border-subtle)',
@@ -119,41 +109,18 @@ export default function AbuseClient() {
         </div>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <KPICard label="Expected life · normal use" value={s.expectedLifeYearsNormal} unit="yr" status="success" decimals={0} />
-        <KPICard label="Expected life · abuse"      value={s.expectedLifeYearsAbuse} unit="yr" status={lifeStatus} decimals={0} />
-        <KPICard label="10-year cost multiplier"    value={s.costMultiplier}         unit="×"  status={s.costMultiplier > 2 ? 'danger' : s.costMultiplier > 1.5 ? 'warning' : 'info'} decimals={1} />
-      </div>
-
-      <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <SectionHeading eyebrow="Curve" title="State-of-health over 24 months" caption="Same hardware, two operating habits." />
-          <SampleBadge />
-        </div>
-        <LockedChart
-          type="line"
-          title="State-of-health"
-          unit="%"
-          decimals={0}
-          labels={Array.from({ length: 25 }, (_, m) => `M${m}`)}
-          series={[
-            { label: 'Normal use', data: s.curveNormal },
-            { label: 'Abuse',      data: s.curveAbuse },
-          ]}
-        />
-      </Card>
-
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <SectionHeading eyebrow="Failure mode" title="What actually breaks" />
-          <p className="text-sm text-ink-secondary">{s.failureMode}</p>
+          <SectionHeading eyebrow="What breaks" title="What actually happens" />
+          <p className="text-sm text-ink-secondary">{s.whatHappens}</p>
+          <p className="mt-2 text-sm text-ink-secondary"><strong>Can it be undone?</strong> {s.recoverable}</p>
         </Card>
         <Card>
           <SectionHeading eyebrow="Early warnings" title="Catch it before the failure" />
           <ul className="space-y-1 text-sm text-ink-secondary">
             {s.earlyWarnings.map((w) => (
               <li key={w} className="flex items-start gap-2">
-                <span aria-hidden className="mt-1 inline-block h-1.5 w-1.5 rounded-full" style={{ background: statusPalette('warning').solid }} />
+                <span aria-hidden className="mt-1 inline-block h-1.5 w-1.5 rounded-full" style={{ background: warn.solid }} />
                 {w}
               </li>
             ))}
@@ -161,27 +128,26 @@ export default function AbuseClient() {
         </Card>
       </div>
 
-      <ProOnly note="Pro · operating-window numbers — switch to Pro mode to view.">
-        <Card>
-          <SectionHeading eyebrow="Pro · windows" title="Safe operating windows" />
-          <ul className="grid gap-2 md:grid-cols-2 text-xs text-ink-secondary">
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>LFP discharge floor: 10 % SOC</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>NMC discharge floor: 15 % SOC</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>AGM discharge floor: 50 % SOC</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Inverter input window: 180–260 V (KE practical)</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Motor undervolt limit: 207 V (90 % of 230 V)</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>PV soiling re-wash threshold: 6 % yield drop</li>
-          </ul>
-        </Card>
-      </ProOnly>
+      <Card>
+        <SectionHeading eyebrow="Do this instead" title="The habit that prevents it" caption="Limits come from the equipment's own data sheet and manual." />
+        <ul className="space-y-1 text-sm text-ink-secondary">
+          {s.instead.map((w) => (
+            <li key={w} className="flex items-start gap-2">
+              <span aria-hidden className="mt-1 inline-block h-1.5 w-1.5 rounded-full" style={{ background: ok.solid }} />
+              {w}
+            </li>
+          ))}
+        </ul>
+      </Card>
 
       <Card>
         <SectionHeading eyebrow="Use this with" title="Connected workflow" />
         <p className="text-sm text-ink-secondary">
-          Plan to avoid abuse via{' '}
-          <Link href="/hub/maintenance" className="text-ink-link">Maintenance Planner</Link>; check that early warnings get caught in{' '}
-          <Link href="/hub/diagnostics" className="text-ink-link">Diagnostics</Link>; and put the operating windows into operator training in{' '}
-          <Link href="/hub/learn" className="text-ink-link">Learning Mode</Link>.
+          Schedule the checks in the{' '}
+          <Link href="/hub/maintenance" className="text-ink-link">Maintenance Planner</Link>, measure your supply in{' '}
+          <Link href="/hub/power-quality" className="text-ink-link">Power Quality</Link>, and for a fault already present see the{' '}
+          <Link href="/repair-centre/inverters" className="text-ink-link">inverter</Link> and{' '}
+          <Link href="/repair-centre/solar" className="text-ink-link">solar</Link> repair guides.
         </p>
       </Card>
 

@@ -16,7 +16,7 @@ export const metadata = {
    */
   title: 'Quotation Audit',
   description:
-    'Line-by-line review of supplier quotations against catalogue prices and engineering rules.',
+    'Paste or enter a supplier quotation and check it line by line: generator, cable and breaker ratings, battery and inverter voltages, missing items and vague wording.',
 };
 
 export default function QuoteAuditPage() {
@@ -24,7 +24,7 @@ export default function QuoteAuditPage() {
     <HubShell
       active="/hub/quote-audit"
       title="Quotation Audit"
-      caption="Compare every quotation line against the catalogue and engineering rules. Severities use the same status palette as the rest of the hub."
+      caption="Enter the quote you were given and check every line against engineering rules: ratings, cable and breaker sizes, voltages, missing items and wording."
     >
       <QuoteAuditClient />
     </HubShell>

@@ -16,7 +16,7 @@ export const metadata = {
    */
   title: 'Authenticity Verification',
   description:
-    'Verify the brand and model on your invoice match the unit delivered: serial portals, BIS/CE markings, seal photos, weight checks, and field-verification cautions by brand.',
+    'Check that the equipment delivered matches the invoice: a generic checklist for inverters, batteries, solar panels and UPS — serials, labels, data sheets, distributor and warranty.',
 };
 
 export default function AuthenticityPage() {
@@ -24,7 +24,7 @@ export default function AuthenticityPage() {
     <HubShell
       active="/hub/authenticity"
       title="Authenticity Verification"
-      caption="Pick the brand, walk the weighted checklist, get an authenticity-confidence score and the manufacturer portal to verify the serial. Reject any delivery scoring below 60."
+      caption="Pick the equipment type and record each check as passed, failed or not checked. The result follows only what you record; use the manufacturer's official website for serial lookups."
     >
       <AuthenticityClient />
     </HubShell>

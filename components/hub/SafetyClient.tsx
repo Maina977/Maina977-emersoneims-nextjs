@@ -35,18 +35,28 @@ const DEFAULT_INPUT: SafetyInput = {
 
 interface ChemProfile {
   label: string;
-  thermalRunawayC: number;
+  /** Relative thermal-runaway behaviour, in words. No onset temperature is shown: it depends on the cell
+   *  design and the cell maker's test report gives it (2026-12-06 audit M11: 270 / 210 °C were unsourced). */
+  runaway: string;
   needsHydrogenVent: boolean;
+  /** Fire type in the EN 2 system used throughout this page (letters A, B, C, D, F; electrical has no letter). */
   fireClass: string;
   extinguisher: string;
   notes: string;
 }
 
+/*
+ * 2026-12-06 audit (M11): the old profiles called Li-ion "Class D" (EN 2 class D is combustible METALS,
+ * e.g. magnesium or lithium metal — not lithium-ion cells), mixed the US "Class C = electrical" with
+ * the EN 2 letters, and named a branded extinguishing agent. One system is used now (EN 2), and the
+ * battery entries state what EN 2 does and does not cover. The battery maker's safety data sheet /
+ * emergency response guide governs the extinguishing method.
+ */
 const CHEM: Record<SafetyInput['chemistry'], ChemProfile> = {
-  lifepo4:  { label: 'LiFePO4 (LFP)',  thermalRunawayC: 270, needsHydrogenVent: false, fireClass: 'Class D / Li-ion', extinguisher: 'F500 or copious water (not CO₂ alone)',           notes: 'Lowest runaway risk among Li chemistries. Still requires BMS.' },
-  nmc:      { label: 'NMC Li-ion',     thermalRunawayC: 210, needsHydrogenVent: false, fireClass: 'Class D / Li-ion', extinguisher: 'F500, AVD or copious water',                       notes: 'Higher energy density, runaway propagation faster — separate cells where possible.' },
-  agm:      { label: 'AGM lead-acid',  thermalRunawayC: 0,   needsHydrogenVent: true,  fireClass: 'Class C',          extinguisher: 'CO₂ for electrical; water for spreading fire',     notes: 'Sealed but vents H₂ on overcharge. Top-of-room ventilation mandatory.' },
-  flooded:  { label: 'Flooded lead-acid', thermalRunawayC: 0, needsHydrogenVent: true, fireClass: 'Class C',          extinguisher: 'CO₂ for electrical; water for spreading fire',     notes: 'Highest H₂ output. Requires acid-resistant tray and bunding.' },
+  lifepo4:  { label: 'LiFePO4 (LFP)',  runaway: 'Possible but less violent than NMC: LFP cells are less flammable and release less heat; the electrolyte still burns.', needsHydrogenVent: false, fireClass: 'Electrical while energised (no EN 2 letter); lithium-ion cells are not class D', extinguisher: 'Isolate if safe; cool with large amounts of water as the battery maker’s emergency guide directs. CO₂ or powder only knock flames down — expect re-ignition.', notes: 'Still requires a BMS. Less flammable than NMC, not non-flammable.' },
+  nmc:      { label: 'NMC Li-ion',     runaway: 'Higher risk than LFP: more energy released and faster propagation between cells.', needsHydrogenVent: false, fireClass: 'Electrical while energised (no EN 2 letter); lithium-ion cells are not class D', extinguisher: 'Isolate if safe; cool with large amounts of water as the battery maker’s emergency guide directs. CO₂ or powder only knock flames down — expect re-ignition.', notes: 'Higher energy density; separate modules where possible and follow the maker’s spacing.' },
+  agm:      { label: 'AGM lead-acid',  runaway: 'Lead-acid can overheat on overcharge (thermal runaway of the charging current) but does not burn like lithium cells.', needsHydrogenVent: true,  fireClass: 'Electrical while energised (no EN 2 letter); hydrogen is a class C gas', extinguisher: 'CO₂ or dry powder on energised equipment; isolate first.', notes: 'Sealed but vents hydrogen on overcharge. High-level ventilation required.' },
+  flooded:  { label: 'Flooded lead-acid', runaway: 'As AGM; gassing is greater, so hydrogen ventilation matters most.', needsHydrogenVent: true, fireClass: 'Electrical while energised (no EN 2 letter); hydrogen is a class C gas', extinguisher: 'CO₂ or dry powder on energised equipment; isolate first.', notes: 'Highest hydrogen output. Needs an acid-resistant tray or bund.' },
 };
 
 interface Risk { severity: 'success' | 'info' | 'warning' | 'danger'; title: string; detail: string }
@@ -80,9 +90,9 @@ export function evaluate(i: SafetyInput): { risks: Risk[]; score: number; chem: 
 
   // 3. Clearance
   if (i.clearanceMm < 100) {
-    risks.push({ severity: 'danger', title: 'Clearance below safety minimum', detail: 'Need ≥ 100 mm around the bank for service and heat dissipation.' });
+    risks.push({ severity: 'danger', title: 'Clearance very tight', detail: 'Under 100 mm (screening value) leaves little room for service or cooling; check the battery maker’s installation manual.' });
   } else if (i.clearanceMm < 200) {
-    risks.push({ severity: 'warning', title: 'Clearance tight', detail: 'Manufacturer recommendation typically ≥ 200 mm on at least three sides.' });
+    risks.push({ severity: 'warning', title: 'Clearance tight', detail: 'Screening value 200 mm; the battery maker’s installation manual sets the actual clearance.' });
   }
 
   // 4. Smoke / heat alarm
@@ -92,12 +102,12 @@ export function evaluate(i: SafetyInput): { risks: Risk[]; score: number; chem: 
 
   // 5. Fire separation
   if (!i.hasFireSeparation && i.bankKwh >= 10) {
-    risks.push({ severity: 'warning', title: 'No fire separation', detail: 'Banks ≥ 10 kWh should sit behind a 60-min fire-rated wall away from sleeping or escape areas.' });
+    risks.push({ severity: 'warning', title: 'No fire separation', detail: 'Screening trigger of 10 kWh (our assumption, not a code limit): keep larger banks away from sleeping areas and escape routes, and confirm any fire-rated separation the local fire authority or fire engineer requires.' });
   }
 
   // 6. Ambient
   if (i.ambientC >= 40) {
-    risks.push({ severity: 'warning', title: 'Ambient too high', detail: `Cell life halves every +10 °C above 25 °C. Current ambient: ${i.ambientC} °C.` });
+    risks.push({ severity: 'warning', title: 'Ambient too high', detail: `Batteries age faster when hot. For lead-acid (VRLA) the widely used rule of thumb is about half the service life for every 8–10 °C above 25 °C; for lithium check the data sheet's temperature range. Current ambient: ${i.ambientC} °C.` });
   }
 
   const weights = { danger: 30, warning: 12, info: 4, success: 0 };
@@ -142,16 +152,16 @@ export default function SafetyClient() {
             </Field>
             <Toggle label="BMS installed" value={input.hasBms} onChange={(v) => setInput((p) => ({ ...p, hasBms: v }))} />
             <Toggle label="Smoke / heat alarm" value={input.hasSmokeAlarm} onChange={(v) => setInput((p) => ({ ...p, hasSmokeAlarm: v }))} />
-            <Toggle label="60-min fire-rated separation" value={input.hasFireSeparation} onChange={(v) => setInput((p) => ({ ...p, hasFireSeparation: v }))} />
+            <Toggle label="Fire-rated separation" value={input.hasFireSeparation} onChange={(v) => setInput((p) => ({ ...p, hasFireSeparation: v }))} />
           </div>
         </Card>
 
         <div className="space-y-4">
           <Card>
-            <SectionHeading eyebrow="Score" title="Fire-safety compliance" />
-            <KPICard label="Score" value={result.score} unit="/100" status={sk} decimals={0} />
+            <SectionHeading eyebrow="Screening" title="Fire-safety screening score" />
+            <KPICard label="Screening score" value={result.score} unit="/100" status={sk} decimals={0} />
             <p className="mt-3 text-xs text-ink-secondary">
-              {sk === 'success' && 'Compliant. Keep the alarm batteries fresh and re-score after any layout change.'}
+              {sk === 'success' && 'No major screening flags. This is not a compliance certificate: a qualified person inspects the room against the applicable codes and the battery maker’s manual.'}
               {sk === 'warning' && 'Several items must be closed before commissioning.'}
               {sk === 'danger' && 'Do not energise. Close the danger items first.'}
             </p>
@@ -160,9 +170,9 @@ export default function SafetyClient() {
           <Card>
             <SectionHeading eyebrow="Chemistry profile" title={result.chem.label} />
             <ul className="space-y-1 text-sm">
-              <li><strong>Thermal-runaway onset:</strong> {result.chem.thermalRunawayC > 0 ? `${result.chem.thermalRunawayC} °C` : 'n/a'}</li>
+              <li><strong>Thermal runaway:</strong> {result.chem.runaway}</li>
               <li><strong>Hydrogen vent required:</strong> {result.chem.needsHydrogenVent ? 'YES' : 'No'}</li>
-              <li><strong>Fire class:</strong> {result.chem.fireClass}</li>
+              <li><strong>Fire type (EN 2):</strong> {result.chem.fireClass}</li>
               <li><strong>Extinguishing:</strong> {result.chem.extinguisher}</li>
             </ul>
             <p className="mt-2 text-xs text-ink-muted">{result.chem.notes}</p>
@@ -171,7 +181,7 @@ export default function SafetyClient() {
       </div>
 
       <Card>
-        <SectionHeading eyebrow="Findings" title="Risks" />
+        <SectionHeading eyebrow="Findings" title="Screening flags" />
         {result.risks.length === 0 ? (
           <p className="text-sm text-ink-muted">No risks at the current inputs. Re-score after commissioning.</p>
         ) : (
@@ -191,7 +201,7 @@ export default function SafetyClient() {
 
       <Card>
         <div className="mb-3 flex items-center justify-between">
-          <SectionHeading eyebrow="Reference" title="Fire-class extinguisher matrix" caption="Pick the extinguisher by class — never water on a Class C live circuit." />
+          <SectionHeading eyebrow="Reference" title="Fire classes and extinguishers (EN 2)" caption="One system on this page: the European EN 2 letters. Electrical fires have no EN 2 letter — never use water on live equipment." />
           <SampleBadge />
         </div>
         <div className="overflow-x-auto">
@@ -206,11 +216,13 @@ export default function SafetyClient() {
             </thead>
             <tbody className="text-ink-secondary">
               {[
-                ['A', 'Wood, paper, cloth',         'Water, foam, ABC dry powder', '—'],
-                ['B', 'Petrol, oil',                'Foam, CO₂, dry powder',       'Water (spreads fuel)'],
-                ['C', 'Live electrical (≤ 1 kV)',   'CO₂, dry powder',             'Water (electrocution)'],
-                ['D', 'Metal / Li-ion',             'F500, AVD, copious water',    'CO₂ alone (will reignite)'],
-                ['F', 'Cooking oil',                'Wet-chemical',                'Water (boil-over)'],
+                ['A', 'Solids: wood, paper, cloth',             'Water, foam, ABC dry powder',               '—'],
+                ['B', 'Flammable liquids: petrol, diesel, oil', 'Foam, CO₂, dry powder',                     'Water jet (spreads fuel)'],
+                ['C', 'Flammable gases (e.g. hydrogen, LPG)',   'Isolate the gas supply; dry powder',        'Extinguishing a gas fire before isolating it'],
+                ['D', 'Combustible metals (e.g. magnesium, lithium METAL) — not lithium-ion batteries', 'Special metal-fire powder', 'Water, foam, CO₂'],
+                ['F', 'Cooking oils and fats',                   'Wet chemical',                              'Water (boil-over)'],
+                ['—', 'Electrical equipment while energised (no EN 2 letter)', 'CO₂ or dry powder; isolate first', 'Water or foam on live equipment'],
+                ['—', 'Lithium-ion batteries (no EN 2 letter)', 'Isolate if safe; cool with large amounts of water per the battery maker’s emergency guide', 'Relying on CO₂ / powder alone (re-ignition)'],
               ].map((row) => (
                 <tr key={row[0]} className="border-b" style={{ borderColor: 'var(--color-border-subtle)' }}>
                   {row.map((c, i) => <td key={i} className="py-2 pr-3 align-top">{c}</td>)}
@@ -225,11 +237,11 @@ export default function SafetyClient() {
         <Card>
           <SectionHeading eyebrow="Pro · PPE" title="PPE for battery work" />
           <ul className="grid gap-2 md:grid-cols-2 text-xs text-ink-secondary">
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Class 0 insulating gloves rated 1 kV (DC)</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Arc-flash face shield (HRC 2 minimum)</li>
+            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Insulating gloves of the class for the system voltage (IEC 60903 / ASTM D120 Class 0: maximum use 1,000 V AC / 1,500 V DC)</li>
+            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Face shield and clothing with the arc rating the site’s arc-flash assessment requires</li>
             <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Acid-resistant apron (lead-acid only)</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Insulated tools (1 kV-rated)</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Eye-wash station within 10 m (lead-acid)</li>
+            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Insulated tools rated for the voltage</li>
+            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Emergency eyewash at the battery room (lead-acid electrolyte)</li>
             <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Lock-out / tag-out kit at the DC isolator</li>
           </ul>
         </Card>

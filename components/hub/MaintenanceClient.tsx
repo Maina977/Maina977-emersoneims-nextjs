@@ -3,96 +3,131 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Card, SectionHeading, SampleBadge, HubConnectStrip, ProOnly } from '@/components/hub/HubShell';
-import { KPICard, LockedChart, statusPalette, type StatusKey } from '@/components/charts/dataviz';
+import { KPICard, statusPalette, type StatusKey } from '@/components/charts/dataviz';
+import { serviceDue, serviceDueText, todayIso, isoDaysBefore, type ServiceStatus } from '@/lib/hub/serviceDue';
+import { parseNumber } from '@/lib/hub/num';
 
 /**
- * Maintenance Planner — task schedule + cycle-life predictor for the
- * common solar/UPS asset families. Replaces the "we'll let you know"
- * support model with a transparent calendar.
+ * Maintenance Planner (rewritten 2026-12-06, audit M2).
+ *
+ * The planner showed fixed "days since last done" numbers with no input, so its red "Overdue
+ * tasks" KPI described a site that does not exist, and a 12-month battery health chart put an
+ * AGM bank at 46 % state of health after a year with no source (withdrawn). Pro-side acceptance
+ * numbers with no source (cell Δ < 30 mV, heatsink Δθ < 25 K, earth ≤ 5 / 2 Ω) are replaced by
+ * "the manufacturer's / designer's value".
+ *
+ * Now every row is editable: the interval and the date it was last done (or, for the generator,
+ * the engine-hour interval, hours at the last service and hours now). Status is computed against
+ * today's date by lib/hub/serviceDue.ts. The starting rows are an EXAMPLE schedule with dates
+ * relative to today; their intervals are examples, to be replaced from each maker's manual.
  */
 
 interface Task {
   id: string;
   asset: string;
   task: string;
-  intervalDays: number;
-  lastDoneDays: number;     // days since last done (sample)
   consumable?: string;
-  pro: boolean;             // requires technician
-  /**
-   * Real-project test D5 (2026-11-26): genset service items are due by ENGINE HOURS, and this demo
-   * has no OEM-sourced interval for them, so none is shown: "per OEM manual (enter from the manual)".
-   * intervalDays / lastDoneDays are not used for these rows.
-   */
-  perOemHours?: true;
+  pro: boolean;
+  mode: 'days' | 'hours';
+  intervalDays: string;
+  lastDoneIso: string;
+  intervalHours: string;
+  hoursAtService: string;
+  hoursNow: string;
 }
 
-const TASKS: Task[] = [
-  // Battery
-  { id: 'bat-soc',     asset: 'Lithium battery', task: 'Check SOC + cell-balance via BMS app', intervalDays:  30, lastDoneDays:  18,                          pro: false },
-  { id: 'bat-torque',  asset: 'Lithium battery', task: 'Re-torque DC terminals to spec',        intervalDays: 365, lastDoneDays: 410, consumable: 'M8 lugs', pro: true  },
-  { id: 'bat-agm-eq',  asset: 'AGM battery',     task: 'Equalisation cycle',                    intervalDays:  90, lastDoneDays:  62,                          pro: true  },
-  // Inverter
-  { id: 'inv-fan',     asset: 'Inverter',        task: 'Vacuum cooling fans + inlet filters',   intervalDays:  90, lastDoneDays:  35, consumable: 'filter mat', pro: false },
-  { id: 'inv-fw',      asset: 'Inverter',        task: 'Apply firmware update if available',    intervalDays: 180, lastDoneDays: 220,                          pro: true  },
-  // PV
-  { id: 'pv-wash',     asset: 'PV array',        task: 'Module wash with deionised water',      intervalDays:  90, lastDoneDays:  74, consumable: 'DI water',   pro: false },
-  { id: 'pv-ir',       asset: 'PV array',        task: 'IR thermography scan',                  intervalDays: 365, lastDoneDays: 290,                          pro: true  },
-  { id: 'pv-iv',       asset: 'PV array',        task: 'String I-V curve test',                 intervalDays: 365, lastDoneDays: 410,                          pro: true  },
-  // UPS
-  { id: 'ups-trans',   asset: 'UPS',             task: 'Transfer test — pull mains, log time',  intervalDays:  90, lastDoneDays:  88,                          pro: false },
-  { id: 'ups-runtime', asset: 'UPS',             task: 'Full discharge runtime test',           intervalDays: 365, lastDoneDays: 380,                          pro: true  },
-  // Genset
-  // Genset service scope (D5): oil and oil filter, fuel filter, air filter, coolant. Intervals are in
-  // engine hours from the engine's OEM manual; this demo holds no sourced figure, so none is shown.
-  { id: 'gen-oil',     asset: 'Genset',          task: 'Oil + oil filter change',               intervalDays: 0,   lastDoneDays: 0,   consumable: 'oil + oil filter', pro: true, perOemHours: true },
-  { id: 'gen-fuel',    asset: 'Genset',          task: 'Fuel filter change',                    intervalDays: 0,   lastDoneDays: 0,   consumable: 'fuel filter',      pro: true, perOemHours: true },
-  { id: 'gen-air',     asset: 'Genset',          task: 'Air filter check / change',             intervalDays: 0,   lastDoneDays: 0,   consumable: 'air filter',       pro: true, perOemHours: true },
-  { id: 'gen-coolant', asset: 'Genset',          task: 'Coolant check / change',                intervalDays: 0,   lastDoneDays: 0,   consumable: 'coolant',          pro: true, perOemHours: true },
-  { id: 'gen-load',    asset: 'Genset',          task: 'Load-bank test at 80 % rated',          intervalDays: 365, lastDoneDays: 305,                          pro: true  },
-  // Earthing / SPD
-  { id: 'earth',       asset: 'Earthing',        task: 'Fall-of-potential resistance test',     intervalDays: 365, lastDoneDays: 200,                          pro: true  },
-  { id: 'spd',         asset: 'SPD',             task: 'Inspect status windows + replace if red', intervalDays: 90, lastDoneDays: 60,                          pro: false },
-];
-
-/** Shown wherever a genset interval would be. Never an invented figure. */
+/** Shown wherever a genset interval would be until the user enters one. Never an invented figure. */
 export const PER_OEM_INTERVAL = 'engine hours — per OEM manual (enter from the manual)';
 
-function status(t: Task): StatusKey {
-  if (t.perOemHours) return 'info';
-  const overdue = t.lastDoneDays - t.intervalDays;
-  if (overdue >= 30) return 'danger';
-  if (overdue >= 0)  return 'warning';
-  if (overdue >= -t.intervalDays * 0.2) return 'info';
-  return 'success';
+type Seed = Omit<Task, 'lastDoneIso' | 'intervalHours' | 'hoursAtService' | 'hoursNow'> & { daysAgo?: number };
+const SEED: Seed[] = [
+  { id: 'bat-soc', asset: 'Lithium battery', task: 'Check SOC + cell balance via the BMS app', pro: false, mode: 'days', intervalDays: '30', daysAgo: 18 },
+  { id: 'bat-torque', asset: 'Lithium battery', task: 'Re-torque DC terminals to the maker’s value', consumable: 'lugs if damaged', pro: true, mode: 'days', intervalDays: '365', daysAgo: 300 },
+  { id: 'inv-fan', asset: 'Inverter', task: 'Clean cooling fans + inlet filters', consumable: 'filter mat', pro: false, mode: 'days', intervalDays: '90', daysAgo: 35 },
+  { id: 'inv-fw', asset: 'Inverter', task: 'Check for and apply firmware updates', pro: true, mode: 'days', intervalDays: '180', daysAgo: 120 },
+  { id: 'pv-wash', asset: 'PV array', task: 'Module cleaning (from the ground or with fall protection)', consumable: 'clean water', pro: false, mode: 'days', intervalDays: '90', daysAgo: 74 },
+  { id: 'pv-ir', asset: 'PV array', task: 'Infrared (thermal) inspection', pro: true, mode: 'days', intervalDays: '365', daysAgo: 290 },
+  { id: 'pv-iv', asset: 'PV array', task: 'String I-V curve test', pro: true, mode: 'days', intervalDays: '365', daysAgo: 200 },
+  { id: 'ups-trans', asset: 'UPS', task: 'Transfer test: remove mains, confirm the load stays up', pro: false, mode: 'days', intervalDays: '90', daysAgo: 60 },
+  { id: 'ups-runtime', asset: 'UPS', task: 'Battery runtime test at a known load', pro: true, mode: 'days', intervalDays: '365', daysAgo: 250 },
+  // Genset service items (D5, 2026-11-26): due by ENGINE HOURS from the engine's OEM manual. No
+  // figure is held here, so the interval is blank until the user enters it.
+  { id: 'gen-oil', asset: 'Genset', task: 'Oil + oil filter change', consumable: 'oil + oil filter', pro: true, mode: 'hours', intervalDays: '' },
+  { id: 'gen-fuel', asset: 'Genset', task: 'Fuel filter change', consumable: 'fuel filter', pro: true, mode: 'hours', intervalDays: '' },
+  { id: 'gen-air', asset: 'Genset', task: 'Air filter check / change', consumable: 'air filter', pro: true, mode: 'hours', intervalDays: '' },
+  { id: 'gen-coolant', asset: 'Genset', task: 'Coolant check / change', consumable: 'coolant', pro: true, mode: 'hours', intervalDays: '' },
+  { id: 'gen-load', asset: 'Genset', task: 'Load test', pro: true, mode: 'days', intervalDays: '365', daysAgo: 150 },
+  { id: 'earth', asset: 'Earthing', task: 'Earth-electrode resistance test', pro: true, mode: 'days', intervalDays: '365', daysAgo: 200 },
+  { id: 'spd', asset: 'SPD', task: 'Inspect SPD status indicators; replace any that show end of life', pro: false, mode: 'days', intervalDays: '90', daysAgo: 60 },
+];
+
+function seedTasks(today: string): Task[] {
+  return SEED.map(({ daysAgo, ...s }) => ({
+    ...s,
+    lastDoneIso: daysAgo == null ? '' : isoDaysBefore(today, daysAgo),
+    intervalHours: '', hoursAtService: '', hoursNow: '',
+  }));
 }
 
+const STATUS_KEY: Record<ServiceStatus, StatusKey> = { overdue: 'danger', 'due-soon': 'warning', ok: 'success', incomplete: 'info' };
+const ORDER: Record<ServiceStatus, number> = { overdue: 0, 'due-soon': 1, incomplete: 2, ok: 3 };
+
+function evaluateTask(t: Task, today: string) {
+  return t.mode === 'hours'
+    ? serviceDue({ intervalHours: parseNumber(t.intervalHours), hoursAtService: parseNumber(t.hoursAtService), hoursNow: parseNumber(t.hoursNow) }, today)
+    : serviceDue({ lastServiceIso: t.lastDoneIso || null, intervalDays: parseNumber(t.intervalDays) }, today);
+}
+
+const inputCls = 'w-full rounded-md border bg-surface-base px-2 py-1 text-xs tabular-nums';
+const inputStyle = { borderColor: 'var(--color-border-subtle)' } as const;
+
 export default function MaintenanceClient() {
+  // Today is read in the browser (not at build time), so example dates and statuses are current.
+  const [today, setToday] = React.useState<string | null>(null);
+  // Seeded after mount: a server-rendered date would be the build date, not today.
+  const [tasks, setTasks] = React.useState<Task[]>([]);
+  const [edited, setEdited] = React.useState(false);
   const [filter, setFilter] = React.useState<string>('all');
-  const assets = Array.from(new Set(TASKS.map((t) => t.asset)));
-  const list = filter === 'all' ? TASKS : TASKS.filter((t) => t.asset === filter);
+  React.useEffect(() => {
+    const t = todayIso();
+    setToday(t);
+    setTasks((prev) => (edited ? prev : seedTasks(t)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const overdue = TASKS.filter((t) => status(t) === 'danger').length;
-  const dueSoon = TASKS.filter((t) => status(t) === 'warning').length;
-  const ok      = TASKS.filter((t) => status(t) === 'success' || status(t) === 'info').length;
+  const update = (id: string, patch: Partial<Task>) => {
+    setEdited(true);
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+  };
+  const remove = (id: string) => { setEdited(true); setTasks((prev) => prev.filter((t) => t.id !== id)); };
+  const add = () => {
+    setEdited(true);
+    setTasks((prev) => [...prev, { id: `custom-${Date.now()}`, asset: 'My asset', task: 'New task', pro: false, mode: 'days', intervalDays: '', lastDoneIso: '', intervalHours: '', hoursAtService: '', hoursNow: '' }]);
+  };
 
-  // 12-month cycle health projection (sample): lithium vs AGM
-  const months = Array.from({ length: 13 }, (_, i) => `M${i}`);
-  const li  = months.map((_, i) => Math.max(70, 100 - i * 0.6));
-  const agm = months.map((_, i) => Math.max(40, 100 - i * 4.5));
+  const day = today ?? todayIso();
+  const rows = tasks.map((t) => ({ t, r: evaluateTask(t, day) }));
+  const assets = Array.from(new Set(tasks.map((t) => t.asset)));
+  const list = (filter === 'all' ? rows : rows.filter((x) => x.t.asset === filter)).slice().sort((a, b) => ORDER[a.r.status] - ORDER[b.r.status]);
+  const count = (s: ServiceStatus) => rows.filter((x) => x.r.status === s).length;
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-3">
-        <KPICard label="Overdue tasks" value={overdue}  unit="tasks" status={overdue ? 'danger' : 'success'} decimals={0} />
-        <KPICard label="Due soon"      value={dueSoon}  unit="tasks" status={dueSoon ? 'warning' : 'success'} decimals={0} />
-        <KPICard label="Healthy"       value={ok}       unit="tasks" status="success" decimals={0} />
+      <div className="grid gap-4 md:grid-cols-4">
+        <KPICard label="Overdue" value={count('overdue')} unit="tasks" status={count('overdue') ? 'danger' : 'success'} decimals={0} caption={edited ? 'From your entries' : 'Example schedule'} />
+        <KPICard label="Due within 14 days" value={count('due-soon')} unit="tasks" status={count('due-soon') ? 'warning' : 'success'} decimals={0} />
+        <KPICard label="Not yet due" value={count('ok')} unit="tasks" status="success" decimals={0} />
+        <KPICard label="Need an interval or date" value={count('incomplete')} unit="tasks" status="info" decimals={0} />
       </div>
 
       <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <SectionHeading eyebrow="Schedule" title="Task list" caption="Sorted by status. Pro tasks need a technician." />
-          <SampleBadge />
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <SectionHeading
+            eyebrow="Schedule"
+            title="Task list"
+            caption="Example schedule — replace with your own. Enter each task's interval (from the maker's manual) and when it was last done; generator service items run on engine hours. Status is worked out against today's date."
+          />
+          {!edited && <SampleBadge label="Example schedule" />}
         </div>
         <div className="mb-3 flex flex-wrap gap-1">
           {(['all', ...assets]).map((a) => (
@@ -111,76 +146,94 @@ export default function MaintenanceClient() {
             </button>
           ))}
         </div>
+        {today === null && (
+          <ul className="space-y-1 text-sm text-ink-secondary">
+            {SEED.map((x) => <li key={x.id}>{x.asset}: {x.task}</li>)}
+          </ul>
+        )}
         <ul className="space-y-2">
-          {list
-            .slice()
-            .sort((a, b) => (b.lastDoneDays - b.intervalDays) - (a.lastDoneDays - a.intervalDays))
-            .map((t) => {
-              const sk = status(t);
-              const p = statusPalette(sk);
-              const next = Math.max(0, t.intervalDays - t.lastDoneDays);
-              return (
-                <li key={t.id} className="rounded-md border p-3"
-                    style={{ borderColor: p.border, background: p.bg }}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div>
-                      <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
-                        {t.asset}{t.pro ? ' · pro task' : ' · user-safe'}
-                      </div>
-                      <div className="text-sm font-semibold tracking-tight">{t.task}</div>
-                      {t.consumable && (
-                        <div className="mt-0.5 text-xs text-ink-muted">Consumable: {t.consumable}</div>
-                      )}
+          {list.map(({ t, r }) => {
+            const sk = STATUS_KEY[r.status];
+            const p = statusPalette(sk);
+            return (
+              <li key={t.id} className="rounded-md border p-3" style={{ borderColor: p.border, background: p.bg }}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+                      {t.asset}{t.pro ? ' · technician task' : ' · owner can do'}
                     </div>
-                    <div className="text-right text-xs">
-                      <div className="font-mono tabular-nums" style={{ color: p.fg }}>
-                        {t.perOemHours ? 'due: by engine hours' : (<>
-                          {sk === 'danger' && `${t.lastDoneDays - t.intervalDays} d overdue`}
-                          {sk === 'warning' && `${t.lastDoneDays - t.intervalDays} d overdue`}
-                          {(sk === 'info' || sk === 'success') && `next in ${next} d`}
-                        </>)}
+                    {t.id.startsWith('custom-') ? (
+                      <div className="mt-1 grid gap-1 sm:grid-cols-2">
+                        <input aria-label="Asset" value={t.asset} onChange={(e) => update(t.id, { asset: e.target.value })} className={inputCls} style={inputStyle} />
+                        <input aria-label="Task" value={t.task} onChange={(e) => update(t.id, { task: e.target.value })} className={inputCls} style={inputStyle} />
                       </div>
-                      <div className="text-xs text-ink-muted">interval: {t.perOemHours ? PER_OEM_INTERVAL : `${t.intervalDays} d`}</div>
+                    ) : (
+                      <div className="text-sm font-semibold tracking-tight">{t.task}</div>
+                    )}
+                    {t.consumable && <div className="mt-0.5 text-xs text-ink-muted">Consumable: {t.consumable}</div>}
+                  </div>
+                  <div className="text-right text-xs">
+                    <div className="font-mono tabular-nums" style={{ color: p.fg }}>{serviceDueText(r)}</div>
+                    <div className="text-xs text-ink-muted">
+                      {t.mode === 'hours'
+                        ? (parseNumber(t.intervalHours) ? `interval: ${parseNumber(t.intervalHours)} engine hours (your entry)` : <>interval: {PER_OEM_INTERVAL}</>)
+                        : (parseNumber(t.intervalDays) ? `interval: ${parseNumber(t.intervalDays)} days${edited ? '' : ' (example)'}` : 'interval: enter in days')}
                     </div>
                   </div>
-                </li>
-              );
-            })}
+                </div>
+                <div className="mt-2 grid gap-2 sm:grid-cols-4">
+                  <label className="grid gap-0.5 text-[11px] text-ink-muted">
+                    Due by
+                    <select value={t.mode} onChange={(e) => update(t.id, { mode: e.target.value as Task['mode'] })} className={inputCls} style={inputStyle}>
+                      <option value="days">calendar days</option>
+                      <option value="hours">run hours</option>
+                    </select>
+                  </label>
+                  {t.mode === 'days' ? (
+                    <>
+                      <label className="grid gap-0.5 text-[11px] text-ink-muted">Interval (days)
+                        <input inputMode="numeric" value={t.intervalDays} onChange={(e) => update(t.id, { intervalDays: e.target.value })} className={inputCls} style={inputStyle} />
+                      </label>
+                      <label className="grid gap-0.5 text-[11px] text-ink-muted">Last done
+                        <input type="date" value={t.lastDoneIso} max={day} onChange={(e) => update(t.id, { lastDoneIso: e.target.value })} className={inputCls} style={inputStyle} />
+                      </label>
+                    </>
+                  ) : (
+                    <>
+                      <label className="grid gap-0.5 text-[11px] text-ink-muted">Interval (h, manual)
+                        <input inputMode="decimal" value={t.intervalHours} onChange={(e) => update(t.id, { intervalHours: e.target.value })} className={inputCls} style={inputStyle} />
+                      </label>
+                      <label className="grid gap-0.5 text-[11px] text-ink-muted">Hours at last service
+                        <input inputMode="decimal" value={t.hoursAtService} onChange={(e) => update(t.id, { hoursAtService: e.target.value })} className={inputCls} style={inputStyle} />
+                      </label>
+                      <label className="grid gap-0.5 text-[11px] text-ink-muted">Hours now
+                        <input inputMode="decimal" value={t.hoursNow} onChange={(e) => update(t.id, { hoursNow: e.target.value })} className={inputCls} style={inputStyle} />
+                      </label>
+                    </>
+                  )}
+                  <div className="flex items-end justify-end">
+                    <button type="button" onClick={() => remove(t.id)} className="text-[11px] text-ink-muted underline">Remove</button>
+                  </div>
+                </div>
+                {r.problems.length > 0 && <div className="mt-1 text-xs" style={{ color: statusPalette('danger').fg }}>{r.problems.join(' ')}</div>}
+              </li>
+            );
+          })}
         </ul>
+        <button type="button" onClick={add} className="mt-3 rounded-md border px-3 py-1.5 text-xs font-semibold text-ink-secondary" style={inputStyle}>+ Add a task</button>
+        <p className="mt-2 text-xs text-ink-muted">Entries stay in this browser tab only; nothing is sent to us. Due soon = within 14 days, or within 10 % of the hours interval.</p>
       </Card>
 
-      <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <SectionHeading
-            eyebrow="Predict"
-            title="12-month battery health projection"
-            caption="Lithium with regular SOC checks vs. AGM with skipped equalisation."
-          />
-          <SampleBadge />
-        </div>
-        <LockedChart
-          type="line"
-          title="Predicted state-of-health"
-          unit="%"
-          decimals={0}
-          labels={months}
-          series={[
-            { label: 'Lithium · scheduled care',  data: li },
-            { label: 'AGM · skipped equalisation', data: agm },
-          ]}
-        />
-      </Card>
-
-      <ProOnly note="Engineering breakdown of acceptance criteria — switch to Pro mode to view.">
+      <ProOnly note="What a technician should record — switch to Pro mode to view.">
         <Card>
-          <SectionHeading eyebrow="Pro · acceptance" title="Numbers a technician should bring back" />
-          <ul className="grid gap-2 md:grid-cols-2 text-xs">
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Battery cell-balance Δ &lt; 30 mV</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Inverter heatsink Δθ &lt; 25 K above ambient</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>String I-V Pmax within 5 % of nameplate</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>UPS transfer time &lt; 10 ms</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Earth resistance ≤ 5 Ω domestic / ≤ 2 Ω commercial</li>
-            <li className="rounded border px-2 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>Genset oil pressure within manufacturer band at hot idle</li>
+          <SectionHeading eyebrow="Pro · records" title="Numbers a technician should bring back" caption="Each compared with the manufacturer's or the designer's value, not a generic figure." />
+          <ul className="grid gap-2 text-xs md:grid-cols-2">
+            <li className="rounded border px-2 py-1" style={inputStyle}>Battery cell / module voltage spread, against the BMS maker&rsquo;s limit</li>
+            <li className="rounded border px-2 py-1" style={inputStyle}>Inverter internal temperatures, against the data sheet&rsquo;s operating range</li>
+            <li className="rounded border px-2 py-1" style={inputStyle}>String I-V curves, compared with the module data sheet (IEC 62446-1 describes the test)</li>
+            <li className="rounded border px-2 py-1" style={inputStyle}>UPS transfer test result and measured runtime at a recorded load</li>
+            <li className="rounded border px-2 py-1" style={inputStyle}>Earth-electrode resistance, against the design value for the earthing system</li>
+            <li className="rounded border px-2 py-1" style={inputStyle}>Genset oil pressure and coolant temperature within the maker&rsquo;s band</li>
           </ul>
         </Card>
       </ProOnly>
@@ -188,10 +241,10 @@ export default function MaintenanceClient() {
       <Card>
         <SectionHeading eyebrow="Use this with" title="Connected workflow" />
         <p className="text-sm text-ink-secondary">
-          Pair the planner with{' '}
-          <Link href="/hub/diagnostics" className="text-ink-link">Diagnostics</Link>,{' '}
-          <Link href="/hub/safety" className="text-ink-link">Safety &amp; Fire</Link> and{' '}
-          <Link href="/hub/abuse" className="text-ink-link">Abuse Predictor</Link> to keep the asset out of the warning band.
+          Track whole assets in{' '}
+          <Link href="/hub/diagnostics" className="text-ink-link">Diagnostics</Link>, check the battery room in{' '}
+          <Link href="/hub/safety" className="text-ink-link">Safety &amp; Fire</Link> and read{' '}
+          <Link href="/hub/abuse" className="text-ink-link">what shortens equipment life</Link>.
         </p>
       </Card>
 

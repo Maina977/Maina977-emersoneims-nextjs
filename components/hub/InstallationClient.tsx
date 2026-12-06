@@ -2,117 +2,109 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, SectionHeading, SampleBadge, HubConnectStrip, ProOnly, useHubAudience } from '@/components/hub/HubShell';
-import { KPICard, StatusBar, type StatusKey } from '@/components/charts/dataviz';
+import { Card, SectionHeading, SampleBadge, HubConnectStrip, useHubAudience } from '@/components/hub/HubShell';
+import { DcCableCalculator, type DcCablePreset } from '@/components/hub/EngineeringCalculators';
 
 /**
- * Installation Visualizer — single-line diagram + cabling/breaker chain
- * + panel layout + earthing + SPD coordination, switchable across three
- * common architectures (residential, SME, small data-centre).
+ * Installation Visualizer — example single-line diagrams for three common architectures, with the
+ * battery cable and fuse calculated (not looked up) and the earthing / surge-protection points a
+ * customer should see in the design.
+ *
+ * Changed 2026-12-06 (audit C7 and the earth-resistance inconsistency), with reasons:
+ *  - The "minimum copper sizing" strings ("10 mm² Cu battery" for 5 kW at 48 V, about 116 A;
+ *    "25 mm² Cu battery" for 3 × 8 kW, about 555 A) would overheat. Withdrawn; the battery cable
+ *    and fuse now come from lib/hub/dcCable.ts (I = P ÷ (V × η), device ≥ 1.25 I, IEC 60364-5-52
+ *    ampacity with ambient and grouping derating, voltage drop), pre-filled from the architecture.
+ *    The other cable sizes in the strings had no stated load or method, so they are not shown.
+ *  - The earth-resistance "targets" (≤ 5 / 2 / 1 Ω) disagreed with the other hub tools (2, 5, 10 Ω)
+ *    and no source was held. Withdrawn: the designer sets the target for the earthing system.
+ *  - The ventilation "air-flow targets" (80 / 350 / 1200 CFM) had no room size or method.
+ *    Withdrawn; the Safety module calculates battery-room ventilation from the room and battery.
+ *  - Product make names in the stage notes, and the Pro "site capacity" bar (a fixed × 1.4 of the
+ *    load, not a measurement), are removed.
  */
 
 type Arch = 'residential' | 'sme' | 'datacentre';
 
-interface Stage {
-  id: string;
-  label: string;
-  rating: string;
-  note: string;
-  critical: boolean;
-}
+interface Stage { id: string; label: string; rating: string; note: string; critical: boolean }
 
 interface Architecture {
   id: Arch;
   label: string;
   caption: string;
-  totalKw: number;
   stages: Stage[];
-  earthingOhms: number;
-  spd: 'Type 1+2' | 'Type 2' | 'Type 2+3';
-  cable: string;
-  ventilationCfm: number;
+  spd: string;
+  /** Battery-to-inverter cable pre-fill; null where the battery belongs to a UPS (the UPS maker specifies it). */
+  dcCable: DcCablePreset | null;
 }
 
 const ARCHS: Architecture[] = [
   {
     id: 'residential',
-    label: 'Residential 5 kVA hybrid',
+    label: 'Residential 5 kW hybrid',
     caption: 'Single-phase 230 V, hybrid inverter, lithium battery, 3 kWp PV.',
-    totalKw: 4.0,
     stages: [
-      { id: 'utility',  label: 'Utility supply',          rating: '230 V · 32 A',  note: 'KPLC service drop',                       critical: true  },
-      { id: 'meter',    label: 'kWh meter + main isolator',rating: '63 A',          note: 'Sealed by utility',                       critical: true  },
-      { id: 'spd1',     label: 'SPD Type 2',              rating: '20 kA · 1.5 kV', note: 'Mounted in main DB',                      critical: true  },
-      { id: 'changeover', label: 'Manual changeover',     rating: '63 A',          note: 'Bypass for inverter service',             critical: false },
-      { id: 'inverter', label: 'Hybrid inverter',         rating: '5 kVA · 48 V',  note: 'Voltronic / Deye class',                  critical: true  },
-      { id: 'battery',  label: 'Lithium battery',         rating: '5.12 kWh · BMS', note: 'Pylontech / equivalent',                  critical: true  },
-      { id: 'pv',       label: 'PV array',                rating: '3.0 kWp',       note: '6 × 500 W modules, 1 string',             critical: false },
-      { id: 'subdb',    label: 'Backed-up sub-DB',        rating: '40 A',          note: 'Lighting + sockets + fridge',             critical: true  },
+      { id: 'utility',  label: 'Utility supply',            rating: '230 V',          note: 'Utility service drop',                    critical: true  },
+      { id: 'meter',    label: 'kWh meter + main isolator', rating: 'per utility',    note: 'Sealed by the utility',                   critical: true  },
+      { id: 'spd1',     label: 'Surge protection',          rating: 'Type 2',         note: 'In the main distribution board',          critical: true  },
+      { id: 'changeover', label: 'Manual changeover',       rating: 'to suit load',   note: 'Bypass for inverter service',             critical: false },
+      { id: 'inverter', label: 'Hybrid inverter',           rating: '5 kW · 48 V',    note: 'Single unit',                             critical: true  },
+      { id: 'battery',  label: 'Lithium battery',           rating: '48 V class · BMS', note: 'Fused at the battery end',              critical: true  },
+      { id: 'pv',       label: 'PV array',                  rating: '3 kWp',          note: 'DC isolator at the inverter',             critical: false },
+      { id: 'subdb',    label: 'Backed-up sub-board',       rating: 'to suit load',   note: 'Lighting, sockets, fridge',               critical: true  },
     ],
-    earthingOhms: 5,
-    spd: 'Type 2',
-    cable: '10 mm² Cu battery, 4 mm² Cu PV string, 6 mm² Cu sub-DB feed',
-    ventilationCfm: 80,
+    spd: 'Type 2 at the main board (Type 1 + 2 where there is a direct-strike risk)',
+    dcCable: { inverterKw: '5', batteryV: '48', inverters: '1', oneWayM: '3' },
   },
   {
     id: 'sme',
-    label: 'SME 25 kVA hybrid + genset',
-    caption: 'Three-phase 400 V, hybrid inverter bank, lithium, 15 kWp PV, standby genset.',
-    totalKw: 20,
+    label: 'SME 24 kW hybrid + generator',
+    caption: 'Three-phase 400 V, three paralleled 8 kW inverters, lithium, 15 kWp PV, standby generator.',
     stages: [
-      { id: 'utility',   label: 'Utility supply',          rating: '400 V · 100 A', note: 'Three-phase TN-S',                        critical: true  },
-      { id: 'spd1',      label: 'SPD Type 1+2',            rating: '50 kA · 2.5 kV', note: 'Service entrance',                       critical: true  },
-      { id: 'ats',       label: 'ATS (genset transfer)',   rating: '125 A',         note: '4-pole, programmed transition',           critical: true  },
-      { id: 'genset',    label: 'Standby genset',          rating: '40 kVA',        note: 'Block heater + AVR + AMF',                critical: true  },
-      { id: 'inverter',  label: 'Inverter bank',           rating: '3 × 8 kVA',     note: 'Parallel, common neutral',                critical: true  },
-      { id: 'battery',   label: 'Lithium rack',            rating: '20 kWh · BMS',  note: '48 V LFP, 80 % DoD',                      critical: true  },
-      { id: 'pv',        label: 'PV array',                rating: '15 kWp',        note: '2 strings × 14 panels',                   critical: false },
-      { id: 'critdb',    label: 'Critical DB',             rating: '63 A',          note: 'Servers, cold-room, security',            critical: true  },
-      { id: 'noncritdb', label: 'Non-critical DB',         rating: '63 A',          note: 'AC, kettle, lifts',                       critical: false },
+      { id: 'utility',   label: 'Utility supply',          rating: '400 V three-phase', note: 'Earthing system per the utility',      critical: true  },
+      { id: 'spd1',      label: 'Surge protection',        rating: 'Type 1 + 2',     note: 'Service entrance',                         critical: true  },
+      { id: 'ats',       label: 'ATS (generator transfer)', rating: '≥ generator full-load current', note: '4-pole where the neutral is switched', critical: true },
+      { id: 'genset',    label: 'Standby generator',       rating: 'sized to the load', note: 'Automatic mains-failure start',         critical: true  },
+      { id: 'inverter',  label: 'Inverter bank',           rating: '3 × 8 kW · 48 V', note: 'Paralleled, one per phase or per maker',  critical: true  },
+      { id: 'battery',   label: 'Lithium rack',            rating: '48 V class · BMS', note: 'One fused cable pair per inverter',      critical: true  },
+      { id: 'pv',        label: 'PV array',                rating: '15 kWp',         note: 'Strings per the inverter’s MPPT limits',   critical: false },
+      { id: 'critdb',    label: 'Critical board',          rating: 'to suit load',   note: 'Servers, cold room, security',             critical: true  },
+      { id: 'noncritdb', label: 'Non-critical board',      rating: 'to suit load',   note: 'Air-conditioning, kettles, lifts',         critical: false },
     ],
-    earthingOhms: 2,
-    spd: 'Type 1+2',
-    cable: '50 mm² Al utility, 25 mm² Cu battery, 16 mm² Cu PV trunks',
-    ventilationCfm: 350,
+    spd: 'Type 1 + 2 at the service entrance; Type 2 at sub-boards far from it',
+    dcCable: { inverterKw: '8', batteryV: '48', inverters: '3', oneWayM: '3' },
   },
   {
     id: 'datacentre',
-    label: 'Small data-centre 100 kVA 2N',
-    caption: 'Three-phase 400 V, 2N UPS, lithium, dual genset, no PV.',
-    totalKw: 60,
+    label: 'Small data centre, 2N UPS',
+    caption: 'Three-phase 400 V, two independent UPS trains, lithium, two generators, no PV.',
     stages: [
-      { id: 'utility',  label: 'Utility A + B feeds',      rating: '2 × 250 A',     note: 'Diverse routes',                          critical: true  },
-      { id: 'spd1',     label: 'SPD Type 1+2 (per feed)',  rating: '100 kA',         note: 'Service entrance',                       critical: true  },
-      { id: 'ats',      label: 'ATS A / ATS B',            rating: '2 × 400 A',     note: 'Closed-transition',                       critical: true  },
-      { id: 'genset',   label: '2 × standby genset',       rating: '2 × 150 kVA',   note: 'Synchronisable, 24 h tank',               critical: true  },
-      { id: 'ups',      label: '2N UPS train',             rating: '2 × 100 kVA',   note: 'Online double-conversion',                critical: true  },
-      { id: 'battery',  label: 'Lithium UPS battery',      rating: '15 min @ 60 %', note: 'Per side',                                critical: true  },
-      { id: 'pdu',      label: 'PDUs A + B',               rating: '2 × 32 A',      note: 'Per-rack metering',                       critical: true  },
-      { id: 'cooling',  label: 'Precision cooling',        rating: '2 × 30 kW',     note: 'On UPS A only',                           critical: true  },
+      { id: 'utility',  label: 'Utility A + B feeds',      rating: '400 V three-phase', note: 'Diverse routes where available',        critical: true  },
+      { id: 'spd1',     label: 'Surge protection (per feed)', rating: 'Type 1 + 2',   note: 'Service entrance',                        critical: true  },
+      { id: 'ats',      label: 'ATS A / ATS B',            rating: '≥ generator full-load current', note: 'One per train',              critical: true  },
+      { id: 'genset',   label: 'Two standby generators',   rating: 'sized to the load', note: 'Fuel autonomy as the client requires',   critical: true  },
+      { id: 'ups',      label: '2N UPS trains',            rating: 'each ≥ the full critical load', note: 'Online double-conversion', critical: true  },
+      { id: 'battery',  label: 'UPS battery per train',    rating: 'runtime to client spec', note: 'Cabling per the UPS maker',          critical: true  },
+      { id: 'pdu',      label: 'Rack PDUs A + B',          rating: 'per rack',       note: 'Each rack fed from both trains',           critical: true  },
+      { id: 'cooling',  label: 'Precision cooling',        rating: 'to the heat load', note: 'Its own supply design',                  critical: true  },
     ],
-    earthingOhms: 1,
-    spd: 'Type 1+2',
-    cable: '185 mm² Cu utility, 95 mm² Cu UPS bus, 35 mm² Cu PDU',
-    ventilationCfm: 1200,
+    spd: 'Type 1 + 2 on each feed at the service entrance; Type 2 / 3 near the UPS inputs',
+    dcCable: null,
   },
 ];
 
 export default function InstallationClient() {
   const { audience } = useHubAudience();
   const [archId, setArchId] = React.useState<Arch>('residential');
-  const arch = ARCHS.find((a) => a.id === archId)!;
-
-  const earthStatus: StatusKey = arch.earthingOhms <= 2 ? 'success' : arch.earthingOhms <= 5 ? 'warning' : 'danger';
-  const ventStatus: StatusKey  = arch.ventilationCfm >= 100 ? 'success' : 'warning';
+  const arch = ARCHS.find((a) => a.id === archId) ?? ARCHS[0];
 
   return (
     <div className="space-y-6">
-      {/* Architecture switcher */}
       <Card>
         <SectionHeading
           eyebrow="Step 1"
           title="Pick the architecture"
-          caption="Three reference architectures common in Kenya. Each drives the diagram, breaker chain and earthing block below."
+          caption="Three example architectures. Each drives the diagram and the battery cable calculation below."
         />
         <div className="flex flex-wrap gap-2">
           {ARCHS.map((a) => {
@@ -122,6 +114,7 @@ export default function InstallationClient() {
                 key={a.id}
                 type="button"
                 onClick={() => setArchId(a.id)}
+                aria-pressed={on}
                 className="rounded-md border px-3 py-2 text-left text-xs"
                 style={{
                   borderColor: on ? 'var(--color-brand-blue)' : 'var(--color-border-subtle)',
@@ -130,7 +123,6 @@ export default function InstallationClient() {
                   minWidth: 220,
                 }}
               >
-                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] opacity-80">{a.id}</div>
                 <div className="mt-0.5 text-sm font-semibold tracking-tight">{a.label}</div>
                 <div className="mt-1 text-xs opacity-90">{a.caption}</div>
               </button>
@@ -139,22 +131,18 @@ export default function InstallationClient() {
         </div>
       </Card>
 
-      {/* SLD strip */}
       <Card>
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <SectionHeading eyebrow="Single-line diagram" title={arch.label} caption={arch.caption} />
-          <SampleBadge />
+          <SampleBadge label="Example architecture, not a design" />
         </div>
-
         <div className="overflow-x-auto">
           <ol className="flex min-w-max items-stretch gap-2">
             {arch.stages.map((s, i) => (
               <React.Fragment key={s.id}>
                 <li
                   className="flex w-44 flex-col rounded-lg border bg-surface-base p-3 shadow-sm"
-                  style={{
-                    borderColor: s.critical ? 'var(--color-brand-blue)' : 'var(--color-border-subtle)',
-                  }}
+                  style={{ borderColor: s.critical ? 'var(--color-brand-blue)' : 'var(--color-border-subtle)' }}
                 >
                   <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
                     Stage {i + 1}{s.critical ? ' · critical' : ''}
@@ -163,91 +151,58 @@ export default function InstallationClient() {
                   <div className="mt-1 font-mono text-xs text-ink-secondary">{s.rating}</div>
                   <div className="mt-auto pt-1 text-xs text-ink-muted">{s.note}</div>
                 </li>
-                {i < arch.stages.length - 1 && (
-                  <div aria-hidden className="flex items-center text-ink-muted">→</div>
-                )}
+                {i < arch.stages.length - 1 && <div aria-hidden className="flex items-center text-ink-muted">→</div>}
               </React.Fragment>
             ))}
           </ol>
         </div>
       </Card>
 
+      {arch.dcCable ? (
+        <DcCableCalculator key={arch.id} preset={arch.dcCable} title={`Battery cable and fuse for the ${arch.label.toLowerCase()}`} />
+      ) : (
+        <Card>
+          <SectionHeading eyebrow="DC cable" title="UPS battery cabling" />
+          <p className="text-sm text-ink-secondary">
+            A UPS battery string runs at the UPS’s own DC voltage, and its cable, fuse and breaker sizes are set by the UPS maker’s installation manual. Use the battery cable calculator on the{' '}
+            <Link href="/hub/solar-ups" className="text-ink-link">Solar &amp; UPS page</Link> for inverter battery banks.
+          </p>
+        </Card>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Earthing */}
         <Card>
           <SectionHeading eyebrow="Earthing" title="Electrode resistance" />
-          <KPICard
-            label="Measured (sample)"
-            value={arch.earthingOhms}
-            unit="Ω"
-            status={earthStatus}
-            decimals={1}
-          />
-          <p className="mt-3 text-xs text-ink-secondary">
-            Targets: domestic ≤ 5 Ω, commercial ≤ 2 Ω, data-centre ≤ 1 Ω. Test with a fall-of-potential meter at commissioning and annually thereafter.
+          <p className="text-sm text-ink-secondary">
+            There is no single figure for every site. The designer sets the target from the earthing system (TN-S, TN-C-S or TT), the residual-current devices used and the utility’s requirement, and the design should state it.
+            The installer measures the electrode with a fall-of-potential (three-pole) earth tester at commissioning, records the reading against the target, and re-tests it at each service.
           </p>
         </Card>
 
-        {/* SPD */}
         <Card>
-          <SectionHeading eyebrow="Surge protection" title="SPD class" />
-          <div className="rounded-lg border bg-surface-base p-3 text-center"
-               style={{ borderColor: 'var(--color-border-subtle)' }}>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted">Required</div>
-            <div className="mt-1 text-2xl font-bold">{arch.spd}</div>
+          <SectionHeading eyebrow="Surge protection" title="SPD types" />
+          <div className="rounded-lg border bg-surface-base p-3 text-sm" style={{ borderColor: 'var(--color-border-subtle)' }}>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted">Typical for this example</div>
+            <div className="mt-1 font-semibold">{arch.spd}</div>
           </div>
           <p className="mt-3 text-xs text-ink-secondary">
-            Type 1 for direct-strike risk (overhead lines, exposed sites). Type 2 inside the main DB. Type 3 at sensitive equipment if cable run &gt; 10 m from the Type 2.
+            Type 1 where a direct lightning strike is possible (overhead lines, a lightning protection system, exposed sites). Type 2 in the main board. Type 3 close to sensitive equipment that is far from the Type 2. PV strings need DC-rated SPDs. The lightning risk assessment decides.
           </p>
         </Card>
 
-        {/* Ventilation */}
         <Card>
           <SectionHeading eyebrow="Battery room" title="Ventilation" />
-          <KPICard
-            label="Air-flow target"
-            value={arch.ventilationCfm}
-            unit="CFM"
-            status={ventStatus}
-            decimals={0}
-          />
-          <p className="mt-3 text-xs text-ink-secondary">
-            Lithium needs gentle ventilation (heat-removal). Lead-acid needs hydrogen-vent louvres at the top of the room — never below the battery.
+          <p className="text-sm text-ink-secondary">
+            Lead-acid batteries give off hydrogen on charge and need high-level ventilation; lithium needs heat removal. Calculate the air flow for your room and battery in{' '}
+            <Link href="/hub/safety" className="text-ink-link">Safety &amp; Fire</Link>.
           </p>
         </Card>
       </div>
 
       <Card>
-        <SectionHeading eyebrow="Cable schedule" title="Minimum copper sizing" caption="Verify ampacity in BS 7671 Table 4D1A or the manufacturer derate tables." />
-        <p className="font-mono text-sm text-ink-secondary">{arch.cable}</p>
-      </Card>
-
-      <ProOnly note="Engineering breakdown (load split, headroom, breaker coordination) — switch to Pro mode to view.">
-        <Card>
-          <SectionHeading eyebrow="Pro · breakdown" title="Load split & headroom" />
-          <div className="space-y-3">
-            <StatusBar
-              label="Total connected vs. site capacity"
-              value={arch.totalKw}
-              max={arch.totalKw * 1.4}
-              unit="kW"
-              thresholds={{ danger: arch.totalKw * 0.5, warning: arch.totalKw * 0.8, success: arch.totalKw * 1.1 }}
-            />
-            <StatusBar
-              label="Critical-load coverage"
-              value={arch.stages.filter(s => s.critical).length}
-              max={arch.stages.length}
-              unit="stages"
-              thresholds={{ danger: 1, warning: 3, success: 5 }}
-            />
-          </div>
-        </Card>
-      </ProOnly>
-
-      <Card>
         <SectionHeading eyebrow="Use this with" title="Connected workflow" />
         <p className="text-sm text-ink-secondary">
-          {audience === 'client' ? 'Show this diagram to your installer before signing the quote.' : 'Pair the SLD with'}{' '}
+          {audience === 'client' ? 'Show this diagram to your installer before signing the quote, and ask for their single-line diagram with every cable size and breaker rating.' : 'Pair the diagram with'}{' '}
           <Link href="/hub/quote-audit" className="text-ink-link">Quotation Audit</Link>,{' '}
           <Link href="/hub/verifier" className="text-ink-link">Combination Verifier</Link>{' '}and{' '}
           <Link href="/hub/safety" className="text-ink-link">Safety &amp; Fire</Link> to confirm the proposal includes every stage shown above.

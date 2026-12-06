@@ -16,7 +16,7 @@ export const metadata = {
    */
   title: 'Smart Sizing Simulator',
   description:
-    'Generator, fuel and UPS sizing with site derate, runtime and load profile.',
+    'Generator, fuel and UPS sizing with site derate, motor-start check, battery runtime, controller and inverter checks.',
 };
 
 export default function SimulatorPage() {
@@ -24,7 +24,7 @@ export default function SimulatorPage() {
     <HubShell
       active="/hub/simulator"
       title="Smart Sizing Simulator"
-      caption="Set load and site conditions; get a transparent recommendation in kVA, L/h and kWh. Heuristics shown — replace with authoritative tables before quoting."
+      caption="Set load and site conditions; get a transparent recommendation in kVA, L/h and kWh, computed from your inputs. Assumptions are labelled — confirm against the chosen equipment's data sheets before quoting."
       wide
     >
       <SimulatorClient />

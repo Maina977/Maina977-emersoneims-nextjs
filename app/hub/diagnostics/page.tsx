@@ -1,6 +1,16 @@
 import * as React from 'react';
 import { HubShell } from '@/components/hub/HubShell';
-import DiagnosticsClient from '@/components/hub/DiagnosticsClient';
+import DiagnosticsClient, { type AssetType, type GuideRef } from '@/components/hub/DiagnosticsClient';
+import { repairGuideLinks } from '@/lib/hub/repairGuides';
+
+/** Which repair-centre hubs hold the fault-finding guides for each asset type (2026-12-06, C6). */
+const GUIDE_HUBS: Record<AssetType, string[]> = {
+  Generator: ['generators'],
+  UPS: ['ups'],
+  Inverter: ['inverters'],
+  'Solar PV': ['solar'],
+  ATS: ['ats-changeover'],
+};
 
 export const metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -16,17 +26,20 @@ export const metadata = {
    */
   title: 'Safety & Diagnostics',
   description:
-    'Live cockpit for engine, UPS and PV plant: instruments, asset state, event log.',
+    'Service-due tracker for generators, UPS, solar PV and ATS: enter the last service and the interval in days or run hours and see what is due or overdue, plus fault-finding guides.',
 };
 
 export default function DiagnosticsPage() {
+  const guides = Object.fromEntries(
+    (Object.keys(GUIDE_HUBS) as AssetType[]).map((t) => [t, repairGuideLinks(GUIDE_HUBS[t]).map((g): GuideRef => ({ title: g.title, href: g.href }))]),
+  ) as Record<AssetType, GuideRef[]>;
   return (
     <HubShell
       active="/hub/diagnostics"
       title="Safety & Diagnostics"
-      caption="One cockpit for engine, UPS and solar telemetry. Severities and instrument bands match the rest of the hub."
+      caption="Enter your assets, their last service and the service interval (days and/or run hours). The tracker shows what is due or overdue as of today and links the matching fault-finding guides."
     >
-      <DiagnosticsClient />
+      <DiagnosticsClient guides={guides} />
     </HubShell>
   );
 }

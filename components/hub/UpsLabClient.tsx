@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * UPS Live Lab — interactive cockpit edition.
+ * UPS Lab — interactive cockpit edition (simulated from the user's choices; nothing is measured).
  *
  * Purpose: a live, add-and-see UPS engineering console. The user picks a UPS
  * model, drops in loads, and the cockpit shows in real time:
@@ -31,6 +31,7 @@ import { AlarmController, type AlarmSignal } from '@/components/hub/cockpit/Alar
 import { UpsTopologyBoard, type UpsTopologyState } from '@/components/hub/cockpit/UpsTopologyBoard';
 import { SimpleUpsBoard } from '@/components/hub/cockpit/SimpleUpsBoard';
 import { upsRuntimeMinutes, surgeWatts, UPS_RUNTIME_DOD } from '@/lib/hub/upsMath';
+import { parseNumber } from '@/lib/hub/num';
 
 type UpsViewMode = 'simple' | 'engineering';
 
@@ -40,28 +41,61 @@ type Topology = 'Online double-conversion' | 'Line-interactive' | 'Modular onlin
 
 interface UpsModel {
   id: string;
-  brand: string;
+  /** Generic description of the example class. NOT a product (2026-12-06 audit M7). */
   name: string;
   ratingKva: number;
-  pf: number; // output power factor
-  efficiency: number; // online efficiency at 50–75 % load
+  pf: number; // output power factor: real-power rating = kVA × pf
+  efficiency: number; // online efficiency at 50–75 % load (example)
   topology: Topology;
-  batteryWh: number; // internal battery energy at full charge (sample)
+  batteryWh: number; // battery energy at full charge (example value; enter yours with the custom unit)
   transferMs: number; // 0 for online; 4–10 for line-interactive
-  grade: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
   note: string;
 }
 
-const UPS_MODELS: UpsModel[] = [
-  { id: 'eaton-9px-6',   brand: 'Eaton',      name: '9PX 6 kVA',            ratingKva: 6,  pf: 0.9,  efficiency: 0.94, topology: 'Online double-conversion', batteryWh: 1_400,  transferMs: 0,  grade: 'A', note: 'Server rack / small data hall standby' },
-  { id: 'apc-srt-10',    brand: 'APC',        name: 'Smart-UPS SRT 10 kVA', ratingKva: 10, pf: 0.9,  efficiency: 0.94, topology: 'Online double-conversion', batteryWh: 2_100,  transferMs: 0,  grade: 'A', note: 'Critical IT infrastructure' },
-  { id: 'vertiv-apm-20', brand: 'Vertiv',     name: 'Liebert APM 20 kVA',   ratingKva: 20, pf: 0.95, efficiency: 0.96, topology: 'Modular online',           batteryWh: 4_200,  transferMs: 0,  grade: 'A', note: 'Modular DC UPS — N+1 module redundancy' },
-  { id: 'riello-mst-15', brand: 'Riello',     name: 'Multi Sentry MST 15',  ratingKva: 15, pf: 0.9,  efficiency: 0.94, topology: 'Online double-conversion', batteryWh: 3_200,  transferMs: 0,  grade: 'B', note: 'Industrial / commercial' },
-  { id: 'cyber-ol-3',    brand: 'CyberPower', name: 'OL3000ERT2U 3 kVA',    ratingKva: 3,  pf: 0.9,  efficiency: 0.92, topology: 'Online double-conversion', batteryWh: 720,    transferMs: 0,  grade: 'C', note: 'Workstation / network closet' },
-  { id: 'apc-smt-2200',  brand: 'APC',        name: 'Smart-UPS SMT 2200',   ratingKva: 2.2,pf: 0.9,  efficiency: 0.95, topology: 'Line-interactive',         batteryWh: 480,    transferMs: 6,  grade: 'B', note: 'Office IT closet, light-duty' },
-  { id: 'eaton-5p-1500', brand: 'Eaton',      name: '5P 1550i',             ratingKva: 1.55,pf: 0.9, efficiency: 0.95, topology: 'Line-interactive',         batteryWh: 320,    transferMs: 4,  grade: 'B', note: 'Single rack / desktop tower' },
-  { id: 'oem-li-2',      brand: 'Generic OEM',name: '2 kVA Line-Interactive',ratingKva: 2, pf: 0.7,  efficiency: 0.88, topology: 'Line-interactive',         batteryWh: 240,    transferMs: 8,  grade: 'F', note: 'Light desktop only — verify documentation' },
+/**
+ * 2026-12-06 audit (M7): this list named eight branded models with A–G "grades" that came from no
+ * source, and one entry carried a wrong rating (a 1550 VA unit whose data sheet gives 1,100 W was
+ * coded as 1,395 W, so a 1,260 W load showed under 85 % instead of a 115 % overload). The entries are
+ * now generic EXAMPLE classes, labelled as such on screen; a real unit is entered as "Your UPS"
+ * from its own data sheet (VA and W separately), which is what a purchase decision must use.
+ */
+export const UPS_MODELS: UpsModel[] = [
+  { id: 'online-6kva',      name: 'Example online UPS, 6 kVA / 5.4 kW',            ratingKva: 6,    pf: 0.9, efficiency: 0.94, topology: 'Online double-conversion', batteryWh: 1_400, transferMs: 0, note: 'Server rack / small data room' },
+  { id: 'online-10kva',     name: 'Example online UPS, 10 kVA / 9 kW',             ratingKva: 10,   pf: 0.9, efficiency: 0.94, topology: 'Online double-conversion', batteryWh: 2_100, transferMs: 0, note: 'Critical IT, small server room' },
+  { id: 'modular-20kva',    name: 'Example modular online UPS, 20 kVA / 19 kW',    ratingKva: 20,   pf: 0.95, efficiency: 0.96, topology: 'Modular online',          batteryWh: 4_200, transferMs: 0, note: 'Modular frame — module redundancy possible' },
+  { id: 'online-15kva',     name: 'Example online UPS, 15 kVA / 13.5 kW',          ratingKva: 15,   pf: 0.9, efficiency: 0.94, topology: 'Online double-conversion', batteryWh: 3_200, transferMs: 0, note: 'Industrial / commercial' },
+  { id: 'online-3kva',      name: 'Example online UPS, 3 kVA / 2.7 kW',            ratingKva: 3,    pf: 0.9, efficiency: 0.92, topology: 'Online double-conversion', batteryWh: 720,   transferMs: 0, note: 'Workstation / network cabinet' },
+  { id: 'li-2200va',        name: 'Example line-interactive UPS, 2.2 kVA / 1.98 kW', ratingKva: 2.2, pf: 0.9, efficiency: 0.95, topology: 'Line-interactive',        batteryWh: 480,   transferMs: 6, note: 'Office IT cabinet, light duty' },
+  { id: 'li-1500va-pf07',   name: 'Example line-interactive UPS, 1.5 kVA / 1.05 kW', ratingKva: 1.5, pf: 0.7, efficiency: 0.95, topology: 'Line-interactive',        batteryWh: 320,   transferMs: 4, note: 'Desktop; note the W rating is well below the VA' },
+  { id: 'li-2000va-pf07',   name: 'Example line-interactive UPS, 2 kVA / 1.4 kW',  ratingKva: 2,    pf: 0.7, efficiency: 0.88, topology: 'Line-interactive',         batteryWh: 240,   transferMs: 8, note: 'Light desktop only' },
 ];
+
+/** The id of the user's own unit, entered from its data sheet. */
+export const CUSTOM_UPS_ID = 'custom';
+
+/** A UPS entered from its data sheet: VA and W are separate ratings (e.g. 1,550 VA / 1,100 W). */
+export interface CustomUps {
+  ratingVa: number;
+  ratingW: number;
+  /** 0–1 */
+  efficiency: number;
+  batteryWh: number;
+  topology: Topology;
+}
+
+export const DEFAULT_CUSTOM_UPS: CustomUps = { ratingVa: 1550, ratingW: 1100, efficiency: 0.95, batteryWh: 0, topology: 'Line-interactive' };
+
+/** Resolve a row to a model; the custom row is built from the user's data-sheet values, cleaned. */
+function resolveModel(id: string, custom: CustomUps | undefined): UpsModel | undefined {
+  if (id !== CUSTOM_UPS_ID) return UPS_MODELS.find((m) => m.id === id);
+  if (!custom) return undefined;
+  const fin = (x: number) => (Number.isFinite(x) && x > 0 ? x : 0);
+  const va = fin(custom.ratingVa);
+  const w = Math.min(fin(custom.ratingW), va || Infinity);
+  if (!(va > 0) || !(w > 0)) return undefined;
+  const eff = Number.isFinite(custom.efficiency) && custom.efficiency > 0 && custom.efficiency <= 1 ? custom.efficiency : 0.9;
+  return { id: CUSTOM_UPS_ID, name: 'Your UPS (data sheet)', ratingKva: va / 1000, pf: w / va, efficiency: eff, topology: custom.topology, batteryWh: fin(custom.batteryWh), transferMs: custom.topology === 'Line-interactive' ? 4 : 0, note: 'Entered from the data sheet' };
+}
 
 /* ────────── Catalogue: Loads (add-and-see) ────────── */
 
@@ -128,16 +162,19 @@ export interface Composition {
   ups: UpsRow[];
   loads: LoadRow[];
   mainsPresent: boolean;
+  /** The user's own unit (row modelId CUSTOM_UPS_ID), from its data sheet. */
+  custom?: CustomUps;
 }
 
 const DEFAULT_COMPOSITION: Composition = {
-  ups: [{ modelId: 'eaton-9px-6', qty: 1 }],
+  ups: [{ modelId: 'online-6kva', qty: 1 }],
   loads: [
     { kind: 'server', qty: 2 },
     { kind: 'switch', qty: 2 },
     { kind: 'monitor', qty: 2 },
   ],
   mainsPresent: true,
+  custom: DEFAULT_CUSTOM_UPS,
 };
 
 interface LiveResult {
@@ -170,7 +207,9 @@ interface LiveResult {
 }
 
 export function compute(c: Composition): LiveResult {
-  const ups = c.ups.map((r) => ({ row: r, model: UPS_MODELS.find((m) => m.id === r.modelId)! })).filter((x) => x.model);
+  const ups = c.ups
+    .map((r) => ({ row: { ...r, qty: Number.isFinite(r.qty) ? Math.max(0, Math.floor(r.qty)) : 0 }, model: resolveModel(r.modelId, c.custom) as UpsModel }))
+    .filter((x) => x.model && x.row.qty > 0);
   const loads = c.loads.map((r) => ({ row: r, type: LOAD_TYPES.find((t) => t.id === r.kind)! })).filter((x) => x.type);
 
   const upsCapacityW = ups.reduce((a, x) => a + x.model.ratingKva * 1000 * x.model.pf * x.row.qty, 0);
@@ -238,36 +277,11 @@ export function compute(c: Composition): LiveResult {
   };
 }
 
-/* ────────── Live-tick: gentle ±2 % shimmer on the readouts so the cockpit
-   "feels" alive without changing the underlying engineering math. The tick
-   pauses while the tab is hidden (saves CPU/battery on mobile and on
-   low-end devices) and is disabled entirely for users who prefer reduced
-   motion. ────────── */
-
-function useShimmer() {
-  const [t, setT] = React.useState(0);
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return; // honour OS-level motion preference, no shimmer
-
-    let id: number | null = null;
-    const start = () => {
-      if (id != null) return;
-      id = window.setInterval(() => setT((x) => x + 1), 1500);
-    };
-    const stop = () => {
-      if (id != null) { window.clearInterval(id); id = null; }
-    };
-    const onVis = () => { if (document.hidden) stop(); else start(); };
-
-    if (!document.hidden) start();
-    document.addEventListener('visibilitychange', onVis);
-    return () => { stop(); document.removeEventListener('visibilitychange', onVis); };
-  }, []);
-  // Pseudo-noise in [-0.02, +0.02]
-  return ((Math.sin(t * 0.7) + Math.sin(t * 1.3)) * 0.01);
-}
+/*
+ * 2026-12-06 audit (M7): a ±2 % "shimmer" moved the input, load and output readouts every 1.5 s so
+ * the cockpit "felt alive", under a "Live" label. Nothing here is measured; the readouts now show
+ * exactly the computed values, and the wording says "simulated".
+ */
 
 /* ────────── UI ────────── */
 
@@ -277,8 +291,6 @@ export default function UpsLabClient() {
   /** Same simple/engineering toggle as the solar simulator — both views
    *  read the same composition state so the picture stays coherent. */
   const [viewMode, setViewMode] = React.useState<UpsViewMode>('engineering');
-  const noise = useShimmer();
-  const live = (w: number) => w * (1 + noise);
 
   function setUpsQty(modelId: string, qty: number) {
     setComp((c) => {
@@ -310,7 +322,7 @@ export default function UpsLabClient() {
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <div className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--cockpit-ink-muted)' }}>
-              UPS Live Cockpit · sample dataset
+              UPS cockpit · simulated from the units and loads you pick
             </div>
             <h2 className="mt-0.5 text-lg font-semibold tracking-tight" style={{ color: 'var(--cockpit-ink)' }}>
               Mains → UPS → Connected loads
@@ -330,11 +342,11 @@ export default function UpsLabClient() {
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           <DigitalReadout
             label="Input from mains"
-            value={live(result.inputW) / 1000}
+            value={result.inputW / 1000}
             unit="kW"
             decimals={2}
             status={comp.mainsPresent ? 'info' : 'fault'}
-            caption={comp.mainsPresent ? 'Live · drawing from utility' : 'Mains down · running on battery'}
+            caption={comp.mainsPresent ? 'Simulated · drawing from utility' : 'Simulated mains failure · running on battery'}
             size="lg"
           />
           <DigitalReadout
@@ -348,7 +360,7 @@ export default function UpsLabClient() {
           />
           <DigitalReadout
             label="Load demand"
-            value={live(result.loadContinuousW) / 1000}
+            value={result.loadContinuousW / 1000}
             unit="kW"
             decimals={2}
             status={result.isOverloaded ? 'fault' : (result.headroomPct < 15 ? 'warn' : 'ok')}
@@ -357,7 +369,7 @@ export default function UpsLabClient() {
           />
           <DigitalReadout
             label="Output to loads"
-            value={live(result.outputW) / 1000}
+            value={result.outputW / 1000}
             unit="kW"
             decimals={2}
             status={result.outputW === 0 ? 'fault' : 'ok'}
@@ -372,7 +384,7 @@ export default function UpsLabClient() {
             UPS count, capacity, load, and overload state in real time. */}
         <CockpitPanel
           eyebrow="System schematic"
-          title="Live one-line diagram"
+          title="One-line diagram (simulated)"
           right={
             <div className="flex items-center gap-2">
               <UpsViewModeToggle value={viewMode} onChange={setViewMode} />
@@ -404,7 +416,7 @@ export default function UpsLabClient() {
           )}
           <p className="mt-2 text-xs" style={{ color: 'var(--cockpit-ink-muted)' }}>
             Mains, rectifier, DC bus, battery branch, inverter, static bypass and output bus update as you add UPS units, change loads, or drop the mains.
-            Annotations show live kW on the input/output traces and remaining battery runtime when running on battery.
+            Annotations show the computed kW on the input/output traces and remaining battery runtime when running on battery.
           </p>
         </CockpitPanel>
 
@@ -417,7 +429,7 @@ export default function UpsLabClient() {
 
         {/* Alarms + status lights */}
         <div className="grid gap-3 md:grid-cols-[1.1fr_1fr]">
-          <CockpitPanel eyebrow="Annunciator" title="Live alarms" right={<SampleBadge />}>
+          <CockpitPanel eyebrow="Annunciator" title="Alarms (computed)" right={<SampleBadge />}>
             <AlarmController signals={result.signals} clearState="info" clearDescription={UPS_CLEAR_TEXT} />
             <ul className="mt-3 space-y-1.5">
               {result.signals.length === 0 && (
@@ -483,10 +495,10 @@ export default function UpsLabClient() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card tone="panel">
           <div className="mb-3 flex items-center justify-between">
-            <SectionHeading eyebrow="Step 1" title="Pick UPS units" caption="Add and stack UPS models. Capacity, efficiency and battery autonomy update on the cockpit live." />
+            <SectionHeading eyebrow="Step 1" title="Pick UPS units" caption="Enter your own UPS from its data sheet, or stack the example classes. Capacity, efficiency and runtime are recomputed as you change anything." />
             <SampleBadge />
           </div>
-          <UpsPicker comp={comp} onSet={setUpsQty} />
+          <UpsPicker comp={comp} onSet={setUpsQty} onCustom={(custom) => setComp((c) => ({ ...c, custom }))} />
         </Card>
 
         <Card tone="panel">
@@ -579,9 +591,38 @@ function PowerFlowBoard({ comp, result }: { comp: Composition; result: LiveResul
   );
 }
 
-function UpsPicker({ comp, onSet }: { comp: Composition; onSet: (id: string, qty: number) => void }) {
+function UpsPicker({ comp, onSet, onCustom }: { comp: Composition; onSet: (id: string, qty: number) => void; onCustom: (c: CustomUps) => void }) {
+  const custom = comp.custom ?? DEFAULT_CUSTOM_UPS;
+  const customQty = comp.ups.find((r) => r.modelId === CUSTOM_UPS_ID)?.qty ?? 0;
+  const num = (v: string) => { const n = parseNumber(v); return n == null ? 0 : n; };
+  const customValid = resolveModel(CUSTOM_UPS_ID, custom) !== undefined;
   return (
     <div className="space-y-2">
+      <div className="rounded-md border p-2.5" style={{ borderColor: customQty > 0 ? 'var(--color-brand-blue)' : 'var(--color-border-subtle)' }} data-testid="custom-ups">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-sm font-semibold tracking-tight">Your UPS (from its data sheet)</div>
+          <Stepper qty={customQty} onChange={(v) => onSet(CUSTOM_UPS_ID, v)} />
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-2 text-xs md:grid-cols-5">
+          <label className="grid gap-0.5"><span className="text-ink-muted">Rating, VA</span>
+            <input aria-label="Your UPS rating in VA" type="number" min={0} value={custom.ratingVa} onChange={(e) => onCustom({ ...custom, ratingVa: num(e.target.value) })} className="rounded border px-1.5 py-1 tabular-nums" style={{ borderColor: 'var(--color-border-subtle)' }} /></label>
+          <label className="grid gap-0.5"><span className="text-ink-muted">Rating, W</span>
+            <input aria-label="Your UPS rating in W" type="number" min={0} value={custom.ratingW} onChange={(e) => onCustom({ ...custom, ratingW: num(e.target.value) })} className="rounded border px-1.5 py-1 tabular-nums" style={{ borderColor: 'var(--color-border-subtle)' }} /></label>
+          <label className="grid gap-0.5"><span className="text-ink-muted">Efficiency, %</span>
+            <input aria-label="Your UPS efficiency in percent" type="number" min={1} max={100} value={Math.round(custom.efficiency * 1000) / 10} onChange={(e) => onCustom({ ...custom, efficiency: num(e.target.value) / 100 })} className="rounded border px-1.5 py-1 tabular-nums" style={{ borderColor: 'var(--color-border-subtle)' }} /></label>
+          <label className="grid gap-0.5"><span className="text-ink-muted">Battery, Wh (V × Ah)</span>
+            <input aria-label="Your UPS battery energy in Wh" type="number" min={0} value={custom.batteryWh} onChange={(e) => onCustom({ ...custom, batteryWh: num(e.target.value) })} className="rounded border px-1.5 py-1 tabular-nums" style={{ borderColor: 'var(--color-border-subtle)' }} /></label>
+          <label className="grid gap-0.5"><span className="text-ink-muted">Type</span>
+            <select aria-label="Your UPS type" value={custom.topology} onChange={(e) => onCustom({ ...custom, topology: e.target.value as Topology })} className="rounded border px-1.5 py-1" style={{ borderColor: 'var(--color-border-subtle)' }}>
+              <option>Online double-conversion</option><option>Line-interactive</option><option>Modular online</option>
+            </select></label>
+        </div>
+        <p className="mt-1.5 text-xs text-ink-muted">
+          Enter both ratings: many units are rated in VA with a lower W figure (for example 1,550 VA / 1,100 W). The load is checked against each separately.
+          {!customValid && ' Enter a VA and a W rating above zero to use this unit.'}
+        </p>
+      </div>
+      <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Examples (typical classes, not products)</div>
       <div className="grid gap-2">
         {UPS_MODELS.map((m) => {
           const row = comp.ups.find((r) => r.modelId === m.id);
@@ -597,14 +638,9 @@ function UpsPicker({ comp, onSet }: { comp: Composition; onSet: (id: string, qty
               }}
             >
               <div className="min-w-0">
-                <div className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-                  <span>{m.brand}</span>
-                  <span className="text-ink-secondary">·</span>
-                  <span>{m.name}</span>
-                  <GradeChip g={m.grade} />
-                </div>
+                <div className="text-sm font-semibold tracking-tight">{m.name}</div>
                 <div className="text-xs text-ink-muted">
-                  {m.ratingKva} kVA · pf {m.pf} · {m.topology} · battery {(m.batteryWh/1000).toFixed(2)} kWh · transfer {m.transferMs} ms
+                  {m.ratingKva} kVA · pf {m.pf} · {m.topology} · example battery {(m.batteryWh/1000).toFixed(2)} kWh · transfer {m.transferMs} ms
                 </div>
                 <div className="text-xs text-ink-secondary">{m.note}</div>
               </div>
@@ -675,26 +711,6 @@ function Stepper({ qty, onChange }: { qty: number; onChange: (v: number) => void
         }}
       >+</button>
     </div>
-  );
-}
-
-function GradeChip({ g }: { g: UpsModel['grade'] }) {
-  const palette: Record<UpsModel['grade'], { bg: string; fg: string; border: string }> = {
-    A: { bg: 'rgba(34,197,94,0.14)',  fg: '#0e7c3a', border: 'rgba(34,197,94,0.45)' },
-    B: { bg: 'rgba(59,130,246,0.14)', fg: '#1d4ed8', border: 'rgba(59,130,246,0.45)' },
-    C: { bg: 'rgba(14,165,233,0.14)', fg: '#0c6e91', border: 'rgba(14,165,233,0.45)' },
-    D: { bg: 'rgba(234,179,8,0.16)',  fg: '#92660a', border: 'rgba(234,179,8,0.50)' },
-    E: { bg: 'rgba(249,115,22,0.16)', fg: '#9a4112', border: 'rgba(249,115,22,0.50)' },
-    F: { bg: 'rgba(239,68,68,0.16)',  fg: '#991b1b', border: 'rgba(239,68,68,0.50)' },
-    G: { bg: 'rgba(120,113,108,0.18)',fg: '#3f3f46', border: 'rgba(120,113,108,0.50)' },
-  };
-  const p = palette[g];
-  return (
-    <span
-      className="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider"
-      style={{ background: p.bg, color: p.fg, border: `1px solid ${p.border}` }}
-      title={`Internal suitability grade ${g}`}
-    >{g}</span>
   );
 }
 

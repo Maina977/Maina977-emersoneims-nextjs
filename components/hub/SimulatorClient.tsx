@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { SampleBadge, HubConnectStrip } from '@/components/hub/HubShell';
-import { Gauge, LockedChart, formatValue } from '@/components/charts/dataviz';
+import { Gauge, formatValue } from '@/components/charts/dataviz';
 import {
   CockpitFrame,
   CockpitPanel,
@@ -10,7 +10,12 @@ import {
 import { StatusLight, LampBar } from '@/components/hub/cockpit/StatusLight';
 import { DigitalReadout } from '@/components/hub/cockpit/DigitalReadout';
 import { AlarmController, type AlarmSignal } from '@/components/hub/cockpit/AlarmController';
-import { HarmonicsPanel, type PowerQuality } from '@/components/hub/cockpit/HarmonicsPanel';
+/*
+ * 2026-12-06 audit (M8): the HarmonicsPanel (components/hub/cockpit/HarmonicsPanel.tsx, kept) was fed
+ * made-up THD / frequency / voltage figures derived from the panel and inverter COUNTS (removing the
+ * inverter raised THD by 4 %). Power quality cannot be simulated from a sizing input, so the panel is
+ * no longer rendered here; measured readings go into /hub/power-quality.
+ */
 import {
   TopologyBoard,
   TOPOLOGY_DEFAULTS,
@@ -71,6 +76,10 @@ export interface Inputs {
   hasAcBreaker: boolean;
   hasIsolator: boolean;
   hasCombiner: boolean;
+  /** Continuous AC rating of ONE inverter, kW, from its data sheet (2026-12-06: was a hidden fixed 8 kW). */
+  inverterUnitKw: number;
+  /** Battery state of charge when the outage starts, % (2026-12-06: was an invented 78 % / 43 %). */
+  socPct: number;
 }
 
 export const DEFAULTS: Inputs = {
@@ -102,6 +111,8 @@ export const DEFAULTS: Inputs = {
   hasAcBreaker: true,
   hasIsolator: true,
   hasCombiner: true,
+  inverterUnitKw: 8,
+  socPct: 100,
 };
 
 /* ────────── sizing model (transparent + conservative) ────────── */
@@ -117,21 +128,41 @@ export const GEN_RATED_PF = 0.8;
 /** The overload alarm trips above 90 % of the site kW capacity. */
 export const GEN_OVERLOAD_FRACTION = 0.9;
 
+/**
+ * ASSUMPTION, shown on screen (2026-12-06 audit M8): the set is sized at least 1.6 × the kVA drawn
+ * while the largest motor starts, to keep the voltage dip moderate. It is not from a standard: the
+ * alternator maker's motor-starting (SkVA versus voltage-dip) curve decides it for a real set.
+ */
+export const GEN_MOTOR_START_FACTOR = 1.6;
+
+/**
+ * kVA the set carries while the largest motor starts (2026-12-06 audit M8: the motor start was
+ * checked on its own, as if nothing else were running). Start case = base load kVA (base kW ÷ PF,
+ * still running) + the motor's STARTING kVA (running kVA × start multiplier; direct-on-line starting
+ * is typically 3–6× — use the motor's nameplate locked-rotor data where known).
+ */
+export function startCaseKva(baseLoadKw: number, powerFactor: number, motorStartingKva: number): number {
+  const pf = Math.max(0.6, Math.min(1, Number.isFinite(powerFactor) ? powerFactor : 0.8));
+  const base = Number.isFinite(baseLoadKw) ? Math.max(0, baseLoadKw) : 0;
+  const motor = Number.isFinite(motorStartingKva) ? Math.max(0, motorStartingKva) : 0;
+  return base / pf + motor;
+}
+
 export function sizeGenerator(i: Inputs) {
   const derate = deratePercent(i.altitudeM, i.ambientC);
   const chargeDrawKw = i.batteryBankKwh * Math.max(0, Math.min(0.5, i.chargeCRate));
   const effectivePeakKw = (i.peakLoadKw + chargeDrawKw) * (1 + i.supportMarginPct / 100);
   const peakKva = effectivePeakKw / Math.max(0.6, Math.min(1, i.powerFactor));
-  const startingKva = i.startingKva;
+  const startingKva = startCaseKva(i.baseLoadKw, i.powerFactor, i.startingKva);
   // Both limits of the set: kVA (current) and kW (engine), the kW one being
   // kVA × 0.8. Audit 2026-11-26 follow-up: only kVA was checked, so a load at
   // PF above 0.8 could get a set loaded to 100 % of its kW rating (160 kW at
   // PF 1.0 got 200 kVA = 160 kW).
-  const requiredKva = Math.max(Math.max(peakKva, effectivePeakKw / GEN_RATED_PF) * 1.25, startingKva * 1.6);
+  const requiredKva = Math.max(Math.max(peakKva, effectivePeakKw / GEN_RATED_PF) * 1.25, startingKva * GEN_MOTOR_START_FACTOR);
   const ratedKva = requiredKva / (1 - derate / 100);
   const standards = [40, 60, 80, 100, 125, 150, 200, 250, 300, 400, 500, 625, 800, 1000];
   const rated = standards.find((s) => s >= ratedKva) ?? Math.ceil(ratedKva / 50) * 50;
-  return { derate, peakKva, requiredKva, ratedKva: rated, chargeDrawKw, effectivePeakKw };
+  return { derate, peakKva, requiredKva, ratedKva: rated, chargeDrawKw, effectivePeakKw, startCaseKva: startingKva };
 }
 
 /**
@@ -272,6 +303,62 @@ export function supportMarginPct(ratedKva: number, deratePct: number, peakLoadKw
   return Math.min(kvaMargin, kwMargin) * 100;
 }
 
+/** Charge C-rate above which a lead-acid bank is flagged (the screen's existing rule; check the battery data sheet). */
+export const LEAD_ACID_MAX_CHARGE_C = 0.2;
+
+export interface EquipmentCheckInput {
+  solarKw: number;
+  controllerRatingA: number;
+  controllerKind: ControllerKind;
+  peakLoadKw: number;
+  inverters: number;
+  inverterUnitKw: number;
+  batteries: number;
+  batteryChemistry: BatteryChemistry;
+  chargeCRate: number;
+  solarPanels: number;
+  hasDcBreaker: boolean;
+  hasAcBreaker: boolean;
+  hasIsolator: boolean;
+  hasCombiner: boolean;
+}
+
+/**
+ * Equipment checks that must reach the alarm list and the verdict (2026-12-06 audit M8: the
+ * default showed "Adequate. No fault conditions" while the controller (137.5 A needed, 80 A fitted)
+ * and the inverter (160 kW peak, one 8 kW unit) were undersized; those flags only coloured the diagram).
+ */
+export function equipmentAlarms(c: EquipmentCheckInput): AlarmSignal[] {
+  const out: AlarmSignal[] = [];
+  const fin = (x: number) => (Number.isFinite(x) ? x : 0);
+  const solarKw = Math.max(0, fin(c.solarKw));
+  if (controllerUndersized(solarKw, fin(c.controllerRatingA), c.controllerKind)) {
+    const needA = (solarKw * 1000) / 48;
+    out.push({ id: 'ctrl-undersized', severity: 'fault', label: 'Charge controller undersized', detail: `Array ${formatValue(solarKw, { unit: 'kW', decimals: 2 })} needs ≈ ${formatValue(needA, { unit: 'A', decimals: 1 })} at 48 V; ${formatValue(fin(c.controllerRatingA), { unit: 'A', decimals: 0 })} entered.` });
+  }
+  const inverters = Math.max(0, Math.floor(fin(c.inverters)));
+  const unitKw = Math.max(0, fin(c.inverterUnitKw));
+  const invKw = inverters * unitKw;
+  if (inverters > 0 && fin(c.peakLoadKw) > invKw) {
+    out.push({ id: 'inv-undersized', severity: 'fault', label: 'Inverter undersized', detail: `Peak ${formatValue(fin(c.peakLoadKw), { unit: 'kW', decimals: 1 })} > ${inverters} × ${formatValue(unitKw, { unit: 'kW', decimals: 1 })} = ${formatValue(invKw, { unit: 'kW', decimals: 1 })} continuous (enter the inverter's data-sheet rating).` });
+  }
+  if (c.batteries > 0 && (c.batteryChemistry === 'AGM' || c.batteryChemistry === 'Flooded') && fin(c.chargeCRate) > LEAD_ACID_MAX_CHARGE_C) {
+    out.push({ id: 'batt-charge', severity: 'warn', label: 'Charge rate high for lead-acid', detail: `${fin(c.chargeCRate)} C entered; lead-acid banks are usually charged at or below ${LEAD_ACID_MAX_CHARGE_C} C — check the battery data sheet.` });
+  }
+  const missing: string[] = [];
+  if (!c.hasDcBreaker && (c.solarPanels > 0 || c.batteries > 0)) missing.push('DC breaker');
+  if (!c.hasAcBreaker && inverters > 0) missing.push('AC breaker');
+  if (!c.hasIsolator && (c.solarPanels > 0 || c.batteries > 0)) missing.push('isolator');
+  if (!c.hasCombiner && c.solarPanels >= 6) missing.push('combiner');
+  if (missing.length) out.push({ id: 'protection', severity: 'fault', label: 'Protection missing', detail: missing.join(', ') });
+  return out;
+}
+
+/** Verdict text: never a green "Adequate" — the model checks the listed limits only. */
+export function verdictLabel(state: 'info' | 'warn' | 'fault'): string {
+  return state === 'fault' ? 'Not adequate' : state === 'warn' ? 'Caution' : 'Within the checked limits';
+}
+
 /* ────────── component ────────── */
 
 export default function SimulatorClient() {
@@ -301,15 +388,14 @@ export default function SimulatorClient() {
   const fuel = sizeFuel(effectiveInputs, gen.ratedKva);
   const ups = sizeUps(effectiveInputs);
 
-  /* live operational state — purely indicative */
+  /* operating state computed from the inputs (nothing here is measured) */
   const solarKw = syntheticSolarKwPeak(comp, inputs.panelWattage);
-  const solarCoveragePct = Math.min(100, (solarKw / Math.max(inputs.peakLoadKw, 1)) * 100);
-  /* extra warning flags driven by the new engineering inputs */
+  /* equipment flags driven by the engineering inputs; they also reach the alarms and verdict (M8) */
   const ctrlUndersized = controllerUndersized(solarKw, inputs.controllerRatingA, inputs.controllerKind);
-  const invUndersized = comp.inverters > 0 && inputs.peakLoadKw > comp.inverters * 8 * 1.0;
+  const invUndersized = comp.inverters > 0 && inputs.peakLoadKw > comp.inverters * Math.max(0, inputs.inverterUnitKw);
   const battMismatch = comp.batteries > 0 && (
     (inputs.batteryChemistry === 'AGM' || inputs.batteryChemistry === 'Flooded') &&
-    inputs.chargeCRate > 0.2
+    inputs.chargeCRate > LEAD_ACID_MAX_CHARGE_C
   );
   const missingProtections: string[] = [];
   if (!inputs.hasDcBreaker && (comp.solarPanels > 0 || comp.batteries > 0)) missingProtections.push('DC breaker');
@@ -327,29 +413,15 @@ export default function SimulatorClient() {
   const inverterMissing = comp.inverters === 0 && (comp.solarPanels > 0 || comp.batteries > 0);
   const upsMissing = comp.ups === 0 && inputs.criticalLoadKw > 0;
 
-  const liveLoadKw = Math.max(
-    inputs.baseLoadKw * 0.9,
-    Math.min(inputs.peakLoadKw, inputs.baseLoadKw * 1.2),
-  );
-  const loadPct = Math.min(100, (liveLoadKw / Math.max(gen.ratedKva * 0.8, 1)) * 100);
-  const loadKva = liveLoadKw / Math.max(0.6, Math.min(1, inputs.powerFactor));
+  // 2026-12-06 (M8): the diagram's load and runtime use the BASE load the user entered (it was a
+  // made-up blend of base and peak), and the state of charge is an input (it was an invented 78 %).
+  const runLoadKw = Math.max(0, Number.isFinite(inputs.baseLoadKw) ? inputs.baseLoadKw : 0);
+  const loadKva = runLoadKw / Math.max(0.6, Math.min(1, inputs.powerFactor));
   const lineV = 415;
   const lineI = (loadKva * 1000) / (Math.sqrt(3) * lineV);
-  const socPct = comp.batteries === 0 ? 0 : Math.max(20, 78 - (lowBattery ? 35 : 0));
-  const runtimeMin = bankRuntimeMin(syntheticBankKwh(comp), socPct, CHEM_DOD[inputs.batteryChemistry], liveLoadKw);
+  const socPct = comp.batteries === 0 ? 0 : Math.max(0, Math.min(100, Number.isFinite(inputs.socPct) ? inputs.socPct : 100));
+  const runtimeMin = bankRuntimeMin(syntheticBankKwh(comp), socPct, CHEM_DOD[inputs.batteryChemistry], runLoadKw);
   const supportMargin = supportMarginPct(gen.ratedKva, gen.derate, effectiveInputs.peakLoadKw + gen.chargeDrawKw, inputs.powerFactor);
-
-  const pq: PowerQuality = {
-    thdPct: Math.min(
-      12,
-      2.5 + comp.solarPanels * 0.1 + (comp.inverters === 0 ? 4 : 0) + (overload ? 3 : 0),
-    ),
-    freqHz: 50 - (overload ? 0.6 : 0) - (sourceMode === 'generator' ? 0.15 : 0),
-    voltageDeviationPct:
-      (overload ? -7 : sourceMode === 'generator' ? -2 : 0) + (comp.gridConnected ? 0 : -1),
-    phaseImbalancePct: 0.8 + (overload ? 2 : 0) + (comp.inverters > 1 ? 0.5 : 0),
-    pf: inputs.powerFactor,
-  };
 
   const alarms: AlarmSignal[] = [];
   if (overload)
@@ -387,36 +459,37 @@ export default function SimulatorClient() {
       label: 'Critical exceeds priority',
       detail: 'Reclassify or split UPS feed',
     });
-  if (pq.thdPct >= 8)
-    alarms.push({
-      id: 'thd',
-      severity: 'fault',
-      label: 'High THD',
-      detail: `${pq.thdPct.toFixed(1)} % > IEEE 519 limit`,
-    });
-  if (Math.abs(pq.freqHz - 50) >= 1)
-    alarms.push({
-      id: 'freq',
-      severity: 'warn',
-      label: 'Frequency drift',
-      detail: `${pq.freqHz.toFixed(2)} Hz`,
-    });
+  // Controller, inverter, lead-acid charge rate and protections (M8). The made-up THD and
+  // frequency alarms are gone with the synthetic power-quality figures.
+  alarms.push(...equipmentAlarms({
+    solarKw,
+    controllerRatingA: inputs.controllerRatingA,
+    controllerKind: inputs.controllerKind,
+    peakLoadKw: inputs.peakLoadKw,
+    inverters: comp.inverters,
+    inverterUnitKw: inputs.inverterUnitKw,
+    batteries: comp.batteries,
+    batteryChemistry: inputs.batteryChemistry,
+    chargeCRate: inputs.chargeCRate,
+    solarPanels: comp.solarPanels,
+    hasDcBreaker: inputs.hasDcBreaker,
+    hasAcBreaker: inputs.hasAcBreaker,
+    hasIsolator: inputs.hasIsolator,
+    hasCombiner: inputs.hasCombiner,
+  }));
 
-  const verdictState: 'ok' | 'warn' | 'fault' = alarms.some((a) => a.severity === 'fault')
+  // 'info', never a green 'ok': only the listed limits are modelled (M8).
+  const verdictState: 'info' | 'warn' | 'fault' = alarms.some((a) => a.severity === 'fault')
     ? 'fault'
     : alarms.length > 0
     ? 'warn'
-    : 'ok';
+    : 'info';
 
-  const HOURS = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
-  const profile = HOURS.map((_, h) => {
-    const day = h >= 7 && h <= 18 ? 1 : 0.5;
-    const peak = h >= 9 && h <= 12 ? 1 : h >= 14 && h <= 17 ? 0.95 : 0.7;
-    return Math.round(
-      inputs.baseLoadKw * day * peak +
-        (inputs.peakLoadKw - inputs.baseLoadKw) * day * peak * 0.3,
-    );
-  });
+  /*
+   * 2026-12-06 (M8): the "24 h forecast / Synthetic load profile" chart is withdrawn. It drew an
+   * invented daily shape from the base and peak inputs and called it a prediction; no load profile
+   * is entered, so none can be forecast.
+   */
 
   return (
     <CockpitFrame className="overflow-hidden min-h-[calc(100vh-180px)] bg-[color:var(--color-surface-raised)]">
@@ -425,7 +498,7 @@ export default function SimulatorClient() {
         <div className="flex items-center gap-3">
           <span className="grid h-8 w-8 place-items-center rounded-lg text-xs font-bold tracking-tight shadow" style={{ background: 'linear-gradient(135deg, var(--color-brand-blue) 0%, var(--color-brand-blue-deep) 100%)', color: 'var(--color-text-inverse)' }} aria-hidden>SU</span>
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[color:var(--color-text-muted)]">Live cockpit · {comp.gridConnected ? 'grid-connected' : 'islanded'}</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[color:var(--color-text-muted)]">Sizing cockpit · computed from your inputs · {comp.gridConnected ? 'grid-connected' : 'islanded'}</div>
             <div className="text-[13px] font-semibold text-[color:var(--color-text-primary)]">{effectiveInputs.redundancy} redundancy · <SampleBadge /></div>
           </div>
         </div>
@@ -446,7 +519,7 @@ export default function SimulatorClient() {
         <section className="space-y-6">
           <CockpitPanel
             eyebrow="System schematic"
-            title="Live one-line diagram"
+            title="One-line diagram (from your inputs)"
             right={
               <div className="flex items-center gap-2">
                 <ViewModeToggle value={viewMode} onChange={setViewMode} />
@@ -467,7 +540,7 @@ export default function SimulatorClient() {
                   solarKwp: solarKw,
                   bankKwh: syntheticBankKwh(comp),
                   socPct,
-                  loadKw: liveLoadKw,
+                  loadKw: runLoadKw,
                   runtimeMin,
                   overload,
                   inverterUndersized: invUndersized,
@@ -482,7 +555,7 @@ export default function SimulatorClient() {
                 onChange={setComp}
                 flow={{ sourceMode, overload, lowBattery, solarActive: comp.solarPanels > 0 }}
                 liveAnnotations={{
-                  loadKw: liveLoadKw,
+                  loadKw: runLoadKw,
                   lineA: lineI,
                   lineV: lineV,
                   socPct: socPct,
@@ -504,7 +577,8 @@ export default function SimulatorClient() {
               <FieldGroup title="Loads">
                 <NumberField label="Base load" value={inputs.baseLoadKw} unit="kW" step={5} onChange={set('baseLoadKw')} />
                 <NumberField label="Peak load" value={inputs.peakLoadKw} unit="kW" step={5} onChange={set('peakLoadKw')} />
-                <NumberField label="Largest motor" value={inputs.startingKva} unit="kVA" step={5} onChange={set('startingKva')} />
+                <NumberField label="Largest motor starting kVA" value={inputs.startingKva} unit="kVA" step={5} min={0} onChange={set('startingKva')}
+                  hint="Starting kVA = the motor's running kVA × its start multiplier (direct-on-line typically 3–6×; use the nameplate locked-rotor data where known). The set is sized for this start on top of the base load." />
                 <NumberField label="Priority" value={inputs.priorityLoadKw} unit="kW" step={5} min={0} onChange={set('priorityLoadKw')} />
                 <NumberField label="Non-priority" value={inputs.nonPriorityLoadKw} unit="kW" step={5} min={0} onChange={set('nonPriorityLoadKw')} />
                 <NumberField label="Critical (0 ms)" value={inputs.criticalLoadKw} unit="kW" step={1} min={0} onChange={set('criticalLoadKw')} />
@@ -530,6 +604,8 @@ export default function SimulatorClient() {
                   onChange={set('upsBatteryChemistry')}
                 />
                 <NumberField label="Charge C-rate" value={inputs.chargeCRate} unit="C" step={0.05} min={0} max={0.5} onChange={set('chargeCRate')} />
+                <NumberField label="Battery state of charge at outage" value={inputs.socPct} unit="%" step={5} min={0} max={100} onChange={set('socPct')}
+                  hint="Used for the runtime shown on the diagram, at the base load." />
                 <ReadOnlyField label="Redundancy (composed)" value={effectiveInputs.redundancy} unit="" />
               </FieldGroup>
               <FieldGroup title="PV array">
@@ -544,7 +620,7 @@ export default function SimulatorClient() {
                   ]}
                   onChange={set('panelArrangement')}
                 />
-                <ReadOnlyField label="Array peak (live)" value={solarKw} unit="kW" />
+                <ReadOnlyField label="Array peak (computed)" value={solarKw} unit="kW" />
               </FieldGroup>
               <FieldGroup title="Charge controller">
                 <SelectField
@@ -569,6 +645,8 @@ export default function SimulatorClient() {
                   ]}
                   onChange={set('inverterKind')}
                 />
+                <NumberField label="Inverter rating, each" value={inputs.inverterUnitKw} unit="kW" step={0.5} min={0} onChange={set('inverterUnitKw')}
+                  hint="Continuous AC output from the inverter's data sheet; the peak load is checked against units × this rating." />
                 <SelectField
                   label="Battery chemistry"
                   value={inputs.batteryChemistry}
@@ -591,8 +669,12 @@ export default function SimulatorClient() {
             </div>
           </CockpitPanel>
 
-          <CockpitPanel eyebrow="Power quality" title="Harmonics & PQ" right={<SampleBadge />} className="shadow rounded-xl bg-[color:var(--color-surface-base)]/95">
-            <HarmonicsPanel pq={pq} />
+          <CockpitPanel eyebrow="Power quality" title="Not simulated" className="shadow rounded-xl bg-[color:var(--color-surface-base)]/95">
+            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+              Harmonic distortion, frequency and voltage cannot be predicted from equipment counts, so this cockpit shows none.
+              Measure them with a power-quality analyser and check the readings in the{' '}
+              <a href="/hub/power-quality" className="underline">Power Quality tool</a>.
+            </p>
           </CockpitPanel>
         </section>
 
@@ -604,20 +686,21 @@ export default function SimulatorClient() {
                 <span className="font-semibold tabular-nums drop-shadow-lg" style={{ color: '#0a2540', fontFamily: 'ui-monospace, "JetBrains Mono", monospace', fontSize: 'clamp(56px, 8vw, 96px)', lineHeight: 1, letterSpacing: '-0.02em' }}>{formatValue(gen.ratedKva, { decimals: 0 })}</span>
                 <span className="font-bold text-2xl" style={{ color: 'var(--color-brand-blue)' }}>kVA</span>
               </div>
-              <StatusLight state={verdictState} label={verdictState === 'ok' ? 'Adequate' : verdictState === 'warn' ? 'Caution' : 'Not adequate'} size="md" />
+              <StatusLight state={verdictState} label={verdictLabel(verdictState)} size="md" />
               <ul className="mt-2 space-y-1.5">
-                {alarms.slice(0, 4).map((a) => (
+                {alarms.map((a) => (
                   <li key={a.id} className="flex items-start gap-2 text-[13px]">
                     <StatusLight state={a.severity === 'fault' ? 'fault' : 'warn'} label="" size="sm" />
                     <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>{a.label}</span>
                     {a.detail ? <span style={{ color: 'var(--color-text-muted)' }}>— {a.detail}</span> : null}
                   </li>
                 ))}
-                {alarms.length === 0 && <li className="text-[13px]" style={{ color: 'var(--color-status-ok)' }}>No fault conditions — configuration meets modelled demand.</li>}
+                {alarms.length === 0 && <li className="text-[13px]" style={{ color: 'var(--color-text-muted)' }}>No flags on the checked limits: generator kW/kVA with site derate, motor start, UPS and battery autonomy, controller and inverter ratings, protections. Data-sheet items (overload curves, alternator motor-starting curve) are not checked.</li>}
               </ul>
             </div>
             <div className="grid grid-cols-2 gap-3 mt-6">
-              <DigitalReadout label="Required (pre-derate)" value={gen.requiredKva} unit="kVA" decimals={0} status="info" />
+              <DigitalReadout label="Required (pre-derate)" value={gen.requiredKva} unit="kVA" decimals={0} status="info"
+                caption={`Larger of 1.25 × running peak and ${GEN_MOTOR_START_FACTOR} × motor-start case (${formatValue(gen.startCaseKva, { unit: 'kVA', decimals: 0 })} = base load + motor starting kVA; ${GEN_MOTOR_START_FACTOR} is an assumption — use the alternator's motor-starting curve)`} />
               <DigitalReadout label="Fuel burn @ 75 %" value={fuel.lph} unit="L/h" decimals={1} status="info"
                 caption={`Assumed ${GEN_SFC_L_PER_KWH_AT_75} L/kWh at 75 % of the ${formatValue(gen.ratedKva * GEN_RATED_PF, { unit: 'kW', decimals: 0 })} rating (no datasheet cited; use the set's fuel curve)`} />
               <DigitalReadout label="Tank runtime" value={fuel.runtimeH} unit="h" decimals={1} status={fuel.runtimeH < 12 ? 'warn' : 'ok'}
@@ -635,10 +718,12 @@ export default function SimulatorClient() {
             </div>
           </CockpitPanel>
 
-          <CockpitPanel eyebrow="24 h forecast" title="Synthetic load profile" right={<SampleBadge />} className="shadow rounded-xl bg-[color:var(--color-surface-base)]/95">
-            <div className="rounded-md p-1 bg-[color:var(--color-surface-raised)]">
-              <LockedChart type="line" title="Predicted load" caption="Indicative shaping from base/peak inputs" unit="kW" decimals={0} labels={HOURS} series={[{ label: 'Load', data: profile }]} />
-            </div>
+          <CockpitPanel eyebrow="Runtime" title="Battery bank at the base load" className="shadow rounded-xl bg-[color:var(--color-surface-base)]/95">
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+              {comp.batteries === 0
+                ? 'No battery in the composition.'
+                : `${formatValue(syntheticBankKwh(comp), { unit: 'kWh', decimals: 1 })} at ${formatValue(socPct, { unit: '%', decimals: 0 })} state of charge, ${inputs.batteryChemistry} usable to ${Math.round(CHEM_DOD[inputs.batteryChemistry] * 100)} % depth (assumed practice), ${Math.round(UPS_DISCHARGE_EFFICIENCY * 100)} % discharge efficiency (assumed): ≈ ${Number.isFinite(runtimeMin) && runLoadKw > 0 ? formatValue(runtimeMin, { unit: 'min', decimals: 0 }) : '—'} at the ${formatValue(runLoadKw, { unit: 'kW', decimals: 1 })} base load.`}
+            </p>
           </CockpitPanel>
         </section>
       </div>
@@ -679,6 +764,7 @@ function NumberField({
   min,
   max,
   onChange,
+  hint,
 }: {
   label: string;
   value: number;
@@ -687,6 +773,8 @@ function NumberField({
   min?: number;
   max?: number;
   onChange: (v: number) => void;
+  /** Explanation shown under the field (2026-12-06: e.g. what "starting kVA" means). */
+  hint?: string;
 }) {
   return (
     <label className="block">
@@ -717,6 +805,7 @@ function NumberField({
           '--tw-ring-color': 'var(--cockpit-trace-active)',
         }}
       />
+      {hint ? <span className="mt-1 block text-[11px]" style={{ color: 'var(--cockpit-ink-muted)' }}>{hint}</span> : null}
     </label>
   );
 }

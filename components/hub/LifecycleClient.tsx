@@ -2,248 +2,184 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Card, SectionHeading, SampleBadge, HubConnectStrip, ProOnly } from '@/components/hub/HubShell';
-import { KPICard, LockedChart, formatValue } from '@/components/charts/dataviz';
+import { Card, SectionHeading, HubConnectStrip } from '@/components/hub/HubShell';
+import { KPICard, LockedChart, statusPalette } from '@/components/charts/dataviz';
+import { lifecycle, DEFAULT_PV_DEGRADATION_PCT, type LifecycleInputs } from '@/lib/hub/lifecycle';
+import { parseNumber, kes, show } from '@/lib/hub/num';
 
 /**
- * Lifecycle cost calculator — 25-year discounted cashflow comparison
- * between three strategies: grid-only, grid + diesel, grid + solar/UPS hybrid.
+ * Lifecycle cost calculator (rewritten 2026-12-06, audit M4).
  *
- * Sources for default assumptions:
- *  - KPLC small-commercial schedule (KSh/kWh)
- *  - NEMA / EPRA diesel retail (KSh/L) — 12-month average
- *  - PV system cost from local 2024 quote sample (KSh/kWp installed)
- *  - Battery cost from Pylontech / BYD distributor quotes (KSh/kWh installed)
- *
- *  All currency in KSh. SAMPLE figures — re-enter your own inputs.
+ * Withdrawn from the old version, with reasons:
+ *  - prefilled tariff 27 KES/kWh, 7 %/yr escalation, diesel KES 195/L and capital costs credited
+ *    to "KPLC schedule", "EPRA 12-month average" and "Pylontech / BYD distributor quotes": no
+ *    source was held for any of them. The tariff, fuel price and costs are now the user's own;
+ *    without a tariff nothing is computed.
+ *  - a hybrid NPV with no battery or inverter replacement and no PV degradation (disclosed only
+ *    in the hidden Pro methodology), and a solar share that could exceed 100 % (negative grid
+ *    bill). The maths is in lib/hub/lifecycle.ts and its assumptions are listed on screen.
  */
 
-interface Inputs {
-  loadKWh: number;        // daily kWh
-  capexGrid: number;      // KSh
-  capexDiesel: number;    // KSh
-  capexHybrid: number;    // KSh
-  tariff: number;         // KSh / kWh
-  tariffEsc: number;      // % per year
-  fuelPrice: number;      // KSh / litre
-  fuelEsc: number;        // % per year
-  fuelKWhPerL: number;    // kWh per litre @ load
-  dieselHrsPerDay: number;
-  dieselKW: number;
-  solarShare: number;     // 0..1 — how much of daily kWh hybrid covers
-  omGridPct: number;      // % of capex / yr
-  omDieselPct: number;
-  omHybridPct: number;
-  wacc: number;           // discount rate %
-  years: number;
-}
+type Key = keyof LifecycleInputs;
+type Raw = Record<Key, string>;
 
-const DEFAULT: Inputs = {
-  loadKWh: 120,
-  capexGrid: 0,
-  capexDiesel: 1_350_000,
-  capexHybrid: 4_200_000,
-  tariff: 27,
-  tariffEsc: 7,
-  fuelPrice: 195,
-  fuelEsc: 5,
-  fuelKWhPerL: 3.2,
-  dieselHrsPerDay: 4,
-  dieselKW: 30,
-  solarShare: 0.7,
-  omGridPct: 0,
-  omDieselPct: 6,
-  omHybridPct: 2,
-  wacc: 14,
-  years: 25,
+const INITIAL: Raw = {
+  years: '25', discountPct: '', dailyKwh: '', tariffKesPerKwh: '', tariffEscPct: '0',
+  fuelKesPerL: '', fuelEscPct: '0', dieselKwhPerL: '', dieselKw: '', dieselHoursPerDay: '', capexDiesel: '', omDieselPctOfCapex: '',
+  capexHybrid: '', omHybridPctOfCapex: '', solarSharePct: '', pvDegradationPctPerYr: String(DEFAULT_PV_DEGRADATION_PCT),
+  batteryReplacementKes: '', batteryLifeYears: '', inverterReplacementKes: '', inverterLifeYears: '',
 };
 
-function npv(cashflows: number[], wacc: number) {
-  return cashflows.reduce((acc, cf, i) => acc + cf / Math.pow(1 + wacc / 100, i), 0);
-}
+const GROUPS: Array<{ title: string; fields: Array<[Key, string, string, string?]> }> = [
+  { title: 'Site and money', fields: [
+    ['dailyKwh', 'Daily energy use', 'kWh/day', 'from your bills: monthly kWh ÷ 30'],
+    ['tariffKesPerKwh', 'Grid tariff', 'KES/kWh', 'bill total ÷ kWh on the bill'],
+    ['tariffEscPct', 'Tariff escalation', '%/yr', '0 = flat (assumption)'],
+    ['discountPct', 'Discount rate', '%/yr', 'your cost of money'],
+    ['years', 'Horizon', 'years', '1–50'],
+  ] },
+  { title: 'Solar hybrid', fields: [
+    ['capexHybrid', 'Capital cost (your quote)', 'KES'],
+    ['solarSharePct', 'Share of energy from solar', '%', '0–100, from the design'],
+    ['pvDegradationPctPerYr', 'PV degradation', '%/yr', 'module warranty figure'],
+    ['omHybridPctOfCapex', 'O&M', '% of capex/yr'],
+    ['batteryReplacementKes', 'Battery replacement cost', 'KES', 'quote for one bank'],
+    ['batteryLifeYears', 'Battery life', 'years', 'warranty / data sheet'],
+    ['inverterReplacementKes', 'Inverter replacement cost', 'KES'],
+    ['inverterLifeYears', 'Inverter life', 'years', 'warranty / data sheet'],
+  ] },
+  { title: 'Grid + diesel (optional)', fields: [
+    ['dieselKw', 'Generator average output', 'kW'],
+    ['dieselHoursPerDay', 'Run hours', 'h/day'],
+    ['dieselKwhPerL', 'Energy per litre', 'kWh/L', 'from your fuel and kWh records'],
+    ['fuelKesPerL', 'Diesel price', 'KES/L', 'today’s pump price'],
+    ['fuelEscPct', 'Diesel escalation', '%/yr', '0 = flat (assumption)'],
+    ['capexDiesel', 'Generator capital cost', 'KES'],
+    ['omDieselPctOfCapex', 'Generator O&M', '% of capex/yr'],
+  ] },
+];
 
-function payback(capex: number, savingsPerYear: number[]): number | null {
-  let cum = -capex;
-  for (let i = 0; i < savingsPerYear.length; i++) {
-    cum += savingsPerYear[i];
-    if (cum >= 0) return i + (1 - cum / savingsPerYear[i]);
-  }
-  return null;
+function toInputs(r: Raw): LifecycleInputs {
+  const n = (k: Key) => parseNumber(r[k]);
+  const z = (k: Key) => n(k) ?? 0;
+  return {
+    years: n('years') ?? 25, discountPct: z('discountPct'), dailyKwh: n('dailyKwh') ?? NaN,
+    tariffKesPerKwh: n('tariffKesPerKwh'), tariffEscPct: z('tariffEscPct'),
+    fuelKesPerL: n('fuelKesPerL'), fuelEscPct: z('fuelEscPct'), dieselKwhPerL: n('dieselKwhPerL'),
+    dieselKw: z('dieselKw'), dieselHoursPerDay: z('dieselHoursPerDay'), capexDiesel: z('capexDiesel'), omDieselPctOfCapex: z('omDieselPctOfCapex'),
+    capexHybrid: z('capexHybrid'), omHybridPctOfCapex: z('omHybridPctOfCapex'), solarSharePct: z('solarSharePct'),
+    pvDegradationPctPerYr: n('pvDegradationPctPerYr') ?? DEFAULT_PV_DEGRADATION_PCT,
+    batteryReplacementKes: z('batteryReplacementKes'), batteryLifeYears: n('batteryLifeYears'),
+    inverterReplacementKes: z('inverterReplacementKes'), inverterLifeYears: n('inverterLifeYears'),
+  };
 }
 
 export default function LifecycleClient() {
-  const [v, setV] = React.useState<Inputs>(DEFAULT);
+  const [raw, setRaw] = React.useState<Raw>(INITIAL);
+  const result = React.useMemo(() => lifecycle(toInputs(raw)), [raw]);
 
-  const dailyKWh = v.loadKWh;
-  const yearKWh = dailyKWh * 365;
-
-  // Year-by-year cashflows (out-flows positive)
-  const gridCash: number[] = [v.capexGrid];
-  const dieselCash: number[] = [v.capexDiesel];
-  const hybridCash: number[] = [v.capexHybrid];
-  const gridSavings: number[] = [];
-  const hybridSavings: number[] = [];
-
-  for (let y = 1; y <= v.years; y++) {
-    const tariffY = v.tariff * Math.pow(1 + v.tariffEsc / 100, y - 1);
-    const fuelY = v.fuelPrice * Math.pow(1 + v.fuelEsc / 100, y - 1);
-
-    // Grid-only: pays full tariff for everything
-    const gridOpY = yearKWh * tariffY;
-    const gridOmY = v.capexGrid * (v.omGridPct / 100);
-    gridCash.push(gridOpY + gridOmY);
-
-    // Diesel-supported: 4 h/day diesel + rest from grid
-    const dieselKWhY = v.dieselKW * v.dieselHrsPerDay * 365;
-    const dieselFuelY = (dieselKWhY / v.fuelKWhPerL) * fuelY;
-    const dieselGridKWhY = Math.max(0, yearKWh - dieselKWhY);
-    const dieselGridY = dieselGridKWhY * tariffY;
-    const dieselOmY = v.capexDiesel * (v.omDieselPct / 100);
-    dieselCash.push(dieselFuelY + dieselGridY + dieselOmY);
-
-    // Hybrid: solarShare of yearKWh from PV/battery (free fuel), rest from grid
-    const hybridSolarKWhY = yearKWh * v.solarShare;
-    const hybridGridKWhY = yearKWh - hybridSolarKWhY;
-    const hybridGridY = hybridGridKWhY * tariffY;
-    const hybridOmY = v.capexHybrid * (v.omHybridPct / 100);
-    hybridCash.push(hybridGridY + hybridOmY);
-
-    gridSavings.push(gridOpY + gridOmY - (dieselFuelY + dieselGridY + dieselOmY));
-    hybridSavings.push(gridOpY + gridOmY - (hybridGridY + hybridOmY));
-  }
-
-  const npvGrid = npv(gridCash, v.wacc);
-  const npvDiesel = npv(dieselCash, v.wacc);
-  const npvHybrid = npv(hybridCash, v.wacc);
-
-  const dieselPayback = payback(v.capexDiesel, gridSavings);
-  const hybridPayback = payback(v.capexHybrid, hybridSavings);
-
-  // Cumulative cost chart
-  const labels = Array.from({ length: v.years + 1 }, (_, i) => `Y${i}`);
-  const cum = (arr: number[]) => arr.reduce<number[]>((out, c) => { out.push((out[out.length - 1] ?? 0) + c); return out; }, []);
-  const cumGrid = cum(gridCash);
-  const cumDiesel = cum(dieselCash);
-  const cumHybrid = cum(hybridCash);
-
-  const cheapest = Math.min(npvGrid, npvDiesel, npvHybrid);
-  const winner =
-    cheapest === npvHybrid ? 'Solar / UPS hybrid' :
-    cheapest === npvDiesel ? 'Grid + diesel' : 'Grid only';
+  const options = result.ok ? [
+    { name: 'Grid only', npv: result.grid.npvKes },
+    ...(result.diesel ? [{ name: 'Grid + diesel', npv: result.diesel.npvKes }] : []),
+    { name: 'Solar hybrid', npv: result.hybrid.npvKes },
+  ] : [];
+  const cheapest = options.length ? options.reduce((a, b) => (b.npv < a.npv ? b : a)) : null;
+  const labels = result.ok ? Array.from({ length: result.years + 1 }, (_, i) => `Y${i}`) : [];
 
   return (
     <div className="space-y-6">
       <Card>
         <SectionHeading
           eyebrow="Step 1"
-          title="Project assumptions"
-          caption="All figures in Kenyan Shillings. Defaults are sample 2024 distributor quotes — replace with your own."
+          title="Your figures"
+          caption="All amounts in Kenyan shillings. Nothing is prefilled except the horizon, 0 % escalation and the 0.5 %/yr PV degradation, which are assumptions you can change."
         />
-        <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-4 text-sm">
-          {([
-            ['loadKWh',         'Daily load',          'kWh'],
-            ['tariff',          'Grid tariff',         'KSh/kWh'],
-            ['tariffEsc',       'Tariff escalation',   '%/yr'],
-            ['fuelPrice',       'Diesel retail',       'KSh/L'],
-            ['fuelEsc',         'Diesel escalation',   '%/yr'],
-            ['fuelKWhPerL',     'Diesel kWh per L',    'kWh/L'],
-            ['dieselKW',        'Diesel set rating',   'kW'],
-            ['dieselHrsPerDay', 'Diesel run hours',    'h/day'],
-            ['solarShare',      'Hybrid solar share',  '0..1'],
-            ['capexDiesel',     'Diesel capex',        'KSh'],
-            ['capexHybrid',     'Hybrid capex',        'KSh'],
-            ['wacc',            'Discount rate (WACC)','%'],
-            ['years',           'Horizon',             'years'],
-            ['omDieselPct',     'Diesel O&M',          '%/yr'],
-            ['omHybridPct',     'Hybrid O&M',          '%/yr'],
-          ] as const).map(([k, label, unit]) => (
-            <label key={k} className="grid gap-1">
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">{label} ({unit})</span>
-              <input
-                type="number"
-                value={v[k] as number}
-                step={k === 'solarShare' ? 0.05 : 1}
-                onChange={(e) => setV((p) => ({ ...p, [k]: Number(e.target.value) || 0 }))}
-                className="rounded-md border bg-surface-base px-2 py-1.5 tabular-nums"
-                style={{ borderColor: 'var(--color-border-subtle)' }}
-              />
-            </label>
+        <div className="grid gap-5 lg:grid-cols-3">
+          {GROUPS.map((g) => (
+            <fieldset key={g.title} className="min-w-0">
+              <legend className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">{g.title}</legend>
+              <div className="grid gap-2 text-sm">
+                {g.fields.map(([k, label, unit, hint]) => (
+                  <label key={k} className="grid gap-0.5">
+                    <span className="text-xs text-ink-secondary">{label} ({unit})</span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={raw[k]}
+                      placeholder={hint ?? ''}
+                      onChange={(e) => setRaw((p) => ({ ...p, [k]: e.target.value }))}
+                      className="rounded-md border bg-surface-base px-2 py-1.5 tabular-nums"
+                      style={{ borderColor: 'var(--color-border-subtle)' }}
+                    />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           ))}
         </div>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <KPICard label="NPV · Grid only"      value={Math.round(npvGrid / 1000)}   unit="KSh ’000" status={cheapest === npvGrid   ? 'success' : 'neutral'} decimals={0} />
-        <KPICard label="NPV · Grid + diesel"  value={Math.round(npvDiesel / 1000)} unit="KSh ’000" status={cheapest === npvDiesel ? 'success' : 'neutral'} decimals={0} />
-        <KPICard label="NPV · Solar/UPS hybrid" value={Math.round(npvHybrid / 1000)} unit="KSh ’000" status={cheapest === npvHybrid ? 'success' : 'neutral'} decimals={0} />
-      </div>
-
-      <Card className="border-l-4 border-l-emerald-500">
-        <div className="text-xs uppercase tracking-[0.2em] text-ink-muted">Lowest 25-year NPV</div>
-        <div className="text-2xl font-semibold mt-1">{winner}</div>
-        <div className="text-sm text-ink-secondary mt-2">
-          Diesel payback vs grid: <strong>{dieselPayback ? `${dieselPayback.toFixed(1)} yr` : 'never within horizon'}</strong>{' '}
-          · Hybrid payback vs grid: <strong>{hybridPayback ? `${hybridPayback.toFixed(1)} yr` : 'never within horizon'}</strong>
-        </div>
-      </Card>
-
-      <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <SectionHeading eyebrow="Cumulative cashflow" title={`${v.years}-year cumulative cost`} caption="Lower is better. Includes capex + tariff + diesel + O&M, no discounting on the chart." />
-          <SampleBadge />
-        </div>
-        <LockedChart
-          type="line"
-          title="Cumulative cost"
-          unit="KSh"
-          decimals={0}
-          labels={labels}
-          series={[
-            { label: 'Grid only',        data: cumGrid.map((x) => Math.round(x)) },
-            { label: 'Grid + diesel',    data: cumDiesel.map((x) => Math.round(x)) },
-            { label: 'Solar/UPS hybrid', data: cumHybrid.map((x) => Math.round(x)) },
-          ]}
-        />
-      </Card>
-
-      <Card>
-        <SectionHeading eyebrow="Year 1 vs Year 25" title="Operating cost trajectory" />
-        <div className="grid gap-4 md:grid-cols-3 text-sm">
-          <div className="rounded-md border p-3" style={{ borderColor: 'var(--color-border-subtle)' }}>
-            <div className="text-xs uppercase text-ink-muted">Grid Y1 → Y{v.years}</div>
-            <div className="font-semibold tabular-nums">{formatValue(gridCash[1] || 0, { unit: 'KSh', decimals: 0 })} → {formatValue(gridCash[v.years] || 0, { unit: 'KSh', decimals: 0 })}</div>
-          </div>
-          <div className="rounded-md border p-3" style={{ borderColor: 'var(--color-border-subtle)' }}>
-            <div className="text-xs uppercase text-ink-muted">Diesel Y1 → Y{v.years}</div>
-            <div className="font-semibold tabular-nums">{formatValue(dieselCash[1] || 0, { unit: 'KSh', decimals: 0 })} → {formatValue(dieselCash[v.years] || 0, { unit: 'KSh', decimals: 0 })}</div>
-          </div>
-          <div className="rounded-md border p-3" style={{ borderColor: 'var(--color-border-subtle)' }}>
-            <div className="text-xs uppercase text-ink-muted">Hybrid Y1 → Y{v.years}</div>
-            <div className="font-semibold tabular-nums">{formatValue(hybridCash[1] || 0, { unit: 'KSh', decimals: 0 })} → {formatValue(hybridCash[v.years] || 0, { unit: 'KSh', decimals: 0 })}</div>
-          </div>
-        </div>
-      </Card>
-
-      <ProOnly note="Pro · methodology — switch to Pro mode to view.">
+      {!result.ok ? (
         <Card>
-          <SectionHeading eyebrow="Pro · methodology" title="How the math works" />
-          <ul className="list-disc pl-5 text-sm text-ink-secondary space-y-1">
-            <li>NPV = Σ CF<sub>y</sub> / (1+WACC)<sup>y</sup>, y = 0..N. Capex sits at y = 0; opex starts at y = 1.</li>
-            <li>Tariff and fuel are escalated by their own rates compounded annually.</li>
-            <li>Hybrid model assumes the PV/battery covers <code>solarShare × annual kWh</code> with zero marginal fuel cost.</li>
-            <li>O&M is a flat % of capex; for a real proposal replace with a 25-year capex/replacement schedule (battery replacement at year 10–15).</li>
-            <li>Payback is undiscounted; the NPV verdict is the discounted comparison.</li>
-            <li>Battery degradation, IRR, and EAC (equivalent annual cost) are available on request — this widget surfaces NPV + payback for clarity.</li>
+          <SectionHeading eyebrow="Needed" title="Enter these to see the comparison" />
+          <ul className="space-y-1 text-sm text-ink-secondary">
+            {result.errors.map((e) => <li key={e}>• {e}</li>)}
           </ul>
         </Card>
-      </ProOnly>
+      ) : (
+        <>
+          <div className={`grid gap-4 ${result.diesel ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+            {options.map((o) => (
+              <KPICard key={o.name} label={`Discounted cost · ${o.name}`} value={Math.round(o.npv / 1000)} unit="KES ’000" status={cheapest?.name === o.name ? 'success' : 'neutral'} decimals={0} caption={`${result.years} years at your discount rate`} />
+            ))}
+          </div>
+
+          <Card>
+            <div className="text-xs uppercase tracking-[0.2em] text-ink-muted">Lowest discounted cost over {result.years} years</div>
+            <div className="mt-1 text-2xl font-semibold">{cheapest?.name}</div>
+            <div className="mt-2 text-sm text-ink-secondary">
+              Hybrid against grid only: payback <strong>{result.hybridPaybackYears !== null ? `${result.hybridPaybackYears} years` : 'not within the horizon (or no capital cost entered)'}</strong>
+              {' '}· IRR <strong>{result.hybridIrrPct !== null ? `${show(result.hybridIrrPct, 1)} %` : '—'}</strong>
+              {' '}· solar energy {show(result.solarKwhFirstYear, 0)} kWh in year 1, {show(result.solarKwhLastYear, 0)} kWh in year {result.years}.
+            </div>
+          </Card>
+
+          <Card>
+            <SectionHeading eyebrow="Cumulative cost" title={`${result.years}-year cumulative cost (not discounted)`} caption="Lower is better. Steps in the hybrid line are battery or inverter replacements." />
+            <LockedChart
+              type="line"
+              title="Cumulative cost"
+              unit="KES"
+              decimals={0}
+              labels={labels}
+              series={[
+                { label: 'Grid only', data: result.grid.cumulative.map((x) => Math.round(x)) },
+                ...(result.diesel ? [{ label: 'Grid + diesel', data: result.diesel.cumulative.map((x) => Math.round(x)) }] : []),
+                { label: 'Solar hybrid', data: result.hybrid.cumulative.map((x) => Math.round(x)) },
+              ]}
+            />
+          </Card>
+
+          <Card>
+            <SectionHeading eyebrow="Method" title="What this calculation assumes" />
+            <ul className="list-disc space-y-1 pl-5 text-sm text-ink-secondary">
+              {result.assumptions.map((a) => <li key={a}>{a}</li>)}
+              <li>Discounted cost = Σ cost in year y ÷ (1 + rate)<sup>y</sup>. Payback is undiscounted. IRR is the rate at which the hybrid&rsquo;s savings against grid-only repay its capital cost.</li>
+              <li>Year-1 costs: grid {kes(result.grid.cash[1])}{result.diesel ? `, grid + diesel ${kes(result.diesel.cash[1])}` : ''}, hybrid {kes(result.hybrid.cash[1])}.</li>
+            </ul>
+            <div className="mt-3 rounded-md border p-2 text-xs" style={{ borderColor: statusPalette('info').border, background: statusPalette('info').bg }}>
+              A planning comparison from your own figures, not a quotation. Ask for a site design and written quotation before committing.
+            </div>
+          </Card>
+        </>
+      )}
 
       <Card>
         <SectionHeading eyebrow="Use this with" title="Connected workflow" />
         <p className="text-sm text-ink-secondary">
-          Pull system size + capex from the{' '}
-          <Link href="/hub/verifier" className="text-ink-link">Combination Verifier</Link>; sense-check the operating profile against the{' '}
-          <Link href="/hub/simulator" className="text-ink-link">Smart Sizing Simulator</Link>; then compare written proposals with the{' '}
+          Check the quoted system against your loads in the{' '}
+          <Link href="/hub/verifier" className="text-ink-link">Combination Verifier</Link>, size the backup in the{' '}
+          <Link href="/hub/simulator" className="text-ink-link">Smart Sizing Simulator</Link>, and review the written proposal with the{' '}
           <Link href="/hub/quote-audit" className="text-ink-link">Quotation Audit</Link>.
         </p>
       </Card>

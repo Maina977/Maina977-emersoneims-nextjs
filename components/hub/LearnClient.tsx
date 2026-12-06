@@ -23,24 +23,30 @@ interface Lesson {
   hubLink?: { href: string; label: string };
 }
 
+/*
+ * 2026-12-06 audit (M11): takeaways carried unsourced rules of thumb ("motors need 4× starting
+ * headroom", "evening fraction ≈ 55 %", "earth ≤ 2 Ω", "LFP ≠ flammable but still Class D", a branded
+ * extinguishing agent, "60-min separation ≥ 10 kWh"). They are now method statements that point to
+ * the tool or the data sheet; fire classes follow the EN 2 system used on the Safety page.
+ */
 const LESSONS: Lesson[] = [
   // Client
   { id: 'c-buy-safe',  track: 'client', title: 'How to read a solar / UPS quote',  minutes:  6,
     summary: 'Five things every line item must show before you sign.',
-    takeaways: ['Brand AND model on every line', 'Warranty term + who honours it', 'Battery technology + cycle life', 'Inverter surge in kVA for 5 s', 'BMS for any lithium'],
+    takeaways: ['Brand AND model on every line', 'Warranty term + who honours it', 'Battery technology + cycle life', 'Inverter continuous AND surge rating (with its duration)', 'BMS for any lithium'],
     hubLink: { href: '/hub/quote-audit', label: 'Audit your quote' } },
   { id: 'c-loads',     track: 'client', title: 'Sizing your loads in 10 minutes',   minutes: 10,
     summary: 'Walk through the appliance picker the right way.',
-    takeaways: ['Watts × hours = daily kWh', 'Mark critical vs non-critical', 'Motors need 4× starting headroom', 'Evening fraction ≈ 55 % of daily kWh'],
+    takeaways: ['Watts × hours = daily Wh', 'Mark critical vs non-critical', 'Motors draw several times their running power at start: use the nameplate or the tool’s start multiplier', 'Count the energy used after sunset from your own hours, not a fixed share'],
     hubLink: { href: '/hub/verifier', label: 'Open the Verifier' } },
   { id: 'c-fakes',     track: 'client', title: 'Field verification of hardware authenticity', minutes:  7,
-    summary: 'Documentation cautions by category and what to demand from the vendor.',
-    takeaways: ['Manufacturer serial portal', 'Holographic seals intact', 'Original carton + manuals', 'Authorised partner invoice'],
-    hubLink: { href: '/hub/authenticity', label: 'Run the check' } },
+    summary: 'Documentation checks by category and what to demand from the vendor.',
+    takeaways: ['Serial lookup on the manufacturer’s official website', 'Seals and labels intact', 'Original carton + manuals', 'Invoice from an authorised distributor'],
+    hubLink: { href: '/hub/authenticity', label: 'Run the checklist' } },
   { id: 'c-runtime',   track: 'client', title: 'Why your runtime is shorter than promised', minutes: 5,
-    summary: 'Usable kWh, DoD, derate, ageing — explained without jargon.',
-    takeaways: ['Usable ≈ 80 % of nameplate (Li)', 'Inverter losses ≈ 8 %', 'Wiring + heat ≈ 15 %', 'Year-3 capacity ≈ 92 %'],
-    hubLink: { href: '/hub/abuse', label: 'See the curves' } },
+    summary: 'Usable kWh, depth of discharge, losses and ageing — explained without jargon.',
+    takeaways: ['Only the usable depth of discharge counts (data sheet)', 'The inverter loses a few percent (data-sheet efficiency)', 'High loads drain lead-acid faster than the simple rule', 'Capacity falls with age: re-test once a year'],
+    hubLink: { href: '/hub/ups-lab', label: 'Try the UPS Lab' } },
 
   // Pro
   { id: 'p-sld',       track: 'pro',    title: 'Single-line diagrams that survive review', minutes: 12,
@@ -48,17 +54,17 @@ const LESSONS: Lesson[] = [
     takeaways: ['Show breaker ratings', 'Mark critical buses', 'Earthing scheme labelled', 'Cable schedule attached'],
     hubLink: { href: '/hub/installation', label: 'Open the visualizer' } },
   { id: 'p-derate',    track: 'pro',    title: 'PV derate factors that actually matter',   minutes:  9,
-    summary: 'Temp, soiling, mismatch, inverter clipping, wiring.',
-    takeaways: ['T-coeff −0.35 %/°C typical', 'Soiling 5–8 % KE coastal', 'Mismatch 2 %', 'Wiring + clipping 4 %'],
+    summary: 'Temperature, soiling, mismatch, inverter clipping, wiring.',
+    takeaways: ['Temperature: the module’s Pmax coefficient (data sheet) × cell temperature rise', 'Soiling: measure yield before and after cleaning on your site', 'Mismatch and wiring: from the string design and cable voltage drop', 'Clipping: compare array kWp with inverter kW'],
     hubLink: { href: '/hub/simulator', label: 'Run the simulator' } },
   { id: 'p-commission',track: 'pro',    title: 'Commissioning acceptance numbers',         minutes: 14,
     summary: 'What to bring back from site so the client can sign off.',
-    takeaways: ['Earth resistance ≤ 2 Ω commercial', 'String I-V Pmax ±5 %', 'UPS transfer < 10 ms', 'BMS cell Δ < 30 mV'],
-    hubLink: { href: '/hub/maintenance', label: 'Schedule it' } },
+    takeaways: ['Earth resistance measured against the designer’s target', 'String I-V curves against the module data sheet', 'UPS transfer time against the UPS data sheet', 'BMS cell-voltage spread against the battery maker’s limit'],
+    hubLink: { href: '/hub/doc-pack', label: 'Print the commissioning pack' } },
   { id: 'p-fire',      track: 'pro',    title: 'Battery-room fire safety',                  minutes:  8,
-    summary: 'Chemistry, ventilation, separation, extinguisher class.',
-    takeaways: ['LFP ≠ flammable but still Class D', 'AGM needs H₂ vent at top of room', 'F500 over CO₂ for Li-ion', '60-min separation ≥ 10 kWh'],
-    hubLink: { href: '/hub/safety', label: 'Score the room' } },
+    summary: 'Chemistry, ventilation, separation, extinguisher type.',
+    takeaways: ['LFP is less flammable than NMC, but its electrolyte still burns; Li-ion is not EN 2 class D', 'Lead-acid needs hydrogen ventilation at high level', 'Li-ion: isolate and cool with water per the maker’s emergency guide', 'Separation from sleeping areas and escape routes as the fire authority requires'],
+    hubLink: { href: '/hub/safety', label: 'Screen the room' } },
 ];
 
 const STORAGE_KEY = 'hub:learn';

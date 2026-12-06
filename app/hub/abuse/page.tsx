@@ -16,7 +16,7 @@ export const metadata = {
    */
   title: 'Abuse / Misuse Predictor',
   description:
-    'What happens when batteries are over-discharged, AVR is bypassed, motors are run undervoltage, or PV is left dirty: degradation curves, failure modes, early warnings and 10-year cost penalty.',
+    'What happens when batteries are over-discharged, voltage protection is bypassed, motors run on low voltage or PV is left dirty: what breaks, the early warnings, and what to do instead.',
 };
 
 export default function AbusePage() {
@@ -24,7 +24,7 @@ export default function AbusePage() {
     <HubShell
       active="/hub/abuse"
       title="Abuse / Misuse Predictor"
-      caption="Pick a scenario; see how fast state-of-health falls, what actually breaks, what the early warnings are and how much extra it costs over 10 years."
+      caption="Pick a scenario to see what actually breaks, the early warnings to watch for and the habit that prevents it. Guidance only: how fast equipment wears depends on the product and site."
     >
       <AbuseClient />
     </HubShell>

@@ -16,7 +16,7 @@ export const metadata = {
    */
   title: 'Maintenance Planner',
   description:
-    'Scheduled maintenance tasks for batteries, inverters, PV, UPS, gensets, earthing and SPDs — with intervals, consumables, user-safe vs pro split and a 12-month battery health projection.',
+    'Plan maintenance for batteries, inverters, PV, UPS, generators, earthing and SPDs: enter each task’s interval and last-done date (or engine hours) and see what is due or overdue today.',
 };
 
 export default function MaintenancePage() {
@@ -24,7 +24,7 @@ export default function MaintenancePage() {
     <HubShell
       active="/hub/maintenance"
       title="Maintenance Planner"
-      caption="Every asset family with the task, interval, consumable and what-good-looks-like. Sample dataset — replace 'last done' with the real site log before going live."
+      caption="Enter the interval and the date each task was last done (generators: engine hours from the maker's manual). The planner shows what is due or overdue as of today. The rows start as an example schedule."
     >
       <MaintenanceClient />
     </HubShell>

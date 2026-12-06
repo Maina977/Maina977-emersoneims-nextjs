@@ -5,17 +5,22 @@
  * file in the browser. jsPDF + ExcelJS are loaded via dynamic import so
  * they stay out of the initial Hub bundle (~250 KB combined).
  *
- * Per data policy: every output carries a clear "Indicative" / sample
- * banner. Nothing here invents prices — every number is a verbatim copy
- * of what the user sees on screen, with the source benchmark included
- * side-by-side so the recipient can audit our audit.
+ * Every number is a verbatim copy of what the user entered or saw on screen.
+ *
+ * Changed 2026-12-06 (audit C5): the report used to be headed "Indicative quotation", said its
+ * prices referenced "current Kenyan supplier RFQs and KEMSA / KPLC tariff bands", compared each
+ * line with an unsourced "catalogue benchmark", and appended premium / balanced / budget
+ * "alternative bills" (a ±18 % multiple of the quote naming tier-1 generator brands). None of
+ * that had a source, and the generator brands named are not sold new by us. Withdrawn: the
+ * benchmark columns, the variance figure and the tier section. The report is now headed as an
+ * audit of the customer's own quote; where a line matches a sourced, dated market reference its
+ * indicative range is printed with the citation; the methodology lines come from the tool.
  */
 
 import { CONTACT } from '@/lib/constants/contact';
 
 // ────────────────────────────────────────────────────────────────────
-// Public payload shape — kept narrow on purpose so any tool in the
-// hub (Quote Audit, Verifier, future ones) can hand us the same shape.
+// Public payload shape
 // ────────────────────────────────────────────────────────────────────
 
 export interface ExportLine {
@@ -24,8 +29,10 @@ export interface ExportLine {
   scope: string;          // human-readable label (e.g. "Generator")
   qty: number;
   unit?: string;          // optional ("m", "ea", ...)
-  unitPriceKes: number;
-  catalogueKes?: number;  // benchmark, where known
+  /** As quoted; null when the quote gives no price. */
+  unitPriceKes: number | null;
+  /** Indicative market reference text with its citation, where a sourced row applies. */
+  marketReference?: string;
 }
 
 export interface ExportFinding {
@@ -33,7 +40,6 @@ export interface ExportFinding {
   severity: 'danger' | 'warning' | 'info' | 'success';
   rule: string;
   detail: string;
-  deltaPct?: number;
 }
 
 export interface ExportScopeRow {
@@ -43,16 +49,8 @@ export interface ExportScopeRow {
   severity: 'danger' | 'warning' | 'info';
 }
 
-export interface ExportTier {
-  tier: 'premium' | 'balanced' | 'budget';
-  title: string;
-  priceKes: number;
-  highlights: string[];
-  tradeoffs: string;
-}
-
 export interface ExportPayload {
-  /** Document title — e.g. "Solar + UPS Quotation Audit". */
+  /** Document title — e.g. "Quotation Audit". */
   title: string;
   /** Optional client / project name. */
   project?: string;
@@ -63,18 +61,27 @@ export interface ExportPayload {
   lines: ExportLine[];
   findings: ExportFinding[];
   scopeCoverage: ExportScopeRow[];
-  tiers?: ExportTier[];
   /** Pre-calculated totals so the exporter never re-derives them. */
   totalKes: number;
-  benchmarkKes: number;
+  unpricedLines: number;
+  /** Project inputs used by the checks (label, value). */
+  inputs?: Array<[string, string]>;
+  /** How the checks were made, one sentence each. */
+  methodology: string[];
 }
+
+const NOTICE_TITLE = 'Audit of a quotation you entered: not a price offer';
+const NOTICE_TEXT =
+  'This report checks the lines of a supplier’s quotation against engineering rules (ratings, cable and breaker sizes, ' +
+  'voltages, missing items, wording). It is guidance, not a design or a quotation. Price notes appear only where a line ' +
+  'matches a sourced, dated indicative market reference. For a firm price ask for a site survey and a written quotation.';
 
 // ────────────────────────────────────────────────────────────────────
 // Helpers
 // ────────────────────────────────────────────────────────────────────
 
-const KES = (n: number) =>
-  new Intl.NumberFormat('en-KE', { maximumFractionDigits: 0 }).format(Math.round(n));
+const KES = (n: number | null) =>
+  n == null || !Number.isFinite(n) ? '—' : new Intl.NumberFormat('en-KE', { maximumFractionDigits: 0 }).format(Math.round(n));
 
 const todayLabel = () =>
   new Intl.DateTimeFormat('en-KE', {
@@ -101,25 +108,37 @@ const downloadBlob = (blob: Blob, filename: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 };
 
+const countBy = (p: ExportPayload, s: ExportFinding['severity']) => p.findings.filter((f) => f.severity === s).length;
+
+function summaryRows(p: ExportPayload): Array<[string, string]> {
+  return [
+    ['Quotation total, priced lines (KES)', KES(p.totalKes)],
+    ['Lines without a price', String(p.unpricedLines)],
+    ['Problems', String(countBy(p, 'danger'))],
+    ['Checks to settle', String(countBy(p, 'warning'))],
+    ['Notes', String(countBy(p, 'info'))],
+    ['Lines audited', String(p.lines.length)],
+    ...(p.inputs ?? []),
+  ];
+}
+
 // ────────────────────────────────────────────────────────────────────
 // PDF EXPORT
 // ────────────────────────────────────────────────────────────────────
 
 /**
- * Build a comprehensive multi-page PDF:
- *   1. Cover page (title + project + reference + date + contact)
- *   2. Executive summary KPIs (total / benchmark / variance / findings)
+ * Multi-page PDF:
+ *   1. Cover page (title + project + reference + date + contact + audit notice)
+ *   2. Summary (totals, finding counts, project inputs)
  *   3. Scope coverage matrix
  *   4. Findings table
- *   5. Line items table (full bill of quantities incl. accessories)
- *   6. Tier alternatives (premium / balanced / budget) — if provided
- *   7. Methodology + indicative-quote disclaimer
+ *   5. Line items as quoted, with indicative market references where they apply
+ *   6. Method
  */
 export async function exportQuotePdf(payload: ExportPayload): Promise<void> {
   const { jsPDF } = await import('jspdf');
   const autoTableMod = await import('jspdf-autotable');
   // jspdf-autotable extends jsPDF's prototype as a side-effect of import.
-  // We keep a typed handle for the function variant for clarity below.
   const autoTable = (autoTableMod as unknown as { default: typeof autoTableMod.default })
     .default ?? autoTableMod;
 
@@ -127,10 +146,6 @@ export async function exportQuotePdf(payload: ExportPayload): Promise<void> {
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 40;
   const reference = payload.reference ?? refToken();
-  const overallDelta =
-    payload.benchmarkKes > 0
-      ? ((payload.totalKes - payload.benchmarkKes) / payload.benchmarkKes) * 100
-      : 0;
 
   /* ── 1. Cover ───────────────────────────────────────────── */
   doc.setFillColor(11, 18, 32); // brand navy
@@ -161,41 +176,28 @@ export async function exportQuotePdf(payload: ExportPayload): Promise<void> {
   doc.text(`Reference: ${reference}`, margin, y); y += 16;
   doc.text(`Date: ${todayLabel()}`, margin, y); y += 16;
 
-  // Indicative-quote banner
   doc.setFillColor(255, 247, 219);
   doc.setDrawColor(201, 166, 74);
-  doc.roundedRect(margin, y + 12, pageWidth - margin * 2, 64, 6, 6, 'FD');
+  doc.roundedRect(margin, y + 12, pageWidth - margin * 2, 84, 6, 6, 'FD');
   doc.setTextColor(120, 80, 0);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
-  doc.text('Indicative quotation — request a firm written quote', margin + 12, y + 32);
+  doc.text(NOTICE_TITLE, margin + 12, y + 32);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
-  doc.text(
-    'Prices reference current Kenyan supplier RFQs and KEMSA / KPLC tariff bands. ' +
-      'Final pricing is confirmed in writing on EmersonEIMS letterhead after a site survey.',
-    margin + 12,
-    y + 48,
-    { maxWidth: pageWidth - margin * 2 - 24 },
-  );
+  doc.text(NOTICE_TEXT, margin + 12, y + 48, { maxWidth: pageWidth - margin * 2 - 24 });
 
-  /* ── 2. Executive summary ───────────────────────────────── */
+  /* ── 2. Summary ─────────────────────────────────────────── */
   doc.addPage();
   doc.setTextColor(20, 20, 20);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
-  doc.text('Executive summary', margin, 60);
+  doc.text('Summary', margin, 60);
 
   autoTable(doc, {
     startY: 80,
-    head: [['Metric', 'Value']],
-    body: [
-      ['Quotation total (KES)', KES(payload.totalKes)],
-      ['Catalogue benchmark (KES)', KES(payload.benchmarkKes)],
-      ['Overall variance', `${overallDelta > 0 ? '+' : ''}${overallDelta.toFixed(1)} %`],
-      ['Open findings', String(payload.findings.length)],
-      ['Lines audited (incl. accessories)', String(payload.lines.length)],
-    ],
+    head: [['Item', 'Value']],
+    body: summaryRows(payload),
     styles: { fontSize: 10, cellPadding: 6 },
     headStyles: { fillColor: [11, 18, 32], textColor: 255 },
     theme: 'grid',
@@ -208,11 +210,11 @@ export async function exportQuotePdf(payload: ExportPayload): Promise<void> {
       startY:
         ((doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable
           ?.finalY ?? 80) + 24,
-      head: [['Scope', 'Covered?', 'If missing']],
+      head: [['Scope', 'In the quote?', 'If missing']],
       body: payload.scopeCoverage.map((s) => [
         s.label,
         s.present ? 'Yes' : 'No',
-        s.present ? '—' : `${s.severity.toUpperCase()} · ${s.reason}`,
+        s.present ? '—' : s.reason,
       ]),
       styles: { fontSize: 9, cellPadding: 5 },
       headStyles: { fillColor: [11, 18, 32], textColor: 255 },
@@ -233,24 +235,17 @@ export async function exportQuotePdf(payload: ExportPayload): Promise<void> {
     doc.addPage();
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(16);
-    doc.text('Audit findings', margin, 60);
+    doc.text('Findings', margin, 60);
 
     autoTable(doc, {
       startY: 80,
-      head: [['Severity', 'Ref', 'Rule', 'Detail', 'Δ %']],
-      body: payload.findings.map((f) => [
-        f.severity.toUpperCase(),
-        f.ref,
-        f.rule,
-        f.detail,
-        f.deltaPct != null ? `${f.deltaPct > 0 ? '+' : ''}${f.deltaPct.toFixed(1)}` : '—',
-      ]),
+      head: [['Severity', 'Ref', 'Check', 'Detail']],
+      body: payload.findings.map((f) => [f.severity.toUpperCase(), f.ref, f.rule, f.detail]),
       styles: { fontSize: 9, cellPadding: 5, valign: 'top' },
       headStyles: { fillColor: [11, 18, 32], textColor: 255 },
       columnStyles: {
         0: { cellWidth: 60 },
-        1: { cellWidth: 70, font: 'courier' },
-        4: { cellWidth: 50, halign: 'right' },
+        1: { cellWidth: 40, font: 'courier' },
       },
       didParseCell: (data) => {
         if (data.section === 'body' && data.column.index === 0) {
@@ -264,112 +259,47 @@ export async function exportQuotePdf(payload: ExportPayload): Promise<void> {
     });
   }
 
-  /* ── 5. Line items (full BoQ incl. accessories) ─────────── */
+  /* ── 5. Line items as quoted ────────────────────────────── */
   doc.addPage();
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
-  doc.text('Bill of quantities (incl. accessories)', margin, 60);
+  doc.text('Lines as quoted', margin, 60);
 
   autoTable(doc, {
     startY: 80,
-    head: [
-      [
-        'Ref',
-        'Description',
-        'Scope',
-        'Qty',
-        'Unit',
-        'Unit price (KES)',
-        'Benchmark (KES)',
-        'Δ %',
-        'Line total (KES)',
-      ],
-    ],
-    body: payload.lines.map((l) => {
-      const lineTotal = l.qty * l.unitPriceKes;
-      const delta =
-        l.catalogueKes != null
-          ? ((l.unitPriceKes - l.catalogueKes) / l.catalogueKes) * 100
-          : null;
-      return [
-        l.ref,
-        l.description,
-        l.scope,
-        String(l.qty),
-        l.unit ?? 'ea',
-        KES(l.unitPriceKes),
-        l.catalogueKes != null ? KES(l.catalogueKes) : '—',
-        delta != null ? `${delta > 0 ? '+' : ''}${delta.toFixed(1)}` : '—',
-        KES(lineTotal),
-      ];
-    }),
-    foot: [
-      [
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        'TOTAL',
-        '',
-        KES(payload.totalKes),
-      ],
-    ],
-    styles: { fontSize: 8, cellPadding: 4 },
+    head: [['Ref', 'Description', 'Scope', 'Qty', 'Unit', 'Unit price (KES)', 'Line total (KES)']],
+    body: payload.lines.map((l) => [
+      l.ref,
+      l.marketReference ? `${l.description}\nIndicative: ${l.marketReference}` : l.description,
+      l.scope,
+      String(l.qty),
+      l.unit ?? 'ea',
+      KES(l.unitPriceKes),
+      l.unitPriceKes == null ? 'no price' : KES(l.qty * l.unitPriceKes),
+    ]),
+    foot: [['', '', '', '', '', 'TOTAL', KES(payload.totalKes)]],
+    styles: { fontSize: 8, cellPadding: 4, valign: 'top' },
     headStyles: { fillColor: [11, 18, 32], textColor: 255 },
     footStyles: { fillColor: [240, 240, 240], textColor: 20, fontStyle: 'bold' },
     columnStyles: {
-      0: { cellWidth: 60, font: 'courier' },
+      0: { cellWidth: 36, font: 'courier' },
       3: { halign: 'right' },
       5: { halign: 'right' },
       6: { halign: 'right' },
-      7: { halign: 'right' },
-      8: { halign: 'right' },
     },
     margin: { left: margin, right: margin },
   });
 
-  /* ── 6. Tier alternatives ───────────────────────────────── */
-  if (payload.tiers && payload.tiers.length > 0) {
-    doc.addPage();
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(16);
-    doc.text('Alternative bills of quantities', margin, 60);
-
-    autoTable(doc, {
-      startY: 80,
-      head: [['Tier', 'Headline price (KES)', 'Highlights', 'Trade-offs']],
-      body: payload.tiers.map((t) => [
-        t.title,
-        KES(t.priceKes),
-        t.highlights.map((h) => `• ${h}`).join('\n'),
-        t.tradeoffs,
-      ]),
-      styles: { fontSize: 9, cellPadding: 6, valign: 'top' },
-      headStyles: { fillColor: [11, 18, 32], textColor: 255 },
-      columnStyles: { 1: { halign: 'right' } },
-      margin: { left: margin, right: margin },
-    });
-  }
-
-  /* ── 7. Methodology ─────────────────────────────────────── */
+  /* ── 6. Method ──────────────────────────────────────────── */
   doc.addPage();
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
-  doc.text('Methodology & data provenance', margin, 60);
+  doc.text('How the checks were made', margin, 60);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
-  const method = [
-    '• Catalogue benchmarks reference current Kenyan supplier RFQs (2024–2026), KEMSA tender pricing where applicable, and KPLC commercial tariff bands.',
-    '• Scope-coverage rules follow the EmersonEIMS engineering checklist for combined diesel-genset, PV and UPS installations (ATS, BMS, combiner, racking, wiring, switchgear, labour, warranty are all required).',
-    '• Vague-line and misleading-claim checks flag phrasing such as “as per site”, “lump sum”, “genuine” or “lifetime” that need supporting evidence.',
-    '• 10-year cost figures use diesel @ KES 195/L, KPLC commercial @ KES 28/kWh, 5 peak-equivalent sun hours, 80 % battery DoD, 92 % inverter efficiency, 85 % system derate. Update when local prices move.',
-    '• Indicative quotation only — final pricing is confirmed in writing on EmersonEIMS letterhead after a site survey.',
-  ];
   let my = 90;
-  for (const line of method) {
+  for (const line of [...payload.methodology, NOTICE_TEXT].map((m) => `• ${m}`)) {
     const split = doc.splitTextToSize(line, pageWidth - margin * 2);
     doc.text(split, margin, my);
     my += split.length * 14 + 6;
@@ -398,12 +328,11 @@ export async function exportQuotePdf(payload: ExportPayload): Promise<void> {
 
 /**
  * Multi-sheet workbook:
- *   • Cover         (title, project, reference, date, contact, totals)
- *   • Bill of Qty   (every line incl. accessories, with formulae for line total)
- *   • Findings      (severity-coloured rows)
- *   • Scope         (covered / missing matrix)
- *   • Tiers         (premium / balanced / budget) — if provided
- *   • Methodology   (single column of provenance notes)
+ *   • Cover        (title, project, reference, date, contact, summary, notice)
+ *   • Lines        (every line as quoted, with formulae for line total)
+ *   • Findings     (severity-coloured rows)
+ *   • Scope        (covered / missing matrix)
+ *   • Method       (one note per row)
  */
 export async function exportQuoteExcel(payload: ExportPayload): Promise<void> {
   const ExcelJS = (await import('exceljs')).default;
@@ -413,17 +342,14 @@ export async function exportQuoteExcel(payload: ExportPayload): Promise<void> {
   wb.created = new Date();
 
   const reference = payload.reference ?? refToken();
-  const overallDelta =
-    payload.benchmarkKes > 0
-      ? ((payload.totalKes - payload.benchmarkKes) / payload.benchmarkKes) * 100
-      : 0;
+  const header = (ws: import('exceljs').Worksheet) => {
+    ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B1220' } };
+  };
 
   /* ── Cover ──────────────────────────────────────────────── */
   const cover = wb.addWorksheet('Cover');
-  cover.columns = [
-    { width: 28 },
-    { width: 60 },
-  ];
+  cover.columns = [{ width: 34 }, { width: 70 }];
   const coverRows: Array<[string, string]> = [
     ['EmersonEIMS', 'Solar & UPS Intelligence Hub'],
     ['Document', payload.title],
@@ -434,127 +360,66 @@ export async function exportQuoteExcel(payload: ExportPayload): Promise<void> {
     ['Phone', CONTACT.PRIMARY_PHONE_INTL],
     ['Email', CONTACT.PRIMARY_EMAIL],
     ['', ''],
-    ['Quotation total (KES)', KES(payload.totalKes)],
-    ['Catalogue benchmark (KES)', KES(payload.benchmarkKes)],
-    [
-      'Overall variance',
-      `${overallDelta > 0 ? '+' : ''}${overallDelta.toFixed(1)} %`,
-    ],
-    ['Lines audited (incl. accessories)', String(payload.lines.length)],
-    ['Open findings', String(payload.findings.length)],
+    ...summaryRows(payload),
     ['', ''],
-    [
-      'Notice',
-      'Indicative quotation — request a firm written quote on EmersonEIMS letterhead after a site survey.',
-    ],
+    [NOTICE_TITLE, NOTICE_TEXT],
   ];
   coverRows.forEach((r, i) => {
     const row = cover.addRow(r);
     if (i === 0) {
       row.font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } };
-      row.fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: 'FF0B1220' },
-      };
+      row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B1220' } };
     } else {
       row.getCell(1).font = { bold: true };
     }
   });
   cover.getRow(coverRows.length).getCell(2).alignment = { wrapText: true };
 
-  /* ── Bill of quantities ────────────────────────────────── */
-  const boq = wb.addWorksheet('Bill of Quantities');
+  /* ── Lines ──────────────────────────────────────────────── */
+  const boq = wb.addWorksheet('Lines as quoted');
   boq.columns = [
-    { header: 'Ref',              key: 'ref',         width: 16 },
+    { header: 'Ref',              key: 'ref',         width: 10 },
     { header: 'Description',      key: 'description', width: 50 },
-    { header: 'Scope',            key: 'scope',       width: 18 },
+    { header: 'Scope',            key: 'scope',       width: 20 },
     { header: 'Qty',              key: 'qty',         width: 8  },
     { header: 'Unit',             key: 'unit',        width: 8  },
     { header: 'Unit price (KES)', key: 'unitPrice',   width: 18 },
-    { header: 'Benchmark (KES)',  key: 'benchmark',   width: 18 },
-    { header: 'Delta %',          key: 'delta',       width: 10 },
     { header: 'Line total (KES)', key: 'lineTotal',   width: 20 },
+    { header: 'Indicative market reference (sourced, dated)', key: 'market', width: 70 },
   ];
-  boq.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-  boq.getRow(1).fill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'FF0B1220' },
-  };
-
+  header(boq);
   payload.lines.forEach((l, i) => {
     const rowIdx = i + 2; // header is row 1
-    const delta =
-      l.catalogueKes != null
-        ? ((l.unitPriceKes - l.catalogueKes) / l.catalogueKes) * 100
-        : null;
-    boq.addRow({
+    const row = boq.addRow({
       ref: l.ref,
       description: l.description,
       scope: l.scope,
       qty: l.qty,
       unit: l.unit ?? 'ea',
       unitPrice: l.unitPriceKes,
-      benchmark: l.catalogueKes ?? null,
-      delta: delta,
       // formula keeps total live if a buyer edits qty / unit price in Excel
-      lineTotal: { formula: `D${rowIdx}*F${rowIdx}` },
+      lineTotal: l.unitPriceKes == null ? null : { formula: `D${rowIdx}*F${rowIdx}` },
+      market: l.marketReference ?? '',
     });
+    row.alignment = { wrapText: true, vertical: 'top' };
   });
-
-  // TOTAL row
   const totalRowIdx = payload.lines.length + 2;
-  const totalRow = boq.addRow({
-    ref: '',
-    description: '',
-    scope: '',
-    qty: '',
-    unit: '',
-    unitPrice: '',
-    benchmark: 'TOTAL',
-    delta: '',
-    lineTotal: {
-      formula: `SUM(I2:I${totalRowIdx - 1})`,
-    },
-  });
+  const totalRow = boq.addRow({ unitPrice: 'TOTAL', lineTotal: { formula: `SUM(G2:G${totalRowIdx - 1})` } });
   totalRow.font = { bold: true };
-  totalRow.fill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'FFEFEFEF' },
-  };
-
-  // Number formats
-  ['F', 'G', 'I'].forEach((col) => {
-    boq.getColumn(col).numFmt = '#,##0';
-  });
-  boq.getColumn('H').numFmt = '+0.0;-0.0;0.0';
+  totalRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFEFEF' } };
+  ['F', 'G'].forEach((col) => { boq.getColumn(col).numFmt = '#,##0'; });
 
   /* ── Findings ──────────────────────────────────────────── */
   const findings = wb.addWorksheet('Findings');
   findings.columns = [
     { header: 'Severity', key: 'severity', width: 12 },
-    { header: 'Ref',      key: 'ref',      width: 18 },
-    { header: 'Rule',     key: 'rule',     width: 30 },
-    { header: 'Detail',   key: 'detail',   width: 70 },
-    { header: 'Delta %',  key: 'delta',    width: 10 },
+    { header: 'Ref',      key: 'ref',      width: 10 },
+    { header: 'Check',    key: 'rule',     width: 34 },
+    { header: 'Detail',   key: 'detail',   width: 90 },
   ];
-  findings.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-  findings.getRow(1).fill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'FF0B1220' },
-  };
-
+  header(findings);
   for (const f of payload.findings) {
-    const row = findings.addRow({
-      severity: f.severity.toUpperCase(),
-      ref: f.ref,
-      rule: f.rule,
-      detail: f.detail,
-      delta: f.deltaPct ?? null,
-    });
+    const row = findings.addRow({ severity: f.severity.toUpperCase(), ref: f.ref, rule: f.rule, detail: f.detail });
     const colour =
       f.severity === 'danger'  ? 'FFFFE3E3' :
       f.severity === 'warning' ? 'FFFFF3D6' :
@@ -563,84 +428,27 @@ export async function exportQuoteExcel(payload: ExportPayload): Promise<void> {
     row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: colour } };
     row.alignment = { wrapText: true, vertical: 'top' };
   }
-  findings.getColumn('E').numFmt = '+0.0;-0.0;0.0';
 
   /* ── Scope coverage ────────────────────────────────────── */
   const scope = wb.addWorksheet('Scope Coverage');
   scope.columns = [
     { header: 'Scope',          key: 'label',    width: 26 },
-    { header: 'Covered?',       key: 'present',  width: 12 },
+    { header: 'In the quote?',  key: 'present',  width: 14 },
     { header: 'Severity',       key: 'severity', width: 12 },
-    { header: 'If missing — why it matters', key: 'reason', width: 70 },
+    { header: 'If missing — why it matters', key: 'reason', width: 80 },
   ];
-  scope.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-  scope.getRow(1).fill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'FF0B1220' },
-  };
-
+  header(scope);
   for (const s of payload.scopeCoverage) {
-    const row = scope.addRow({
-      label: s.label,
-      present: s.present ? 'Yes' : 'No',
-      severity: s.severity.toUpperCase(),
-      reason: s.reason,
-    });
-    if (!s.present) {
-      row.fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: 'FFFFF3D6' },
-      };
-    }
+    const row = scope.addRow({ label: s.label, present: s.present ? 'Yes' : 'No', severity: s.severity.toUpperCase(), reason: s.reason });
+    if (!s.present) row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3D6' } };
     row.alignment = { wrapText: true, vertical: 'top' };
   }
 
-  /* ── Tiers ─────────────────────────────────────────────── */
-  if (payload.tiers && payload.tiers.length > 0) {
-    const tiers = wb.addWorksheet('Tier Alternatives');
-    tiers.columns = [
-      { header: 'Tier',                key: 'title',      width: 18 },
-      { header: 'Headline price (KES)', key: 'price',     width: 22 },
-      { header: 'Highlights',          key: 'highlights', width: 60 },
-      { header: 'Trade-offs',          key: 'tradeoffs',  width: 50 },
-    ];
-    tiers.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    tiers.getRow(1).fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: 'FF0B1220' },
-    };
-    for (const t of payload.tiers) {
-      const row = tiers.addRow({
-        title: t.title,
-        price: t.priceKes,
-        highlights: t.highlights.map((h) => `• ${h}`).join('\n'),
-        tradeoffs: t.tradeoffs,
-      });
-      row.alignment = { wrapText: true, vertical: 'top' };
-    }
-    tiers.getColumn('B').numFmt = '#,##0';
-  }
-
-  /* ── Methodology ──────────────────────────────────────── */
-  const method = wb.addWorksheet('Methodology');
-  method.columns = [{ header: 'Provenance & assumptions', key: 'note', width: 110 }];
-  method.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-  method.getRow(1).fill = {
-    type: 'pattern',
-    pattern: 'solid',
-    fgColor: { argb: 'FF0B1220' },
-  };
-  const notes = [
-    'Catalogue benchmarks reference current Kenyan supplier RFQs (2024–2026), KEMSA tender pricing where applicable, and KPLC commercial tariff bands.',
-    'Scope-coverage rules follow the EmersonEIMS engineering checklist for combined diesel-genset, PV and UPS installations.',
-    'Vague-line and misleading-claim checks flag phrasing such as “as per site”, “lump sum”, “genuine” or “lifetime” that need supporting evidence.',
-    '10-year cost figures use diesel @ KES 195/L, KPLC commercial @ KES 28/kWh, 5 peak-equivalent sun hours, 80 % battery DoD, 92 % inverter efficiency, 85 % system derate. Update when local prices move.',
-    'Indicative quotation only — final pricing is confirmed in writing on EmersonEIMS letterhead after a site survey.',
-  ];
-  for (const n of notes) {
+  /* ── Method ───────────────────────────────────────────── */
+  const method = wb.addWorksheet('Method');
+  method.columns = [{ header: 'How the checks were made', key: 'note', width: 120 }];
+  header(method);
+  for (const n of [...payload.methodology, NOTICE_TEXT]) {
     const r = method.addRow({ note: n });
     r.alignment = { wrapText: true, vertical: 'top' };
   }

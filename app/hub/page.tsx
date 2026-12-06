@@ -34,11 +34,12 @@ export const metadata = {
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/hub' },
   // 2026-12-06: title and h1 now name the same thing. The page is a hub of tools, not one
-  // calculator; "UPS" and "inverter" stay because that is what it ranks for. The description no
-  // longer promises a quotation audit (that tool audits a sample quote only).
+  // calculator; "UPS" and "inverter" stay because that is what it ranks for. Since the 2026-12-06
+  // hub fix the Quotation Audit takes the customer's own quote, so the description names it again.
+  // Tool captions below were rewritten the same day to say what each tool now does (audit M1-M12).
   title: 'Solar, UPS & Inverter Sizing Tools — Free',
   description:
-    'Free UPS, inverter and battery sizing tools for Kenya: UPS load and runtime, generator derating, lifecycle cost, power quality and battery-room safety, by EmersonEIMS engineers.',
+    'Free UPS, inverter and battery sizing tools for Kenya: UPS runtime, battery bank, inverter and cable sizing, quote checks, lifecycle cost and power quality, by EmersonEIMS engineers.',
 };
 
 /* ---------- Local content ---------- */
@@ -52,22 +53,22 @@ const FLAGSHIP_TOOL = {
 } as const;
 
 const TOOL_CAPTIONS: Record<string, string> = {
-  '/hub/verifier':             'Signature tool: enter loads + quote + budget; get a verdict, missing items, safety risks, and a 10-year cost comparison against cheaper-safe and premium alternatives.',
-  '/hub/ups-lab':              'UPS Live Lab — interactive cockpit. Pick UPS units, add loads (servers, computers, fridges, motors), and watch input vs output, headroom, runtime and alarms update live.',
-  '/hub/quote-audit':          'Audit a vendor quote against the sized envelope. Flag oversizing, undersizing and missing line-items.',
+  '/hub/verifier':             'Enter your appliances and the quote you were given: inverter kW and surge, battery voltage and BMS, night-time energy and solar output are checked, with the sizes your loads need and the cost over time from your own prices.',
+  '/hub/ups-lab':              'UPS Live Lab — interactive cockpit. Pick an example UPS class or enter your own unit’s VA and W, add loads, and see load, headroom, runtime and alarms calculated from your inputs (not a live feed).',
+  '/hub/quote-audit':          'Paste or type a supplier quote: generator, cable and breaker ratings, battery and inverter voltages, missing items and vague wording are checked line by line. Export the audit to PDF or Excel.',
   '/hub/product-intelligence': 'Browse the catalogue: gensets, UPS, batteries and PV strings, with traceable specs.',
-  '/hub/installation':         'Installation Visualizer — single-line diagram, breaker chain, earthing, SPDs and panel layout for the chosen architecture.',
-  '/hub/authenticity':         'Authenticity Verification — serial portals, BIS/CE marks, seal photos and field-verification cautions by brand.',
-  '/hub/maintenance':          'Maintenance Planner — scheduled tasks, intervals, consumables and predictive checks per battery chemistry and inverter family.',
+  '/hub/installation':         'Installation Visualizer — example single-line diagrams for home, SME and data-centre systems, with the battery cable and fuse calculated, and earthing and surge-protection guidance.',
+  '/hub/authenticity':         'Authenticity Check — a pass/fail checklist of what to ask for and inspect (serials, documents, labels, seals) before you accept equipment.',
+  '/hub/maintenance':          'Maintenance Planner — an editable task list with intervals per battery chemistry and inverter; generator intervals come from the maker’s manual.',
   '/hub/safety':               'Safety & Fire Prevention — thermal-runaway, ventilation, clearance, PPE and fire-class extinguisher matrix.',
-  '/hub/abuse':                'Abuse / Misuse Predictor — what happens when batteries are over-discharged, AVR is bypassed, or loads are run undervoltage.',
-  '/hub/power-quality':        'Power Quality dashboard — voltage, THD-V, THD-I, frequency, sags/swells and flicker against EN 50160 / IEEE 519 with prioritised recommendations.',
-  '/hub/lifecycle':            'Lifecycle Cost Calculator — 25-year discounted cashflow comparing grid-only, grid + diesel, and solar/UPS hybrid; returns NPV and payback.',
+  '/hub/abuse':                'Abuse / Misuse guide — what over-discharge, bypassed protection or under-voltage running does to batteries and equipment, in plain terms.',
+  '/hub/power-quality':        'Power Quality spot check — enter your measured voltage, frequency and harmonics and compare them with EN 50160 and IEEE 519-2022 limits.',
+  '/hub/lifecycle':            'Lifecycle Cost Calculator — discounted cost of grid-only, grid + diesel and solar hybrid from your own tariff and quotes, with battery and inverter replacements, PV degradation, payback and IRR.',
   '/hub/doc-pack':             'Documentation Pack — printable installer & commissioning bundle with SLD reference, checklist, acceptance test record and sign-off.',
   '/hub/learn':                'Learning Mode — short structured lessons. Client basics on the Client side; engineering depth on the Pro side.',
-  '/hub/diagnostics':          'Walk through alarms and field symptoms with structured fault-tree guidance.',
-  '/hub/solar-ups':            'Hybrid solar + UPS sizing notes, derate factors and architecture patterns.',
-  '/hub/library':              'Case studies, datasheets and reference documents collected from real deployments.',
+  '/hub/diagnostics':          'Service-due tracker from your own service dates, plus step-by-step fault guides for solar, UPS and inverter problems.',
+  '/hub/solar-ups':            'Calculators: battery bank, inverter with motor starting, battery cable and fuse, UPS runtime with Peukert, and fuel saved by adding solar to a generator. Plus example solar and UPS dashboards.',
+  '/hub/library':              'Published repair guides for solar, UPS and inverter faults, searchable by topic.',
 };
 
 const TOOL_CARDS = HUB_TOOLS.filter(
@@ -234,16 +235,16 @@ export default function HubLandingPage() {
         <Card className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <SectionHeading
-              eyebrow="Live preview"
+              eyebrow="Example"
               title="Site load profile"
-              caption="Mains vs. solar over 24 h"
+              caption="Mains vs. solar over an example day"
             />
             <SampleBadge />
           </div>
           <LazyLockedChart
             type="line"
             title="Mains vs. PV generation"
-            caption="Sample dataset · last 24 h"
+            caption="Example dataset · hourly"
             unit="kW"
             decimals={0}
             labels={HOURS}
@@ -294,7 +295,7 @@ export default function HubLandingPage() {
             style={{ borderColor: 'var(--color-border-subtle)' }}
           >
             <div className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
-              Today&rsquo;s findings · sample
+              Example findings
             </div>
             <ul className="space-y-1.5 text-xs text-ink-secondary">
               <li className="flex items-center gap-2">

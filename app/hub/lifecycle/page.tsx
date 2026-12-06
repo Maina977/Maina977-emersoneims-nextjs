@@ -16,7 +16,7 @@ export const metadata = {
    */
   title: 'Lifecycle Cost Calculator',
   description:
-    '25-year discounted cashflow comparison of grid-only, grid + diesel, and solar/UPS hybrid strategies. Returns NPV, payback, and a cumulative cost chart with a transparent methodology.',
+    'Discounted cost of grid-only, grid + diesel and solar hybrid supply from your own tariff, fuel price and costs, including battery and inverter replacements and PV degradation. NPV, payback and IRR.',
 };
 
 export default function LifecyclePage() {
@@ -24,7 +24,7 @@ export default function LifecyclePage() {
     <HubShell
       active="/hub/lifecycle"
       title="Lifecycle Cost Calculator"
-      caption="Capex + tariff + diesel + O&M, escalated and discounted across a 25-year horizon. Sample defaults — replace with your own numbers."
+      caption="Capital cost, tariff, diesel, O&M and battery/inverter replacements, escalated and discounted over your chosen horizon. Enter your own tariff and prices."
     >
       <LifecycleClient />
     </HubShell>
