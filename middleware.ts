@@ -1298,6 +1298,8 @@ export function middleware(request: NextRequest) {
         const hub = decodeURIComponent(rm[1]).toLowerCase();
         const slug = rm[2] ? decodeURIComponent(rm[2]).toLowerCase() : undefined;
         if (hub === 'measurements') ok = slug === undefined || OK_MEASUREMENT_INSTRUMENTS.has(slug);
+        // 2026-12-06 cable sizing reference: one static page, no children.
+        else if (hub === 'cable-sizing') ok = slug === undefined;
         else ok = slug === undefined ? OK_REPAIR_HUBS.has(hub) : OK_REPAIR_ARTICLES[slug] === hub;
       }
       // Anything deeper than /repair-centre/[hub]/[slug] never matches rm and
