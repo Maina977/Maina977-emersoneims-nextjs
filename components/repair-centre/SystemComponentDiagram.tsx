@@ -70,7 +70,7 @@ export default function SystemComponentDiagram({ hub }: { hub: string }) {
           aria-labelledby={`sysdiag-${hub}`}
         >
           <title id={`sysdiag-${hub}`}>
-            {d.title}. Components: {d.nodes.map(n => n.label).join(', ')}.
+            {`${d.title}. Components: ${d.nodes.map(n => n.label).join(', ')}.`}
           </title>
 
           <defs>
