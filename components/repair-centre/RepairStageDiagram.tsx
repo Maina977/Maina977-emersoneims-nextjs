@@ -113,8 +113,7 @@ export default function RepairStageDiagram({
           aria-labelledby={`rsd-${slug}`}
         >
           <title id={`rsd-${slug}`}>
-            Repair sequence in {repair.length} stages:{' '}
-            {repair.map((g, i) => `stage ${i + 1}, ${g.title}`).join('; ')}.
+            {`Repair sequence in ${repair.length} stages: ${repair.map((g, i) => `stage ${i + 1}, ${g.title}`).join('; ')}.`}
           </title>
 
           {placed.map((s, idx) => {

@@ -84,8 +84,7 @@ export default function DiagnosticSequenceDiagram({
           aria-labelledby={`dsd-${slug}`}
         >
           <title id={`dsd-${slug}`}>
-            Diagnostic sequence of {steps.length} steps:{' '}
-            {steps.map(s => `step ${s.step}, ${s.title}, using ${s.instrument}`).join('; ')}.
+            {`Diagnostic sequence of ${steps.length} steps: ${steps.map(s => `step ${s.step}, ${s.title}, using ${s.instrument}`).join('; ')}.`}
           </title>
 
           {placed.map((p, i) => (

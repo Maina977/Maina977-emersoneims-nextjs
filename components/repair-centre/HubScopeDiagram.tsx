@@ -147,7 +147,8 @@ export default function HubScopeDiagram({
           aria-labelledby={`hubdiag-${hub.slug}-title`}
         >
           <title id={`hubdiag-${hub.slug}-title`}>
-            {title}. {covered} of {domains.length} domains have a published guide.
+            {/* One string child: a <title> with several text nodes hydrates differently and caused React #418 (2026-12-06). */}
+            {`${title}. ${covered} of ${domains.length} domains have a published guide.`}
           </title>
 
           {left.map((d, i) => box(d, 20, leftTop + i * (BOX_H + GAP_Y), 'l', `l${i}`))}
