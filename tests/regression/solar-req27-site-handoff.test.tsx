@@ -140,7 +140,9 @@ const fieldInput = (label: RegExp) => screen.getByLabelText(label) as HTMLInputE
 beforeEach(() => { localStorage.clear(); window.location.hash = ''; useSolarStore.getState().resetProject(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-describe('Dashboard → Proposal hand-off (both screens rendered)', () => {
+// 20 s budget: these render two full screens in jsdom; about 2.9 s alone, but 5.4 s (over the 5 s
+// default) in the rc-82b8313d gate while eight browser lanes ran in parallel (2026-12-07).
+describe('Dashboard → Proposal hand-off (both screens rendered)', { timeout: 20_000 }, () => {
   it('the confirmed site pre-fills address, coordinates and the ticked elevation, each labelled; the current temperature and irradiance are not carried', async () => {
     const calls = stubNetwork({ success: true, data: { location: { latitude: SITE.lat, longitude: SITE.lon, elevation: 1661, source: SITE.elevationSource } } });
     const panel = await confirmOnDashboard(true);
