@@ -111,7 +111,7 @@ export default function IncineratorBlogPage() {
           </p>
           <ul className="list-disc list-inside space-y-1 mt-2 ml-2 text-sm">
             <li>Professional emission testing (stack gas analysis)</li>
-            <li>Full system inspection by certified technician</li>
+            <li>Full system inspection by qualified technician</li>
             <li>Replace worn grates/seals</li>
             <li>Performance documentation for compliance</li>
           </ul>

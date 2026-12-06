@@ -37,7 +37,7 @@ export default function ManufacturingIndustriesPage() {
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
             Factories depend on uninterrupted power. We design systems that don't just backup — they optimize your energy efficiency,
-            reduce costs by 40-60%, and keep production running 24/7/365.
+            cut energy costs where your bills show the scope, and keep production running through grid outages.
           </p>
         </div>
       </section>
@@ -52,13 +52,13 @@ export default function ManufacturingIndustriesPage() {
               <h3 className="text-2xl font-bold text-red-400 mb-4">❌ The Problem</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3 text-gray-300">
-                  <span className="text-red-400">✗</span> Grid power is unreliable (20+ outages/month typical)
+                  <span className="text-red-400">✗</span> Grid interruptions and voltage dips stop lines and trip drives
                 </li>
                 <li className="flex gap-3 text-gray-300">
-                  <span className="text-red-400">✗</span> Each 1-hour outage = KES 100K-500K production loss
+                  <span className="text-red-400">✗</span> Each outage = lost output, scrapped batches and restart time
                 </li>
                 <li className="flex gap-3 text-gray-300">
-                  <span className="text-red-400">✗</span> Oversized generators waste fuel (50-70% inefficient)
+                  <span className="text-red-400">✗</span> Oversized generators burn more fuel per kWh and wet-stack at light load
                 </li>
                 <li className="flex gap-3 text-gray-300">
                   <span className="text-red-400">✗</span> Generic "backup" doesn't optimize energy costs
@@ -103,34 +103,37 @@ export default function ManufacturingIndustriesPage() {
               {
                 name: 'Light Manufacturing (Textiles, Electronics Assembly)',
                 power: '50-150 kVA',
-                features: '2-phase generator + ATS + preventive maintenance SLA',
-                cost: 'KES 400K - 1.2M',
+                // Site truth audit 2026-12-06: "2-phase generator" is not a supply type here (single- or three-phase), and
+                // the invented investment bands (KES 400K-1.2M for 50-150 kVA) sat below the owner's own VOLTKA list
+                // (100 kVA open = KES 2.1M). Prices now quote lib/pricing/voltkaConfirmedPrices.ts; timelines are agreed per job.
+                features: 'Three-phase generator + ATS + preventive maintenance contract',
+                cost: 'VOLTKA 100 kVA from KES 2,100,000',
                 savings: 'Saving modelled for your site before you commit',
-                timeline: '1-2 weeks',
+                timeline: 'Agreed in the quotation',
               },
               {
                 name: 'Heavy Manufacturing (Steel, Metalworking)',
                 power: '200-500 kVA',
                 features: '3-phase industrial generator + load sharing + harmonic filtering',
-                cost: 'KES 2M - 6M',
+                cost: 'VOLTKA 200 kVA from KES 2,800,000',
                 savings: 'Saving modelled for your site before you commit',
-                timeline: '3-4 weeks',
+                timeline: 'Agreed in the quotation',
               },
               {
                 name: 'Process Industries (Beverage, Chemicals, Pharmaceuticals)',
                 power: '300-1000 kVA',
                 features: 'Redundant generators + UPS for sensitive processes + real-time monitoring',
-                cost: 'KES 4M - 12M',
+                cost: 'VOLTKA 312 kVA from KES 4,000,000 per set',
                 savings: 'Saving modelled for your site before you commit',
-                timeline: '4-6 weeks',
+                timeline: 'Agreed in the quotation',
               },
               {
                 name: 'Food & Beverage Production',
                 power: '150-400 kVA',
                 features: 'Temperature-controlled refrigeration UPS + backup power + cold-chain monitoring',
-                cost: 'KES 1.5M - 4M',
-                savings: 'Equipment preservation = KES 500K-2M per incident prevented',
-                timeline: '2-3 weeks',
+                cost: 'VOLTKA 150 kVA from KES 2,300,000',
+                savings: 'Saving modelled for your site before you commit',
+                timeline: 'Agreed in the quotation',
               },
             ].map((type, idx) => (
               <div key={idx} className="p-8 bg-gradient-to-r from-slate-800/50 to-slate-900/50 border border-yellow-500/20 rounded-lg">
@@ -151,7 +154,7 @@ export default function ManufacturingIndustriesPage() {
 
                   <div className="space-y-2">
                     <div>
-                      <p className="text-xs text-gray-400">Typical Investment</p>
+                      <p className="text-xs text-gray-400">Generator price (VOLTKA list, 5 Nov 2026; open frame, ex-warehouse, excl. VAT; installation on quotation)</p>
                       <p className="text-lg font-bold text-yellow-400">{type.cost}</p>
                     </div>
                     <div>
@@ -189,7 +192,7 @@ export default function ManufacturingIndustriesPage() {
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-4xl font-bold mb-6">Keep Your Factory Running</h2>
           <p className="text-lg text-gray-300 mb-10">
-            Every hour of downtime is money lost. Schedule a free load analysis to see how much you could save with optimized power infrastructure.
+            Every hour of downtime is money lost. Request a load analysis to see how much you could save with optimized power infrastructure.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

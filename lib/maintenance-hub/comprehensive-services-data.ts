@@ -907,7 +907,8 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
         'Strict maintenance compliance',
         'Emergency response priority'
       ],
-      caseStudy: 'Nairobi Hospital - We maintain their 3-generator, 2000kVA paralleling system that provides backup for 500 beds including ICU and operating theaters. Our 24/7 emergency response and monthly maintenance have achieved 99.99% availability over 5 years.'
+      // Site truth audit 2026-12-06: a named 'Nairobi Hospital' case study (3 x 2000 kVA, 99.99% over 5 years) had no source; removed.
+      caseStudy: undefined
     },
     {
       industry: 'Manufacturing',
@@ -920,7 +921,8 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
         'Cost-effective maintenance programs',
         'Rapid breakdown response'
       ],
-      caseStudy: 'Kenya Plastics Ltd - We installed and maintain three 500kVA generators with automatic paralleling. The system handles their injection molding machines and has reduced power-related downtime by 95%.'
+      // Site truth audit 2026-12-06: a named 'Kenya Plastics Ltd' case study (3 x 500 kVA, -95% downtime) had no source; removed.
+      caseStudy: undefined
     },
     {
       industry: 'Hospitality',
@@ -933,7 +935,8 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
         'Fast transfer for lighting',
         'Reliable operation in remote locations'
       ],
-      caseStudy: 'Safari Lodge Holdings - We provide generator services to 12 lodges across Kenya, including remote Maasai Mara locations. Our preventive maintenance and parts stocking ensure reliable power even in the most challenging environments.'
+      // Site truth audit 2026-12-06: a named 'Safari Lodge Holdings' case study (12 lodges) had no source; removed.
+      caseStudy: undefined
     },
     {
       industry: 'Data Centers',
@@ -946,7 +949,8 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
         'Advanced monitoring',
         'Regular load testing'
       ],
-      caseStudy: 'TechHub Kenya - Their 100-rack data center is backed by our maintained 2x500kVA generator system with automatic failover. We conduct monthly load tests and maintain 99.999% generator availability.'
+      // Site truth audit 2026-12-06: a named 'TechHub Kenya' case study (99.999% availability) had no source; removed.
+      caseStudy: undefined
     },
     {
       industry: 'Telecommunications',

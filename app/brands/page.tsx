@@ -396,22 +396,24 @@ export default function SOTDWinningHomepage() {
             <div className="grid md:grid-cols-3 gap-8 lg:gap-12">
               {[
                 {
-                  title: 'AI Diagnostics',
-                  description: 'Predictive maintenance with machine learning algorithms that learn and adapt',
+                  // Site truth audit 2026-12-06: no machine-learning predictive maintenance exists; "smart grids" integration
+                  // was not an offer either. Each card now describes work we do.
+                  title: 'Fault Diagnostics',
+                  description: 'Controller fault codes read, traced to the root cause and recorded, on every make we service',
                   icon: '⚡',
                   color: 'cyan',
                   delay: 0,
                 },
                 {
                   title: 'Remote Monitoring',
-                  description: 'Real-time performance tracking from anywhere in the world',
+                  description: 'Controller data over GSM or internet: alarms, running hours, fuel level and battery voltage',
                   icon: '📡',
                   color: 'amber',
                   delay: 0.1,
                 },
                 {
-                  title: 'Auto-Sync',
-                  description: 'Seamless integration with existing power systems and smart grids',
+                  title: 'Synchronisation',
+                  description: 'Paralleling sets with each other or with the grid, with load sharing and protection set up',
                   icon: '🔗',
                   color: 'cyan',
                   delay: 0.2,

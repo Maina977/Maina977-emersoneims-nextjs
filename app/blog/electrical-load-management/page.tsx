@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/electrical-load-management' },
   title: 'Electrical Load Management: Lower Your Bills',
-  description: 'Reduce electricity bills. Load scheduling, demand factor, peak shaving. Save 15-25% with smart management.',
+  description: 'Reduce electricity bills. Load scheduling, demand factor and peak shaving, with the saving worked out from your own bills.',
 };
 
 export default function LoadManagementBlogPage() {
@@ -116,7 +116,7 @@ export default function LoadManagementBlogPage() {
 
           <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-6 mt-8">
             <p className="text-yellow-300 mb-4">
-              <strong>Reduce electricity costs 15-25%.</strong> We analyze your load profile and recommend specific optimization steps.
+              <strong>Find out what you could save.</strong> We analyse your load profile and bills, then recommend specific steps with the saving calculated for each.
             </p>
             <Link href="/contact?type=energy-audit" className="inline-block px-6 py-3 bg-yellow-600 hover:bg-yellow-700 text-white font-bold rounded-lg transition-all">
               Get Energy Audit

@@ -329,7 +329,7 @@ export function CTASection({
               <span className="text-amber-500">✓</span> 24/7 Support
             </span>
             <span className="flex items-center gap-2">
-              <span className="text-amber-500">✓</span> 98.7% Uptime
+              <span className="text-amber-500">✓</span> 99.5% Uptime on Systems We Maintain
             </span>
           </div>
         </m.div>

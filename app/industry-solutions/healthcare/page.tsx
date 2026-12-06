@@ -28,7 +28,7 @@ export default function HealthcareSolutionsPage() {
       <section className="py-20 px-4 bg-gradient-to-b from-slate-900 to-black">
         <div className="max-w-6xl mx-auto">
           <h1 className="text-5xl font-bold mb-6">Healthcare Power Solutions</h1>
-          <p className="text-xl text-gray-300">Mission-critical backup power for hospitals, clinics, and medical facilities. Zero downtime. Patient safety guaranteed.</p>
+          <p className="text-xl text-gray-300">Backup power for hospitals, clinics and medical facilities: generators, UPS for critical equipment and automatic changeover, with 99.5% uptime on the systems we maintain.</p>
         </div>
       </section>
 
@@ -101,7 +101,7 @@ export default function HealthcareSolutionsPage() {
                 <p><strong>System:</strong> Online UPS (15-50kVA) + Backup generator with automatic transfer</p>
                 <p><strong>Failover Time:</strong> 0 seconds (UPS absorbs transition)</p>
                 <p><strong>Services Included:</strong> UPS systems, distribution boards, ATS installation, 24/7 monitoring</p>
-                <p><strong>Budget:</strong> KES 1.5M - 5M depending on OR size and load</p>
+                <p><strong>Price:</strong> on written quotation</p>
               </div>
             </div>
 
@@ -117,7 +117,7 @@ export default function HealthcareSolutionsPage() {
                 <p><strong>System:</strong> Automatic changeover system + Backup generator (200-500kVA)</p>
                 <p><strong>Failover Time:</strong> 5-10 seconds (UPS protects critical equipment)</p>
                 <p><strong>Services Included:</strong> Generator installation, ATS, distribution panels, monthly maintenance</p>
-                <p><strong>Budget:</strong> KES 3M - 8M</p>
+                <p><strong>Price:</strong> on written quotation</p>
               </div>
             </div>
 
@@ -133,7 +133,7 @@ export default function HealthcareSolutionsPage() {
                 <p><strong>System:</strong> Online UPS (10-30kVA) with extended battery runtime</p>
                 <p><strong>Protection:</strong> Surge protection, voltage regulation, EMI filtering</p>
                 <p><strong>Services Included:</strong> UPS supply, installation, network monitoring, battery replacement</p>
-                <p><strong>Budget:</strong> KES 800K - 2M</p>
+                <p><strong>Price:</strong> on written quotation</p>
               </div>
             </div>
 
@@ -149,7 +149,7 @@ export default function HealthcareSolutionsPage() {
                 <p><strong>System:</strong> Dedicated UPS for sensitive equipment + Stabilizers</p>
                 <p><strong>Protection:</strong> Prevents equipment damage from surges and fluctuations</p>
                 <p><strong>Services Included:</strong> Equipment assessment, UPS sizing, custom installation</p>
-                <p><strong>Budget:</strong> KES 500K - 1.5M</p>
+                <p><strong>Price:</strong> on written quotation</p>
               </div>
             </div>
 
@@ -165,7 +165,7 @@ export default function HealthcareSolutionsPage() {
                 <p><strong>System:</strong> Hybrid: Emergency UPS + Fast-start backup generator</p>
                 <p><strong>Failover Time:</strong> {'<'} 2 seconds (UPS priority, generator backup)</p>
                 <p><strong>Services Included:</strong> UPS, generator, ATS, emergency lighting integration</p>
-                <p><strong>Budget:</strong> KES 2M - 6M</p>
+                <p><strong>Price:</strong> on written quotation</p>
               </div>
             </div>
 
@@ -181,7 +181,7 @@ export default function HealthcareSolutionsPage() {
                 <p><strong>System:</strong> Dedicated power circuit + UPS for controller</p>
                 <p><strong>Protection:</strong> NEMA compliance with uninterrupted operation capability</p>
                 <p><strong>Services Included:</strong> Distribution board, UPS, startup sequence automation</p>
-                <p><strong>Budget:</strong> KES 200K - 500K</p>
+                <p><strong>Price:</strong> on written quotation</p>
               </div>
             </div>
           </div>
@@ -227,9 +227,10 @@ export default function HealthcareSolutionsPage() {
             </div>
 
             <div className="p-6 bg-emerald-500/10 border border-emerald-500/30 rounded">
-              <p className="text-emerald-400 font-bold mb-2">Typical Hospital Total Investment</p>
-              <p className="text-2xl font-bold text-white mb-2">KES 8M - 20M</p>
-              <p className="text-gray-300 text-sm">Complete system covering all critical loads. Investment pays for itself through avoided downtime, prevented equipment damage, and staff productivity gains.</p>
+              {/* Site truth audit 2026-12-06: unsourced budget ranges (KES 200K to KES 20M) replaced by quotation. */}
+              <p className="text-emerald-400 font-bold mb-2">Hospital System Price</p>
+              <p className="text-2xl font-bold text-white mb-2">On written quotation</p>
+              <p className="text-gray-300 text-sm">Priced from your load schedule and the areas that must stay powered. We show the sizing behind every line.</p>
             </div>
           </div>
         </div>
@@ -245,7 +246,7 @@ export default function HealthcareSolutionsPage() {
               <ul className="space-y-3 text-gray-300">
                 <li className="flex gap-3">
                   <span className="text-blue-400 font-bold">✓</span>
-                  <span>10+ years of hospital & clinic installations</span>
+                  <span>15 years in generators and power systems, including hospitals and clinics</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-400 font-bold">✓</span>

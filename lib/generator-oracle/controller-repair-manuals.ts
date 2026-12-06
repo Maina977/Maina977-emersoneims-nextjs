@@ -1618,7 +1618,7 @@ const POWERWIZARD_MANUAL: ControllerManual = {
   spareParts: [
     { partNumber: '309-0763', description: 'PowerWizard 1.0 Module', price: 'KES 185,000', availability: 'order', leadTime: '3-4 weeks' },
   ],
-  safetyWarnings: ['Only Cat-certified technicians should configure', 'Use genuine Cat parts'],
+  safetyWarnings: ['Only Cat-qualified technicians should configure', 'Use genuine Cat parts'],
   toolsRequired: ['Cat Electronic Technician (ET) software', 'Cat comm adapter III'],
   softwareInfo: {
     configSoftware: 'Cat Electronic Technician (ET)',
@@ -2240,7 +2240,7 @@ const SIEMENS_MANUAL: ControllerManual = {
     notes: [
       'Follow Siemens wiring standards per SICAM manual',
       'Use proper cable glands rated IP65 minimum',
-      'Siemens certified technicians required for configuration',
+      'Siemens qualified technicians required for configuration',
       'DIGSI/WinCC software for commissioning',
       'VT and CT ratios configured in SICAM',
       'IEC 61850 GOOSE messaging for fast tripping',
@@ -2280,7 +2280,7 @@ const SIEMENS_MANUAL: ControllerManual = {
     { partNumber: 'SICAM-IO16', description: 'Digital I/O Module 16ch', price: 'KES 85,000', availability: 'order', leadTime: '4 weeks' },
     { partNumber: 'SICAM-HMI', description: 'Touchscreen HMI Module', price: 'KES 120,000', availability: 'order', leadTime: '6 weeks' },
   ],
-  safetyWarnings: ['Siemens certified technicians only', 'Follow IEC safety standards', 'Use proper lockout/tagout procedures'],
+  safetyWarnings: ['Siemens qualified technicians only', 'Follow IEC safety standards', 'Use proper lockout/tagout procedures'],
   toolsRequired: ['DIGSI software', 'Siemens programming cable', 'Multimeter', 'Oscilloscope', 'ESD protection kit'],
   softwareInfo: {
     configSoftware: 'DIGSI / WinCC',

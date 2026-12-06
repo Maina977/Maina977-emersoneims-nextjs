@@ -657,8 +657,10 @@ The economic impact of improved oil pressure protection has been substantial for
       sensorLocation: 'Main oil gallery, typically near oil filter housing on engine block',
       wireColors: ['Brown or Black = Signal (+)', 'Black or Brown/White = Ground (-)'],
       pinConfiguration: 'Single wire (grounded through case) or two-wire (signal + ground)',
-      voltageRange: '0.5V at 0 PSI to 4.5V at 100 PSI (typical VDO sender)',
-      resistance: '10 ohms at 0 PSI to 180 ohms at 100 PSI (resistance type)',
+      // Site truth audit 2026-12-06: 0.5-4.5 V is the ratiometric electronic transducer, not the VDO resistive sender;
+      // the common VDO-type resistive sender spans about 10-184 ohms over 0-10 bar (0-145 psi).
+      voltageRange: '0.5V at 0 to 4.5V at full scale (typical 5 V ratiometric pressure transducer)',
+      resistance: 'About 10 ohms at 0 bar to about 180 ohms at full scale, e.g. 10 bar / 145 psi (common VDO-type resistive sender); check the part number',
       signalType: 'Analog variable voltage or resistance'
     },
 
@@ -1126,7 +1128,8 @@ Electronic temperature monitoring replaced mechanical gauges in most application
       wireColors: ['Yellow or Tan = Signal', 'Black = Ground (or grounded through case)'],
       pinConfiguration: 'Single wire (grounded through threads) or two-wire (signal + ground)',
       voltageRange: '5V reference, signal varies with resistance',
-      resistance: '20,000 ohms at 20°C, 240 ohms at 100°C (typical NTC sensor)',
+      // Site truth audit 2026-12-06: 20 kohm / 240 ohm implied a beta of about 6,000, outside the usual 3,400-4,000.
+      resistance: 'About 2.5 kohm at 20°C falling to about 180 ohms at 100°C (typical NTC sensor); values differ by make, so check the engine manual',
       signalType: 'Analog variable resistance (NTC thermistor)'
     },
 

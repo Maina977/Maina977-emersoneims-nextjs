@@ -80,7 +80,7 @@ export default function QuickContact({ location, service, showForm = false }: Qu
         </h3>
         <p className="text-gray-400 text-sm flex items-center justify-center gap-1">
           <Clock className="w-4 h-4" />
-          Response within 2 hours
+          Our team will contact you shortly
         </p>
       </div>
 

@@ -12,8 +12,9 @@ import Link from 'next/link';
 const COMPARISON_POINTS = [
   {
     feature: 'Response Time',
-    emersonEIMS: '< 2 hours (Nairobi), < 24 hours (47 counties)',
-    industry: '24-72 hours average',
+    // Site truth audit 2026-12-06: was "< 2 hours"; owner-confirmed figures are in lib/business/responseTime.ts.
+    emersonEIMS: 'Under 4 hours (Nairobi metro); on site within 3-12 hours elsewhere in Kenya',
+    industry: 'Varies by provider',
     advantage: true,
   },
   {
@@ -63,7 +64,7 @@ const COMPARISON_POINTS = [
 const VALUE_PROPOSITIONS = [
   {
     title: 'Engineering-First Approach',
-    description: 'Every solution designed by certified engineers with deep technical expertise, not sales-driven recommendations.',
+    description: 'Every solution designed by registered engineers with deep technical expertise, not sales-driven recommendations.',
     icon: '🔬',
   },
   {

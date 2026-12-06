@@ -93,11 +93,11 @@ export default function ManufacturingSolutionsPage() {
               <div className="grid md:grid-cols-2 gap-6 text-gray-300 text-sm">
                 <div>
                   <p className="font-bold text-blue-400 mb-2">Peak Shaving</p>
-                  <p>Use generator during peak electricity hours to reduce KPLC consumption and lower bills by 15-30%.</p>
+                  <p>Run the generator or a battery at the highest-demand periods to cut the monthly kVA demand charge on KPLC commercial and industrial tariffs. It pays only where the demand-charge saving exceeds the fuel and wear cost; we work it out from your bills.</p>
                 </div>
                 <div>
                   <p className="font-bold text-blue-400 mb-2">Load Shifting</p>
-                  <p>Shift non-critical production to off-peak hours when electricity rates are lower.</p>
+                  <p>Where your tariff has a lower off-peak rate, shift non-critical production into those hours.</p>
                 </div>
                 <div>
                   <p className="font-bold text-blue-400 mb-2">Energy Efficiency</p>
@@ -115,7 +115,7 @@ export default function ManufacturingSolutionsPage() {
               <p className="text-gray-300 text-sm mb-4">Manufacturing typically relies on large motors for production equipment. Our solutions include:</p>
               <ul className="space-y-2 text-gray-300 text-sm">
                 <li>✓ Soft starters to reduce inrush current and equipment stress</li>
-                <li>✓ Variable Frequency Drives (VFD) for energy savings 15-50%</li>
+                <li>✓ Variable Frequency Drives (VFD) on pumps and fans that run below full flow (power falls roughly with the cube of speed)</li>
                 <li>✓ Motor control centers with selective load shedding</li>
                 <li>✓ Emergency pump protection for facility systems</li>
                 <li>✓ Preventive motor maintenance to extend equipment life</li>
@@ -131,29 +131,28 @@ export default function ManufacturingSolutionsPage() {
 
           <div className="grid md:grid-cols-2 gap-8">
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-red-500/20 rounded-lg">
-              <h3 className="text-xl font-bold text-red-400 mb-4">Downtime Cost Analysis</h3>
-              <p className="text-gray-300 text-sm mb-4">Example: Food Processing Plant</p>
+              {/* Site truth audit 2026-12-06: an invented "food processing plant" outage cost (KES 1-2M/hour), price
+                  ranges, "1-2 years" payback and "15-30%" savings had no source; replaced by the method. */}
+              <h3 className="text-xl font-bold text-red-400 mb-4">Downtime Cost: Work It Out for Your Plant</h3>
+              <p className="text-gray-300 text-sm mb-4">Cost of one outage hour =</p>
               <ul className="space-y-2 text-gray-300 text-sm">
-                <li>Production capacity: KES 500K/hour</li>
-                <li>1-hour downtime cost: KES 500K lost revenue</li>
-                <li>Equipment restart cost: KES 50K-150K</li>
-                <li>Product spoilage: KES 100K-300K</li>
-                <li>Delayed deliveries: KES 200K+ penalties</li>
-                <li><strong>Total 1-hour outage cost: KES 1-2M</strong></li>
+                <li>Lost production margin per hour</li>
+                <li>+ product scrapped or spoiled</li>
+                <li>+ restart time and labour</li>
+                <li>+ late-delivery penalties</li>
+                <li><strong>× outage hours per year from your own records</strong></li>
               </ul>
             </div>
 
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-green-500/20 rounded-lg">
-              <h3 className="text-xl font-bold text-green-400 mb-4">Solution ROI</h3>
-              <p className="text-gray-300 text-sm mb-4">Complete manufacturing solution investment</p>
+              <h3 className="text-xl font-bold text-green-400 mb-4">Payback</h3>
+              <p className="text-gray-300 text-sm mb-4">Compared against the written quotation for:</p>
               <ul className="space-y-2 text-gray-300 text-sm">
-                <li>Generator system: KES 3-8M</li>
-                <li>UPS systems: KES 800K-2M</li>
-                <li>Load management: KES 500K-1M</li>
-                <li>Installation: KES 500K-1M</li>
-                <li><strong>Total Investment: KES 5-12M</strong></li>
-                <li className="pt-2"><strong>Payback Period: 1-2 years</strong></li>
-                <li>Based on prevented downtime & energy savings</li>
+                <li>Generator system</li>
+                <li>UPS systems</li>
+                <li>Load management</li>
+                <li>Installation</li>
+                <li className="pt-2"><strong>Payback = system price ÷ (yearly downtime cost avoided + yearly energy saving − yearly running cost)</strong></li>
               </ul>
             </div>
           </div>
@@ -170,7 +169,7 @@ export default function ManufacturingSolutionsPage() {
               <ul className="space-y-3 text-gray-300">
                 <li className="flex gap-3">
                   <span className="text-yellow-400 font-bold">✓</span>
-                  <span>15+ years of factory power solutions</span>
+                  <span>15 years in generators and power systems</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-yellow-400 font-bold">✓</span>
@@ -204,7 +203,7 @@ export default function ManufacturingSolutionsPage() {
                 </li>
                 <li className="flex gap-3">
                   <span className="text-emerald-400 font-bold">✓</span>
-                  <span>Energy cost reduction (15-30%)</span>
+                  <span>Energy savings modelled for your plant before you commit</span>
                 </li>
               </ul>
             </div>
@@ -221,7 +220,7 @@ export default function ManufacturingSolutionsPage() {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center flex-wrap">
             <a href="/contact?type=manufacturing-solution" className="inline-block px-8 py-4 bg-gradient-to-r from-orange-500 to-emerald-600 text-white font-bold rounded-lg hover:shadow-lg hover:shadow-orange-500/30 transition-all">
-              Free Factory Assessment
+              Request a Factory Assessment
             </a>
             <a href="tel:+254768860665" className="inline-block px-8 py-4 border-2 border-orange-500 text-orange-400 font-bold rounded-lg hover:bg-orange-500/10 transition-all">
               Call: +254 768 860 665

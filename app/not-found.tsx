@@ -16,6 +16,13 @@ export default function NotFound() {
     { name: 'About Us', href: '/about-us', icon: '🏢' },
     { name: 'Blog', href: '/blog', icon: '📰' },
   ];
+  const tools = [
+    { name: 'Generator Oracle', href: '/generator-oracle' },
+    { name: 'Solar Genius Pro', href: '/solar-genius-pro' },
+    { name: 'AquaScan Pro', href: '/aquascan-pro-v3' },
+    { name: 'Building Suite', href: '/solutions/building' },
+    { name: 'Solar & UPS Hub', href: '/hub' },
+  ];
 
   return (
     <div className="min-h-screen bg-black text-white flex items-center justify-center px-4">
@@ -37,24 +44,26 @@ export default function NotFound() {
           Let us help you find what you need.
         </p>
 
-        {/* Quick Search — native GET form (no client JS needed) */}
-        <div className="mb-8">
-          <form action="/search" method="get" className="flex max-w-md mx-auto">
-            <input
-              type="text"
-              name="q"
-              placeholder="Search our site..."
-              className="flex-1 px-4 py-3 bg-gray-900 border border-gray-700 rounded-l-lg focus:border-orange-500 focus:outline-none transition"
-            />
-            <button
-              type="submit"
-              aria-label="Search"
-              className="px-6 py-3 bg-orange-500 rounded-r-lg hover:bg-orange-600 transition"
-            >
-              🔍
-            </button>
-          </form>
-        </div>
+        {/* Reliability sweep 2026-11-27: a search box here submitted to
+            /search, which does not exist, so a visitor on a 404 got a second
+            404 (git show bea2c637:app/not-found.tsx). The site has no search
+            page, and the CSP (form-action 'self') forbids sending the form to
+            an outside search engine, so the box is replaced by direct links
+            to the free tools. */}
+        <nav aria-label="Free engineering tools" className="mb-8">
+          <p className="text-gray-500 mb-4">Free engineering tools:</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            {tools.map((t) => (
+              <Link
+                key={t.href}
+                href={t.href}
+                className="px-4 py-2 bg-gray-900 border border-gray-800 rounded-lg hover:border-orange-500 hover:bg-orange-500/10 transition-all"
+              >
+                {t.name}
+              </Link>
+            ))}
+          </div>
+        </nav>
 
         {/* Popular Pages */}
         <div className="mb-8">

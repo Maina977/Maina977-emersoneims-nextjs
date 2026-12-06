@@ -341,7 +341,7 @@ function IndustryLeadingTrustInner() {
           <div className="inline-flex flex-col sm:flex-row gap-4 p-8 rounded-2xl bg-gradient-to-r from-amber-500/10 via-cyan-500/10 to-amber-500/10 border border-amber-500/30">
             <div className="text-left">
               <h4 className="text-xl font-bold text-white mb-1">Ready to Power Your Project?</h4>
-              <p className="text-gray-400 text-sm">Get expert consultation from our certified engineers</p>
+              <p className="text-gray-400 text-sm">Get expert consultation from our registered engineers</p>
             </div>
             <div className="flex gap-3">
               <Link

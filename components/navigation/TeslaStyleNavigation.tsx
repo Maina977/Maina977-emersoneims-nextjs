@@ -65,7 +65,7 @@ const MEGA_MENUS = {
         items: [
           { href: '/case-studies', label: 'Case Studies', icon: '📈', desc: 'Projects we have delivered' },
           { href: '/gallery', label: 'Gallery', icon: '📷', desc: 'Site and workshop photography' },
-          { href: '/certification', label: 'Training & Certification', icon: '🎓', desc: 'Technical training programmes' },
+          { href: '/certification', label: 'Operator Training', icon: '🎓', desc: 'Training at handover and on site' },
           { href: '/faq', label: 'FAQ', icon: '❓', desc: 'Common questions answered' },
         ],
       },
@@ -305,15 +305,14 @@ const MEGA_MENUS = {
           { href: '/technical-bible', label: 'Technical Bible', icon: '📖', desc: 'Deep reference' },
           { href: '/resources', label: 'Learning Hub', icon: '🎓', desc: 'All resources' },
           { href: '/faq', label: 'FAQ', icon: '❓', desc: 'Quick answers' },
-          { href: '/certification', label: 'Certification Program', icon: '🏆', desc: '3-tier training', badge: 'NEW' },
+          { href: '/certification', label: 'Operator Training', icon: '🏆', desc: 'Handover and on-site training' },
         ],
       },
       {
-        title: 'Video & Podcast',
+        title: 'Media',
         items: [
-          { href: '/videos/youtube-episodes', label: 'YouTube Episodes', icon: '📺', desc: 'Technical deep dives', badge: 'NEW' },
-          { href: '/podcasts/episodes', label: 'Power Infrastructure Podcast', icon: '🎙️', desc: 'Industry conversations', badge: 'NEW' },
-          { href: '/media', label: 'Media Hub', icon: '🎬', desc: 'All video content' },
+          // Site truth audit 2026-12-06: the YouTube channel and podcast entries pointed at media that does not exist.
+          { href: '/media', label: 'Media & Social', icon: '🎬', desc: 'Facebook, Instagram, TikTok' },
         ],
       },
       {
@@ -340,7 +339,7 @@ const MEGA_MENUS = {
         title: 'Careers',
         items: [
           { href: '/careers', label: 'Careers', icon: '💼', desc: 'Join the team' },
-          { href: '/certification', label: 'Professional Training', icon: '📚', desc: 'Get certified' },
+          { href: '/certification', label: 'Operator Training', icon: '📚', desc: 'Training for your team' },
         ],
       },
     ],

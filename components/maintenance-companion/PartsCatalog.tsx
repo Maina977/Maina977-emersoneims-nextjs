@@ -86,9 +86,9 @@ export default function PartsCatalog({ initialPartNumber }: PartsCatalogProps) {
           {/* Quick Info */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div className="bg-slate-800/50 rounded-lg p-3">
-              <span className="text-slate-500 text-xs block mb-1">Price Range</span>
-              <span className="text-white font-mono">
-                KES {part.priceRange.min.toLocaleString()} - {part.priceRange.max.toLocaleString()}
+              <span className="text-slate-500 text-xs block mb-1">Price</span>
+              <span className="text-white">
+                On quotation
               </span>
             </div>
             <div className="bg-slate-800/50 rounded-lg p-3">
@@ -226,10 +226,11 @@ export default function PartsCatalog({ initialPartNumber }: PartsCatalogProps) {
           Parts Catalog
         </h2>
         <p className="text-slate-400 mb-2">
-          Find genuine and aftermarket parts with pricing and availability
+          Common generator parts: what they do, which sets use them, and how often they are replaced
         </p>
         <p className="text-cyan-400 text-sm">
-          <span className="text-amber-400 font-bold">1,560+ parts</span> in database • Prices in Kenya Shillings (KES)
+          {/* Site truth audit 2026-12-06: said "1,560+ parts in database" over a 27-part list, with unsourced KES ranges. */}
+          <span className="text-amber-400 font-bold">{partsDatabase.length} common parts</span> here • Price and availability confirmed on your quotation
         </p>
         <a
           href="/generators/spare-parts"
@@ -369,9 +370,9 @@ export default function PartsCatalog({ initialPartNumber }: PartsCatalogProps) {
 
               <div className="flex items-center justify-between pt-3 border-t border-slate-700/50">
                 <div>
-                  <span className="text-slate-500 text-xs block">Price Range</span>
-                  <span className="text-amber-400 font-mono text-sm">
-                    KES {part.priceRange.min.toLocaleString()}+
+                  <span className="text-slate-500 text-xs block">Price</span>
+                  <span className="text-amber-400 text-sm">
+                    On quotation
                   </span>
                 </div>
                 <span
@@ -406,13 +407,13 @@ export default function PartsCatalog({ initialPartNumber }: PartsCatalogProps) {
             Try: oil filter, fuel filter, water pump, thermostat, starter, AVR, injector
           </p>
           <p className="text-amber-400 text-sm mb-4">
-            Our full catalog has <span className="font-bold">1,560+ parts</span> - search there for more options!
+            Our full catalogue, counted by category, is on the spare parts page - search there for more options.
           </p>
           <a
             href="/generators/spare-parts"
             className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white rounded-xl font-medium transition-all shadow-lg shadow-cyan-500/20"
           >
-            <span>Search Full 1,560+ Parts Catalog</span>
+            <span>Search the Full Parts Catalogue</span>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
@@ -424,13 +425,13 @@ export default function PartsCatalog({ initialPartNumber }: PartsCatalogProps) {
       {filteredParts.length > 0 && (
         <div className="text-center pt-6 border-t border-slate-700/50">
           <p className="text-slate-400 text-sm mb-3">
-            Quick search showing {filteredParts.length} common parts • <span className="text-amber-400">Full catalog: 1,560+ parts</span>
+            Quick search showing {filteredParts.length} common parts • <span className="text-amber-400">Full catalogue on the spare parts page</span>
           </p>
           <a
             href="/generators/spare-parts"
             className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white rounded-xl font-medium transition-all shadow-lg shadow-cyan-500/20"
           >
-            <span>Browse Complete 1,560+ Parts Catalog</span>
+            <span>Browse the Full Parts Catalogue</span>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>

@@ -395,7 +395,7 @@ export default async function IndustryPage({ params }: Props) {
             Ready to Eliminate Power Problems?
           </h2>
           <p className="text-xl text-slate-300 mb-8">
-            Get a FREE power assessment for your {industry.name.toLowerCase()} facility.
+            Request a power assessment for your {industry.name.toLowerCase()} facility. Written quotations are free; see our site-survey policy for the survey fee.
             No obligation, no pressure - just expert advice.
           </p>
 
@@ -433,9 +433,8 @@ export default async function IndustryPage({ params }: Props) {
 
           <h3>Why {industry.name} Need Reliable Backup Power</h3>
           <p>
-            With {industry.marketSize} across Kenya, the {industry.name.toLowerCase()} sector
-            faces unique challenges when it comes to power reliability. Kenya Power's frequent
-            outages can cause:
+            The {industry.name.toLowerCase()} sector in Kenya ({industry.marketSize}) faces its
+            own power reliability problems. When the grid supply fails, the result can be:
           </p>
           <ul>
             {industry.painPoints.slice(0, 3).map((pain, i) => (

@@ -333,7 +333,7 @@ const GALLERY_DATA = {
       description: 'Structural steel fabrication for industrial canopies, platforms, and supports.',
       image: '/images/structural-steel-work.png',
       year: 2024,
-      highlights: ['Structural Grade', 'Engineering Certified', 'Installation', 'Galvanized']
+      highlights: ['Structural Grade', 'Engineer-designed', 'Installation', 'Galvanized']
     },
     {
       id: 32,
@@ -343,7 +343,7 @@ const GALLERY_DATA = {
       description: 'Custom industrial incinerator fabrication for waste management facilities.',
       image: '/images/industrial-incinerator.png',
       year: 2024,
-      highlights: ['NEMA Compliant', 'Emission Control', 'High Temperature', 'Refractory Lined']
+      highlights: ['Designed to NEMA emission limits', 'Emission Control', 'High Temperature', 'Refractory Lined']
     },
     {
       id: 33,
@@ -445,7 +445,7 @@ const GALLERY_DATA = {
       description: 'Wastewater treatment and management system for commercial facility.',
       image: '/images/waste-management-system.png',
       year: 2024,
-      highlights: ['Wastewater Treatment', 'NEMA Compliant', 'Recycling', 'Monitoring']
+      highlights: ['Wastewater Treatment', 'Designed to NEMA emission limits', 'Recycling', 'Monitoring']
     },
     // ========== MORE GENERATOR PROJECTS FROM IMG FILES ==========
     {
@@ -685,8 +685,8 @@ export default function GalleryPage() {
               <div className="text-gray-400">Counties Served</div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-green-400 mb-2">98%</div>
-              <div className="text-gray-400">Client Satisfaction</div>
+              <div className="text-4xl font-bold text-green-400 mb-2">24/7</div>
+              <div className="text-gray-400">Emergency Support</div>
             </div>
             <div>
               {/* "15+ years" was not true — operating since 2011 (verified Google Business Profile, owner-confirmed 15 years 2026-10-20). */}

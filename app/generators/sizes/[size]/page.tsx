@@ -379,6 +379,11 @@ export default async function GeneratorSizePage({ params }: Props) {
             <Link href="/pricing/generator-prices-kenya" className="eims-card px-5 py-3 text-sm text-white/80 hover:text-white">
               All generator prices →
             </Link>
+            {/* 2026-12-06 (from Change Set D, 8fbba4c5, never shipped): the used alternative to a new set of this
+                size. D's "warranty terms per unit" wording is dropped: every generator sold carries 2 years (owner). */}
+            <Link href="/generators/used" className="eims-card px-5 py-3 text-sm text-white/80 hover:text-white">
+              Used generators →
+            </Link>
             <Link href="/generators/spare-parts" className="eims-card px-5 py-3 text-sm text-white/80 hover:text-white">
               Spare parts →
             </Link>

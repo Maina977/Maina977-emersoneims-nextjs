@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Mining Power Solutions Africa',
-  description: 'Industrial power for African mining operations. Gold, diamonds, cobalt, lithium extraction. Generators, UPS, solar, remote monitoring. 99.5% SLA. KES 50M-500M per site. Call +254768860665.',
+  description: 'Industrial power for African mining operations. Gold, diamonds, cobalt, lithium extraction. Generators, UPS, solar, remote monitoring. 99.5% uptime on systems we maintain. Call +254768860665.',
   alternates: {
     canonical: 'https://www.emersoneims.com/africa/mining',
   },
@@ -18,11 +18,11 @@ export default function MiningPage() {
             <span className="text-white">Mining Power</span>
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-600">
-              99.5% Uptime Guarantee
+              Power That Keeps Mines Running
             </span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            African mining operations generate KES 5 trillion annually. Every minute of downtime costs millions in lost extraction, processing delays, and export deadlines missed. We keep mines running through any power challenge.
+            On a mine, a power failure stops extraction and processing and can put ventilation and pumping at risk. We size, supply and maintain the generators, UPS and solar hybrids that keep the site running, with 99.5% uptime on the systems we maintain.
           </p>
         </div>
       </section>
@@ -30,33 +30,13 @@ export default function MiningPage() {
       {/* The Opportunity */}
       <section className="py-20 px-4 bg-slate-900/30">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Africa's Mining Powerhouse</h2>
-
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            <div className="p-6 bg-gradient-to-br from-yellow-900/30 to-orange-900/30 border border-yellow-500/30 rounded-lg">
-              <div className="text-3xl mb-2">🏆</div>
-              <p className="text-sm text-gray-400 font-bold mb-2">GLOBAL SHARE</p>
-              <p className="text-2xl font-bold text-yellow-400">30%</p>
-              <p className="text-xs text-gray-300">of world's minerals mined in Africa</p>
-            </div>
-
-            <div className="p-6 bg-gradient-to-br from-yellow-900/30 to-orange-900/30 border border-yellow-500/30 rounded-lg">
-              <div className="text-3xl mb-2">💰</div>
-              <p className="text-sm text-gray-400 font-bold mb-2">ANNUAL VALUE</p>
-              <p className="text-2xl font-bold text-yellow-400">KES 5T+</p>
-              <p className="text-xs text-gray-300">total mining sector revenue</p>
-            </div>
-
-            <div className="p-6 bg-gradient-to-br from-yellow-900/30 to-orange-900/30 border border-yellow-500/30 rounded-lg">
-              <div className="text-3xl mb-2">⚡</div>
-              <p className="text-sm text-gray-400 font-bold mb-2">PER-SITE OPPORTUNITY</p>
-              <p className="text-2xl font-bold text-yellow-400">KES 50M-500M</p>
-              <p className="text-xs text-gray-300">single mine power infrastructure</p>
-            </div>
-          </div>
+          {/* Site truth audit 2026-12-06: "30% of world's minerals", "KES 5T+", "KES 50M-500M per site", outage
+              counts, KES loss figures, kVA bands and ROI months ("3-4 month ROI", "zero-loss guarantee") had no
+              source; removed. Savings are modelled per site before the client commits. */}
+          <h2 className="text-4xl font-bold mb-12 text-center">How a Mine Power System Is Sized</h2>
 
           <p className="text-center text-gray-300 text-lg">
-            Every African country with mineral wealth is desperately seeking reliable power solutions. The opportunity is continent-wide and enormous.
+            We start from your load schedule: crushers, mills, pumps, ventilation, camp and workshop. Large motor starts set the generator size as much as running load does, so we check the voltage dip on every big start before choosing sets.
           </p>
         </div>
       </section>
@@ -71,34 +51,34 @@ export default function MiningPage() {
               {
                 type: 'Gold Mining',
                 locations: 'South Africa, Ghana, Mali, Tanzania, Zimbabwe',
-                power: '500-2000 kVA (24/7 continuous)',
-                challenges: '20+ outages/month typical in rural areas, processing halts cost KES 500K/hour',
-                solution: 'Dual 1000 kVA generators + solar canopy + remote monitoring',
-                roi: '60-70% fuel savings + downtime prevention = 18-24 month ROI',
+                power: 'Prime-rated, 24/7 continuous',
+                challenges: 'Weak or absent grid; processing halts when power stops',
+                solution: 'Paralleled generator sets + solar hybrid where it pays + remote monitoring',
+                roi: 'Fuel saving and payback modelled from your load profile before you commit',
               },
               {
                 type: 'Diamond Mining',
                 locations: 'Botswana, DRC, South Africa',
-                power: '300-1500 kVA (variable shift operations)',
-                challenges: 'Processing equipment requires stable power, surge damage = KES 5M+ per incident',
+                power: 'Variable with shift operations',
+                challenges: 'Processing equipment needs stable voltage; surges damage electronics',
                 solution: 'UPS + stabilized generator + harmonic filtering',
-                roi: '40% energy optimization + equipment protection = 2-year ROI',
+                roi: 'Fuel saving and payback modelled from your load profile before you commit',
               },
               {
                 type: 'Cobalt & Copper',
-                locations: 'DRC (world\'s largest), Zambia, Zimbabwe',
-                power: '1000-3000 kVA (intensive refining)',
-                challenges: 'Refining requires uninterrupted power, cold chain for ore preservation',
-                solution: 'Tri-redundant generator system + solar hybrid + predictive maintenance',
-                roi: '55% fuel cost reduction + KES 100M+ production protection = 3-4 month ROI',
+                locations: 'DRC, Zambia, Zimbabwe',
+                power: 'High continuous load for processing',
+                challenges: 'Processing and electrowinning need uninterrupted power',
+                solution: 'Redundant (N+1) generator plant + solar hybrid + planned maintenance',
+                roi: 'Fuel saving and payback modelled from your load profile before you commit',
               },
               {
                 type: 'Lithium & Rare Earths',
                 locations: 'DRC, Zimbabwe (emerging deposits)',
-                power: '200-1000 kVA (specialized extraction)',
-                challenges: 'New technologies require precision power, no room for fluctuations',
-                solution: 'Industrial-grade UPS + generator + AI monitoring',
-                roi: '50% energy savings + zero-loss guarantee = 6-9 month ROI',
+                power: 'Sized from the plant load',
+                challenges: 'Process control equipment is sensitive to voltage fluctuations',
+                solution: 'Industrial UPS + generator + remote monitoring',
+                roi: 'Fuel saving and payback modelled from your load profile before you commit',
               },
             ].map((mine, idx) => (
               <div key={idx} className="p-8 bg-gradient-to-r from-slate-800/50 to-slate-900/50 border border-yellow-500/20 rounded-lg">
@@ -127,7 +107,7 @@ export default function MiningPage() {
                       <p className="text-sm text-gray-300">{mine.solution}</p>
                     </div>
                     <div className="bg-green-900/20 border border-green-500/30 p-4 rounded">
-                      <p className="text-xs text-green-400 font-bold mb-1">ROI PROJECTION</p>
+                      <p className="text-xs text-green-400 font-bold mb-1">COST CASE</p>
                       <p className="text-sm text-green-300">{mine.roi}</p>
                     </div>
                   </div>
@@ -148,27 +128,27 @@ export default function MiningPage() {
             {[
               {
                 service: 'Heavy-Duty Generators',
-                features: '500-3000 kVA, 24/7 continuous rated, mining-grade construction',
+                features: 'New VOLTKA sets up to 3000 kVA each, prime-rated for continuous running, paralleled for larger plants',
               },
               {
                 service: 'Industrial UPS Systems',
-                features: 'Multi-megawatt capacity, zero-transfer protection, mining-grade isolation',
+                features: 'Online double-conversion UPS (no transfer break) for control and safety systems',
               },
               {
                 service: 'Solar Hybrid Systems',
-                features: '30-60% energy cost reduction, renewable integration, battery storage',
+                features: 'Solar and battery with the generator; fuel saving modelled for your site',
               },
               {
                 service: 'Remote Monitoring',
-                features: 'Real-time fuel, generator hours, temperature, predictive alerts via satellite',
+                features: 'Fuel level, run hours, temperatures and alarms sent to your team where the site has a data link',
               },
               {
                 service: 'Fuel Logistics',
-                features: 'Bulk tank management, auto-delivery, consumption tracking, cost optimization',
+                features: 'Bulk tank management, consumption tracking and delivery planning',
               },
               {
-                service: '99.5% SLA Support',
-                features: '24/7 emergency response, mobile workshop, genuine parts, predictive maintenance',
+                service: 'Maintenance & Support',
+                features: '24/7 emergency response, 99.5% uptime on systems we maintain, planned maintenance',
               },
             ].map((item, idx) => (
               <div key={idx} className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-yellow-500/20 rounded-lg">

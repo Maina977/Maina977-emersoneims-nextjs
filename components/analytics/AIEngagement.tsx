@@ -171,9 +171,9 @@ export default function AIEngagement() {
       },
       high_engagement: {
         type: 'consultation',
-        title: 'Free Energy Consultation',
-        message: 'You seem interested! Book a free consultation with our energy experts.',
-        cta: 'Book Free Consultation',
+        title: 'Talk to an Engineer',
+        message: 'Phone and WhatsApp advice from our engineers is free.',
+        cta: 'Talk to an Engineer',
         priority: 'high',
       },
       form_abandonment: {

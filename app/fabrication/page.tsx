@@ -363,9 +363,10 @@ export default function FabricationPage() {
               // Site truth audit 2026-12-06: NEMA (Kenya) licenses projects and incinerators; it does not certify fabricators, and no NEMA document is on file. Timelines: confirmed per quotation, never a fixed number of days.
               { icon: '✓', title: 'NEMA Requirements', desc: 'Noise and emission limits checked at design stage' },
               { icon: '⚡', title: 'Agreed Timeline', desc: 'Delivery date confirmed in your quotation' },
-              { icon: '🛡️', title: 'Warranty', desc: '12 months on all fabrication' },
+              // Site truth audit 2026-12-06: '12 months on all fabrication' and 'Best rates in Kenya' were not owner-confirmed.
+              { icon: '🛡️', title: 'Warranty', desc: 'Fabrication warranty stated on your quotation' },
               { icon: '🚚', title: 'Installation', desc: 'Complete installation service' },
-              { icon: '💰', title: 'Competitive', desc: 'Best rates in Kenya' }
+              { icon: '💰', title: 'Itemised Quotation', desc: 'Materials, labour and finish priced line by line' }
             ].map((feature, index) => (
               <motion.div
                 key={feature.title}

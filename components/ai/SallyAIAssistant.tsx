@@ -12,7 +12,7 @@ import Image from 'next/image';
  * Provides accurate, helpful information about:
  * - 9 Core Services
  * - manufacturer-curated fault codes
- * - 1,560+ Spare Parts Catalog
+ * - Spare parts catalogue (counted at /generators/spare-parts)
  * - Pricing Guidance
  * - Technical Support
  *
@@ -43,13 +43,20 @@ interface UserProfile {
 }
 
 // COMPREHENSIVE SERVICE KNOWLEDGE BASE
+// Site truth audit 2026-12-06: this assistant is mounted site-wide, and what it says reads as a commitment.
+// Corrected to owner-confirmed terms: 6 months on repairs, services and rewinding; 2 years on every generator sold;
+// under 4 h response in the Nairobi metro; cost and turnaround confirmed before work starts (no fixed days); new
+// sets are VOLTKA 10-3000 kVA. Removed unsourced: 2 h response, same-day Kenya-wide, 12-month repair and rewind
+// warranties, 24-72 h turnaround, 0.5-500 HP, "1,560+ parts", same-day/next-day delivery, 500 m drilling,
+// "NEMA & WHO compliant", 50-1000 kg/hr.
 const SERVICE_KNOWLEDGE = {
   generators: {
     name: 'Generator Services',
     description: 'Complete generator solutions - sales, installation, repairs, and maintenance for industrial, commercial, and residential power systems.',
     brands: ['Cummins', 'Caterpillar', 'Perkins', 'FG Wilson', 'Kohler', 'SDMO', 'Volvo Penta', 'MTU', 'Deutz', 'John Deere', 'Generac', 'Doosan'],
     services: [
-      'New generator sales (5kVA - 3000kVA)',
+      'New VOLTKA generator sales (10kVA - 3000kVA)',
+      'Quality used generators (2-year warranty)',
       'Generator installation & commissioning',
       'Preventive maintenance programs',
       'Emergency repair services (24/7)',
@@ -59,8 +66,8 @@ const SERVICE_KNOWLEDGE = {
       'Generator rentals (short & long term)',
     ],
     errorCodes: 'manufacturer-curated fault codes across 11 generator brands',
-    responseTime: 'Within 2 hours in Nairobi, same-day across Kenya',
-    warranty: '12-month warranty on all repairs',
+    responseTime: 'Under 4 hours in the Nairobi metro; elsewhere as written in your service contract',
+    warranty: '2 years on every generator we sell (new and used); 6 months on repairs and services',
   },
   solar: {
     name: 'Solar Power Systems',
@@ -77,7 +84,7 @@ const SERVICE_KNOWLEDGE = {
     ],
     brands: ['Jinko Solar', 'Longi', 'Canadian Solar', 'Trina Solar', 'JA Solar'],
     inverterBrands: ['SMA', 'Fronius', 'Growatt', 'Victron', 'Deye'],
-    warranty: '25-year panel performance warranty',
+    warranty: 'Panel and inverter warranties as stated by each manufacturer (tier-1 panels typically carry a 25-year performance warranty)',
     // No financing field: we are not a lender and offer no payment plans.
     // Stating otherwise here is worse than elsewhere, because the assistant
     // says it to an enquirer in conversation, where it reads as a commitment.
@@ -95,14 +102,14 @@ const SERVICE_KNOWLEDGE = {
       'Insulation testing',
       'VFD compatibility upgrades',
     ],
-    capacity: 'Motors from 0.5HP to 500HP',
-    turnaround: '24-72 hours for standard jobs',
-    warranty: '12-month warranty on rewound motors',
+    capacity: 'Send the nameplate details and we confirm whether we can rewind it',
+    turnaround: 'Cost and turnaround confirmed in writing before work starts',
+    warranty: '6 months on rewinding',
   },
   'spare-parts': {
     name: 'Genuine Spare Parts',
     description: 'Comprehensive inventory of genuine and OEM-quality spare parts for all major generator brands.',
-    partsCount: '1,560+ parts in our catalog',
+    partsCount: 'Full catalogue, counted by category, at /generators/spare-parts',
     categories: [
       'Filters (oil, fuel, air)',
       'Belts & hoses',
@@ -113,7 +120,7 @@ const SERVICE_KNOWLEDGE = {
       'Engine parts',
       'Control panels & modules',
     ],
-    delivery: 'Same-day delivery in Nairobi, next-day across Kenya',
+    delivery: 'Delivery time confirmed with the quotation',
     warranty: 'Genuine OEM parts with manufacturer warranty',
   },
   ups: {
@@ -154,7 +161,7 @@ const SERVICE_KNOWLEDGE = {
       'Tank installation',
       'Pump repairs & maintenance',
     ],
-    depth: 'Drilling up to 500m depth',
+    depth: 'Drilling depth set by the hydrogeological survey',
     pumpBrands: ['Grundfos', 'Pedrollo', 'Dayliff', 'Lorentz'],
   },
   incinerators: {
@@ -167,8 +174,8 @@ const SERVICE_KNOWLEDGE = {
       'Emission control systems',
       'Ash handling systems',
     ],
-    compliance: 'NEMA & WHO compliant systems',
-    capacity: 'From 50kg/hr to 1000kg/hr',
+    compliance: 'Designed to NEMA emission limits (WHO guidance informs medical waste handling)',
+    capacity: 'Sized to your waste stream',
   },
   fabrication: {
     name: 'Steel Fabrication',
@@ -421,7 +428,7 @@ export default function SallyAIAssistant() {
         `- Generator breakdowns\n` +
         `- Power outages\n` +
         `- Urgent repairs\n\n` +
-        `Response time: Within 2 hours in Nairobi, same-day across Kenya.`,
+        `Response time: under 4 hours in the Nairobi metro; elsewhere as agreed in your service contract.`,
         [
           { label: '📞 Call Emergency Line', action: 'call' },
           { label: '💬 WhatsApp Urgent', action: 'whatsapp' },
@@ -445,7 +452,7 @@ export default function SallyAIAssistant() {
       );
     } else if (lowerQuestion.includes('parts') || lowerQuestion.includes('spare')) {
       sendSallyMessage(
-        `${name}, we stock 1,560+ genuine spare parts!\n\n` +
+        `${name}, our spare-parts catalogue (counted by category at /generators/spare-parts) covers genuine and OEM-quality parts. Availability and price are confirmed on your quotation.\n\n` +
         `**Parts Categories:**\n` +
         `- Filters (oil, fuel, air, water)\n` +
         `- Belts, hoses & gaskets\n` +

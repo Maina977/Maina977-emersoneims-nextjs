@@ -21,7 +21,7 @@ export default function TelecomSolutionsPage() {
       <section className="py-20 px-4 bg-gradient-to-b from-slate-900 to-black">
         <div className="max-w-6xl mx-auto">
           <h1 className="text-5xl font-bold mb-6">Telecom Network Power Solutions</h1>
-          <p className="text-xl text-gray-300">Mission-critical backup power for towers, switching centers, and data facilities. 99.9% uptime guarantee. Nationwide coverage.</p>
+          <p className="text-xl text-gray-300">Backup power for towers, switching centres and data facilities, with 99.5% uptime on the systems we maintain. All 47 counties.</p>
         </div>
       </section>
 
@@ -95,7 +95,7 @@ export default function TelecomSolutionsPage() {
                 <li>✓ Automatic Transfer Switch for seamless failover</li>
                 <li>✓ Diesel generator for extended outages</li>
                 <li>✓ Remote monitoring via SMS/email alerts</li>
-                <li><strong>Typical Cost:</strong> KES 800K - 2M per tower</li>
+                <li><strong>Price:</strong> on a written quotation for your sites</li>
               </ul>
             </div>
 
@@ -104,7 +104,7 @@ export default function TelecomSolutionsPage() {
                 <div className="text-4xl">🏢</div>
                 <div>
                   <h3 className="text-2xl font-bold text-cyan-400">Switching Centers & Exchanges</h3>
-                  <p className="text-gray-300 text-sm">Central equipment hubs requiring 99.99% uptime with redundant power.</p>
+                  <p className="text-gray-300 text-sm">Central equipment hubs that need redundant power with no single point of failure.</p>
                 </div>
               </div>
               <ul className="space-y-2 text-gray-300 text-sm ml-16">
@@ -112,7 +112,7 @@ export default function TelecomSolutionsPage() {
                 <li>✓ UPS systems for equipment protection (30-100kVA)</li>
                 <li>✓ Distribution boards with redundant circuits</li>
                 <li>✓ Real-time monitoring and predictive maintenance</li>
-                <li><strong>Typical Cost:</strong> KES 5M - 15M per facility</li>
+                <li><strong>Price:</strong> on a written quotation for your facility</li>
               </ul>
             </div>
 
@@ -129,7 +129,7 @@ export default function TelecomSolutionsPage() {
                 <li>✓ Module UPS systems (500kVA-5MW)</li>
                 <li>✓ Emergency lighting and environmental control backup</li>
                 <li>✓ Fuel supply contracts for continuous operation</li>
-                <li><strong>Typical Cost:</strong> KES 10M - 50M+ for complete facility</li>
+                <li><strong>Price:</strong> on a written quotation for your facility</li>
               </ul>
             </div>
 
@@ -146,7 +146,7 @@ export default function TelecomSolutionsPage() {
                 <li>✓ UPS systems protecting phone systems</li>
                 <li>✓ Emergency lighting for safe evacuation</li>
                 <li>✓ Generator backup for extended outages</li>
-                <li><strong>Typical Cost:</strong> KES 2M - 5M per facility</li>
+                <li><strong>Price:</strong> on a written quotation for your facility</li>
               </ul>
             </div>
           </div>
@@ -178,13 +178,13 @@ export default function TelecomSolutionsPage() {
                   <li>✓ Preventive maintenance programs</li>
                   <li>✓ Equipment supply and upgrades</li>
                   <li>✓ Performance monitoring</li>
-                  <li>✓ SLA enforcement with guaranteed uptime</li>
+                  <li>✓ Response times and uptime terms written into the contract</li>
                 </ul>
               </div>
             </div>
 
             <div className="mt-8 p-6 bg-cyan-500/10 border border-cyan-500/30 rounded">
-              <p className="text-cyan-400 font-bold mb-2">Telecom Industry Partnership</p>
+              <p className="text-cyan-400 font-bold mb-2">Built for Telecom Requirements</p>
               <p className="text-gray-300 text-sm">We understand SLA requirements and regulatory compliance. Our solutions are designed specifically for telecom industry needs.</p>
             </div>
           </div>
@@ -201,7 +201,7 @@ export default function TelecomSolutionsPage() {
               <ul className="space-y-3 text-gray-300">
                 <li className="flex gap-3">
                   <span className="text-cyan-400 font-bold">✓</span>
-                  <span>10+ years of telecom infrastructure power</span>
+                  <span>15 years in generators and power systems</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-cyan-400 font-bold">✓</span>
@@ -235,7 +235,7 @@ export default function TelecomSolutionsPage() {
                 </li>
                 <li className="flex gap-3">
                   <span className="text-emerald-400 font-bold">✓</span>
-                  <span>99.9%+ uptime guarantee</span>
+                  <span>99.5% uptime on systems we maintain</span>
                 </li>
               </ul>
             </div>

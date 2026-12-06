@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Africa Power Infrastructure',
-  description: 'Powering Africa\'s growth. Mining operations, oil & gas exploration, utility backup systems, infrastructure development. 10+ countries, 99.5%+ uptime guaranteed. Call +254768860665.',
+  description: 'Powering Africa\'s growth. Mining operations, oil & gas exploration, utility backup systems, infrastructure development. 10+ countries, 99.5% uptime. Call +254768860665.',
   alternates: {
     canonical: 'https://www.emersoneims.com/africa',
   },
@@ -23,7 +23,7 @@ export default function AfricaPage() {
             </span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Africa's infrastructure boom demands world-class power solutions. From mines in the Sahara to oil platforms offshore, from mega-dams to 5G rollouts — EmersonEIMS powers the continent's growth with 99.5%+ uptime guarantee.
+            Mines, oil and gas sites, utilities, construction projects and telecom networks all need power that keeps running when the grid does not. We supply, install and maintain generators, UPS and solar systems in more than ten African countries, with 99.5% uptime on the systems we maintain.
           </p>
         </div>
       </section>
@@ -31,37 +31,40 @@ export default function AfricaPage() {
       {/* Africa Opportunity */}
       <section className="py-20 px-4 bg-slate-900/30">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Africa's Infrastructure Boom</h2>
+          {/* Site truth audit 2026-12-06: this section quoted unsourced market sizes ("30% of world's minerals",
+              "KES 5T+", "KES 50M-500M contract value per site", "Massive TAM = massive opportunity") written as an
+              investor pitch. Replaced with what each sector needs from a power system. */}
+          <h2 className="text-4xl font-bold mb-12 text-center">What African Operations Need From Power</h2>
 
           <div className="grid md:grid-cols-3 gap-6">
             <div className="p-6 bg-gradient-to-br from-yellow-900/30 to-orange-900/30 border border-yellow-500/30 rounded-lg">
               <div className="text-4xl mb-4">⛏️</div>
-              <h3 className="text-xl font-bold text-yellow-400 mb-3">Mining Dominance</h3>
-              <p className="text-gray-300">Africa produces 30% of world's minerals. Gold, diamonds, cobalt, lithium operations need 99.5%+ uptime. KES 50M-500M contract value per site.</p>
+              <h3 className="text-xl font-bold text-yellow-400 mb-3">Mining</h3>
+              <p className="text-gray-300">Remote sites, large motor loads and processing plants that cannot stop mid-batch. Gold, diamonds, cobalt, lithium and copper operations run on site power or on weak grid connections.</p>
             </div>
 
             <div className="p-6 bg-gradient-to-br from-yellow-900/30 to-orange-900/30 border border-yellow-500/30 rounded-lg">
               <div className="text-4xl mb-4">🛢️</div>
               <h3 className="text-xl font-bold text-yellow-400 mb-3">Oil & Gas Growth</h3>
-              <p className="text-gray-300">New fields in Kenya, Mozambique, Tanzania. Exploration rigs, processing plants, export infrastructure. KES 100M-1B contracts per project.</p>
+              <p className="text-gray-300">Exploration camps, processing plants and export terminals in Kenya, Mozambique, Tanzania and beyond, often far from any grid.</p>
             </div>
 
             <div className="p-6 bg-gradient-to-br from-yellow-900/30 to-orange-900/30 border border-yellow-500/30 rounded-lg">
               <div className="text-4xl mb-4">⚡</div>
-              <h3 className="text-xl font-bold text-yellow-400 mb-3">Energy Crisis</h3>
-              <p className="text-gray-300">Africa's power deficit = KES 5T+ annual economic loss. Governments, utilities, industries all need backup. Massive TAM = massive opportunity.</p>
+              <h3 className="text-xl font-bold text-yellow-400 mb-3">Unreliable Grids</h3>
+              <p className="text-gray-300">Outages and voltage swings are common in many grids on the continent. Water works, hospitals, factories and offices need standby power and clean supply for sensitive equipment.</p>
             </div>
           </div>
 
           <div className="mt-12 p-8 bg-gradient-to-r from-slate-800/50 to-slate-900/50 border border-yellow-500/20 rounded-lg">
-            <h3 className="text-2xl font-bold text-yellow-400 mb-4">Why Africa Matters</h3>
+            <h3 className="text-2xl font-bold text-yellow-400 mb-4">How We Work Outside Kenya</h3>
             <ul className="grid md:grid-cols-2 gap-4 text-gray-300">
-              <li>✓ 1.4 billion people (fastest growing continent)</li>
-              <li>✓ 54 countries = 54 markets to penetrate</li>
-              <li>✓ Mining sector = KES 5T+ annual value</li>
-              <li>✓ Oil & gas = KES 2T+ annual discoveries</li>
-              <li>✓ Infrastructure = KES 1T+ annual government spend</li>
-              <li>✓ Power deficit = KES 50B+ annual losses to industry</li>
+              <li>✓ Engineers travel from our Kenya base for surveys, installation and commissioning</li>
+              <li>✓ Systems sized from your load schedule and site conditions</li>
+              <li>✓ Response time agreed in writing before the contract starts</li>
+              <li>✓ Parts and fuel logistics planned for the site</li>
+              <li>✓ Remote monitoring where the site has a data connection</li>
+              <li>✓ Price and delivery confirmed on a written quotation</li>
             </ul>
           </div>
         </div>
@@ -78,42 +81,42 @@ export default function AfricaPage() {
                 icon: '⛏️',
                 title: 'Mining & Extraction',
                 desc: 'Gold, diamonds, cobalt, lithium, copper',
-                value: 'KES 50M-500M per site',
+                value: 'Prime-rated sets, motor-start sizing, fuel logistics',
                 regions: 'South Africa, DRC, Ghana, Mali, Zambia, Zimbabwe',
               },
               {
                 icon: '🛢️',
                 title: 'Oil & Gas',
                 desc: 'Exploration, production, processing, export',
-                value: 'KES 100M-1B per project',
+                value: 'Mobile and permanent sets, UPS for control systems',
                 regions: 'Kenya, Nigeria, Angola, Mozambique, Sudan',
               },
               {
                 icon: '⚡',
                 title: 'Utilities & Power',
                 desc: 'Water treatment, substations, renewable integration',
-                value: 'KES 500M-5B per grid system',
-                regions: 'All 54 countries (primary buyer)',
+                value: 'Standby power for pumping and substation control',
+                regions: 'National and county utilities, water companies',
               },
               {
                 icon: '🏗️',
                 title: 'Infrastructure',
                 desc: 'Roads, dams, ports, airports, telecom towers',
-                value: 'KES 200M-2B per project',
-                regions: 'Pan-Africa (Chinese belt-and-road focus)',
+                value: 'Construction-phase and permanent power',
+                regions: 'Road, port, rail and tower projects across the continent',
               },
               {
                 icon: '🥬',
                 title: 'Agro-Industrial',
                 desc: 'Coffee, cocoa, tea mills, grain storage, export',
-                value: 'KES 50M-200M per facility',
+                value: 'Cold rooms, dryers, mills and pack-houses',
                 regions: 'West Africa (Ghana, Ivory Coast), East Africa',
               },
               {
                 icon: '🏭',
                 title: 'Manufacturing',
                 desc: 'Textiles, steel, chemicals, food processing',
-                value: 'KES 20M-500M per plant',
+                value: 'Standby power, power factor and voltage quality',
                 regions: 'South Africa, Egypt, Kenya, Nigeria, Ethiopia',
               },
             ].map((industry, idx) => (
@@ -121,7 +124,7 @@ export default function AfricaPage() {
                 <div className="text-4xl mb-3">{industry.icon}</div>
                 <h3 className="text-lg font-bold text-yellow-400 mb-2">{industry.title}</h3>
                 <p className="text-sm text-gray-300 mb-3">{industry.desc}</p>
-                <p className="text-sm text-yellow-300 font-semibold mb-2">💰 {industry.value}</p>
+                <p className="text-sm text-yellow-300 font-semibold mb-2">⚡ {industry.value}</p>
                 <p className="text-xs text-gray-400">📍 {industry.regions}</p>
               </div>
             ))}
@@ -143,10 +146,10 @@ export default function AfricaPage() {
               <h3 className="text-2xl font-bold text-green-400 mb-4">🌍 East Africa</h3>
               <p className="text-gray-300 mb-4">Kenya (HQ), Tanzania, Uganda, Rwanda. Tech boom, mining expansion, manufacturing growth.</p>
               <ul className="text-sm text-gray-400 space-y-1">
-                <li>✓ Kenya: Market leader (90/100)</li>
-                <li>✓ Tanzania: Mining specialist</li>
-                <li>✓ Uganda: Tech hub expert</li>
-                <li>✓ Rwanda: Datacenter focus</li>
+                <li>✓ Kenya: our base, all 47 counties</li>
+                <li>✓ Tanzania: mining and agro-processing</li>
+                <li>✓ Uganda: telecom, offices, manufacturing</li>
+                <li>✓ Rwanda: offices and data rooms</li>
               </ul>
             </Link>
 
@@ -171,7 +174,7 @@ export default function AfricaPage() {
               className="p-8 bg-gradient-to-br from-orange-900/30 to-red-900/30 border border-orange-500/30 rounded-lg hover:border-orange-400/50 transition-all"
             >
               <h3 className="text-2xl font-bold text-orange-400 mb-4">🌍 West Africa</h3>
-              <p className="text-gray-300 mb-4">Nigeria, Ghana, Ivory Coast, Senegal. Oil & gas boom, agro-industrial exports, fastest growth.</p>
+              <p className="text-gray-300 mb-4">Nigeria, Ghana, Ivory Coast, Senegal. Oil and gas, mining and agro-industrial exports.</p>
               <ul className="text-sm text-gray-400 space-y-1">
                 <li>✓ Nigeria: Oil & gas focus</li>
                 <li>✓ Ghana: Gold mining</li>
@@ -185,7 +188,7 @@ export default function AfricaPage() {
               className="p-8 bg-gradient-to-br from-purple-900/30 to-pink-900/30 border border-purple-500/30 rounded-lg hover:border-purple-400/50 transition-all"
             >
               <h3 className="text-2xl font-bold text-purple-400 mb-4">🌍 Central Africa</h3>
-              <p className="text-gray-300 mb-4">DRC, Congo, Cameroon, Gabon. Mineral wealth, logging, hydropower, infrastructure boom.</p>
+              <p className="text-gray-300 mb-4">DRC, Congo, Cameroon, Gabon. Mining, logging, hydropower and infrastructure.</p>
               <ul className="text-sm text-gray-400 space-y-1">
                 <li>✓ DRC: Cobalt/copper hub</li>
                 <li>✓ Congo: Oil producer</li>
@@ -204,7 +207,7 @@ export default function AfricaPage() {
                 <ul className="text-sm text-gray-400 space-y-2 grid md:grid-cols-2">
                   <li>✓ Egypt: Suez + Nile infrastructure</li>
                   <li>✓ Morocco: Solar + renewable</li>
-                  <li>✓ Algeria: Oil & gas powerhouse</li>
+                  <li>✓ Algeria: Oil & gas</li>
                   <li>✓ Tunisia: Manufacturing & tourism</li>
                 </ul>
               </div>

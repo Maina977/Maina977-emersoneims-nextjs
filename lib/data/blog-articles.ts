@@ -63,7 +63,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         question: 'Can I perform generator maintenance myself?',
-        answer: 'Basic maintenance like checking oil levels, cleaning air filters, and visual inspections can be done yourself. However, oil changes, fuel system work, and electrical checks should be done by certified technicians for safety and warranty purposes.'
+        answer: 'Basic maintenance like checking oil levels, cleaning air filters, and visual inspections can be done yourself. However, oil changes, fuel system work, and electrical checks should be done by qualified technicians for safety and warranty purposes.'
       }
     ],
     content: `
@@ -240,7 +240,7 @@ We offer comprehensive maintenance packages across all 47 Kenya counties:
 
 ## Contact Us for Generator Maintenance
 
-Whether you're in Nairobi, Mombasa, Kisumu, or any of the 47 counties, our certified technicians are ready to help.
+Whether you're in Nairobi, Mombasa, Kisumu, or any of the 47 counties, our qualified technicians are ready to help.
 
 **Phone:** +254 768 860 665 / +254 782 914 717
 **Email:** info@emersoneims.com
@@ -523,7 +523,7 @@ The initial purchase price is misleading. Here's a 10-year comparison:
 
 Our engineers can conduct a comprehensive audit of your power system and identify specific savings opportunities.
 
-**Free Power Audit Includes:**
+**A Power Audit Includes:**
 - Load analysis
 - Fuel consumption assessment
 - Efficiency recommendations
@@ -904,7 +904,7 @@ Your total investment includes more than just the generator:
 At Emerson EiMS, we offer:
 - Genuine products from authorized sources
 - Full manufacturer warranty
-- Professional installation by certified technicians
+- Professional installation by qualified technicians
 - Comprehensive after-sales support
 - Fair, transparent pricing
 
@@ -2896,7 +2896,7 @@ Supplied, installed and serviced by our own engineers. Competitive pricing. Full
     slug: 'generator-servicing-cost-kenya',
     title: 'Generator Servicing Cost in Kenya 2025: Complete Price Guide',
     excerpt: 'How much does generator servicing cost in Kenya? Complete breakdown of maintenance costs, repair prices, and parts costs across Nairobi, Mombasa, and all 47 counties.',
-    description: 'Complete guide to generator servicing costs in Kenya 2025. Routine maintenance KES 15,000-45,000. Major repairs KES 50,000-500,000. Parts prices, labor rates, and money-saving tips from certified technicians.',
+    description: 'Complete guide to generator servicing costs in Kenya 2025. Routine maintenance KES 15,000-45,000. Major repairs KES 50,000-500,000. Parts prices, labor rates, and money-saving tips from qualified technicians.',
     category: 'Cost Savings',
     tags: ['generator servicing cost', 'generator maintenance price Kenya', 'diesel generator repair cost', 'generator parts price'],
     date: '2025-03-01',

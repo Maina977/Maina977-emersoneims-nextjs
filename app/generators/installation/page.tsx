@@ -364,9 +364,12 @@ const complianceRequirements = [
     category: 'Electrical Compliance',
     icon: '⚡',
     requirements: [
-      'KEBS electrical installation certification',
+      // Site truth audit 2026-12-06: KEBS certifies products, not installations, and no "Form D" could be traced.
+      // Installation work in Kenya is done by EPRA-licensed electrical workers under the Electrical Installation
+      // Work Rules, 2006 (EPRA); the form names are left to EPRA's current documents.
+      'Work by EPRA-licensed electrical workers (Electrical Installation Work Rules, 2006)',
       'Inspection by licensed electrical contractor',
-      'Installation certificate (Form D)',
+      'Completion and test certificate from the licensed contractor',
       'Earth resistance test certificate',
       'Insulation resistance test results',
     ],

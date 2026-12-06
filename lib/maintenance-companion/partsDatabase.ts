@@ -699,8 +699,10 @@ export const availabilityColors: Record<PartAvailability, string> = {
   'special-order': '#EF4444' // Red
 };
 
+// Site truth audit 2026-12-06: these labels said 'In Stock' with no stock record behind them. They now describe how
+// commonly a part is held in the Kenyan market; actual availability is confirmed on the quotation.
 export const availabilityLabels: Record<PartAvailability, string> = {
-  'in-stock': 'In Stock',
-  'order': 'Available to Order',
-  'special-order': 'Special Order Required'
+  'in-stock': 'Commonly available',
+  'order': 'Usually ordered',
+  'special-order': 'Special order'
 };

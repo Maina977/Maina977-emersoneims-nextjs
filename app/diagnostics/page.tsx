@@ -599,7 +599,7 @@ export default function UniversalDiagnosticPage() {
                 {/* Quick Contact */}
                 <div className="bg-gradient-to-br from-cyan-900/30 to-blue-900/30 border border-cyan-500/30 rounded-lg p-4">
                   <h3 className="text-lg font-bold text-cyan-400 mb-3">NEED EXPERT HELP?</h3>
-                  <p className="text-gray-400 text-sm mb-4">Our certified technicians are available 24/7</p>
+                  <p className="text-gray-400 text-sm mb-4">Our qualified technicians are available 24/7</p>
                   <div className="space-y-2">
                     <a 
                       href="https://wa.me/254768860665?text=Hello%20EmersonEIMS%2C%20I%20would%20like%20to%20ask%20about%20a%20generator%20fault%20diagnosis."

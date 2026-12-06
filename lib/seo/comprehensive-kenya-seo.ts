@@ -104,7 +104,7 @@ export const EMERSON_SERVICES = [
     id: 'welding',
     name: 'Welding & Fabrication',
     fullName: 'Steel Fabrication, Welding & Metal Works',
-    description: 'Structural steel, gates, grills, tanks, and custom fabrication. AWS certified welders.',
+    description: 'Structural steel, gates, grills, tanks, and custom fabrication. AWS qualified welders.',
     warranty: '1 YEAR',
     keywords: ['welding Kenya', 'steel fabrication', 'gate fabrication', 'tank fabrication', 'structural steel Kenya', 'metal works'],
     targetAudience: ['construction', 'factories', 'residential', 'commercial'],
@@ -247,7 +247,7 @@ export const INDUSTRY_TARGETS = [
     count: '50+',
     services: ['ups', 'generators', 'ac', 'electrical'],
     keywords: ['data center UPS', 'server room power', 'data center generator', 'precision cooling', 'data center electrical'],
-    description: 'Critical infrastructure power for Kenya\'s growing data center industry. 99.999% uptime guarantee.',
+    description: 'Critical infrastructure power for Kenya\'s growing data center industry: redundant UPS, generators and cooling. Availability is agreed per site; we make no blanket guarantee.',
   },
   {
     industry: 'Supermarkets & Malls',

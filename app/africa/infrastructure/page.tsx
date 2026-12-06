@@ -30,27 +30,9 @@ export default function InfrastructurePage() {
       {/* The Boom */}
       <section className="py-20 px-4 bg-slate-900/30">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Africa's Infrastructure Investment Wave</h2>
-
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            <div className="p-8 bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border border-indigo-500/30 rounded-lg">
-              <div className="text-4xl font-bold text-indigo-400 mb-2">KES 1T+</div>
-              <p className="text-sm text-gray-300 mb-4">Annual government infrastructure investment</p>
-              <p className="text-xs text-gray-400">Roads, water, energy, telecom across Africa</p>
-            </div>
-
-            <div className="p-8 bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border border-indigo-500/30 rounded-lg">
-              <div className="text-4xl font-bold text-indigo-400 mb-2">100+</div>
-              <p className="text-sm text-gray-300 mb-4">Major projects underway continent-wide</p>
-              <p className="text-xs text-gray-400">Chinese belt-and-road, bilateral development, local</p>
-            </div>
-
-            <div className="p-8 bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border border-indigo-500/30 rounded-lg">
-              <div className="text-4xl font-bold text-indigo-400 mb-2">KES 200M-2B</div>
-              <p className="text-sm text-gray-300 mb-4">Power system per megaproject</p>
-              <p className="text-xs text-gray-400">From temporary construction to permanent operations</p>
-            </div>
-          </div>
+          {/* Site truth audit 2026-12-06: three headline boxes ("KES 1T+" annual investment, "100+" projects,
+              "KES 200M-2B" per project) had no source and were removed. Each project is sized from its own load schedule. */}
+          <h2 className="text-4xl font-bold mb-12 text-center">Two Power Phases on Every Project</h2>
 
           <p className="text-center text-gray-300 text-lg">
             Every infrastructure project has 2 power phases: temporary (construction) and permanent (operations). We handle both.
@@ -70,72 +52,72 @@ export default function InfrastructurePage() {
                 examples: 'Lane expansion, bridge construction, toll infrastructure',
                 locations: 'Pan-Africa (Chinese-funded, bilateral, local)',
                 phases: {
-                  construction: '50-200 kVA (temporary, 2-4 years)',
-                  operation: '20-100 kVA (permanent toll/traffic systems)',
+                  construction: 'Mobile sets for camps, batching plants and site lighting',
+                  operation: 'Standby power for toll plazas and traffic systems',
                 },
-                challenge: 'Construction sites need mobile power, toll plazas need 99.9% uptime',
+                challenge: 'Construction sites move; toll and traffic systems cannot stop when the grid fails',
                 solution: 'Mobile generators for construction phase, permanent UPS+generator for operations',
-                roi: '2-3 month ROI via project acceleration in construction phase',
+                roi: 'Rating, run hours and fuel cost worked out from your load schedule before you commit',
               },
               {
                 project: 'Hydroelectric Dams',
                 examples: 'Mega-dam projects (Grand Renaissance, Kariba expansion)',
                 locations: 'Ethiopia, Zimbabwe, Congo, Kenya, Tanzania',
                 phases: {
-                  construction: '500-1000 kVA (5-7 year construction)',
-                  operation: '100-500 kVA (permanent facility operations)',
+                  construction: 'Site power for crushers, pumps, workshops and camps',
+                  operation: 'Standby and black-start support for station auxiliaries',
                 },
-                challenge: 'Remote locations, massive equipment, construction timeline pressure',
+                challenge: 'Remote locations, large motor loads, construction timeline pressure',
                 solution: 'Multi-site generator network, remote monitoring, fuel logistics',
-                roi: 'Project acceleration worth KES 100B+ per week saved',
+                roi: 'Rating, run hours and fuel cost worked out from your load schedule before you commit',
               },
               {
                 project: 'Ports & Harbors',
                 examples: 'Port facility expansion, container terminal automation',
                 locations: 'Djibouti, Mombasa, Dar es Salaam, Lagos, Port Louis',
                 phases: {
-                  construction: '200-500 kVA (3-4 year construction)',
-                  operation: '500-1000 kVA (continuous cargo handling)',
+                  construction: 'Site power during berth and terminal works',
+                  operation: 'Standby power for reefers, cranes auxiliaries, IT and lighting',
                 },
-                challenge: 'Maritime operations require 99.9% uptime, shipping schedules unforgiving',
+                challenge: 'Shipping schedules are unforgiving; reefer containers and terminal IT cannot lose power',
                 solution: 'Enterprise backup power + automation systems + emergency protocols',
-                roi: 'Each prevented 1-day port closure = KES 500M+ cargo value protected',
+                roi: 'Rating, run hours and fuel cost worked out from your load schedule before you commit',
               },
               {
                 project: 'Airports & Air Transport',
                 examples: 'Terminal expansion, runway extension, aviation infrastructure',
                 locations: 'Major African hubs (Addis Ababa, Cairo, Lagos, Johannesburg)',
                 phases: {
-                  construction: '200-500 kVA (2-3 year construction)',
-                  operation: '1000-2000 kVA (24/7 operations)',
+                  construction: 'Site power during terminal and runway works',
+                  operation: 'Standby power for terminal, IT and airfield systems',
                 },
-                challenge: 'Aviation safety critical, zero tolerance for power interruptions',
-                solution: 'Tri-redundant systems, UPS for all safety-critical equipment',
-                roi: 'Flight safety guarantee enables premium rates on operations',
+                challenge: 'Airfield lighting and navigation systems have short changeover limits set by the aviation authority',
+                solution: 'Redundant generator and UPS arrangements designed to the changeover times your aviation authority sets',
+                roi: 'Rating, run hours and fuel cost worked out from your load schedule before you commit',
               },
               {
                 project: 'Railways & Transit',
                 examples: 'Rail line construction, station infrastructure, signal systems',
                 locations: 'Standard Gauge Railway networks (Kenya, Uganda, Tanzania)',
                 phases: {
-                  construction: '100-300 kVA (4-5 year construction)',
-                  operation: '200-500 kVA (operations centers, stations)',
+                  construction: 'Site power along the line and at station works',
+                  operation: 'Standby power for stations, control centres and signalling',
                 },
                 challenge: 'Railway operations sensitive to power fluctuations, safety-critical',
                 solution: 'Signaling system UPS + generator + automated failover',
-                roi: 'Railway operating safety + schedule reliability = premium positioning',
+                roi: 'Rating, run hours and fuel cost worked out from your load schedule before you commit',
               },
               {
                 project: 'Telecom Tower Networks',
                 examples: '5G rollout, tower densification, backhaul infrastructure',
                 locations: 'Nationwide (every country)',
                 phases: {
-                  construction: '20-50 kVA per site (tower construction)',
-                  operation: '30-100 kVA per site (24/7 tower operation)',
+                  construction: 'Small mobile sets during tower build',
+                  operation: 'Generator, battery and solar hybrids per site',
                 },
-                challenge: 'Rapid deployment, 99.7% uptime requirement, scale',
+                challenge: 'Rapid deployment, operator uptime targets, many sites',
                 solution: 'Standardized generator kits, bulk deployment, centralized monitoring',
-                roi: '99.7% uptime enables premium premium pricing for operators',
+                roi: 'Fuel and battery cost per site modelled before you commit',
               },
             ].map((proj, idx) => (
               <div key={idx} className="p-8 bg-gradient-to-r from-slate-800/50 to-slate-900/50 border border-indigo-500/20 rounded-lg">
@@ -171,7 +153,7 @@ export default function InfrastructurePage() {
                       <p className="text-sm text-gray-300">{proj.solution}</p>
                     </div>
                     <div className="bg-green-900/20 border border-green-500/30 p-4 rounded">
-                      <p className="text-xs text-green-400 font-bold mb-1">ROI</p>
+                      <p className="text-xs text-green-400 font-bold mb-1">COST CASE</p>
                       <p className="text-sm text-green-300">{proj.roi}</p>
                     </div>
                   </div>

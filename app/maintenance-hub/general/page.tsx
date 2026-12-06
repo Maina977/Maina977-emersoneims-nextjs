@@ -22,8 +22,12 @@ const SERVICE_CATEGORIES = {
     name: 'Borehole & Water Pump Services',
     icon: '💧',
     color: 'blue',
-    description: 'Complete borehole drilling, pump installation, repair, and maintenance services across Kenya. We handle submersible pumps, surface pumps, and jet pumps for depths from 10m to 500m+.',
-    stats: { projects: '2,500+', depth: '500m Max', brands: '25+' },
+    description: 'Complete borehole drilling, pump installation, repair, and maintenance services across Kenya. We handle submersible pumps, surface pumps, and jet pumps at the depth the hydrogeological survey calls for.',
+    // Site truth audit 2026-12-06: the six category stat rows claimed 20,800+ projects between them (2,500 + 5,000 +
+    // 3,500 + 4,000 + 3,000 + 2,800) against the owner-confirmed 500+ for the whole company, plus "ERC Licensed" (ERC
+    // became EPRA in 2019; no licence on file), "AWS Certified", "NWWDA Licensed" and capacity maxima with no source.
+    // They now state owner-confirmed terms: installation warranty 1 year, repairs/services/rewinding 6 months.
+    stats: { installation: '1 yr warranty', response: '<4 h Nairobi', coverage: '47 counties' },
     services: [
       {
         name: 'Borehole Drilling',
@@ -86,8 +90,8 @@ const SERVICE_CATEGORIES = {
     name: 'Electric Motor Rewinding & Repair',
     icon: '⚙️',
     color: 'green',
-    description: 'Professional electric motor rewinding and repair services for industrial, commercial, and residential motors. We handle single-phase, three-phase, AC and DC motors from 0.25 HP to 500 HP.',
-    stats: { motors: '5,000+', capacity: '500HP Max', brands: '40+' },
+    description: 'Professional electric motor rewinding and repair services for industrial, commercial, and residential motors. We handle single-phase, three-phase, AC and DC motors. Send the nameplate details and we confirm the job before work starts.',
+    stats: { rewinding: '6 mo warranty', cost: 'Confirmed first', coverage: '47 counties' },
     services: [
       {
         name: 'Motor Rewinding',
@@ -159,7 +163,7 @@ const SERVICE_CATEGORIES = {
     icon: '❄️',
     color: 'cyan',
     description: 'Complete air conditioning installation, repair, and maintenance services. We handle split ACs, cassette units, ducted systems, VRF/VRV systems, chillers, and cold rooms.',
-    stats: { installations: '3,500+', brands: '30+', capacity: '1000 TR' },
+    stats: { installation: '1 yr warranty', service: '6 mo warranty', coverage: '47 counties' },
     services: [
       {
         name: 'Split AC Installation',
@@ -239,7 +243,7 @@ const SERVICE_CATEGORIES = {
     icon: '⚡',
     color: 'yellow',
     description: 'Complete electrical services for residential, commercial, and industrial applications. From house wiring to industrial power distribution, earthing systems to lightning protection.',
-    stats: { projects: '4,000+', capacity: '11kV Max', certified: 'ERC Licensed' },
+    stats: { boards: '1 yr warranty', repairs: '6 mo warranty', response: '<4 h Nairobi' },
     services: [
       {
         name: 'House Wiring & Rewiring',
@@ -311,7 +315,7 @@ const SERVICE_CATEGORIES = {
     icon: '🔥',
     color: 'red',
     description: 'Professional welding and metal fabrication services. We handle structural steel, gates, grills, tanks, machinery repairs, and custom fabrication projects.',
-    stats: { projects: '3,000+', capacity: '50mm Steel', certified: 'AWS Certified' },
+    stats: { warranty: 'On quotation', workshop: 'Nairobi', coverage: '47 counties' },
     services: [
       {
         name: 'Structural Steel Fabrication',
@@ -372,7 +376,7 @@ const SERVICE_CATEGORIES = {
     icon: '🚿',
     color: 'teal',
     description: 'Complete plumbing solutions for residential, commercial, and industrial applications. From pipe installation to water treatment, drainage systems to hot water systems.',
-    stats: { projects: '2,800+', capacity: '8" Pipes', certified: 'NWWDA Licensed' },
+    stats: { installation: '1 yr warranty', repairs: '6 mo warranty', coverage: '47 counties' },
     services: [
       {
         name: 'Water Supply Installation',
@@ -487,20 +491,23 @@ const KENYA_SERVICE_AREAS = [
 // ═══════════════════════════════════════════════════════════════════════════════
 const COMPREHENSIVE_FAQ = [
   { category: 'General', q: 'Do you offer emergency services?', a: 'Yes, we provide 24/7 emergency services for critical equipment failures. Call our emergency line for immediate response.' },
-  { category: 'General', q: 'What areas do you cover?', a: 'We serve all 47 counties in Kenya, with fastest response times in Nairobi, Mombasa, Kisumu, and Nakuru.' },
+  { category: 'General', q: 'What areas do you cover?', a: 'We serve all 47 counties in Kenya. Response is under 4 hours in the Nairobi metro; other counties are reached by mobile workshop, on site within 3-12 hours depending on distance.' },
   { category: 'General', q: 'Do you provide warranties?', a: 'Yes. Every generator we sell, new or used, carries a 2-year warranty; installations (solar, UPS, borehole pumps, distribution boards, plumbing, AC, incinerators) carry 1 year; repairs, servicing and motor rewinding carry 6 months; other equipment carries its manufacturer warranty.' },
-  { category: 'General', q: 'Can I get a quotation before committing?', a: 'Absolutely. We provide free quotations for all jobs. Site visits are free within Nairobi; transport charges apply elsewhere.' },
-  { category: 'Payments', q: 'What payment methods do you accept?', a: 'We accept M-Pesa, bank transfer, cheque, and cash. For large projects, we offer payment plans.' },
-  { category: 'Payments', q: 'Do you require deposits?', a: 'For equipment purchases, 50% deposit is required. For service work, payment is on completion.' },
+  { category: 'General', q: 'Can I get a quotation before committing?', a: 'Yes. Written quotations are free. A site survey carries a modest fee, which is deducted from the contract if you award us the work.' },
+  { category: 'Payments', q: 'What payment methods do you accept?', a: 'Payment methods and terms are stated on your quotation and invoice. We are not a lender and do not offer payment plans.' },
+  { category: 'Payments', q: 'Do you require deposits?', a: 'Any deposit is stated on the quotation before you commit.' },
   { category: 'Payments', q: 'Do you offer financing?', a: 'No. We are not a lender and we do not arrange credit. Buyers who finance equipment do so with their own bank or asset financier, and we will supply whatever quotation, specification or proforma that lender needs. For established businesses we can discuss 30-60 day payment terms directly.' },
   { category: 'Scheduling', q: 'How do I book a service?', a: 'Call us, WhatsApp, or fill the online form. We\'ll confirm availability and schedule at your convenience.' },
-  { category: 'Scheduling', q: 'What are your working hours?', a: 'Monday-Friday: 8am-6pm, Saturday: 8am-4pm. Emergency services available 24/7.' },
-  { category: 'Technical', q: 'Are your technicians certified?', a: 'Yes, all our technicians are trained, certified, and regularly updated. Engineering work is led by registered engineers.' }
+  { category: 'Scheduling', q: 'What are your working hours?', a: 'Emergency service is available 24/7. For office visits, call ahead to confirm the time.' },
+  { category: 'Technical', q: 'Are your technicians qualified?', a: 'Our technicians are trained and qualified for the work they do, and engineering work is led by registered engineers. Ask for the qualifications of the team assigned to your job.' }
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // PRICING TABLE
 // ═══════════════════════════════════════════════════════════════════════════════
+// Site truth audit 2026-12-06: these KES ranges have no source and the owner's policy for repairs and services is
+// that cost (and turnaround) is confirmed with the customer before work starts. The figures are kept here, not
+// rendered, until sourced market prices replace them (owner rule 2026-11-29: sourced, labelled indicative).
 const PRICING_GUIDE = [
   { service: 'Borehole drilling', unit: 'per meter', priceMin: 3500, priceMax: 8000 },
   { service: 'Submersible pump installation', unit: 'complete', priceMin: 45000, priceMax: 350000 },
@@ -685,9 +692,10 @@ export default function GeneralServicesBible() {
                     </span>
                   </div>
                   <div className="flex items-center gap-4 mt-3 text-sm">
-                    <span className={`${colors.text} font-bold`}>{service.priceRange}</span>
+                    {/* Site truth audit 2026-12-06: priceRange and duration were unsourced; cost and timing are confirmed per job. */}
+                    <span className={`${colors.text} font-bold`}>Cost confirmed before work starts</span>
                     <span className="text-slate-500">|</span>
-                    <span className="text-slate-400">{service.duration}</span>
+                    <span className="text-slate-400">Timing agreed in the quotation</span>
                   </div>
                 </div>
 
@@ -816,8 +824,8 @@ export default function GeneralServicesBible() {
             <div className="flex items-center gap-3">
               <span className="text-3xl">💰</span>
               <div className="text-left">
-                <h3 className="text-xl font-bold text-amber-400">Complete Pricing Guide</h3>
-                <p className="text-slate-400 text-sm">View all our service prices at a glance</p>
+                <h3 className="text-xl font-bold text-amber-400">How We Price Work</h3>
+                <p className="text-slate-400 text-sm">What we quote for, and how</p>
               </div>
             </div>
             <span className="text-amber-400 text-2xl">{showPricing ? '−' : '+'}</span>
@@ -838,8 +846,7 @@ export default function GeneralServicesBible() {
                         <tr className="border-b border-slate-700">
                           <th className="text-left py-3 text-slate-400">Service</th>
                           <th className="text-left py-3 text-slate-400">Unit</th>
-                          <th className="text-right py-3 text-slate-400">Min (KES)</th>
-                          <th className="text-right py-3 text-slate-400">Max (KES)</th>
+                          <th className="text-right py-3 text-slate-400">Price</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -847,16 +854,15 @@ export default function GeneralServicesBible() {
                           <tr key={idx} className="border-b border-slate-700/50">
                             <td className="py-3 text-white">{item.service}</td>
                             <td className="py-3 text-slate-400">{item.unit}</td>
-                            <td className="py-3 text-right text-green-400 font-mono">{item.priceMin.toLocaleString()}</td>
-                            <td className="py-3 text-right text-amber-400 font-mono">{item.priceMax.toLocaleString()}</td>
+                            <td className="py-3 text-right text-green-400">Quoted after inspection</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
                   <p className="text-slate-500 text-xs mt-4">
-                    * Prices are indicative and may vary based on specific requirements, location, and market conditions.
-                    Contact us for accurate quotation.
+                    * Every job is priced in writing after we have seen it: written quotations are free, a site survey carries
+                    a modest fee deducted if you award us the work, and cost and timing are confirmed before work starts.
                   </p>
                 </div>
               </motion.div>

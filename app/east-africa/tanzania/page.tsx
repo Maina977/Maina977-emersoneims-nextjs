@@ -159,7 +159,7 @@ export default function TanzaniaPage() {
               },
               {
                 service: 'Solar & Hybrid Systems',
-                details: 'Reduce grid dependency by 50-80% with solar. Perfect for mining, farms, and remote locations.',
+                details: 'Solar cuts grid and fuel use; the saving is modelled for your site before you commit. Suited to mines, farms and remote locations.',
               },
               {
                 service: 'ATS/Changeover Panels',

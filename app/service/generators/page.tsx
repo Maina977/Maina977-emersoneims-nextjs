@@ -105,8 +105,8 @@ export default function GeneratorsServicePage() {
                 'Remote monitoring and diagnostics',
               ]}
               benefits={[
-                '99.8% system uptime guarantee',
-                'Certified technicians',
+                '99.5% uptime on systems we maintain',
+                'Qualified engineers and technicians',
                 'OEM parts and components',
                 '24/7 emergency support',
                 'Predictive maintenance',
@@ -114,9 +114,9 @@ export default function GeneratorsServicePage() {
               ]}
               stats={[
                 { label: 'Projects Completed', value: '500+' },
-                { label: 'System Uptime', value: '99.8%' },
-                { label: 'Response Time', value: '<2 hours' },
-                { label: 'Client Satisfaction', value: '98%' },
+                { label: 'System Uptime', value: '99.5%' },
+                { label: 'Nairobi Metro Response', value: '<4 hours' },
+                { label: 'Warranty on Sets Sold', value: '2 years' },
               ]}
             />
           </div>

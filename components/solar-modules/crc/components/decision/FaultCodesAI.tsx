@@ -254,6 +254,7 @@ export const FaultCodesAI: React.FC = () => {
             className="search-input"
           />
           <select
+            aria-label="Filter by inverter brand"
             value={selectedBrand}
             onChange={(e) => setSelectedBrand(e.target.value)}
             className="brand-filter"

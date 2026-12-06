@@ -2267,17 +2267,20 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
             </h2>
             <p className="text-xl text-white/70 max-w-3xl mx-auto">
               Your complete self-service toolkit for generator care. Diagnose problems, find parts,
-              calculate costs, and predict failures - all in one place.
+              and calculate costs - all in one place.
             </p>
           </div>
 
           {/* Feature Grid */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
             {[
-              { icon: '🔮', title: 'AI Failure Predictor', desc: 'Describe symptoms, get predictions before breakdowns happen', color: 'purple' },
+              // Site truth audit 2026-12-06: the 'AI Failure Predictor' was withdrawn on 25 Nov 2026 (see the companion FAQ);
+              // 'videos', '30+ parts with prices and availability', '50+ parts' and '15+ AI Predictions' did not match the
+              // module (26 common parts, no videos, no prices). Counts below are the module's own.
+              { icon: '🔍', title: 'Fault Code Lookup', desc: 'Look up a controller fault code and what to check first', color: 'purple' },
               { icon: '📊', title: 'Efficiency Calculator', desc: 'See your fuel costs, compare to grid power, find savings', color: 'green' },
-              { icon: '📖', title: 'Repair Guides', desc: 'Step-by-step instructions with videos and torque specs', color: 'amber' },
-              { icon: '🔩', title: 'Parts Finder', desc: 'Search 30+ parts with prices and availability in Kenya', color: 'cyan' },
+              { icon: '📖', title: 'Repair Guides', desc: 'Step-by-step instructions with tools and torque specs', color: 'amber' },
+              { icon: '🔩', title: 'Parts Finder', desc: 'Common generator parts, what they do and when to replace them', color: 'cyan' },
               { icon: '📐', title: 'Interactive Diagrams', desc: 'Click any part on the generator to see details', color: 'pink' },
               { icon: '💰', title: 'Cost Tracker', desc: 'Track repairs, calculate ROI, know when to replace', color: 'red' },
             ].map((feature, index) => (
@@ -2331,16 +2334,16 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
           {/* Trust Indicators */}
           <div className="mt-12 flex flex-wrap justify-center gap-8 text-center">
             <div>
-              <span className="text-3xl font-bold text-cyan-400">50+</span>
-              <span className="text-slate-400 text-sm block">Parts in Database</span>
+              <span className="text-3xl font-bold text-cyan-400">26</span>
+              <span className="text-slate-400 text-sm block">Common Parts Explained</span>
             </div>
             <div>
               <span className="text-3xl font-bold text-purple-400">8</span>
               <span className="text-slate-400 text-sm block">Repair Guides</span>
             </div>
             <div>
-              <span className="text-3xl font-bold text-amber-400">15+</span>
-              <span className="text-slate-400 text-sm block">AI Predictions</span>
+              <span className="text-3xl font-bold text-amber-400">24/7</span>
+              <span className="text-slate-400 text-sm block">Engineer on Call</span>
             </div>
             <div>
               <span className="text-3xl font-bold text-emerald-400">6</span>

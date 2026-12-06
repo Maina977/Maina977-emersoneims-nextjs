@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Utilities Power Infrastructure',
-  description: 'Government utility power systems across Africa. Water treatment plants, grid substations, renewable energy integration. 99.5% SLA for essential services. Call +254768860665.',
+  description: 'Government utility power systems across Africa. Water treatment plants, grid substations, renewable energy integration. 99.5% uptime on systems we maintain. Call +254768860665.',
   alternates: {
     canonical: 'https://www.emersoneims.com/africa/utilities',
   },
@@ -22,7 +22,7 @@ export default function UtilitiesPage() {
             </span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Water, electricity, wastewater — essential services that 1.4 billion Africans depend on every day. Utilities require backup power infrastructure that's reliable, scalable, and integrated with renewable energy systems.
+            Water, electricity, wastewater: essential services that millions depend on every day. Utilities require backup power infrastructure that's reliable, scalable, and integrated with renewable energy systems.
           </p>
         </div>
       </section>
@@ -30,30 +30,13 @@ export default function UtilitiesPage() {
       {/* Utility Crisis */}
       <section className="py-20 px-4 bg-slate-900/30">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Africa's Utility Infrastructure Crisis</h2>
-
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            <div className="p-8 bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border border-blue-500/30 rounded-lg">
-              <div className="text-4xl font-bold text-blue-400 mb-2">600M</div>
-              <p className="text-sm text-gray-300 mb-4">Without access to reliable electricity</p>
-              <p className="text-xs text-gray-400">Only 45% of sub-Saharan Africa has 24/7 power</p>
-            </div>
-
-            <div className="p-8 bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border border-blue-500/30 rounded-lg">
-              <div className="text-4xl font-bold text-blue-400 mb-2">KES 50B+</div>
-              <p className="text-sm text-gray-300 mb-4">Annual economic loss to power outages</p>
-              <p className="text-xs text-gray-400">Water loss, healthcare disruption, business impact</p>
-            </div>
-
-            <div className="p-8 bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border border-blue-500/30 rounded-lg">
-              <div className="text-4xl font-bold text-blue-400 mb-2">KES 1T+</div>
-              <p className="text-sm text-gray-300 mb-4">Annual government utility infrastructure spend</p>
-              <p className="text-xs text-gray-400">Water, electricity, wastewater systems</p>
-            </div>
-          </div>
+          {/* Site truth audit 2026-12-06: "600M", "Only 45% ... 24/7 power", "KES 50B+", "KES 1T+", installation and
+              substation counts per country, "cost reduction 30-50%" and "30-70% renewable penetration" had no source;
+              removed. */}
+          <h2 className="text-4xl font-bold mb-12 text-center">Why Utilities Need Standby Power</h2>
 
           <p className="text-center text-gray-300 text-lg">
-            Utilities are where backup power infrastructure has the highest ROI and most strategic importance for African governments.
+            When the grid fails, pumping stops, treatment stops and substation protection runs on its batteries. Standby generators, UPS and solar hybrids keep these services running until the supply returns.
           </p>
         </div>
       </section>
@@ -68,38 +51,38 @@ export default function UtilitiesPage() {
               {
                 type: 'Water Treatment Plants',
                 importance: 'Critical infrastructure (public health)',
-                locations: 'Every African city (50-100+ installations per country)',
-                powerNeeds: '100-500 kVA (continuous operation)',
+                locations: 'Cities and towns, intake and booster stations',
+                powerNeeds: 'Sized from pump motors and treatment loads',
                 challenge: 'Grid outages = no clean water = public health crisis, water loss, disease risk',
                 solution: 'Generator + UPS for control systems + solar integration for cost reduction',
-                impact: 'Continuous water supply even during grid failures, cost reduction 30-50%',
+                impact: 'Water keeps flowing during grid failures; solar saving modelled per site',
               },
               {
                 type: 'Electrical Grid Substations',
                 importance: 'National infrastructure backbone',
-                locations: 'National transmission networks (1000+ substations per country)',
-                powerNeeds: '50-300 kVA (substation control systems)',
+                locations: 'Transmission and distribution substations',
+                powerNeeds: 'Auxiliary supplies for control, protection and battery charging',
                 challenge: 'Substation power loss = cascading blackouts affecting thousands',
                 solution: 'Backup generator + UPS for relay systems + automatic failover',
-                impact: 'Grid stability enhanced, outage duration reduced from hours to minutes',
+                impact: 'Protection and control stay powered through long outages',
               },
               {
                 type: 'Renewable Energy Integration',
                 importance: 'Government sustainability goals',
                 locations: 'Solar farms, wind projects, hydroelectric facilities',
-                powerNeeds: '500-5000 kVA (integration facilities)',
+                powerNeeds: 'Sized from the plant and storage design',
                 challenge: 'Solar/wind variability requires storage + grid backup for stability',
                 solution: 'Solar+generator+battery hybrid systems + grid synchronization',
-                impact: '30-70% renewable penetration possible vs 5-10% today',
+                impact: 'Storage and generator support let more solar run without destabilising the supply',
               },
               {
                 type: 'Wastewater Treatment',
                 importance: 'Environmental & public health',
                 locations: 'Major cities and industrial areas',
-                powerNeeds: '50-200 kVA (continuous operation)',
-                challenge: 'Treatment stops during outages = environmental disaster + disease',
+                powerNeeds: 'Sized from aerators, pumps and process loads',
+                challenge: 'Treatment stops during outages: pollution and disease risk',
                 solution: 'Dedicated backup generator + treatment process protection',
-                impact: 'Environmental compliance maintained, treatment never interrupted',
+                impact: 'Treatment continues through grid outages',
               },
             ].map((util, idx) => (
               <div key={idx} className="p-8 bg-gradient-to-r from-slate-800/50 to-slate-900/50 border border-blue-500/20 rounded-lg">
@@ -154,7 +137,7 @@ export default function UtilitiesPage() {
               <h3 className="text-xl font-bold text-blue-400 mb-6">Infrastructure & Integration</h3>
               <ul className="space-y-3">
                 {[
-                  'Multi-site generator networks (50+ installation coordination)',
+                  'Multi-site generator networks with central monitoring',
                   'Grid synchronization for reliable solar/wind integration',
                   'Substation control system backup power',
                   'Water treatment plant emergency protocols',
@@ -172,10 +155,10 @@ export default function UtilitiesPage() {
               <h3 className="text-xl font-bold text-blue-400 mb-6">Government Services</h3>
               <ul className="space-y-3">
                 {[
-                  'AGPO/Procurement compliance (all documentation)',
-                  '99.5% SLA with performance guarantees',
-                  'Multi-country government deployments',
-                  'National scale project management',
+                  'Tender documents prepared to the procuring entity\'s requirements',
+                  '99.5% uptime on systems we maintain',
+                  'Response times written into the contract',
+                  'Project management from survey to handover',
                   'Environmental & regulatory compliance',
                 ].map((item, idx) => (
                   <li key={idx} className="text-gray-300 flex gap-3">
@@ -194,7 +177,7 @@ export default function UtilitiesPage() {
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-4xl font-bold mb-6">Power Africa's Essential Services</h2>
           <p className="text-lg text-gray-300 mb-10">
-            Water, electricity, wastewater — Africa's citizens depend on utilities. We keep them running with 99.5% SLA backup power.
+            Water, electricity, wastewater: tell us the site and its loads and we will size and quote the standby power.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

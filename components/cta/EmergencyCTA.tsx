@@ -248,8 +248,8 @@ function EmergencyCTAInner({ variant = 'full', showStats = true }: EmergencyCTAP
                   { value: '500+', label: 'Projects Completed', icon: CheckCircle2, color: 'emerald' },
                   { value: '47', label: 'Counties Covered', icon: Users, color: 'blue' },
                   { value: '<4 h', label: 'Nairobi Metro Response', icon: Timer, color: 'amber' },
-                  { value: '98.7%', label: 'Client Retention', icon: Award, color: 'purple' },
-                  { value: '12+', label: 'Years Experience', icon: Shield, color: 'red' },
+                  { value: '99.5%', label: 'Uptime on Systems We Maintain', icon: Award, color: 'purple' },
+                  { value: '15', label: 'Years Experience (since 2011)', icon: Shield, color: 'red' },
                 ].map((stat, idx) => (
                   <div key={idx} className="flex items-center gap-4">
                     <div className={`w-14 h-14 bg-${stat.color}-500/20 rounded-xl flex items-center justify-center flex-shrink-0`}>

@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Power Solutions Uganda',
-  description: 'Reliable generator and power solutions across Uganda. Kampala tech hub, Jinja industrial park, telecom tower backup. 24/7 support in UGX. Call +254 768 860 665.',
+  description: 'Reliable generator and power solutions across Uganda. Kampala tech hub, Jinja industrial park, telecom tower backup. 24/7 support. Call +254 768 860 665.',
   alternates: {
     canonical: 'https://www.emersoneims.com/east-africa/uganda',
   },
@@ -22,7 +22,7 @@ export default function UgandaPage() {
             </span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Kampala is Africa's fastest-growing tech ecosystem. From software startups to telecom giants, from manufacturing in Jinja to hospitality across all regions — EmersonEIMS keeps Uganda's businesses powered 24/7.
+            From Kampala offices and tech companies to Jinja factories and telecom sites across the country, we size, supply and maintain generators, UPS and solar systems in Uganda.
           </p>
         </div>
       </section>
@@ -30,25 +30,27 @@ export default function UgandaPage() {
       {/* Uganda Opportunity */}
       <section className="py-20 px-4 bg-slate-900/30">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Uganda's Digital & Industrial Boom</h2>
+          {/* Site truth audit 2026-12-06: "1,000+ registered tech startups", "99.7% uptime ... 50+ sites nationwide"
+              (no such site count on record; Africell also left Uganda in 2021) and "134 districts" were removed. */}
+          <h2 className="text-4xl font-bold mb-12 text-center">Where Uganda Needs Reliable Power</h2>
 
           <div className="grid md:grid-cols-3 gap-6">
             <div className="p-6 bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border border-blue-500/30 rounded-lg">
               <div className="text-4xl mb-4">💻</div>
               <h3 className="text-xl font-bold text-blue-400 mb-3">Tech Startups</h3>
-              <p className="text-gray-300">Kampala has 1,000+ registered tech startups. Power reliability is critical for datacenters, dev offices, and co-working spaces.</p>
+              <p className="text-gray-300">Kampala's tech companies, data rooms and co-working spaces need clean, continuous power.</p>
             </div>
 
             <div className="p-6 bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border border-blue-500/30 rounded-lg">
               <div className="text-4xl mb-4">📡</div>
               <h3 className="text-xl font-bold text-blue-400 mb-3">Telecom Expansion</h3>
-              <p className="text-gray-300">MTN, Airtel, Africell tower networks need 99.7% uptime. We provide redundancy across 50+ sites nationwide.</p>
+              <p className="text-gray-300">Tower sites need generator, battery and solar hybrids that keep running with little attendance.</p>
             </div>
 
             <div className="p-6 bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border border-blue-500/30 rounded-lg">
               <div className="text-4xl mb-4">🏭</div>
               <h3 className="text-xl font-bold text-blue-400 mb-3">Jinja Industrial</h3>
-              <p className="text-gray-300">Jinja's industrial park is Uganda's manufacturing hub. Factories need 99.5%+ uptime for export competitiveness.</p>
+              <p className="text-gray-300">Jinja and Kampala factories need standby power and stable voltage to keep production lines running.</p>
             </div>
           </div>
         </div>
@@ -66,7 +68,7 @@ export default function UgandaPage() {
                 <li>✓ Delivery time confirmed when you call</li>
                 <li>✓ Emergency response time confirmed when you call</li>
                 <li>✓ Full service, with parts sourced for the job</li>
-                <li>✓ Tech startup support specialists</li>
+                <li>✓ Offices and data rooms</li>
               </ul>
             </div>
 
@@ -84,7 +86,7 @@ export default function UgandaPage() {
           <div className="p-8 bg-gradient-to-r from-blue-900/30 to-cyan-900/30 border border-blue-500/30 rounded-lg text-center">
             <h3 className="text-2xl font-bold text-blue-400 mb-3">Nationwide Service</h3>
             <p className="text-gray-300 mb-4">
-              From Kampala's high-rise offices to Fort Portal's hospitals, from Jinja's factories to Mbale's agricultural processors — we serve all of Uganda's 134 districts.
+              From Kampala's high-rise offices to Fort Portal's hospitals, from Jinja's factories to Mbale's agricultural processors — we serve clients across Uganda.
             </p>
             <p className="text-sm text-blue-300">Response times depend on location and are confirmed when you call</p>
           </div>

@@ -279,7 +279,7 @@ export function getServiceWarranty(service: string): Warranty | null {
 export const WARRANTY_TERMS = {
   general: [
     "Warranty valid from date of installation or purchase",
-    "Requires proper installation by EmersonEIMS certified technicians",
+    "Requires proper installation by EmersonEIMS qualified technicians",
     "Regular maintenance as per schedule required to maintain warranty",
     "Excludes damage from improper use, accidents, or natural disasters",
     "Parts and labor covered during warranty period"

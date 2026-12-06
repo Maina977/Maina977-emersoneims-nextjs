@@ -94,4 +94,140 @@ describe('site truth audit 2026-12-06', () => {
     expect(svc).not.toMatch(/Standard motors completed in 2-5 days|Small motors \(up to 10HP\): 2-3 days/);
     expect(read('lib/maintenance-hub/enhanced-services-part2.ts')).not.toMatch(/2-5 days for standard rewinds/);
   });
+
+  it('batch 5: industry data states sourced market facts, owner-confirmed stats and no invented prices', () => {
+    const ind = visible(read('lib/seo/industryData.ts'));
+    // CBK 2024: 39 commercial banks; KNBS: manufacturing 7.3% of GDP 2024; Kenya is 4th, not 3rd, in cut flowers.
+    expect(ind).not.toMatch(/43 banks|10% of GDP|world\\'s 3rd largest|Ksh 150 billion|Ksh 800\+ billion|12,000\+ NGOs|50,000\+ registered/);
+    expect(ind).not.toMatch(/AGPO Registered|fully registered under AGPO|NSSF & NHIF|CBK Compliant|CBK compliance documentation/);
+    expect(ind).not.toMatch(/Walmart|Tesco|Dutch Flower Group|Marks & Spencer|USAID|Auditor General|Turkana, Marsabit/);
+    expect(ind).not.toMatch(/value: '99\.9+%'|ATMs Protected|Branches Served|Factories Served|Farms Served|Buildings Powered|Churches Served|Offices Powered|NGOs Served|MW Installed/);
+    expect(ind).not.toMatch(/From Ksh [\d,]+|Custom - from Ksh|rent-to-own|payment plans with no interest|ROI is typically|ROI in 6-12 months/);
+    expect(ind).not.toMatch(/quieter than normal conversation|super-silent 60dB|60-65dB at 7m|Instant changeover \(no flicker\)/);
+    expect(ind).not.toMatch(/FREE (Hotel|Hospital|School|Church|Farm|Factory|Property)/);
+    expect(ind).toMatch(/39 commercial banks/);
+    expect(ind).not.toMatch(/Serving \$\{industry\.marketSize\}/);
+    expect(ind).not.toMatch(/16,245|9,458/);
+    expect(visible(read('app/industries/[industry]/page.tsx'))).not.toMatch(/With \{industry\.marketSize\} across Kenya|Get a FREE power assessment/);
+  });
+
+  it('batch 5: sector pages carry no invented availability targets, AGPO, seamless generator transfer or low noise figures', () => {
+    const sp = visible(read('components/seo/SectorPowerContent.tsx'));
+    expect(sp).not.toMatch(/99\.9|AGPO|CBK-aligned|zero transfer time|realistic availability target/);
+    expect(sp).toMatch(/IEC 60364-7-710/);
+    const ts = visible(read('lib/data/target-sectors.ts'));
+    expect(ts).not.toMatch(/(60|65)dB or less|60-65dB|65-70dB|ultra-quiet|under 2 hours|seamless power transition|instant transfer switches|Zero downtime|flexible payment options|financing for/);
+  });
+
+  it('batch 5: Sally and the service catalogue state owner-confirmed warranty, response and turnaround terms', () => {
+    const sally = visible(read('components/ai/SallyAIAssistant.tsx'));
+    expect(sally).not.toMatch(/12-month warranty|Within 2 hours|24-72 hours|1,560\+|500m depth|NEMA & WHO compliant|5kVA - 3000kVA/);
+    expect(sally).toMatch(/6 months on rewinding/);
+    const svc = visible(read('lib/services/allServices.ts'));
+    expect(svc).not.toMatch(/'5-Year installation warranty'|'10-Year inverter warranty'|label: 'Financing'|'3-7 Days'|'500HP'|'2-Year fabrication warranty'|label: 'Site Survey', value: 'Free'/);
+    // Our own 2-year cover is for generators only (lib/commercial/policy.ts); installation is 1 year (owner 2026-11-06).
+    expect((svc.match(/label: 'Our Warranty', value: '2 Years'/g) || []).length).toBe(1);
+  });
+
+  it('batch 5: no free-survey promise (the survey carries a fee) and no 2-hour response promise', () => {
+    for (const p of ['components/seo/CountyPowerContent.tsx', 'components/seo/EnhancedSchemaMarkup.tsx', 'app/industries/commercial-property/page.tsx', 'app/industries/manufacturing/page.tsx', 'app/industry-solutions/manufacturing/page.tsx', 'components/analytics/AIEngagement.tsx']) {
+      expect(visible(read(p)), p).not.toMatch(/Site surveys are free|free energy audit|Free Energy Audit|free load analysis|Free Factory Assessment|Book Free Consultation/);
+    }
+    for (const p of ['components/CTAForm.tsx', 'components/QuickContact.tsx', 'components/sections/CompetitiveAdvantage.tsx']) {
+      expect(visible(read(p)), p).not.toMatch(/within 2 hours|< 2 hours/);
+    }
+    expect(visible(read('app/faq/page.tsx'))).not.toMatch(/AMC packages offer 15-25% savings/);
+  });
+
+  it('batch 5: generator-sized prices are never below the owner VOLTKA list; no 2-phase generator', () => {
+    for (const p of ['app/industries/healthcare/page.tsx', 'app/industries/commercial-property/page.tsx', 'app/industries/manufacturing/page.tsx']) {
+      const t = visible(read(p));
+      expect(t, p).not.toMatch(/KES [\d.]+[KM] - [\d.]+[KM]/);
+      expect(t, p).not.toMatch(/2-phase generator|\d+-\d+ weeks/);
+    }
+    const gen = visible(read('app/maintenance-hub/general/page.tsx'));
+    expect(gen).not.toMatch(/'2,500\+'|'5,000\+'|'3,500\+'|'4,000\+'|'3,000\+'|'2,800\+'|ERC Licensed|AWS Certified|NWWDA Licensed/);
+    // FAQ: survey carries a fee; no payment plans; no unconfirmed deposit, hours or certification; prices not rendered.
+    expect(gen).not.toMatch(/Site visits are free|we offer payment plans|50% deposit is required|8am-6pm|trained, certified/);
+    expect(gen).not.toMatch(/\{service\.priceRange\}|\{service\.duration\}|item\.priceMin\.toLocaleString/);
+    expect(gen).toMatch(/Cost confirmed before work starts/);
+    expect(visible(read('app/fabrication/page.tsx'))).not.toMatch(/12 months on all fabrication|Best rates in Kenya/);
+  });
+
+  it('batch 5: internal roadmap pages are withdrawn (404), originals kept unmounted', () => {
+    for (const d of ['phase-4', 'phase-5', 'phase-6', 'phase-7', 'mobile-strategy']) {
+      expect(read(`app/${d}/page.tsx`), d).toMatch(/notFound\(\)/);
+      expect(read(`app/${d}/RoadmapWithdrawn.tsx`).length, d).toBeGreaterThan(1000);
+    }
+  });
+
+  it('batch 5: engineering values in the Oracle data are physically consistent', () => {
+    const p1 = visible(read('lib/generator-oracle/data/comprehensive-faults-part1.ts'));
+    expect(p1).not.toMatch(/Resistance at terminal was 0\.8 ohms|This hospital now has/);
+    expect(p1).toMatch(/15-20 milliohms/);
+    // 6 V / 400 A = 15 mOhm; 6 V / 300 A = 20 mOhm
+    expect(6 / 400).toBeCloseTo(0.015, 4);
+    expect(6 / 300).toBeCloseTo(0.02, 4);
+    const efd = visible(read('lib/generator-oracle/enhanced-fault-database.ts'));
+    expect(efd).not.toMatch(/20,000 ohms at 20°C|typical VDO sender\)/);
+    // NTC beta from 2.5 kOhm @ 20 °C and 180 Ohm @ 100 °C sits in the usual 3,400-4,000 band.
+    const beta = Math.log(2500 / 180) / (1 / 293.15 - 1 / 373.15);
+    expect(beta).toBeGreaterThan(3400);
+    expect(beta).toBeLessThan(4000);
+    expect(visible(read('lib/maintenance-hub/comprehensive-services-data.ts'))).not.toMatch(/Nairobi Hospital - We maintain|TechHub Kenya - /);
+  });
+
+  it('batch 6: no unrecorded certification claims anywhere in rendered source', () => {
+    // Owner-confirmed: ISO 9001, KEBS, registered engineers. Technician/welder certification is not on record;
+    // NEMA licenses facilities and does not certify equipment; KEBS certifies products, not installations.
+    const { readdirSync, statSync } = require('node:fs') as typeof import('node:fs');
+    const walk = (d: string): string[] => readdirSync(d).flatMap((n) => {
+      const p = `${d}/${n}`;
+      return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) && !/Withdrawn\.tsx$|withdrawn-data\.ts$/.test(n) ? [p] : [];
+    });
+    const bad: string[] = [];
+    for (const root of ['app', 'components', 'lib']) {
+      for (const f of walk(root)) {
+        const t = visible(read(f));
+        if (/certified (technician|welder|engineer)|NEMA [Cc]ompliant|KEBS electrical installation certification/i.test(t)) bad.push(f);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('batch 5: power-factor and fuel arithmetic quoted on the site is correct', () => {
+    // industryData: 0.75 -> 0.95 PF cuts kVA for the same kW by about 21%.
+    expect(1 - 0.75 / 0.95).toBeCloseTo(0.2105, 3);
+    expect(visible(read('lib/seo/industryData.ts'))).toMatch(/about 21% \(1 − 0\.75\/0\.95\)/);
+    // A 15 HP pump is 11.2 kW; 1.3-1.5x array oversize gives roughly 15-17 kWp.
+    expect(15 * 0.7457).toBeCloseTo(11.19, 1);
+    expect(15 * 0.7457 * 1.3).toBeGreaterThan(14.5);
+    expect(15 * 0.7457 * 1.5).toBeLessThan(17);
+  });
+
+  it('batch 7: maintenance companion counts match the module; no AI predictor, parts prices or stock claims', async () => {
+    const { partsDatabase, availabilityLabels } = await import('@/lib/maintenance-companion/partsDatabase');
+    const hub = visible(read('app/generators/GeneratorsPageClient.tsx'));
+    expect(hub).toContain(`>${partsDatabase.length}</span>`);
+    expect(hub).not.toMatch(/AI Failure Predictor|AI Predictions|predict failures|30\+ parts with prices|50\+<\/span>/);
+    const catalog = visible(read('components/maintenance-companion/PartsCatalog.tsx'));
+    expect(catalog).not.toMatch(/1,560\+|KES \{part\.priceRange/);
+    expect(catalog).toMatch(/On quotation/);
+    expect(Object.values(availabilityLabels)).not.toContain('In Stock');
+    expect(visible(read('app/brands/page.tsx'))).not.toMatch(/machine learning|AI Diagnostics|smart grids/i);
+  });
+
+  it('batch 7: PMI predictor withdrawn from /calculators; borehole blog states no invented rates', () => {
+    const calc = read('app/calculators/page.tsx');
+    expect(visible(calc)).not.toMatch(/id: 'pmi'|<PMICalculator \/>|proprietary algorithms/);
+    const blog = visible(read('app/blog/borehole-drilling-avoid-dry-holes/page.tsx'));
+    expect(blog).not.toMatch(/±20%|95%|1 in 5|Success Rates by County|30-50% less|Accuracy: 90%|KES \d/);
+    expect(blog).toMatch(/Water Act 2016/);
+    // Thiem: doubling radius 0.1 -> 0.2 m with R = 300 m raises yield ~10% at equal drawdown.
+    const gain = Math.log(300 / 0.1) / Math.log(300 / 0.2);
+    expect(gain).toBeCloseTo(1.095, 2);
+    expect(blog).toMatch(/ln 3,000 = 8\.01/);
+    expect(blog).toMatch(/ln 1,500 = 7\.31/);
+    expect(blog).toMatch(/about 10%/);
+  });
 });

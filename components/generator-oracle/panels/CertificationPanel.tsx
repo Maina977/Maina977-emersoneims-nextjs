@@ -191,7 +191,7 @@ export default function CertificationPanel() {
             <div>
               <h4 className="text-white font-semibold">Why Get Certified?</h4>
               <p className="text-sm text-slate-400 mt-1">
-                Certified technicians get priority customer referrals, access to advanced tools,
+                Qualified technicians get priority customer referrals, access to advanced tools,
                 and recognition in our technician directory. Start with Bronze and work your way up!
               </p>
             </div>

@@ -1,3 +1,8 @@
+// Site truth audit 2026-12-06: 'Our Warranty: 2 Years' was shown on ATS, distribution boards, UPS, borehole, plumbing and
+// incinerator services. Our own 2-year cover is for generators sold (lib/commercial/policy.ts); installation work is
+// 1 year (owner, 2026-11-06), service work 6 months. Also removed: solar 'Financing: Available' (we are not a lender),
+// '5-Year installation' and '10-Year inverter' warranties, 'Turnaround 3-7 Days', '500HP', '300m', '20-300 kg/hr',
+// 'Site Survey: Free' (the survey fee policy is in components/trust/SiteSurveyPolicy.tsx) and a parts 'guarantee'.
 /**
  * COMPREHENSIVE SERVICES DATA - EMERSON EIMS
  *
@@ -332,7 +337,7 @@ Why a Cummins engine? Cummins engines are widely used in Kenya, so parts and tra
       '2-Year Comprehensive Warranty',
       'Engine warranty by Cummins',
       'Alternator warranty',
-      'Parts availability guarantee'
+      'Parts supply confirmed on the quotation'
     ],
 
     // Certifications will be added when officially obtained
@@ -751,14 +756,14 @@ MANUAL CHANGEOVER: Cost-effective solution for applications where brief manual i
 
     stats: [
       { label: 'Transfer Time', value: '< 10 Sec' },
-      { label: 'Our Warranty', value: '2 Years' },
+      { label: 'Warranty', value: 'Stated on quotation' },
       { label: 'Installation', value: 'Professional' },
       { label: 'Service', value: 'Nationwide' }
     ],
 
     warranties: [
-      '2-Year product warranty',
-      '1-Year installation warranty',
+      'Manufacturer warranty on the ATS unit',
+      'Installation warranty stated on the quotation',
       'Brand manufacturer warranty'
     ],
 
@@ -962,15 +967,15 @@ SERVICES INCLUDE:
 
     stats: [
       { label: 'Lead Time', value: '1-6 Weeks' },
-      { label: 'Our Warranty', value: '2 Years' },
+      { label: 'Installation Warranty', value: '1 Year' },
       { label: 'Custom Design', value: 'Available' },
       { label: 'Installation', value: 'Included' }
     ],
 
     warranties: [
-      '2-Year fabrication warranty',
+      'Fabrication warranty stated on the quotation',
       'Component manufacturer warranties',
-      'Installation workmanship guarantee'
+      '1-year warranty on installation'
     ],
 
     // Certifications will be added when officially obtained
@@ -1169,15 +1174,15 @@ SITE SURVEY: Our solar experts will analyze your energy consumption, roof space,
 
     stats: [
       { label: 'Panel Warranty', value: '25 Years' },
-      { label: 'Inverter Warranty', value: '10 Years' },
+      { label: 'Inverter Warranty', value: 'Per manufacturer' },
       { label: 'Phone & WhatsApp Advice', value: 'Free' },
-      { label: 'Financing', value: 'Available' }
+      { label: 'Installation Warranty', value: '1 Year' }
     ],
 
     warranties: [
       '25-Year panel performance warranty',
-      '10-Year inverter warranty',
-      '5-Year installation warranty',
+      'Inverter warranty per manufacturer (commonly 5-10 years)',
+      '1-year EmersonEIMS warranty on installation; 6 months on service work',
       'Battery warranties (5-10 years)'
     ],
 
@@ -1382,7 +1387,7 @@ QUALITY ASSURANCE: Every rewound motor undergoes comprehensive testing including
     testimonials: [],
 
     stats: [
-      { label: 'Max Motor Size', value: '500HP' },
+      { label: 'Motor Size', value: 'Send nameplate details' },
       /*
        * SIX MONTHS IS CORRECT AND OWNER-CONFIRMED (2026-09-29). Settled.
        *
@@ -1399,7 +1404,7 @@ QUALITY ASSURANCE: Every rewound motor undergoes comprehensive testing including
        */
       { label: 'Our Warranty', value: '6 Months' },
       { label: 'Pickup Service', value: 'Available' },
-      { label: 'Turnaround', value: '3-7 Days' }
+      { label: 'Cost & Turnaround', value: 'Confirmed before work starts' }
     ],
 
     warranties: [
@@ -1829,7 +1834,7 @@ WE PROVIDE:
 
     stats: [
       { label: 'Capacity Range', value: '600VA-500kVA' },
-      { label: 'Our Warranty', value: '2 Years' },
+      { label: 'Installation Warranty', value: '1 Year' },
       { label: 'Battery Service', value: 'Available' },
       { label: 'Installation', value: 'Professional' }
     ],
@@ -2035,10 +2040,10 @@ We work with leading pump brands including Grundfos, Pedrollo, DAB, Calpeda, and
     testimonials: [],
 
     stats: [
-      { label: 'Max Depth', value: '300m' },
-      { label: 'Our Warranty', value: '2 Years' },
+      { label: 'Pump Setting Depth', value: 'From the borehole test' },
+      { label: 'Installation Warranty', value: '1 Year' },
       { label: 'Solar Option', value: 'Available' },
-      { label: 'Site Survey', value: 'Free' }
+      { label: 'Written Quotation', value: 'Free' }
     ],
 
     warranties: [
@@ -2189,7 +2194,7 @@ We work with leading pump brands including Grundfos, Pedrollo, DAB, Calpeda, and
     testimonials: [],
 
     stats: [
-      { label: 'Our Warranty', value: '2 Years' },
+      { label: 'Installation Warranty', value: '1 Year' },
       { label: 'Counties Covered', value: '47' },
       { label: 'Phone & WhatsApp Advice', value: 'Free' },
     ],
@@ -2250,7 +2255,7 @@ WE PROVIDE:
       'hospital incinerator Kenya',
       'medical waste incinerator Kenya',
       'incinerator installation Kenya',
-      'NEMA compliant incinerator',
+      'Incinerator designed to NEMA emission limits',
       'healthcare waste disposal Kenya',
       'infectious waste incinerator',
       'incinerator maintenance Kenya'
@@ -2393,9 +2398,9 @@ WE PROVIDE:
     testimonials: [],
 
     stats: [
-      { label: 'Capacity Range', value: '20-300 kg/hr' },
+      { label: 'Capacity', value: 'Sized to your waste stream' },
       { label: 'Operating Temp', value: '800-1200°C' },
-      { label: 'Our Warranty', value: '2 Years' },
+      { label: 'Installation Warranty', value: '1 Year' },
       { label: 'Training', value: 'Included' }
     ],
 

@@ -251,7 +251,7 @@ export function generateMetadata(config: {
     : `${title} | Emerson EiMS - Power & Energy Solutions Kenya`;
 
   const fullDescription = location
-    ? `${description} Professional ${service || 'power solutions'} in ${location}, Kenya. 24/7 service, certified engineers, all major brands. Call +254768860665`
+    ? `${description} Professional ${service || 'power solutions'} in ${location}, Kenya. 24/7 service, registered engineers, all major brands. Call +254768860665`
     : `${description} Leading power and energy solutions provider in Kenya. Generators, Solar, UPS, Electrical Services across all 47 counties. Call +254768860665`;
 
   const allKeywords = [

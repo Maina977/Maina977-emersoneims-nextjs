@@ -401,7 +401,7 @@ const MAINTENANCE_SCHEDULE = [
   { interval: 'Monthly', tasks: ['Record battery voltage', 'Check UPS load', 'Verify cooling fans running', 'Check for error logs', 'Clean dust from vents'], responsible: 'IT/Facilities staff', tools: 'Multimeter, logbook' },
   { interval: 'Quarterly', tasks: ['Battery visual inspection', 'Check all connections', 'Verify room ventilation', 'Review alarm history', 'Test UPS communication'], responsible: 'Technician', tools: 'Inspection checklist' },
   { interval: 'Semi-Annual', tasks: ['Battery impedance test', 'Clean/replace air filters', 'Check capacitor condition', 'Verify bypass operation', 'Update firmware if available'], responsible: 'UPS specialist', tools: 'Battery tester, thermal camera' },
-  { interval: 'Annual', tasks: ['Full load bank test', 'Battery capacity test', 'Thermal scan of all connections', 'Calibrate battery monitor', 'Full system inspection', 'Update maintenance records'], responsible: 'Certified engineer', tools: 'Load bank, battery analyzer' },
+  { interval: 'Annual', tasks: ['Full load bank test', 'Battery capacity test', 'Thermal scan of all connections', 'Calibrate battery monitor', 'Full system inspection', 'Update maintenance records'], responsible: 'Registered engineer', tools: 'Load bank, battery analyzer' },
   { interval: 'Every 3-5 Years', tasks: ['Battery replacement', 'Capacitor inspection/replacement', 'Fan replacement if needed', 'Full recalibration', 'Consider UPS upgrade'], responsible: 'UPS service company', tools: 'Replacement parts, test equipment' },
 ];
 

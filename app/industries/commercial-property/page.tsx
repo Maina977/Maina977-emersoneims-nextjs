@@ -18,7 +18,7 @@ export default function CommercialPropertyIndustriesPage() {
       power: '200-800 kVA',
       features: [
         '3-phase industrial generator + automatic transfer switch',
-        'Solar canopy on roofing (20-40% grid reduction)',
+        'Rooftop solar (grid saving calculated from roof area and daytime load)',
         'UPS for server rooms and data centers',
         'Smart load shedding (non-critical floors during outages)',
         'Real-time energy monitoring dashboard',
@@ -26,8 +26,10 @@ export default function CommercialPropertyIndustriesPage() {
       ],
       applications: 'Office spaces, server rooms, HVAC systems, emergency lighting, elevator backup',
       reliability: '99.5% uptime guarantee, written into the service contract',
-      cost: 'KES 2.5M - 8M (installed)',
-      timeline: '6-8 weeks',
+      // Site truth audit 2026-12-06: the installed-cost bands sat below the owner's VOLTKA list (200 kVA open = KES 2.8M
+      // for the set alone) and the week counts had no source. Prices quote lib/pricing/voltkaConfirmedPrices.ts.
+      cost: 'VOLTKA 200 kVA from KES 2,800,000',
+      timeline: 'Agreed in the quotation',
       savings: 'Saving modelled for your site before you commit',
     },
     {
@@ -45,8 +47,8 @@ export default function CommercialPropertyIndustriesPage() {
       ],
       applications: 'Retail shops, food courts, HVAC, security systems, parking lot lighting, elevators',
       reliability: '99.5% uptime guarantee, written into the service contract',
-      cost: 'KES 5M - 15M (installed)',
-      timeline: '8-12 weeks',
+      cost: 'VOLTKA 312 kVA from KES 4,000,000 per set',
+      timeline: 'Agreed in the quotation',
       savings: 'Saving modelled for your site before you commit',
     },
     {
@@ -64,8 +66,8 @@ export default function CommercialPropertyIndustriesPage() {
       ],
       applications: 'Elevators, water pumps, emergency lighting, HVAC, security, common area lighting',
       reliability: '99.5% uptime guarantee, written into the service contract',
-      cost: 'KES 2M - 6M (installed)',
-      timeline: '4-6 weeks',
+      cost: 'VOLTKA 150 kVA from KES 2,300,000',
+      timeline: 'Agreed in the quotation',
       savings: 'Saving modelled for your site before you commit',
     },
     {
@@ -83,8 +85,8 @@ export default function CommercialPropertyIndustriesPage() {
       ],
       applications: 'Manufacturing zones, warehousing, office blocks, security, lighting, forklifts',
       reliability: '99.5% uptime guarantee, written into the service contract',
-      cost: 'KES 8M - 25M (depending on scale)',
-      timeline: '10-14 weeks',
+      cost: 'VOLTKA 500 kVA (silent) KES 6,000,000 per set',
+      timeline: 'Agreed in the quotation',
       savings: 'Saving modelled for your site before you commit',
     },
   ];
@@ -93,9 +95,11 @@ export default function CommercialPropertyIndustriesPage() {
 
   const benefits = [
     {
-      metric: '15-30%',
-      label: 'Building Operating Cost Reduction',
-      explanation: 'Energy typically represents 15-30% of commercial property operating costs. Smart power + solar can reduce this by 25-50%.',
+      // Site truth audit 2026-12-06: "15-30% of operating costs", "25-50% reduction", "2-3 year ROI" and "20-40% tenant
+      // satisfaction improvement" had no source. The 99.5% uptime guarantee is owner-confirmed (2026-10-16) and stays.
+      metric: 'Your bills',
+      label: 'Energy Cost Review',
+      explanation: 'We size solar and load management from 12 months of your bills and the roof area, and show the saving calculation before you commit.',
     },
     {
       metric: '99.5%',
@@ -103,14 +107,14 @@ export default function CommercialPropertyIndustriesPage() {
       explanation: 'Contractual uptime keeps tenants happy, enables premium rent, and protects your reputation.',
     },
     {
-      metric: '2-3 years',
-      label: 'Typical ROI',
-      explanation: 'Most commercial properties break even on power infrastructure investment within 2-3 years through energy savings + tenant satisfaction.',
+      metric: 'Calculated',
+      label: 'Payback',
+      explanation: 'Simple payback = installed cost ÷ annual saving. We give you both numbers from your own bills, so you can check the result.',
     },
     {
-      metric: '20-40%',
-      label: 'Tenant Satisfaction Improvement',
-      explanation: 'Zero power outages = zero complaints = higher rent prices, faster leasing, premium positioning vs competitors.',
+      metric: '24/7',
+      label: 'Emergency Support',
+      explanation: 'Lifts, water and security restored quickly, with under 4 hours response in the Nairobi metro.',
     },
   ];
 
@@ -146,7 +150,7 @@ export default function CommercialPropertyIndustriesPage() {
                   <span className="text-red-400">✗</span> Frequent power cuts = tenant complaints + lease cancellations
                 </li>
                 <li className="flex gap-3 text-gray-300">
-                  <span className="text-red-400">✗</span> Energy costs = 15-30% of operating budget (sky-high bills every month)
+                  <span className="text-red-400">✗</span> Energy is one of the largest running costs (high bills every month)
                 </li>
                 <li className="flex gap-3 text-gray-300">
                   <span className="text-red-400">✗</span> Elevator outages, water pump failures damage reputation + vacancy
@@ -231,7 +235,7 @@ export default function CommercialPropertyIndustriesPage() {
 
                   <div className="bg-black/40 rounded p-4 space-y-3">
                     <div>
-                      <p className="text-xs text-gray-400 font-bold mb-1">Investment</p>
+                      <p className="text-xs text-gray-400 font-bold mb-1">Generator price (VOLTKA list, 5 Nov 2026; ex-warehouse, excl. VAT; installation on quotation)</p>
                       <p className="text-lg font-bold text-amber-400">{solution.cost}</p>
                     </div>
                     <div className="border-t border-white/10 pt-3">
@@ -323,7 +327,7 @@ export default function CommercialPropertyIndustriesPage() {
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-4xl font-bold mb-6">Maximize Your Property's Value</h2>
           <p className="text-lg text-gray-300 mb-10">
-            Every day without reliable power costs your business money. Get a free energy audit to see how much you could save
+            Every day without reliable power costs your business money. Request an energy audit to see how much you could save
             and how much tenant satisfaction you could improve.
           </p>
 
@@ -332,7 +336,7 @@ export default function CommercialPropertyIndustriesPage() {
               href="/contact?type=commercial-property"
               className="px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-600 text-black font-bold rounded-lg hover:scale-105 transition-all"
             >
-              Get Free Energy Audit
+              Request an Energy Audit
             </Link>
             <a
               href="tel:+254768860665"

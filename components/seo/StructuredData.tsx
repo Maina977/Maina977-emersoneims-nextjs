@@ -840,16 +840,9 @@ export function AboutPageSchema() {
         '@type': 'Place',
         name: 'Nairobi, Kenya'
       },
-      numberOfEmployees: {
-        '@type': 'QuantitativeValue',
-        minValue: 50,
-        maxValue: 100
-      },
-      slogan: 'Reliable Power. Without Limits.',
-      award: [
-        'Best Power Solutions Provider Kenya 2024',
-        'Top Generator Company East Africa'
-      ]
+      // Site truth audit 2026-12-06: numberOfEmployees (50-100) and two awards ("Best Power Solutions Provider
+      // Kenya 2024", "Top Generator Company East Africa") had no source and were removed.
+      slogan: 'Reliable Power. Without Limits.'
     }
   };
 

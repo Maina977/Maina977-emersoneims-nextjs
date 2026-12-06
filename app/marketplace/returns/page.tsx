@@ -9,7 +9,7 @@ export default function ReturnPolicyPage() {
       <div className="bg-gradient-to-r from-green-900/30 to-emerald-900/30 border-b border-green-500/20 py-12">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <h1 className="text-4xl font-bold text-white mb-4">30-Day Return & Refund Policy</h1>
-          <p className="text-lg text-gray-400">Buy with confidence. Full satisfaction guaranteed or your money back.</p>
+          <p className="text-lg text-gray-400">Draft terms for spare parts. The terms that apply to your purchase are the ones on your invoice; ask us before you buy.</p>
         </div>
       </div>
 

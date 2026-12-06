@@ -302,7 +302,7 @@ High-frequency components in modern UPS designs can create shock hazards that ar
     iconBg: 'from-sky-500 to-cyan-600',
     shortDescription: 'Air conditioning and refrigeration services including installation, gas refill, repairs for all brands.',
     fullDescription: {
-      overview: `Climate control and refrigeration systems are essential for comfort, productivity, and product preservation across Kenya's diverse applications. From residential air conditioners providing relief from Nairobi's heat to industrial cold rooms preserving agricultural products for export, these systems require specialized expertise for installation, maintenance, and repair. Emerson EiMS provides comprehensive HVAC and refrigeration services backed by certified technicians and quality parts.
+      overview: `Climate control and refrigeration systems are essential for comfort, productivity, and product preservation across Kenya's diverse applications. From residential air conditioners providing relief from Nairobi's heat to industrial cold rooms preserving agricultural products for export, these systems require specialized expertise for installation, maintenance, and repair. Emerson EiMS provides comprehensive HVAC and refrigeration services backed by qualified technicians and quality parts.
 
 Our air conditioning services cover the full spectrum from window units and split systems for homes and offices to VRF systems for commercial buildings and chilled water plants for large facilities. We work with all major brands including Daikin, Carrier, LG, Samsung, Mitsubishi, and others. Our technicians are trained in the specific requirements of each brand and maintain access to genuine spare parts and technical support.
 
@@ -326,7 +326,7 @@ Repair services diagnose and fix problems ranging from minor issues like sensor 
 
 Gas refilling services address refrigerant loss that causes reduced cooling capacity. However, simply adding refrigerant without finding and fixing leaks is wasteful and ineffective. Our approach includes leak detection, repair, evacuation, and proper charging to manufacturer specifications.`,
 
-      whyChooseUs: `Our certified technicians have completed training programs from major manufacturers and hold refrigerant handling certifications required by environmental regulations. This expertise means faster, more accurate diagnosis and repairs that address root causes rather than symptoms.
+      whyChooseUs: `Our qualified technicians have completed training programs from major manufacturers and hold refrigerant handling certifications required by environmental regulations. This expertise means faster, more accurate diagnosis and repairs that address root causes rather than symptoms.
 
 Quality parts are essential for reliable repairs. We use genuine or OEM-equivalent parts from reputable suppliers, avoiding the cheap counterfeit parts that are unfortunately common in the Kenyan market. Quality parts cost more initially but provide better performance and longer life.
 
@@ -545,7 +545,7 @@ High-temperature decomposition of certain refrigerants produces toxic gases incl
         emergencyProtocol: 'For frostbite: Don\'t rub affected area. Warm gradually with body heat or lukewarm water. Seek medical attention. For asphyxiation: Move victim to fresh air. Call emergency services. Begin CPR if not breathing. For eye contact: Flush with water for 15+ minutes. Seek immediate medical attention.'
       }
     ],
-    certifications: ['F-Gas Certified', 'Daikin Proshop Partner', 'Carrier Certified Technicians'],
+    certifications: ['F-Gas Certified', 'Daikin Proshop Partner', 'Carrier Qualified Technicians'],
     warranty: '6 months on repairs, manufacturer warranty on parts'
   },
   {

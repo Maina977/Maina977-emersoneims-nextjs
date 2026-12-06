@@ -148,7 +148,7 @@ function WebsiteStatsCounterInner() {
                 <span className="text-lg font-bold text-amber-400">{VERIFIED_STATS.countiesServed}</span>
               </div>
 
-              {/* Certified Technicians */}
+              {/* Qualified Technicians */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-cyan-400">👷</span>
