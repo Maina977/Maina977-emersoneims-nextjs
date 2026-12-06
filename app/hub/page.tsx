@@ -54,7 +54,7 @@ const FLAGSHIP_TOOL = {
 
 const TOOL_CAPTIONS: Record<string, string> = {
   '/hub/verifier':             'Enter your appliances and the quote you were given: inverter kW and surge, battery voltage and BMS, night-time energy and solar output are checked, with the sizes your loads need and the cost over time from your own prices.',
-  '/hub/ups-lab':              'UPS Live Lab — interactive cockpit. Pick an example UPS class or enter your own unit’s VA and W, add loads, and see load, headroom, runtime and alarms calculated from your inputs (not a live feed).',
+  '/hub/ups-lab':              'UPS Lab — interactive cockpit. Pick an example UPS class or enter your own unit’s VA and W, add loads, and see load, headroom, runtime and alarms calculated from your inputs (not a live feed).',
   '/hub/quote-audit':          'Paste or type a supplier quote: generator, cable and breaker ratings, battery and inverter voltages, missing items and vague wording are checked line by line. Export the audit to PDF or Excel.',
   '/hub/product-intelligence': 'Browse the catalogue: gensets, UPS, batteries and PV strings, with traceable specs.',
   '/hub/installation':         'Installation Visualizer — example single-line diagrams for home, SME and data-centre systems, with the battery cable and fuse calculated, and earthing and surge-protection guidance.',

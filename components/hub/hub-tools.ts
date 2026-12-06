@@ -14,7 +14,7 @@ export const HUB_TOOLS: readonly HubTool[] = [
   { href: '/hub',                       label: 'Hub',                    short: 'Overview'   },
   { href: '/hub/verifier',              label: 'Combination Verifier',   short: 'Verifier'   },
   { href: '/hub/simulator',             label: 'Smart Sizing',           short: 'Simulator'  },
-  { href: '/hub/ups-lab',               label: 'UPS Live Lab',           short: 'UPS Lab'    },
+  { href: '/hub/ups-lab',               label: 'UPS Lab',           short: 'UPS Lab'    },
   { href: '/hub/quote-audit',           label: 'Quotation Audit',        short: 'Audit'      },
   { href: '/hub/product-intelligence',  label: 'Product Intelligence',   short: 'Catalogue'  },
   { href: '/hub/installation',          label: 'Installation Visualizer',short: 'Install'    },

@@ -181,7 +181,7 @@ A recurring theme across all tools: **the engineering calculations are real, but
 | Sub-tool | URL | What it does |
 |---|---|---|
 | Smart Sizing Cockpit | `/hub/simulator` | Generator/UPS/fuel sizing with altitude+temperature derate and load profile. ✅ |
-| UPS Live Lab | `/hub/ups-lab` | Add UPS models + appliance loads → live input/output, headroom, runtime, alarms. ✅ |
+| UPS Lab | `/hub/ups-lab` | Add UPS models + appliance loads → live input/output, headroom, runtime, alarms. ✅ |
 | Quotation Audit | `/hub/quote-audit` | Line-by-line review of a supplier quote vs benchmark; flags over-pricing, missing scope, vague/misleading wording; **exports PDF + Excel.** ✅ |
 | Combination Verifier | `/hub/verifier` | Enter appliances + quote + budget → verdict + missing items + **10-year cost comparison** (3 tiers). ✅ |
 | Authenticity Verification | `/hub/authenticity` | Weighted checklist + red flags for Pylontech, Victron, Jinko, Eaton → accept/caution/reject score. ✅ |

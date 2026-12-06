@@ -20,6 +20,12 @@ export interface SafetyInput {
   hasSmokeAlarm: boolean;
   clearanceMm: number;       // around the bank
   hasFireSeparation: boolean;
+  /**
+   * Lead-acid only: gas-producing current Igas, mA per Ah. Not entered: the FLOAT-charge value for the
+   * chemistry (IGAS_FLOAT_MA_PER_AH). Boost / equalising charge gasses more: use the battery or charger
+   * maker's figure for that.
+   */
+  igasMaPerAh?: number;
 }
 
 const DEFAULT_INPUT: SafetyInput = {
@@ -61,6 +67,32 @@ const CHEM: Record<SafetyInput['chemistry'], ChemProfile> = {
 
 interface Risk { severity: 'success' | 'info' | 'warning' | 'danger'; title: string; detail: string }
 
+/*
+ * Lead-acid ventilation, review of the hub fix 2026-12-06. The old rule, need ≥ max(50, kWh × 6) CFM,
+ * had no source and drove a "danger". It is replaced by the battery-room formula of EN 50272-2, carried
+ * into IEC 62485-2:
+ *     Q = 0.05 × n × Igas × Crt × 10⁻³   m³/h
+ * n = cells, Crt = rated capacity (C10, Ah), Igas = gas-producing current, mA per Ah. The constant 0.05
+ * is the standard's hydrogen dilution × release × safety factors combined. Natural ventilation needs
+ * inlet and outlet openings of A = 28 × Q cm² each.
+ * Sources checked (three angles): the ABB "UPS battery systems" guide reproduces the formula, the
+ * float-charge Igas values (vented cells, Sb < 3 %: 5; VRLA: 1) and A = 28 × Q; the INOTEC battery
+ * ventilation note gives the same Q and A = 28 × Q with Igas = 1 for sealed (VRLA) batteries; a third
+ * calculator page gives the expanded form v·q·s·n·Igas·Cn. The BOOST-charge Igas values could not be
+ * confirmed from a reproduction, so they are not built in: the user enters the maker's figure.
+ * n × Crt is taken from the bank's nominal energy at 2 V per lead-acid cell: n × Crt = kWh × 1000 ÷ 2.
+ */
+/** Float-charge Igas, mA per Ah (EN 50272-2 / IEC 62485-2 as reproduced by ABB): VRLA (AGM, gel) 1, vented 5. */
+export const IGAS_FLOAT_MA_PER_AH = { agm: 1, flooded: 5 } as const;
+/** Nominal lead-acid cell voltage used to get n × Crt from the bank's kWh. */
+export const LEAD_ACID_CELL_V = 2;
+/** Lead-acid battery-room air flow, m³/h, and natural-ventilation opening, cm². */
+export function leadAcidVentilation(bankKwh: number, igasMaPerAh: number): { cellAh: number; qM3h: number; openingCm2: number } {
+  const cellAh = (Math.max(0, bankKwh) * 1000) / LEAD_ACID_CELL_V;
+  const qM3h = 0.05 * cellAh * Math.max(0, igasMaPerAh) * 1e-3;
+  return { cellAh, qM3h, openingCm2: 28 * qM3h };
+}
+
 /** Baseline natural ventilation assumed for the room: 4 air changes per hour (an assumption, stated in the result). */
 export const ROOM_AIR_CHANGES_PER_HOUR = 4;
 /** 1 ft³/min = 0.028317 m³ × 60 = 1.699 m³/h. */
@@ -75,17 +107,21 @@ export function evaluate(i: SafetyInput): { risks: Risk[]; score: number; chem: 
     risks.push({ severity: 'danger', title: 'Lithium without BMS', detail: 'Mandatory. No BMS = thermal-runaway path on overcharge / over-discharge.' });
   }
 
-  // 2. Ventilation for lead-acid
-  const requiredCfm = chem.needsHydrogenVent ? Math.max(50, i.bankKwh * 6) : Math.max(30, i.bankKwh * 2);
-  // 4 air changes per hour of the room volume is m³/h, not CFM: convert
-  // (1 CFM = 1.699 m³/h). Audit 2026-11-26: the m³/h figure was shown and
-  // compared as CFM, overstating the room's ventilation 1.7x, so an
-  // under-ventilated lead-acid room could pass the hydrogen check.
-  const roomCfm = (i.roomVolumeM3 * ROOM_AIR_CHANGES_PER_HOUR) / M3H_PER_CFM;
-  if (chem.needsHydrogenVent && roomCfm < requiredCfm) {
-    risks.push({ severity: 'danger', title: 'Insufficient hydrogen ventilation', detail: `Need ≥ ${formatValue(requiredCfm, { unit: 'CFM' })} (screening rule; IEC 62485-2 gives the exact figure for the charger and cells); room provides ≈ ${formatValue(roomCfm, { unit: 'CFM' })} at an assumed ${ROOM_AIR_CHANGES_PER_HOUR} air changes per hour.` });
-  } else if (!chem.needsHydrogenVent && i.ambientC > 35 && roomCfm < requiredCfm) {
-    risks.push({ severity: 'warning', title: 'Heat-removal ventilation low', detail: `Ambient ${i.ambientC} °C — increase ACH or add forced ventilation.` });
+  // 2. Ventilation for lead-acid: EN 50272-2 / IEC 62485-2 air flow (see leadAcidVentilation).
+  // The room's own air flow is its volume × an ASSUMED 4 air changes per hour (m³/h; 1 CFM = 1.699 m³/h,
+  // audit 2026-11-26). Lithium banks give off no hydrogen in normal use; their heat is covered by the
+  // ambient check below (the old unsourced max(30, kWh × 2) CFM heat rule is withdrawn).
+  if (i.chemistry === 'agm' || i.chemistry === 'flooded') {
+    const igasEntered = typeof i.igasMaPerAh === 'number' && Number.isFinite(i.igasMaPerAh) && i.igasMaPerAh > 0;
+    const igas = igasEntered ? (i.igasMaPerAh as number) : IGAS_FLOAT_MA_PER_AH[i.chemistry];
+    const v = leadAcidVentilation(i.bankKwh, igas);
+    const roomM3h = Math.max(0, i.roomVolumeM3) * ROOM_AIR_CHANGES_PER_HOUR;
+    const basis = `Q = 0.05 × n × Igas × Crt × 10⁻³ = 0.05 × ${formatValue(v.cellAh, { decimals: 0 })} cell-Ah × ${igas} mA/Ah × 10⁻³ = ${formatValue(v.qM3h, { unit: 'm³/h', decimals: 2 })} (${formatValue(v.qM3h / M3H_PER_CFM, { unit: 'CFM', decimals: 2 })}); natural-vent openings ≥ 28 × Q = ${formatValue(v.openingCm2, { unit: 'cm²', decimals: 0 })} each, low inlet and high outlet. Igas ${igas} mA/Ah is ${igasEntered ? 'your entry' : 'the float-charge value (EN 50272-2 / IEC 62485-2); boost charging needs the maker’s higher figure'}; n × Crt from ${i.bankKwh} kWh at 2 V per cell.`;
+    if (roomM3h < v.qM3h) {
+      risks.push({ severity: 'danger', title: 'Insufficient hydrogen ventilation', detail: `Room ≈ ${formatValue(roomM3h, { unit: 'm³/h', decimals: 1 })} at an assumed ${ROOM_AIR_CHANGES_PER_HOUR} air changes per hour is below the required air flow. ${basis}` });
+    } else {
+      risks.push({ severity: 'info', title: 'Hydrogen ventilation', detail: `Required ${formatValue(v.qM3h, { unit: 'm³/h', decimals: 2 })}; the room gives ≈ ${formatValue(roomM3h, { unit: 'm³/h', decimals: 1 })} only if it really has ${ROOM_AIR_CHANGES_PER_HOUR} air changes per hour (assumed). A closed cabinet has far fewer: provide the openings. ${basis}` });
+    }
   }
 
   // 3. Clearance
@@ -141,6 +177,20 @@ export default function SafetyClient() {
             <Field label="Bank size (kWh)">
               <NumberInput value={input.bankKwh} step={1} onChange={(v) => setInput((p) => ({ ...p, bankKwh: v }))} />
             </Field>
+            {(input.chemistry === 'agm' || input.chemistry === 'flooded') && (
+              <Field label={`Gas current Igas (mA/Ah) — float ${IGAS_FLOAT_MA_PER_AH[input.chemistry]} if blank; boost: maker’s figure`}>
+                <input
+                  type="number"
+                  min={0}
+                  step={0.5}
+                  value={input.igasMaPerAh ?? ''}
+                  placeholder={String(IGAS_FLOAT_MA_PER_AH[input.chemistry])}
+                  onChange={(e) => { const v = Number(e.target.value); setInput((p) => ({ ...p, igasMaPerAh: e.target.value === '' || !Number.isFinite(v) ? undefined : v })); }}
+                  className="w-full rounded-md border bg-surface-base px-2 py-1.5 tabular-nums"
+                  style={{ borderColor: 'var(--color-border-subtle)' }}
+                />
+              </Field>
+            )}
             <Field label="Room volume (m³)">
               <NumberInput value={input.roomVolumeM3} step={1} onChange={(v) => setInput((p) => ({ ...p, roomVolumeM3: v }))} />
             </Field>

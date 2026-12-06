@@ -112,18 +112,22 @@ describe('C5 Quotation Audit', () => {
 });
 
 describe('C7 Installation', () => {
-  it('battery cable comes from the calculator: 5 kW 48 V -> 160 A fuse, 70 mm²; 3 × 8 kW -> 120 mm²', () => {
+  it('battery cable at the LiFePO₄ cut-off: 5 kW at 44 V -> 126.3 A, 160 A fuse, 70 mm²; 3 × 8 kW bunched -> 2 × 150 mm²', () => {
+    // 5,000 ÷ (44 × 0.9) = 126.26 A; × 1.25 = 157.8 → 160 A; 70 mm²: 213 × 0.87 = 185.3 A.
     const { container } = render(<InstallationClient />);
     let t = container.textContent ?? '';
-    expect(t).toMatch(/115\.7 A/);
+    expect(t).toMatch(/126\.3 A/);
     expect(t).toMatch(/160 A/);
     expect(t).toMatch(/70 mm²/);
+    expect(t).toMatch(/2\.75 V per cell × 16 cells = 44 V \(assumption/);
     expect(t).not.toMatch(/10 mm² Cu battery|25 mm² Cu battery/);
     expect(t).not.toMatch(/≤ 5 Ω|≤ 2 Ω|≤ 1 Ω|CFM/);
     clean(t);
     fireEvent.click(screen.getByRole('button', { name: /SME 24 kW/ }));
     t = container.textContent ?? '';
-    expect(t).toMatch(/120 mm²/);
+    // 8,000 ÷ (44 × 0.9) = 202.0 A → 315 A; 3 pairs bunched need 517 A > 240 mm², so 2 runs, 6 grouped (Cg 0.57) → 150 mm².
+    expect(t).toMatch(/2 × 150 mm²/);
+    expect(t).toMatch(/Cg 0\.57 for 6 pairs/);
     clean(t);
   });
 });
@@ -134,8 +138,7 @@ describe('M6 Solar & UPS + calculators', () => {
     expect(container.textContent).toMatch(/Battery bank size and layout/);
     fireEvent.click(screen.getByRole('button', { name: 'Solar PV example' }));
     let t = container.textContent ?? '';
-    // ("UPS Live Lab" is the name of another tool in the connect strip.)
-    expect(t).not.toMatch(/Live (preview|UPS|reading)|Today|Last 24 h/);
+    expect(t).not.toMatch(/\bLive\b|Today|Last 24 h/);
     expect(t).toMatch(/Example site, not a measurement/);
     clean(t);
     fireEvent.click(screen.getByRole('button', { name: 'UPS example' }));
@@ -181,5 +184,29 @@ describe('hub guide text', () => {
     expect(g).not.toMatch(/looks live|weighted checklist|confidence score|Battery replacements are not included|4–10 ms/);
     expect(g).toMatch(/href: '\/hub\/verifier'/);
     expect(g).toMatch(/href: '\/hub\/quote-audit'/);
+  });
+});
+
+describe('Review 2026-12-06: unsourced benchmarks and names', () => {
+  it('Solar & UPS keeps only the sourced 1 MΩ insulation limit', () => {
+    const src = read('components/hub/SolarUpsClient.tsx');
+    expect(src).not.toMatch(/danger: 65|success: 94|warning: 5, success: 10|danger: 460|warning: 70, danger: 90/);
+    expect(src).toMatch(/IEC 62446-1/);
+  });
+  it('guides: no "PR above 80 % is good", derating reference is ISO 3046-1', () => {
+    const g = read('components/tools/guides/HubGuides.tsx');
+    expect(g).not.toMatch(/Above about 80 % is good|ISO 8528-1 practice/);
+    expect(g).toMatch(/ISO 3046-1/);
+  });
+  it('Safety uses the IEC 62485-2 formula, not max(50, kWh × 6) CFM', () => {
+    const src = read('components/hub/SafetyClient.tsx');
+    expect(src).not.toMatch(/Math\.max\(50, i\.bankKwh \* 6\)/);
+    expect(src).toMatch(/0\.05 \* cellAh/);
+  });
+  it('the tool is called "UPS Lab" everywhere', () => {
+    for (const f of ['components/hub/hub-tools.ts', 'app/hub/ups-lab/page.tsx', 'components/tools/guides/HubGuides.tsx', 'components/hub/SolarUpsClient.tsx', 'app/hub/page.tsx', 'public/llms.txt']) {
+      const src = read(f).replace(/\/\/[^\n]*/g, '');
+      expect(src, f).not.toMatch(/UPS Live Lab/);
+    }
   });
 });

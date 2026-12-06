@@ -139,10 +139,13 @@ describe('M11 Safety & Learn', () => {
     const learn = code('components/hub/LearnClient.tsx');
     expect(learn).not.toMatch(/LFP ≠ flammable|F500|still Class D|4× starting|55 %|≤ 2 Ω|60-min separation/);
   });
-  it('evaluate() still screens ventilation as before (18 m³ lead-acid, 10 kWh)', () => {
-    // need max(50, 10 × 6) = 60 CFM; room 18 × 4 ÷ 1.699 = 42.4 CFM → danger
-    const r = safetyEvaluate({ chemistry: 'agm', bankKwh: 10, roomVolumeM3: 18, ambientC: 30, hasBms: true, hasSmokeAlarm: true, clearanceMm: 300, hasFireSeparation: true });
-    expect(r.risks.find((x) => /hydrogen/.test(x.title))!.detail).toMatch(/42\.4/);
+  it('evaluate() screens ventilation with the EN 50272-2 / IEC 62485-2 formula (18 m³ AGM, 10 kWh)', () => {
+    // boost Igas 8 entered: Q = 0.05 × (10,000 ÷ 2) × 8 × 10⁻³ = 2 m³/h; room 18 × 4 = 72 m³/h → info, not danger.
+    const r = safetyEvaluate({ chemistry: 'agm', bankKwh: 10, roomVolumeM3: 18, ambientC: 30, hasBms: true, hasSmokeAlarm: true, clearanceMm: 300, hasFireSeparation: true, igasMaPerAh: 8 });
+    const vent = r.risks.find((x) => /hydrogen/i.test(x.title))!;
+    expect(vent.severity).toBe('info');
+    expect(vent.detail).toMatch(/2\.00 m³\/h/);
+    expect(vent.detail).toMatch(/your entry/);
     expect(r.chem.fireClass).not.toMatch(/Class C$/);
   });
 });

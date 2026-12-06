@@ -109,13 +109,15 @@ export function generatorCurrentA(kva: number, systemV: 400 | 230): number {
 export function cableRating(l: AuditLine, ambientC: number | null): { izA: number; basis: 'maker' | 'pvc-table'; text: string } | null {
   if (pos(l.cableRatedA)) return { izA: l.cableRatedA, basis: 'maker', text: `${l.cableRatedA} A (your entry from the cable maker’s data)` };
   if (!pos(l.csaMm2)) return null;
-  const table = l.circuit === '3ph' ? CABLE_B1_THREE_LOADED : CABLE_B1_TWO_LOADED;
+  // No circuit given: three-phase, the same default the design-current check uses (review 2026-12-06).
+  const threePhase = (l.circuit ?? '3ph') === '3ph';
+  const table = threePhase ? CABLE_B1_THREE_LOADED : CABLE_B1_TWO_LOADED;
   const row = table.find(([mm2]) => mm2 === l.csaMm2);
   if (!row) return null;
   const cond = resolveConditions({ ambientC: fin(ambientC) ? ambientC : undefined });
   if (cond.ca === undefined) return null;
   const izA = row[1] * cond.ca;
-  return { izA, basis: 'pvc-table', text: `${row[1]} A (method B1, PVC, ${l.circuit === '3ph' ? 'three' : 'two'} loaded conductors) × Ca ${cond.ca.toFixed(2)} (${cond.ambientAssumed ? `assumed ${cond.ambientC} °C` : `${cond.ambientC} °C`}) = ${izA.toFixed(0)} A` };
+  return { izA, basis: 'pvc-table', text: `${row[1]} A (method B1, PVC, ${threePhase ? 'three' : 'two'} loaded conductors) × Ca ${cond.ca.toFixed(2)} (${cond.ambientAssumed ? `assumed ${cond.ambientC} °C` : `${cond.ambientC} °C`}) = ${izA.toFixed(0)} A` };
 }
 
 export interface AuditResult {

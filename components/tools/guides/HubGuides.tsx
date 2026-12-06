@@ -32,7 +32,7 @@ const UPS_SERVICE_LINKS = [
 const HUB_FAQS: GuideFaq[] = [
   {
     q: 'What size UPS or inverter do I need?',
-    a: 'Add up the watts of everything it must run, allow for the start-up surge of fridges, pumps and motors, and keep the load well under the rating. The Smart Sizing simulator and the UPS Live Lab do this with your own loads and show how long the battery lasts.',
+    a: 'Add up the watts of everything it must run, allow for the start-up surge of fridges, pumps and motors, and keep the load well under the rating. The Smart Sizing simulator and the UPS Lab do this with your own loads and show how long the battery lasts.',
   },
   {
     q: 'Are the hub tools free?',
@@ -72,10 +72,10 @@ export function HubLandingGuide() {
       >
         <GuideLinks
           items={[
-            { href: '/hub/simulator', label: 'Smart Sizing simulator', text: 'Enter altitude, temperature, loads and backup time to size a generator (with derating to ISO 8528-1 practice), its fuel use, the UPS and the battery. The diagram is computed from your inputs, and the charge controller, inverter and battery checks feed the verdict.' },
+            { href: '/hub/simulator', label: 'Smart Sizing simulator', text: 'Enter altitude, temperature, loads and backup time to size a generator (with site derating from the ISO 3046-1 reference conditions of 25 °C and 100 kPa; the derating rates are stated assumptions), its fuel use, the UPS and the battery. The diagram is computed from your inputs, and the charge controller, inverter and battery checks feed the verdict.' },
             { href: '/hub/verifier', label: 'Combination Verifier', text: 'Enter your appliances and the lines of the quote you were given. It checks inverter kW and surge (kVA ratings × the power factor you set), battery voltage against the inverter, the BMS on lithium batteries, night-time energy and solar output, then shows the sizes your loads need and the cost over time from your own prices.' },
             { href: '/hub/quote-audit', label: 'Quotation Audit', text: 'Paste or type a supplier’s quotation. Each line is checked: generator kVA and kW against your load, cable rating against the current it carries, breaker and changeover ratings, battery and inverter voltages, missing items and vague wording. Export the audit to PDF or Excel.' },
-            { href: '/hub/ups-lab', label: 'UPS Live Lab', text: 'Pick one of eight example UPS classes, or enter your own unit’s VA and W from its data sheet, add loads, then see the kW, kVA and surge checks, headroom, battery runtime and alarms calculated from your inputs.' },
+            { href: '/hub/ups-lab', label: 'UPS Lab', text: 'Pick one of eight example UPS classes, or enter your own unit’s VA and W from its data sheet, add loads, then see the kW, kVA and surge checks, headroom, battery runtime and alarms calculated from your inputs.' },
             { href: '/hub/solar-ups', label: 'Solar and UPS calculators', text: 'Battery bank size and series/parallel layout, inverter size with motor starting, battery-to-inverter cable and fuse, battery or UPS runtime with the Peukert correction, and diesel saved by adding solar to a generator.' },
             { href: '/hub/installation', label: 'Installation Visualizer', text: 'Example single-line diagrams for a home, an SME and a small data centre, with the battery cable and fuse calculated for each, and what to ask about earthing and surge protection.' },
             { href: '/hub/lifecycle', label: 'Lifecycle cost calculator', text: 'Compares the discounted cost (NPV) of grid-only, grid-plus-diesel and solar-battery supply from your own tariff, fuel, capital cost and discount rate, with battery and inverter replacements, PV degradation, payback and IRR.' },
@@ -95,7 +95,7 @@ export function HubLandingGuide() {
       <GuideSection id="order" eyebrow="Where to start" title="Using the tools in order" tone="raised">
         <GuideSteps
           steps={[
-            ['Size first', 'List the loads that must keep running and for how long. Start with the simulator for a whole site, or the UPS Live Lab for an IT room or office.'],
+            ['Size first', 'List the loads that must keep running and for how long. Start with the simulator for a whole site, or the UPS Lab for an IT room or office.'],
             ['Test the edge cases', 'Add the fridge, pump or air-conditioner that starts with a surge, and see whether the UPS or inverter still copes.'],
             ['Compare the options over time', 'Use the lifecycle calculator with your real tariff and diesel price. The cheapest to buy is rarely the cheapest to own.'],
             ['Check what you are offered', 'Put the quote through the Combination Verifier and the Quotation Audit before you pay. Run the authenticity checklist on delivered equipment, and use the safety screen before batteries go into a small room.'],
@@ -107,13 +107,13 @@ export function HubLandingGuide() {
       <GuideSection id="method-hub" eyebrow="Method" title="What the sizing tools assume">
         <GuideList
           items={[
-            'Generator derating in the simulator: 3 % for every 300 m above 1,000 m and 2 % for every 5 °C above 25 °C, capped at 35 %. A set in Nairobi (about 1,700 m) loses capacity before any load is connected.',
+            'Generator derating in the simulator: 3 % for every 300 m above 1,000 m and 2 % for every 5 °C above 25 °C, capped at 35 % (typical maker rates, used as stated assumptions; ISO 3046-1 sets the 25 °C, 100 kPa reference conditions). A set in Nairobi (about 1,700 m) loses capacity before any load is connected.',
             `UPS runtime: battery watt-hours × ${pct(UPS_RUNTIME_DOD)} usable depth × UPS efficiency ÷ load watts. This ignores the faster drain at high load, so real runtime near full load is shorter.`,
             'Lifecycle cost: each year’s cash flow discounted at the rate you enter, with tariff and fuel prices escalated each year, maintenance as a percentage of capital cost, battery and inverter replacements at the life and cost you enter, and PV output falling 0.5 % a year (editable). Payback and IRR are against grid only.',
             'Quote checks: a generator’s kW is its kVA × 0.8; its full-load current at 400 V is kVA × 1000 ÷ (√3 × 400), so a 250 kVA set gives 361 A. Cable ratings come from the IEC 60364-5-52 tables with a temperature correction, or from the cable maker’s figure you enter. A breaker must sit between the design current and the cable rating.',
             'Battery cable: current = inverter kW ÷ (battery voltage × efficiency). A 5 kW inverter on 48 V draws about 116 A, so it needs a 160 A fuse and, over a 3 m run, 70 mm² copper, not 10 mm².',
             'Prices: the tools never invent a price. Where a quoted panel, lithium battery or hybrid inverter matches a sourced, dated market reference, its indicative range is shown with the source.',
-            'Battery rooms: ventilation is a screening estimate only. The exact method for lead-acid and other vented batteries is IEC 62485-2.',
+            'Battery rooms: lead-acid air flow uses the IEC 62485-2 formula, Q = 0.05 × cells × Igas × capacity × 10⁻³ m³/h, with the float-charge gas current (1 mA/Ah sealed, 5 mA/Ah vented) unless you enter the maker’s boost figure; natural-vent openings are 28 × Q cm² each. The room’s own air changes are an assumption.',
           ]}
         />
       </GuideSection>
@@ -165,12 +165,12 @@ export function UpsLabGuide() {
     <div className="mt-10 text-gray-300">
       <GuideSection
         id="about-lab"
-        eyebrow="About the UPS Live Lab"
-        title="What the UPS Live Lab simulates"
+        eyebrow="About the UPS Lab"
+        title="What the UPS Lab simulates"
         lead={
           <>
             <p>
-              The UPS Live Lab is a free, hands-on way to see whether a UPS can carry a set of loads, and for how long.
+              The UPS Lab is a free, hands-on way to see whether a UPS can carry a set of loads, and for how long.
               Pick one or more UPS units, add the equipment you want to protect, and switch the mains off and on. Input,
               output, headroom, battery runtime and alarms update as you change anything.
             </p>
@@ -250,7 +250,7 @@ export function UpsLabGuide() {
 const SOLAR_UPS_FAQS: GuideFaq[] = [
   {
     q: 'Are these readings from a real site?',
-    a: 'No. The two example tabs show one example site so the numbers can be explained, and every card is labelled. The Calculators tab, the Smart Sizing simulator and the UPS Live Lab work from your own figures.',
+    a: 'No. The two example tabs show one example site so the numbers can be explained, and every card is labelled. The Calculators tab, the Smart Sizing simulator and the UPS Lab work from your own figures.',
   },
   {
     q: 'Which type of UPS do I need?',
@@ -290,9 +290,9 @@ export function SolarUpsGuide() {
           items={[
             { tag: 'Calculators tab', title: 'Battery bank and inverter', text: 'The bank size is the energy needed ÷ (usable depth of discharge × efficiency), raised for ageing and cold, then laid out as whole series strings at the system voltage. The inverter must carry the running load with a margin and the largest motor’s start within its surge rating.' },
             { tag: 'Calculators tab', title: 'Cable, runtime and fuel', text: 'Battery cable current = inverter kW ÷ (voltage × efficiency), with a fuse at 1.25 times that and copper sized to the IEC 60364-5-52 tables and a voltage-drop limit. Runtime applies the Peukert exponent from the battery data sheet. Fuel saved = generator hours replaced by solar × your measured litres per hour.' },
-            { tag: 'Solar PV example tab', title: 'What the solar figures mean', text: `A 120 kWp example array, its day’s generation against site demand, and the performance ratio: the share of the sun’s energy on the panels that reaches the load after losses. Above about 80 % is good. Avoided CO₂ uses the Kenya grid factor of ${GRID_CO2_KG_PER_KWH} kg per kWh.` },
-            { tag: 'Solar PV example tab', title: 'Insulation and DC bus', text: 'Two string insulation gauges, one healthy and one at 0.62 MΩ (below 1 MΩ is shown as a fault), and the inverter’s DC bus voltage. A low reading means current is leaking to earth somewhere on the string.' },
-            { tag: 'UPS example tab', title: 'Load, efficiency and runtime', text: `A 10 kVA online UPS carrying 4.1 kVA. Battery runtime uses the same rule as the UPS Live Lab: battery Wh × ${pct(UPS_RUNTIME_DOD)} usable × efficiency ÷ load W. A one-line schematic shows mains, rectifier, battery, inverter, bypass and load.` },
+            { tag: 'Solar PV example tab', title: 'What the solar figures mean', text: `A 120 kWp example array, its day’s generation against site demand, and the performance ratio: the share of the sun’s energy on the panels that reaches the load after losses; compare it with the figure in your system’s design. Avoided CO₂ uses the Kenya grid factor of ${GRID_CO2_KG_PER_KWH} kg per kWh.` },
+            { tag: 'Solar PV example tab', title: 'Insulation and DC bus', text: 'Two string insulation gauges, one healthy and one at 0.62 MΩ (below 1 MΩ, the minimum in IEC 62446-1, is shown as a fault), and the inverter’s DC bus voltage. A low reading means current is leaking to earth somewhere on the string.' },
+            { tag: 'UPS example tab', title: 'Load, efficiency and runtime', text: `A 10 kVA online UPS carrying 4.1 kVA. Battery runtime uses the same rule as the UPS Lab: battery Wh × ${pct(UPS_RUNTIME_DOD)} usable × efficiency ÷ load W. A one-line schematic shows mains, rectifier, battery, inverter, bypass and load.` },
             { tag: 'UPS example tab', title: 'Choosing a UPS type', text: 'Standby (switches to battery with a short break), line-interactive (adds automatic voltage boost and buck, still a short break) and online double-conversion (the inverter feeds the load all the time, no transfer gap) compared side by side.' },
           ]}
         />
@@ -340,7 +340,7 @@ export function SolarUpsGuide() {
           items={[
             { href: '/solar', label: 'Solar power', text: 'Grid-tied, hybrid and off-grid systems across Kenya.' },
             ...UPS_SERVICE_LINKS,
-            { href: '/hub/ups-lab', label: 'UPS Live Lab', text: 'Try your own loads on a UPS and see the runtime.' },
+            { href: '/hub/ups-lab', label: 'UPS Lab', text: 'Try your own loads on a UPS and see the runtime.' },
             { href: '/solar-genius-pro', label: 'SolarGenius Pro', text: 'Size a solar system from your monthly kWh.' },
           ]}
         />

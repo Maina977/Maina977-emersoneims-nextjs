@@ -2,7 +2,7 @@
  * Server-rendered building blocks for the free engineering tool guides (2026-12-06).
  *
  * The interactive tools (Building Suite, take-off, Solar Design Studio, SolarGenius Pro, the
- * UPS Live Lab, Solar & UPS) are client apps, so the HTML a crawler or an AI assistant receives
+ * UPS Lab, Solar & UPS) are client apps, so the HTML a crawler or an AI assistant receives
  * held 4-588 words. Each tool page now mounts the unchanged tool and, beside it, a guide built
  * from these blocks: what the tool computes and by which method, how to use it, its limits and
  * when to call an engineer. Server components only: every word is in the first HTML.

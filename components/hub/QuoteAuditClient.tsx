@@ -77,7 +77,7 @@ function blankRow(index: number): Row {
 export const AUDIT_METHOD: string[] = [
   `Generator: kW = kVA × ${GEN_PF} (the rated power factor of a generating set); the kVA needed = design load kW ÷ the load power factor. Site derating for altitude and temperature is not included.`,
   'Full-load current: three-phase kVA × 1000 ÷ (√3 × 400 V); single-phase kVA × 1000 ÷ 230 V. A 250 kVA set gives 361 A.',
-  'Cable: design current against the cable rating. The rating is the cable maker’s figure you enter, or the IEC 60364-5-52 method B1 table for PVC copper (1.5–95 mm²) × the ambient-temperature factor (40 °C assumed when not entered). For XLPE cable without the maker’s rating the PVC figure is only a lower bound, so going over it is a “confirm” check, not a fail. Voltage drop and grouping are not checked here.',
+  'Cable: design current against the cable rating. The rating is the cable maker’s figure you enter, or the IEC 60364-5-52 method B1 table for PVC copper (4–95 mm²) × the ambient-temperature factor (40 °C assumed when not entered). For XLPE cable without the maker’s rating the PVC figure is only a lower bound, so going over it is a “confirm” check, not a fail. Voltage drop and grouping are not checked here.',
   'Breakers and ATS: design current ≤ device rating ≤ the rating of the cable it protects (I_B ≤ I_n ≤ I_z). An ATS must be rated for the set’s full-load current.',
   'Batteries: the units must make whole series strings at the inverter’s DC voltage; lithium batteries must have a BMS.',
   'Missing items depend on what the quote contains (a generator needs an ATS; PV needs a combiner / DC isolator and mounting; a UPS needs a maintenance bypass; every quote needs earthing, labour and a written warranty).',

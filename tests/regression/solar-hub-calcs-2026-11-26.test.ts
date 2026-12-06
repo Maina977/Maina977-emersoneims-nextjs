@@ -28,21 +28,25 @@ describe('Hub Safety: battery-room ventilation is compared in CFM, not m³/h (SA
   it('1 CFM = 1.699 m³/h (0.3048³ m³ × 60)', () => {
     expect(0.3048 ** 3 * 60).toBeCloseTo(M3H_PER_CFM, 3);
   });
-  it('AGM 10 kWh in 18 m³: 18 × 4 ACH = 72 m³/h = 42.4 CFM < 60 CFM needed → danger', () => {
-    // required = max(50, 10 × 6) = 60 CFM; room = 72 / 1.699 = 42.38 CFM.
-    // Before the fix 72 (m³/h) was compared as CFM and passed.
-    const r = safetyEvaluate(base);
+  // 2026-12-06 review: the max(50, kWh × 6) CFM rule (unsourced) is replaced by EN 50272-2 / IEC 62485-2,
+  // Q = 0.05 × n × Igas × Crt × 10⁻³ m³/h; the room still gives volume × 4 ACH in m³/h (not CFM).
+  it('flooded 100 kWh in a 0.5 m³ cabinet: Q 12.5 m³/h > 2 m³/h → danger', () => {
+    // n × Crt = 100,000 Wh ÷ 2 V = 50,000; Q = 0.05 × 50,000 × 5 mA/Ah × 10⁻³ = 12.5 m³/h; room 0.5 × 4 = 2 m³/h.
+    const r = safetyEvaluate({ ...base, chemistry: 'flooded', bankKwh: 100, roomVolumeM3: 0.5 });
     const vent = r.risks.find((x) => x.title === 'Insufficient hydrogen ventilation');
     expect(vent?.severity).toBe('danger');
-    expect(vent?.detail).toMatch(/42\.4/);
+    expect(vent?.detail).toMatch(/12\.50 m³\/h/);
+    expect(vent?.detail).toMatch(/350 cm²/); // 28 × 12.5
   });
-  it('AGM 10 kWh in 30 m³: 120 m³/h = 70.6 CFM ≥ 60 → no ventilation risk', () => {
-    const r = safetyEvaluate({ ...base, roomVolumeM3: 30 });
+  it('AGM 10 kWh in 18 m³ at float: Q 0.25 m³/h ≤ 72 m³/h → no danger, but the openings are stated', () => {
+    // n × Crt = 5,000; Q = 0.05 × 5,000 × 1 × 10⁻³ = 0.25 m³/h; A = 28 × 0.25 = 7 cm².
+    const r = safetyEvaluate(base);
     expect(r.risks.find((x) => x.title === 'Insufficient hydrogen ventilation')).toBeUndefined();
+    expect(r.risks.find((x) => x.title === 'Hydrogen ventilation')?.detail).toMatch(/0\.25 m³\/h/);
   });
 });
 
-describe('UPS runtime and surge (shared by UPS Live Lab and Solar & UPS)', () => {
+describe('UPS runtime and surge (shared by UPS Lab and Solar & UPS)', () => {
   it('runtime = Wh × DoD × η ÷ W × 60', () => {
     // 1,400 Wh × 0.9 × 0.952 ÷ 3,690 W × 60 = 1,199.5 / 3,690 × 60 = 19.50 min
     expect(upsRuntimeMinutes(1400, 3690, 0.952)).toBeCloseTo(19.5, 1);

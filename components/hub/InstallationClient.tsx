@@ -54,7 +54,7 @@ const ARCHS: Architecture[] = [
       { id: 'subdb',    label: 'Backed-up sub-board',       rating: 'to suit load',   note: 'Lighting, sockets, fridge',               critical: true  },
     ],
     spd: 'Type 2 at the main board (Type 1 + 2 where there is a direct-strike risk)',
-    dcCable: { inverterKw: '5', batteryV: '48', inverters: '1', oneWayM: '3' },
+    dcCable: { inverterKw: '5', batteryType: 'lfp', inverters: '1', oneWayM: '3' },
   },
   {
     id: 'sme',
@@ -72,7 +72,7 @@ const ARCHS: Architecture[] = [
       { id: 'noncritdb', label: 'Non-critical board',      rating: 'to suit load',   note: 'Air-conditioning, kettles, lifts',         critical: false },
     ],
     spd: 'Type 1 + 2 at the service entrance; Type 2 at sub-boards far from it',
-    dcCable: { inverterKw: '8', batteryV: '48', inverters: '3', oneWayM: '3' },
+    dcCable: { inverterKw: '8', batteryType: 'lfp', inverters: '3', oneWayM: '3' },
   },
   {
     id: 'datacentre',

@@ -110,7 +110,7 @@ export default function SolarDesignStudioGuide() {
             { href: '/services/solar-inverters', label: 'Solar inverters', text: 'Inverter selection, installation and repair.' },
             { href: '/solar-genius-pro', label: 'SolarGenius Pro', text: 'Size the panels, inverter and battery from your monthly kWh first.' },
             { href: '/solutions/solar-sizing', label: 'Solar sizing guide', text: 'Load analysis, panel, battery and inverter sizing explained step by step.' },
-            { href: '/hub/ups-lab', label: 'UPS Live Lab', text: 'For backup power to computers and servers rather than solar.' },
+            { href: '/hub/ups-lab', label: 'UPS Lab', text: 'For backup power to computers and servers rather than solar.' },
           ]}
         />
       </GuideSection>

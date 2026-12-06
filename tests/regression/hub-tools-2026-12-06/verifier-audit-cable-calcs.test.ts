@@ -5,7 +5,9 @@
 import { describe, it, expect } from 'vitest';
 import { verify, continuousW, replacementCount, batteryVoltageCheck, type QuoteLine, type Appliance, type Settings } from '@/lib/hub/verifier';
 import { priceCheck } from '@/lib/hub/marketCheck';
-import { sizeDcBatteryCable } from '@/lib/hub/dcCable';
+import { sizeDcBatteryCable, groupingFactor, AMPACITY_A, CUTOFF_V } from '@/lib/hub/dcCable';
+import { sizeConductor } from '@/components/solar-modules/crc/core/calculator/SolarCalculatorEngine';
+import { cableRating } from '@/lib/hub/quoteAudit';
 import { batteryBank, inverterSizing, batteryRuntime, hybridFuelSaving } from '@/lib/hub/calculators';
 import { auditQuote, parseQuoteText, generatorCurrentA, EXAMPLE_QUOTE_TEXT, type AuditProject } from '@/lib/hub/quoteAudit';
 
@@ -148,12 +150,80 @@ describe('C7: battery DC cable from the engine, not a fixed string', () => {
     // drop = 2 × 3 × 160 × 0.0225 ÷ (70 × 48) × 100 = 0.64 %
     expect(r.dropPct).toBeCloseTo(0.64, 2);
   });
-  it('3 × 8 kW at 48 V: 185.2 A each (555.6 A total) → 250 A device → 120 mm² per inverter (95: 258 × 0.87 = 224 < 250; 120: 299 × 0.87 = 260)', () => {
+  it('3 × 8 kW at 48 V, 3 pairs bunched: 185.2 A each → 250 A → Cg 0.70 → 240 mm² (review 2026-12-06: was 120 mm², grouping ignored)', () => {
+    // I_B = 8,000 ÷ (48 × 0.9) = 185.19 A; 1.25 × = 231.5 → 250 A.
+    // Need Iz,tab ≥ 250 ÷ (0.87 × 0.70) = 410.5 A: 185 mm² 392 < 410.5; 240 mm² 461 → Iz 461 × 0.609 = 280.7 A.
     const r = sizeDcBatteryCable({ inverterKw: 8, batteryV: 48, oneWayM: 3, maxDropPct: 1, inverters: 3 });
     expect(r.designA).toBeCloseTo(185.19, 2);
     expect(r.totalDesignA).toBeCloseTo(555.56, 2);
     expect(r.deviceA).toBe(250);
-    expect(r.mm2).toBe(120);
+    expect(r.groupedCircuits).toBe(3);
+    expect(r.cg).toBe(0.7);
+    expect(r.mm2).toBe(240);
+    expect(r.runs).toBe(1);
+    // drop = 2 × 3 × 250 × 0.0225 ÷ (240 × 48) × 100 = 0.293 %
+    expect(r.dropPct).toBeCloseTo(0.29, 2);
+    expect(r.method.join(' ')).toMatch(/Cg 0\.70 \(IEC 60364-5-52 Table B\.52\.17\)/);
+  });
+  it('the same 3 pairs in a single layer on a wall: Cg 0.79 → 185 mm²', () => {
+    // 250 ÷ (0.87 × 0.79) = 363.7 A: 150 mm² 344 < 363.7; 185 mm² 392 → Iz 392 × 0.6873 = 269.4 A.
+    const r = sizeDcBatteryCable({ inverterKw: 8, batteryV: 48, oneWayM: 3, maxDropPct: 1, inverters: 3, arrangement: 'wall' });
+    expect(r.cg).toBe(0.79);
+    expect(r.mm2).toBe(185);
+    // drop = 2 × 3 × 250 × 0.0225 ÷ (185 × 48) × 100 = 0.380 %
+    expect(r.dropPct).toBeCloseTo(0.38, 2);
+  });
+  it('pairs run together is never fewer than the inverters; more pairs → parallel runs', () => {
+    // 2 entered for 3 inverters: 3 used → 240 mm² as above.
+    expect(sizeDcBatteryCable({ inverterKw: 8, batteryV: 48, oneWayM: 3, maxDropPct: 1, inverters: 3, circuits: 2 }).mm2).toBe(240);
+    // 6 pairs bunched: Cg 0.57 → 250 ÷ (0.87 × 0.57) = 504.1 A > 461 (240 mm²), so 2 runs per inverter:
+    // 12 grouped, Cg 0.45, 125 A per run → 125 ÷ (0.87 × 0.45) = 319.3 A → 150 mm² (344).
+    const r = sizeDcBatteryCable({ inverterKw: 8, batteryV: 48, oneWayM: 3, maxDropPct: 1, inverters: 3, circuits: 6 });
+    expect(r.runs).toBe(2);
+    expect(r.groupedCircuits).toBe(12);
+    expect(r.cg).toBe(0.45);
+    expect(r.mm2).toBe(150);
+    // drop = 2 × 3 × 125 × 0.0225 ÷ (150 × 48) × 100 = 0.234 %
+    expect(r.dropPct).toBeCloseTo(0.23, 2);
+  });
+  it('3 × 8 kW at the LiFePO₄ cut-off 44 V (the SME preset): 202.0 A → 315 A → 2 × 150 mm² per inverter', () => {
+    // I_B = 8,000 ÷ (44 × 0.9) = 202.02 A; 1.25 × = 252.5 → 315 A.
+    // One run: 315 ÷ (0.87 × 0.70) = 517.2 A > 461 → 2 runs: 6 grouped, Cg 0.57, 157.5 A per run:
+    // 157.5 ÷ (0.87 × 0.57) = 317.6 A → 150 mm² (344). Drop 2 × 3 × 157.5 × 0.0225 ÷ (150 × 44) = 0.322 %.
+    const r = sizeDcBatteryCable({ inverterKw: 8, batteryV: 44, oneWayM: 3, maxDropPct: 1, inverters: 3 });
+    expect(r.designA).toBeCloseTo(202.02, 2);
+    expect(r.deviceA).toBe(315);
+    expect(r.runs).toBe(2);
+    expect(r.cg).toBe(0.57);
+    expect(r.mm2).toBe(150);
+    expect(r.dropPct).toBeCloseTo(0.32, 2);
+  });
+  it('lead-acid cut-off 42 V (1.75 V × 24): 5 kW → 132.3 A → 200 A → 95 mm²', () => {
+    // I_B = 5,000 ÷ (42 × 0.9) = 132.28 A; 1.25 × = 165.3 → 200 A; 70 mm²: 213 × 0.87 = 185.3 < 200; 95: 258 × 0.87 = 224.5.
+    // Drop = 2 × 3 × 200 × 0.0225 ÷ (95 × 42) × 100 = 0.677 %.
+    const r = sizeDcBatteryCable({ inverterKw: 5, batteryV: CUTOFF_V['lead-acid'].v48, oneWayM: 3, maxDropPct: 1 });
+    expect(CUTOFF_V['lead-acid'].v48).toBe(1.75 * 24);
+    expect(CUTOFF_V.lfp.v48).toBe(2.75 * 16);
+    expect(r.designA).toBeCloseTo(132.28, 2);
+    expect(r.deviceA).toBe(200);
+    expect(r.mm2).toBe(95);
+    expect(r.dropPct).toBeCloseTo(0.68, 2);
+  });
+  it('Table B.52.17 rows: wall 0.85 / 0.79 / 0.70 (9 and above); bunched 0.80 / 0.70; none above 20 bunched', () => {
+    expect(groupingFactor('wall', 2)).toBe(0.85);
+    expect(groupingFactor('wall', 3)).toBe(0.79);
+    expect(groupingFactor('wall', 12)).toBe(0.7);
+    expect(groupingFactor('bunched', 2)).toBe(0.8);
+    expect(groupingFactor('bunched', 3)).toBe(0.7);
+    expect(groupingFactor('bunched', 21)).toBeUndefined();
+  });
+  it('the copied method-C table is the one the SolarGenius engine uses, row for row', () => {
+    // At 30 °C (Ca 1) and one circuit (Cg 1), sizing exactly a row's current must pick that row.
+    for (const [mm2, amp] of AMPACITY_A) {
+      const c = sizeConductor(amp, 0.001, 1000, 10, { ambientC: 30 });
+      expect(c?.mm2).toBe(mm2);
+      expect(c?.izTabA).toBe(amp);
+    }
   });
   it('15 kW at 48 V: 347.2 A → 434 → 500 A; one 240 mm² gives 401 A, so 2 runs × 250 A with Cg 0.80: 185 mm² (392 × 0.87 × 0.8 = 272.8)', () => {
     const r = sizeDcBatteryCable({ inverterKw: 15, batteryV: 48, oneWayM: 3, maxDropPct: 1 });
@@ -332,5 +402,26 @@ describe('C5: Quotation Audit takes the user’s lines', () => {
     const r = auditQuote([], P);
     expect(r.totalKes).toBe(0);
     expect(r.labourSharePct).toBeNull();
+  });
+});
+
+describe('Review 2026-12-06: quote cable default and verifier settings notes', () => {
+  it('a cable with no circuit given is rated as three-phase, matching its design current', () => {
+    // 95 mm², method B1 PVC, three loaded: 207 A × Ca 0.87 (40 °C assumed) = 180.1 A.
+    const r = cableRating({ id: 'c', ref: 'L1', description: '95 mm2 cable', scope: 'cable', qty: 1, unit: 'm', unitPriceKes: null, csaMm2: 95 }, null);
+    expect(r?.izA).toBeCloseTo(180.09, 2);
+    expect(r?.text).toMatch(/three loaded conductors/);
+  });
+  it('out-of-range settings are named, with the value used', () => {
+    const r = verify([], [], { pf: 1.5, psh: 12, nightShare: 2, analysisYears: 0, tariffKesPerKwh: null, budgetKes: null });
+    const t = r.findings.map((f) => f.detail).join(' ');
+    expect(t).toMatch(/1\.5 was entered, so 0\.8 is used/);
+    expect(t).toMatch(/12 was entered, so 5 is used/);
+    expect(t).toMatch(/200 % was entered, so 50 % is used/);
+    expect(t).toMatch(/0 was entered, so 10 years is used/);
+    expect(r.lifecycle.years).toBe(10);
+    expect(r.findings.every((f) => f.severity === 'info')).toBe(true);
+    // In-range settings: no note.
+    expect(verify([], [], { pf: 0.8, psh: 5, nightShare: 0.5, analysisYears: 10, tariffKesPerKwh: null, budgetKes: null }).findings).toHaveLength(0);
   });
 });
