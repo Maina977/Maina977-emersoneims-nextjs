@@ -54,7 +54,9 @@ const REPAIR_SHOTS: Shot[] = [
   { file: 'open-frame-set-plant-room.webp', width: 1600, height: 1205, alt: 'Open-frame Perkins generator set in a plant room', caption: 'Open-frame Perkins set in a plant room' },
 ];
 
-const CONTROL_SHOTS: Shot[] = [
+// Exported for /services/generator-synchronisation, which shows the same eight
+// photographs with the same captions rather than a second, drifting copy.
+export const CONTROL_SHOTS: Shot[] = [
   { file: 'controls-engineer-at-panel.webp', width: 1200, height: 1600, alt: 'EmersonEIMS engineer in branded hi-vis at the control panel of a CAT generator', caption: 'Our engineer at the control panel of a CAT generator' },
   { file: 'controls-dse8610-on-load.webp', width: 1200, height: 1600, alt: 'Deep Sea Electronics DSE8610 MKII controller showing the generator on load at 415 V and 50.3 Hz', caption: 'Deep Sea DSE8610 MKII with the set on load: 415 V, 50.3 Hz, 68.3 kW' },
   { file: 'controls-cabinet-new-controller.webp', width: 1200, height: 1600, alt: 'Generator control cabinet open mid-job with a new controller wired on the door', caption: 'Control cabinet open mid-job, the new controller wired on the door' },
@@ -158,10 +160,16 @@ export default function RepairSyncShowcase() {
             Generator repair service
           </Link>
           <Link
+            href="/services/generator-synchronisation"
+            className="rounded-full border border-white/25 px-7 py-3 font-semibold text-white transition-colors hover:bg-white/10"
+          >
+            Generator synchronisation
+          </Link>
+          <Link
             href="/solutions/diesel-automation"
             className="rounded-full border border-white/25 px-7 py-3 font-semibold text-white transition-colors hover:bg-white/10"
           >
-            Automation and synchronisation
+            AMF and automation
           </Link>
         </div>
       </div>

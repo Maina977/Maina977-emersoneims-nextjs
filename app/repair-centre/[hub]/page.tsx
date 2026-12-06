@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation';
 import { REPAIR_HUBS, REPAIR_ARTICLES, getRepairHub, getArticlesForHub } from '@/lib/repair-centre';
 import { getHubCoverage } from '@/lib/repair-centre/hubCoverage';
 import HubScopeDiagram from '@/components/repair-centre/HubScopeDiagram';
+import HubRepairService from '@/components/repair-centre/HubRepairService';
+import { getHubService } from '@/lib/repair-centre/hubService';
 
 interface Props { params: Promise<{ hub: string }> }
 
@@ -26,6 +28,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // The authoritative 404 comes from guard 0f in middleware.ts; keep the hub
   // list there in sync with REPAIR_HUBS.
   if (!hub) notFound();
+
+  // Inverters and UPS carry a repair-service section (lib/repair-centre/hubService.ts)
+  // and are titled for the repair searches they already appear for. Absolute,
+  // because the brand is already in the title. Every other hub is unchanged.
+  const service = getHubService(hub.slug);
+  if (service) {
+    const url = `https://www.emersoneims.com/repair-centre/${hub.slug}`;
+    return {
+      title: { absolute: service.title },
+      description: service.metaDescription,
+      alternates: { canonical: url },
+      openGraph: {
+        title: service.title,
+        description: service.metaDescription,
+        url,
+        type: 'website',
+      },
+    };
+  }
 
   return {
     // The layout already appends '| EmersonEIMS Kenya', so this template
@@ -49,6 +70,7 @@ export default async function RepairHubPage({ params }: Props) {
   if (!hub) notFound();
 
   const articles = getArticlesForHub(hub.slug);
+  const service = getHubService(hub.slug);
 
   // Split the declared scope into what genuinely has a guide behind it and what
   // does not. See lib/repair-centre/hubCoverage.ts for why this exists.
@@ -99,9 +121,26 @@ export default async function RepairHubPage({ params }: Props) {
     ],
   };
 
+  const serviceLd = service
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        '@id': `https://www.emersoneims.com/repair-centre/${hub.slug}#service`,
+        name: service.serviceName,
+        serviceType: service.serviceTypes,
+        description: service.metaDescription,
+        url: `https://www.emersoneims.com/repair-centre/${hub.slug}`,
+        provider: { '@id': 'https://www.emersoneims.com/#organization' },
+        areaServed: { '@type': 'Country', name: 'Kenya' },
+      }
+    : null;
+
   return (
     <>
       <script id={`hub-ld-${hub.slug}`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      {serviceLd && (
+        <script id={`hub-service-ld-${hub.slug}`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceLd) }} />
+      )}
 
       <div className="min-h-screen bg-slate-950">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
@@ -117,6 +156,9 @@ export default async function RepairHubPage({ params }: Props) {
 
           <h1 className="text-3xl md:text-4xl font-bold text-white leading-tight">{hub.title}</h1>
           <p className="mt-4 text-slate-300 leading-relaxed max-w-3xl">{hub.intro}</p>
+
+          {/* Inverters and UPS only: the repair service itself, not just the guides. */}
+          {service && <HubRepairService service={service} />}
 
           {/*
             Scope used to be a plain bullet list. Ten of the fifteen hubs listed

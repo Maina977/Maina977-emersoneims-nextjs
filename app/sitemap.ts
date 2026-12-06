@@ -500,6 +500,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // 2026-12-05: Electronic Security division hub (static route, not in ALL_SERVICES).
     // /services/electric-fencing and /services/cctv-installation come from getAllServiceSlugs().
     { url: `${BASE_URL}/services/security-systems`, changeFrequency: 'weekly', priority: 0.8 },
+    // 2026-12-06: generator synchronisation and paralleling service page (static route, not in
+    // ALL_SERVICES). Search Console showed impressions for "generator synchronization panel kenya"
+    // with no page that sold the work.
+    { url: `${BASE_URL}/services/generator-synchronisation`, changeFrequency: 'monthly', priority: 0.8 },
 
     // The three tool sub-pages that carry their own crawlable article. The
     // other four mount ssr:false components, carry no unique text and are

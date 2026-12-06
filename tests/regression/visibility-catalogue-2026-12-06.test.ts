@@ -35,8 +35,14 @@ describe('service catalogue', () => {
       expect(routes).toContain(r);
     }
   });
-  it('every catalogue entry is an existing page', () => {
-    for (const r of routes) expect(existsSync(path.join(root, 'app', r, 'page.tsx')), r).toBe(true);
+  it('every catalogue entry is an existing page', async () => {
+    // /repair-centre/<hub> entries are served by app/repair-centre/[hub]; they must be a real hub slug.
+    const { REPAIR_HUBS } = await import('@/lib/repair-centre');
+    const hubs = new Set(REPAIR_HUBS.map((h) => `/repair-centre/${h.slug}`));
+    for (const r of routes) {
+      const ok = existsSync(path.join(root, 'app', r, 'page.tsx')) || hubs.has(r);
+      expect(ok, r).toBe(true);
+    }
   });
   it('is merged into the OfferCatalog', () => expect(layout).toMatch(/\.\.\.MORE_OFFERS\.map/));
 });

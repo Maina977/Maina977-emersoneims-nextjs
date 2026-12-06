@@ -49,6 +49,7 @@ Head office: Embakasi, off Airport North Road, Nairobi, Kenya. Workshop hours Mo
 - [Generator leasing](https://www.emersoneims.com/generators/leasing) — longer-term supply without the capital outlay
 - [Generator spare parts](https://www.emersoneims.com/generators/spare-parts) — filters, batteries, controllers, alternator and engine parts
 - [Automatic transfer switches and changeovers](https://www.emersoneims.com/services/ats-changeover) — supply, installation and repair
+- [Generator synchronisation and paralleling](https://www.emersoneims.com/services/generator-synchronisation) — sync and load-sharing controllers, motorised breakers, protection, commissioning, retrofits and sync fault repair
 - [Engine brands serviced](https://www.emersoneims.com/brands) — one page per make
 
 ### Electrical and power
@@ -58,6 +59,8 @@ Head office: Embakasi, off Airport North Road, Nairobi, Kenya. Workshop hours Mo
 - [Motor rewinding and repair (Nairobi and all Kenya)](https://www.emersoneims.com/services/motor-rewinding) — motors, pumps and alternators, 6-month warranty
 - [UPS systems](https://www.emersoneims.com/services/ups-systems) — critical power and battery backup
 - [Electronics, inverter and UPS repair centre](https://www.emersoneims.com/repair-centre) — controllers, PCBs, drives (VFDs), inverters and UPS units
+- [Inverter repair](https://www.emersoneims.com/repair-centre/inverters) — off-grid, hybrid and grid-tie inverters, single and three phase, 6-month repair warranty
+- [UPS repair](https://www.emersoneims.com/repair-centre/ups) — line-interactive and online double-conversion UPS, batteries, bypass and inverter faults, 6-month repair warranty
 
 ### Solar
 - [Solar power](https://www.emersoneims.com/solar) — grid-tie, hybrid and off-grid systems, and solar water pumping

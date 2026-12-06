@@ -114,6 +114,9 @@ const MORE_OFFERS: ReadonlyArray<readonly [string, string]> = [
   ['High-Voltage Systems (11/33 kV)', '/solutions/high-voltage'],
   ['Steel Fabrication, Canopies & Fuel Tanks', '/fabrication'],
   ['Electronics, Inverter & UPS Repair Centre', '/repair-centre'],
+  ['Generator Synchronisation & Paralleling', '/services/generator-synchronisation'],
+  ['Inverter Repair', '/repair-centre/inverters'],
+  ['UPS Repair', '/repair-centre/ups'],
   ['Maintenance Contracts', '/maintenance-hub'],
 ];
 

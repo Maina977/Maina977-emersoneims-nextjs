@@ -1380,6 +1380,8 @@ export function middleware(request: NextRequest) {
         'air-conditioning','borehole-drilling','solar-inverters',
         // 2026-12-05 Electronic Security division hub (static folder)
         'security-systems',
+        // 2026-12-06 generator synchronisation service page (static folder)
+        'generator-synchronisation',
       ]);
       const OK_BLOG = new Set([
         // dynamic, from BLOG_ARTICLES

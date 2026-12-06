@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import SectionLead from "@/app/components/generators/SectionLead";
 import UnifiedCTA from "@/components/cta/UnifiedCTA";
@@ -243,7 +244,13 @@ export default function DieselAutomationHub() {
       <section className="mx-auto max-w-7xl px-6 py-16">
         <div className="bg-gradient-to-r from-amber-900/30 to-orange-900/30 rounded-3xl p-8 md:p-12 border border-amber-500/30 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">Need AMF/ATS Installation?</h2>
-          <p className="text-gray-400 max-w-2xl mx-auto mb-8">Our automation experts design and install custom AMF panels for any generator setup.</p>
+          <p className="text-gray-400 max-w-2xl mx-auto mb-4">Our automation experts design and install custom AMF panels for any generator setup.</p>
+          <p className="text-gray-400 max-w-2xl mx-auto mb-8">
+            Running two or more generators together?{' '}
+            <Link href="/services/generator-synchronisation" className="text-amber-400 underline underline-offset-2 hover:text-amber-300">
+              Generator synchronisation and paralleling
+            </Link>
+          </p>
           <div className="flex flex-wrap gap-4 justify-center">
             <UnifiedCTA action="contact" size="lg" label="Get Expert Help" />
             <UnifiedCTA action="site-survey" variant="secondary" size="lg" label="Request Site Survey" />
