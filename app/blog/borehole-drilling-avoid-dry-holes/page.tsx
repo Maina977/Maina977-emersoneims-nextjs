@@ -135,7 +135,7 @@ export default function BoreholeDrillingBlogPage() {
           </div>
 
           <p className="mt-3">
-            A survey gives a range, not a guaranteed yield. Only drilling and a test-pumping record (a step test, a
+            A survey gives a range; it cannot promise a yield. Only drilling and a test-pumping record (a step test, a
             constant-rate test and the recovery of the water level) show what the borehole can safely deliver, and the pump
             should be sized from that record.
           </p>
