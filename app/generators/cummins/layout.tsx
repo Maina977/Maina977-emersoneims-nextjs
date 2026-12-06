@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   /*
    * WHY THIS FILE EXISTS AT ALL.
-   * page.tsx is a 'use client' component, and a client page cannot export
-   * metadata. Without this server layout the page silently inherited
+   * page.tsx was a 'use client' component until 2026-12-06 (now a server page
+   * built on components/generators/sales/UsedBrandPage.tsx); a client page cannot
+   * export metadata. Without this server layout the page silently inherited
    * app/generators/layout.tsx — including its canonical — so this URL served
    * <link rel="canonical" href=".../generators">, telling Google to drop it
    * and count it as a duplicate of the section root. Verified live as

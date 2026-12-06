@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  // See app/generators/cummins/layout.tsx — client page, inherited canonical.
+  // See app/generators/cummins/layout.tsx — why this layout exists (inherited canonical); the page has been server-rendered since 2026-12-06.
   alternates: { canonical: 'https://www.emersoneims.com/generators/perkins' },
   title: "Used Perkins Generators Kenya & Service",
   description:
