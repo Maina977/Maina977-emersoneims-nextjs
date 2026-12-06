@@ -182,7 +182,7 @@ export default function EastAfricaPage() {
               <h3 className="text-xl font-bold text-cyan-400 mb-6">What We Deliver</h3>
               <ul className="space-y-3">
                 {[
-                  'Generators (20 kVA to 2000 kVA)',
+                  'Generators (new VOLTKA 10 to 3000 kVA; used sets of other makes)',
                   'UPS & battery backup systems',
                   'Solar & hybrid solutions',
                   'ATS/changeover automation',
@@ -210,7 +210,7 @@ export default function EastAfricaPage() {
             {[
               { icon: '🏥', title: 'Healthcare', desc: 'Hospitals, clinics, diagnostics across all countries' },
               { icon: '🏭', title: 'Manufacturing', desc: 'Textiles, steel, food processing, assembly' },
-              { icon: '📡', title: 'Telecom', desc: '99.7% tower uptime guarantee, national coverage' },
+              { icon: '📡', title: 'Telecom', desc: 'Tower power with uptime commitments written into the SLA' },
               { icon: '⛏️', title: 'Mining & Extraction', desc: 'Gold, tanzanite, gemstones operations' },
               { icon: '🌾', title: 'Agriculture & Processing', desc: 'Mills, farms, exporters, cold chain' },
               { icon: '🏢', title: 'Commercial Real Estate', desc: 'Offices, malls, residential towers' },

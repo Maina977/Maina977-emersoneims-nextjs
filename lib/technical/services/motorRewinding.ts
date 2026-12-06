@@ -944,7 +944,7 @@ export const MOTOR_MAINTENANCE = [
         name: 'Insulation Test',
         description: 'Megger test winding insulation',
         procedure: ['Isolate motor', 'Test each phase to earth at 500V', 'Calculate PI if required'],
-        acceptanceCriteria: '>1MΩ minimum, ideally >100MΩ per kV + 1MΩ',
+        acceptanceCriteria: 'IEEE 43-2013 minimum at 40 °C: 5 MΩ for windings below 1 kV; trend against the motor’s own history', // site truth audit 2026-12-06: was a garbled "100MΩ per kV + 1MΩ"
         category: 'preventive',
         priority: 'critical'
       },

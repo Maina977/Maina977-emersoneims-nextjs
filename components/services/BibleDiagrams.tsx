@@ -420,8 +420,9 @@ function InsulationTest() {
       <Wire d="M280,210 V230 H345" color={HOT} />
       <Wire d="M280,240 V310 H580 V240" color={GREEN} dashed />
       <text x={40} y={420} fontSize="11" fill={NEUTRAL}>
-        Pass criteria: ≥ 1 MΩ per kV +1 (e.g. 415 V motor → ≥ 2 MΩ minimum, ideal &gt; 100 MΩ).
-        Polarisation index R₆₀/R₃₀ &gt; 2.0 indicates moisture-free insulation.
+        {/* Site truth audit 2026-12-06: was "≥ 1 MΩ per kV + 1 (415 V → ≥ 2 MΩ)" (arithmetic gives 1.4 MΩ, and IEEE 43-2013
+            uses kV + 1 only for older windings) and "PI R₆₀/R₃₀" (that ratio is the DAR; PI is IR 10 min / IR 1 min). */}
+        Pass criteria (IEEE 43-2013, at 40 °C): ≥ 5 MΩ for windings below 1 kV; PI = IR 10 min / IR 1 min ≥ 2.0 (class B and above).
       </text>
     </DiagramFrame>
   );

@@ -352,18 +352,21 @@ function MissionVisionValues() {
 // ==================== GENERATOR BRANDS (content preserved) ====================
 function GeneratorBrands() {
   const brands = [
-    { name: 'Cummins', description: 'Premium American engines, 20-2000 kVA', category: 'New & Used' },
-    { name: 'Perkins', description: 'British reliability, industrial workhorses', category: 'New & Used' },
-    { name: 'Caterpillar', description: 'Heavy-duty construction & mining', category: 'New & Used' },
-    { name: 'FG Wilson', description: 'Global leader in power generation', category: 'New & Used' },
-    { name: 'Volvo Penta', description: 'Swedish engineering excellence', category: 'New & Used' },
-    { name: 'John Deere', description: 'Agricultural & industrial power', category: 'New & Used' },
-    { name: 'Kohler', description: 'Residential & commercial solutions', category: 'New & Used' },
-    { name: 'MTU', description: 'German precision engineering', category: 'New & Used' },
-    { name: 'Yanmar', description: 'Japanese compact diesel specialists', category: 'New & Used' },
-    { name: 'VOLTKA/Aksa', description: 'Cost-effective Turkish quality', category: 'New' },
-    { name: 'Doosan', description: 'Korean industrial power solutions', category: 'New & Used' },
-    { name: 'Generac', description: 'Standby & portable generators', category: 'New & Used' },
+    // Site truth audit 2026-12-06: every make was labelled "New & Used", and VOLTKA was paired with Aksa as
+    // "Turkish". The owner's position: NEW sets are VOLTKA only (our own make on Cummins engines, 10–3000 kVA);
+    // other makes are sold USED and all are serviced with parts supplied.
+    { name: 'VOLTKA', description: 'Our own make on Cummins engines, 10–3000 kVA, open or canopied', category: 'New' },
+    { name: 'Cummins', description: 'Diesel engines and generating sets', category: 'Used · Serviced' },
+    { name: 'Perkins', description: 'Diesel engines for generating sets', category: 'Used · Serviced' },
+    { name: 'Caterpillar', description: 'Diesel generating sets', category: 'Used · Serviced' },
+    { name: 'FG Wilson', description: 'Diesel generating sets', category: 'Used · Serviced' },
+    { name: 'Volvo Penta', description: 'Industrial diesel engines', category: 'Used · Serviced' },
+    { name: 'John Deere', description: 'Industrial diesel engines', category: 'Used · Serviced' },
+    { name: 'Kohler', description: 'Generating sets', category: 'Used · Serviced' },
+    { name: 'MTU', description: 'Large diesel engines and sets', category: 'Used · Serviced' },
+    { name: 'Yanmar', description: 'Compact diesel engines', category: 'Used · Serviced' },
+    { name: 'Doosan', description: 'Industrial diesel engines', category: 'Used · Serviced' },
+    { name: 'Generac', description: 'Standby generating sets', category: 'Used · Serviced' },
   ];
 
   return (

@@ -197,13 +197,13 @@ export default function CommercialPropertyIndustriesPage() {
               <h3 className="text-2xl font-bold text-green-400 mb-4">✓ The EmersonEIMS Solution</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3 text-gray-300">
-                  <span className="text-green-400">✓</span> 99.5-99.8% uptime SLA (contractual guarantee, backed by 24/7 support)
+                  <span className="text-green-400">✓</span> Uptime commitment written into the service contract, backed by 24/7 support
                 </li>
                 <li className="flex gap-3 text-gray-300">
-                  <span className="text-green-400">✓</span> Solar + smart load management (25-50% energy cost reduction)
+                  <span className="text-green-400">✓</span> Solar + smart load management, with the saving modelled for your building before you commit
                 </li>
                 <li className="flex gap-3 text-gray-300">
-                  <span className="text-green-400">✓</span> Redundant systems (never leave building without power)
+                  <span className="text-green-400">✓</span> Redundant systems, so one failure does not leave the building without power
                 </li>
                 <li className="flex gap-3 text-gray-300">
                   <span className="text-green-400">✓</span> Preventive maintenance SLA (catch issues before failure)

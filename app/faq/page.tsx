@@ -25,7 +25,7 @@ const FAQ_DATA = [
     id: 'gen-3',
     category: 'Generators',
     question: 'What brands of generators do you supply?',
-    answer: 'We specialize in Cummins and Voltka generators. We also supply and service Caterpillar, FG Wilson, Perkins, Kohler, SDMO, MTU, Deutz, Volvo Penta, and other major brands from 20kVA to 2000kVA. Specialist technicians, genuine parts, full support.',
+    answer: 'New generators: our own VOLTKA sets on Cummins engines, 10 to 3000 kVA. We also sell quality used sets of other makes, and we service and supply parts for Cummins, Caterpillar, FG Wilson, Perkins, Kohler, SDMO, MTU, Deutz, Volvo Penta and other makes of every rating.',
     tags: ['brands', 'cummins', 'caterpillar', 'kohler']
   },
   {

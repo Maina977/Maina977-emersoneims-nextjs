@@ -14,8 +14,9 @@ export const CUMMINS_BRAND_INFO = {
   dealerStatus: 'Sales & Service',
   country: 'Kenya',
   powerRange: {
+    // VOLTKA new sets: 10–3000 kVA (owner, 2026-09-29; it had read 2000). Site truth audit 2026-12-06.
     min: 10,
-    max: 2000,
+    max: 3000,
     unit: 'KVA'
   },
   warranty: {
@@ -31,9 +32,9 @@ export const CUMMINS_BRAND_INFO = {
   },
   taglines: [
     'Cummins Sales & Service Across Kenya',
-    'Powered by Voltka - Trusted Worldwide',
+    'Powered by Voltka',
     '2 Years Warranty + Free First Service on new sets',
-    '10KVA to 2000KVA - All Power Needs Covered',
+    '10 kVA to 3000 kVA, open or in a canopy',
     'Genuine Cummins Parts & Expert Service'
   ],
   benefits: [
@@ -53,7 +54,7 @@ export const CUMMINS_BRAND_INFO = {
       icon: 'badge'
     },
     {
-      title: '10-2000KVA Range',
+      title: '10–3000 kVA Range',
       description: 'Complete power solutions from small business to industrial',
       icon: 'zap'
     },
@@ -148,7 +149,7 @@ export const CUMMINS_BRAND_INFO = {
 export const CUMMINS_FAQ = [
   {
     question: "Does EmersonEIMS supply and service Cummins generators in Kenya?",
-    answer: "EmersonEIMS sells and services Cummins generators supplied by Voltka in Kenya. We supply genuine Cummins generators from 10KVA to 2000KVA with full manufacturer warranty and support."
+    answer: "EmersonEIMS sells and services Cummins generators supplied by Voltka in Kenya. We supply new sets from 10 kVA to 3000 kVA, with our 2-year warranty and a free first service; any manufacturer warranty is stated separately in the quotation."
   },
   {
     question: "What warranty do Cummins generators come with?",
@@ -156,7 +157,7 @@ export const CUMMINS_FAQ = [
   },
   {
     question: "What sizes of Cummins generators are available?",
-    answer: "We stock Cummins generators ranging from 10KVA for small offices to 2000KVA for utility-scale power plants. Popular sizes include 20KVA, 50KVA, 100KVA, 250KVA, 500KVA, and 1000KVA."
+    answer: "We supply new sets from 10 kVA for small offices to 3000 kVA for large industrial sites, open or in a canopy. Availability of a given size is confirmed in the quotation."
   },
   {
     question: "What is included in the free first service?",

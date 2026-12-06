@@ -62,7 +62,7 @@ const MOTOR_OVERVIEW = [
   },
   {
     title: "Our Commitment to Quality and Customer Satisfaction",
-    content: `At Emerson Industrial Maintenance Services, motor rewinding is not just a service – it's a craft we've perfected over years of experience. Our workshop in Nairobi is equipped with modern winding machines, VPI tanks, core loss testers, surge testers, and comprehensive electrical testing equipment. Our technicians are trained in both traditional rewinding techniques and modern best practices for high-efficiency and inverter-duty motors. We maintain detailed records of every motor we service, allowing us to provide consistent quality and quick turnaround for repeat customers. Every rewound motor leaves our facility with a comprehensive test certificate and our warranty of 6-10 months depending on application and operating conditions. We also offer on-site motor testing, alignment services, and preventive maintenance programs to help you maximize the lifespan and reliability of your motor fleet.`
+    content: `At Emerson Industrial Maintenance Services, motor rewinding is not just a service – it's a craft we've perfected over years of experience. Our workshop in Nairobi is equipped with modern winding machines, VPI tanks, core loss testers, surge testers, and comprehensive electrical testing equipment. Our technicians are trained in both traditional rewinding techniques and modern best practices for high-efficiency and inverter-duty motors. We maintain detailed records of every motor we service, allowing us to provide consistent quality and quick turnaround for repeat customers. Every rewound motor leaves our facility with a comprehensive test certificate and our 6-month workmanship warranty. We also offer on-site motor testing, alignment services, and preventive maintenance programs to help you maximize the lifespan and reliability of your motor fleet.`
   }
 ];
 
@@ -288,7 +288,7 @@ const MOTOR_TYPES = [
     voltages: '380V, 400V, 415V, 440V',
     applications: 'Pumps, fans, compressors, conveyors, machine tools',
     rewindCost: 'From KES 3,500/kW',
-    turnaround: '2-5 days'
+    turnaround: 'Confirmed with you before work starts'
   },
   {
     category: '3-Phase Slip Ring Motors',
@@ -297,7 +297,7 @@ const MOTOR_TYPES = [
     voltages: '380V, 3.3kV, 6.6kV, 11kV',
     applications: 'Cranes, hoists, crushers, ball mills, large fans',
     rewindCost: 'From KES 5,000/kW',
-    turnaround: '3-7 days'
+    turnaround: 'Confirmed with you before work starts'
   },
   {
     category: 'Single Phase Motors',
@@ -306,7 +306,7 @@ const MOTOR_TYPES = [
     voltages: '220V, 240V',
     applications: 'Water pumps, compressors, fans, washing machines',
     rewindCost: 'From KES 2,500 flat',
-    turnaround: '1-2 days'
+    turnaround: 'Confirmed with you before work starts'
   },
   {
     category: 'Submersible Pump Motors',
@@ -315,7 +315,7 @@ const MOTOR_TYPES = [
     voltages: '220V, 380V, 415V',
     applications: 'Borehole pumps, sewage pumps, drainage',
     rewindCost: 'From KES 4,000/kW',
-    turnaround: '3-5 days'
+    turnaround: 'Confirmed with you before work starts'
   },
   {
     category: 'DC Motors',
@@ -324,7 +324,7 @@ const MOTOR_TYPES = [
     voltages: '24V, 48V, 110V, 220V, 440V DC',
     applications: 'Cranes, traction, winders, extruders',
     rewindCost: 'From KES 6,000/kW',
-    turnaround: '5-10 days'
+    turnaround: 'Confirmed with you before work starts'
   },
   {
     category: 'Servo & Stepper Motors',
@@ -333,7 +333,7 @@ const MOTOR_TYPES = [
     voltages: 'Various',
     applications: 'CNC machines, robotics, automation',
     rewindCost: 'Assessment required',
-    turnaround: '7-14 days'
+    turnaround: 'Confirmed with you before work starts'
   },
   {
     category: 'High Voltage Motors',
@@ -342,7 +342,7 @@ const MOTOR_TYPES = [
     voltages: '3.3kV, 6.6kV, 11kV',
     applications: 'Mining, cement, power generation',
     rewindCost: 'Quote on assessment',
-    turnaround: '7-21 days'
+    turnaround: 'Confirmed with you before work starts'
   },
   {
     category: 'Explosion Proof (Ex) Motors',
@@ -351,7 +351,7 @@ const MOTOR_TYPES = [
     voltages: '380V, 415V, 440V',
     applications: 'Oil & gas, chemical plants, grain handling',
     rewindCost: 'From KES 7,000/kW',
-    turnaround: '5-10 days'
+    turnaround: 'Confirmed with you before work starts'
   }
 ];
 
@@ -507,7 +507,7 @@ export default function MotorsRewindingHub() {
               {/* Opened with a "leading service in the country" claim. The rest
                   of the sentence was already specific and checkable, so the
                   claim was carrying no weight the facts were not. */}
-              Motor rewinding for all sizes from 0.5HP to 500HP. Grade A copper wire, 6-10 months warranty, free collection in Nairobi.
+              Motor rewinding for all sizes from 0.5HP to 500HP. Grade A copper wire, 6-month workmanship warranty, free collection in Nairobi.
             </motion.p>
 
             <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.2, delay: 1 }} className="mt-8 h-1 w-32 mx-auto bg-gradient-to-r from-transparent via-amber-500 to-transparent" />
@@ -692,7 +692,7 @@ export default function MotorsRewindingHub() {
                   <ul className="space-y-2 text-gray-300">
                     <li className="flex items-start gap-2"><span className="text-green-400">✓</span>Full test report with baseline values</li>
                     <li className="flex items-start gap-2"><span className="text-green-400">✓</span>New premium bearings (SKF/FAG/NSK)</li>
-                    <li className="flex items-start gap-2"><span className="text-green-400">✓</span>6-10 months warranty</li>
+                    <li className="flex items-start gap-2"><span className="text-green-400">✓</span>6-month workmanship warranty</li>
                   </ul>
                 </div>
               </div>
@@ -985,7 +985,7 @@ export default function MotorsRewindingHub() {
                     <li className="flex items-start gap-2"><span className="text-green-400">✓</span>VPI varnish impregnation</li>
                     <li className="flex items-start gap-2"><span className="text-green-400">✓</span>Full electrical testing</li>
                     <li className="flex items-start gap-2"><span className="text-green-400">✓</span>Test certificate</li>
-                    <li className="flex items-start gap-2"><span className="text-green-400">✓</span>6-10 months warranty</li>
+                    <li className="flex items-start gap-2"><span className="text-green-400">✓</span>6-month workmanship warranty</li>
                   </ul>
                 </div>
                 <div className="bg-gradient-to-br from-amber-900/30 to-orange-900/30 rounded-xl border border-amber-500/30 p-6">
@@ -1216,7 +1216,7 @@ export default function MotorsRewindingHub() {
       <section className="mx-auto max-w-7xl px-6 py-16">
         <div className="bg-gradient-to-r from-amber-900/30 to-orange-900/30 rounded-3xl p-8 md:p-12 border border-amber-500/30 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">Need Motor Rewinding Services?</h2>
-          <p className="text-gray-400 max-w-2xl mx-auto mb-8">Professional motor rewinding for all sizes. Grade A copper wire. 6-10 months warranty. Free collection in Nairobi for motors above 5HP.</p>
+          <p className="text-gray-400 max-w-2xl mx-auto mb-8">Professional motor rewinding for all sizes. Grade A copper wire. 6-month workmanship warranty. Free collection in Nairobi for motors above 5HP.</p>
           <div className="flex flex-wrap gap-4 justify-center">
             <UnifiedCTA action="custom" href="https://wa.me/254768860665?text=Motor%20Rewinding%20Quote" size="lg" label="Get Free Quote" />
             <UnifiedCTA action="custom" href="tel:+254768860665" variant="secondary" size="lg" label="Call Us Now" />

@@ -1538,12 +1538,12 @@ const PUMP_BIBLE: ServiceBible = {
     { scenario: 'Dry-run and phase protection retrofit on an unprotected pump', capex: 'KES 25k – 60k', annualSaving: 'One avoided submersible motor replacement and pump pull ≈ KES 150k – 400k', payback: 'First avoided failure', notes: 'The cheapest insurance in this whole document. A submersible motor cannot be inspected in place, so protection at the surface is the only practical defence.' },
   ],
   warrantyOptions: [
-    'Pumps & motors 24 mo standard; extendable on PMS contract',
+    'Pumps and motors: the manufacturer’s warranty, stated in the quotation',
     'Workmanship 12 mo on installation',
-    'Drilling guarantees commonly per metre yield',
+    'Drilling is priced per metre; no driller can guarantee yield before test pumping',
   ],
   qualityChecks: [
-    'IR test motor wet & dry > 100 MΩ',
+    'Insulation test at 500 V d.c., compared with the pump maker’s table (e.g. Grundfos MS: new motor with drop cable ≥ 4 MΩ, without cable ≥ 200 MΩ)',
     'Yield log per pump test',
     'Water analysis (E-coli, hardness, iron, fluoride)',
     'Cable-splice pressure test',
