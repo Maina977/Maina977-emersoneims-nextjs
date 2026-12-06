@@ -321,7 +321,7 @@ canvas.cad{display:block;width:100%;cursor:crosshair;background:#fff}
         <button class="mode-tab" onclick="setMode('experience')" title="Experience Design Engine: solar path, lifestyle journeys, emotion, flow, restraint, brief, palettes">✨ Experience</button>
         <button class="mode-tab" onclick="setMode('physics')" title="Building physics: daylight factor, reverberation time, U-value, sun position">☀️ Physics</button>
         <button class="mode-tab" onclick="setMode('engineeringPro')" title="Engineering: wind (ASCE 7 / Eurocode), seismic ELF, RC beam, steel bolt, bearing capacity, runoff">⚙️ Engineering+</button>
-        <button class="mode-tab" onclick="setMode('qsPro')" title="QS suite: FX, materials, rate buildup, cashflow, valuation, tender, Monte Carlo, EVM, carbon, BOQ, NRM1, CPM, VE">💰 QS+</button>
+        <button class="mode-tab" onclick="setMode('qsPro')" title="QS: slab concrete volume, earned value, interim valuation, exchange rates, and a link to the measured take-off and BOQ workbench">💰 QS+</button>
         <button class="mode-tab" onclick="setMode('safety')" title="Safety & health: ISO 45001 risk register + 7 method statements">🦺 Safety</button>
         <button class="mode-tab" onclick="setMode('curation')" title="Design intelligence: brief parser, Marbella details, interior palette, plants, irrigation">🎨 Curation</button>
         <button class="mode-tab" onclick="setMode('interior')" title="Interior designer: 6-step guided workflow (palette, emotion, anchors, inspiration, finishes, restraint score)">🛋️ Interior</button>
@@ -540,7 +540,9 @@ async function init(){
     // Toolbar shows only what works online (2026-10-20). Modes whose server
     // routes are missing, and tile groups with no live tile, are hidden; their
     // code stays and deep links (?mode=…) still open them with the notice.
-    const HIDE_MODES = new Set([...Object.keys(SUITE_OFFLINE_MODES), 'villaStudio', 'experience', 'qsPro', 'safety', 'curation']);
+    // QS+ is shown again (2026-12-06): it now has live tiles (slab volume,
+    // exchange rates) and links the measured take-off workbench.
+    const HIDE_MODES = new Set([...Object.keys(SUITE_OFFLINE_MODES), 'villaStudio', 'experience', 'safety', 'curation']);
     document.querySelectorAll('.mode-tab').forEach((b) => {
       const m = (b.getAttribute('onclick') || '').match(/setMode\('([^']+)'\)/);
       if (m && HIDE_MODES.has(m[1])) b.style.display = 'none';
@@ -581,14 +583,16 @@ const SUITE_OFFLINE_MODES = {
   costReport:'Costing and quotation', reports:'The comprehensive project report', interior:'The interior design workflow',
   mepClash:'MEP clash detection', highrise:'High-rise dynamics', healthcare:'Healthcare compliance audit', collab:'Multi-user collaboration',
   describe:'Describe & generate (brief to design)', bimStudio:'BIM Studio', villaStudio:'Villa design studio', experience:'Experience design tools',
-  phases:'The 13-phase project wizard', qsPro:'The quantity-surveying suite', safety:'Safety method statements and risk register', curation:'Design curation tools',
+  phases:'The 13-phase project wizard', safety:'Safety method statements and risk register', curation:'Design curation tools',
 };
 function suiteOfflineNotice(m){
   return '<div style="background:rgba(255,183,77,.08);border:1px solid rgba(255,183,77,.35);border-radius:6px;padding:8px 12px;margin:10px 12px;font-size:11px;line-height:1.5;color:#ffcc80">'
     + '<b>Not online yet:</b> ' + SUITE_OFFLINE_MODES[m] + ' needs a server step that is not available in the online suite, so results here will not be produced. '
     + 'Our engineers do this as part of a design job: <a href="https://wa.me/254768860665" target="_blank" rel="noopener noreferrer" style="color:#64b5f6">WhatsApp 0768 860 665</a>. '
     + '<b>Working online now:</b> <a href="#" onclick="setMode(\'physics\');return false" style="color:#64b5f6">Physics</a>, '
-    + '<a href="#" onclick="setMode(\'engineeringPro\');return false" style="color:#64b5f6">Engineering+</a> and the Floor Plan editor.</div>';
+    + '<a href="#" onclick="setMode(\'engineeringPro\');return false" style="color:#64b5f6">Engineering+</a>, '
+    + '<a href="#" onclick="setMode(\'qsPro\');return false" style="color:#64b5f6">QS+</a>, the Floor Plan editor and the '
+    + '<a href="/solutions/building/takeoff" target="_top" style="color:#64b5f6">measured take-off and bill of quantities</a>.</div>';
 }
 function setMode(m){
     saveInputs();curMode=m;
@@ -7201,7 +7205,7 @@ const PRO_CATALOG = [
     ]},
   {id:'ph_sh2', grp:'Physics', title:'Hourly shadow study (full day)',
     ep:'/api/arch/shadow/hourly', mth:'POST',
-    refs:['NOAA general solar position equations'],
+    refs:['NOAA general solar position equations','Shadow length = H / tan(altitude), level ground'],
     f:[
       {k:'lat',type:'number',def:-1.2921,step:'0.0001',l:'Latitude'},
       {k:'lng',type:'number',def:36.8219,step:'0.0001',l:'Longitude'},
@@ -7211,7 +7215,7 @@ const PRO_CATALOG = [
     ]},
   {id:'ph_sh3', grp:'Physics', title:'Solstice / equinox comparison',
     ep:'/api/arch/shadow/solstice', mth:'POST',
-    refs:['NOAA general solar position equations'],
+    refs:['NOAA general solar position equations','Noon shadow = H / tan(noon altitude), level ground'],
     f:[
       {k:'lat',type:'number',def:-1.2921,step:'0.0001',l:'Latitude'},
       {k:'lng',type:'number',def:36.8219,step:'0.0001',l:'Longitude'},
@@ -7235,7 +7239,7 @@ const PRO_CATALOG = [
     ep:'/api/loads/wind/eurocode', mth:'POST',
     refs:['EN 1991-1-4 §4.2–4.5 (recommended values; check the National Annex)'],
     f:[
-      {k:'vb_ms',type:'number',def:24,l:'Basic wind velocity vb,0 (m/s)'},
+      {k:'vb_ms',type:'number',def:'',l:'Basic wind velocity vb,0 (m/s; 10-min mean at 10 m, from the National Annex map for the site)'},
       {k:'height_m',type:'number',def:10,step:'0.1',l:'Reference height z (m)'},
       {k:'terrain_category',type:'select',opts:['0','I','II','III','IV'],def:'II',l:'Terrain category'},
       {k:'rho_kg_m3',type:'number',def:1.25,step:'0.01',l:'Air density ρ (kg/m³; 1.25 sea level, about 1.0 at Nairobi)'},
@@ -7313,6 +7317,8 @@ const PRO_CATALOG = [
       {k:'Qk_kN',type:'number',def:'',l:'Variable load Qk (kN)'},
       {k:'H_kN',type:'number',def:'',l:'Horizontal load H (kN, along B; blank = none)'},
       {k:'H_type',type:'select',opts:['variable','permanent'],def:'variable',l:'Horizontal load type (wind is variable)'},
+      {k:'phi_cv_deg',type:'number',def:'',l:"Drained sliding: critical-state φ′cv (°; needed with H, §6.5.3(10))"},
+      {k:'base_type',type:'select',opts:['cast_in_place','precast_smooth'],def:'cast_in_place',l:'Base (sets δd = φ′cv,d or ⅔·φ′cv,d)'},
       {k:'shape',type:'select',opts:['rectangular','strip'],def:'rectangular',l:'Shape (strip: leave L blank, per metre run)'},
     ]},
   {id:'en_pad', grp:'Engineering+', title:'Pad footing (size, bending, shear, punching)',
@@ -7344,17 +7350,23 @@ const PRO_CATALOG = [
       {k:'s_mm',type:'number',def:200,l:'Link spacing s (mm)'},
       {k:'fywk_MPa',type:'number',def:500,l:'Link steel fywk (MPa)'},
     ]},
-  {id:'en_col', grp:'Engineering+', title:'RC column, axial (EN 1992-1-1 §6.1, §5.8.3.1)',
+  {id:'en_col', grp:'Engineering+', title:'RC column, axial force + bending (EN 1992-1-1)',
     ep:'/api/rc/column/axial', mth:'POST',
-    refs:['EN 1992-1-1:2004 §6.1(5), §5.8.3.1, §9.5.2'],
+    refs:['EN 1992-1-1:2004 §5.2(9), §5.8.3.1, §5.8.8 (nominal curvature), §5.8.9, §6.1 (strain compatibility), §9.5.2'],
+    desc:'Braced rectangular column with bars in two faces. Checks bending with axial load in both planes, with the imperfection and the minimum eccentricity e0 = max(h/30, 20 mm); slender columns by the nominal curvature method. h is the depth in the plane of the applied moments.',
     f:[
       {k:'b_mm',type:'number',def:400,l:'Width b (mm)'},
-      {k:'h_mm',type:'number',def:400,l:'Depth h (mm)'},
+      {k:'h_mm',type:'number',def:400,l:'Depth h, in the plane of the moments (mm)'},
       {k:'As_mm2',type:'number',def:'',l:'Longitudinal steel As, total (mm²)'},
+      {k:'d2_mm',type:'number',def:'',l:'Face to centre of corner bars d2 (mm; cover + link + bar/2)'},
       {k:'fck_MPa',type:'number',def:30,l:'fck (MPa)'},
       {k:'fyk_MPa',type:'number',def:500,l:'fyk (MPa)'},
       {k:'NEd_kN',type:'number',def:'',l:'Design axial load N_Ed (kN)'},
-      {k:'l0_m',type:'number',def:'',l:'Effective length l0 (m)'},
+      {k:'l0_m',type:'number',def:'',step:'0.01',l:'Effective length l0 (m)'},
+      {k:'M01_kNm',type:'number',def:'',l:'Smaller end moment M01 (kNm; 0 if none; negative for double curvature)'},
+      {k:'M02_kNm',type:'number',def:'',l:'Larger end moment M02 (kNm; 0 if none)'},
+      {k:'l0_b_m',type:'number',def:'',step:'0.01',l:'Effective length in the b plane (m; blank = l0)'},
+      {k:'phi_ef',type:'number',def:'',step:'0.1',l:'Effective creep ratio φef (needed if slender, §5.8.4)'},
     ]},
   {id:'en_defl', grp:'Engineering+', title:'Deflection, span/depth (EN 1992-1-1 §7.4.2)',
     ep:'/api/rc/deflection/span-depth', mth:'POST',
@@ -7385,9 +7397,10 @@ const PRO_CATALOG = [
       {k:'storeys',type:'number',def:4,l:'Storeys'},
       {k:'structure_type',type:'select',opts:['concrete_moment_frame','steel_moment_frame','eccentric_braced_steel','other'],def:'concrete_moment_frame',l:'Structure type'},
     ]},
-  {id:'en_frame', grp:'Engineering+', title:'2D frame analysis (matrix stiffness)',
+  {id:'en_frame', grp:'Engineering+', title:'2D frame analysis (direct stiffness)',
     ep:'/api/eng/frame/analyze', mth:'POST',
-    refs:['McGuire/Gallagher/Ziemian'],
+    refs:['Direct stiffness method, plane frame elements (McGuire, Gallagher & Ziemian, Matrix Structural Analysis)'],
+    desc:'Linear elastic, first-order analysis of a plane frame with rigid joints. Units: m, N, Pa, m², m⁴. Member UDL w acts perpendicular to the member (negative = downward on a member drawn left to right). Gives displacements, reactions and member forces, not a design check.',
     f:[
       {k:'nodes',type:'textarea',l:'Nodes (JSON)',
         def:'[\n  {"id":"A","x":0,"y":0},\n  {"id":"B","x":0,"y":4},\n  {"id":"C","x":6,"y":4},\n  {"id":"D","x":6,"y":0}\n]'},
@@ -7415,16 +7428,30 @@ const PRO_CATALOG = [
       {k:'length_m',type:'number',def:300,l:'Longest flow-path length (m)'},
       {k:'slope_m_per_m',type:'number',def:0.02,step:'0.001',l:'Average slope (m/m)'},
     ]},
-  {id:'en_hy3', grp:'Engineering+', title:'Detention pond sizing',
+  {id:'en_hy3', grp:'Engineering+', title:'Detention storage (modified rational method)',
     ep:'/api/hydro/pond', mth:'POST',
-    refs:['Hydrology simplified storage'],
+    refs:['Modified rational method: V = 60·[Qi·Td − Qo·(Td + Tc)/2] (trapezoidal inflow hydrograph)'],
+    desc:'Preliminary storage volume. Give the allowed release, Tc and one storm, or several storm durations (each with its rational peak inflow) to find the critical storm. Route the outlet before construction.',
     f:[
-      {k:'peak_inflow_m3_s',type:'number',def:0.8,step:'0.01',l:'Peak inflow (m³/s)'},
-      {k:'allowed_outflow_m3_s',type:'number',def:0.3,step:'0.01',l:'Allowed outflow (m³/s)'},
-      {k:'duration_min',type:'number',def:30,l:'Design duration (min)'},
+      {k:'allowed_outflow_m3_s',type:'number',def:'',step:'0.01',l:'Allowed outflow Qo (m³/s)'},
+      {k:'tc_min',type:'number',def:'',l:'Time of concentration Tc (min)'},
+      {k:'duration_min',type:'number',def:'',l:'Storm duration Td (min, ≥ Tc)'},
+      {k:'peak_inflow_m3_s',type:'number',def:'',step:'0.01',l:'Rational peak inflow Qi for that storm (m³/s)'},
+      {k:'storms',type:'textarea',def:'',l:'Or several storms (JSON: [{"duration_min":30,"peak_inflow_m3_s":0.8}, …]; replaces the single storm)'},
+      {k:'depth_m',type:'number',def:'',step:'0.1',l:'Usable storage depth (m; optional, gives the plan area)'},
     ]},
   {id:'en_hy4', grp:'Engineering+', title:'Runoff coefficient tables', mth:'GET',
     ep:'/api/hydro/runoff-coefficients', refs:['ASCE 1992'], f:[]},
+  {id:'qs_slab', grp:'QS+', title:'Slab concrete volume (net, measured dimensions)',
+    ep:'/api/qs/takeoff/slab', mth:'POST',
+    refs:['Geometric net volume: L × W × t − Σ openings × t'],
+    desc:'Net in-situ concrete volume of a rectangular slab of uniform thickness, every opening deducted. Wastage, reinforcement, formwork, edge thickenings and downstands are not included. For a full measured take-off and bill of quantities use the take-off workbench.',
+    f:[
+      {k:'length_m',type:'number',def:'',step:'0.01',l:'Slab length (m)'},
+      {k:'width_m',type:'number',def:'',step:'0.01',l:'Slab width (m)'},
+      {k:'thickness_m',type:'number',def:'',step:'0.005',l:'Thickness (m; 0.15 = 150 mm)'},
+      {k:'openings',type:'textarea',def:'[]',l:'Openings (JSON: [{"description":"stair","length_m":2.4,"width_m":1.2,"count":1}])'},
+    ]},
   {id:'en_site', grp:'Engineering+', title:'Site hazard (GPS → climate/seismic/wind)',
     ep:'/api/site/enrich', mth:'POST',
     refs:['Köppen-Geiger','GEM 2018'],
@@ -7466,14 +7493,15 @@ const PRO_CATALOG = [
       {k:'k',type:'number',def:6.0,step:'0.1',l:'k (steepness)'},
       {k:'t0',type:'number',def:0.5,step:'0.05',l:'t₀ (inflection)'},
     ]},
-  {id:'qs_val', grp:'QS+', title:'Interim valuation (JCT/NEC)',
+  {id:'qs_val', grp:'QS+', title:'Interim valuation (amount due)',
     ep:'/api/qs/valuation/interim', mth:'POST',
-    refs:['JCT SBC','NEC ECC'],
+    refs:['Amount due = gross valuation − retention − previously certified, plus VAT (the contract sets retention and what is valued)'],
     f:[
-      {k:'gross_value_to_date',type:'number',def:1000000,l:'Gross to date'},
-      {k:'previously_certified',type:'number',def:400000,l:'Previously certified'},
-      {k:'retention_pct',type:'number',def:0.05,step:'0.01',l:'Retention %'},
-      {k:'vat_pct',type:'number',def:0.20,step:'0.01',l:'VAT %'},
+      {k:'gross_value_to_date',type:'number',def:'',l:'Gross valuation to date'},
+      {k:'previously_certified',type:'number',def:'',l:'Previously certified (net of retention)'},
+      {k:'retention_pct',type:'number',def:'',step:'0.005',l:'Retention (decimal: 0.05 = 5%, from the contract)'},
+      {k:'retention_limit',type:'number',def:'',l:'Retention limit, amount (optional, from the contract)'},
+      {k:'vat_pct',type:'number',def:'',step:'0.01',l:'VAT rate (decimal: 0.16 = 16%; the rate in force)'},
     ]},
   {id:'qs_ten', grp:'QS+', title:'Tender comparison + abnormally-low flag',
     ep:'/api/qs/tender/compare', mth:'POST',
@@ -7492,9 +7520,9 @@ const PRO_CATALOG = [
       {k:'risks',type:'textarea',l:'Risks (JSON)',
         def:'[\n  {"name":"weather","probability":0.4,\n   "cost_distribution":{"type":"triangular","min":50000,"mode":150000,"max":400000}}\n]'},
     ]},
-  {id:'qs_evm', grp:'QS+', title:'Earned Value (PMI/ANSI)',
+  {id:'qs_evm', grp:'QS+', title:'Earned value (CPI, SPI, EAC)',
     ep:'/api/qs/evm', mth:'POST',
-    refs:['PMI PMBOK','ANSI EIA-748'],
+    refs:['PMI Practice Standard for Earned Value Management (standard indicator definitions)'],
     f:[
       {k:'BAC',type:'number',def:5000000,l:'BAC'},
       {k:'PV',type:'number',def:2500000,l:'PV'},
@@ -8651,8 +8679,20 @@ const PRO_LIVE_EPS = new Set([
   '/api/geotech/bearing/terzaghi','/api/hydro/rational','/api/hydro/tc/kirpich','/api/hydro/runoff-coefficients',
   '/api/geotech/bearing/ec7','/api/geotech/pad-footing','/api/rc/beam/shear','/api/rc/deflection/span-depth','/api/loads/seismic/ec8-lfm',
   '/api/arch/egress','/api/arch/ventilation','/api/arch/accessibility/check',
+  // 2026-12-06: column (axial + bending, F3), sound insulation and slab volume
+  // (computed but hidden, F2), exchange rates (route added), and the former 501s
+  // now computed: hourly shadow, solstice, detention storage, 2D frame.
+  '/api/rc/column/axial','/api/arch/acoustics/airborne','/api/qs/takeoff/slab','/api/global/fx/rates',
+  '/api/arch/shadow/hourly','/api/arch/shadow/solstice','/api/hydro/pond','/api/eng/frame/analyze',
+  '/api/qs/evm','/api/qs/valuation/interim',
 ]);
 function proIsLive(c){ return PRO_LIVE_EPS.has(c.ep); }
+/* The "working online now" list is generated from the same set that decides
+   which tiles open (2026-12-06 audit F11: a hand-written list drifted). */
+function proWorkingOnlineNow(){
+  const live=PRO_CATALOG.filter(proIsLive).map(x=>proEscape(x.title));
+  return 'Working online now ('+live.length+'): '+live.join('; ')+'. Measured take-off and bill of quantities: <a href="/solutions/building/takeoff" target="_top" style="color:#64b5f6">take-off workbench</a>.';
+}
 function proTabLabel(c){ return c.title + (proIsLive(c) ? '' : ' <span style="color:#ffb74d;font-size:9px">· not online</span>'); }
 function proNotOnlineCard(c){
   return `<div class="pro-page"><div class="pro-inputs"><div class="card">
@@ -8660,7 +8700,7 @@ function proNotOnlineCard(c){
     <div style="color:#ffb74d;font-weight:600;margin:6px 0 8px">Not available online yet</div>
     <div style="color:#b0bec5;font-size:12px;line-height:1.6">This calculation is not built into the online suite. Our engineers do it as part of a design job.
       Call or WhatsApp <a href="https://wa.me/254768860665" target="_blank" rel="noopener noreferrer" style="color:#64b5f6">0768 860 665</a>.</div>
-    <div style="color:#7986cb;font-size:11px;margin-top:10px">Working online now: daylight factor, reverberation time, U-value, sun position, wind (ASCE 7 / Eurocode), seismic (ASCE 7 ELF / EN 1998-1), RC beam bending and shear, span/depth deflection, steel bolt, bearing capacity (classical and EC7), pad footing, rational runoff and Kirpich.</div>
+    <div style="color:#7986cb;font-size:11px;margin-top:10px">${proWorkingOnlineNow()}</div>
   </div></div></div>`;
 }
 function proShowCalc(calcId){
@@ -8749,7 +8789,16 @@ function showVillaStudio(){   proShowGroup('Villa Studio',   '🏛️'); }
 function showExperience(){    proShowGroup('Experience',     '✨'); }
 function showPhysics(){       proShowGroup('Physics',        '☀️'); }
 function showEngineeringPro(){proShowGroup('Engineering+',   '⚙️'); }
-function showQSPro(){         proShowGroup('QS+',            '💰'); }
+function showQSPro(){
+  proShowGroup('QS+','💰');
+  // The measured take-off and BOQ is a separate page (2026-12-06 audit F4: it
+  // was not linked from anywhere).
+  const main=document.getElementById('mainArea'); const h2=main&&main.querySelector('h2');
+  if(h2){ const note=document.createElement('div'); note.id='qs-takeoff-link';
+    note.style.cssText='margin:0 0 10px;padding:8px 12px;border-radius:6px;background:rgba(100,181,246,.08);border:1px solid #1e2560;color:#bbdefb;font-size:12px;line-height:1.5';
+    note.innerHTML='Measured take-off and bill of quantities from your drawings (calibrated measurement, trades, rates you enter with their source, PDF and Excel, marked DRAFT): <a href="/solutions/building/takeoff" target="_top" style="color:#64b5f6;font-weight:600">open the take-off workbench</a>.';
+    h2.insertAdjacentElement('afterend',note); }
+}
 function showSafety(){        proShowGroup('Safety',         '🦺'); }
 function showCuration(){      proShowGroup('Curation',       '🎨'); }
 

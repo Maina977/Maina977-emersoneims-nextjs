@@ -21,6 +21,7 @@ import { fetchOsmSite } from '@/lib/site/osmSite';
 import { fetchNasaSun, DAYS_IN_MONTH } from '@/lib/solar/nasa';
 import { poaMonthly } from '@/lib/solar/poa';
 import * as calcs from './buildingCalcs';
+import { frameAnalyze } from './frame2d';
 import { fetchUsdRates, fetchMonthlyUsdRates, convertAmount, KES_UNAVAILABLE_MESSAGE } from '@/lib/data-sources/fx';
 import { dataSources } from '@/lib/data-sources/attribution';
 
@@ -351,8 +352,9 @@ export async function dispatch(req: NextRequest, segments: string[], prefix: str
   if (path.endsWith('/arch/acoustics/reverberation')) return calc(calcs.reverberation, body);
   if (path.endsWith('/arch/acoustics/airborne')) return calc(calcs.soundInsulation, body); // R-39, 2026-11-27
   if (path.endsWith('/arch/shadow/position')) return calc(calcs.sunPosition, body);
-  if (path.endsWith('/arch/shadow/hourly') || path.endsWith('/arch/shadow/solstice'))
-    return stub(path, { hours: [] });
+  // 2026-12-06: hourly shadow and solstice comparison computed (were 501).
+  if (path.endsWith('/arch/shadow/hourly')) return calc(calcs.shadowHourly, body);
+  if (path.endsWith('/arch/shadow/solstice')) return calc(calcs.shadowSolstice, body);
   // Shapes no longer carry "compliant: true" — a 501 must not look like a pass.
   if (path.endsWith('/arch/egress')) return calc(calcs.egress, body);
   if (path.endsWith('/arch/ventilation')) return calc(calcs.ventilation, body);
@@ -375,18 +377,17 @@ export async function dispatch(req: NextRequest, segments: string[], prefix: str
   if (path.endsWith('/hydro/tc/kirpich')) return calc(calcs.kirpich, body);
   if (path.endsWith('/hydro/rational')) return calc(calcs.rationalRunoff, body);
   if (path.endsWith('/hydro/runoff-coefficients')) return ok(calcs.runoffCoefficients());
-  if (path.endsWith('/hydro/pond')) return stub(path, { volume_m3: null, depth_m: null });
-  // Was success:true with empty reactions and "scheduled for next deployment".
-  if (path.endsWith('/eng/frame/analyze')) return stub(path, { reactions: [], memberForces: [] });
+  // 2026-12-06: detention storage (modified rational method) and plane-frame
+  // analysis (direct stiffness) computed; both were 501.
+  if (path.endsWith('/hydro/pond')) return calc(calcs.detentionPond, body);
+  if (path.endsWith('/eng/frame/analyze')) return calc(frameAnalyze, body);
 
   // ── global / fx
   if (path.endsWith('/global/fx/rates')) return ok(await globalFxRates());
-  if (path.endsWith('/global/building-code'))
-    return ok({
-      country: body.country || 'KE',
-      codes: ['EC2', 'EC3', 'BS 8110', 'KEBS'],
-      source: 'National Construction Authority (NCA) Kenya',
-    });
+  // 2026-12-06 audit F10: this answered a fixed list ("EC2, EC3, BS 8110,
+  // KEBS") credited to the NCA, which does not publish design codes. No sourced
+  // building-code lookup exists, so it is not available rather than invented.
+  if (path.endsWith('/global/building-code')) return stub(path, { codes: [] });
   if (path.endsWith('/global/design-recommendations'))
     return stub(path, { recommendations: [] });
 
@@ -411,6 +412,9 @@ export async function dispatch(req: NextRequest, segments: string[], prefix: str
   // ── QS
   // Slab concrete take-off from measured dimensions (P0 audit 2026-11-13).
   if (path.endsWith('/qs/takeoff/slab')) return calc(calcs.slabConcrete, body);
+  // 2026-12-06: earned value and interim valuation arithmetic (were 501).
+  if (path.endsWith('/qs/evm')) return calc(calcs.earnedValue, body);
+  if (path.endsWith('/qs/valuation/interim')) return calc(calcs.interimValuation, body);
   if (path.startsWith('/api/qs/')) return stub(path, { items: [], total: 0, currency: 'KES' });
 
   // ── landscape / sched / report / pay / project / site

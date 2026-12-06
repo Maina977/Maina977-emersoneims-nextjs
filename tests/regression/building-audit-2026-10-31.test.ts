@@ -8,7 +8,7 @@ import * as c from '@/lib/wizard-api/buildingCalcs';
 const run = (fn: (b: c.Body) => unknown, b: c.Body) => c.runCalc(fn, b) as Record<string, any>;
 
 describe('EC7 horizontal load', () => {
-  const wind = { condition: 'drained', c_kPa: 0, phi_deg: 30, gamma_kN_m3: 18, B_m: 2, L_m: 2, Df_m: 1.2, Gk_kN: 800, Qk_kN: 300, H_kN: 150 };
+  const wind = { condition: 'drained', c_kPa: 0, phi_deg: 30, phi_cv_deg: 30, gamma_kN_m3: 18, B_m: 2, L_m: 2, Df_m: 1.2, Gk_kN: 800, Qk_kN: 300, H_kN: 150 };
   it('is variable by default, so the wind case fails (hand: 1.12)', () => {
     const r = run(c.bearingEc7, wind);
     const c2 = r.combinations.find((x: any) => x.combination === 'DA1-C2');

@@ -182,6 +182,15 @@ export function buildBoq(items: BoqItem[], quantities: Map<string, Quantity>, ad
     else if (!(v >= 0 && v <= 100)) errors.push(`${LABEL[key]} must be a number between 0 and 100`);
   };
   if (adj.preliminaries.kind === 'percent') pctCheck('preliminaries', adj.preliminaries.pct);
+  else {
+    // An itemised preliminary is a cost: a negative or non-numeric amount
+    // would silently reduce the bill (2026-12-06 audit F9: -50,000 was accepted).
+    adj.preliminaries.items.forEach((it, i) => {
+      if (!(typeof it.amount === 'number' && Number.isFinite(it.amount) && it.amount >= 0)) {
+        errors.push(`Preliminary item ${i + 1} (${String(it.description ?? '').slice(0, 60) || 'no description'}) must have an amount of 0 or more`);
+      }
+    });
+  }
   pctCheck('contingency', adj.contingencyPct);
   pctCheck('overheads and profit', adj.overheadsProfitPct);
   pctCheck('VAT', adj.vat.pct);

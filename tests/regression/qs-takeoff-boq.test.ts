@@ -117,6 +117,15 @@ describe('BOQ totals (hand calculation)', () => {
     const x = buildBoq(ITEMS, Q, { ...ADJ, preliminaries: { kind: 'itemised', items: [{ description: 'Site set-up', amount: 40000 }] } }, 'A');
     expect(x.preliminaries).toBe(40000);
   });
+  it('2026-12-06 audit F9: a negative or non-numeric itemised preliminary is an error, and the bill has no total', () => {
+    const neg = buildBoq(ITEMS, Q, { ...ADJ, preliminaries: { kind: 'itemised', items: [{ description: 'Site set-up', amount: 40000 }, { description: 'Credit', amount: -50000 }] } }, 'A');
+    expect(neg.errors.join(' ')).toMatch(/Preliminary item 2 \(Credit\) must have an amount of 0 or more/);
+    expect(neg.grandTotal).toBeNull();
+    const nan = buildBoq(ITEMS, Q, { ...ADJ, preliminaries: { kind: 'itemised', items: [{ description: 'Hoarding', amount: Number.NaN }] } }, 'A');
+    expect(nan.errors.join(' ')).toMatch(/Preliminary item 1 \(Hoarding\)/);
+    // 0 is allowed (an item listed but not charged).
+    expect(buildBoq(ITEMS, Q, { ...ADJ, preliminaries: { kind: 'itemised', items: [{ description: 'Nil', amount: 0 }] } }, 'A').preliminaries).toBe(0);
+  });
 });
 
 describe('BOQ refuses what it cannot support', () => {

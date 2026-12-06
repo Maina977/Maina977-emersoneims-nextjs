@@ -547,6 +547,18 @@ export function uValue(b: Body) {
 /** NOAA general solar position (fractional-year series), from latitude,
  *  longitude and a UTC instant. Accuracy ≈ ±0.5°, adequate for shading. */
 export function sunPositionAt(lat: number, lon: number, when: Date) {
+  const s = sunRaw(lat, lon, when);
+  return {
+    altitude_deg: r(s.altitude),
+    azimuth_deg: r(s.azimuth),
+    declination_deg: r(s.decl / DEG),
+    equation_of_time_min: r(s.eqtime),
+    method: 'NOAA general solar position equations (±0.5°), azimuth clockwise from north',
+  };
+}
+
+/** Unrounded NOAA position: altitude and azimuth (degrees), declination (rad), equation of time (min). */
+function sunRaw(lat: number, lon: number, when: Date) {
   const start = Date.UTC(when.getUTCFullYear(), 0, 1);
   const doy = Math.floor((when.getTime() - start) / 86_400_000) + 1;
   const hr = when.getUTCHours() + when.getUTCMinutes() / 60 + when.getUTCSeconds() / 3600;
@@ -559,12 +571,145 @@ export function sunPositionAt(lat: number, lon: number, when: Date) {
   const cosZ = Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(ha);
   const zenith = Math.acos(Math.max(-1, Math.min(1, cosZ)));
   const az = (Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(phi) - Math.tan(decl) * Math.cos(phi)) / DEG + 180 + 360) % 360;
+  return { altitude: 90 - zenith / DEG, azimuth: az, decl, eqtime };
+}
+
+/** Strict calendar date YYYY-MM-DD, or null. */
+function parseYmd(raw: unknown): { Y: number; M: number; D: number } | null {
+  if (typeof raw !== 'string') return null;
+  const m = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const Y = +m[1], M = +m[2], D = +m[3];
+  if (M < 1 || M > 12 || D < 1 || D > new Date(Date.UTC(Y, M, 0)).getUTCDate()) return null;
+  return { Y, M, D };
+}
+
+/** Latitude/longitude from the usual keys, with range checks. */
+function latLon(b: Body): { lat: number; lon: number } | CalcError {
+  const lat = optN(b, 'lat', 'latitude');
+  const lon = optN(b, 'lng', 'lon', 'longitude');
+  const err = missing({ lat, lng: lon });
+  if (err) return err;
+  if (Math.abs(lat!) > 90 || Math.abs(lon!) > 180) return bad('lat must be within ±90 and lng within ±180 (decimal degrees)');
+  return { lat: lat!, lon: lon! };
+}
+
+/** Shadow of a vertical pole of height H on level ground: length H / tan(altitude),
+ *  pointing away from the sun (sun azimuth + 180°). Null when the sun is down. */
+function poleShadow(H: number, alt: number, az: number) {
+  if (!(alt > 0)) return { shadow_length_m: null, shadow_azimuth_deg: null };
+  const sa = r((az + 180) % 360, 1);
+  return { shadow_length_m: r(H / Math.tan(alt * DEG), 3), shadow_azimuth_deg: sa >= 360 ? 0 : sa };
+}
+
+/** Solar noon (UTC instant) for a site on a UTC calendar day, refined once for the equation of time. */
+function solarNoonUtc(lat: number, lon: number, Y: number, M: number, D: number): Date {
+  let t = Date.UTC(Y, M - 1, D) + (720 - 4 * lon) * 60_000;
+  for (let k = 0; k < 2; k++) t = Date.UTC(Y, M - 1, D) + (720 - 4 * lon - sunRaw(lat, lon, new Date(t)).eqtime) * 60_000;
+  return new Date(t);
+}
+
+/** Day length (h) with the NOAA sunrise/sunset zenith of 90.833° (refraction and the solar disc). */
+function dayLengthH(lat: number, decl: number): { hours: number | null; note?: string } {
+  const phi = lat * DEG;
+  const x = Math.cos(90.833 * DEG) / (Math.cos(phi) * Math.cos(decl)) - Math.tan(phi) * Math.tan(decl);
+  if (x <= -1) return { hours: 24, note: 'the sun does not set (polar day)' };
+  if (x >= 1) return { hours: 0, note: 'the sun does not rise (polar night)' };
+  return { hours: r((2 * Math.acos(x)) / DEG / 15, 2) };
+}
+
+const SHADOW_SCOPE = 'Vertical pole on level, unobstructed ground; NOAA general solar position equations (about ±0.5°) without atmospheric refraction, so shadow lengths with the sun below about 5° are indicative only.';
+
+/** Hourly shadow of a vertical pole through one local day (2026-12-06: was a 501). */
+export function shadowHourly(b: Body) {
+  const ll = latLon(b);
+  if (isCalcError(ll)) return ll;
+  const d = parseYmd(b.date);
+  if (!d) return { error: 'Missing or invalid input: date (YYYY-MM-DD, a real calendar date)', missing: ['date'] };
+  if (d.Y < 1901 || d.Y > 2099) return bad('date must be in the years 1901-2099 (the range of the NOAA approximation used)');
+  const off = optN(b, 'utc_offset_hours');
+  if (off === undefined) return missing({ utc_offset_hours: off })!;
+  if (!(off >= -12 && off <= 14) || Math.round(off * 4) !== off * 4) return bad('utc_offset_hours must be between -12 and +14 in steps of 0.25 h (Kenya is +3)');
+  const H = optN(b, 'pole_height_m');
+  if (H === undefined) return missing({ pole_height_m: H })!;
+  if (!(H > 0 && H <= 1000)) return bad('pole_height_m must be greater than 0 and at most 1,000 m (in metres)');
+  const { lat, lon } = ll;
+  const hours = [];
+  for (let hLocal = 0; hLocal < 24; hLocal++) {
+    const when = new Date(Date.UTC(d.Y, d.M - 1, d.D, hLocal) - off * 3_600_000);
+    const s = sunRaw(lat, lon, when);
+    hours.push({ local_time: `${String(hLocal).padStart(2, '0')}:00`, altitude_deg: r(s.altitude), azimuth_deg: r(s.azimuth, 1), ...poleShadow(H, s.altitude, s.azimuth) });
+  }
+  // Solar noon on the local date: search the UTC day that contains local noon.
+  const localNoonUtc = new Date(Date.UTC(d.Y, d.M - 1, d.D, 12) - off * 3_600_000);
+  const noon = solarNoonUtc(lat, lon, localNoonUtc.getUTCFullYear(), localNoonUtc.getUTCMonth() + 1, localNoonUtc.getUTCDate());
+  const sn = sunRaw(lat, lon, noon);
+  const localNoon = new Date(noon.getTime() + off * 3_600_000);
+  const dl = dayLengthH(lat, sn.decl);
   return {
-    altitude_deg: r(90 - zenith / DEG),
-    azimuth_deg: r(az),
-    declination_deg: r(decl / DEG),
-    equation_of_time_min: r(eqtime),
-    method: 'NOAA general solar position equations (±0.5°), azimuth clockwise from north',
+    solar_noon: {
+      local_time: `${String(localNoon.getUTCHours()).padStart(2, '0')}:${String(localNoon.getUTCMinutes()).padStart(2, '0')}`,
+      altitude_deg: r(sn.altitude), azimuth_deg: r(sn.azimuth, 1), ...poleShadow(H, sn.altitude, sn.azimuth),
+    },
+    day_length_h: dl.hours,
+    ...(dl.note ? { note: dl.note } : {}),
+    declination_deg: r(sn.decl / DEG),
+    hours,
+    inputs: { lat, lng: lon, date: b.date, utc_offset_hours: off, pole_height_m: H },
+    assumptions: [SHADOW_SCOPE, 'Shadow azimuth is the direction the shadow points, clockwise from north (sun azimuth + 180°); hours with the sun below the horizon have no shadow.'],
+    method: 'Shadow length = H / tan(solar altitude); sun position by the NOAA general solar position equations',
+  };
+}
+
+/** Noon shadow and day length at the solstices and equinoxes of a year (2026-12-06: was a 501). */
+export function shadowSolstice(b: Body) {
+  const ll = latLon(b);
+  if (isCalcError(ll)) return ll;
+  const Y = optN(b, 'year');
+  if (Y === undefined) return missing({ year: Y })!;
+  if (!(Number.isInteger(Y) && Y >= 1901 && Y <= 2099)) return { error: 'Invalid input: year must be a whole year from 1901 to 2099 (the range of the NOAA approximation used)', missing: ['year'] };
+  const H = optN(b, 'pole_height_m');
+  if (H === undefined) return missing({ pole_height_m: H })!;
+  if (!(H > 0 && H <= 1000)) return bad('pole_height_m must be greater than 0 and at most 1,000 m (in metres)');
+  const { lat, lon } = ll;
+  // Declination at 12:00 UTC on every day of the year (NOAA series).
+  const days: Array<{ M: number; D: number; decl: number }> = [];
+  for (let t = Date.UTC(Y, 0, 1); new Date(t).getUTCFullYear() === Y; t += 86_400_000) {
+    const dt = new Date(t + 12 * 3_600_000);
+    days.push({ M: dt.getUTCMonth() + 1, D: dt.getUTCDate(), decl: sunRaw(0, 0, dt).decl });
+  }
+  const maxDay = days.reduce((a, x) => (x.decl > a.decl ? x : a));
+  const minDay = days.reduce((a, x) => (x.decl < a.decl ? x : a));
+  const nearZero = (fromM: number, toM: number) => days.filter((x) => x.M >= fromM && x.M <= toM).reduce((a, x) => (Math.abs(x.decl) < Math.abs(a.decl) ? x : a));
+  const events = [
+    { event: 'March equinox', ...nearZero(2, 4) },
+    { event: 'June solstice', ...maxDay },
+    { event: 'September equinox', ...nearZero(8, 10) },
+    { event: 'December solstice', ...minDay },
+  ];
+  const rows = events.map((e) => {
+    const noon = solarNoonUtc(lat, lon, Y, e.M, e.D);
+    const s = sunRaw(lat, lon, noon);
+    const dl = dayLengthH(lat, s.decl);
+    return {
+      event: e.event,
+      date: `${Y}-${String(e.M).padStart(2, '0')}-${String(e.D).padStart(2, '0')}`,
+      solar_noon_utc: noon.toISOString().slice(11, 16),
+      noon_altitude_deg: r(s.altitude),
+      ...(() => { const sh = poleShadow(H, s.altitude, s.azimuth); return { noon_shadow_length_m: sh.shadow_length_m, noon_shadow_azimuth_deg: sh.shadow_azimuth_deg }; })(),
+      day_length_h: dl.hours,
+      declination_deg: r(s.decl / DEG),
+    };
+  });
+  return {
+    events: rows,
+    inputs: { lat, lng: lon, year: Y, pole_height_m: H },
+    assumptions: [
+      SHADOW_SCOPE,
+      'Event dates are the days of greatest, least and nearest-zero declination in the NOAA series at 12:00 UTC: within about two days of the astronomical event, not its instant.',
+      'Day length uses the sunrise/sunset zenith of 90.833° (refraction and the solar disc), as NOAA does.',
+    ],
+    method: 'Noon shadow = H / tan(noon altitude); sun position by the NOAA general solar position equations',
   };
 }
 
@@ -662,7 +807,7 @@ export function windEurocode(b: Body) {
   const rho = opt(b, 'rho_kg_m3', 1.25, (x) => x >= 0.9 && x <= 1.4, 'between 0.9 and 1.4 kg/m³ (air density; about 1.0 at Nairobi altitude)');
   void pos;
   if (!(vb0! > 0)) return bad('vb_ms must be > 0');
-  if (vb0! > 70) return bad('vb_ms above 70 m/s is not a basic wind speed (the strongest national values are about 50 m/s; Kenya is about 20-30 m/s)');
+  if (vb0! > 70) return bad('vb_ms above 70 m/s is not a basic wind speed (check the units: vb,0 is the 10-minute mean wind velocity at 10 m in open terrain, in m/s, from the National Annex wind map for the site)');
   if (!(z! > 0 && z! <= 200)) return bad('height_m must be between 0 and 200 m: the EN 1991-1-4 profile (§4.3.2) applies up to 200 m');
   const vb = cdir * cseason * cprob * vb0!;
   const zEff = Math.max(z!, t.zmin);
@@ -1077,13 +1222,25 @@ export function bearingEc7(b: Body) {
     { name: 'DA1-C2', gG: 1.0, gQ: 1.3, gPhi: 1.25, gC: 1.25, gCu: 1.4 },
   ];
   const results: Array<Record<string, any>> = [];
-  let cKc = 0, phiK = 0, cuK = 0;
+  let cKc = 0, phiK = 0, cuK = 0, phiCvK = 0, kDelta = 1;
   if (cond === 'drained') {
     const c = pick(b, 'c_kPa'), phi = pick(b, 'phi_deg');
     const e2 = missing({ c_kPa: c, phi_deg: phi });
     if (e2) return e2;
     if (!(c! >= 0 && c! <= 200) || !(phi! > 0 && phi! <= 45)) return bad("Drained: need 0 ≤ c′ (c_kPa) ≤ 200 kPa and 0 < φ′ (phi_deg) ≤ 45°");
     cKc = c!; phiK = phi!;
+    // Sliding (2026-12-06 audit F8): EN 1997-1 §6.5.3(10) takes the interface
+    // friction δd from the critical-state angle φ′cv,d (k = 1 for a cast-in-place
+    // base, 2/3 for a smooth precast one), not from the peak φ′, and drops c′.
+    if (Hk > 0) {
+      const phiCv = optN(b, 'phi_cv_deg');
+      if (phiCv === undefined) return { error: "Missing input: phi_cv_deg — drained sliding (EN 1997-1 §6.5.3(10)) uses the critical-state angle φ′cv of the soil at the base, not the peak φ′. Enter φ′cv (from tests or a sourced value for the soil).", missing: ['phi_cv_deg'] };
+      if (!(phiCv > 0 && phiCv <= phi!)) return bad(`phi_cv_deg (critical-state φ′cv) must be greater than 0 and not more than the peak φ′ (${phi}°)`);
+      phiCvK = phiCv;
+      const bt = b.base_type == null || b.base_type === '' ? 'cast_in_place' : String(b.base_type);
+      if (bt !== 'cast_in_place' && bt !== 'precast_smooth') return { error: 'Invalid input: base_type must be cast_in_place or precast_smooth', missing: ['base_type'] };
+      kDelta = bt === 'precast_smooth' ? 2 / 3 : 1;
+    }
   } else {
     const cu = pick(b, 'cu_kPa');
     if (cu === undefined) return missing({ cu_kPa: cu })!;
@@ -1132,8 +1289,9 @@ export function bearingEc7(b: Body) {
       Object.assign(f, { cu_d_kPa: r(cu, 1), sc: r(sc, 3), ic: r(ic, 3) });
     }
     const Rd = qult * A; // γR,v = 1.0
-    // Sliding, EN 1997-1 §6.5.3 (γR,h = 1.0 in DA1): drained R = V′·tan δd with
-    // δ = φ′d for cast-in-place concrete (§6.5.3(10)); undrained R = A·cu,d.
+    // Sliding, EN 1997-1 §6.5.3 (γR,h = 1.0 in DA1): drained R = V′·tan δd,
+    // δd = k·φ′cv,d with k = 1 cast in place, 2/3 smooth precast (§6.5.3(10));
+    // undrained R = A·cu,d.
     // The vertical load is favourable here, so G only with γ = 1.0.
     let sliding: Record<string, unknown> = {};
     if (Hd > 0 && Vmin !== undefined) {
@@ -1142,9 +1300,9 @@ export function bearingEc7(b: Body) {
       // (EN 1997-1 §6.5.3(12), where water or air can reach the interface).
       const uplift = dw !== undefined && dw < Df! ? gw * (Df! - dw) * A : 0;
       const RhD = cond === 'drained'
-        ? Math.max(0, Vmin - uplift) * Math.tan(Math.atan(Math.tan(phiK * DEG) / k.gPhi))
+        ? Math.max(0, Vmin - uplift) * Math.tan(kDelta * Math.atan(Math.tan(phiCvK * DEG) / k.gPhi))
         : Math.min(A * (cuK / k.gCu), 0.4 * Vmin);
-      sliding = { H_Ed_kN: r(Hd, 1), sliding_R_d_kN: r(RhD, 1), sliding_utilisation: RhD > 0 ? r(Hd / RhD, 3) : 'no sliding resistance' };
+      sliding = { H_Ed_kN: r(Hd, 1), sliding_R_d_kN: r(RhD, 1), ...(cond === 'drained' ? { delta_d_deg: r(kDelta * Math.atan(Math.tan(phiCvK * DEG) / k.gPhi) / DEG, 2) } : {}), sliding_utilisation: RhD > 0 ? r(Hd / RhD, 3) : 'no sliding resistance' };
     }
     results.push({
       combination: k.name,
@@ -1172,7 +1330,7 @@ export function bearingEc7(b: Body) {
   }
   if (Hk > 0) assumptions.push(`Horizontal load treated as ${hType} (γ = ${hType === 'permanent' ? '1.35 / 1.0' : '1.5 / 1.3'} in C1 / C2), acting together with Qk with no ψ reduction`);
   if (Hk > 0) assumptions.push(cond === 'drained'
-    ? 'Sliding: R_h,d = (G_k − water uplift)·tan δd with δ = φ′d (cast-in-place base); passive resistance ignored'
+    ? `Sliding: R_h,d = (G_k − water uplift)·tan δd, δd = ${kDelta === 1 ? 'φ′cv,d (cast-in-place base)' : '(2/3)·φ′cv,d (smooth precast base)'} with φ′cv,k = ${phiCvK}° (EN 1997-1 §6.5.3(10)); c′ neglected; passive resistance ignored`
     : 'Sliding: R_h,d = A·cu,d, at most 0.4·G_k (§6.5.3(12): water or air may reach the interface); passive resistance ignored');
   if (Gk === undefined) assumptions.push('No loads given: design resistances only. Give Gk_kN and Qk_kN (characteristic, including the footing and backfill) to check the footing.');
   return {
@@ -1225,6 +1383,57 @@ export function kirpich(b: Body) {
     Tc_min: r(0.0195 * Math.pow(L!, 0.77) * Math.pow(S!, -0.385)),
     ...(warn ? { warning: `${warn} Treat the time as indicative.` } : {}),
     method: 'Kirpich (1940), small rural catchments',
+  };
+}
+
+/**
+ * Detention storage by the modified rational method (2026-12-06: was a 501).
+ * Inflow: the trapezoidal hydrograph of a storm of duration Td on a catchment
+ * with time of concentration Tc ≤ Td: rises over Tc to the rational peak Qi,
+ * holds to Td, recedes over Tc, so its volume is Qi·Td. Outflow: rises linearly
+ * to the allowed release Qo at Td and falls to zero at Td + Tc, volume
+ * Qo·(Td + Tc)/2. Storage = inflow volume − outflow volume:
+ *   V = 60·[Qi·Td − Qo·(Td + Tc)/2]   (m³; Q in m³/s, T in minutes).
+ * The critical storm is the one giving the largest V, so several durations
+ * (each with its own rational peak) can be given.
+ */
+export function detentionPond(b: Body) {
+  const Qo = optN(b, 'allowed_outflow_m3_s');
+  const Tc = optN(b, 'tc_min');
+  const err = missing({ allowed_outflow_m3_s: Qo, tc_min: Tc });
+  if (err) return err;
+  if (!(Qo! >= 0 && Qo! <= 200)) return bad('allowed_outflow_m3_s must be between 0 and 200 m³/s (in m³ per second: 1 m³/s = 1,000 L/s)');
+  if (!(Tc! >= 1 && Tc! <= 1440)) return bad('tc_min (time of concentration) must be between 1 and 1,440 minutes');
+  const list = b.storms === undefined || b.storms === null || b.storms === '' ? undefined : parseArray(b.storms);
+  if (b.storms !== undefined && b.storms !== null && b.storms !== '' && !list) return bad('storms must be a list of {duration_min, peak_inflow_m3_s}');
+  const raw: Body[] = list && list.length ? list : [{ duration_min: b.duration_min, peak_inflow_m3_s: b.peak_inflow_m3_s }];
+  if (raw.length > 50) return bad('storms: at most 50 storm durations');
+  const rows: Array<{ duration_min: number; peak_inflow_m3_s: number; inflow_volume_m3: number; outflow_volume_m3: number; storage_m3: number }> = [];
+  for (const [i, s] of raw.entries()) {
+    const where = list && list.length ? `storms[${i}].` : '';
+    const Td = n(s.duration_min), Qi = n(s.peak_inflow_m3_s);
+    if (Td === undefined || Qi === undefined) return { error: `Missing or invalid input: ${where}${Td === undefined ? 'duration_min' : 'peak_inflow_m3_s'}`, missing: [Td === undefined ? 'duration_min' : 'peak_inflow_m3_s'] };
+    if (!(Qi > 0 && Qi <= 200)) return bad(`${where}peak_inflow_m3_s must be greater than 0 and at most 200 m³/s, far above any catchment the modified rational method suits (in m³ per second: 1 m³/s = 1,000 L/s)`);
+    if (!(Td >= Tc! && Td <= 1440)) return bad(`${where}duration_min must be at least tc_min (${Tc} min; the modified rational method needs Td ≥ Tc) and at most 1,440 minutes`);
+    const vin = 60 * Qi * Td, vout = 60 * Qo! * (Td + Tc!) / 2;
+    rows.push({ duration_min: Td, peak_inflow_m3_s: Qi, inflow_volume_m3: r(vin, 1), outflow_volume_m3: r(vout, 1), storage_m3: r(Math.max(0, vin - vout), 1) });
+  }
+  const crit = rows.reduce((a, x) => (x.storage_m3 > a.storage_m3 ? x : a));
+  const depth = optN(b, 'depth_m');
+  if (depth !== undefined && !(depth > 0 && depth <= 10)) return bad('depth_m (usable storage depth) must be greater than 0 and at most 10 m');
+  return {
+    storage_m3: crit.storage_m3,
+    critical_duration_min: crit.duration_min,
+    ...(depth !== undefined ? { plan_area_m2_at_depth: r(crit.storage_m3 / depth, 1), depth_m: depth } : {}),
+    storms: rows,
+    ...(Qo! >= Math.max(...rows.map((x) => x.peak_inflow_m3_s)) ? { note: 'The allowed outflow is not less than the peak inflow: no storage is needed for these storms.' } : {}),
+    ...(rows.length === 1 ? { warning: 'One storm duration only: the critical storm is the duration that gives the largest storage. Enter several durations (each with its rational peak from the local IDF curve) in storms.' } : {}),
+    assumptions: [
+      'Peak inflows from the rational method (catchments up to about 80 ha): Qi = C·i·A/360 with i for each storm duration',
+      'Inflow hydrograph trapezoidal (rise and recession over Tc); outflow rising linearly to the allowed release Qo',
+      'Preliminary sizing only: the outlet and pond must be checked by routing (stage-storage-discharge) before construction, and freeboard and the spillway are separate',
+    ],
+    method: 'Modified rational method: V = 60·[Qi·Td − Qo·(Td + Tc)/2]',
   };
 }
 
@@ -1325,48 +1534,257 @@ export function ec2Shear(b: Body) {
   };
 }
 
+/*
+ * RC column section analysis (2026-12-06 audit F3). Rectangular section, steel
+ * in two faces (As/2 at d2 from each face in the plane of bending), strain
+ * compatibility to EN 1992-1-1:2004 §6.1:
+ *  - concrete: parabola-rectangle §3.1.7(1), Eq. 3.17/3.18, n = 2, εc2 = 0.002,
+ *    εcu2 = 0.0035 (Table 3.1, fck ≤ 50 MPa); fcd = αcc·fck/γc;
+ *  - steel: bilinear with a horizontal top branch §3.2.7(2)b, Es = 200 GPa;
+ *  - strain limits §6.1(6), Fig. 6.1: εcu2 at the compression face while the
+ *    neutral axis is within the section (pivot B); with the whole section in
+ *    compression the strain diagram turns about εc2 at (1 − εc2/εcu2)·h = 3h/7
+ *    from the more compressed face (pivot C), which gives εc2 under pure
+ *    compression (§6.1(5)).
+ * Concrete displaced by bars in compression is deducted. Integrals are exact
+ * (closed form), not strip sums.
+ */
+const COL_EC2 = 0.002, COL_ECU2 = 0.0035, COL_ES = 200000;
+
+/** ∫0^ε σc dε / fcd and ∫0^ε σc·ε dε / fcd for the parabola-rectangle law. */
+function colPR(e: number): [number, number] {
+  if (!(e > 0)) return [0, 0];
+  const ep = Math.min(e, COL_EC2), u = ep / COL_EC2;
+  // σc/fcd = 1 − (1 − u)² = 2u − u², with u = ε/εc2.
+  let f0 = COL_EC2 * (u * u - (u * u * u) / 3);
+  let f1 = COL_EC2 * COL_EC2 * ((2 * u * u * u) / 3 - (u * u * u * u) / 4);
+  if (e > COL_EC2) { f0 += e - COL_EC2; f1 += (e * e - COL_EC2 * COL_EC2) / 2; }
+  return [f0, f1];
+}
+function colSigmaC(e: number, fcd: number) {
+  if (!(e > 0)) return 0;
+  if (e >= COL_EC2) return fcd;
+  const u = e / COL_EC2;
+  return fcd * (2 * u - u * u);
+}
+interface ColSection { D: number; W: number; As: number; d2: number; fcd: number; fyd: number }
+/** Axial force N (N, compression +) and moment M about mid-depth (N·mm) for a
+ *  neutral-axis depth x (mm) measured from the more compressed face. */
+function colNM(s: ColSection, x: number): { N: number; M: number } {
+  const { D, W, As, d2, fcd, fyd } = s;
+  const yC = (1 - COL_EC2 / COL_ECU2) * D;
+  const k = x <= D ? COL_ECU2 / x : COL_EC2 / (x - yC); // curvature, strain per mm
+  const eps = (y: number) => k * (x - y);
+  const yMax = Math.min(x, D);
+  const [a0, a1] = colPR(eps(0));
+  const [b0, b1] = colPR(eps(yMax));
+  const I0 = a0 - b0, I1 = a1 - b1;
+  const Fc = (W * fcd * I0) / k;
+  const MtopC = ((W * fcd) / k) * (x * I0 - I1 / k); // moment of Fc about the compressed face
+  let N = Fc, M = Fc * (D / 2) - MtopC;
+  for (const y of [d2, D - d2]) {
+    const es = eps(y);
+    const ss = Math.max(-fyd, Math.min(fyd, COL_ES * es)) - colSigmaC(es, fcd);
+    const F = (As / 2) * ss;
+    N += F; M += F * (D / 2 - y);
+  }
+  return { N, M };
+}
+/** Pure compression: uniform εc2 (§6.1(5)). */
+function colNmax(s: ColSection) {
+  return s.fcd * (s.D * s.W - s.As) + Math.min(s.fyd, COL_ES * COL_EC2) * s.As;
+}
+/** Neutral-axis depth for an axial force (bisection in log x; N rises with x). */
+function colXforN(s: ColSection, Nt: number): number {
+  let lo = 1e-4 * s.D, hi = 1e7 * s.D;
+  for (let it = 0; it < 200; it++) {
+    const mid = Math.sqrt(lo * hi);
+    if (colNM(s, mid).N < Nt) lo = mid; else hi = mid;
+  }
+  return Math.sqrt(lo * hi);
+}
+/** M_Rd (N·mm) at the axial force Nt (N), or 0 when Nt exceeds the pure compression resistance. */
+function colMRd(s: ColSection, Nt: number): number {
+  if (Nt >= colNmax(s)) return 0;
+  return Math.max(0, colNM(s, colXforN(s, Nt)).M);
+}
+/** N_Rd (N) at a fixed eccentricity e (mm) about mid-depth. */
+function colNRdAtE(s: ColSection, e: number): number {
+  if (!(e > 0)) return colNmax(s);
+  let lo = colXforN(s, 0), hi = 1e7 * s.D; // M − e·N > 0 at lo (N = 0), < 0 at hi
+  for (let it = 0; it < 200; it++) {
+    const mid = Math.sqrt(lo * hi);
+    const { N, M } = colNM(s, mid);
+    if (M - e * N > 0) lo = mid; else hi = mid;
+  }
+  return colNM(s, Math.sqrt(lo * hi)).N;
+}
+
 /**
- * RC column, axial (register R-31, 2026-11-27). EN 1992-1-1:2004:
- *  - concentric resistance N_Rd = fcd·(Ac − As) + σs·As, with the mean strain
- *    limited to εc2 = 0.002 (§6.1(5), Table 3.1): σs = min(fyd, Es·εc2 = 400 MPa);
- *    fcd = αcc·fck/γc, αcc = 0.85 (UK NA, as the beam check), γc 1.5, γs 1.15;
- *  - slenderness §5.8.3.1: λ = l0/i, i = h/√12 (smaller side), λlim = 20·A·B·C/√n,
- *    n = N_Ed/(Ac·fcd), A = 0.7, B = 1.1, C = 0.7 (the values to use when φef, ω, rm
- *    are not known);
- *  - longitudinal steel §9.5.2: As,min = max(0.10·N_Ed/fyd, 0.002·Ac); As,max = 0.04·Ac.
- * Bending (minimum eccentricity e0 = max(h/30, 20 mm), §6.1(4)) and second-order
- * effects of a slender column are NOT checked: the result says so (PARTIAL).
+ * RC column, axial force with uniaxial bending, braced (register R-31, then
+ * 2026-12-06 audit F3: the concentric N_Rd ignored the minimum eccentricity and
+ * overstated a 400 × 400 column by about 13%). EN 1992-1-1:2004:
+ *  - imperfection ei = l0/400 for isolated columns in braced systems (§5.2(9));
+ *  - minimum eccentricity e0 = max(h/30, 20 mm) (§6.1(4));
+ *  - slenderness λ = l0/i, λlim = 20·A·B·C/√n (§5.8.3.1(1)) with B = √(1 + 2ω)
+ *    and C = 1.7 − rm from the inputs, A = 1/(1 + 0.2·φef) or 0.7 when φef is not
+ *    given (the Note's expressions; the National Annex may set other values);
+ *  - slender columns: nominal curvature method §5.8.8 (Eq. 5.31-5.37), c = 10
+ *    (8 for a constant first-order moment, §5.8.8.2(4)), M0e by Eq. 5.32;
+ *  - design moment max{M02, M0e + M2, M01 + 0.5·M2, e0·N_Ed} (§5.8.8.2, §6.1(4));
+ *  - resistance M_Rd at N_Ed by strain compatibility (above);
+ *  - each principal plane is checked separately (§5.8.9(2)); where Eq. 5.38a/b
+ *    are not met, the biaxial criterion Eq. 5.39 is applied;
+ *  - steel limits §9.5.2(2), (3).
  */
 export function rcColumn(b: Body) {
-  const bw = pick(b, 'b_mm'), h = pick(b, 'h_mm'), As = pick(b, 'As_mm2'), fck = pick(b, 'fck_MPa'), fyk = pick(b, 'fyk_MPa'), N = pick(b, 'NEd_kN'), l0 = pick(b, 'l0_m');
-  const err = missing({ b_mm: bw, h_mm: h, As_mm2: As, fck_MPa: fck, fyk_MPa: fyk, NEd_kN: N, l0_m: l0 });
+  const bw = pick(b, 'b_mm'), h = pick(b, 'h_mm'), As = pick(b, 'As_mm2'), d2 = pick(b, 'd2_mm'), fck = pick(b, 'fck_MPa'), fyk = pick(b, 'fyk_MPa'), N = pick(b, 'NEd_kN'), l0 = pick(b, 'l0_m');
+  const M01in = pick(b, 'M01_kNm'), M02in = pick(b, 'M02_kNm');
+  const err = missing({ b_mm: bw, h_mm: h, As_mm2: As, d2_mm: d2, fck_MPa: fck, fyk_MPa: fyk, NEd_kN: N, l0_m: l0, M01_kNm: M01in, M02_kNm: M02in });
   if (err) return err;
   if (!(bw! >= 150 && bw! <= 3000 && h! >= 150 && h! <= 3000)) return bad('b_mm and h_mm must be between 150 and 3,000 mm (this tool\'s range for a column section, not an EN 1992-1-1 clause)');
-  if (!(fck! >= 12 && fck! <= 50)) return bad('fck_MPa must be between 12 and 50 MPa');
+  if (!(fck! >= 12 && fck! <= 50)) return bad('fck_MPa must be between 12 and 50 MPa (the parabola-rectangle constants used are those of Table 3.1 for fck ≤ 50 MPa)');
   if (!(fyk! >= 400 && fyk! <= 600)) return bad('fyk_MPa must be between 400 and 600 MPa');
-  if (!(N! > 0 && N! <= 1e5)) return bad('NEd_kN must be a compressive design load greater than 0 (kN)');
-  if (!(l0! > 0 && l0! <= 50)) return bad('l0_m (effective length) must be between 0 and 50 m');
+  if (!(N! > 0 && N! <= 1e5)) return bad('NEd_kN must be a compressive design load greater than 0 and at most 100,000 kN');
+  if (!(l0! > 0 && l0! <= 50)) return bad('l0_m (effective length, in metres) must be greater than 0 and at most 50 m');
+  if (!(d2! >= 20 && d2! < Math.min(bw!, h!) / 2)) return bad('d2_mm (face of column to the centre of the corner bars) must be at least 20 mm and less than half the smaller side');
+  if (!(Math.abs(M01in!) <= 1e5 && Math.abs(M02in!) <= 1e5)) return bad('M01_kNm and M02_kNm must be within ±100,000 kNm');
+  if (Math.abs(M01in!) > Math.abs(M02in!)) return bad('M02_kNm must be the end moment of larger magnitude (|M02| ≥ |M01|): swap M01_kNm and M02_kNm');
   const Ac = bw! * h!;
-  if (!(As! > 0 && As! < Ac)) return bad('As_mm2 must be greater than 0 and smaller than the section area');
-  const fcd = (0.85 * fck!) / 1.5, fyd = fyk! / 1.15, sigmaS = Math.min(fyd, 200000 * 0.002);
-  const NRd = (fcd * (Ac - As!) + sigmaS * As!) / 1000;
-  const i = Math.min(bw!, h!) / Math.sqrt(12);
-  const lambda = (l0! * 1000) / i;
-  const n = (N! * 1000) / (Ac * fcd);
-  const lambdaLim = (20 * 0.7 * 1.1 * 0.7) / Math.sqrt(n);
-  const AsMin = Math.max((0.1 * N! * 1000) / fyd, 0.002 * Ac), AsMax = 0.04 * Ac;
+  if (!(As! > 0 && As! < 0.08 * Ac)) return bad('As_mm2 must be greater than 0 and less than 8% of the section (b × h) — check the units (mm²)');
+  const l0b = optN(b, 'l0_b_m');
+  if (l0b !== undefined && !(l0b > 0 && l0b <= 50)) return bad('l0_b_m (effective length for bending in the b plane, metres) must be greater than 0 and at most 50 m');
+  const phiEf = optN(b, 'phi_ef');
+  if (phiEf !== undefined && !(phiEf >= 0 && phiEf <= 5)) return bad('phi_ef (effective creep ratio φef, §5.8.4) must be between 0 and 5');
+
+  const fcd = (0.85 * fck!) / 1.5, fyd = fyk! / 1.15;
+  const NEd = N! * 1000; // N
+  const omega = (As! * fyd) / (Ac * fcd);
+  const n = NEd / (Ac * fcd);
+  const A = phiEf !== undefined ? 1 / (1 + 0.2 * phiEf) : 0.7;
+  const B = Math.sqrt(1 + 2 * omega);
+
+  type Plane = {
+    plane: string; depth_mm: number; l0_m: number; i_mm: number; lambda: number; lambda_lim: number; slender: boolean;
+    rm: number; ei_mm: number; e0_mm: number; M01_kNm: number; M02_kNm: number; M0e_kNm?: number; e2_mm?: number; M2_kNm?: number; c?: number; Kr?: number; Kphi?: number;
+    M_Ed_kNm: number; M_Ed_without_e0_kNm: number; M_Rd_kNm: number; N_Rd_at_design_e_kN: number; governed_by: string;
+  };
+  // One principal plane: depth D in the plane of bending, applied end moments m1, m2 (kNm, signed).
+  const plane = (label: string, D: number, Wd: number, l0m: number, m1: number, m2: number, withImperfection: boolean): Plane | CalcError => {
+    const sec: ColSection = { D, W: Wd, As: As!, d2: d2!, fcd, fyd };
+    const i = D / Math.sqrt(12);
+    const lambda = (l0m * 1000) / i;
+    if (lambda > 140) return bad(`The slenderness in the ${label} is λ = ${r(lambda, 1)}: this tool stops at λ = 140 (its own limit, not an EN 1992-1-1 clause). Such a column needs a full second-order analysis (§5.8.6)`);
+    const rm = m2 === 0 ? 1 : m1 / m2; // §5.8.3.1(1): rm = 1.0 when moments come only from imperfections
+    const C = 1.7 - rm;
+    const lambdaLim = (20 * A * B * C) / Math.sqrt(n);
+    const slender = lambda > lambdaLim;
+    const ei = withImperfection ? (l0m * 1000) / 400 : 0; // mm, §5.2(9)
+    const e0 = Math.max(D / 30, 20); // mm, §6.1(4)
+    const sgn = m2 < 0 ? -1 : 1;
+    const M02 = Math.abs(m2) + (N! * ei) / 1000; // kNm, imperfection added to the larger end moment
+    const M01 = m1 * sgn + (N! * ei) / 1000; // negative for double curvature
+    const Me0 = (N! * e0) / 1000;
+    let MnoE0 = M02, gov = 'M02 (first order with imperfection)';
+    const extra: Partial<Plane> = {};
+    if (slender) {
+      if (phiEf === undefined) return bad(`The column is slender in the ${label} (λ = ${r(lambda, 1)} > λlim = ${r(lambdaLim, 1)}): give phi_ef, the effective creep ratio φef (§5.8.4; it may be 0 only where §5.8.4(4) allows), for the nominal curvature method`);
+      const d = D - d2!;
+      const r0inv = fyd / COL_ES / (0.45 * d); // 1/r0 = εyd/(0.45·d), Eq. 5.34
+      const nu = 1 + omega;
+      const Kr = Math.max(0, Math.min(1, (nu - n) / (nu - 0.4))); // Eq. 5.36, nbal = 0.4
+      const beta = 0.35 + fck! / 200 - lambda / 150;
+      const Kphi = Math.max(1, 1 + beta * phiEf); // Eq. 5.37
+      const c = m1 === m2 && m2 !== 0 ? 8 : 10; // §5.8.8.2(4)
+      const e2 = (Kr * Kphi * r0inv * (l0m * 1000) ** 2) / c; // mm, Eq. 5.33
+      const M2 = (N! * e2) / 1000;
+      const M0e = Math.max(0.6 * M02 + 0.4 * M01, 0.4 * M02); // Eq. 5.32
+      const cands: Array<[number, string]> = [[M02, 'M02 (end moment)'], [M0e + M2, 'M0e + M2 (mid-height)'], [M01 + 0.5 * M2, 'M01 + M2/2']];
+      [MnoE0, gov] = cands.reduce((a, x) => (x[0] > a[0] ? x : a));
+      Object.assign(extra, { M0e_kNm: r(M0e, 1), e2_mm: r(e2, 1), M2_kNm: r(M2, 1), c, Kr: r(Kr, 3), Kphi: r(Kphi, 3) });
+    }
+    const MEd = Math.max(MnoE0, Me0);
+    if (Me0 > MnoE0) gov = 'e0·N_Ed (minimum eccentricity, §6.1(4))';
+    const MRd = colMRd(sec, NEd) / 1e6;
+    const NRdE = colNRdAtE(sec, (MEd * 1e6) / NEd) / 1000;
+    return {
+      plane: label, depth_mm: D, l0_m: l0m, i_mm: r(i, 1), lambda: r(lambda, 1), lambda_lim: r(lambdaLim, 1), slender, rm: r(rm, 3),
+      ei_mm: r(ei, 2), e0_mm: r(e0, 2), M01_kNm: r(M01, 1), M02_kNm: r(M02, 1), ...extra,
+      M_Ed_kNm: r(MEd, 1), M_Ed_without_e0_kNm: r(MnoE0, 1), M_Rd_kNm: r(MRd, 1), N_Rd_at_design_e_kN: r(NRdE, 1), governed_by: gov,
+    };
+  };
+
+  const l0bm = l0b ?? l0!;
+  // Imperfections act in one direction at a time (§5.8.9(2)); each uniaxial
+  // check takes them in its own plane, which covers both placements.
+  const pH = plane('h plane (applied moments)', h!, bw!, l0!, M01in!, M02in!, true);
+  if (isCalcError(pH)) return pH;
+  const pB = plane('b plane (no applied moment)', bw!, h!, l0bm, 0, 0, true);
+  if (isCalcError(pB)) return pB;
+
+  const secH: ColSection = { D: h!, W: bw!, As: As!, d2: d2!, fcd, fyd };
+  const NRdMax = colNmax(secH) / 1000;
+
+  // Biaxial (§5.8.9). Eccentricities without the minimum e0, which is checked
+  // about each axis separately; imperfection in the more unfavourable plane.
+  const pHnoImp = plane('h plane', h!, bw!, l0!, M01in!, M02in!, false);
+  const pBnoImp = plane('b plane', bw!, h!, l0bm, 0, 0, false);
+  if (isCalcError(pHnoImp)) return pHnoImp;
+  if (isCalcError(pBnoImp)) return pBnoImp;
+  const NRdAxial = (Ac * fcd + As! * fyd) / 1000; // §5.8.9(4)
+  const ratio = N! / NRdAxial;
+  const aExp = ratio <= 0.1 ? 1 : ratio <= 0.7 ? 1 + ((ratio - 0.1) / 0.6) * 0.5 : ratio <= 1 ? 1.5 + ((ratio - 0.7) / 0.3) * 0.5 : 2;
+  const placements = [
+    { imperfection: 'h plane', MH: pH.M_Ed_without_e0_kNm, MB: pBnoImp.M_Ed_without_e0_kNm },
+    { imperfection: 'b plane', MH: pHnoImp.M_Ed_without_e0_kNm, MB: pB.M_Ed_without_e0_kNm },
+  ].map((p) => {
+    const eH = p.MH / N! / h!, eB = p.MB / N! / bw!; // relative eccentricities (m/mm, ratio only)
+    const lamOk = pH.lambda / pB.lambda <= 2 && pB.lambda / pH.lambda <= 2; // Eq. 5.38a
+    const eccOk = eH <= 0.2 * eB || eB <= 0.2 * eH; // Eq. 5.38b
+    const separateOk = lamOk && eccOk;
+    const util = pH.M_Rd_kNm > 0 && pB.M_Rd_kNm > 0 ? (p.MH / pH.M_Rd_kNm) ** aExp + (p.MB / pB.M_Rd_kNm) ** aExp : Infinity;
+    return { ...p, separateOk, util };
+  });
+  const needBiaxial = placements.some((p) => !p.separateOk);
+  const worst = placements.reduce((a, p) => (p.util > a.util ? p : a));
+
+  const AsMin = Math.max((0.1 * NEd) / fyd, 0.002 * Ac), AsMax = 0.04 * Ac;
+  const capOK = N! < NRdMax;
+  const checks = [
+    { check: 'Bending in the h plane: M_Ed ≤ M_Rd at N_Ed (§6.1, §5.8)', value: capOK ? `${pH.M_Ed_kNm} ≤ ${pH.M_Rd_kNm} kNm` : `N_Ed ${N} kN ≥ N_Rd,max ${r(NRdMax, 1)} kN`, pass: capOK && pH.M_Ed_kNm <= pH.M_Rd_kNm },
+    { check: 'Bending in the b plane: M_Ed ≤ M_Rd at N_Ed (§6.1, §5.8)', value: capOK ? `${pB.M_Ed_kNm} ≤ ${pB.M_Rd_kNm} kNm` : `N_Ed ${N} kN ≥ N_Rd,max ${r(NRdMax, 1)} kN`, pass: capOK && pB.M_Ed_kNm <= pB.M_Rd_kNm },
+    ...(needBiaxial ? [{ check: `Biaxial bending, §5.8.9(4) Eq. 5.39 (a = ${r(aExp, 3)}; imperfection in the ${worst.imperfection})`, value: Number.isFinite(worst.util) ? `${r(worst.util, 3)} ≤ 1.0` : 'no bending resistance at N_Ed', pass: Number.isFinite(worst.util) && worst.util <= 1 }] : []),
+    { check: 'As ≥ As,min (§9.5.2(2))', value: `${As} ≥ ${Math.ceil(AsMin)} mm²`, pass: As! >= AsMin },
+    { check: 'As ≤ As,max = 0.04·Ac (§9.5.2(3), outside laps)', value: `${As} ≤ ${Math.floor(AsMax)} mm²`, pass: As! <= AsMax },
+  ];
+  const governing = pH.M_Rd_kNm > 0 && pB.M_Rd_kNm > 0 && pB.M_Ed_kNm / pB.M_Rd_kNm > pH.M_Ed_kNm / pH.M_Rd_kNm ? pB : pH;
   return {
-    N_Rd_kN: r(NRd, 1), utilisation: r(N! / NRd, 3), sigma_s_MPa: r(sigmaS, 1), fcd_MPa: r(fcd), lambda: r(lambda, 1), lambda_lim: r(lambdaLim, 1), n: r(n, 3),
+    N_Rd_at_design_e_kN: governing.N_Rd_at_design_e_kN,
+    M_Ed_kNm: governing.M_Ed_kNm,
+    M_Rd_kNm: governing.M_Rd_kNm,
+    // Near pure compression the interaction curve is flat, so M_Ed/M_Rd alone
+    // understates how close N_Ed is to failure: report the larger ratio.
+    utilisation: governing.M_Rd_kNm > 0 && capOK ? r(Math.max(governing.M_Ed_kNm / governing.M_Rd_kNm, N! / governing.N_Rd_at_design_e_kN), 3) : 'no bending resistance at N_Ed',
+    utilisation_basis: 'the larger of M_Ed/M_Rd at N_Ed and N_Ed/N_Rd at the design eccentricity M_Ed/N_Ed',
+    N_Rd_max_kN: r(NRdMax, 1),
+    fcd_MPa: r(fcd), fyd_MPa: r(fyd, 1), n: r(n, 3), omega: r(omega, 3),
     As_min_mm2: Math.ceil(AsMin), As_max_mm2: Math.floor(AsMax),
-    checks: [
-      { check: 'N_Ed ≤ N_Rd (concentric, §6.1)', value: `${N} ≤ ${r(NRd, 1)} kN`, pass: N! <= NRd },
-      { check: 'Short column: λ ≤ λlim, second-order effects may be ignored (§5.8.3.1)', value: `${r(lambda, 1)} ≤ ${r(lambdaLim, 1)}`, pass: lambda <= lambdaLim },
-      { check: 'As ≥ As,min (§9.5.2(2))', value: `${As} ≥ ${Math.ceil(AsMin)} mm²`, pass: As! >= AsMin },
-      { check: 'As ≤ As,max = 0.04·Ac (§9.5.2(3), outside laps)', value: `${As} ≤ ${Math.floor(AsMax)} mm²`, pass: As! <= AsMax },
+    governing_plane: governing.plane,
+    planes: [pH, pB],
+    biaxial: needBiaxial
+      ? { required: true, exponent_a: r(aExp, 3), N_Rd_axial_kN: r(NRdAxial, 1), criterion: Number.isFinite(worst.util) ? r(worst.util, 3) : null, imperfection_in: worst.imperfection }
+      : { required: false, reason: 'Eq. 5.38a and 5.38b are met: separate checks in each plane suffice (§5.8.9(3))' },
+    checks,
+    scope_excludes: ['bar diameter, spacing and links (§9.5.2, §9.5.3)', 'unbraced (sway) columns and frames needing a global second-order analysis', 'cover for durability and fire'],
+    assumptions: [
+      'Braced, isolated column of rectangular section; As split equally between the two faces in each plane (4 corner bars or bars along two faces). Bars spread along all four sides give a somewhat different resistance: use a full section analysis for those.',
+      `fcd = αcc·fck/γc with αcc = 0.85 (UK/Kenya practice; the recommended value is 1.0), γc = 1.5, γs = 1.15`,
+      `Imperfection ei = l0/400 (§5.2(9)); minimum eccentricity e0 = max(h/30, 20 mm) applied about each axis separately, not in the biaxial check`,
+      `λlim: A = ${phiEf !== undefined ? `1/(1 + 0.2·${phiEf}) = ${r(A, 3)}` : '0.7 (φef not given)'}, B = √(1 + 2ω) = ${r(B, 3)}, C = 1.7 − rm`,
+      l0b === undefined ? `Effective length for bending in the b plane taken equal to l0 = ${l0} m (give l0_b_m if it differs)` : `Effective length in the b plane l0_b = ${l0b} m`,
+      'End moments M01, M02 are first-order design moments in the h plane, with signs: same sign = single curvature, opposite signs = double curvature. No applied moment in the b plane.',
     ],
-    not_checked: ['bending from the minimum eccentricity e0 = max(h/30, 20 mm) (§6.1(4)) and any applied moment', ...(lambda > lambdaLim ? ['second-order effects of a slender column (§5.8.5-5.8.8)'] : []), 'bar diameter, spacing and links (§9.5.2, §9.5.3)'],
-    assumptions: ['Braced column, rectangular section, bars symmetrically placed', 'αcc = 0.85 (UK/Kenya practice; recommended value is 1.0)', 'λlim with A = 0.7, B = 1.1, C = 0.7 (EN 1992-1-1 §5.8.3.1(1) values when φef, ω and rm are not known)'],
-    method: 'EN 1992-1-1:2004 §6.1, §5.8.3.1, §9.5.2 (axial resistance, slenderness, steel limits)',
+    method: 'EN 1992-1-1:2004 §3.1.7, §5.2(9), §5.8.3.1, §5.8.8 (nominal curvature), §5.8.9, §6.1 (strain compatibility), §9.5.2',
   };
 }
 
@@ -1637,6 +2055,73 @@ export function seismicEc8(b: Body) {
       'Regular in elevation assumed; force distribution over the height (§4.3.3.2.3) and torsion (§4.3.3.2.4) not computed',
     ],
     method: 'EN 1998-1:2004 §4.3.3.2 lateral force method, §3.2.2.5 design spectrum',
+  };
+}
+
+/**
+ * Earned value indicators (2026-12-06: /api/qs/evm was a 501). The standard
+ * definitions (PMI, Practice Standard for Earned Value Management):
+ *   CV = EV − AC, SV = EV − PV, CPI = EV/AC, SPI = EV/PV,
+ *   EAC = BAC/CPI (the current cost performance continues), ETC = EAC − AC,
+ *   VAC = BAC − EAC, TCPI = (BAC − EV)/(BAC − AC) (to finish on BAC).
+ */
+export function earnedValue(b: Body) {
+  const BAC = optN(b, 'BAC'), PV = optN(b, 'PV'), EV = optN(b, 'EV'), AC = optN(b, 'AC');
+  const err = missing({ BAC, PV, EV, AC });
+  if (err) return err;
+  const lim = 1e13;
+  if (!(BAC! > 0 && BAC! <= lim)) return { error: 'Invalid input: BAC (budget at completion) must be greater than 0', missing: ['BAC'] };
+  if (!(PV! >= 0 && PV! <= BAC!)) return { error: 'Invalid input: PV (planned value to date) must be between 0 and BAC', missing: ['PV'] };
+  if (!(EV! >= 0 && EV! <= BAC!)) return { error: 'Invalid input: EV (earned value to date) must be between 0 and BAC', missing: ['EV'] };
+  if (!(AC! >= 0 && AC! <= lim)) return { error: 'Invalid input: AC (actual cost to date) must be 0 or more', missing: ['AC'] };
+  const notes: string[] = [];
+  const CPI = AC! > 0 ? EV! / AC! : null;
+  const SPI = PV! > 0 ? EV! / PV! : null;
+  if (CPI === null) notes.push('AC is 0: CPI, EAC, ETC and VAC are not defined yet.');
+  if (SPI === null) notes.push('PV is 0: SPI is not defined yet.');
+  if (CPI === 0) notes.push('EV is 0: CPI is 0, so EAC = BAC/CPI is not defined.');
+  const EAC = CPI ? BAC! / CPI : null;
+  const TCPI = BAC! - AC! > 0 ? (BAC! - EV!) / (BAC! - AC!) : null;
+  if (TCPI === null) notes.push('AC has reached BAC: the budget cannot be met (TCPI not defined).');
+  return {
+    CV: r(EV! - AC!), SV: r(EV! - PV!),
+    CPI: CPI === null ? null : r(CPI, 3), SPI: SPI === null ? null : r(SPI, 3),
+    EAC: EAC === null ? null : r(EAC), ETC: EAC === null ? null : r(EAC - AC!), VAC: EAC === null ? null : r(BAC! - EAC),
+    TCPI: TCPI === null ? null : r(TCPI, 3),
+    percent_complete: r((EV! / BAC!) * 100, 1),
+    ...(notes.length ? { note: notes.join(' ') } : {}),
+    assumptions: ['EAC = BAC/CPI assumes the cost performance to date continues; other EAC forecasts exist', 'All amounts in the same currency'],
+    method: 'Earned value: CV = EV − AC, SV = EV − PV, CPI = EV/AC, SPI = EV/PV, EAC = BAC/CPI, ETC = EAC − AC, VAC = BAC − EAC, TCPI = (BAC − EV)/(BAC − AC)',
+  };
+}
+
+/**
+ * Interim valuation arithmetic (2026-12-06: /api/qs/valuation/interim was a
+ * 501). Amount due = gross valuation − retention − previously certified, plus
+ * VAT at the rate the user enters. The contract decides what is valued,
+ * the retention percentage, its limit and its release: none are assumed.
+ */
+export function interimValuation(b: Body) {
+  const G = optN(b, 'gross_value_to_date'), P = optN(b, 'previously_certified'), rp = optN(b, 'retention_pct'), vp = optN(b, 'vat_pct');
+  const err = missing({ gross_value_to_date: G, previously_certified: P, retention_pct: rp, vat_pct: vp });
+  if (err) return err;
+  if (!(G! >= 0 && G! <= 1e13)) return bad('gross_value_to_date must be 0 or more');
+  if (!(P! >= 0 && P! <= 1e13)) return bad('previously_certified must be 0 or more');
+  if (!(rp! >= 0 && rp! <= 0.2)) return bad('retention_pct is a decimal fraction between 0 and 0.2 (0.05 = 5%)');
+  if (!(vp! >= 0 && vp! <= 0.5)) return bad('vat_pct is a decimal fraction between 0 and 0.5 (0.16 = 16%): enter the VAT rate in force for the contract');
+  const cap = optN(b, 'retention_limit');
+  if (cap !== undefined && !(cap >= 0 && cap <= 1e13)) return bad('retention_limit (the contract limit on total retention, an amount) must be 0 or more');
+  let retention = G! * rp!;
+  const capped = cap !== undefined && retention > cap;
+  if (capped) retention = cap!;
+  const net = G! - retention - P!;
+  const vat = net * vp!;
+  return {
+    amount_due_excl_vat: r(net), vat: r(vat), amount_due_incl_vat: r(net + vat),
+    retention_held: r(retention),
+    ...(net < 0 ? { warning: 'The amount due is negative: more has been certified than is now valued. Check the valuation and the previous certificates.' } : {}),
+    assumptions: [`Retention ${r(rp! * 100, 2)}% of the gross valuation${capped ? `, limited to ${cap}` : ''}`, `VAT ${r(vp! * 100, 2)}% as entered`, 'Advance payments, materials on site rules, fluctuations, liquidated damages and contra charges are not included: apply the contract'],
+    method: 'Amount due = gross valuation − retention − previously certified; VAT on the amount due',
   };
 }
 

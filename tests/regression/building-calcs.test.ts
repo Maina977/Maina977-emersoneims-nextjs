@@ -121,7 +121,7 @@ describe('building calculators — missing input is refused, never defaulted', (
   });
 
   it.each([
-    ['/api/eng/frame/analyze', 'eng', ['frame', 'analyze']],
+    // /api/eng/frame/analyze is computed since 2026-12-06 (direct stiffness; an empty body is a 400).
     ['/api/bim/build', 'bim', ['build']],
     ['/api/generate', 'generate', []],
     ['/api/unknown/thing', 'unknown', ['thing']],

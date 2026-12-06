@@ -33,8 +33,9 @@ describe('round 6', () => {
   });
 
   it('EC7 checks sliding when a horizontal load is given (§6.5.3)', () => {
-    // Drained C1: R = 700·tan30° = 404.1 kN; H_Ed = 1.35·300 = 405 kN → fails.
-    const r = run(c.bearingEc7, { condition: 'drained', c_kPa: 0, phi_deg: 30, B_m: 3, L_m: 3, Df_m: 1, gamma_kN_m3: 18, Gk_kN: 700, H_kN: 300 });
+    // Drained C1: R = 700·tan δd with δd = φ′cv,d (§6.5.3(10), 2026-12-06 audit F8); φ′cv = 30° → 404.1 kN;
+    // H_Ed = 1.5·300 = 450 kN (variable) → fails.
+    const r = run(c.bearingEc7, { condition: 'drained', c_kPa: 0, phi_deg: 30, phi_cv_deg: 30, B_m: 3, L_m: 3, Df_m: 1, gamma_kN_m3: 18, Gk_kN: 700, H_kN: 300 });
     const checks = r.checks as Array<{ check: string; pass: boolean }>;
     const slide = checks.filter((x) => /Sliding/.test(x.check));
     expect(slide.length).toBe(2);
