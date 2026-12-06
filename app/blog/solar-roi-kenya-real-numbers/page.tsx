@@ -78,11 +78,11 @@ export default function SolarROIBlogPage() {
           <div className="bg-slate-800/50 border border-emerald-500/20 rounded-lg p-6 my-6 text-sm space-y-1">
             <p className="font-bold text-emerald-400 mb-2">3 kWp grid-tied system, all output used on site (inputs are examples)</p>
             <div className="flex justify-between"><span>Yield: 3 × 5.0 PSH × 365 × 0.78</span><span>4,270 kWh/year</span></div>
-            <div className="flex justify-between"><span>Value: 4,270 × KES 29.73</span><span>KES 126,970/year</span></div>
-            <div className="flex justify-between"><span>Simple payback = installed cost ÷ yearly value</span><span>e.g. KES 500,000 ÷ 126,970 = 3.9 years</span></div>
+            <div className="flex justify-between"><span>Value: 4,270 × KES 29.73</span><span>KES 126,947/year</span></div>
+            <div className="flex justify-between"><span>Simple payback = installed cost ÷ yearly value</span><span>e.g. KES 500,000 ÷ 126,947 = 3.9 years</span></div>
             <p className="mt-2 text-gray-400">
               KES 500,000 is an example input, not our price; your installed cost is quoted for your roof and equipment.
-              If only 70% of the output is used on site and the rest is not credited, the yearly value falls to KES 88,880
+              If only 70% of the output is used on site and the rest is not credited, the yearly value falls to KES 88,863
               and the payback rises to 5.6 years.
             </p>
           </div>

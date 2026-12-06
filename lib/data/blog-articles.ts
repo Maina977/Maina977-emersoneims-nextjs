@@ -292,7 +292,7 @@ Fuel use is close to a straight line: a fixed amount every hour the engine turns
 
 (KES 227.76 per litre is the EPRA maximum pump price, Nairobi, 15 Nov to 14 Dec 2026.)
 
-Check your own set against its data sheet at your real load, and use the current pump price (EPRA publishes it monthly). For comparison, a small-commercial KPLC customer in the top band pays about KES 29.73 per kWh including pass-through charges and VAT (see our solar ROI article for the breakdown), so generator power costs around two and a half times grid power in fuel alone.
+Check your own set against its data sheet at your real load, and use the current pump price (EPRA publishes it monthly). For comparison, a small-commercial KPLC customer in the top band pays about KES 29.73 per kWh including pass-through charges and VAT (see our solar ROI article for the breakdown), so generator power costs about 2.4 times grid power in fuel alone at 75% load (72.2 ÷ 29.73), and about 3.1 times at 25% load (92.2 ÷ 29.73).
 
 ## Strategy 1: Load the Set Properly
 

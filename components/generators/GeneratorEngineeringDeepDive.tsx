@@ -251,7 +251,7 @@ export default function GeneratorEngineeringDeepDive() {
           ['kW_out', 'real power delivered'],
           ['C_maint', 'oil + service cost apportioned per kWh'],
         ]}
-        example={<>At 75% load: 19.0&nbsp;L/h × 227.76 ÷ 60&nbsp;kW ≈ KSh&nbsp;72/kWh before maintenance — about two and a half times the KSh&nbsp;29.73 all-in small-commercial grid rate, which is exactly why the set should run only when the grid is down.</>}
+        example={<>At 75% load: 19.0&nbsp;L/h × 227.76 ÷ 60&nbsp;kW ≈ KSh&nbsp;72/kWh before maintenance — about 2.4 times the KSh&nbsp;29.73 all-in small-commercial grid rate, which is exactly why the set should run only when the grid is down.</>}
         accent="amber"
       />
 

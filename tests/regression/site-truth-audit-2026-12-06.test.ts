@@ -422,4 +422,28 @@ describe('site truth audit 2026-12-06', () => {
     expect(read('lib/hub/quoteExporters.ts')).not.toMatch(/KES 195\/L|KES 28\/kWh/);
     expect(read('lib/data/blog-articles.ts')).not.toMatch(/KES 170 per litre|KES 170 a litre/);
   });
+
+  it('r12 audit: worked figures match their own arithmetic; VOLTKA prices state their basis', () => {
+    const roi = read('app/blog/solar-roi-kenya-real-numbers/page.tsx');
+    // 3 kWp × 5.0 PSH × 365 × 0.78 = 4,270.5 kWh, shown to the nearest 10 as 4,270; 4,270 × 29.73 = 126,947.1; 70% = 88,863.
+    expect(Math.round((3 * 5.0 * 365 * 0.78) / 10) * 10).toBe(4270);
+    expect(Math.round(4270 * 29.73)).toBe(126947);
+    expect(Math.round(4270 * 29.73 * 0.7)).toBe(88863);
+    expect((500000 / 126947).toFixed(1)).toBe('3.9');
+    expect(roi).toMatch(/Value: 4,270 × KES 29\.73<\/span><span>KES 126,947\/year/);
+    expect(roi).toMatch(/falls to KES 88,863/);
+    expect(roi).not.toMatch(/126,970|88,880/);
+    // Diesel fuel cost against the grid: 72.2 ÷ 29.73 = 2.43, 92.2 ÷ 29.73 = 3.10 — never "two and a half".
+    expect(72.2 / 29.73).toBeCloseTo(2.43, 2);
+    expect(92.2 / 29.73).toBeCloseTo(3.1, 2);
+    expect(read('components/generators/GeneratorEngineeringDeepDive.tsx')).toMatch(/about 2\.4 times the KSh&nbsp;29\.73/);
+    const blog = read('lib/data/blog-articles.ts');
+    expect(blog).toMatch(/about 2\.4 times grid power in fuel alone at 75% load \(72\.2 ÷ 29\.73\), and about 3\.1 times at 25% load \(92\.2 ÷ 29\.73\)/);
+    expect(blog + read('components/generators/GeneratorEngineeringDeepDive.tsx')).not.toMatch(/two and a half times/);
+    // Healthcare cards: list price with its basis (lib/pricing/voltkaConfirmedPrices.ts: open 312 = 4.0M, 100 = 2.1M).
+    const hc = read('app/industries/healthcare/page.tsx');
+    expect(hc).toMatch(/VOLTKA 312 kVA from KES 4,000,000 \(list of 5 Nov 2026; open frame, generator only, ex-warehouse, excl\. VAT\)/);
+    expect(hc).toMatch(/VOLTKA 100 kVA from KES 2,100,000 \(list of 5 Nov 2026; open frame, generator only, ex-warehouse, excl\. VAT\)/);
+    expect(hc).not.toMatch(/Typical Cost:/);
+  });
 });

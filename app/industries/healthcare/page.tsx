@@ -41,7 +41,7 @@ export default function HealthcareIndustriesPage() {
       reliability: '99.5% uptime guarantee, written into the service contract',
       // Site truth audit 2026-12-06: the installed-cost bands sat far below the owner's VOLTKA list (100 kVA open =
       // KES 2.1M for the set alone, against "KES 350K-800K installed" for 50-150 kVA) and the week counts had no source.
-      cost: 'VOLTKA 312 kVA from KES 4,000,000 (generator only)',
+      cost: 'VOLTKA 312 kVA from KES 4,000,000 (list of 5 Nov 2026; open frame, generator only, ex-warehouse, excl. VAT)',
       timeline: 'Agreed in the quotation',
     },
     {
@@ -59,7 +59,7 @@ export default function HealthcareIndustriesPage() {
       ],
       applications: 'Outpatient departments, consultation rooms, X-ray labs, laboratory equipment',
       reliability: '99.5% uptime guarantee, written into the service contract',
-      cost: 'VOLTKA 100 kVA from KES 2,100,000 (generator only); smaller sizes: request current price',
+      cost: 'VOLTKA 100 kVA from KES 2,100,000 (list of 5 Nov 2026; open frame, generator only, ex-warehouse, excl. VAT); smaller sizes: request current price',
       timeline: 'Agreed in the quotation',
     },
     {
@@ -217,7 +217,7 @@ export default function HealthcareIndustriesPage() {
                           <span className="font-bold text-red-400">{solution.reliability}</span>
                         </div>
                         <div className="flex justify-between text-sm mb-2">
-                          <span className="text-gray-400">Typical Cost:</span>
+                          <span className="text-gray-400">Generator price:</span>
                           <span className="font-bold text-red-400">{solution.cost}</span>
                         </div>
                         <div className="flex justify-between text-sm">
