@@ -1515,12 +1515,13 @@ export default function SolarBible() {
                     {/* Spare Parts Section */}
                     {manualSection === 'parts' && (
                       <div className="bg-slate-800/50 rounded-xl p-4 border border-amber-500/30">
-                        <h4 className="text-lg font-bold text-amber-400 mb-4">📦 Spare Parts Catalog</h4>
+                        <h4 className="text-lg font-bold text-amber-400 mb-2">📦 Common Spare Parts</h4>
+                        <p className="text-xs text-slate-400 mb-4">Item references are for this guide only, not manufacturer part numbers. We confirm the part number, price and availability when you ask.</p>
                         <div className="overflow-x-auto">
                           <table className="w-full text-sm">
                             <thead>
                               <tr className="border-b border-slate-700">
-                                <th className="text-left py-2 px-3 text-slate-400">Part Number</th>
+                                <th className="text-left py-2 px-3 text-slate-400">Item ref.</th>
                                 <th className="text-left py-2 px-3 text-slate-400">Description</th>
                                 <th className="text-left py-2 px-3 text-slate-400">Price</th>
                                 <th className="text-left py-2 px-3 text-slate-400">Availability</th>

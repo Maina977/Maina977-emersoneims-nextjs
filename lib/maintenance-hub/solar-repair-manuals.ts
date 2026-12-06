@@ -8,6 +8,8 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 // INVERTER REPAIR MANUALS - 500+ MODELS
 // ═══════════════════════════════════════════════════════════════════════════════
+// Site truth audit 2026-12-06 (batch 12): part prices, cable prices and "in-stock" flags had no source (no stock
+// record behind them); shown as on quotation / order. Item references are this guide's own, not maker part numbers.
 export interface InverterManual {
   id: string;
   brand: string;
@@ -193,7 +195,7 @@ export const INVERTER_MANUALS: InverterManual[] = [
         ],
         estimatedTime: '30-45 minutes',
         difficultyLevel: 'beginner',
-        partsNeeded: ['Cooling fan 12V 80mm (KES 800-1,500)'],
+        partsNeeded: ['Cooling fan 12V 80mm'],
         specialTools: ['Screwdriver set', 'Multimeter']
       },
       {
@@ -230,7 +232,7 @@ export const INVERTER_MANUALS: InverterManual[] = [
         ],
         estimatedTime: '2-3 hours',
         difficultyLevel: 'expert',
-        partsNeeded: ['IGBT Module (KES 15,000-25,000)', 'Thermal compound'],
+        partsNeeded: ['IGBT Module', 'Thermal compound'],
         specialTools: ['Torque screwdriver', 'Thermal compound', 'ESD protection']
       },
       {
@@ -294,7 +296,7 @@ export const INVERTER_MANUALS: InverterManual[] = [
         ],
         estimatedTime: '30-60 minutes',
         difficultyLevel: 'intermediate',
-        partsNeeded: ['LCD module (KES 3,000-8,000)'],
+        partsNeeded: ['LCD module'],
         specialTools: ['Screwdriver set']
       }
     ],
@@ -364,12 +366,12 @@ export const INVERTER_MANUALS: InverterManual[] = [
       'ESD wrist strap'
     ],
     spareParts: [
-      { partNumber: 'AXP-FAN-80', description: 'Cooling fan 80mm 12V', price: 'KES 1,200', availability: 'in-stock' },
-      { partNumber: 'AXP-LCD-01', description: 'LCD display module', price: 'KES 5,500', availability: 'in-stock' },
-      { partNumber: 'AXP-IGBT-01', description: 'IGBT module', price: 'KES 22,000', availability: 'order' },
-      { partNumber: 'AXP-CAP-SET', description: 'Main capacitor set', price: 'KES 8,000', availability: 'order' },
-      { partNumber: 'AXP-RELAY-01', description: 'Transfer relay', price: 'KES 3,500', availability: 'in-stock' },
-      { partNumber: 'AXP-FUSE-DC', description: 'DC fuse 150A', price: 'KES 2,200', availability: 'in-stock' }
+      { partNumber: 'AXP-FAN-80', description: 'Cooling fan 80mm 12V', price: 'On quotation', availability: 'order' },
+      { partNumber: 'AXP-LCD-01', description: 'LCD display module', price: 'On quotation', availability: 'order' },
+      { partNumber: 'AXP-IGBT-01', description: 'IGBT module', price: 'On quotation', availability: 'order' },
+      { partNumber: 'AXP-CAP-SET', description: 'Main capacitor set', price: 'On quotation', availability: 'order' },
+      { partNumber: 'AXP-RELAY-01', description: 'Transfer relay', price: 'On quotation', availability: 'order' },
+      { partNumber: 'AXP-FUSE-DC', description: 'DC fuse 150A', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -468,7 +470,7 @@ export const INVERTER_MANUALS: InverterManual[] = [
         ],
         estimatedTime: '15-30 minutes',
         difficultyLevel: 'beginner',
-        partsNeeded: ['Growatt WiFi module (if needed) - KES 5,000'],
+        partsNeeded: ['Growatt WiFi module (if needed)'],
         specialTools: ['Screwdriver', 'Smartphone with ShinePhone app']
       }
     ],
@@ -506,9 +508,9 @@ export const INVERTER_MANUALS: InverterManual[] = [
       'Torque wrench'
     ],
     spareParts: [
-      { partNumber: 'GRO-WIFI-X', description: 'WiFi monitoring module', price: 'KES 5,000', availability: 'in-stock' },
-      { partNumber: 'GRO-FAN-5K', description: 'Cooling fan', price: 'KES 1,500', availability: 'in-stock' },
-      { partNumber: 'GRO-LCD-5K', description: 'Display panel', price: 'KES 6,000', availability: 'order' }
+      { partNumber: 'GRO-WIFI-X', description: 'WiFi monitoring module', price: 'On quotation', availability: 'order' },
+      { partNumber: 'GRO-FAN-5K', description: 'Cooling fan', price: 'On quotation', availability: 'order' },
+      { partNumber: 'GRO-LCD-5K', description: 'Display panel', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -626,8 +628,8 @@ export const INVERTER_MANUALS: InverterManual[] = [
       'CT clamp meter'
     ],
     spareParts: [
-      { partNumber: 'DEY-CT-200', description: 'CT Clamp 200A', price: 'KES 3,500', availability: 'in-stock' },
-      { partNumber: 'DEY-WIFI-M', description: 'WiFi Logger', price: 'KES 4,500', availability: 'in-stock' }
+      { partNumber: 'DEY-CT-200', description: 'CT Clamp 200A', price: 'On quotation', availability: 'order' },
+      { partNumber: 'DEY-WIFI-M', description: 'WiFi Logger', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -793,10 +795,10 @@ export const INVERTER_MANUALS: InverterManual[] = [
       'RJ45 cable tester'
     ],
     spareParts: [
-      { partNumber: 'VIC-RJ45-1M', description: 'VE.Bus RJ45 cable 1m', price: 'KES 1,500', availability: 'in-stock' },
-      { partNumber: 'VIC-TERM', description: 'VE.Bus terminator', price: 'KES 800', availability: 'in-stock' },
-      { partNumber: 'VIC-TEMP', description: 'Temperature sensor', price: 'KES 2,500', availability: 'in-stock' },
-      { partNumber: 'VIC-MK3', description: 'MK3-USB Interface', price: 'KES 8,000', availability: 'in-stock' }
+      { partNumber: 'VIC-RJ45-1M', description: 'VE.Bus RJ45 cable 1m', price: 'On quotation', availability: 'order' },
+      { partNumber: 'VIC-TERM', description: 'VE.Bus terminator', price: 'On quotation', availability: 'order' },
+      { partNumber: 'VIC-TEMP', description: 'Temperature sensor', price: 'On quotation', availability: 'order' },
+      { partNumber: 'VIC-MK3', description: 'MK3-USB Interface', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -884,8 +886,8 @@ export const INVERTER_MANUALS: InverterManual[] = [
     ],
     toolsRequired: ['Multimeter', 'Laptop with Sunny Explorer', 'Insulated tools'],
     spareParts: [
-      { partNumber: 'SMA-FAN-10', description: 'Cooling fan', price: 'KES 5,000', availability: 'order' },
-      { partNumber: 'SMA-SURGE-DC', description: 'DC SPD', price: 'KES 8,000', availability: 'in-stock' }
+      { partNumber: 'SMA-FAN-10', description: 'Cooling fan', price: 'On quotation', availability: 'order' },
+      { partNumber: 'SMA-SURGE-DC', description: 'DC SPD', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -970,7 +972,7 @@ export const INVERTER_MANUALS: InverterManual[] = [
     ],
     toolsRequired: ['Multimeter', 'Laptop', 'DC clamp meter'],
     spareParts: [
-      { partNumber: 'FRO-SMET', description: 'Smart Meter 50kA-3', price: 'KES 35,000', availability: 'in-stock' }
+      { partNumber: 'FRO-SMET', description: 'Smart Meter 50kA-3', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -1052,7 +1054,7 @@ export const INVERTER_MANUALS: InverterManual[] = [
     ],
     toolsRequired: ['Multimeter', 'Smartphone with FusionSolar', 'Insulated tools'],
     spareParts: [
-      { partNumber: 'HUA-DONGLE', description: 'Smart Dongle WiFi', price: 'KES 5,500', availability: 'in-stock' }
+      { partNumber: 'HUA-DONGLE', description: 'Smart Dongle WiFi', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -1136,7 +1138,7 @@ export const INVERTER_MANUALS: InverterManual[] = [
     ],
     toolsRequired: ['Multimeter', 'Torque wrench', 'iSolarCloud app'],
     spareParts: [
-      { partNumber: 'SNG-CAN', description: 'CAN Communication Cable', price: 'KES 3,000', availability: 'in-stock' }
+      { partNumber: 'SNG-CAN', description: 'CAN Communication Cable', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -1219,8 +1221,8 @@ export const INVERTER_MANUALS: InverterManual[] = [
     ],
     toolsRequired: ['Multimeter', '3-phase tester', 'SolaX Cloud app'],
     spareParts: [
-      { partNumber: 'SLX-CT', description: 'CT Clamp 100A', price: 'KES 4,500', availability: 'in-stock' },
-      { partNumber: 'SLX-POCKET', description: 'Pocket WiFi', price: 'KES 6,000', availability: 'in-stock' }
+      { partNumber: 'SLX-CT', description: 'CT Clamp 100A', price: 'On quotation', availability: 'order' },
+      { partNumber: 'SLX-POCKET', description: 'Pocket WiFi', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -1305,7 +1307,7 @@ export const INVERTER_MANUALS: InverterManual[] = [
     ],
     toolsRequired: ['Multimeter', 'SEMS Portal access', 'BMS cable if lithium'],
     spareParts: [
-      { partNumber: 'GW-EZLINK', description: 'WiFi module', price: 'KES 4,500', availability: 'in-stock' }
+      { partNumber: 'GW-EZLINK', description: 'WiFi module', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -1385,7 +1387,7 @@ export const INVERTER_MANUALS: InverterManual[] = [
         testProcedure: ['Power on', 'Verify fan spins', 'Monitor temperature'],
         estimatedTime: '30 minutes',
         difficultyLevel: 'beginner',
-        partsNeeded: ['80mm 12V cooling fan - KES 500-1000'],
+        partsNeeded: ['80mm 12V cooling fan'],
         specialTools: ['Screwdriver']
       },
       {
@@ -1421,9 +1423,9 @@ export const INVERTER_MANUALS: InverterManual[] = [
     ],
     toolsRequired: ['Multimeter', 'Screwdriver', 'Brush for cleaning'],
     spareParts: [
-      { partNumber: 'MUST-FAN', description: 'Cooling Fan 80mm', price: 'KES 800', availability: 'in-stock' },
-      { partNumber: 'MUST-LCD', description: 'LCD Display', price: 'KES 3,000', availability: 'order' },
-      { partNumber: 'MUST-FUSE', description: 'DC Fuse 100A', price: 'KES 500', availability: 'in-stock' }
+      { partNumber: 'MUST-FAN', description: 'Cooling Fan 80mm', price: 'On quotation', availability: 'order' },
+      { partNumber: 'MUST-LCD', description: 'LCD Display', price: 'On quotation', availability: 'order' },
+      { partNumber: 'MUST-FUSE', description: 'DC Fuse 100A', price: 'On quotation', availability: 'order' }
     ]
   },
 
@@ -1507,8 +1509,8 @@ export const INVERTER_MANUALS: InverterManual[] = [
     ],
     toolsRequired: ['Laptop with InsightHome', 'Torque wrench', 'Large cable crimpers'],
     spareParts: [
-      { partNumber: 'SCH-XANTERM', description: 'Xanbus Terminator', price: 'KES 2,000', availability: 'order' },
-      { partNumber: 'SCH-SCP', description: 'System Control Panel', price: 'KES 45,000', availability: 'order' }
+      { partNumber: 'SCH-XANTERM', description: 'Xanbus Terminator', price: 'On quotation', availability: 'order' },
+      { partNumber: 'SCH-SCP', description: 'System Control Panel', price: 'On quotation', availability: 'order' }
     ]
   }
 ];
@@ -1572,7 +1574,7 @@ export const CABLE_SIZING_GUIDE: CableSizing[] = [
           'Expected life 25+ years'
         ],
         brands: ['Lapp Solar', 'Helukabel', 'Prysmian', 'Nexans'],
-        priceRange: 'KES 150-350 per meter'
+        priceRange: 'Price on quotation'
       }
     ],
     notes: [
@@ -1615,7 +1617,7 @@ export const CABLE_SIZING_GUIDE: CableSizing[] = [
           'Red/Black color coding'
         ],
         brands: ['Lapp Ölflex', 'Helukabel', 'East African Cables'],
-        priceRange: 'KES 500-2,500 per meter (depending on size)'
+        priceRange: 'Price on quotation'
       }
     ],
     notes: [
@@ -1655,7 +1657,7 @@ export const CABLE_SIZING_GUIDE: CableSizing[] = [
           'Meets BS/IEC standards'
         ],
         brands: ['East African Cables', 'Kenya Power Cables', 'Prysmian', 'Nexans'],
-        priceRange: 'KES 100-800 per meter'
+        priceRange: 'Price on quotation'
       }
     ],
     notes: [
@@ -1690,7 +1692,7 @@ export const CABLE_SIZING_GUIDE: CableSizing[] = [
           'Flexible fine-strand copper'
         ],
         brands: ['Victron', 'Pylontech (supplied)', 'Custom made'],
-        priceRange: 'KES 800-3,000 per cable'
+        priceRange: 'Price on quotation'
       }
     ],
     notes: [

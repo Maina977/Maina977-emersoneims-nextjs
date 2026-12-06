@@ -127,6 +127,9 @@ const PANEL_SPECS = [
 ];
 
 // BATTERY TYPES
+// Site truth audit 2026-12-06 (batch 12): per-kWh battery prices and system price bands had no source; shown as
+// 'On quotation'. Example autonomy recomputed as usable kWh (80% depth of discharge) / daily load: the old values
+// (1.5 days from 4.8 kWh on 3 kWh/day; 1 day from 19.2 kWh on 20 kWh/day) were too high.
 const BATTERY_TYPES = [
   {
     type: 'Lead-Acid (Flooded)',
@@ -135,7 +138,7 @@ const BATTERY_TYPES = [
     life: '3-5 years',
     efficiency: '80%',
     maintenance: 'High (water top-up)',
-    cost: 'KES 15,000-25,000 / kWh',
+    cost: 'On quotation',
     pros: ['Lowest upfront cost', 'Easy to source', 'Recyclable'],
     cons: ['Shortest life', 'Heavy', 'Requires maintenance', 'Off-gassing'],
   },
@@ -146,7 +149,7 @@ const BATTERY_TYPES = [
     life: '4-7 years',
     efficiency: '85%',
     maintenance: 'None',
-    cost: 'KES 20,000-35,000 / kWh',
+    cost: 'On quotation',
     pros: ['Maintenance-free', 'Sealed', 'Better cycle life'],
     cons: ['Higher cost than flooded', 'Still heavy', 'Temperature sensitive'],
   },
@@ -157,7 +160,7 @@ const BATTERY_TYPES = [
     life: '5-8 years',
     efficiency: '85%',
     maintenance: 'None',
-    cost: 'KES 25,000-40,000 / kWh',
+    cost: 'On quotation',
     pros: ['Best lead-acid cycle life', 'Temperature tolerant', 'Deep discharge ok'],
     cons: ['Higher cost', 'Slower charging', 'Voltage sensitive'],
   },
@@ -168,7 +171,7 @@ const BATTERY_TYPES = [
     life: '10-15 years',
     efficiency: '95%',
     maintenance: 'None',
-    cost: 'KES 50,000-80,000 / kWh',
+    cost: 'On quotation',
     pros: ['Longest life', 'Lightest weight', 'Best efficiency', 'Deep discharge'],
     cons: ['Highest upfront cost', 'Needs BMS', 'Cold performance'],
   },
@@ -184,10 +187,10 @@ const DESIGN_EXAMPLES = [
     design: {
       panels: '4 × 450W = 1.8 kWp',
       inverter: '3 kVA Hybrid',
-      batteries: '5 kWh (100Ah @ 48V)',
-      autonomy: '1.5 days',
+      batteries: '4.8 kWh (100Ah @ 48V)',
+      autonomy: 'About 1.3 days (4.8 × 0.8 / 3)',
     },
-    estimatedCost: 'KES 280,000 - 350,000',
+    estimatedCost: 'Price on quotation',
     notes: 'Suitable for small family, no AC or heavy loads',
   },
   {
@@ -198,10 +201,10 @@ const DESIGN_EXAMPLES = [
     design: {
       panels: '10 × 450W = 4.5 kWp',
       inverter: '5 kVA Hybrid',
-      batteries: '10 kWh (200Ah @ 48V)',
-      autonomy: '1 day',
+      batteries: '9.6 kWh (200Ah @ 48V)',
+      autonomy: 'About 1 day (9.6 × 0.8 / 8)',
     },
-    estimatedCost: 'KES 550,000 - 700,000',
+    estimatedCost: 'Price on quotation',
     notes: 'Covers most home needs except AC',
   },
   {
@@ -212,11 +215,11 @@ const DESIGN_EXAMPLES = [
     design: {
       panels: '20 × 550W = 11 kWp',
       inverter: '10 kVA Hybrid (or 2 × 5 kVA)',
-      batteries: '20 kWh (400Ah @ 48V Lithium)',
-      autonomy: '1 day',
+      batteries: '19.2 kWh (400Ah @ 48V Lithium)',
+      autonomy: 'About 0.8 day (19.2 × 0.8 / 20)',
     },
-    estimatedCost: 'KES 1,200,000 - 1,600,000',
-    notes: 'Full energy independence, can run AC units',
+    estimatedCost: 'Price on quotation',
+    notes: 'Runs AC units on solar; keep the grid or a generator for cloudy spells',
   },
   {
     name: 'Small Office',
@@ -227,9 +230,9 @@ const DESIGN_EXAMPLES = [
       panels: '15 × 500W = 7.5 kWp',
       inverter: '8 kVA Hybrid',
       batteries: '15 kWh (Lithium)',
-      autonomy: '1 day',
+      autonomy: 'About 0.8 day (15 × 0.8 / 15)',
     },
-    estimatedCost: 'KES 850,000 - 1,100,000',
+    estimatedCost: 'Price on quotation',
     notes: 'Ideal for 5-10 person office',
   },
   {
@@ -241,9 +244,9 @@ const DESIGN_EXAMPLES = [
       panels: '100 × 550W = 55 kWp',
       inverter: '60 kVA (3-phase)',
       batteries: '100 kWh (Commercial Lithium)',
-      autonomy: '1 day',
+      autonomy: 'About 0.8 day (100 × 0.8 / 100)',
     },
-    estimatedCost: 'KES 6,000,000 - 8,000,000',
+    estimatedCost: 'Price on quotation',
     notes: 'May require grid-tie for economics',
   },
 ];
@@ -618,7 +621,7 @@ export default function SolarSizingHub() {
                               </div>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">Est. Cost:</span>
+                              <span className="text-gray-400 block">Price:</span>
                               <span className="text-green-400 font-mono">{battery.cost}</span>
                             </div>
                             <div className="pt-2 border-t border-white/10">
