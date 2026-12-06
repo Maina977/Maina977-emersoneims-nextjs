@@ -1283,12 +1283,24 @@ export function middleware(request: NextRequest) {
         'motor-bearing-failure-diagnosis': 'motors',
         'borehole-drop-cable-and-motor-testing': 'pumps',
       };
+      // 2026-12-06 measurement reference: /repair-centre/measurements (static
+      // index) and /repair-centre/measurements/<instrument> (static segment,
+      // takes precedence over [hub]). Keep in sync with INSTRUMENTS in
+      // lib/measurements/index.ts; tests/measurements/wiring.test.ts checks it.
+      const OK_MEASUREMENT_INSTRUMENTS = new Set([
+        'two-pole-voltage-tester', 'digital-multimeter', 'clamp-meter', 'insulation-resistance-tester',
+        'earth-resistance-tester', 'pv-tester', 'battery-tester', 'power-quality-analyser',
+        'frequency-meter-and-tachometer', 'infrared-thermometer-and-thermal-camera', 'non-contact-voltage-detector',
+      ]);
       const rm = pathname.match(/^\/repair-centre\/([^/]+)(?:\/([^/]+))?\/?$/);
       let ok = false;
       if (rm) {
         const hub = decodeURIComponent(rm[1]).toLowerCase();
         const slug = rm[2] ? decodeURIComponent(rm[2]).toLowerCase() : undefined;
-        ok = slug === undefined ? OK_REPAIR_HUBS.has(hub) : OK_REPAIR_ARTICLES[slug] === hub;
+        if (hub === 'measurements') ok = slug === undefined || OK_MEASUREMENT_INSTRUMENTS.has(slug);
+        // 2026-12-06 cable sizing reference: one static page, no children.
+        else if (hub === 'cable-sizing') ok = slug === undefined;
+        else ok = slug === undefined ? OK_REPAIR_HUBS.has(hub) : OK_REPAIR_ARTICLES[slug] === hub;
       }
       // Anything deeper than /repair-centre/[hub]/[slug] never matches rm and
       // is rejected here too.

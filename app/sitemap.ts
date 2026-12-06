@@ -5,6 +5,7 @@ import { getIndexableKenyaUrls } from '@/lib/seo/kenyaIndexable';
 import sparePartsDb from '@/app/data/spare-parts-database-COMPLETE.json';
 import { getEngineIndex } from '@/lib/parts/engineIndex';
 import { REPAIR_HUBS, REPAIR_ARTICLES } from '@/lib/repair-centre';
+import { INSTRUMENTS } from '@/lib/measurements';
 import { FAULT_CODES } from '@/lib/data/faultCodes';
 import { ENGINE_BRAND_GROUPS } from '@/lib/faults/engineBrandGroups';
 import { getAllIndustries } from '@/lib/seo/industryData';
@@ -207,6 +208,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.85,
     })),
+    // 2026-12-06: measurement reference (static routes, lib/measurements).
+    { url: `${BASE_URL}/repair-centre/measurements`, changeFrequency: 'monthly', priority: 0.8 },
+    ...INSTRUMENTS.map((i) => ({
+      url: `${BASE_URL}/repair-centre/measurements/${i.slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
+    // 2026-12-06: cable sizing reference (static, lib/engineering/cables).
+    { url: `${BASE_URL}/repair-centre/cable-sizing`, changeFrequency: 'monthly', priority: 0.8 },
 
     { url: `${BASE_URL}/resources`, changeFrequency: 'weekly', priority:0.8 },
 
