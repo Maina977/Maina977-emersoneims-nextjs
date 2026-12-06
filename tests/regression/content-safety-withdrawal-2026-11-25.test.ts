@@ -39,8 +39,12 @@ describe('content-safety withdrawal 2026-11-25', () => {
       // Deliberate title changes made after the snapshot, each reviewed on its own. Canonical and robots
       // must still match. 2026-12-06: service-title rewrites allowed once the template removal shipped.
       const T = 'Generator Repair Nairobi & Kenya | 24/7 | EmersonEIMS';
-      const INTENDED_TITLES: Record<string, { title: string; ogTitle: string; twitterTitle: string }> = {
+      // 2026-12-06 site truth audit batch 11: the buying guide's "Expert Tips to Get the Best Deal" title went with
+      // the invented discounts it promised.
+      const B = 'Generator Buying Guide for Kenya: Sizing, Ratings, New or Used, and Comparing Quotations';
+      const INTENDED_TITLES: Record<string, { title: string | { absolute: string }; ogTitle: string; twitterTitle: string }> = {
         '/services/generator-repairs': { title: T, ogTitle: T, twitterTitle: T },
+        '/blog/generator-buying-guide-kenya': { title: { absolute: B }, ogTitle: B, twitterTitle: B },
       };
       for (const [route, before] of Object.entries(snapshot.routes as Record<string, RouteMeta>)) {
         expect(identityOf(now[route]), route).toEqual({ ...identityOf(before), ...(INTENDED_TITLES[route] ?? {}) });

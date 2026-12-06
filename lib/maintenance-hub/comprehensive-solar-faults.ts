@@ -1,3 +1,6 @@
+// Site truth audit 2026-12-06 (batch 12): repair, part and service cost bands in this file had no source and
+// conflicted with the owner's policy (2026-12-06: cost and turnaround are confirmed before work starts). Replaced by
+// that statement; part prices by 'On quotation'.
 /**
  * WORLD'S MOST COMPREHENSIVE SOLAR FAULT DATABASE
  * 200+ Fault codes for all major solar inverter brands
@@ -87,7 +90,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Do not adjust settings beyond grid code requirements'
     ],
     estimatedTime: '1-3 hours',
-    estimatedCost: 'KES 0 - 15,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['True RMS multimeter', 'Voltage recorder', 'Inverter programming interface']
   },
   {
@@ -143,7 +146,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Use proper PPE when working on electrical'
     ],
     estimatedTime: '1-4 hours',
-    estimatedCost: 'KES 0 - 35,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['True RMS multimeter', 'Clamp meter', 'Cable sizing calculator']
   },
   {
@@ -193,7 +196,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Generator must be properly interfaced for grid parallel'
     ],
     estimatedTime: '1-3 hours',
-    estimatedCost: 'KES 0 - 15,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Frequency meter', 'Multimeter with frequency function']
   },
   {
@@ -241,7 +244,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Do not bypass DC injection protection'
     ],
     estimatedTime: '2-6 hours',
-    estimatedCost: 'KES 15,000 - 95,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Oscilloscope', 'True RMS meter', 'DC current clamp']
   },
   {
@@ -289,7 +292,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Island detection is a critical safety feature'
     ],
     estimatedTime: '1-4 hours',
-    estimatedCost: 'KES 5,000 - 25,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter', 'Ground tester', 'Impedance meter']
   },
   {
@@ -340,7 +343,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Use properly rated DC-rated tools'
     ],
     estimatedTime: '4-8 hours',
-    estimatedCost: 'KES 10,000 - 65,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['DC multimeter 600V+', 'MC4 disconnect tools', 'String sizing calculator']
   },
   {
@@ -389,7 +392,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Follow DC safety procedures'
     ],
     estimatedTime: '2-4 hours',
-    estimatedCost: 'KES 5,000 - 35,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['DC multimeter', 'Solar irradiance meter', 'Thermal camera']
   },
   {
@@ -448,7 +451,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Use properly rated insulation tester'
     ],
     estimatedTime: '3-8 hours',
-    estimatedCost: 'KES 10,000 - 55,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Insulation tester (Megger) 500V+', 'MC4 tools', 'UV-rated cable', 'Connectors']
   },
   {
@@ -496,7 +499,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Ground faults can cause fire'
     ],
     estimatedTime: '2-6 hours',
-    estimatedCost: 'KES 8,000 - 45,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Megger', 'Multimeter', 'GFDI fuse (if needed)']
   },
   {
@@ -549,7 +552,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Do not block ventilation'
     ],
     estimatedTime: '1-4 hours',
-    estimatedCost: 'KES 2,000 - 25,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Temperature meter', 'Fan replacement', 'Shade materials']
   },
   {
@@ -599,7 +602,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Use proper PPE and procedures'
     ],
     estimatedTime: '30 min - 2 hours',
-    estimatedCost: 'KES 0 - 10,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter', 'Insulated tools']
   },
   {
@@ -649,7 +652,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Use proper three-phase procedures'
     ],
     estimatedTime: '1-3 hours',
-    estimatedCost: 'KES 2,000 - 20,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Three-phase meter', 'Clamp meter', 'Fuses']
   },
   {
@@ -701,7 +704,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Power production continues normally'
     ],
     estimatedTime: '30 min - 2 hours',
-    estimatedCost: 'KES 0 - 5,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Wi-Fi analyzer', 'Network cable', 'Phone/laptop']
   },
   {
@@ -752,7 +755,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Use correct replacement fan'
     ],
     estimatedTime: '2-4 hours',
-    estimatedCost: 'KES 8,000 - 25,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Screwdrivers', 'Multimeter', 'Replacement fan']
   },
   {
@@ -808,7 +811,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Have fire suppression available'
     ],
     estimatedTime: '1-3 hours',
-    estimatedCost: 'KES 2,000 - 15,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter', 'BMS interface tool', 'Inverter programming interface']
   },
   {
@@ -863,7 +866,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Follow manufacturer guidelines for recovery charging'
     ],
     estimatedTime: '1-4 hours',
-    estimatedCost: 'KES 2,000 - 350,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter', 'Battery tester', 'Inverter programming interface']
   },
   {
@@ -917,7 +920,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Set conservative charge parameters if operating without BMS'
     ],
     estimatedTime: '1-4 hours',
-    estimatedCost: 'KES 3,000 - 45,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter', 'Communication cable', 'BMS configuration tool']
   },
   {
@@ -970,7 +973,7 @@ export const GROWATT_FAULTS: SolarFaultCode[] = [
       'Allow 10+ minutes after disconnection before opening'
     ],
     estimatedTime: 'Several days for repair/replacement',
-    estimatedCost: 'KES 25,000 - 250,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Professional service equipment']
   }
 ];
@@ -1021,7 +1024,7 @@ export const DEYE_FAULTS: SolarFaultCode[] = [
       'Use proper procedures'
     ],
     estimatedTime: '30 min - 2 hours',
-    estimatedCost: 'KES 0 - 10,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter']
   },
   {
@@ -1066,7 +1069,7 @@ export const DEYE_FAULTS: SolarFaultCode[] = [
       'Use proper PPE'
     ],
     estimatedTime: '1-3 hours',
-    estimatedCost: 'KES 0 - 15,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter', 'Voltage recorder']
   },
   {
@@ -1109,7 +1112,7 @@ export const DEYE_FAULTS: SolarFaultCode[] = [
       'Cover panels when reconfiguring'
     ],
     estimatedTime: '4-8 hours',
-    estimatedCost: 'KES 10,000 - 50,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['DC multimeter 600V+', 'MC4 tools']
   },
   {
@@ -1155,7 +1158,7 @@ export const DEYE_FAULTS: SolarFaultCode[] = [
       'Risk of fire with lithium'
     ],
     estimatedTime: '1-3 hours',
-    estimatedCost: 'KES 2,000 - 15,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter', 'BMS tool']
   },
   {
@@ -1200,7 +1203,7 @@ export const DEYE_FAULTS: SolarFaultCode[] = [
       'Follow recovery procedures'
     ],
     estimatedTime: '1-4 hours',
-    estimatedCost: 'KES 2,000 - 300,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter', 'Battery tester']
   },
   {
@@ -1245,7 +1248,7 @@ export const DEYE_FAULTS: SolarFaultCode[] = [
       'Risk of fire if persistent'
     ],
     estimatedTime: '30 min - 2 hours',
-    estimatedCost: 'KES 0 - 25,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Clamp meter']
   },
   {
@@ -1291,7 +1294,7 @@ export const DEYE_FAULTS: SolarFaultCode[] = [
       'Hot surfaces can burn'
     ],
     estimatedTime: '1-4 hours',
-    estimatedCost: 'KES 2,000 - 20,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Temperature meter', 'Fan replacement']
   },
   {
@@ -1336,7 +1339,7 @@ export const DEYE_FAULTS: SolarFaultCode[] = [
       'Power production continues'
     ],
     estimatedTime: '30 min - 2 hours',
-    estimatedCost: 'KES 0 - 5,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Wi-Fi analyzer', 'Network cable']
   }
 ];
@@ -1390,7 +1393,7 @@ export const VICTRON_FAULTS: SolarFaultCode[] = [
       'Allow voltage to decrease before handling'
     ],
     estimatedTime: '1-2 hours',
-    estimatedCost: 'KES 0 - 10,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['VictronConnect', 'Multimeter', 'VE.Direct cable']
   },
   {
@@ -1436,7 +1439,7 @@ export const VICTRON_FAULTS: SolarFaultCode[] = [
       'Monitor for damage'
     ],
     estimatedTime: '1-4 hours',
-    estimatedCost: 'KES 0 - 250,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['VictronConnect', 'Multimeter', 'Battery tester']
   },
   {
@@ -1484,7 +1487,7 @@ export const VICTRON_FAULTS: SolarFaultCode[] = [
       'Have fire suppression available'
     ],
     estimatedTime: '1-4 hours',
-    estimatedCost: 'KES 5,000 - 300,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Temperature meter', 'VictronConnect']
   },
   {
@@ -1527,7 +1530,7 @@ export const VICTRON_FAULTS: SolarFaultCode[] = [
       'Lead-acid performance is reduced when cold'
     ],
     estimatedTime: '30 min - 2 hours',
-    estimatedCost: 'KES 0 - 15,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Thermometer', 'Insulation materials']
   },
   {
@@ -1574,7 +1577,7 @@ export const VICTRON_FAULTS: SolarFaultCode[] = [
       'Check for hot wiring'
     ],
     estimatedTime: '30 min - 2 hours',
-    estimatedCost: 'KES 0 - 50,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Clamp meter', 'Multimeter']
   },
   {
@@ -1620,7 +1623,7 @@ export const VICTRON_FAULTS: SolarFaultCode[] = [
       'Check for heating at connections'
     ],
     estimatedTime: '1-3 hours',
-    estimatedCost: 'KES 5,000 - 45,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter', 'Oscilloscope', 'Torque wrench']
   }
 ];
@@ -1671,7 +1674,7 @@ export const HUAWEI_FAULTS: SolarFaultCode[] = [
       'Use proper procedures'
     ],
     estimatedTime: '30 min - 2 hours',
-    estimatedCost: 'KES 0 - 10,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Multimeter']
   },
   {
@@ -1719,7 +1722,7 @@ export const HUAWEI_FAULTS: SolarFaultCode[] = [
       'Panels energized in daylight'
     ],
     estimatedTime: '2-6 hours',
-    estimatedCost: 'KES 5,000 - 45,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['FusionSolar app', 'Thermal camera', 'Multimeter']
   },
   {
@@ -1763,7 +1766,7 @@ export const HUAWEI_FAULTS: SolarFaultCode[] = [
       'Follow DC safety procedures'
     ],
     estimatedTime: '1-4 hours',
-    estimatedCost: 'KES 0 - 25,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['FusionSolar app', 'Communication cable', 'Multimeter']
   },
   {
@@ -1814,7 +1817,7 @@ export const HUAWEI_FAULTS: SolarFaultCode[] = [
       'Inspect thoroughly before restarting'
     ],
     estimatedTime: '2-8 hours',
-    estimatedCost: 'KES 10,000 - 65,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Thermal camera', 'MC4 crimping tools', 'Multimeter', 'Insulation tester']
   },
   {
@@ -1865,7 +1868,7 @@ export const HUAWEI_FAULTS: SolarFaultCode[] = [
       'Work in dark or cover panels'
     ],
     estimatedTime: '3-8 hours',
-    estimatedCost: 'KES 10,000 - 55,000',
+    estimatedCost: 'Quoted before work starts',
     toolsRequired: ['Insulation tester', 'MC4 tools', 'UV-rated cable', 'Connectors']
   }
 ];

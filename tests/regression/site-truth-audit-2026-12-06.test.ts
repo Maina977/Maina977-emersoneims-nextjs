@@ -380,4 +380,24 @@ describe('site truth audit 2026-12-06', () => {
     expect(read('app/maintenance-hub/solar/page.tsx')).toMatch(/not manufacturer part numbers/);
     expect(read('components/generator-oracle/panels/WiringDiagnosticFlows.tsx')).not.toMatch(/KES/);
   });
+
+  it('batch 12b: repair-cost bands follow the owner policy; KPLC tariff table and borehole fluoride corrected', () => {
+    for (const f of ['lib/maintenance-hub/solar-fault-codes.ts', 'lib/maintenance-hub/solar-faults/inverter-faults-part1.ts',
+      'lib/maintenance-hub/solar-faults/inverter-faults-part2.ts', 'lib/maintenance-hub/solar-faults/inverter-faults-part3.ts',
+      'lib/maintenance-hub/comprehensive-fault-database.ts', 'lib/maintenance-hub/comprehensive-solar-faults.ts',
+      'lib/technical/inverter-maintenance/index.ts', 'lib/maintenance-hub/motors-bible.ts', 'lib/solar/solarMaintenanceDatabase.ts',
+      'lib/maintenance-hub/comprehensive-services-data.ts', 'lib/generator-oracle/controller-repair-manuals.ts', 'app/troubleshooting/page.tsx']) {
+      expect(read(f), f).not.toMatch(/(KES|KSh|Ksh) ?\d/);
+    }
+    expect(read('lib/generator-oracle/controller-repair-manuals.ts')).not.toMatch(/availability: 'in-stock'\s*[,}]/);
+    const el = read('app/maintenance-hub/electrical/page.tsx');
+    expect(el).not.toMatch(/15\.80\/kWh|14\.50\/kWh|KES 150\/month|KES 1,600|16mm² minimum from pole|ERC registered|≤20Ω/);
+    expect(el).toMatch(/KES 12\.22 \/ 16\.40 \/ 20\.18 per kWh/);
+    const sc3 = 20.18 + 3.54 + 1.0031 + 0.013606 + 0.03 + 0.05 * 20.18 + 0.16 * (20.18 + 3.54 + 1.0031);
+    expect(sc3).toBeCloseTo(29.73, 2);
+    const bh = read('app/maintenance-hub/borehole/page.tsx');
+    expect(bh).not.toMatch(/drilling_cost: 'KES|Pump installation: KES|budget about KES 25,000/);
+    expect(bh).toMatch(/county: 'Nairobi'[^\n]*fluoride: 'Often high'/);
+    expect(bh).toMatch(/county: 'Nakuru'[^\n]*fluoride: 'High'/);
+  });
 });
