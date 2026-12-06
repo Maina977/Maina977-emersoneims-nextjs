@@ -1,4 +1,7 @@
 'use client';
+// Site truth audit 2026-12-06 (batch 12): repair, part and service cost bands in this file had no source and
+// conflicted with the owner's policy (2026-12-06: cost and turnaround are confirmed before work starts). Replaced by
+// that statement; part prices by 'On quotation'.
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -59,7 +62,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'low',
           causes: ['Tree shadows', 'Dust accumulation', 'Bird droppings', 'Nearby building shadows'],
           solutions: ['Clean panels with water and soft cloth', 'Trim overhanging trees', 'Install bird deterrents', 'Consider panel repositioning'],
-          diyPossible: true, estimatedCost: 'Free - KES 5,000', timeToFix: '1-2 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '1-2 hours', callExpert: false
         }}
       ]
     },
@@ -72,7 +75,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'high',
           causes: ['DC disconnect open', 'Blown fuse', 'Inverter failure', 'Wiring issue'],
           solutions: ['Check DC disconnect switch', 'Inspect fuses', 'Check DC voltage from panels', 'Professional inverter diagnosis'],
-          diyPossible: false, estimatedCost: 'KES 10,000 - 200,000', timeToFix: '2-8 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-8 hours', callExpert: true
         }},
         { label: 'Showing error code', nextId: 'inverter-error' },
         { label: 'Display on but no output', result: {
@@ -80,7 +83,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['AC breaker tripped', 'Grid fault', 'Wiring problem', 'Inverter internal fault'],
           solutions: ['Check AC breaker', 'Verify grid power', 'Inspect output connections', 'Professional diagnosis'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 50,000', timeToFix: '1-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: true
         }}
       ]
     },
@@ -93,14 +96,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'low',
           causes: ['Normal panel aging', 'Accumulated dirt', 'Micro-cracks', 'Hot spot development'],
           solutions: ['Professional panel cleaning', 'Thermal imaging inspection', 'Panel performance testing', 'Consider panel replacement if over 15 years'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 100,000', timeToFix: '2-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-4 hours', callExpert: true
         }},
         { label: 'Sudden drop', result: {
           diagnosis: 'String or Panel Failure',
           severity: 'high',
           causes: ['Failed panel', 'Broken string fuse', 'Damaged cable', 'Junction box failure'],
           solutions: ['Check string voltages', 'Inspect panel junction boxes', 'Test individual panels', 'Replace failed components'],
-          diyPossible: false, estimatedCost: 'KES 20,000 - 150,000', timeToFix: '2-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-6 hours', callExpert: true
         }}
       ]
     },
@@ -113,14 +116,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Low electrolyte', 'Sulfation', 'Dead cells', 'Charge controller issue', 'Age (3+ years)'],
           solutions: ['Check electrolyte levels', 'Test specific gravity', 'Equalize charge if flooded type', 'Test battery capacity', 'Replace if over 4 years'],
-          diyPossible: true, estimatedCost: 'KES 5,000 - 100,000', timeToFix: '1-3 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 hours', callExpert: false
         }},
         { label: 'Lithium batteries', result: {
           diagnosis: 'Lithium Battery/BMS Issue',
           severity: 'medium',
           causes: ['BMS fault', 'Cell imbalance', 'Temperature protection', 'Communication error'],
           solutions: ['Check BMS error codes', 'Verify temperature range', 'Check communication cables', 'Professional BMS reset'],
-          diyPossible: false, estimatedCost: 'KES 10,000 - 300,000', timeToFix: '2-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-4 hours', callExpert: true
         }}
       ]
     },
@@ -133,21 +136,21 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Too many loads connected', 'Motor starting surge', 'Short circuit on output', 'Inverter undersized'],
           solutions: ['Reduce connected load', 'Add soft starters for motors', 'Check for shorts', 'Upgrade inverter size'],
-          diyPossible: true, estimatedCost: 'Free - KES 200,000', timeToFix: '30 min - 2 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '30 min - 2 hours', callExpert: false
         }},
         { label: 'Over/under voltage', result: {
           diagnosis: 'Voltage Regulation Issue',
           severity: 'medium',
           causes: ['Grid voltage unstable', 'Battery voltage incorrect', 'Inverter settings', 'Faulty voltage sensor'],
           solutions: ['Check grid voltage', 'Verify battery voltage', 'Adjust inverter settings', 'Install voltage stabilizer'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 80,000', timeToFix: '1-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: true
         }},
         { label: 'Ground fault/isolation', result: {
           diagnosis: 'Ground Fault Detected',
           severity: 'high',
           causes: ['Cable insulation damage', 'Water ingress', 'Panel frame grounding issue', 'Inverter isolation failure'],
           solutions: ['STOP system immediately', 'Inspect all wiring', 'Check for water damage', 'Professional insulation testing'],
-          diyPossible: false, estimatedCost: 'KES 10,000 - 50,000', timeToFix: '2-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-6 hours', callExpert: true
         }}
       ]
     },
@@ -160,14 +163,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'high',
           causes: ['Poor ventilation', 'High ambient temperature', 'Overload', 'Fan failure', 'Dust buildup'],
           solutions: ['Improve ventilation', 'Clean dust from vents', 'Check cooling fans', 'Reduce load', 'Relocate if in direct sun'],
-          diyPossible: true, estimatedCost: 'Free - KES 20,000', timeToFix: '1-3 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 hours', callExpert: false
         }},
         { label: 'Batteries', result: {
           diagnosis: 'Battery Overheating - CRITICAL',
           severity: 'critical',
           causes: ['Overcharging', 'Internal short', 'High ambient temperature', 'BMS failure'],
           solutions: ['STOP charging immediately', 'Ensure ventilation', 'Do not touch batteries', 'Call expert immediately', 'Risk of fire/explosion'],
-          diyPossible: false, estimatedCost: 'KES 50,000 - 300,000', timeToFix: '4-8 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '4-8 hours', callExpert: true
         }}
       ]
     }
@@ -195,14 +198,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'high',
           causes: ['Blown internal fuse', 'Failed power supply', 'Control board failure', 'Input breaker tripped'],
           solutions: ['Check input breaker', 'Verify input voltage', 'Check internal fuses if accessible', 'Professional repair needed'],
-          diyPossible: false, estimatedCost: 'KES 15,000 - 100,000', timeToFix: '2-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-6 hours', callExpert: true
         }},
         { label: 'No, mains is off', result: {
           diagnosis: 'Battery Depleted',
           severity: 'low',
           causes: ['Batteries fully discharged', 'Long outage', 'Weak/old batteries'],
           solutions: ['Wait for mains to return', 'UPS will restart when charged', 'Consider battery replacement if frequent'],
-          diyPossible: true, estimatedCost: 'Free - KES 50,000', timeToFix: '2-4 hours charging', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '2-4 hours charging', callExpert: false
         }}
       ]
     },
@@ -222,14 +225,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'high',
           causes: ['Dead battery cells', 'Battery over 3 years old', 'Connection loose', 'Battery fuse blown'],
           solutions: ['Check battery connections', 'Test battery voltage', 'Replace batteries', 'Verify battery fuse'],
-          diyPossible: true, estimatedCost: 'KES 20,000 - 200,000', timeToFix: '1-3 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 hours', callExpert: false
         }},
         { label: 'Normal display but no output', result: {
           diagnosis: 'Output Circuit Fault',
           severity: 'high',
           causes: ['Output breaker tripped', 'Inverter failure', 'Static bypass activated', 'Output fuse blown'],
           solutions: ['Check output breaker', 'Verify bypass switch position', 'Professional inverter testing'],
-          diyPossible: false, estimatedCost: 'KES 30,000 - 150,000', timeToFix: '2-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-6 hours', callExpert: true
         }}
       ]
     },
@@ -242,21 +245,21 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Increased connected load', 'Defective battery', 'Charger not working properly', 'Incorrect battery type'],
           solutions: ['Audit connected load', 'Test battery capacity', 'Check charger output', 'Verify battery specifications'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 80,000', timeToFix: '1-3 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 hours', callExpert: true
         }},
         { label: '2-4 years', result: {
           diagnosis: 'Battery Aging',
           severity: 'medium',
           causes: ['Normal battery degradation', 'High temperature exposure', 'Deep discharge cycles'],
           solutions: ['Plan battery replacement', 'Test battery capacity', 'Consider higher quality batteries'],
-          diyPossible: true, estimatedCost: 'KES 30,000 - 200,000', timeToFix: '1-2 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '1-2 hours', callExpert: false
         }},
         { label: 'Over 4 years', result: {
           diagnosis: 'Batteries End of Life',
           severity: 'high',
           causes: ['Natural battery aging', 'Capacity below 80%'],
           solutions: ['Replace batteries immediately', 'Use same type and capacity', 'Consider lithium upgrade'],
-          diyPossible: true, estimatedCost: 'KES 40,000 - 300,000', timeToFix: '1-3 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 hours', callExpert: false
         }}
       ]
     },
@@ -269,7 +272,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'critical',
           causes: ['Severe overload', 'Internal fault', 'Battery critical', 'Output short circuit'],
           solutions: ['Reduce load immediately', 'Check for shorts', 'Note error codes', 'Call technician'],
-          diyPossible: false, estimatedCost: 'KES 10,000 - 100,000', timeToFix: '1-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: true
         }},
         { label: 'Intermittent beep (every few seconds)', result: {
           diagnosis: 'On Battery / Low Battery Warning',
@@ -296,21 +299,21 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'high',
           causes: ['Fan motor failure', 'Dust blockage', 'Fan connector loose'],
           solutions: ['Clean UPS vents', 'Check fan operation', 'Replace fan', 'Ensure adequate ventilation'],
-          diyPossible: false, estimatedCost: 'KES 10,000 - 40,000', timeToFix: '1-3 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 hours', callExpert: true
         }},
         { label: 'Rectifier/charger fault', result: {
           diagnosis: 'Charger Circuit Failure',
           severity: 'high',
           causes: ['Charger board failure', 'Input surge damage', 'Component aging'],
           solutions: ['Professional diagnosis', 'Board repair/replacement', 'Check input protection'],
-          diyPossible: false, estimatedCost: 'KES 30,000 - 100,000', timeToFix: '2-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-6 hours', callExpert: true
         }},
         { label: 'Communication fault', result: {
           diagnosis: 'Monitoring/Communication Error',
           severity: 'low',
           causes: ['Network cable disconnected', 'SNMP card issue', 'Software glitch'],
           solutions: ['Check network connection', 'Restart monitoring software', 'Update firmware'],
-          diyPossible: true, estimatedCost: 'Free - KES 20,000', timeToFix: '30 min - 2 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '30 min - 2 hours', callExpert: false
         }}
       ]
     }
@@ -339,14 +342,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'high',
           causes: ['Compressor failure', 'Capacitor failure', 'Contactor issue', 'Power supply problem'],
           solutions: ['Check circuit breaker', 'Test capacitor', 'Check contactor', 'Compressor replacement if failed'],
-          diyPossible: false, estimatedCost: 'KES 15,000 - 150,000', timeToFix: '2-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-6 hours', callExpert: true
         }},
         { label: 'Running but making noise', result: {
           diagnosis: 'Compressor or Fan Issue',
           severity: 'high',
           causes: ['Compressor starting to fail', 'Fan motor bearing worn', 'Low refrigerant causing strain'],
           solutions: ['Professional diagnosis', 'Check refrigerant level', 'May need compressor replacement'],
-          diyPossible: false, estimatedCost: 'KES 20,000 - 200,000', timeToFix: '2-8 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-8 hours', callExpert: true
         }}
       ]
     },
@@ -359,14 +362,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Refrigerant leak', 'Dirty filters', 'Dirty coils', 'Blocked condenser'],
           solutions: ['Clean or replace filters', 'Clean indoor and outdoor coils', 'Check for refrigerant leaks', 'Recharge refrigerant if low'],
-          diyPossible: true, estimatedCost: 'KES 3,000 - 30,000', timeToFix: '1-3 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 hours', callExpert: false
         }},
         { label: 'Room temperature air', result: {
           diagnosis: 'Refrigerant System Failure',
           severity: 'high',
           causes: ['Major refrigerant leak', 'Compressor not compressing', 'Expansion valve stuck', 'System blockage'],
           solutions: ['Professional leak detection', 'Pressure testing', 'Component replacement as needed'],
-          diyPossible: false, estimatedCost: 'KES 15,000 - 100,000', timeToFix: '3-8 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '3-8 hours', callExpert: true
         }}
       ]
     },
@@ -379,14 +382,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'low',
           causes: ['Dust accumulation', 'Pet hair', 'Normal use'],
           solutions: ['Remove and wash filter (if reusable)', 'Replace disposable filter', 'Clean every 2-4 weeks'],
-          diyPossible: true, estimatedCost: 'Free - KES 3,000', timeToFix: '15-30 minutes', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '15-30 minutes', callExpert: false
         }},
         { label: 'Recently cleaned', result: {
           diagnosis: 'Blower or Duct Issue',
           severity: 'medium',
           causes: ['Blower motor failing', 'Blower wheel dirty', 'Duct blockage', 'Damper closed'],
           solutions: ['Check blower wheel for dirt', 'Inspect ductwork', 'Test blower motor', 'Check damper positions'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 50,000', timeToFix: '1-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: true
         }}
       ]
     },
@@ -399,21 +402,21 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Worn belt', 'Dry bearings', 'Motor starting to fail'],
           solutions: ['Replace belt if applicable', 'Lubricate bearings', 'Replace motor if worn'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 40,000', timeToFix: '1-3 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 hours', callExpert: true
         }},
         { label: 'Rattling/vibrating', result: {
           diagnosis: 'Loose Components',
           severity: 'low',
           causes: ['Loose screws or panels', 'Debris in unit', 'Loose fan blade'],
           solutions: ['Tighten all visible screws', 'Remove debris', 'Check fan blade security'],
-          diyPossible: true, estimatedCost: 'Free - KES 5,000', timeToFix: '30 min - 1 hour', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '30 min - 1 hour', callExpert: false
         }},
         { label: 'Grinding', result: {
           diagnosis: 'Motor Bearing Failure - STOP UNIT',
           severity: 'critical',
           causes: ['Bearing completely worn', 'Motor shaft damage'],
           solutions: ['Turn off immediately', 'Motor replacement needed', 'Continued use will cause more damage'],
-          diyPossible: false, estimatedCost: 'KES 15,000 - 60,000', timeToFix: '2-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-4 hours', callExpert: true
         }}
       ]
     },
@@ -426,14 +429,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Clogged drain line', 'Dirty drain pan', 'Algae growth', 'Drain pump failure'],
           solutions: ['Clear drain line with vacuum or compressed air', 'Clean drain pan', 'Add algae tablets', 'Check drain pump if equipped'],
-          diyPossible: true, estimatedCost: 'Free - KES 5,000', timeToFix: '30 min - 2 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '30 min - 2 hours', callExpert: false
         }},
         { label: 'From outdoor unit', result: {
           diagnosis: 'Normal Condensation or Refrigerant Leak',
           severity: 'low',
           causes: ['Normal operation in humid weather', 'Defrost cycle water', 'Refrigerant leak (if oily)'],
           solutions: ['Normal if clear water', 'Check for oily residue (indicates refrigerant leak)', 'Call expert if refrigerant suspected'],
-          diyPossible: true, estimatedCost: 'Free - KES 30,000', timeToFix: 'Varies', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: 'Varies', callExpert: false
         }}
       ]
     },
@@ -446,14 +449,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Tripped breaker', 'Blown fuse', 'Faulty thermostat', 'Control board failure'],
           solutions: ['Check and reset breaker', 'Check thermostat batteries', 'Verify power at unit', 'Professional diagnosis'],
-          diyPossible: true, estimatedCost: 'Free - KES 30,000', timeToFix: '30 min - 3 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '30 min - 3 hours', callExpert: false
         }},
         { label: 'Clicks but doesnt run', result: {
           diagnosis: 'Compressor Start Failure',
           severity: 'high',
           causes: ['Faulty capacitor', 'Failed start relay', 'Compressor locked', 'Low voltage'],
           solutions: ['Test and replace capacitor', 'Check start relay', 'Check voltage', 'May need compressor'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 150,000', timeToFix: '1-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-6 hours', callExpert: true
         }}
       ]
     }
@@ -481,14 +484,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'high',
           causes: ['Single phasing (one phase missing)', 'Capacitor failure (single phase motor)', 'Bearing seized', 'Load jammed'],
           solutions: ['Check all 3 phases with multimeter', 'Test/replace capacitor', 'Try to rotate shaft by hand', 'Check driven equipment'],
-          diyPossible: false, estimatedCost: 'KES 10,000 - 80,000', timeToFix: '1-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: true
         }},
         { label: 'Nothing at all', result: {
           diagnosis: 'Power Supply or Winding Failure',
           severity: 'high',
           causes: ['No power to motor', 'Open winding', 'Thermal overload tripped', 'Contactor not pulling in'],
           solutions: ['Check power supply', 'Reset thermal overload', 'Test contactor coil', 'Winding resistance test'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 100,000', timeToFix: '1-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-6 hours', callExpert: true
         }},
         { label: 'Starts then trips instantly', nextId: 'tripping' }
       ]
@@ -502,14 +505,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'high',
           causes: ['Blocked cooling vents', 'Fan failure', 'Voltage imbalance', 'Insulation breakdown starting'],
           solutions: ['Clean cooling vents', 'Check fan operation', 'Measure voltage on all phases', 'Insulation resistance test'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 60,000', timeToFix: '1-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: true
         }},
         { label: 'Higher than normal load', result: {
           diagnosis: 'Overload Condition',
           severity: 'medium',
           causes: ['Driven equipment problem', 'Motor undersized', 'Misalignment', 'Bearing wear'],
           solutions: ['Reduce load', 'Check alignment', 'Inspect driven equipment', 'Consider larger motor'],
-          diyPossible: false, estimatedCost: 'KES 10,000 - 200,000', timeToFix: '2-8 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-8 hours', callExpert: true
         }}
       ]
     },
@@ -522,21 +525,21 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'critical',
           causes: ['Worn bearings', 'Lack of lubrication', 'Bearing contamination'],
           solutions: ['STOP motor to prevent winding damage', 'Replace bearings', 'Check seals', 'May need rewinding if delayed'],
-          diyPossible: false, estimatedCost: 'KES 15,000 - 80,000', timeToFix: '2-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-6 hours', callExpert: true
         }},
         { label: 'Electrical humming/buzzing', result: {
           diagnosis: 'Electrical Issue',
           severity: 'medium',
           causes: ['Loose laminations', 'Voltage imbalance', 'Single phasing', 'Harmonic distortion'],
           solutions: ['Check voltage balance', 'Measure current on all phases', 'Check power quality', 'Motor inspection'],
-          diyPossible: false, estimatedCost: 'KES 10,000 - 50,000', timeToFix: '1-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: true
         }},
         { label: 'Mechanical vibration', result: {
           diagnosis: 'Alignment or Balance Issue',
           severity: 'medium',
           causes: ['Shaft misalignment', 'Unbalanced rotor', 'Loose mounting', 'Coupling wear'],
           solutions: ['Check and correct alignment', 'Tighten mounting bolts', 'Inspect coupling', 'Dynamic balancing if needed'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 40,000', timeToFix: '1-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: true
         }}
       ]
     },
@@ -549,14 +552,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'critical',
           causes: ['Winding short circuit', 'Ground fault in motor', 'Cable damage', 'Starter fault'],
           solutions: ['Do NOT restart', 'Insulation resistance test (Megger)', 'Check cables', 'Motor likely needs rewinding'],
-          diyPossible: false, estimatedCost: 'KES 30,000 - 150,000', timeToFix: '4-24 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '4-24 hours', callExpert: true
         }},
         { label: 'After running for a while', result: {
           diagnosis: 'Overload or Thermal Issue',
           severity: 'medium',
           causes: ['Overloaded', 'Poor cooling', 'Voltage drop', 'Overload relay set too low'],
           solutions: ['Check current draw vs nameplate', 'Clean motor cooling', 'Check voltage at motor', 'Adjust overload setting'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 50,000', timeToFix: '1-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: true
         }}
       ]
     },
@@ -569,14 +572,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Low voltage', 'Frequency variation', 'Phase imbalance', 'VFD issue if installed'],
           solutions: ['Check voltage at motor terminals', 'Verify frequency', 'Check VFD settings', 'Install voltage stabilizer'],
-          diyPossible: false, estimatedCost: 'KES 10,000 - 100,000', timeToFix: '1-4 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: true
         }},
         { label: 'No changes/gradual decline', result: {
           diagnosis: 'Motor Degradation',
           severity: 'medium',
           causes: ['Winding deterioration', 'Bearing wear', 'Air gap changes', 'Age-related wear'],
           solutions: ['Motor testing (insulation, vibration)', 'Consider rewinding', 'Plan replacement', 'Predictive maintenance'],
-          diyPossible: false, estimatedCost: 'KES 20,000 - 200,000', timeToFix: '1-3 days', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 days', callExpert: true
         }}
       ]
     }
@@ -612,21 +615,21 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Water table dropped', 'Pump inlet blocked', 'Check valve stuck', 'Air lock in pipe'],
           solutions: ['Check water level in borehole', 'Wait for water table to recover', 'Check valve inspection', 'Try priming/air release'],
-          diyPossible: false, estimatedCost: 'KES 5,000 - 50,000', timeToFix: '2-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-6 hours', callExpert: true
         }},
         { label: '3-7 years', result: {
           diagnosis: 'Impeller or Wear Ring Wear',
           severity: 'high',
           causes: ['Worn impellers', 'Damaged wear rings', 'Shaft wear', 'Sand erosion'],
           solutions: ['Pull pump for inspection', 'Replace worn parts', 'Consider pump replacement if severe'],
-          diyPossible: false, estimatedCost: 'KES 50,000 - 200,000', timeToFix: '4-8 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '4-8 hours', callExpert: true
         }},
         { label: 'Over 7 years', result: {
           diagnosis: 'Pump End of Life',
           severity: 'high',
           causes: ['Normal wear and tear', 'Seal failure', 'Motor winding degradation'],
           solutions: ['Replace pump', 'Consider more efficient model', 'Upgrade pipe size if needed'],
-          diyPossible: false, estimatedCost: 'KES 100,000 - 500,000', timeToFix: '1-2 days', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-2 days', callExpert: true
         }}
       ]
     },
@@ -639,21 +642,21 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Worn pump impellers', 'Borehole silting up', 'Clogged screen', 'Check valve partial blockage'],
           solutions: ['Pump inspection and servicing', 'Borehole cleaning/rehabilitation', 'Screen cleaning'],
-          diyPossible: false, estimatedCost: 'KES 30,000 - 150,000', timeToFix: '4-8 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '4-8 hours', callExpert: true
         }},
         { label: 'Sudden decrease', result: {
           diagnosis: 'Blockage or Leak',
           severity: 'medium',
           causes: ['Pipe leak/burst', 'Valve partially closed', 'Pressure tank issue', 'Pump damage'],
           solutions: ['Check all valves are open', 'Inspect visible piping', 'Check pressure tank', 'Pull pump if needed'],
-          diyPossible: false, estimatedCost: 'KES 10,000 - 100,000', timeToFix: '2-6 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-6 hours', callExpert: true
         }},
         { label: 'Always been low', result: {
           diagnosis: 'Undersized System or Low Yield',
           severity: 'medium',
           causes: ['Pump too small', 'Borehole low yield', 'Pipe too small', 'Too much head'],
           solutions: ['Borehole yield test', 'Review pump sizing', 'Check pipe sizing', 'Consider system upgrade'],
-          diyPossible: false, estimatedCost: 'KES 20,000 - 300,000', timeToFix: '1-3 days', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 days', callExpert: true
         }}
       ]
     },
@@ -666,14 +669,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'high',
           causes: ['Motor winding failure', 'Submersible cable damaged', 'Seal failure (motor flooded)', 'Capacitor failure'],
           solutions: ['Insulation resistance test', 'Pull pump for inspection', 'Motor rewinding or replacement', 'Replace cable if damaged'],
-          diyPossible: false, estimatedCost: 'KES 50,000 - 200,000', timeToFix: '4-8 hours', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '4-8 hours', callExpert: true
         }},
         { label: 'No power at starter', result: {
           diagnosis: 'Power Supply Issue',
           severity: 'medium',
           causes: ['Tripped breaker', 'Control panel fault', 'Contactor failure', 'Overload tripped'],
           solutions: ['Check and reset breaker', 'Check control panel', 'Test contactor', 'Reset overload if tripped'],
-          diyPossible: true, estimatedCost: 'KES 0 - 30,000', timeToFix: '30 min - 2 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '30 min - 2 hours', callExpert: false
         }}
       ]
     },
@@ -686,14 +689,14 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'medium',
           causes: ['Waterlogged pressure tank', 'Pressure switch faulty', 'Major leak in system', 'Check valve failure'],
           solutions: ['Check pressure tank air charge', 'Adjust/replace pressure switch', 'Find and fix leaks', 'Replace check valve'],
-          diyPossible: true, estimatedCost: 'KES 5,000 - 50,000', timeToFix: '1-4 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '1-4 hours', callExpert: false
         }},
         { label: 'Every few minutes', result: {
           diagnosis: 'Minor Leak or Settings Issue',
           severity: 'low',
           causes: ['Small leak', 'Pressure switch needs adjustment', 'Check valve leaking slightly'],
           solutions: ['Check for leaks in system', 'Adjust pressure switch settings', 'Inspect check valve'],
-          diyPossible: true, estimatedCost: 'KES 0 - 20,000', timeToFix: '1-2 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '1-2 hours', callExpert: false
         }}
       ]
     },
@@ -706,21 +709,21 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           severity: 'high',
           causes: ['Screen damage', 'Casing corrosion', 'Pump set too low', 'Gravel pack failure'],
           solutions: ['Pull pump to inspect depth', 'Borehole camera inspection', 'May need re-screening', 'Consider new borehole if severe'],
-          diyPossible: false, estimatedCost: 'KES 50,000 - 500,000', timeToFix: '1-5 days', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '1-5 days', callExpert: true
         }},
         { label: 'Rusty/brown', result: {
           diagnosis: 'Iron Bacteria or Casing Corrosion',
           severity: 'medium',
           causes: ['Iron bacteria growth', 'Corroding steel casing', 'High iron content in water'],
           solutions: ['Shock chlorination', 'Iron removal filter', 'PVC casing liner if corrosion', 'Water treatment system'],
-          diyPossible: false, estimatedCost: 'KES 30,000 - 200,000', timeToFix: '2-5 days', callExpert: true
+          diyPossible: false, estimatedCost: 'Quoted before work starts', timeToFix: '2-5 days', callExpert: true
         }},
         { label: 'Cloudy/milky', result: {
           diagnosis: 'Air in System or Sediment',
           severity: 'low',
           causes: ['Air entrainment', 'Fine sediment', 'New pump installation', 'Water table issues'],
           solutions: ['Let system run to clear', 'Install sediment filter', 'Check for air leaks in suction'],
-          diyPossible: true, estimatedCost: 'KES 5,000 - 30,000', timeToFix: '1-3 hours', callExpert: false
+          diyPossible: true, estimatedCost: 'Quoted before work starts', timeToFix: '1-3 hours', callExpert: false
         }}
       ]
     }
@@ -762,7 +765,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Battery not charging', 'Faulty battery charger', 'Old battery (3+ years)', 'Parasitic drain'],
           solutions: ['Charge battery with external charger', 'Test battery load capacity', 'Replace battery if over 3 years old'],
           diyPossible: true,
-          estimatedCost: 'KES 8,000 - 25,000 (new battery)',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '30 minutes - 2 hours',
           callExpert: false
         }},
@@ -773,7 +776,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Dead battery', 'Faulty starter', 'Electrical connection issues', 'Control panel fault'],
           solutions: ['Check battery terminals for corrosion', 'Inspect main fuses'],
           diyPossible: false,
-          estimatedCost: 'KES 5,000 - 50,000 depending on issue',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-4 hours',
           callExpert: true
         }}
@@ -789,7 +792,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Faulty starter motor', 'Starter solenoid failure', 'Control panel issue', 'Wiring problem'],
           solutions: ['Check starter motor connections', 'Test starter solenoid', 'Inspect control panel for errors', 'Check main fuse and circuit breaker'],
           diyPossible: false,
-          estimatedCost: 'KES 15,000 - 80,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '2-6 hours',
           callExpert: true
         }},
@@ -818,7 +821,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Degraded/stale fuel', 'Clogged fuel filter', 'Air in fuel lines', 'Fuel pump failure', 'Injector issues'],
           solutions: ['Drain old fuel completely', 'Replace fuel filter', 'Bleed air from fuel system', 'Add fresh diesel fuel', 'Check fuel pump operation'],
           diyPossible: true,
-          estimatedCost: 'KES 5,000 - 25,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-3 hours',
           callExpert: false
         }}
@@ -844,7 +847,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Water in fuel', 'Dirt/debris in tank', 'Bacterial growth in fuel'],
           solutions: ['Drain fuel tank completely', 'Clean fuel tank', 'Replace fuel filter', 'Add fresh, clean diesel', 'Consider fuel biocide treatment'],
           diyPossible: true,
-          estimatedCost: 'KES 10,000 - 30,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '2-4 hours',
           callExpert: false
         }},
@@ -854,7 +857,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Clogged fuel filter', 'Faulty fuel pump', 'Injector problems', 'Air in fuel lines', 'Fuel solenoid failure'],
           solutions: ['Replace fuel filter', 'Check fuel pump pressure', 'Bleed fuel system', 'Test fuel solenoid operation', 'Professional injector testing'],
           diyPossible: false,
-          estimatedCost: 'KES 15,000 - 100,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '2-8 hours',
           callExpert: true
         }}
@@ -870,7 +873,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Air entered fuel lines during storage', 'Loose fuel connections', 'Fuel pump not priming'],
           solutions: ['Bleed air from fuel system at injector bleed points', 'Check all fuel line connections', 'Prime fuel pump manually if equipped'],
           diyPossible: true,
-          estimatedCost: 'KES 0 - 5,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '30 minutes - 2 hours',
           callExpert: false
         }},
@@ -880,7 +883,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Filter blocked from old fuel residue', 'Sediment accumulation', 'Normal wear'],
           solutions: ['Replace fuel filter', 'Drain water separator if equipped', 'Bleed air from system after filter change', 'Add fresh fuel'],
           diyPossible: true,
-          estimatedCost: 'KES 3,000 - 8,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '30 minutes - 1 hour',
           callExpert: false
         }}
@@ -896,7 +899,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Battery too weak to turn starter', 'Corroded battery terminals', 'Loose cable connections'],
           solutions: ['Charge or replace battery', 'Clean battery terminals with wire brush', 'Tighten all battery cable connections', 'Check ground cable condition'],
           diyPossible: true,
-          estimatedCost: 'KES 0 - 25,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '30 minutes - 2 hours',
           callExpert: false
         }},
@@ -906,7 +909,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Faulty starter solenoid', 'Starter motor failure', 'Seized engine (worst case)'],
           solutions: ['Test starter solenoid', 'Check if engine turns freely by hand', 'Inspect starter motor', 'Professional starter repair/replacement'],
           diyPossible: false,
-          estimatedCost: 'KES 25,000 - 80,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '2-6 hours',
           callExpert: true
         }}
@@ -922,7 +925,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Fuel solenoid not staying open', 'Control panel fault', 'Low fuel pressure', 'Air in fuel system'],
           solutions: ['Check fuel solenoid operation', 'Inspect control panel for faults', 'Test fuel pressure', 'Bleed fuel system thoroughly'],
           diyPossible: false,
-          estimatedCost: 'KES 10,000 - 50,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-4 hours',
           callExpert: true
         }},
@@ -933,7 +936,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           solutions: [],
           withdrawn: true,
           diyPossible: false,
-          estimatedCost: 'KES 5,000 - 30,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-3 hours',
           callExpert: true
         }},
@@ -944,7 +947,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           solutions: [],
           withdrawn: true,
           diyPossible: false,
-          estimatedCost: 'KES 10,000 - 60,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '2-6 hours',
           callExpert: true
         }}
@@ -979,7 +982,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Clogged air filter', 'Turbocharger issue', 'Faulty injectors', 'Incorrect injection timing', 'Overloading'],
           solutions: ['Replace air filter', 'Check turbo boost pressure', 'Have injectors tested', 'Verify injection timing', 'Reduce electrical load'],
           diyPossible: false,
-          estimatedCost: 'KES 5,000 - 80,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-6 hours',
           callExpert: true
         }},
@@ -989,7 +992,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Generator overloaded', 'Worn injectors', 'Turbo lag or failure', 'Governor not responding'],
           solutions: ['Reduce connected load', 'Test injector spray pattern', 'Check turbocharger operation', 'Verify load percentage on panel'],
           diyPossible: false,
-          estimatedCost: 'KES 10,000 - 100,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '2-8 hours',
           callExpert: true
         }}
@@ -1005,7 +1008,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Blown head gasket', 'Cracked cylinder head', 'Cracked engine block', 'Failed cylinder liner seal'],
           solutions: ['STOP RUNNING IMMEDIATELY', 'Do not operate until repaired', 'Professional diagnosis required', 'Head gasket or major engine repair needed'],
           diyPossible: false,
-          estimatedCost: 'KES 80,000 - 500,000+',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-5 days',
           callExpert: true
         }},
@@ -1025,7 +1028,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Faulty injector (not atomizing)', 'Low compression', 'Incorrect timing', 'Engine running too cold'],
           solutions: ['Test injectors', 'Compression test', 'Check injection timing', 'Verify thermostat operation'],
           diyPossible: false,
-          estimatedCost: 'KES 20,000 - 100,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '2-8 hours',
           callExpert: true
         }}
@@ -1041,7 +1044,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Worn valve stem seals', 'Oil pooling in head overnight'],
           solutions: ['Replace valve stem seals', 'Monitor oil consumption', 'Plan for repair during next major service'],
           diyPossible: false,
-          estimatedCost: 'KES 40,000 - 120,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-2 days',
           callExpert: true
         }},
@@ -1051,7 +1054,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Worn piston rings', 'Cylinder bore wear', 'Turbo seal failure'],
           solutions: ['Engine overhaul required', 'Replace piston rings', 'Hone or replace cylinders', 'Check turbo for oil leaks'],
           diyPossible: false,
-          estimatedCost: 'KES 150,000 - 600,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '3-7 days',
           callExpert: true
         }}
@@ -1067,7 +1070,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Coolant leak', 'Radiator damage', 'Hose failure', 'Water pump leak'],
           solutions: ['STOP engine immediately', 'Allow to cool before opening radiator', 'Inspect for leaks', 'Refill with proper coolant mix (50/50)', 'Pressure test cooling system'],
           diyPossible: true,
-          estimatedCost: 'KES 5,000 - 50,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-4 hours',
           callExpert: false
         }},
@@ -1085,7 +1088,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           solutions: [],
           withdrawn: true,
           diyPossible: false,
-          estimatedCost: 'KES 0 - 20,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '30 minutes - 2 hours',
           callExpert: false
         }},
@@ -1096,7 +1099,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           solutions: [],
           withdrawn: true,
           diyPossible: false,
-          estimatedCost: 'KES 15,000 - 150,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '2-8 hours',
           callExpert: true
         }}
@@ -1120,7 +1123,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Failed AVR (Automatic Voltage Regulator)', 'Loss of residual magnetism', 'Broken excitation wiring', 'Stator/rotor winding damage'],
           solutions: ['Test AVR output', 'Flash the field to restore magnetism', 'Inspect excitation circuit', 'Winding resistance test'],
           diyPossible: false,
-          estimatedCost: 'KES 30,000 - 200,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '2-8 hours',
           callExpert: true
         }},
@@ -1130,7 +1133,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['AVR malfunction', 'Engine running below rated speed', 'Faulty speed sensor', 'Governor issue'],
           solutions: ['Check engine RPM (should be 1500 for 50Hz)', 'Test speed sensor', 'Check governor operation'],
           diyPossible: false,
-          estimatedCost: 'KES 15,000 - 80,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-4 hours',
           callExpert: true
         }},
@@ -1140,7 +1143,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Output circuit breaker tripped', 'Loose terminal connections', 'Faulty output contactor'],
           solutions: ['Reset output circuit breaker', 'Check and tighten all output connections', 'Test with multimeter at output terminals', 'Inspect contactor if equipped'],
           diyPossible: true,
-          estimatedCost: 'KES 0 - 20,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '30 minutes - 2 hours',
           callExpert: false
         }}
@@ -1156,7 +1159,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Rod bearing failure', 'Piston damage', 'Timing gear damage', 'Valve train failure'],
           solutions: ['STOP ENGINE IMMEDIATELY', 'Do not restart until inspected', 'Major engine repair or overhaul likely needed', 'Professional diagnosis required'],
           diyPossible: false,
-          estimatedCost: 'KES 100,000 - 800,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '3-10 days',
           callExpert: true
         }},
@@ -1167,7 +1170,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           solutions: [],
           withdrawn: true,
           diyPossible: false,
-          estimatedCost: 'KES 10,000 - 100,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-6 hours',
           callExpert: true
         }},
@@ -1177,7 +1180,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Loose electrical connections', 'Transformer hum', 'Contactor chatter', 'ATS relay issue'],
           solutions: ['Tighten all electrical connections', 'Check contactors for proper closure', 'Inspect ATS operation', 'Normal if minor hum'],
           diyPossible: true,
-          estimatedCost: 'KES 0 - 30,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '30 minutes - 2 hours',
           callExpert: false
         }},
@@ -1187,7 +1190,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Loose mounting bolts', 'Worn vibration isolators', 'Coupling misalignment', 'Imbalanced rotating components'],
           solutions: ['Tighten all mounting hardware', 'Replace anti-vibration mounts', 'Check engine-alternator alignment', 'Balance rotating components'],
           diyPossible: false,
-          estimatedCost: 'KES 5,000 - 50,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-4 hours',
           callExpert: true
         }}
@@ -1203,7 +1206,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Cooling system failure', 'Low coolant', 'Blocked radiator', 'Failed thermostat'],
           solutions: ['Wait for engine to cool', 'Check coolant level', 'Inspect for leaks', 'Clean radiator', 'Check cooling fan'],
           diyPossible: true,
-          estimatedCost: 'KES 0 - 50,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-4 hours',
           callExpert: false
         }},
@@ -1214,7 +1217,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           solutions: [],
           withdrawn: true,
           diyPossible: false,
-          estimatedCost: 'KES 5,000 - 300,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-8 hours',
           callExpert: true
         }},
@@ -1225,7 +1228,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           solutions: [],
           withdrawn: true,
           diyPossible: false,
-          estimatedCost: 'KES 20,000 - 100,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '2-6 hours',
           callExpert: true
         }},
@@ -1235,7 +1238,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Ran out of fuel', 'Loose connection', 'Sensor fault', 'Control board issue'],
           solutions: ['Check fuel level', 'Inspect all electrical connections', 'Review fault history on controller', 'Check for intermittent faults'],
           diyPossible: false,
-          estimatedCost: 'KES 5,000 - 80,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-4 hours',
           callExpert: true
         }}
@@ -1262,7 +1265,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Various - depends on which light', 'Could be oil, temp, battery, or general fault'],
           solutions: ['Identify which warning light is on', 'Check corresponding system (oil level, coolant, battery)', 'Consult operator manual for light meaning'],
           diyPossible: true,
-          estimatedCost: 'KES 0 - 50,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '30 minutes - 4 hours',
           callExpert: false
         }}
@@ -1278,7 +1281,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Worn gaskets or seals', 'Loose drain plug', 'Cracked oil pan', 'Valve cover gasket'],
           solutions: ['Identify leak source', 'Tighten drain plug', 'Replace leaking gasket/seal', 'Monitor oil level closely'],
           diyPossible: false,
-          estimatedCost: 'KES 5,000 - 50,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-6 hours',
           callExpert: true
         }},
@@ -1289,7 +1292,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           solutions: [],
           withdrawn: true,
           diyPossible: false,
-          estimatedCost: 'KES 3,000 - 80,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-4 hours',
           callExpert: false
         }},
@@ -1299,7 +1302,7 @@ const TROUBLESHOOT_TREES: Record<string, TroubleshootNode[]> = {
           causes: ['Loose fuel line fitting', 'Cracked fuel line', 'Leaking injector seal', 'Damaged fuel tank'],
           solutions: ['STOP generator immediately', 'No smoking or open flames nearby', 'Identify and repair leak source', 'Clean up spilled fuel safely'],
           diyPossible: false,
-          estimatedCost: 'KES 5,000 - 40,000',
+          estimatedCost: 'Quoted before work starts',
           timeToFix: '1-4 hours',
           callExpert: true
         }}

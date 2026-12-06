@@ -1,3 +1,6 @@
+// Site truth audit 2026-12-06 (batch 12): repair, part and service cost bands in this file had no source and
+// conflicted with the owner's policy (2026-12-06: cost and turnaround are confirmed before work starts). Replaced by
+// that statement; part prices by 'On quotation'.
 /**
  * WORLD'S MOST COMPREHENSIVE MAINTENANCE FAULT DATABASE
  * Complete fault codes, error diagnostics, and professional solutions
@@ -126,7 +129,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Do not start engine without adequate oil'
       ],
       estimatedRepairTime: '30 min - 8 hours depending on cause',
-      estimatedCost: 'KES 500 (oil top up) - 250,000 (bearing replacement)',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Mechanical oil pressure gauge', 'Wrench set', 'Oil filter wrench', 'Drain pan', 'Torque wrench'],
       partsRequired: ['Engine oil', 'Oil filter', 'Oil pressure sensor (if faulty)'],
       technicalNotes: 'Normal oil pressure: 25-65 PSI at operating temperature, 10-15 PSI at hot idle. Cold pressure will be higher due to oil viscosity.'
@@ -201,7 +204,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Use proper lifting equipment when removing heavy components'
       ],
       estimatedRepairTime: '1-8 hours depending on cause',
-      estimatedCost: 'KES 2,000 (coolant refill) - 150,000 (head gasket repair)',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Cooling system pressure tester', 'Wrench set', 'Hose clamp pliers', 'Drain pan', 'Infrared thermometer'],
       partsRequired: ['Coolant', 'Thermostat (if faulty)', 'Water pump (if faulty)', 'Gaskets']
     },
@@ -261,7 +264,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Have qualified personnel perform governor adjustments'
       ],
       estimatedRepairTime: '2-6 hours',
-      estimatedCost: 'KES 15,000 - 85,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Tachometer', 'Governor adjustment tools', 'Multimeter', 'Feeler gauges'],
       partsRequired: ['Governor parts kit', 'Actuator (if faulty)', 'Speed sensor (if faulty)']
     },
@@ -326,7 +329,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Allow starter to cool between cranking attempts'
       ],
       estimatedRepairTime: '1-4 hours',
-      estimatedCost: 'KES 3,000 - 45,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Fuel pressure gauge', 'Compression tester', 'Multimeter', 'Timing tools'],
       partsRequired: ['Fuel filter', 'Air filter', 'Glow plugs if faulty']
     },
@@ -389,7 +392,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Ensure generator cannot start unexpectedly during work'
       ],
       estimatedRepairTime: '30 min - 3 hours',
-      estimatedCost: 'KES 2,000 - 75,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Multimeter', 'Battery tester', 'Wrench set', 'Jump start pack'],
       partsRequired: ['Battery', 'Starter motor', 'Cables']
     },
@@ -447,7 +450,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Dispose of old batteries at authorized facility'
       ],
       estimatedRepairTime: '30 min - 2 hours',
-      estimatedCost: 'KES 8,000 - 35,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Multimeter', 'Battery tester', 'Battery charger', 'Wire brush'],
       partsRequired: ['Battery', 'Battery charger (if faulty)']
     },
@@ -498,7 +501,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Be prepared to reduce load or shutdown if temperature continues rising'
       ],
       estimatedRepairTime: '30 min - 2 hours',
-      estimatedCost: 'KES 1,000 - 15,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Infrared thermometer', 'Coolant tester', 'Basic hand tools']
     },
     {
@@ -600,7 +603,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Disconnect sensitive loads before testing at extreme conditions'
       ],
       estimatedRepairTime: '1-3 hours',
-      estimatedCost: 'KES 15,000 - 85,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['True RMS multimeter', 'Clamp meter', 'Oscilloscope (for detailed diagnosis)', 'AVR adjustment tools']
     },
     {
@@ -655,7 +658,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Field flashing involves DC voltage - follow manufacturer procedure exactly'
       ],
       estimatedRepairTime: '1-4 hours',
-      estimatedCost: 'KES 5,000 - 95,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['True RMS multimeter', 'Clamp meter', 'Tachometer', 'DC power source for field flashing']
     },
     {
@@ -695,7 +698,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Overspeed is dangerous - see E003 safety precautions'
       ],
       estimatedRepairTime: '2-6 hours',
-      estimatedCost: 'KES 15,000 - 85,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Frequency meter', 'Tachometer', 'Governor adjustment tools']
     },
     {
@@ -744,7 +747,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Continued overload can damage engine and generator'
       ],
       estimatedRepairTime: '1-4 hours',
-      estimatedCost: 'KES 5,000 - 65,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Frequency meter', 'Clamp meter', 'Tachometer', 'Load analyzer']
     },
     {
@@ -800,7 +803,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Do not energize until fault is corrected'
       ],
       estimatedRepairTime: '2-8 hours',
-      estimatedCost: 'KES 10,000 - 150,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Insulation tester (Megger)', 'Multimeter', 'Clamp meter', 'Insulation repair materials']
     },
     // ATS FAULTS
@@ -856,7 +859,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Verify proper lockout/tagout procedures'
       ],
       estimatedRepairTime: '2-6 hours',
-      estimatedCost: 'KES 25,000 - 250,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Multimeter', 'Insulated tools', 'Contact lubricant', 'Torque wrench'],
       partsRequired: ['Motor assembly', 'Control board', 'Contactors as needed']
     },
@@ -904,7 +907,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Follow proper safety procedures when working in ATS'
       ],
       estimatedRepairTime: '1-3 hours',
-      estimatedCost: 'KES 5,000 - 45,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['True RMS multimeter', 'Phase rotation meter', 'ATS programming tool']
     },
     // CONTROL SYSTEM FAULTS
@@ -956,7 +959,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Use proper ESD precautions when handling electronics'
       ],
       estimatedRepairTime: '1-4 hours',
-      estimatedCost: 'KES 5,000 - 65,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Cable tester', 'Laptop with programming software', 'Multimeter', 'Communication analyzer']
     },
     {
@@ -1005,7 +1008,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Investigate reason for E-stop activation'
       ],
       estimatedRepairTime: '15 min - 2 hours',
-      estimatedCost: 'KES 0 (reset only) - 15,000 (component replacement)',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Multimeter', 'Basic hand tools']
     },
     // FUEL SYSTEM FAULTS
@@ -1061,7 +1064,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Have fire extinguisher accessible'
       ],
       estimatedRepairTime: '30 min - 2 hours',
-      estimatedCost: 'KES 2,500 - 12,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Filter wrench', 'Drain pan', 'Priming pump', 'Fuel sampling equipment'],
       partsRequired: ['Fuel filter', 'Seals', 'Biocide if needed']
     },
@@ -1117,7 +1120,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Do not release to environment'
       ],
       estimatedRepairTime: '1-4 hours',
-      estimatedCost: 'KES 3,000 - 25,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Water detecting paste', 'Sampling pump', 'Filter wrench', 'Fuel transfer pump']
     },
     {
@@ -1174,7 +1177,7 @@ export const GENERATOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Clean up all spilled fuel'
       ],
       estimatedRepairTime: '1-6 hours',
-      estimatedCost: 'KES 2,000 - 85,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Tubing cutter', 'Flare tool', 'Proper fittings', 'Fuel-rated hose', 'Torque wrench']
     }
   ]
@@ -1252,7 +1255,7 @@ export const SOLAR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Use proper PPE including gloves when handling suspected damaged panels'
       ],
       estimatedRepairTime: '1-3 hours',
-      estimatedCost: 'KES 0 (cleaning) - 25,000 (panel replacement)',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Thermal imaging camera', 'Multimeter', 'IV curve tracer (optional)', 'Cleaning equipment']
     },
     {
@@ -1310,7 +1313,7 @@ export const SOLAR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Cover damaged panel to prevent shock hazard'
       ],
       estimatedRepairTime: '2-4 hours',
-      estimatedCost: 'KES 15,000 - 30,000 per panel',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Basic hand tools', 'Multimeter', 'Replacement panel', 'Safety equipment']
     },
     // INVERTER FAULTS
@@ -1364,7 +1367,7 @@ export const SOLAR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Follow local regulations for grid-connected systems'
       ],
       estimatedRepairTime: '1-3 hours',
-      estimatedCost: 'KES 2,000 - 15,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['True RMS multimeter', 'Power analyzer', 'Inverter programming interface', 'Voltage recorder']
     },
     {
@@ -1416,7 +1419,7 @@ export const SOLAR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Use properly rated test equipment'
       ],
       estimatedRepairTime: '4-8 hours',
-      estimatedCost: 'KES 10,000 - 50,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['DC-rated multimeter (>600V)', 'MC4 disconnection tools', 'Cable and connectors', 'Design software']
     },
     {
@@ -1472,7 +1475,7 @@ export const SOLAR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Use properly rated test equipment'
       ],
       estimatedRepairTime: '2-8 hours',
-      estimatedCost: 'KES 5,000 - 45,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Insulation resistance tester (Megger)', 'Multimeter', 'MC4 tools', 'UV-rated cable', 'Connectors']
     },
     {
@@ -1525,7 +1528,7 @@ export const SOLAR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Do not operate with blocked ventilation'
       ],
       estimatedRepairTime: '1-4 hours',
-      estimatedCost: 'KES 2,000 - 25,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Thermometer', 'Cleaning supplies', 'Replacement fan if needed', 'Shade materials']
     },
     // BATTERY FAULTS
@@ -1582,7 +1585,7 @@ export const SOLAR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Have fire suppression available for lithium battery installations'
       ],
       estimatedRepairTime: '1-3 hours',
-      estimatedCost: 'KES 2,000 - 250,000 (if battery replacement needed)',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Multimeter', 'Inverter programming interface', 'Thermal camera', 'BMS communication tool']
     },
     {
@@ -1635,7 +1638,7 @@ export const SOLAR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Follow manufacturer guidelines for recovery charging'
       ],
       estimatedRepairTime: '1-4 hours',
-      estimatedCost: 'KES 2,000 - 350,000 (if replacement needed)',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Multimeter', 'Battery tester', 'Inverter programming interface']
     },
     {
@@ -1688,7 +1691,7 @@ export const SOLAR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Ensure inverter is configured for battery type even if communication is lost'
       ],
       estimatedRepairTime: '1-4 hours',
-      estimatedCost: 'KES 3,000 - 45,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Multimeter', 'Communication cable', 'Protocol analyzer', 'BMS software']
     }
   ]
@@ -1771,7 +1774,7 @@ export const MOTOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Use insulated tools when testing'
       ],
       estimatedRepairTime: '3-7 days for rewind',
-      estimatedCost: 'KES 15,000 - 250,000 depending on motor size',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Megger', 'Ohmmeter', 'Winding machine', 'Baking oven/VPI tank', 'Surge tester'],
       partsRequired: ['Magnet wire', 'Slot insulation', 'Varnish', 'End turn support material']
     },
@@ -1832,7 +1835,7 @@ export const MOTOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Ensure motor is isolated before disassembly'
       ],
       estimatedRepairTime: '2-6 hours',
-      estimatedCost: 'KES 5,000 - 45,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Bearing puller', 'Bearing heater or press', 'Vibration meter', 'Torque wrench', 'Dial indicator'],
       partsRequired: ['Bearings (correct type)', 'Grease', 'Seals if damaged']
     },
@@ -1888,7 +1891,7 @@ export const MOTOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Ensure motor is isolated before testing'
       ],
       estimatedRepairTime: '4-8 hours for cleaning/re-varnish, 3-7 days for rewind',
-      estimatedCost: 'KES 8,000 - 200,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Insulation resistance tester (Megger)', 'DC hi-pot tester', 'Cleaning solvents', 'Baking oven']
     },
     {
@@ -1943,7 +1946,7 @@ export const MOTOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Rotating equipment hazard during testing'
       ],
       estimatedRepairTime: '1-3 days',
-      estimatedCost: 'KES 25,000 - 150,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Bearing puller', 'MCSA equipment', 'Balancing machine', 'Brazing equipment'],
       partsRequired: ['Replacement rotor or rotor bars']
     },
@@ -1999,7 +2002,7 @@ export const MOTOR_FAULT_DATABASE: ServiceFaultDatabase = {
         'Verify dimensions before reassembly'
       ],
       estimatedRepairTime: '1-5 days',
-      estimatedCost: 'KES 15,000 - 120,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Dial indicator', 'Micrometer', 'Lathe', 'Metal spray equipment', 'Balancing machine'],
       partsRequired: ['Shaft sleeve or new shaft', 'Key material']
     }
@@ -2082,7 +2085,7 @@ export const UPS_FAULT_DATABASE: ServiceFaultDatabase = {
         'Dispose of batteries at authorized recycler'
       ],
       estimatedRepairTime: '1-3 hours',
-      estimatedCost: 'KES 25,000 - 250,000 depending on UPS size',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Multimeter', 'Insulated tools', 'Battery strap or cart', 'Torque wrench'],
       partsRequired: ['Replacement battery set']
     },
@@ -2142,7 +2145,7 @@ export const UPS_FAULT_DATABASE: ServiceFaultDatabase = {
         'Follow manufacturer safety procedures'
       ],
       estimatedRepairTime: '4-24 hours',
-      estimatedCost: 'KES 50,000 - 500,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Oscilloscope', 'Multimeter', 'Soldering equipment', 'Semiconductor tester'],
       partsRequired: ['IGBTs/MOSFETs', 'Control boards', 'Capacitors']
     },
@@ -2196,7 +2199,7 @@ export const UPS_FAULT_DATABASE: ServiceFaultDatabase = {
         'Address overload promptly'
       ],
       estimatedRepairTime: '1-4 hours',
-      estimatedCost: 'KES 0 (load management) - 1,000,000+ (UPS upgrade)',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Clamp meter', 'Power analyzer', 'Load inventory documentation']
     }
   ]
@@ -2280,7 +2283,7 @@ export const AC_FAULT_DATABASE: ServiceFaultDatabase = {
         'Compressor contains oil - dispose properly'
       ],
       estimatedRepairTime: '1-6 hours',
-      estimatedCost: 'KES 3,000 - 150,000 (compressor replacement)',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Multimeter', 'Capacitor tester', 'Clamp meter', 'Manifold gauge set'],
       partsRequired: ['Capacitors', 'Contactor', 'Compressor if failed']
     },
@@ -2338,7 +2341,7 @@ export const AC_FAULT_DATABASE: ServiceFaultDatabase = {
         'Refrigerant recovery required by law'
       ],
       estimatedRepairTime: '2-8 hours',
-      estimatedCost: 'KES 8,000 - 65,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Leak detector', 'Manifold gauges', 'Vacuum pump', 'Recovery machine', 'Brazing equipment'],
       partsRequired: ['Refrigerant', 'Filter drier', 'Replacement component if needed']
     },
@@ -2394,7 +2397,7 @@ export const AC_FAULT_DATABASE: ServiceFaultDatabase = {
         'Do not operate until defrosted and cause corrected'
       ],
       estimatedRepairTime: '2-6 hours (including defrost time)',
-      estimatedCost: 'KES 3,000 - 25,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Filter', 'Coil cleaner', 'Manifold gauges', 'Blower cleaning supplies']
     }
   ]
@@ -2474,7 +2477,7 @@ export const ELECTRICAL_FAULT_DATABASE: ServiceFaultDatabase = {
         'Replace breakers with correct rating only'
       ],
       estimatedRepairTime: '1-4 hours',
-      estimatedCost: 'KES 2,000 - 25,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Multimeter', 'Clamp meter', 'Circuit tracer', 'Insulated hand tools'],
       partsRequired: ['Breaker if faulty', 'Wire and connectors for repairs']
     },
@@ -2531,7 +2534,7 @@ export const ELECTRICAL_FAULT_DATABASE: ServiceFaultDatabase = {
         'Poor grounding is life-threatening hazard'
       ],
       estimatedRepairTime: '2-8 hours',
-      estimatedCost: 'KES 5,000 - 50,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['Earth resistance tester', 'Clamp-on ground tester', 'Ground rod driver', 'Exothermic welding kit'],
       partsRequired: ['Ground rods', 'Grounding conductor', 'Ground enhancement material']
     },
@@ -2585,7 +2588,7 @@ export const ELECTRICAL_FAULT_DATABASE: ServiceFaultDatabase = {
         'Verify proper voltage before reconnecting sensitive equipment'
       ],
       estimatedRepairTime: '1-6 hours',
-      estimatedCost: 'KES 3,000 - 35,000',
+      estimatedCost: 'Quoted before work starts',
       toolsRequired: ['True RMS multimeter', 'Clamp meter', 'Infrared thermometer', 'Wire gauge']
     }
   ]

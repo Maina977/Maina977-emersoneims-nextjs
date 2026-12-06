@@ -1,3 +1,6 @@
+// Site truth audit 2026-12-06 (batch 12): repair, part and service cost bands in this file had no source and
+// conflicted with the owner's policy (2026-12-06: cost and turnaround are confirmed before work starts). Replaced by
+// that statement; part prices by 'On quotation'.
 /**
  * COMPREHENSIVE INVERTER MAINTENANCE DATABASE
  *
@@ -375,7 +378,7 @@ export const VICTRON_INVERTERS: InverterModel[] = [
         steps: ['Check front panel switch', 'Check remote on/off connection', 'Check VRM/GX settings'],
         tools: ['None required'],
         estimatedTime: '5 minutes',
-        estimatedCost: 'KES 0'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'VE.Bus Error 2',
@@ -394,7 +397,7 @@ export const VICTRON_INVERTERS: InverterModel[] = [
         ],
         tools: ['Clamp meter'],
         estimatedTime: '30 minutes',
-        estimatedCost: 'KES 0'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'VE.Bus Error 3',
@@ -413,7 +416,7 @@ export const VICTRON_INVERTERS: InverterModel[] = [
         ],
         tools: ['Multimeter', 'Battery tester'],
         estimatedTime: '30-120 minutes',
-        estimatedCost: 'KES 0 - 150,000 (if battery replacement needed)'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'VE.Bus Error 4',
@@ -432,7 +435,7 @@ export const VICTRON_INVERTERS: InverterModel[] = [
         ],
         tools: ['Multimeter'],
         estimatedTime: '30 minutes',
-        estimatedCost: 'KES 0'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'VE.Bus Error 5',
@@ -451,7 +454,7 @@ export const VICTRON_INVERTERS: InverterModel[] = [
         ],
         tools: ['IR thermometer', 'Compressed air'],
         estimatedTime: '30 minutes',
-        estimatedCost: 'KES 0'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'VE.Bus Error 14',
@@ -470,7 +473,7 @@ export const VICTRON_INVERTERS: InverterModel[] = [
         ],
         tools: ['None or replacement cable'],
         estimatedTime: '30 minutes',
-        estimatedCost: 'KES 0 - 5,000'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'VE.Bus Error 26',
@@ -488,7 +491,7 @@ export const VICTRON_INVERTERS: InverterModel[] = [
         ],
         tools: ['None - service center'],
         estimatedTime: 'Service center',
-        estimatedCost: 'KES 50,000+'
+        estimatedCost: 'Quoted before work starts'
       }
     ],
     maintenanceGuide: [
@@ -621,7 +624,7 @@ export const VICTRON_INVERTERS: InverterModel[] = [
           'Run for 30 minutes under load'
         ],
         estimatedTime: '30-90 minutes',
-        estimatedCost: 'KES 5,000-15,000 (fuse replacement) or KES 150,000+ (internal repair)'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         issue: 'Fan not running / overheating',
@@ -691,7 +694,7 @@ export const VICTRON_INVERTERS: InverterModel[] = [
           'Test at high ambient if possible'
         ],
         estimatedTime: '1-3 hours',
-        estimatedCost: 'KES 8,000-25,000 (fan replacement)'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         issue: 'AC output voltage incorrect',
@@ -747,7 +750,7 @@ export const VICTRON_INVERTERS: InverterModel[] = [
           'Test frequency stability'
         ],
         estimatedTime: '1-2 hours',
-        estimatedCost: 'KES 0 (configuration) or KES 50,000+ (component issue)'
+        estimatedCost: 'Quoted before work starts'
       }
     ],
     calibrationGuide: {
@@ -1018,7 +1021,7 @@ export const GROWATT_INVERTERS: InverterModel[] = [
         ],
         tools: ['Screwdriver', 'Compressed air', 'Replacement fan'],
         estimatedTime: '1 hour',
-        estimatedCost: 'KES 3,000-8,000'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'Error 02',
@@ -1037,7 +1040,7 @@ export const GROWATT_INVERTERS: InverterModel[] = [
         ],
         tools: ['IR thermometer'],
         estimatedTime: '30 minutes',
-        estimatedCost: 'KES 0'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'Error 03',
@@ -1056,7 +1059,7 @@ export const GROWATT_INVERTERS: InverterModel[] = [
         ],
         tools: ['Multimeter'],
         estimatedTime: '30 minutes',
-        estimatedCost: 'KES 0'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'Error 04',
@@ -1075,7 +1078,7 @@ export const GROWATT_INVERTERS: InverterModel[] = [
         ],
         tools: ['Multimeter', 'Battery tester'],
         estimatedTime: '30-120 minutes',
-        estimatedCost: 'KES 0 or battery replacement'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'Error 07',
@@ -1093,7 +1096,7 @@ export const GROWATT_INVERTERS: InverterModel[] = [
         ],
         tools: ['Multimeter'],
         estimatedTime: '30 minutes to diagnose',
-        estimatedCost: 'KES 0 (may need reconfiguration)'
+        estimatedCost: 'Quoted before work starts'
       },
       {
         code: 'Error 08',
@@ -1112,7 +1115,7 @@ export const GROWATT_INVERTERS: InverterModel[] = [
         ],
         tools: ['Insulation tester (megger)', 'Multimeter'],
         estimatedTime: '2-4 hours',
-        estimatedCost: 'KES 5,000-20,000'
+        estimatedCost: 'Quoted before work starts'
       }
     ],
     maintenanceGuide: [
@@ -1222,7 +1225,7 @@ export const GROWATT_INVERTERS: InverterModel[] = [
         ],
         testProcedure: ['Check display comes on', 'Verify all readings', 'Test with load'],
         estimatedTime: '30-90 minutes',
-        estimatedCost: 'KES 5,000 (fuse) to KES 50,000+ (board)'
+        estimatedCost: 'Quoted before work starts'
       }
     ],
     calibrationGuide: {

@@ -1,3 +1,6 @@
+// Site truth audit 2026-12-06 (batch 12): repair, part and service cost bands in this file had no source and
+// conflicted with the owner's policy (2026-12-06: cost and turnaround are confirmed before work starts). Replaced by
+// that statement; part prices by 'On quotation'.
 /**
  * ═══════════════════════════════════════════════════════════════════════════════
  * COMPREHENSIVE SOLAR FAULT CODES DATABASE
@@ -67,7 +70,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Regular grid quality assessments every 6 months'
     ],
     partsRequired: ['Automatic Voltage Regulator (if needed)', 'Surge protector'],
-    estimatedCost: 'KES 15,000 - 45,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SMA-E002',
@@ -100,7 +103,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Use hybrid inverter with battery backup for critical loads',
       'Ensure adequate cable sizing from meter to inverter'
     ],
-    estimatedCost: 'KES 10,000 - 35,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SMA-E003',
@@ -130,7 +133,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'For off-grid systems, use quality generators with good governors',
       'Regular generator maintenance'
     ],
-    estimatedCost: 'KES 5,000 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SMA-E004',
@@ -164,7 +167,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Install DC surge protection devices (SPDs)'
     ],
     partsRequired: ['DC SPD', 'Additional combiner box (if reconfiguring)'],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SMA-E005',
@@ -200,7 +203,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Ensure proper sealing of all junction boxes'
     ],
     partsRequired: ['DC solar cables', 'MC4 connectors', 'Junction box seals', 'Cable conduit'],
-    estimatedCost: 'KES 15,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   // ... Continue with more SMA codes ...
 
@@ -236,7 +239,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Monitor via Solar.web for voltage trends',
       'Consider grid export limiting'
     ],
-    estimatedCost: 'KES 5,000 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FRO-102',
@@ -265,7 +268,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Install monitoring with voltage alerts',
       'Upgrade internal cabling if voltage drop is internal'
     ],
-    estimatedCost: 'KES 8,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FRO-306',
@@ -297,7 +300,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Regular panel cleaning schedule',
       'Trimming of vegetation that may cause shading'
     ],
-    estimatedCost: 'KES 0 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FRO-307',
@@ -329,7 +332,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Document actual Voc measurements during commissioning'
     ],
     partsRequired: ['Additional combiner box', 'DC cables for reconfiguration'],
-    estimatedCost: 'KES 25,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FRO-509',
@@ -361,7 +364,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Shield from EMI sources'
     ],
     partsRequired: ['Internal cables', 'Circuit board (if failed)'],
-    estimatedCost: 'KES 30,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // HUAWEI FAULT CODES (50+ codes)
@@ -393,7 +396,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Document cold temperature Voc',
       'Install DC SPDs'
     ],
-    estimatedCost: 'KES 20,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'HUA-2002',
@@ -422,7 +425,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Label all cables clearly',
       'Test polarity before connecting to inverter'
     ],
-    estimatedCost: 'KES 5,000 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'HUA-2011',
@@ -448,7 +451,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Install voltage monitoring',
       'Consider reactive power settings'
     ],
-    estimatedCost: 'KES 10,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'HUA-2066',
@@ -478,7 +481,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Proper cable management'
     ],
     partsRequired: ['Solar cables', 'MC4 connectors', 'Junction box seals'],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'HUA-2067',
@@ -507,7 +510,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Proper weatherproofing',
       'Regular insulation testing'
     ],
-    estimatedCost: 'KES 25,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // GROWATT FAULT CODES (50+ codes)
@@ -538,7 +541,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Keep firmware updated',
       'Install with stable grid conditions'
     ],
-    estimatedCost: 'KES 0 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GRO-F02',
@@ -566,7 +569,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Use hybrid inverter for backup capability',
       'Install surge protection on AC side'
     ],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GRO-F04',
@@ -594,7 +597,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Proper system design',
       'Temperature-adjusted Voc calculations'
     ],
-    estimatedCost: 'KES 15,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GRO-F07',
@@ -625,7 +628,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Regular inspections'
     ],
     partsRequired: ['Cables', 'Connectors', 'Sealant'],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GRO-F08',
@@ -655,7 +658,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Quality MC4 connectors',
       'Cable protection conduit'
     ],
-    estimatedCost: 'KES 15,000 - 70,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GRO-F13',
@@ -685,7 +688,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Avoid direct sun on inverter',
       'Regular cleaning schedule'
     ],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // GOODWE FAULT CODES (30+ codes)
@@ -715,7 +718,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Proper installation environment'
     ],
     partsRequired: ['Capacitors', 'IGBT modules (if needed)'],
-    estimatedCost: 'KES 40,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GDW-E002',
@@ -739,7 +742,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Proper string design',
       'Use SEMS portal calculators'
     ],
-    estimatedCost: 'KES 15,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // VICTRON FAULT CODES (40+ codes)
@@ -772,7 +775,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Use soft starters for large motors',
       'Monitor loads via VRM'
     ],
-    estimatedCost: 'KES 10,000 - 300,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VIC-VE02',
@@ -801,7 +804,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Regular battery maintenance',
       'Monitor state of charge via VRM'
     ],
-    estimatedCost: 'KES 20,000 - 500,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VIC-VE03',
@@ -830,7 +833,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Use compatible BMS with Victron',
       'Regular battery inspections'
     ],
-    estimatedCost: 'KES 5,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VIC-VE04',
@@ -857,7 +860,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Use proper temperature sensor type'
     ],
     partsRequired: ['Temperature sensor', 'Thermal paste'],
-    estimatedCost: 'KES 3,000 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // DEYE FAULT CODES (30+ codes)
@@ -887,7 +890,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Ensure adequate battery capacity for backup',
       'Regular grid connection checks'
     ],
-    estimatedCost: 'KES 0 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DEY-F03',
@@ -918,7 +921,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Enable BMS communication monitoring'
     ],
     partsRequired: ['Communication cables', 'Protocol adapters'],
-    estimatedCost: 'KES 8,000 - 35,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DEY-F05',
@@ -946,7 +949,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Match inverter settings to battery specs exactly',
       'Use compatible lithium battery with active BMS'
     ],
-    estimatedCost: 'KES 10,000 - 200,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // SOLAX FAULT CODES (20+ codes)
@@ -975,7 +978,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Install grid monitoring',
       'Consider hybrid system'
     ],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SOL-F10',
@@ -1001,7 +1004,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Quality installation',
       'Regular inspections'
     ],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // SUNGROW FAULT CODES (50+ codes)
@@ -1016,7 +1019,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Monitor grid voltage', 'Report to utility', 'Consider export limiting'],
     resetProcedure: ['Automatic when voltage normalizes', 'Monitor via iSolarCloud app'],
     preventiveMeasures: ['Install voltage monitoring', 'Enable reactive power control'],
-    estimatedCost: 'KES 8,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SNG-002',
@@ -1028,7 +1031,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check grid voltage at meter', 'Report to KPLC', 'Check internal connections'],
     resetProcedure: ['Automatic when voltage normalizes', 'Power cycle if needed'],
     preventiveMeasures: ['Install voltage stabilizer', 'Monitor grid quality'],
-    estimatedCost: 'KES 10,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SNG-003',
@@ -1040,7 +1043,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Wait for grid to stabilize', 'Check generator settings if applicable'],
     resetProcedure: ['Automatic when frequency normalizes'],
     preventiveMeasures: ['Monitor grid frequency trends'],
-    estimatedCost: 'KES 0 - 5,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SNG-004',
@@ -1052,7 +1055,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Wait for grid to stabilize', 'Check local power supply'],
     resetProcedure: ['Automatic when frequency normalizes'],
     preventiveMeasures: ['Consider battery backup'],
-    estimatedCost: 'KES 0 - 5,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SNG-005',
@@ -1064,7 +1067,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Disconnect DC immediately', 'Reconfigure strings', 'Reduce panels per string'],
     resetProcedure: ['Fix configuration first', 'Restart when voltage safe'],
     preventiveMeasures: ['Use Sungrow design tool', 'Calculate for coldest conditions'],
-    estimatedCost: 'KES 15,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SNG-006',
@@ -1077,7 +1080,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     resetProcedure: ['Repair fault first', 'Verify insulation >1MΩ'],
     preventiveMeasures: ['Quality installation', 'Regular inspections'],
     partsRequired: ['DC cables', 'MC4 connectors'],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SNG-007',
@@ -1089,7 +1092,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Stop system immediately', 'Inspect all DC connections', 'Replace faulty components'],
     resetProcedure: ['Fix arc source', 'Reset via display'],
     preventiveMeasures: ['Quality connectors', 'Proper torque on terminals'],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SNG-008',
@@ -1101,7 +1104,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve ventilation', 'Clean air vents', 'Check fan operation', 'Reduce load'],
     resetProcedure: ['Allow cooling', 'Auto-restart when cool'],
     preventiveMeasures: ['Install in shaded area', 'Ensure clearances'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SNG-009',
@@ -1113,7 +1116,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check WiFi connection', 'Restart module', 'Check router'],
     resetProcedure: ['Power cycle WiFi module', 'Reconfigure if needed'],
     preventiveMeasures: ['Stable network connection', 'Firmware updates'],
-    estimatedCost: 'KES 3,000 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SNG-010',
@@ -1125,7 +1128,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reduce load', 'Stagger large appliances', 'Check for shorts'],
     resetProcedure: ['Reduce load', 'Reset via display'],
     preventiveMeasures: ['Size inverter properly', 'Use soft starters'],
-    estimatedCost: 'KES 10,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // ENPHASE MICROINVERTER FAULT CODES (30+ codes)
@@ -1140,7 +1143,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check panel condition', 'Clean panel', 'Verify wiring'],
     resetProcedure: ['Automatic when voltage rises', 'No manual reset needed'],
     preventiveMeasures: ['Match panel specs to microinverter', 'Regular cleaning'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ENP-002',
@@ -1152,7 +1155,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Verify panel compatibility', 'May need different microinverter model'],
     resetProcedure: ['Replace with compatible unit'],
     preventiveMeasures: ['Check Enphase compatibility tool'],
-    estimatedCost: 'KES 20,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ENP-003',
@@ -1164,7 +1167,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Update grid profile via Envoy', 'Contact installer'],
     resetProcedure: ['Reconfigure via Enphase app'],
     preventiveMeasures: ['Verify profile during commissioning'],
-    estimatedCost: 'KES 0 - 10,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ENP-004',
@@ -1176,7 +1179,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Wait for grid stabilization', 'Check grid supply'],
     resetProcedure: ['Automatic when frequency normalizes'],
     preventiveMeasures: ['Monitor grid quality'],
-    estimatedCost: 'KES 0 - 5,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ENP-005',
@@ -1188,7 +1191,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Monitor grid voltage', 'Report to utility', 'Check neutral connection'],
     resetProcedure: ['Automatic when voltage normalizes'],
     preventiveMeasures: ['Install voltage monitoring'],
-    estimatedCost: 'KES 5,000 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ENP-006',
@@ -1200,7 +1203,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Locate and repair ground fault', 'Check all DC connections'],
     resetProcedure: ['Repair fault', 'Reset via Envoy'],
     preventiveMeasures: ['Quality installation', 'Weather sealing'],
-    estimatedCost: 'KES 15,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ENP-007',
@@ -1212,7 +1215,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check AC wiring', 'Move Envoy closer', 'Replace unit if failed'],
     resetProcedure: ['Power cycle system', 'Re-provision if needed'],
     preventiveMeasures: ['Install line filters', 'Proper branch circuit design'],
-    estimatedCost: 'KES 10,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ENP-008',
@@ -1224,7 +1227,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve ventilation', 'Check mounting position', 'Verify panel match'],
     resetProcedure: ['Auto-resets when cool'],
     preventiveMeasures: ['Adequate air gap under panels', 'Proper orientation'],
-    estimatedCost: 'KES 5,000 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ENP-009',
@@ -1236,7 +1239,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check network connection', 'Restart router', 'Verify Envoy status'],
     resetProcedure: ['Power cycle Envoy', 'Reconfigure network'],
     preventiveMeasures: ['Stable internet connection', 'Consider cellular backup'],
-    estimatedCost: 'KES 3,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ENP-010',
@@ -1248,7 +1251,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Compare with adjacent units', 'Inspect panel', 'Check connections'],
     resetProcedure: ['No reset needed - diagnose root cause'],
     preventiveMeasures: ['Regular monitoring', 'Annual inspections'],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // SOLAREDGE FAULT CODES (30+ codes)
@@ -1263,7 +1266,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check DC connections', 'Re-pair optimizer', 'Replace if failed'],
     resetProcedure: ['Power cycle inverter', 'Re-pair via SetApp'],
     preventiveMeasures: ['Quality installation', 'Verify all optimizers during commissioning'],
-    estimatedCost: 'KES 15,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SED-002',
@@ -1275,7 +1278,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Monitor voltage trends', 'Report to utility', 'Adjust grid settings if allowed'],
     resetProcedure: ['Automatic when voltage normalizes'],
     preventiveMeasures: ['Enable reactive power control', 'Grid support features'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SED-003',
@@ -1287,7 +1290,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check voltage at various points', 'Report persistent issues'],
     resetProcedure: ['Automatic when voltage recovers'],
     preventiveMeasures: ['Adequate utility connection sizing'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SED-004',
@@ -1300,7 +1303,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     resetProcedure: ['Repair fault', 'Reset via inverter'],
     preventiveMeasures: ['Quality components', 'Proper sealing'],
     partsRequired: ['DC cables', 'Connectors', 'Optimizer if failed'],
-    estimatedCost: 'KES 20,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SED-005',
@@ -1312,7 +1315,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve airflow', 'Relocate if possible', 'Clean vents', 'Check fan'],
     resetProcedure: ['Auto-resume when cooled'],
     preventiveMeasures: ['Shaded mounting location', 'Adequate clearances'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SED-006',
@@ -1324,7 +1327,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Inspect all DC connections', 'Check cable integrity', 'Replace damaged parts'],
     resetProcedure: ['Fix fault source', 'Reset via display'],
     preventiveMeasures: ['Proper connector torque', 'Quality components'],
-    estimatedCost: 'KES 15,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SED-007',
@@ -1336,7 +1339,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Power cycle inverter', 'Update firmware', 'Contact support if persistent'],
     resetProcedure: ['Full power cycle - AC and DC'],
     preventiveMeasures: ['Keep firmware updated'],
-    estimatedCost: 'KES 20,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SED-008',
@@ -1348,7 +1351,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check monitoring portal for optimizer data', 'Physical inspection', 'IV curve test'],
     resetProcedure: ['No reset - diagnose and repair'],
     preventiveMeasures: ['Regular monitoring', 'Prompt fault investigation'],
-    estimatedCost: 'KES 10,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // ABB/FIMER FAULT CODES (20+ codes)
@@ -1363,7 +1366,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check grid availability', 'Verify breaker status', 'Check grid settings'],
     resetProcedure: ['Automatic when grid returns'],
     preventiveMeasures: ['Proper grid configuration'],
-    estimatedCost: 'KES 0 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ABB-E002',
@@ -1375,7 +1378,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Disconnect DC', 'Reconfigure array', 'Use ABB sizing tool'],
     resetProcedure: ['Fix voltage issue first'],
     preventiveMeasures: ['Proper string design'],
-    estimatedCost: 'KES 15,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ABB-E003',
@@ -1387,7 +1390,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Megger test', 'Locate and repair fault'],
     resetProcedure: ['Repair first', 'Reset via display'],
     preventiveMeasures: ['Quality installation'],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ABB-E004',
@@ -1399,7 +1402,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve cooling', 'Reduce load', 'Check fan'],
     resetProcedure: ['Auto-reset when cooled'],
     preventiveMeasures: ['Proper installation environment'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // DELTA FAULT CODES (20+ codes)
@@ -1414,7 +1417,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Monitor voltage', 'Report to utility'],
     resetProcedure: ['Automatic when normal'],
     preventiveMeasures: ['Voltage monitoring'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DEL-002',
@@ -1426,7 +1429,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reconfigure strings'],
     resetProcedure: ['Fix configuration'],
     preventiveMeasures: ['Proper design'],
-    estimatedCost: 'KES 15,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DEL-003',
@@ -1438,7 +1441,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Locate and repair fault'],
     resetProcedure: ['Repair first'],
     preventiveMeasures: ['Quality installation'],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // KACO FAULT CODES (15+ codes)
@@ -1453,7 +1456,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check grid supply', 'Verify settings'],
     resetProcedure: ['Automatic when normal'],
     preventiveMeasures: ['Proper configuration'],
-    estimatedCost: 'KES 5,000 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'KAC-002',
@@ -1465,7 +1468,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check DC side'],
     resetProcedure: ['Fix issue first'],
     preventiveMeasures: ['Regular inspections'],
-    estimatedCost: 'KES 10,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // GINLONG SOLIS FAULT CODES (25+ codes)
@@ -1480,7 +1483,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check grid supply', 'Verify AC connections'],
     resetProcedure: ['Automatic when grid returns'],
     preventiveMeasures: ['Proper AC installation'],
-    estimatedCost: 'KES 0 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SOL-S02',
@@ -1492,7 +1495,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Monitor grid', 'Report to utility'],
     resetProcedure: ['Automatic when normal'],
     preventiveMeasures: ['Voltage monitoring'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SOL-S03',
@@ -1504,7 +1507,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Wait for stabilization'],
     resetProcedure: ['Automatic'],
     preventiveMeasures: ['Grid monitoring'],
-    estimatedCost: 'KES 0 - 5,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SOL-S04',
@@ -1516,7 +1519,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reconfigure strings'],
     resetProcedure: ['Fix configuration first'],
     preventiveMeasures: ['Proper design'],
-    estimatedCost: 'KES 15,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SOL-S05',
@@ -1528,7 +1531,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Megger test', 'Repair fault'],
     resetProcedure: ['Repair first'],
     preventiveMeasures: ['Quality installation'],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SOL-S06',
@@ -1540,7 +1543,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Professional service required'],
     resetProcedure: ['Contact Solis support'],
     preventiveMeasures: ['Surge protection', 'Proper operation'],
-    estimatedCost: 'KES 30,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SOL-S07',
@@ -1552,7 +1555,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve cooling', 'Check fan'],
     resetProcedure: ['Auto when cooled'],
     preventiveMeasures: ['Proper installation'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // MUST/EASUN/POWMR FAULT CODES (Popular budget brands in Kenya - 30+ codes)
@@ -1567,7 +1570,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Charge batteries', 'Check solar input', 'Test battery health'],
     resetProcedure: ['Charge above restart voltage'],
     preventiveMeasures: ['Proper battery sizing', 'Regular monitoring'],
-    estimatedCost: 'KES 10,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'MST-02',
@@ -1579,7 +1582,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check charge settings', 'Verify battery type', 'Disconnect if necessary'],
     resetProcedure: ['Correct settings', 'Restart'],
     preventiveMeasures: ['Match settings to battery specs'],
-    estimatedCost: 'KES 5,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'MST-03',
@@ -1591,7 +1594,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reduce load', 'Check for shorts', 'Stagger large loads'],
     resetProcedure: ['Reduce load', 'Press reset'],
     preventiveMeasures: ['Size inverter properly'],
-    estimatedCost: 'KES 5,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'MST-04',
@@ -1603,7 +1606,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve airflow', 'Reduce load', 'Check fan'],
     resetProcedure: ['Allow cooling'],
     preventiveMeasures: ['Adequate ventilation'],
-    estimatedCost: 'KES 5,000 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'MST-05',
@@ -1615,7 +1618,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reconfigure panels', 'Add parallel strings'],
     resetProcedure: ['Fix configuration first'],
     preventiveMeasures: ['Follow specs exactly'],
-    estimatedCost: 'KES 10,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'MST-06',
@@ -1627,7 +1630,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Disconnect all loads', 'Find and fix short'],
     resetProcedure: ['Fix short', 'Reset'],
     preventiveMeasures: ['Quality wiring', 'RCD protection'],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ESN-01',
@@ -1640,7 +1643,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Charge immediately', 'Reduce loads', 'Test batteries'],
     resetProcedure: ['Charge above threshold'],
     preventiveMeasures: ['Don\'t over-discharge'],
-    estimatedCost: 'KES 15,000 - 120,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'ESN-02',
@@ -1652,7 +1655,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reduce load', 'Use soft starters'],
     resetProcedure: ['Reduce load', 'Reset'],
     preventiveMeasures: ['Proper sizing'],
-    estimatedCost: 'KES 5,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PWM-01',
@@ -1666,7 +1669,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     resetProcedure: ['Replace fan', 'Restart'],
     preventiveMeasures: ['Regular cleaning'],
     partsRequired: ['Replacement fan'],
-    estimatedCost: 'KES 2,000 - 8,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PWM-02',
@@ -1678,7 +1681,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Factory reset', 'Firmware update'],
     resetProcedure: ['Reset to defaults'],
     preventiveMeasures: ['Surge protection'],
-    estimatedCost: 'KES 0 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // FELICITY SOLAR FAULT CODES (Popular in Kenya - 20+ codes)
@@ -1693,7 +1696,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Charge batteries', 'Check solar production', 'Test battery capacity'],
     resetProcedure: ['Charge batteries', 'Auto-restart'],
     preventiveMeasures: ['Adequate battery bank', 'Load management'],
-    estimatedCost: 'KES 15,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FEL-02',
@@ -1705,7 +1708,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reduce load', 'Disconnect problem appliance'],
     resetProcedure: ['Reduce load', 'Reset'],
     preventiveMeasures: ['Calculate loads before connecting'],
-    estimatedCost: 'KES 5,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FEL-03',
@@ -1717,7 +1720,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve cooling', 'Reduce load', 'Check fan'],
     resetProcedure: ['Allow cooling', 'Auto-restart'],
     preventiveMeasures: ['Install in cool location'],
-    estimatedCost: 'KES 3,000 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FEL-04',
@@ -1729,7 +1732,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Correct polarity immediately', 'Check for damage'],
     resetProcedure: ['Fix connections', 'Power cycle'],
     preventiveMeasures: ['Double-check polarity during install'],
-    estimatedCost: 'KES 0 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FEL-05',
@@ -1741,7 +1744,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check battery type setting', 'Verify voltage parameters'],
     resetProcedure: ['Correct settings', 'Restart'],
     preventiveMeasures: ['Configure for exact battery specs'],
-    estimatedCost: 'KES 5,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // MICROTEK FAULT CODES (Common in Kenya - 15+ codes)
@@ -1756,7 +1759,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check grid supply', 'Verify breaker', 'Check connections'],
     resetProcedure: ['Automatic when grid returns'],
     preventiveMeasures: ['Proper wiring', 'Surge protection'],
-    estimatedCost: 'KES 0 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'MTK-02',
@@ -1768,7 +1771,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reduce load', 'Check appliances'],
     resetProcedure: ['Reset button'],
     preventiveMeasures: ['Calculate total load'],
-    estimatedCost: 'KES 5,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'MTK-03',
@@ -1780,7 +1783,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Charge immediately', 'Check charging system'],
     resetProcedure: ['Charge above threshold'],
     preventiveMeasures: ['Regular charging', 'Battery maintenance'],
-    estimatedCost: 'KES 10,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // SU-KAM FAULT CODES (15+ codes)
@@ -1795,7 +1798,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Test battery capacity', 'Equalize if flooded', 'Replace if needed'],
     resetProcedure: ['Charge fully', 'Monitor'],
     preventiveMeasures: ['Regular maintenance', 'Proper charging'],
-    estimatedCost: 'KES 20,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SKM-02',
@@ -1807,7 +1810,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Disconnect all', 'Find short', 'Repair'],
     resetProcedure: ['Fix short', 'Reset'],
     preventiveMeasures: ['Circuit breakers', 'Quality wiring'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // GENUS FAULT CODES (10+ codes)
@@ -1822,7 +1825,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check load', 'Check for faults', 'Allow cooling'],
     resetProcedure: ['Fix issue', 'Reset button'],
     preventiveMeasures: ['Proper sizing', 'Ventilation'],
-    estimatedCost: 'KES 5,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // LIVGUARD FAULT CODES (10+ codes)
@@ -1837,7 +1840,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check connections', 'Check fuse', 'Test battery'],
     resetProcedure: ['Reconnect', 'Auto-restart'],
     preventiveMeasures: ['Secure connections', 'Proper fusing'],
-    estimatedCost: 'KES 2,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // V-GUARD FAULT CODES (10+ codes)
@@ -1852,7 +1855,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check voltage', 'Use stabilizer if persistent'],
     resetProcedure: ['Automatic when normal'],
     preventiveMeasures: ['Voltage monitoring'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VGD-02',
@@ -1864,7 +1867,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check supply', 'Report to utility'],
     resetProcedure: ['Automatic when normal'],
     preventiveMeasures: ['Stabilizer'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // SCHNEIDER ELECTRIC FAULT CODES (25+ codes)
@@ -1879,7 +1882,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reduce charging rate', 'Check load balance', 'Verify generator size'],
     resetProcedure: ['Reduce load', 'Auto-reset'],
     preventiveMeasures: ['Proper system sizing'],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SCH-002',
@@ -1891,7 +1894,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reduce load', 'Stagger startup', 'Check wiring'],
     resetProcedure: ['Reduce load', 'Reset via display'],
     preventiveMeasures: ['Load management', 'Soft starters'],
-    estimatedCost: 'KES 10,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SCH-003',
@@ -1903,7 +1906,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve cooling', 'Reduce charge rate', 'Check sensor'],
     resetProcedure: ['Cool batteries', 'Auto-reset'],
     preventiveMeasures: ['Temperature controlled battery room'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SCH-004',
@@ -1915,7 +1918,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Charge batteries', 'Check capacity', 'Test bank'],
     resetProcedure: ['Charge above restart voltage'],
     preventiveMeasures: ['Adequate battery sizing'],
-    estimatedCost: 'KES 20,000 - 200,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SCH-005',
@@ -1927,7 +1930,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check voltage settings', 'Test batteries', 'Verify BMS'],
     resetProcedure: ['Correct settings', 'Restart'],
     preventiveMeasures: ['Match settings to battery specs'],
-    estimatedCost: 'KES 10,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SCH-006',
@@ -1939,7 +1942,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Locate fault', 'Repair insulation', 'Check connections'],
     resetProcedure: ['Fix fault', 'Reset'],
     preventiveMeasures: ['Quality installation', 'Regular testing'],
-    estimatedCost: 'KES 15,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // OUTBACK POWER FAULT CODES (20+ codes)
@@ -1954,7 +1957,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check stacking cables', 'Verify configuration', 'Test individual units'],
     resetProcedure: ['Power cycle all units', 'Reconfigure if needed'],
     preventiveMeasures: ['Quality cables', 'Proper configuration'],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'OBP-002',
@@ -1966,7 +1969,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check AC source', 'Verify wiring', 'Test voltage'],
     resetProcedure: ['Fix AC issue', 'Reset'],
     preventiveMeasures: ['Proper AC installation'],
-    estimatedCost: 'KES 10,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'OBP-003',
@@ -1978,7 +1981,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve airflow', 'Reduce load'],
     resetProcedure: ['Allow cooling'],
     preventiveMeasures: ['Adequate ventilation'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // STUDER FAULT CODES (15+ codes)
@@ -1993,7 +1996,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check battery state', 'Charge immediately', 'Test connections'],
     resetProcedure: ['Charge batteries'],
     preventiveMeasures: ['Proper battery management'],
-    estimatedCost: 'KES 20,000 - 250,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'STD-002',
@@ -2005,7 +2008,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reduce load', 'Check circuits'],
     resetProcedure: ['Reduce load', 'Reset'],
     preventiveMeasures: ['Load management'],
-    estimatedCost: 'KES 10,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // ADDITIONAL INVERTER CODES FOR MAJOR BRANDS (200+ more codes)
@@ -2020,7 +2023,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Inspect all DC connections', 'Check cables', 'Tighten terminals'],
     resetProcedure: ['Fix fault source', 'Reset via Sunny Portal'],
     preventiveMeasures: ['Quality connectors', 'Regular inspections'],
-    estimatedCost: 'KES 10,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SMA-E007',
@@ -2033,7 +2036,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     resetProcedure: ['Replace fan', 'Restart'],
     preventiveMeasures: ['Regular cleaning'],
     partsRequired: ['Replacement fan'],
-    estimatedCost: 'KES 8,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SMA-E008',
@@ -2045,7 +2048,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check network cable', 'Verify settings', 'Restart module'],
     resetProcedure: ['Power cycle', 'Reconfigure'],
     preventiveMeasures: ['Stable network'],
-    estimatedCost: 'KES 5,000 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SMA-E009',
@@ -2057,7 +2060,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Test insulation', 'Locate leakage source', 'Repair'],
     resetProcedure: ['Fix fault', 'Reset'],
     preventiveMeasures: ['Quality installation'],
-    estimatedCost: 'KES 15,000 - 70,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SMA-E010',
@@ -2069,7 +2072,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve cooling', 'Shade inverter', 'Check ventilation'],
     resetProcedure: ['Auto-recovers when cooled'],
     preventiveMeasures: ['Proper installation location'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // Fronius Additional Codes
@@ -2083,7 +2086,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Normal at night', 'Clean panels if dirty', 'Check for shading'],
     resetProcedure: ['Automatic when sun returns'],
     preventiveMeasures: ['Regular panel cleaning'],
-    estimatedCost: 'KES 0 - 10,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FRO-502',
@@ -2095,7 +2098,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Megger test', 'Visual inspection', 'Repair damage'],
     resetProcedure: ['Repair fault', 'Manual reset'],
     preventiveMeasures: ['Quality installation', 'Weather sealing'],
-    estimatedCost: 'KES 20,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FRO-516',
@@ -2107,7 +2110,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Inspect all DC wiring', 'Check connectors', 'Replace damaged parts'],
     resetProcedure: ['Fix arc source', 'Reset via display'],
     preventiveMeasures: ['Quality components', 'Proper torque'],
-    estimatedCost: 'KES 15,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FRO-567',
@@ -2119,7 +2122,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Monitor voltage trends', 'Enable dynamic power reduction'],
     resetProcedure: ['Automatic'],
     preventiveMeasures: ['Configure voltage-dependent power reduction'],
-    estimatedCost: 'KES 0 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // Huawei Additional Codes
@@ -2133,7 +2136,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Test insulation resistance', 'Locate and repair fault'],
     resetProcedure: ['Repair fault', 'Reset via app'],
     preventiveMeasures: ['Quality installation'],
-    estimatedCost: 'KES 20,000 - 90,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'HUA-2004',
@@ -2145,7 +2148,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Compare string currents', 'Check each panel', 'Inspect connections'],
     resetProcedure: ['No reset needed - diagnose'],
     preventiveMeasures: ['Regular monitoring'],
-    estimatedCost: 'KES 10,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'HUA-2005',
@@ -2157,7 +2160,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check DC connections', 'Test optimizer', 'Replace if failed'],
     resetProcedure: ['Power cycle', 'Re-pair optimizer'],
     preventiveMeasures: ['Quality installation'],
-    estimatedCost: 'KES 15,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'HUA-2006',
@@ -2169,7 +2172,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Inspect all DC points', 'Replace damaged components'],
     resetProcedure: ['Fix fault', 'Reset via FusionSolar'],
     preventiveMeasures: ['Quality connectors', 'Proper crimping'],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // Growatt Additional Codes
@@ -2183,7 +2186,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Professional repair required', 'Contact service'],
     resetProcedure: ['Service center'],
     preventiveMeasures: ['Surge protection'],
-    estimatedCost: 'KES 30,000 - 120,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GRO-F06',
@@ -2195,7 +2198,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Professional service needed'],
     resetProcedure: ['Contact Growatt'],
     preventiveMeasures: ['Proper operation'],
-    estimatedCost: 'KES 25,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GRO-F09',
@@ -2207,7 +2210,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check grid supply', 'Verify breakers', 'Check wiring'],
     resetProcedure: ['Automatic when grid returns'],
     preventiveMeasures: ['Secure connections'],
-    estimatedCost: 'KES 0 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GRO-F10',
@@ -2219,7 +2222,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Re-flash firmware', 'Contact support'],
     resetProcedure: ['Firmware recovery'],
     preventiveMeasures: ['Stable power during updates'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GRO-F11',
@@ -2231,7 +2234,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check CT installation', 'Verify CT settings', 'Replace if faulty'],
     resetProcedure: ['Fix CT', 'Reset'],
     preventiveMeasures: ['Secure CT connections'],
-    estimatedCost: 'KES 3,000 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GRO-F12',
@@ -2244,7 +2247,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     resetProcedure: ['Contact service'],
     preventiveMeasures: ['Regular operation checks'],
     partsRequired: ['Relay'],
-    estimatedCost: 'KES 15,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // Goodwe Additional Codes
@@ -2258,7 +2261,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reconfigure string 2', 'Reduce panels'],
     resetProcedure: ['Fix configuration', 'Auto-reset'],
     preventiveMeasures: ['Proper string design'],
-    estimatedCost: 'KES 15,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GDW-E004',
@@ -2270,7 +2273,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Wait for grid stabilization'],
     resetProcedure: ['Automatic'],
     preventiveMeasures: ['Grid monitoring'],
-    estimatedCost: 'KES 0 - 5,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'GDW-E005',
@@ -2282,7 +2285,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check network', 'Restart WiFi module', 'Verify credentials'],
     resetProcedure: ['Power cycle module'],
     preventiveMeasures: ['Stable connection'],
-    estimatedCost: 'KES 3,000 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // Victron Additional Codes
@@ -2296,7 +2299,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check all battery connections', 'Verify cable sizing', 'Balance batteries'],
     resetProcedure: ['Fix connections', 'Auto-clears'],
     preventiveMeasures: ['Proper cable sizing', 'Secure connections'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VIC-VE06',
@@ -2308,7 +2311,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check cables', 'Verify BMS power', 'Check settings'],
     resetProcedure: ['Reconnect', 'Restart'],
     preventiveMeasures: ['Secure connections', 'Compatible BMS'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VIC-VE07',
@@ -2320,7 +2323,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check AC input', 'Allow cooling', 'Service if persistent'],
     resetProcedure: ['Power cycle', 'Check VRM'],
     preventiveMeasures: ['Proper ventilation'],
-    estimatedCost: 'KES 20,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VIC-VE08',
@@ -2332,7 +2335,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check relay operation', 'Verify ground connections'],
     resetProcedure: ['Service required'],
     preventiveMeasures: ['Proper grounding'],
-    estimatedCost: 'KES 15,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // Deye Additional Codes
@@ -2346,7 +2349,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check grid code settings', 'Verify phase connection', 'Wait for stable grid'],
     resetProcedure: ['Check settings', 'Reset'],
     preventiveMeasures: ['Correct configuration'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DEY-F04',
@@ -2358,7 +2361,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Charge batteries', 'Check BMS status', 'Test battery health'],
     resetProcedure: ['Charge above threshold'],
     preventiveMeasures: ['Proper depth of discharge settings'],
-    estimatedCost: 'KES 15,000 - 200,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DEY-F06',
@@ -2370,7 +2373,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reconfigure strings', 'Disconnect DC first'],
     resetProcedure: ['Fix strings', 'Auto-reset'],
     preventiveMeasures: ['Use Deye calculator'],
-    estimatedCost: 'KES 15,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DEY-F07',
@@ -2382,7 +2385,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reduce load', 'Stagger appliances', 'Check wiring'],
     resetProcedure: ['Reduce load', 'Reset'],
     preventiveMeasures: ['Proper load calculation'],
-    estimatedCost: 'KES 10,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DEY-F08',
@@ -2395,7 +2398,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     resetProcedure: ['Fix fan', 'Restart'],
     preventiveMeasures: ['Regular cleaning'],
     partsRequired: ['Cooling fan'],
-    estimatedCost: 'KES 3,000 - 12,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DEY-F09',
@@ -2407,7 +2410,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check parallel cables', 'Verify settings', 'Test each unit'],
     resetProcedure: ['Reconnect cables', 'Restart all units'],
     preventiveMeasures: ['Quality cables', 'Matching firmware'],
-    estimatedCost: 'KES 10,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // SolaX Additional Codes
@@ -2421,7 +2424,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check grid availability', 'Verify breaker status'],
     resetProcedure: ['Automatic when grid returns'],
     preventiveMeasures: ['Proper grid connection'],
-    estimatedCost: 'KES 0 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SOL-F03',
@@ -2433,7 +2436,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check BMS status', 'Verify connections', 'Test battery'],
     resetProcedure: ['Fix issue', 'Restart'],
     preventiveMeasures: ['Regular monitoring'],
-    estimatedCost: 'KES 20,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'SOL-F04',
@@ -2445,7 +2448,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check CT', 'Verify RS485 wiring', 'Configure settings'],
     resetProcedure: ['Fix connection', 'Restart'],
     preventiveMeasures: ['Secure meter connections'],
-    estimatedCost: 'KES 5,000 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // Additional Voltronic/Axpert Codes
@@ -2459,7 +2462,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve airflow', 'Reduce load', 'Check fan operation'],
     resetProcedure: ['Allow cooling', 'Auto-restart'],
     preventiveMeasures: ['Ventilated installation'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VOL-06',
@@ -2471,7 +2474,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Disconnect all loads', 'Find and fix short', 'Check wiring'],
     resetProcedure: ['Fix short', 'Reset button'],
     preventiveMeasures: ['Circuit breakers', 'Quality wiring'],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VOL-08',
@@ -2483,7 +2486,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Swap PV connections', 'Correct polarity'],
     resetProcedure: ['Fix polarity', 'Restart'],
     preventiveMeasures: ['Verify polarity before connecting'],
-    estimatedCost: 'KES 0 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VOL-09',
@@ -2495,7 +2498,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Professional repair required'],
     resetProcedure: ['Service center'],
     preventiveMeasures: ['Surge protection', 'Proper ventilation'],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VOL-10',
@@ -2508,7 +2511,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     resetProcedure: ['Service required'],
     preventiveMeasures: ['Don\'t overload', 'Surge protection'],
     partsRequired: ['IGBT module', 'Driver board'],
-    estimatedCost: 'KES 30,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // Luminous Additional Codes
@@ -2522,7 +2525,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Improve cooling', 'Reduce load', 'Check fan'],
     resetProcedure: ['Allow cooling'],
     preventiveMeasures: ['Ventilation space'],
-    estimatedCost: 'KES 3,000 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'LUM-E05',
@@ -2534,7 +2537,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Reduce load immediately', 'Allow cooling'],
     resetProcedure: ['Cool down', 'Restart'],
     preventiveMeasures: ['Don\'t exceed rated load'],
-    estimatedCost: 'KES 10,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'LUM-E06',
@@ -2546,7 +2549,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
     solutions: ['Check battery connections', 'Test charger output'],
     resetProcedure: ['Fix issue', 'Restart'],
     preventiveMeasures: ['Regular maintenance'],
-    estimatedCost: 'KES 15,000 - 70,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // VOLTRONIC/MPP SOLAR/MUST FAULT CODES (Common in Kenya)
@@ -2579,7 +2582,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Regular cleaning',
       'Do not exceed rated capacity'
     ],
-    estimatedCost: 'KES 5,000 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VOL-02',
@@ -2609,7 +2612,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Monitor daily via LCD',
       'Set appropriate low voltage cutoff'
     ],
-    estimatedCost: 'KES 10,000 - 200,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VOL-03',
@@ -2639,7 +2642,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Use soft starters',
       'Size inverter properly'
     ],
-    estimatedCost: 'KES 10,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VOL-04',
@@ -2668,7 +2671,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Quality installation'
     ],
     partsRequired: ['IGBT modules', 'DC capacitors', 'Control board'],
-    estimatedCost: 'KES 50,000 - 200,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VOL-07',
@@ -2694,7 +2697,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Calculate Voc at coldest temperature',
       'Follow manufacturer guidelines'
     ],
-    estimatedCost: 'KES 15,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'VOL-51',
@@ -2722,7 +2725,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Regular firmware updates'
     ],
     partsRequired: ['Control board (if failed)'],
-    estimatedCost: 'KES 30,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // LUMINOUS FAULT CODES (Popular in Kenya)
@@ -2755,7 +2758,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Regular maintenance',
       'Equalization charging monthly'
     ],
-    estimatedCost: 'KES 15,000 - 120,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'LUM-E02',
@@ -2781,7 +2784,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Calculate total load before buying',
       'Use soft starters'
     ],
-    estimatedCost: 'KES 5,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'LUM-E03',
@@ -2809,7 +2812,7 @@ export const INVERTER_FAULT_CODES: InverterFaultCode[] = [
       'Use circuit breakers',
       'Regular inspections'
     ],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   }
 ];
 
@@ -2863,7 +2866,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
       'Lithium batteries can be dangerous if overcharged',
       'Ensure adequate ventilation'
     ],
-    estimatedCost: 'KES 0 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PYL-02',
@@ -2888,7 +2891,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
       'Deeply discharged lithium cells may not recover',
       'Do not attempt to boost charge'
     ],
-    estimatedCost: 'KES 10,000 - 300,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PYL-03',
@@ -2913,7 +2916,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
       'Allow battery to cool naturally',
       'Do not use external heating/cooling directly on cells'
     ],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PYL-04',
@@ -2936,7 +2939,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
       'Never charge lithium batteries below 0°C',
       'Discharging at low temps OK but reduced capacity'
     ],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PYL-05',
@@ -2961,7 +2964,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
       'System may operate without BMS protection if communication lost',
       'Investigate immediately'
     ],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // BYD FAULT CODES
@@ -2985,7 +2988,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     safetyWarnings: [
       'Imbalanced lithium batteries should not be heavily loaded'
     ],
-    estimatedCost: 'KES 20,000 - 400,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // LEAD-ACID / GEL / AGM FAULT CONDITIONS
@@ -3012,7 +3015,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
       'Well-ventilate area during desulfation - hydrogen gas produced',
       'Wear eye protection when working with lead-acid batteries'
     ],
-    estimatedCost: 'KES 5,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'LAB-02',
@@ -3038,7 +3041,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
       'Do not overfill',
       'Wear protective gear'
     ],
-    estimatedCost: 'KES 2,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'LAB-03',
@@ -3061,7 +3064,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
       'Never equalize sealed batteries (AGM/GEL)',
       'Ensure ventilation during equalization'
     ],
-    estimatedCost: 'KES 0 - 10,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'LAB-04',
@@ -3083,7 +3086,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     safetyWarnings: [
       'Do not attempt to add water to GEL batteries'
     ],
-    estimatedCost: 'KES 50,000 - 200,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'LAB-05',
@@ -3109,7 +3112,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
       'Do not charge a hot battery',
       'Have fire extinguisher ready'
     ],
-    estimatedCost: 'KES 30,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // CHLORIDE EXIDE (Kenya common brand)
@@ -3123,7 +3126,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Battery discharged', 'Old battery with plate degradation', 'One bad cell'],
     solutions: ['Fully charge and retest', 'If one cell low, may indicate failure', 'Replace if gravity doesn\'t recover'],
     safetyWarnings: ['Use proper hydrometer technique', 'Acid is corrosive - wear protection'],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // DYNESS BATTERY FAULT CODES (20+ codes)
@@ -3137,7 +3140,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Charge voltage too high', 'Cell imbalance', 'BMS fault'],
     solutions: ['Stop charging', 'Check inverter settings', 'Allow balancing'],
     safetyWarnings: ['Do not continue charging', 'Disconnect if persistent'],
-    estimatedCost: 'KES 10,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DYN-02',
@@ -3149,7 +3152,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Deep discharge', 'High load', 'Cell failure'],
     solutions: ['Disconnect loads', 'Charge immediately', 'Contact support if won\'t recover'],
     safetyWarnings: ['Deep discharge can cause permanent damage'],
-    estimatedCost: 'KES 20,000 - 300,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DYN-03',
@@ -3161,7 +3164,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Poor ventilation', 'High charge/discharge rate', 'High ambient'],
     solutions: ['Improve cooling', 'Reduce C-rate', 'Move to cooler location'],
     safetyWarnings: ['Allow natural cooling', 'Don\'t charge when hot'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'DYN-04',
@@ -3173,7 +3176,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Cable disconnected', 'Wrong protocol', 'BMS fault'],
     solutions: ['Check CAN cable', 'Verify protocol settings', 'Test BMS'],
     safetyWarnings: ['System may operate without protection'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // HUBBLE BATTERY FAULT CODES (15+ codes)
@@ -3187,7 +3190,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Power cable issue', 'Communication fault', 'Module failure'],
     solutions: ['Check power connections', 'Verify communication cables', 'Test module'],
     safetyWarnings: ['Don\'t use system with offline modules'],
-    estimatedCost: 'KES 15,000 - 200,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'HUB-02',
@@ -3199,7 +3202,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Aging cells', 'Temperature difference', 'Connection issue'],
     solutions: ['Allow extended balancing', 'Check connections', 'Monitor trend'],
     safetyWarnings: ['Don\'t heavily load imbalanced battery'],
-    estimatedCost: 'KES 10,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // FREEDOM WON BATTERY FAULT CODES (15+ codes)
@@ -3213,7 +3216,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Overcharging', 'Wrong charge settings', 'Cell fault'],
     solutions: ['Stop charging', 'Check voltage settings', 'Contact support'],
     safetyWarnings: ['Lithium batteries can be dangerous if overcharged'],
-    estimatedCost: 'KES 15,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'FRW-02',
@@ -3225,7 +3228,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Deep discharge', 'Cell failure', 'High load'],
     solutions: ['Charge immediately', 'Reduce loads', 'Check cell voltages'],
     safetyWarnings: ['Don\'t continue to discharge'],
-    estimatedCost: 'KES 20,000 - 300,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // SUNSYNK BATTERY FAULT CODES (10+ codes)
@@ -3239,7 +3242,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['BMS failure', 'Sensor fault', 'Firmware issue'],
     solutions: ['Restart BMS', 'Check sensors', 'Update firmware'],
     safetyWarnings: ['Don\'t use battery without working BMS'],
-    estimatedCost: 'KES 20,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // ALLGRAND BATTERY FAULT CODES (10+ codes)
@@ -3253,7 +3256,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['High charge voltage', 'Faulty charger', 'Wrong battery type setting'],
     solutions: ['Check charge voltage', 'Verify settings', 'Check charger'],
     safetyWarnings: ['Gel batteries can be permanently damaged by overcharging'],
-    estimatedCost: 'KES 15,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // RITAR BATTERY FAULT CODES (10+ codes)
@@ -3267,7 +3270,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Prolonged discharge', 'Load left on', 'Charger failure'],
     solutions: ['Attempt slow charge', 'Test capacity after charge', 'Replace if won\'t recover'],
     safetyWarnings: ['AGM batteries may not recover from deep discharge'],
-    estimatedCost: 'KES 20,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // TROJAN BATTERY FAULT CODES (15+ codes)
@@ -3281,7 +3284,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Overcharging', 'No maintenance', 'Hot environment'],
     solutions: ['Add distilled water ONLY', 'Check charge voltage', 'Regular maintenance'],
     safetyWarnings: ['Never add acid', 'Wear eye protection'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'TRJ-02',
@@ -3293,7 +3296,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Chronic undercharging', 'Left discharged', 'High temperature'],
     solutions: ['Equalization charge', 'Desulfation device', 'Replace if severe'],
     safetyWarnings: ['Ventilate during equalization'],
-    estimatedCost: 'KES 10,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // ROLLS SURRETTE BATTERY FAULT CODES (10+ codes)
@@ -3307,7 +3310,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Cell degradation', 'Plate damage', 'Contamination'],
     solutions: ['Equalization charge', 'Test individual cells', 'Replace if failed'],
     safetyWarnings: ['Acid is corrosive'],
-    estimatedCost: 'KES 30,000 - 200,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // CROWN BATTERY FAULT CODES (10+ codes)
@@ -3321,7 +3324,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Old age', 'Overcharging', 'Deep cycling'],
     solutions: ['Battery replacement required'],
     safetyWarnings: ['Handle carefully - may leak'],
-    estimatedCost: 'KES 50,000 - 200,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // FULLRIVER BATTERY FAULT CODES (10+ codes)
@@ -3335,7 +3338,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Overcharging', 'Short circuit', 'Internal damage'],
     solutions: ['Stop charging immediately', 'Allow cooling', 'Replace battery'],
     safetyWarnings: ['Fire hazard - have extinguisher ready'],
-    estimatedCost: 'KES 30,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // DISCOVER BATTERY FAULT CODES (10+ codes)
@@ -3349,7 +3352,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Age', 'Cycling wear', 'Improper charging'],
     solutions: ['Capacity test', 'Consider replacement', 'Check charging profile'],
     safetyWarnings: ['Reduced backup time'],
-    estimatedCost: 'KES 40,000 - 180,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // LG CHEM BATTERY FAULT CODES (15+ codes)
@@ -3363,7 +3366,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Overcharging', 'BMS fault', 'Charger issue'],
     solutions: ['Stop charging', 'Check system settings', 'Contact LG service'],
     safetyWarnings: ['Fire risk - do not ignore'],
-    estimatedCost: 'KES 50,000 - 400,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'LGC-02',
@@ -3375,7 +3378,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Deep discharge', 'Cell failure'],
     solutions: ['Charge carefully', 'Monitor recovery', 'Service if needed'],
     safetyWarnings: ['May not recover'],
-    estimatedCost: 'KES 30,000 - 500,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // TESLA POWERWALL FAULT CODES (15+ codes)
@@ -3389,7 +3392,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Network issue', 'Gateway fault', 'WiFi problem'],
     solutions: ['Check internet connection', 'Restart Gateway', 'Contact Tesla'],
     safetyWarnings: ['Backup may not function correctly'],
-    estimatedCost: 'KES 20,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'TSL-02',
@@ -3401,7 +3404,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Cell fault', 'BMS issue', 'Temperature problem'],
     solutions: ['Contact Tesla service', 'Do not attempt repair'],
     safetyWarnings: ['Tesla certified service only'],
-    estimatedCost: 'KES 100,000 - 500,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // SHOTO BATTERY FAULT CODES (10+ codes)
@@ -3415,7 +3418,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Overcurrent', 'Overvoltage', 'Temperature'],
     solutions: ['Identify trigger cause', 'Reset BMS', 'Fix underlying issue'],
     safetyWarnings: ['Don\'t bypass protection'],
-    estimatedCost: 'KES 10,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // NARADA BATTERY FAULT CODES (10+ codes)
@@ -3429,7 +3432,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Cable fault', 'Protocol error', 'BMS fault'],
     solutions: ['Check cables', 'Verify settings', 'Restart system'],
     safetyWarnings: ['System unprotected without BMS'],
-    estimatedCost: 'KES 8,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // GOODWE LYNX BATTERY FAULT CODES (10+ codes)
@@ -3443,7 +3446,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Voltage mismatch', 'Communication fault', 'SOC difference'],
     solutions: ['Balance SOC before connecting', 'Check parallel cables', 'Verify settings'],
     safetyWarnings: ['Don\'t connect mismatched batteries'],
-    estimatedCost: 'KES 15,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // AMARON BATTERY FAULT CODES (10+ codes)
@@ -3457,7 +3460,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Acid fumes', 'Loose connection', 'Overcharging'],
     solutions: ['Clean with baking soda solution', 'Apply terminal grease', 'Tighten connections'],
     safetyWarnings: ['Wear gloves and eye protection'],
-    estimatedCost: 'KES 2,000 - 10,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // SF SONIC BATTERY FAULT CODES (10+ codes)
@@ -3471,7 +3474,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Plate damage', 'Sediment buildup', 'Manufacturing defect'],
     solutions: ['Replace battery immediately'],
     safetyWarnings: ['Fire risk - disconnect immediately'],
-    estimatedCost: 'KES 20,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // ROCKET BATTERY FAULT CODES (10+ codes)
@@ -3485,7 +3488,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Overcharging', 'Internal short', 'Age'],
     solutions: ['Stop using immediately', 'Replace battery'],
     safetyWarnings: ['Risk of rupture - handle carefully'],
-    estimatedCost: 'KES 25,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // VISION BATTERY FAULT CODES (10+ codes)
@@ -3499,7 +3502,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Overcharging', 'High temperature', 'Age'],
     solutions: ['Replace battery - cannot be restored'],
     safetyWarnings: ['Do not attempt to add water'],
-    estimatedCost: 'KES 30,000 - 120,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // LEOCH BATTERY FAULT CODES (10+ codes)
@@ -3513,7 +3516,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Age', 'Cycling', 'Temperature abuse'],
     solutions: ['Capacity test', 'Replace if below 80%'],
     safetyWarnings: ['Reduced backup time'],
-    estimatedCost: 'KES 20,000 - 90,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // LUMINOUS RED CHARGE FAULT CODES (10+ codes)
@@ -3527,7 +3530,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Overcharging', 'High temperature', 'No maintenance'],
     solutions: ['Add distilled water', 'Check charging voltage'],
     safetyWarnings: ['Only use distilled water'],
-    estimatedCost: 'KES 3,000 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // HOPPECKE BATTERY FAULT CODES (10+ codes)
@@ -3541,7 +3544,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Chronic partial charging', 'No equalization'],
     solutions: ['Perform equalization charge', 'Stir electrolyte (flooded only)'],
     safetyWarnings: ['Ventilate during equalization'],
-    estimatedCost: 'KES 5,000 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // BAE BATTERY FAULT CODES (10+ codes)
@@ -3555,7 +3558,7 @@ export const BATTERY_FAULT_CODES: BatteryFaultCode[] = [
     causes: ['Cell degradation', 'Connection issue', 'Contamination'],
     solutions: ['Check pilot cell condition', 'Clean connections', 'Consider replacement'],
     safetyWarnings: ['Monitor closely'],
-    estimatedCost: 'KES 30,000 - 150,000'
+    estimatedCost: 'Quoted before work starts'
   }
 ];
 
@@ -3610,7 +3613,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'Touch test (CAUTION - can be very hot)',
       'Compare string currents'
     ],
-    estimatedCost: 'KES 15,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-02',
@@ -3636,7 +3639,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'Reduced string current compared to others',
       'Visual inspection in strong backlight (sometimes visible)'
     ],
-    estimatedCost: 'KES 20,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-03',
@@ -3661,7 +3664,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'EL testing shows affected cells as darker',
       'I-V curve testing'
     ],
-    estimatedCost: 'KES 25,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-04',
@@ -3686,7 +3689,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'Moisture visible under glass',
       'Reduced output'
     ],
-    estimatedCost: 'KES 20,000 - 55,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-05',
@@ -3712,7 +3715,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'No output from panel',
       'Charring or melting visible'
     ],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-06',
@@ -3736,7 +3739,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'Panel output lower than expected',
       'Diode test with multimeter'
     ],
-    estimatedCost: 'KES 5,000 - 40,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-07',
@@ -3759,7 +3762,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'Visual inspection',
       'Often visible after a few years of operation'
     ],
-    estimatedCost: 'KES 0 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-08',
@@ -3784,7 +3787,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'Lower than expected output',
       'Monitoring system shows gradual decline'
     ],
-    estimatedCost: 'KES 2,000 - 20,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-09',
@@ -3808,7 +3811,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'Visual - obvious glass damage',
       'May still produce some power but unsafe'
     ],
-    estimatedCost: 'KES 20,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-10',
@@ -3833,7 +3836,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'White aluminum oxide powder visible',
       'Pitting of frame surface'
     ],
-    estimatedCost: 'KES 5,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-11',
@@ -3855,7 +3858,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
       'Compare initial output to stabilized output',
       'Should stabilize within first week'
     ],
-    estimatedCost: 'KES 0 (normal behavior)'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-12',
@@ -3866,7 +3869,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Mixing panel types or ages in string', 'One panel in string is shaded or faulty', 'Manufacturing variations between panels', 'Different degradation rates'],
     solutions: ['Use matched panels in strings', 'Use power optimizers or microinverters', 'Identify and replace underperforming panel', 'Reconfigure strings if needed'],
     detectionMethods: ['Compare string currents', 'Monitoring shows one string lower than others', 'I-V curve testing'],
-    estimatedCost: 'KES 10,000 - 80,000'
+    estimatedCost: 'Quoted before work starts'
   },
 
   // Additional Panel Fault Codes (100+ more)
@@ -3879,7 +3882,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['UV degradation', 'Poor quality material', 'Age', 'Thermal stress'],
     solutions: ['Monitor for progression', 'Replace panel if moisture entering', 'Warranty claim if applicable'],
     detectionMethods: ['Visual inspection of rear', 'Yellowing or cracking visible'],
-    estimatedCost: 'KES 20,000 - 55,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-14',
@@ -3890,7 +3893,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['UV exposure over time', 'Poor quality EVA', 'High operating temperature'],
     solutions: ['Monitor output decline', 'Replace if significant loss', 'Warranty claim'],
     detectionMethods: ['Visual - yellow/brown tint visible', 'Reduced output over time'],
-    estimatedCost: 'KES 20,000 - 55,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-15',
@@ -3901,7 +3904,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Thermal cycling fatigue', 'Manufacturing defect', 'Poor soldering'],
     solutions: ['Cannot be repaired in field', 'Replace panel'],
     detectionMethods: ['EL imaging shows dark cells', 'Hot spots at ribbon locations', 'Reduced output'],
-    estimatedCost: 'KES 25,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-16',
@@ -3912,7 +3915,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Cell technology characteristic', 'High temperature operation', 'Light exposure'],
     solutions: ['Monitor long-term performance', 'May partially recover', 'Warranty claim if exceeds guarantee'],
     detectionMethods: ['Performance ratio decline over months', 'I-V curve testing'],
-    estimatedCost: 'KES 0 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-17',
@@ -3923,7 +3926,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Bird droppings (acidic)', 'Nesting damage', 'Cable chewing by rodents'],
     solutions: ['Clean droppings promptly', 'Install bird deterrents', 'Protect cables with conduit', 'Repair or replace damaged panels'],
     detectionMethods: ['Visual inspection', 'Monitoring for sudden drops'],
-    estimatedCost: 'KES 5,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-18',
@@ -3934,7 +3937,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Loose connection', 'Mixed connector brands', 'Corrosion', 'Exceeded current rating'],
     solutions: ['Replace burnt connectors immediately', 'Check all connectors', 'Use same brand throughout'],
     detectionMethods: ['Visual - melted or discolored plastic', 'Burning smell', 'Thermal imaging'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-19',
@@ -3945,7 +3948,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Different panel counts', 'Mixed panel types', 'Panel fault in one string'],
     solutions: ['Verify string configurations', 'Test individual panels', 'Reconfigure if needed'],
     detectionMethods: ['Measure each string Voc', 'Compare MPPT inputs'],
-    estimatedCost: 'KES 10,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-20',
@@ -3956,7 +3959,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Over-tightened clamps', 'Frame bending', 'Drilling into frame'],
     solutions: ['Reposition clamps', 'Use proper mounting hardware', 'Replace if structural damage'],
     detectionMethods: ['Visual inspection of frame and mounting points'],
-    estimatedCost: 'KES 5,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-21',
@@ -3967,7 +3970,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Mounting too close to roof', 'Dark/non-reflective surface below', 'Debris accumulation'],
     solutions: ['Increase mounting height', 'Use reflective surface below', 'Clean rear regularly'],
     detectionMethods: ['Compare to expected bifacial gain', 'Visual inspection'],
-    estimatedCost: 'KES 5,000 - 30,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-22',
@@ -3978,7 +3981,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Manufacturing defect', 'Material degradation'],
     solutions: ['Monitor performance', 'Warranty claim if significant'],
     detectionMethods: ['EL imaging', 'Performance testing'],
-    estimatedCost: 'KES 15,000 - 45,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-23',
@@ -3989,7 +3992,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Chronic shading damage', 'Overvoltage', 'Manufacturing defect'],
     solutions: ['Replace diode if accessible', 'Replace panel if sealed'],
     detectionMethods: ['Panel output lower than expected', 'One-third of panel not producing'],
-    estimatedCost: 'KES 5,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-24',
@@ -4000,7 +4003,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Diode failure', 'Connection issue'],
     solutions: ['Replace diode', 'Risk of hot spots without protection'],
     detectionMethods: ['Hot spots when partially shaded', 'Panel fails under partial shade'],
-    estimatedCost: 'KES 5,000 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-25',
@@ -4011,7 +4014,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Age', 'Poor quality seal', 'UV degradation'],
     solutions: ['Replace panel', 'Cannot be repaired effectively'],
     detectionMethods: ['Moisture visible at edges', 'Corrosion starting from edges'],
-    estimatedCost: 'KES 20,000 - 55,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-26',
@@ -4022,7 +4025,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Moisture ingress', 'Poor quality materials', 'Marine environment'],
     solutions: ['Replace panel', 'Warranty claim if applicable'],
     detectionMethods: ['EL imaging shows dark patterns', 'Visual through glass in severe cases'],
-    estimatedCost: 'KES 25,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-27',
@@ -4033,7 +4036,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Series resistance increase', 'Shunt resistance decrease', 'Cell degradation'],
     solutions: ['I-V curve testing', 'Replace if significant', 'Monitor trend'],
     detectionMethods: ['I-V curve analysis', 'Performance ratio decline'],
-    estimatedCost: 'KES 20,000 - 55,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-28',
@@ -4044,7 +4047,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['High current damage', 'Poor soldering', 'Material degradation'],
     solutions: ['Monitor for progression', 'May indicate future failure'],
     detectionMethods: ['Visual inspection', 'EL imaging'],
-    estimatedCost: 'KES 0 - 50,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-29',
@@ -4055,7 +4058,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Manufacturing defect', 'Lamination process issue'],
     solutions: ['Monitor for growth', 'Warranty claim', 'Replace if spreads'],
     detectionMethods: ['Visual - bubble visible under glass'],
-    estimatedCost: 'KES 20,000 - 55,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-30',
@@ -4066,7 +4069,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Corrosion', 'Loose connection', 'Missing ground lug'],
     solutions: ['Clean and tighten ground connection', 'Install ground lug if missing', 'Check all panel grounds'],
     detectionMethods: ['Continuity test to earth', 'Visual inspection of ground points'],
-    estimatedCost: 'KES 3,000 - 15,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-31',
@@ -4077,7 +4080,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['UV exposure', 'Weather', 'Poor quality label'],
     solutions: ['Document panel data elsewhere', 'Take photos of nameplates', 'Create system documentation'],
     detectionMethods: ['Visual inspection'],
-    estimatedCost: 'KES 0 - 5,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-32',
@@ -4088,7 +4091,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Rodent chewing', 'UV degradation', 'Improper installation', 'Rubbing against sharp edges'],
     solutions: ['Replace damaged cables', 'Protect with conduit', 'Use cable clips'],
     detectionMethods: ['Visual inspection of cable runs', 'Insulation testing'],
-    estimatedCost: 'KES 5,000 - 25,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-33',
@@ -4099,7 +4102,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Cell failure', 'Interconnect break', 'Bypass diode short'],
     solutions: ['Test bypass diodes', 'Check for cell damage', 'Replace panel if damaged'],
     detectionMethods: ['Voc measurement', 'Compare to datasheet'],
-    estimatedCost: 'KES 20,000 - 55,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-34',
@@ -4110,7 +4113,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Soiling', 'Cell degradation', 'Shading', 'Interconnect issues'],
     solutions: ['Clean panel first', 'Test in full sun', 'Compare with adjacent panels'],
     detectionMethods: ['Isc measurement', 'Compare to datasheet'],
-    estimatedCost: 'KES 10,000 - 55,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-35',
@@ -4121,7 +4124,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Parallel strings with voltage mismatch', 'Missing blocking diode', 'Faulty panel in parallel string'],
     solutions: ['Install blocking diodes', 'Match string voltages', 'Replace damaged panel'],
     detectionMethods: ['Hot spots in affected cells', 'EL imaging'],
-    estimatedCost: 'KES 15,000 - 60,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-36',
@@ -4132,7 +4135,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Quality control issue', 'Material defect', 'Process error'],
     solutions: ['Document with photos', 'Submit warranty claim', 'Replace panel'],
     detectionMethods: ['Visual anomalies', 'Performance testing', 'EL imaging'],
-    estimatedCost: 'KES 0 (warranty) - 55,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-37',
@@ -4143,7 +4146,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['High winds', 'Hail', 'Flying debris', 'Inadequate mounting'],
     solutions: ['Safety first - isolate system', 'Insurance claim', 'Replace damaged panels', 'Review mounting'],
     detectionMethods: ['Visual inspection after storm'],
-    estimatedCost: 'KES 25,000 - 200,000+'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-38',
@@ -4154,7 +4157,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Theft', 'Vandalism', 'Inadequate security'],
     solutions: ['Police report', 'Insurance claim', 'Install security measures', 'Replace panels'],
     detectionMethods: ['Visual - panels missing or damaged'],
-    estimatedCost: 'KES 50,000 - 500,000+'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-39',
@@ -4165,7 +4168,7 @@ export const PANEL_FAULT_CODES: PanelFaultCode[] = [
     causes: ['Wrong orientation', 'Incorrect tilt', 'Self-shading', 'Poor cable management'],
     solutions: ['Correct orientation/tilt', 'Remove shading', 'Improve cable routing'],
     detectionMethods: ['Site survey', 'Performance analysis'],
-    estimatedCost: 'KES 10,000 - 100,000'
+    estimatedCost: 'Quoted before work starts'
   },
   {
     code: 'PNL-40',

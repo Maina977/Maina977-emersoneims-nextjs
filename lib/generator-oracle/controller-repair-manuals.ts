@@ -1,3 +1,6 @@
+// Site truth audit 2026-12-06 (batch 12): repair, part and service cost bands in this file had no source and
+// conflicted with the owner's policy (2026-12-06: cost and turnaround are confirmed before work starts). Replaced by
+// that statement; part prices by 'On quotation'.
 /**
  * ═══════════════════════════════════════════════════════════════════════════════
  * INDEPENDENT CONTROLLER REFERENCE DATABASE
@@ -558,12 +561,12 @@ const DSE_MANUAL: ControllerManual = {
     },
   ],
   spareParts: [
-    { partNumber: 'DSE7320', description: 'Complete DSE7320 Controller', price: 'KES 165,000', availability: 'in-stock' },
-    { partNumber: 'DSE855', description: 'USB to Ethernet communications device', price: 'KES 45,000', availability: 'in-stock' },
-    { partNumber: 'DSE890', description: 'Remote communications gateway', price: 'KES 78,000', availability: 'order', leadTime: '2 weeks' },
-    { partNumber: '016-145', description: 'USB Programming Cable', price: 'KES 5,500', availability: 'in-stock' },
-    { partNumber: '016-156', description: 'Expansion Cable 2m', price: 'KES 3,800', availability: 'in-stock' },
-    { partNumber: 'DSE-GASKET', description: 'Front Panel Gasket', price: 'KES 2,200', availability: 'in-stock' },
+    { partNumber: 'DSE7320', description: 'Complete DSE7320 Controller', price: 'On quotation', availability: 'order' },
+    { partNumber: 'DSE855', description: 'USB to Ethernet communications device', price: 'On quotation', availability: 'order' },
+    { partNumber: 'DSE890', description: 'Remote communications gateway', price: 'On quotation', availability: 'order', leadTime: '2 weeks' },
+    { partNumber: '016-145', description: 'USB Programming Cable', price: 'On quotation', availability: 'order' },
+    { partNumber: '016-156', description: 'Expansion Cable 2m', price: 'On quotation', availability: 'order' },
+    { partNumber: 'DSE-GASKET', description: 'Front Panel Gasket', price: 'On quotation', availability: 'order' },
   ],
   safetyWarnings: [
     'Always disconnect battery before working on controller wiring',
@@ -866,9 +869,9 @@ const COMAP_MANUAL: ControllerManual = {
     },
   ],
   spareParts: [
-    { partNumber: 'IG-NT', description: 'InteliGen NT Controller', price: 'KES 185,000', availability: 'in-stock' },
-    { partNumber: 'IL-NT', description: 'InteliLite NT Controller', price: 'KES 95,000', availability: 'in-stock' },
-    { partNumber: 'USB-CBL', description: 'USB Programming Cable', price: 'KES 4,500', availability: 'in-stock' },
+    { partNumber: 'IG-NT', description: 'InteliGen NT Controller', price: 'On quotation', availability: 'order' },
+    { partNumber: 'IL-NT', description: 'InteliLite NT Controller', price: 'On quotation', availability: 'order' },
+    { partNumber: 'USB-CBL', description: 'USB Programming Cable', price: 'On quotation', availability: 'order' },
   ],
   safetyWarnings: [
     'Always backup configuration before changes',
@@ -1146,7 +1149,7 @@ const WOODWARD_MANUAL: ControllerManual = {
   ],
   troubleshootingGuide: [],
   spareParts: [
-    { partNumber: 'EY3200', description: 'easYgen-3200 Controller', price: 'KES 245,000', availability: 'in-stock' },
+    { partNumber: 'EY3200', description: 'easYgen-3200 Controller', price: 'On quotation', availability: 'order' },
   ],
   safetyWarnings: ['Always use proper grounding', 'Follow EMC installation guidelines'],
   toolsRequired: ['Woodward ToolKit software', 'USB cable', 'Multimeter'],
@@ -1391,8 +1394,8 @@ const SMARTGEN_MANUAL: ControllerManual = {
   ],
   troubleshootingGuide: [],
   spareParts: [
-    { partNumber: 'HGM6320', description: 'HGM6320 Controller', price: 'KES 28,000', availability: 'in-stock' },
-    { partNumber: 'HGM7220', description: 'HGM7220 Controller', price: 'KES 45,000', availability: 'in-stock' },
+    { partNumber: 'HGM6320', description: 'HGM6320 Controller', price: 'On quotation', availability: 'order' },
+    { partNumber: 'HGM7220', description: 'HGM7220 Controller', price: 'On quotation', availability: 'order' },
   ],
   safetyWarnings: ['Verify power supply voltage before connection'],
   toolsRequired: ['SmartGen PC software', 'USB cable', 'Multimeter'],
@@ -1616,7 +1619,7 @@ const POWERWIZARD_MANUAL: ControllerManual = {
   ],
   troubleshootingGuide: [],
   spareParts: [
-    { partNumber: '309-0763', description: 'PowerWizard 1.0 Module', price: 'KES 185,000', availability: 'order', leadTime: '3-4 weeks' },
+    { partNumber: '309-0763', description: 'PowerWizard 1.0 Module', price: 'On quotation', availability: 'order', leadTime: '3-4 weeks' },
   ],
   safetyWarnings: ['Only Cat-qualified technicians should configure', 'Use genuine Cat parts'],
   toolsRequired: ['Cat Electronic Technician (ET) software', 'Cat comm adapter III'],
@@ -1844,11 +1847,11 @@ const DATAKOM_MANUAL: ControllerManual = {
   ],
   troubleshootingGuide: [],
   spareParts: [
-    { partNumber: 'DKG-509', description: 'DKG-509 Controller', price: 'KES 65,000', availability: 'in-stock' },
-    { partNumber: 'D-500', description: 'D-500 Controller', price: 'KES 85,000', availability: 'in-stock' },
-    { partNumber: 'DKG-LCD', description: 'LCD Display Module', price: 'KES 12,000', availability: 'order', leadTime: '2 weeks' },
-    { partNumber: 'DKG-KEYPAD', description: 'Membrane Keypad Assembly', price: 'KES 8,000', availability: 'order', leadTime: '2 weeks' },
-    { partNumber: 'DKG-RELAY', description: 'Output Relay Set (4pcs)', price: 'KES 3,500', availability: 'in-stock' },
+    { partNumber: 'DKG-509', description: 'DKG-509 Controller', price: 'On quotation', availability: 'order' },
+    { partNumber: 'D-500', description: 'D-500 Controller', price: 'On quotation', availability: 'order' },
+    { partNumber: 'DKG-LCD', description: 'LCD Display Module', price: 'On quotation', availability: 'order', leadTime: '2 weeks' },
+    { partNumber: 'DKG-KEYPAD', description: 'Membrane Keypad Assembly', price: 'On quotation', availability: 'order', leadTime: '2 weeks' },
+    { partNumber: 'DKG-RELAY', description: 'Output Relay Set (4pcs)', price: 'On quotation', availability: 'order' },
   ],
   safetyWarnings: ['Verify voltage before connection', 'Use ESD protection when handling', 'Disconnect power before opening enclosure', 'Relay outputs may carry dangerous voltages'],
   toolsRequired: ['Datakom Rainbow software', 'USB cable', 'Phillips screwdriver set', 'Multimeter', 'ESD wrist strap'],
@@ -2057,9 +2060,9 @@ const LOVATO_MANUAL: ControllerManual = {
   ],
   troubleshootingGuide: [],
   spareParts: [
-    { partNumber: 'RGK800', description: 'RGK800 Controller', price: 'KES 95,000', availability: 'in-stock' },
-    { partNumber: 'RGK-LCD', description: 'LCD Touchscreen Assembly', price: 'KES 25,000', availability: 'order', leadTime: '3 weeks' },
-    { partNumber: 'RGK-BAT', description: 'RTC Backup Battery', price: 'KES 500', availability: 'in-stock' },
+    { partNumber: 'RGK800', description: 'RGK800 Controller', price: 'On quotation', availability: 'order' },
+    { partNumber: 'RGK-LCD', description: 'LCD Touchscreen Assembly', price: 'On quotation', availability: 'order', leadTime: '3 weeks' },
+    { partNumber: 'RGK-BAT', description: 'RTC Backup Battery', price: 'On quotation', availability: 'order' },
   ],
   safetyWarnings: ['Use proper grounding', 'ESD protection required', 'Back up configuration before repairs'],
   toolsRequired: ['Synergy software', 'USB cable', 'Multimeter', 'CR2032 battery'],
@@ -2275,10 +2278,10 @@ const SIEMENS_MANUAL: ControllerManual = {
   ],
   troubleshootingGuide: [],
   spareParts: [
-    { partNumber: 'SICAM-MIC', description: 'SICAM MIC Controller', price: 'KES 350,000', availability: 'order', leadTime: '6-8 weeks' },
-    { partNumber: 'SICAM-PS', description: 'Power Supply Module', price: 'KES 45,000', availability: 'order', leadTime: '4 weeks' },
-    { partNumber: 'SICAM-IO16', description: 'Digital I/O Module 16ch', price: 'KES 85,000', availability: 'order', leadTime: '4 weeks' },
-    { partNumber: 'SICAM-HMI', description: 'Touchscreen HMI Module', price: 'KES 120,000', availability: 'order', leadTime: '6 weeks' },
+    { partNumber: 'SICAM-MIC', description: 'SICAM MIC Controller', price: 'On quotation', availability: 'order', leadTime: '6-8 weeks' },
+    { partNumber: 'SICAM-PS', description: 'Power Supply Module', price: 'On quotation', availability: 'order', leadTime: '4 weeks' },
+    { partNumber: 'SICAM-IO16', description: 'Digital I/O Module 16ch', price: 'On quotation', availability: 'order', leadTime: '4 weeks' },
+    { partNumber: 'SICAM-HMI', description: 'Touchscreen HMI Module', price: 'On quotation', availability: 'order', leadTime: '6 weeks' },
   ],
   safetyWarnings: ['Siemens qualified technicians only', 'Follow IEC safety standards', 'Use proper lockout/tagout procedures'],
   toolsRequired: ['DIGSI software', 'Siemens programming cable', 'Multimeter', 'Oscilloscope', 'ESD protection kit'],
@@ -2455,11 +2458,11 @@ const ENKO_MANUAL: ControllerManual = {
   ],
   troubleshootingGuide: [],
   spareParts: [
-    { partNumber: 'EK3000', description: 'EK3000 Controller', price: 'KES 18,000', availability: 'in-stock' },
-    { partNumber: 'EK-LCD', description: 'LCD Display Module', price: 'KES 3,500', availability: 'in-stock' },
-    { partNumber: 'EK-KEYPAD', description: 'Membrane Keypad', price: 'KES 2,000', availability: 'in-stock' },
-    { partNumber: 'EK-RELAY', description: 'Output Relay Set (4pcs)', price: 'KES 1,500', availability: 'in-stock' },
-    { partNumber: 'EK-CABLE', description: 'RS232 Programming Cable', price: 'KES 800', availability: 'in-stock' },
+    { partNumber: 'EK3000', description: 'EK3000 Controller', price: 'On quotation', availability: 'order' },
+    { partNumber: 'EK-LCD', description: 'LCD Display Module', price: 'On quotation', availability: 'order' },
+    { partNumber: 'EK-KEYPAD', description: 'Membrane Keypad', price: 'On quotation', availability: 'order' },
+    { partNumber: 'EK-RELAY', description: 'Output Relay Set (4pcs)', price: 'On quotation', availability: 'order' },
+    { partNumber: 'EK-CABLE', description: 'RS232 Programming Cable', price: 'On quotation', availability: 'order' },
   ],
   safetyWarnings: ['Basic safety precautions', 'Disconnect battery before repairs', 'Verify wiring before power-on'],
   toolsRequired: ['Enko software', 'RS232 cable', 'Multimeter', 'Basic hand tools'],
@@ -2741,12 +2744,12 @@ const VODIA_MANUAL: ControllerManual = {
     { problem: 'Software crash during diagnosis', possibleCauses: ['Database corrupt', 'Low PC memory', 'Driver conflict'], diagnosticSteps: ['Restart VODIA', 'Check available RAM', 'Update drivers'], solutions: ['Reinstall VODIA', 'Close other programs', 'Update USB drivers'] },
   ],
   spareParts: [
-    { partNumber: 'VOE88890300', description: 'VODIA5 Diagnostic Interface', price: 'KES 185,000', availability: 'order', leadTime: '2-3 weeks' },
-    { partNumber: 'VOE88890315', description: 'VODIA6 Wireless Interface', price: 'KES 225,000', availability: 'order', leadTime: '2-3 weeks' },
-    { partNumber: 'VOE88890020', description: '9-Pin Diagnostic Cable', price: 'KES 12,500', availability: 'in-stock' },
-    { partNumber: 'VOE88890025', description: 'USB Extension Cable 5m', price: 'KES 3,500', availability: 'in-stock' },
-    { partNumber: 'VOE88890100', description: 'VODIA Annual License Renewal', price: 'KES 65,000', availability: 'order', leadTime: 'Immediate activation' },
-    { partNumber: 'VOE88890050', description: 'K-Line Adapter Cable', price: 'KES 8,500', availability: 'in-stock' },
+    { partNumber: 'VOE88890300', description: 'VODIA5 Diagnostic Interface', price: 'On quotation', availability: 'order', leadTime: '2-3 weeks' },
+    { partNumber: 'VOE88890315', description: 'VODIA6 Wireless Interface', price: 'On quotation', availability: 'order', leadTime: '2-3 weeks' },
+    { partNumber: 'VOE88890020', description: '9-Pin Diagnostic Cable', price: 'On quotation', availability: 'order' },
+    { partNumber: 'VOE88890025', description: 'USB Extension Cable 5m', price: 'On quotation', availability: 'order' },
+    { partNumber: 'VOE88890100', description: 'VODIA Annual License Renewal', price: 'On quotation', availability: 'order', leadTime: 'Immediate activation' },
+    { partNumber: 'VOE88890050', description: 'K-Line Adapter Cable', price: 'On quotation', availability: 'order' },
   ],
   safetyWarnings: [
     'Never interrupt ECU software update - may cause permanent ECU damage',

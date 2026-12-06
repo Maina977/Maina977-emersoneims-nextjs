@@ -156,9 +156,9 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'Failed controller (internal fault)', probability: 3 }
       ],
       partsNeeded: [
-        { name: 'Main Fuse 30A', partNumber: 'MIDI-30A', estimated: 'KES 500-800' },
-        { name: 'Battery Cable 2.5mm²', partNumber: 'BAT-CABLE-25', estimated: 'KES 300/m' },
-        { name: 'Battery Terminal Clamp', partNumber: 'BAT-TERM-UNI', estimated: 'KES 400-600' }
+        { name: 'Main Fuse 30A', partNumber: 'MIDI-30A', estimated: 'On quotation' },
+        { name: 'Battery Cable 2.5mm²', partNumber: 'BAT-CABLE-25', estimated: 'On quotation' },
+        { name: 'Battery Terminal Clamp', partNumber: 'BAT-TERM-UNI', estimated: 'On quotation' }
       ]
     },
     {
@@ -232,9 +232,9 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'Excessive electrical load', probability: 5 }
       ],
       partsNeeded: [
-        { name: 'Battery (as specified)', partNumber: 'Engine-specific', estimated: 'KES 15,000-35,000' },
-        { name: 'Battery Terminals', partNumber: 'BAT-TERM-HD', estimated: 'KES 800-1,200' },
-        { name: 'Alternator Belt', partNumber: 'Engine-specific', estimated: 'KES 2,000-5,000' }
+        { name: 'Battery (as specified)', partNumber: 'Engine-specific', estimated: 'On quotation' },
+        { name: 'Battery Terminals', partNumber: 'BAT-TERM-HD', estimated: 'On quotation' },
+        { name: 'Alternator Belt', partNumber: 'Engine-specific', estimated: 'On quotation' }
       ]
     }
   ],
@@ -351,9 +351,9 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'E-Stop engaged', probability: 10 }
       ],
       partsNeeded: [
-        { name: 'Start Relay 30A', partNumber: 'RELAY-30A-12V', estimated: 'KES 1,500-2,500' },
-        { name: 'Starter Motor', partNumber: 'Engine-specific', estimated: 'KES 25,000-60,000' },
-        { name: 'Starter Solenoid', partNumber: 'Engine-specific', estimated: 'KES 5,000-12,000' }
+        { name: 'Start Relay 30A', partNumber: 'RELAY-30A-12V', estimated: 'On quotation' },
+        { name: 'Starter Motor', partNumber: 'Engine-specific', estimated: 'On quotation' },
+        { name: 'Starter Solenoid', partNumber: 'Engine-specific', estimated: 'On quotation' }
       ]
     },
     {
@@ -446,9 +446,9 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'Engine mechanical issue', probability: 8 }
       ],
       partsNeeded: [
-        { name: 'Battery', partNumber: 'Engine-specific', estimated: 'KES 15,000-35,000' },
-        { name: 'Battery Cables', partNumber: '16mm² Cable', estimated: 'KES 500/m' },
-        { name: 'Starter Motor', partNumber: 'Engine-specific', estimated: 'KES 25,000-60,000' }
+        { name: 'Battery', partNumber: 'Engine-specific', estimated: 'On quotation' },
+        { name: 'Battery Cables', partNumber: '16mm² Cable', estimated: 'On quotation' },
+        { name: 'Starter Motor', partNumber: 'Engine-specific', estimated: 'On quotation' }
       ]
     }
   ],
@@ -544,9 +544,9 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'Actual low oil pressure (pump/engine wear)', probability: 10 }
       ],
       partsNeeded: [
-        { name: 'Oil Pressure Sensor', partNumber: 'VDO 360-081-030-003', estimated: 'KES 4,000-7,000' },
-        { name: 'Oil Filter', partNumber: 'Engine-specific', estimated: 'KES 1,500-4,000' },
-        { name: 'Engine Oil 15W-40 5L', partNumber: 'Shell Rimula R4', estimated: 'KES 4,000-6,000' }
+        { name: 'Oil Pressure Sensor', partNumber: 'VDO 360-081-030-003', estimated: 'On quotation' },
+        { name: 'Oil Filter', partNumber: 'Engine-specific', estimated: 'On quotation' },
+        { name: 'Engine Oil 15W-40 5L', partNumber: 'Shell Rimula R4', estimated: 'On quotation' }
       ]
     },
     {
@@ -640,9 +640,9 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'Fan belt slip/failure', probability: 10 }
       ],
       partsNeeded: [
-        { name: 'Coolant Temperature Sensor', partNumber: 'Engine-specific NTC', estimated: 'KES 2,000-5,000' },
-        { name: 'Thermostat', partNumber: 'Engine-specific', estimated: 'KES 3,000-8,000' },
-        { name: 'Radiator Hose Set', partNumber: 'Engine-specific', estimated: 'KES 4,000-10,000' }
+        { name: 'Coolant Temperature Sensor', partNumber: 'Engine-specific NTC', estimated: 'On quotation' },
+        { name: 'Thermostat', partNumber: 'Engine-specific', estimated: 'On quotation' },
+        { name: 'Radiator Hose Set', partNumber: 'Engine-specific', estimated: 'On quotation' }
       ]
     },
     {
@@ -734,8 +734,8 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'Damaged sensor cable', probability: 10 }
       ],
       partsNeeded: [
-        { name: 'Magnetic Pickup Sensor', partNumber: 'MPU-5/8-18-UNF', estimated: 'KES 8,000-15,000' },
-        { name: 'Shielded Cable 0.75mm²', partNumber: '2C-SHIELD-075', estimated: 'KES 400/m' }
+        { name: 'Magnetic Pickup Sensor', partNumber: 'MPU-5/8-18-UNF', estimated: 'On quotation' },
+        { name: 'Shielded Cable 0.75mm²', partNumber: '2C-SHIELD-075', estimated: 'On quotation' }
       ]
     }
   ],
@@ -831,9 +831,9 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'Injection pump failure', probability: 5 }
       ],
       partsNeeded: [
-        { name: 'Fuel Filter', partNumber: 'Engine-specific', estimated: 'KES 1,500-4,000' },
-        { name: 'Fuel Solenoid', partNumber: 'Engine-specific', estimated: 'KES 8,000-20,000' },
-        { name: 'Fuel Lift Pump', partNumber: 'Engine-specific', estimated: 'KES 10,000-25,000' }
+        { name: 'Fuel Filter', partNumber: 'Engine-specific', estimated: 'On quotation' },
+        { name: 'Fuel Solenoid', partNumber: 'Engine-specific', estimated: 'On quotation' },
+        { name: 'Fuel Lift Pump', partNumber: 'Engine-specific', estimated: 'On quotation' }
       ]
     }
   ],
@@ -945,9 +945,9 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'Engine underspeed', probability: 5 }
       ],
       partsNeeded: [
-        { name: 'AVR (Automatic Voltage Regulator)', partNumber: 'Generator-specific', estimated: 'KES 15,000-45,000' },
-        { name: 'Brush Set', partNumber: 'Generator-specific', estimated: 'KES 5,000-12,000' },
-        { name: 'Voltage Sensing Fuses', partNumber: '2A Glass Fuse', estimated: 'KES 200-500' }
+        { name: 'AVR (Automatic Voltage Regulator)', partNumber: 'Generator-specific', estimated: 'On quotation' },
+        { name: 'Brush Set', partNumber: 'Generator-specific', estimated: 'On quotation' },
+        { name: 'Voltage Sensing Fuses', partNumber: '2A Glass Fuse', estimated: 'On quotation' }
       ]
     }
   ],
@@ -1038,8 +1038,8 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'Controller configuration error', probability: 10 }
       ],
       partsNeeded: [
-        { name: 'E-Stop Button Assembly', partNumber: 'E-STOP-MUSHROOM-NC', estimated: 'KES 2,000-5,000' },
-        { name: 'E-Stop Cable', partNumber: '2-CORE-1.0MM', estimated: 'KES 200/m' }
+        { name: 'E-Stop Button Assembly', partNumber: 'E-STOP-MUSHROOM-NC', estimated: 'On quotation' },
+        { name: 'E-Stop Cable', partNumber: '2-CORE-1.0MM', estimated: 'On quotation' }
       ]
     }
   ],
@@ -1134,8 +1134,8 @@ export const DIAGNOSTIC_TROUBLESHOOTING: { [circuitId: string]: DiagnosticFlow[]
         { cause: 'Ground potential difference', probability: 10 }
       ],
       partsNeeded: [
-        { name: 'CAN Termination Resistor', partNumber: '120-OHM-0.25W', estimated: 'KES 100-200' },
-        { name: 'CAN Bus Cable (Twisted Pair)', partNumber: 'CAN-2X0.5-SHLD', estimated: 'KES 300/m' }
+        { name: 'CAN Termination Resistor', partNumber: '120-OHM-0.25W', estimated: 'On quotation' },
+        { name: 'CAN Bus Cable (Twisted Pair)', partNumber: 'CAN-2X0.5-SHLD', estimated: 'On quotation' }
       ]
     }
   ]

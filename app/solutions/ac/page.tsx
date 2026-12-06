@@ -49,7 +49,7 @@ const AC_OVERVIEW = [
   },
   {
     title: "Preventive Maintenance: Maximizing Efficiency and Lifespan",
-    content: `Regular maintenance is essential for AC system performance, efficiency, and longevity. Dirty filters restrict airflow, reducing efficiency by 5-15% and potentially causing evaporator icing. Dirty coils insulate the heat transfer surface, forcing the system to work harder and consume more energy. Low refrigerant charge reduces capacity and efficiency while potentially damaging the compressor. Electrical connections loosen over time, causing heating and potential failure. A comprehensive maintenance program includes regular filter cleaning or replacement, coil cleaning, refrigerant pressure checks, electrical tightening and testing, condensate drain clearing, and overall system inspection. Maintenance frequency depends on usage and environment - dusty locations and 24/7 operations require more frequent attention.`
+    content: `Regular maintenance is essential for AC system performance, efficiency, and longevity. Dirty filters restrict airflow, reducing capacity and efficiency and potentially causing evaporator icing. Dirty coils insulate the heat transfer surface, forcing the system to work harder and consume more energy. Low refrigerant charge reduces capacity and efficiency while potentially damaging the compressor. Electrical connections loosen over time, causing heating and potential failure. A comprehensive maintenance program includes regular filter cleaning or replacement, coil cleaning, refrigerant pressure checks, electrical tightening and testing, condensate drain clearing, and overall system inspection. Maintenance frequency depends on usage and environment - dusty locations and 24/7 operations require more frequent attention.`
   },
   {
     title: "Common AC Problems and Prevention",
@@ -57,11 +57,11 @@ const AC_OVERVIEW = [
   },
   {
     title: "Energy Efficiency and Cost Savings",
-    content: `In Kenya's commercial environment, air conditioning often represents 40-60% of electricity costs. Improving AC efficiency directly impacts operational costs. Inverter technology can reduce energy consumption by 30-50% compared to fixed-speed systems. Proper sizing prevents energy waste from oversized systems. Regular maintenance maintains rated efficiency. Smart controls and programmable thermostats reduce runtime during unoccupied hours. In some applications, economizers can use cool outside air when available, reducing compressor runtime. For larger installations, building management systems (BMS) optimize HVAC operation based on occupancy, weather, and electricity tariffs. Our energy audit services can identify specific opportunities to reduce your cooling costs while maintaining comfort.`
+    content: `In offices, shops and hotels air conditioning is often one of the largest electricity loads, so its efficiency shows directly on the bill. Inverter units save most where the load varies, because they slow down instead of cycling on and off; compare units on their seasonal efficiency rating (SEER or CSPF), not the nameplate EER. Proper sizing prevents energy waste from oversized systems. Regular maintenance maintains rated efficiency. Smart controls and programmable thermostats reduce runtime during unoccupied hours. In some applications, economizers can use cool outside air when available, reducing compressor runtime. For larger installations, building management systems (BMS) optimize HVAC operation based on occupancy, weather, and electricity tariffs. Our energy audit services can identify specific opportunities to reduce your cooling costs while maintaining comfort.`
   },
   {
     title: "Our Comprehensive AC Services",
-    content: `Emerson Industrial Maintenance Services provides complete air conditioning solutions across Kenya and East Africa. Our services include system design and load calculations, supply of quality equipment from leading brands, professional installation with proper commissioning, preventive maintenance contracts, emergency repair services, refrigerant handling and recharging, compressor repairs and replacements, control system upgrades, and energy efficiency consulting. We service all AC types including split systems, cassettes, ducted systems, VRF/VRV, and chillers. Our technicians work across major brands including Daikin, LG, Samsung, Midea and Carrier. With fully equipped service vehicles and well-stocked spare parts inventory, we provide fast, reliable service to minimize your downtime.`
+    content: `Emerson Industrial Maintenance Services provides complete air conditioning solutions across Kenya and East Africa. Our services include system design and load calculations, supply of quality equipment from leading brands, professional installation with proper commissioning, preventive maintenance contracts, emergency repair services, refrigerant handling and recharging, compressor repairs and replacements, control system upgrades, and energy efficiency consulting. We service all AC types including split systems, cassettes, ducted systems, VRF/VRV, and chillers. Our technicians work across major brands including Daikin, LG, Samsung, Midea and Carrier. We confirm the cost and the turnaround time with you before any work starts.`
   }
 ];
 
@@ -76,7 +76,7 @@ const AC_TYPES = [
     advantages: ['Affordable', 'Easy installation', 'Individual control', 'Wide availability'],
     disadvantages: ['Limited coverage area', 'Wall space required', 'Visible indoor unit'],
     brands: ['Daikin', 'LG', 'Samsung', 'Midea', 'Hisense', 'TCL'],
-    priceRange: 'KES 35,000 - 180,000'
+    priceRange: 'On quotation'
   },
   {
     type: 'Cassette AC (Ceiling Mounted)',
@@ -87,7 +87,7 @@ const AC_TYPES = [
     advantages: ['360° airflow', 'Aesthetically pleasing', 'Even distribution', 'Hidden in ceiling'],
     disadvantages: ['Requires ceiling void', 'Higher cost', 'Complex installation'],
     brands: ['Daikin', 'LG', 'Mitsubishi', 'Carrier', 'Trane'],
-    priceRange: 'KES 120,000 - 450,000'
+    priceRange: 'On quotation'
   },
   {
     type: 'Floor Standing / Console AC',
@@ -98,7 +98,7 @@ const AC_TYPES = [
     advantages: ['High capacity', 'No ceiling work', 'Easy maintenance', 'Powerful airflow'],
     disadvantages: ['Takes floor space', 'Visible unit', 'May require stands'],
     brands: ['LG', 'Samsung', 'Carrier', 'Daikin'],
-    priceRange: 'KES 150,000 - 400,000'
+    priceRange: 'On quotation'
   },
   {
     type: 'Ducted Split System',
@@ -109,7 +109,7 @@ const AC_TYPES = [
     advantages: ['Hidden system', 'Multiple rooms', 'Even temperature', 'Central control'],
     disadvantages: ['Requires ductwork', 'Higher cost', 'Complex design', 'Ceiling void needed'],
     brands: ['Daikin', 'Carrier', 'Trane', 'Mitsubishi'],
-    priceRange: 'KES 300,000 - 1,500,000+'
+    priceRange: 'On quotation'
   },
   {
     type: 'VRF/VRV Multi-Split System',
@@ -120,7 +120,7 @@ const AC_TYPES = [
     advantages: ['Individual zone control', 'Heat recovery option', 'High efficiency', 'Scalable'],
     disadvantages: ['High initial cost', 'Specialized installation', 'Complex controls'],
     brands: ['Daikin VRV', 'LG Multi-V', 'Mitsubishi City Multi', 'Toshiba'],
-    priceRange: 'KES 1,500,000 - 50,000,000+'
+    priceRange: 'On quotation'
   },
   {
     type: 'Air-Cooled Chiller',
@@ -131,7 +131,7 @@ const AC_TYPES = [
     advantages: ['Centralized', 'Very large capacity', 'Flexible distribution', 'BMS integration'],
     disadvantages: ['Very high cost', 'Requires plant room', 'Complex maintenance', 'Chilled water piping'],
     brands: ['Carrier', 'Trane', 'York', 'Daikin', 'Climaveneta'],
-    priceRange: 'KES 5,000,000 - 100,000,000+'
+    priceRange: 'On quotation'
   }
 ];
 
@@ -332,7 +332,9 @@ const BTU_SIZING = {
     { factor: 'Heat-generating equipment', adjustment: 'Calculate separately' },
     { factor: 'Server room / Data center', adjustment: '2-3x normal load' },
   ],
-  formula: 'BTU = Area (sq ft) × 25 × Adjustment Factors',
+  // Site truth audit 2026-12-06 (batch 12): the formula 'Area (sq ft) x 25' gave about 2.5x less than the table above
+  // (12 m2 = 129 sq ft x 25 = 3,200 BTU/h, table 9,000). Replaced by: table as a first guide, then a heat-load calculation.
+  formula: 'Start from the table, apply the adjustments, then confirm with a heat-load calculation',
   note: 'For precise commercial sizing, professional load calculation (Manual J/N) is recommended.',
 };
 
@@ -390,24 +392,24 @@ const FAULT_DATABASE = [
 
 // Pricing
 const AC_PRICING = [
-  { capacity: '9,000 BTU (0.75T)', type: 'Split Non-Inverter', brand: 'Entry', supplyPrice: 'KES 35,000 - 45,000', installPrice: 'KES 8,000 - 12,000', maintenance: 'KES 3,000/visit' },
-  { capacity: '12,000 BTU (1T)', type: 'Split Non-Inverter', brand: 'Entry', supplyPrice: 'KES 40,000 - 55,000', installPrice: 'KES 10,000 - 15,000', maintenance: 'KES 3,500/visit' },
-  { capacity: '12,000 BTU (1T)', type: 'Split Inverter', brand: 'Premium', supplyPrice: 'KES 65,000 - 95,000', installPrice: 'KES 10,000 - 15,000', maintenance: 'KES 4,000/visit' },
-  { capacity: '18,000 BTU (1.5T)', type: 'Split Inverter', brand: 'Premium', supplyPrice: 'KES 85,000 - 130,000', installPrice: 'KES 12,000 - 18,000', maintenance: 'KES 4,500/visit' },
-  { capacity: '24,000 BTU (2T)', type: 'Split Inverter', brand: 'Premium', supplyPrice: 'KES 110,000 - 170,000', installPrice: 'KES 15,000 - 22,000', maintenance: 'KES 5,000/visit' },
-  { capacity: '24,000 BTU (2T)', type: 'Cassette', brand: 'Standard', supplyPrice: 'KES 150,000 - 220,000', installPrice: 'KES 25,000 - 40,000', maintenance: 'KES 6,000/visit' },
-  { capacity: '36,000 BTU (3T)', type: 'Split Inverter', brand: 'Premium', supplyPrice: 'KES 160,000 - 250,000', installPrice: 'KES 20,000 - 30,000', maintenance: 'KES 6,000/visit' },
-  { capacity: '48,000 BTU (4T)', type: 'Cassette', brand: 'Standard', supplyPrice: 'KES 280,000 - 400,000', installPrice: 'KES 40,000 - 60,000', maintenance: 'KES 8,000/visit' },
-  { capacity: '60,000 BTU (5T)', type: 'Floor Standing', brand: 'Standard', supplyPrice: 'KES 300,000 - 450,000', installPrice: 'KES 35,000 - 50,000', maintenance: 'KES 8,000/visit' },
-  { capacity: 'Custom', type: 'Ducted System', brand: 'Premium', supplyPrice: 'KES 400,000 - 2,000,000', installPrice: 'KES 100,000 - 500,000', maintenance: 'Custom quote' },
-  { capacity: 'Custom', type: 'VRF System', brand: 'Premium', supplyPrice: 'KES 1,500,000+', installPrice: 'KES 500,000+', maintenance: 'AMC contract' },
+  { capacity: '9,000 BTU (0.75T)', type: 'Split Non-Inverter', brand: 'Entry', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'On quotation' },
+  { capacity: '12,000 BTU (1T)', type: 'Split Non-Inverter', brand: 'Entry', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'On quotation' },
+  { capacity: '12,000 BTU (1T)', type: 'Split Inverter', brand: 'Premium', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'On quotation' },
+  { capacity: '18,000 BTU (1.5T)', type: 'Split Inverter', brand: 'Premium', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'On quotation' },
+  { capacity: '24,000 BTU (2T)', type: 'Split Inverter', brand: 'Premium', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'On quotation' },
+  { capacity: '24,000 BTU (2T)', type: 'Cassette', brand: 'Standard', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'On quotation' },
+  { capacity: '36,000 BTU (3T)', type: 'Split Inverter', brand: 'Premium', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'On quotation' },
+  { capacity: '48,000 BTU (4T)', type: 'Cassette', brand: 'Standard', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'On quotation' },
+  { capacity: '60,000 BTU (5T)', type: 'Floor Standing', brand: 'Standard', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'On quotation' },
+  { capacity: 'Custom', type: 'Ducted System', brand: 'Premium', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'Custom quote' },
+  { capacity: 'Custom', type: 'VRF System', brand: 'Premium', supplyPrice: 'On quotation', installPrice: 'On quotation', maintenance: 'AMC contract' },
 ];
 
 // Warranty Info
 const WARRANTY_INFO = {
-  standard: { duration: '12 Months', coverage: ['Installation workmanship', 'Refrigerant leaks (installation related)', 'Electrical connections', 'Parts replaced during repair'], conditions: ['Professional installation', 'Regular maintenance', 'No unauthorized modifications'] },
-  equipment: { duration: '1-5 Years (Brand)', coverage: ['Compressor (typically 5 years)', 'Other components (1-2 years)', 'Manufacturing defects'], conditions: ['Authorized installer', 'Registration required', 'Proof of purchase'] },
-  extended: { duration: '24-36 Months', coverage: ['All standard coverage', 'Annual maintenance included', 'Priority response', 'Parts and labor'], conditions: ['AMC contract active', 'Regular scheduled service', 'Genuine parts only'] },
+  standard: { duration: '12 Months', coverage: ['Installation workmanship', 'Refrigerant leaks (installation related)', 'Electrical connections'], conditions: ['Professional installation', 'Regular maintenance', 'No unauthorized modifications'] },
+  equipment: { duration: 'Per Manufacturer', coverage: ['Terms set by the brand, often longer on the compressor', 'Manufacturing defects'], conditions: ['Authorized installer', 'Registration required', 'Proof of purchase'] },
+  extended: { duration: '6 Months', coverage: ['Repairs and service work', 'Parts we fit during the repair'], conditions: ['Work carried out by Emerson EiMS', 'Cost and turnaround confirmed before work starts'] },
   exclusions: ['Damage from voltage issues', 'Unauthorized repairs', 'Cosmetic damage', 'Acts of nature', 'Consumables (filters)', 'Improper use']
 };
 
@@ -578,7 +580,7 @@ export default function ACPage() {
 
           {activeTab === 'pricing' && (
             <motion.div key="pricing" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8">
-              <div className="text-center mb-12"><h2 className="text-3xl font-bold text-white mb-4">AC Pricing Guide</h2><p className="text-gray-400 max-w-3xl mx-auto">Estimated prices for AC supply, installation, and maintenance.</p></div>
+              <div className="text-center mb-12"><h2 className="text-3xl font-bold text-white mb-4">AC Pricing Guide</h2><p className="text-gray-400 max-w-3xl mx-auto">The common sizes and types we supply, install and maintain. Prices depend on the brand, the pipe run, the electrical work and access, so we quote each job in writing after a site survey.</p></div>
               <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left bg-gray-800/50"><th className="py-4 px-4 text-gray-400 rounded-tl-lg">Capacity</th><th className="py-4 px-4 text-gray-400">Type</th><th className="py-4 px-4 text-gray-400">Brand</th><th className="py-4 px-4 text-gray-400">Supply Price</th><th className="py-4 px-4 text-gray-400">Installation</th><th className="py-4 px-4 text-gray-400 rounded-tr-lg">Maintenance</th></tr></thead><tbody>{AC_PRICING.map((row, index) => (<tr key={index} className={`border-b border-white/10 ${index % 2 === 0 ? 'bg-gray-900/30' : ''}`}><td className="py-4 px-4 text-white font-bold">{row.capacity}</td><td className="py-4 px-4 text-cyan-400">{row.type}</td><td className="py-4 px-4 text-gray-300">{row.brand}</td><td className="py-4 px-4 text-green-400">{row.supplyPrice}</td><td className="py-4 px-4 text-amber-400">{row.installPrice}</td><td className="py-4 px-4 text-gray-400">{row.maintenance}</td></tr>))}</tbody></table></div>
             </motion.div>
           )}
@@ -589,7 +591,7 @@ export default function ACPage() {
               <div className="grid md:grid-cols-3 gap-6">
                 <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-indigo-500/30 p-8"><div className="text-center mb-6"><h3 className="text-xl font-bold text-indigo-400 mb-2">Installation Warranty</h3><p className="text-3xl font-bold text-white">{WARRANTY_INFO.standard.duration}</p></div><h4 className="text-gray-400 text-sm mb-3">Coverage:</h4><ul className="space-y-2">{WARRANTY_INFO.standard.coverage.map((item, i) => (<li key={i} className="flex items-center gap-2 text-gray-300 text-sm"><span className="text-green-400">✓</span>{item}</li>))}</ul></div>
                 <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-blue-500/30 p-8"><div className="text-center mb-6"><h3 className="text-xl font-bold text-blue-400 mb-2">Equipment Warranty</h3><p className="text-3xl font-bold text-white">{WARRANTY_INFO.equipment.duration}</p></div><h4 className="text-gray-400 text-sm mb-3">Coverage:</h4><ul className="space-y-2">{WARRANTY_INFO.equipment.coverage.map((item, i) => (<li key={i} className="flex items-center gap-2 text-gray-300 text-sm"><span className="text-green-400">✓</span>{item}</li>))}</ul></div>
-                <div className="bg-gradient-to-br from-emerald-900/30 to-teal-900/30 rounded-2xl border border-emerald-500/30 p-8"><div className="text-center mb-6"><span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs rounded-full">AMC</span><h3 className="text-xl font-bold text-emerald-400 mt-4 mb-2">Extended Coverage</h3><p className="text-3xl font-bold text-white">{WARRANTY_INFO.extended.duration}</p></div><h4 className="text-gray-400 text-sm mb-3">Coverage:</h4><ul className="space-y-2">{WARRANTY_INFO.extended.coverage.map((item, i) => (<li key={i} className="flex items-center gap-2 text-gray-300 text-sm"><span className="text-green-400">✓</span>{item}</li>))}</ul></div>
+                <div className="bg-gradient-to-br from-emerald-900/30 to-teal-900/30 rounded-2xl border border-emerald-500/30 p-8"><div className="text-center mb-6"><span className="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs rounded-full">Service</span><h3 className="text-xl font-bold text-emerald-400 mt-4 mb-2">Repairs &amp; Service Work</h3><p className="text-3xl font-bold text-white">{WARRANTY_INFO.extended.duration}</p></div><h4 className="text-gray-400 text-sm mb-3">Coverage:</h4><ul className="space-y-2">{WARRANTY_INFO.extended.coverage.map((item, i) => (<li key={i} className="flex items-center gap-2 text-gray-300 text-sm"><span className="text-green-400">✓</span>{item}</li>))}</ul></div>
               </div>
               <div className="bg-gradient-to-r from-red-900/20 to-orange-900/20 rounded-2xl p-8 border border-red-500/30"><h3 className="text-xl font-bold text-red-400 mb-4">Warranty Exclusions</h3><div className="grid md:grid-cols-2 gap-4">{WARRANTY_INFO.exclusions.map((item, i) => (<div key={i} className="flex items-center gap-2 text-gray-300 text-sm"><span className="text-red-400">✗</span>{item}</div>))}</div></div>
             </motion.div>

@@ -1,3 +1,6 @@
+// Site truth audit 2026-12-06 (batch 12): repair, part and service cost bands in this file had no source and
+// conflicted with the owner's policy (2026-12-06: cost and turnaround are confirmed before work starts). Replaced by
+// that statement; part prices by 'On quotation'.
 /**
  * COMPREHENSIVE SOLAR MAINTENANCE DATABASE
  * Complete repair guides for inverters, panels, and batteries
@@ -36,7 +39,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '500W - 15kW',
     warranty: '5 years',
     popularity: 'high',
-    priceRange: 'KES 45,000 - 850,000',
+    priceRange: 'Price on quotation',
     features: ['Bluetooth monitoring', 'VRM Portal', 'Modular design', 'Wide input voltage'],
     commonIssues: ['VE.Bus communication errors', 'Overload shutdown', 'Battery sync issues'],
     supportInKenya: true,
@@ -50,7 +53,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '1kW - 100kW',
     warranty: '5-10 years',
     popularity: 'high',
-    priceRange: 'KES 25,000 - 500,000',
+    priceRange: 'Price on quotation',
     features: ['ShinePhone app', 'WiFi monitoring', 'Wide MPPT range', 'IP65 rating'],
     commonIssues: ['WiFi connectivity', 'PV isolation fault', 'Grid frequency errors'],
     supportInKenya: true,
@@ -64,7 +67,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '2kW - 2500kW',
     warranty: '5-10 years',
     popularity: 'medium',
-    priceRange: 'KES 80,000 - 2,000,000',
+    priceRange: 'Price on quotation',
     features: ['Sunny Portal', 'OptiTrac MPPT', 'Grid management', 'ShadeFix'],
     commonIssues: ['Grid code compliance', 'Insulation resistance', 'DC arc detection'],
     supportInKenya: true,
@@ -78,7 +81,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '1.5kW - 27kW',
     warranty: '5-10 years',
     popularity: 'medium',
-    priceRange: 'KES 90,000 - 1,200,000',
+    priceRange: 'Price on quotation',
     features: ['Fronius Solar.web', 'SnapINverter', 'Dynamic Peak Manager', 'Arc fault protection'],
     commonIssues: ['State 102 errors', 'DC input issues', 'Grid connection problems'],
     supportInKenya: true,
@@ -92,7 +95,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '2kW - 100kW',
     warranty: '10 years',
     popularity: 'high',
-    priceRange: 'KES 50,000 - 800,000',
+    priceRange: 'Price on quotation',
     features: ['FusionSolar app', 'AI optimization', 'AFCI protection', 'SUN2000 series'],
     commonIssues: ['Firmware updates', 'PID protection trips', 'AFCI false alarms'],
     supportInKenya: true,
@@ -106,7 +109,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '3kW - 50kW',
     warranty: '5 years',
     popularity: 'high',
-    priceRange: 'KES 35,000 - 600,000',
+    priceRange: 'Price on quotation',
     features: ['SunSynk compatible', 'Parallel operation', 'Generator input', 'Battery flexible'],
     commonIssues: ['Communication errors', 'BMS compatibility', 'Fan noise'],
     supportInKenya: true,
@@ -120,7 +123,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '3kW - 16kW',
     warranty: '5 years',
     popularity: 'high',
-    priceRange: 'KES 45,000 - 450,000',
+    priceRange: 'Price on quotation',
     features: ['Sunsynk Connect app', 'Built-in WiFi', 'Time of use', 'Generator support'],
     commonIssues: ['CT clamp setup', 'Grid tie failures', 'Battery charge limits'],
     supportInKenya: true,
@@ -134,7 +137,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '0.7kW - 100kW',
     warranty: '5-10 years',
     popularity: 'high',
-    priceRange: 'KES 30,000 - 700,000',
+    priceRange: 'Price on quotation',
     features: ['SEMS Portal', 'ES/EM series', 'Arc fault detection', 'PID recovery'],
     commonIssues: ['SEMS connectivity', 'PV string imbalance', 'Overtemperature'],
     supportInKenya: true,
@@ -148,7 +151,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '1kW - 150kW',
     warranty: '5-10 years',
     popularity: 'medium',
-    priceRange: 'KES 35,000 - 500,000',
+    priceRange: 'Price on quotation',
     features: ['SolaX Cloud', 'X-Hybrid series', 'EPS function', 'Force charge'],
     commonIssues: ['Grid code settings', 'EPS switching', 'Meter communication'],
     supportInKenya: true,
@@ -162,7 +165,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '1kW - 12kW',
     warranty: '2 years',
     popularity: 'high',
-    priceRange: 'KES 15,000 - 200,000',
+    priceRange: 'Price on quotation',
     features: ['Low cost', 'LCD display', 'Parallel capable', 'Generator compatible'],
     commonIssues: ['Fan failures', 'Overload protection', 'Battery charging issues'],
     supportInKenya: true,
@@ -176,7 +179,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '1kW - 10kW',
     warranty: '2 years',
     popularity: 'high',
-    priceRange: 'KES 12,000 - 180,000',
+    priceRange: 'Price on quotation',
     features: ['Budget friendly', 'Simple operation', 'PWM/MPPT options', 'LCD screen'],
     commonIssues: ['Cooling fan issues', 'LCD display failures', 'Charging problems'],
     supportInKenya: true,
@@ -190,7 +193,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '0.7kW - 255kW',
     warranty: '5-10 years',
     popularity: 'medium',
-    priceRange: 'KES 25,000 - 600,000',
+    priceRange: 'Price on quotation',
     features: ['SolisCloud', 'Wide voltage range', 'S6 series', 'RHI series'],
     commonIssues: ['WiFi stick issues', 'DC switch problems', 'String faults'],
     supportInKenya: true,
@@ -204,7 +207,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '1kW - 255kW',
     warranty: '5-10 years',
     popularity: 'medium',
-    priceRange: 'KES 28,000 - 550,000',
+    priceRange: 'Price on quotation',
     features: ['SolarMan app', 'HYD series', 'Wide MPPT', 'IP65'],
     commonIssues: ['WiFi logger issues', 'Grid detection', 'BMS communication'],
     supportInKenya: true,
@@ -218,7 +221,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '150W - 5kW',
     warranty: '5 years',
     popularity: 'medium',
-    priceRange: 'KES 20,000 - 300,000',
+    priceRange: 'Price on quotation',
     features: ['Any-Grid series', 'Robust design', 'Remote monitoring', 'Wide temp range'],
     commonIssues: ['Firmware updates', 'Battery compatibility', 'Display issues'],
     supportInKenya: true,
@@ -232,7 +235,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '1kW - 100kW',
     warranty: '5-10 years',
     popularity: 'medium',
-    priceRange: 'KES 80,000 - 1,500,000',
+    priceRange: 'Price on quotation',
     features: ['Conext series', 'Industrial grade', 'Modbus communication', 'Stackable'],
     commonIssues: ['Configuration complexity', 'Firmware issues', 'Communication errors'],
     supportInKenya: true,
@@ -246,7 +249,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '2kW - 36kW',
     warranty: '5-10 years',
     popularity: 'low',
-    priceRange: 'KES 150,000 - 2,000,000',
+    priceRange: 'Price on quotation',
     features: ['FX series', 'Radian series', 'MATE controller', 'Stackable'],
     commonIssues: ['MATE communication', 'Stacking issues', 'FET failures'],
     supportInKenya: false,
@@ -260,7 +263,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '0.2kW - 72kW',
     warranty: '5 years',
     popularity: 'low',
-    priceRange: 'KES 200,000 - 3,000,000',
+    priceRange: 'Price on quotation',
     features: ['Xtender series', 'Swiss quality', 'Modular design', 'Smart boost'],
     commonIssues: ['Parameter setup', 'Battery sync', 'Communication bus'],
     supportInKenya: false,
@@ -274,7 +277,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '1kW - 12kW',
     warranty: '2 years',
     popularity: 'high',
-    priceRange: 'KES 18,000 - 250,000',
+    priceRange: 'Price on quotation',
     features: ['Axpert series', 'Wide compatibility', 'Parallel ready', 'Budget option'],
     commonIssues: ['Fan failures', 'Output relay', 'Charging issues'],
     supportInKenya: true,
@@ -288,7 +291,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '1kW - 10kW',
     warranty: '2 years',
     popularity: 'medium',
-    priceRange: 'KES 25,000 - 300,000',
+    priceRange: 'Price on quotation',
     features: ['SOL-I-AX series', 'African support', 'Parallel capable', 'LCD display'],
     commonIssues: ['Battery calibration', 'Overload trips', 'Display errors'],
     supportInKenya: true,
@@ -302,7 +305,7 @@ export const INVERTER_BRANDS: InverterBrand[] = [
     powerRange: '3kW - 10kW',
     warranty: '5 years',
     popularity: 'medium',
-    priceRange: 'KES 45,000 - 350,000',
+    priceRange: 'Price on quotation',
     features: ['King series', 'African design', 'Wide voltage', 'App monitoring'],
     commonIssues: ['WiFi connection', 'Battery settings', 'Overtemperature'],
     supportInKenya: true,
@@ -1071,7 +1074,7 @@ export const BATTERY_TYPES: BatteryType[] = [
       'Do not overcharge - causes water loss and damage'
     ],
     idealFor: ['Off-grid homes', 'Budget installations', 'Areas with maintenance capability'],
-    priceRange: 'KES 15,000 - 80,000 per battery'
+    priceRange: 'Price on quotation'
   },
   {
     id: 'agm',
@@ -1102,7 +1105,7 @@ export const BATTERY_TYPES: BatteryType[] = [
       'Temperature sensitive - avoid extreme heat'
     ],
     idealFor: ['Solar backup systems', 'Clean installations', 'Limited maintenance environments'],
-    priceRange: 'KES 25,000 - 150,000 per battery'
+    priceRange: 'Price on quotation'
   },
   {
     id: 'gel',
@@ -1133,7 +1136,7 @@ export const BATTERY_TYPES: BatteryType[] = [
       'Cannot be recovered once damaged'
     ],
     idealFor: ['Deep cycle applications', 'Hot climates', 'Sensitive equipment'],
-    priceRange: 'KES 35,000 - 200,000 per battery'
+    priceRange: 'Price on quotation'
   },
   {
     id: 'lithium-lfp',
@@ -1166,7 +1169,7 @@ export const BATTERY_TYPES: BatteryType[] = [
       'Fire risk if damaged - do not puncture or crush'
     ],
     idealFor: ['Daily cycling', 'Long-term installations', 'Professional systems'],
-    priceRange: 'KES 80,000 - 600,000 per battery module'
+    priceRange: 'Price on quotation'
   },
   {
     id: 'lithium-nmc',
@@ -1196,7 +1199,7 @@ export const BATTERY_TYPES: BatteryType[] = [
       'More sensitive to high temperatures than LFP'
     ],
     idealFor: ['Residential storage', 'Space-constrained installations', 'Grid-tied systems'],
-    priceRange: 'KES 150,000 - 800,000'
+    priceRange: 'Price on quotation'
   }
 ];
 
@@ -1356,7 +1359,7 @@ export const REPAIR_PARTS: RepairPart[] = [
     commonFailures: ['Bearing wear', 'Dust accumulation', 'Motor burnout'],
     symptoms: ['Overtemperature errors', 'Loud noise', 'No fan spin', 'Inverter shutdown'],
     repairDifficulty: 'moderate',
-    estimatedCost: 'KES 500 - 3,000',
+    estimatedCost: 'Quoted before work starts',
     diyPossible: true,
     replacementSteps: [
       'Power off and isolate inverter completely',
@@ -1376,7 +1379,7 @@ export const REPAIR_PARTS: RepairPart[] = [
     commonFailures: ['Water ingress', 'UV degradation', 'Poor crimping', 'Arcing damage'],
     symptoms: ['Intermittent power', 'Hot connections', 'Visible damage', 'Burnt smell'],
     repairDifficulty: 'easy',
-    estimatedCost: 'KES 100 - 500 per pair',
+    estimatedCost: 'Quoted before work starts',
     diyPossible: true,
     replacementSteps: [
       'Cover panels or work at night',
@@ -1396,7 +1399,7 @@ export const REPAIR_PARTS: RepairPart[] = [
     commonFailures: ['Overcurrent', 'Age deterioration', 'Vibration', 'Corrosion'],
     symptoms: ['No power from string', 'Intermittent power', 'Visible damage to fuse'],
     repairDifficulty: 'easy',
-    estimatedCost: 'KES 200 - 2,000',
+    estimatedCost: 'Quoted before work starts',
     diyPossible: true,
     replacementSteps: [
       'Identify fuse rating (check original)',
@@ -1415,7 +1418,7 @@ export const REPAIR_PARTS: RepairPart[] = [
     commonFailures: ['Corrosion', 'Loose connection', 'Undersized lugs', 'Poor crimping'],
     symptoms: ['Hot connections', 'Voltage drop', 'Green/white corrosion', 'Burning smell'],
     repairDifficulty: 'easy',
-    estimatedCost: 'KES 100 - 500 per lug',
+    estimatedCost: 'Quoted before work starts',
     diyPossible: true,
     replacementSteps: [
       'Disconnect battery bank (negative first)',
@@ -1435,7 +1438,7 @@ export const REPAIR_PARTS: RepairPart[] = [
     commonFailures: ['Surge damage', 'Overheating', 'Component failure', 'Lightning damage'],
     symptoms: ['No charging', 'Overcharging', 'Display errors', 'Erratic operation'],
     repairDifficulty: 'moderate',
-    estimatedCost: 'KES 5,000 - 50,000 (replacement)',
+    estimatedCost: 'Quoted before work starts',
     diyPossible: true,
     replacementSteps: [
       'Document all settings if possible',
@@ -1457,7 +1460,7 @@ export const REPAIR_PARTS: RepairPart[] = [
     commonFailures: ['Surge events', 'Age', 'Direct lightning strike'],
     symptoms: ['Indicator shows fault', 'System damage after storm', 'No protection light'],
     repairDifficulty: 'easy',
-    estimatedCost: 'KES 2,000 - 15,000',
+    estimatedCost: 'Quoted before work starts',
     diyPossible: true,
     replacementSteps: [
       'Turn off all isolators',

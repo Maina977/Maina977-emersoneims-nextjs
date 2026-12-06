@@ -1,3 +1,6 @@
+// Site truth audit 2026-12-06 (batch 12): repair, part and service cost bands in this file had no source and
+// conflicted with the owner's policy (2026-12-06: cost and turnaround are confirmed before work starts). Replaced by
+// that statement; part prices by 'On quotation'.
 /**
  * WORLD'S MOST COMPREHENSIVE MAINTENANCE SERVICES DATA
  * Complete detailed information for all maintenance services
@@ -219,7 +222,7 @@ After physical installation, we perform comprehensive commissioning including co
         'Staff training'
       ],
       duration: '3-14 days depending on complexity',
-      priceRange: 'KES 50,000 - 1,500,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Preventive Maintenance',
@@ -252,7 +255,7 @@ Every maintenance visit is documented in detail, creating a complete service his
         'Recommendations review'
       ],
       duration: '2-4 hours per visit',
-      priceRange: 'KES 8,000 - 45,000 per visit'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Emergency Repair',
@@ -284,7 +287,7 @@ Emergency service includes rapid fault diagnosis, immediate repair where feasibl
         'Documentation'
       ],
       duration: 'Same-day response, repair time varies',
-      priceRange: 'KES 15,000 - 150,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Load Bank Testing',
@@ -315,7 +318,7 @@ Our load bank testing includes monitoring of all key parameters including voltag
         'Report preparation'
       ],
       duration: '3-6 hours',
-      priceRange: 'KES 25,000 - 75,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'ATS Service',
@@ -346,7 +349,7 @@ Regular ATS maintenance ensures reliable transfer when needed. We test the compl
         'Documentation'
       ],
       duration: '2-4 hours',
-      priceRange: 'KES 12,000 - 65,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Engine Overhaul',
@@ -377,7 +380,7 @@ We can perform overhauls in our workshop or in-place at your site depending on t
         'Documentation'
       ],
       duration: '5-15 days',
-      priceRange: 'KES 150,000 - 1,500,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Fuel System Service',
@@ -407,7 +410,7 @@ We recommend annual fuel quality testing and tank inspection for all generators.
         'System testing'
       ],
       duration: '4-8 hours',
-      priceRange: 'KES 15,000 - 85,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Control System Service',
@@ -436,7 +439,7 @@ For older generators with outdated or failing control systems, we can provide co
         'Documentation'
       ],
       duration: '2-6 hours',
-      priceRange: 'KES 8,000 - 95,000'
+      priceRange: 'Price on quotation'
     }
   ],
   commonProblems: [
@@ -485,7 +488,7 @@ If the engine cranks but doesn't start, fuel delivery is the most common culprit
         'Annual comprehensive service'
       ],
       estimatedTime: '30 minutes - 4 hours',
-      estimatedCost: 'KES 2,000 - 50,000',
+      estimatedCost: 'Quoted before work starts',
       requiredTools: ['Multimeter', 'Fuel pressure gauge', 'Bleeding kit', 'Battery tester'],
       warningNote: 'Never bypass safety systems to force a start. The safety is protecting something.'
     },
@@ -533,7 +536,7 @@ High temperature shutdowns indicate cooling system problems - check coolant leve
         'Load bank testing to verify capacity'
       ],
       estimatedTime: '1 - 6 hours',
-      estimatedCost: 'KES 5,000 - 85,000',
+      estimatedCost: 'Quoted before work starts',
       requiredTools: ['Clamp meter', 'Temperature gun', 'Pressure gauges', 'Fuel testing equipment']
     },
     {
@@ -580,7 +583,7 @@ Blue smoke indicates oil burning in the cylinders. This can come from worn pisto
         'Regular injector service'
       ],
       estimatedTime: '2 - 8 hours',
-      estimatedCost: 'KES 5,000 - 150,000',
+      estimatedCost: 'Quoted before work starts',
       requiredTools: ['Smoke opacity meter', 'Compression tester', 'Injector tester', 'Boost gauge']
     },
     {
@@ -627,7 +630,7 @@ Check all connections from charger to batteries to starter. Loose or corroded co
         'Test cranking during monthly exercise'
       ],
       estimatedTime: '1 - 3 hours',
-      estimatedCost: 'KES 5,000 - 65,000',
+      estimatedCost: 'Quoted before work starts',
       requiredTools: ['Multimeter', 'Battery load tester', 'Wire brush', 'Terminal protector']
     }
   ],
@@ -804,7 +807,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Measure voltage, current, resistance, and continuity',
       specifications: 'True RMS, CAT III 600V rating minimum',
       importance: 'Essential',
-      priceRange: 'KES 3,500 - 35,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Clamp Meter',
@@ -812,7 +815,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Measure AC/DC current without breaking the circuit',
       specifications: '400A AC/DC, True RMS',
       importance: 'Essential',
-      priceRange: 'KES 5,000 - 45,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Insulation Tester (Megger)',
@@ -820,7 +823,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Test insulation resistance of windings and cables',
       specifications: '500V/1000V test voltage, digital display',
       importance: 'Essential',
-      priceRange: 'KES 15,000 - 85,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Battery Tester',
@@ -828,7 +831,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Test battery condition and capacity',
       specifications: 'Load testing capability, 100A minimum',
       importance: 'Essential',
-      priceRange: 'KES 8,000 - 45,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Mechanical Oil Pressure Gauge',
@@ -836,7 +839,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Verify oil pressure independent of sensors',
       specifications: '0-100 PSI, hose and fittings kit',
       importance: 'Essential',
-      priceRange: 'KES 3,500 - 15,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Fuel Pressure Gauge',
@@ -844,7 +847,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Test fuel system pressure and flow',
       specifications: '0-100 PSI, appropriate fittings',
       importance: 'Recommended',
-      priceRange: 'KES 4,500 - 25,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Compression Tester',
@@ -852,7 +855,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Measure cylinder compression pressure',
       specifications: '0-300 PSI, diesel adapters',
       importance: 'Recommended',
-      priceRange: 'KES 5,500 - 28,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Infrared Thermometer',
@@ -860,7 +863,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Non-contact temperature measurement',
       specifications: '-50 to 600°C range',
       importance: 'Essential',
-      priceRange: 'KES 2,500 - 15,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Tachometer',
@@ -868,7 +871,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Measure engine and alternator speed',
       specifications: 'Contact and non-contact, RPM display',
       importance: 'Essential',
-      priceRange: 'KES 3,500 - 25,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Load Bank',
@@ -876,7 +879,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Apply known load for capacity testing',
       specifications: 'Resistive, matched to generator capacity',
       importance: 'Recommended',
-      priceRange: 'KES 150,000 - 2,500,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Wrench Set',
@@ -884,7 +887,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Mechanical fastener work',
       specifications: 'Metric and SAE, combination and socket',
       importance: 'Essential',
-      priceRange: 'KES 8,500 - 65,000'
+      priceRange: 'Price on quotation'
     },
     {
       name: 'Torque Wrench',
@@ -892,7 +895,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
       purpose: 'Tighten fasteners to specification',
       specifications: 'Multiple ranges, calibrated',
       importance: 'Essential',
-      priceRange: 'KES 5,500 - 45,000'
+      priceRange: 'Price on quotation'
     }
   ],
   industryApplications: [
@@ -1078,7 +1081,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
   pricingTiers: [
     {
       name: 'Emergency Callout',
-      priceRange: 'KES 15,000 - 25,000 base + parts',
+      priceRange: 'Price on quotation',
       includes: [
         '24/7 availability',
         'Under 4 hours in the Nairobi metro',
@@ -1090,7 +1093,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
     },
     {
       name: 'Standard Service',
-      priceRange: 'KES 8,000 - 45,000',
+      priceRange: 'Price on quotation',
       includes: [
         'Scheduled maintenance visit',
         'Comprehensive inspection',
@@ -1103,7 +1106,7 @@ Pressure hazards exist in the cooling system, fuel system, and engine crankcase.
     },
     {
       name: 'Annual Service Contract',
-      priceRange: 'KES 85,000 - 350,000/year',
+      priceRange: 'Price on quotation',
       includes: [
         'Quarterly preventive maintenance',
         'Priority emergency response',
