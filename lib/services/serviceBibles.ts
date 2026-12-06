@@ -1540,7 +1540,7 @@ const PUMP_BIBLE: ServiceBible = {
   warrantyOptions: [
     'Pumps and motors: the manufacturer’s warranty, stated in the quotation',
     'Workmanship 12 mo on installation',
-    'Drilling is priced per metre; no driller can guarantee yield before test pumping',
+    'Drilling is priced per metre; no driller can promise a yield before test pumping',
   ],
   qualityChecks: [
     'Insulation test at 500 V d.c., compared with the pump maker’s table (e.g. Grundfos MS: new motor with drop cable ≥ 4 MΩ, without cable ≥ 200 MΩ)',
