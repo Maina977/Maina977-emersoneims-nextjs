@@ -311,4 +311,9 @@ describe('site truth audit 2026-12-06', () => {
     const ex = read('lib/data/blog-directory-articles.ts');
     expect(ex).not.toMatch(/15–25% off|success rates by county|what they cost in Kenya|sub-Saharan grid reliability/);
   });
+
+  it('batch 10: gallery shows no result metrics or unverifiable approvals on named projects', () => {
+    const g = visible(read('app/gallery/page.tsx'));
+    expect(g).not.toMatch(/100% Reliability|30% Cost Reduction|95% Downtime Reduction|KSh 1\.8M|70% Bill Reduction|reducing electricity bills by 70%|80% Energy Savings|10-Year Warranty|EPA Compliant|KPLC Approved|Welding Certified|5-Year Contract|Same-Day Dispatch|500-Hour Intervals/);
+  });
 });

@@ -28,7 +28,7 @@ const GALLERY_DATA = {
       description: 'Complete installation of 50kVA Massey Ferguson generator with Perkins engine, DeepSea controller and automatic transfer switch.',
       image: '/images/ST-AUSTIN-4K-CINEMATIC.jpg',
       year: 2024,
-      highlights: ['50kVA Perkins', 'DeepSea Controller', 'ATS Integration', '5-Year Contract']
+      highlights: ['50kVA Perkins', 'DeepSea Controller', 'ATS Integration', 'School Standby Power']
     },
     {
       id: 2,
@@ -38,7 +38,7 @@ const GALLERY_DATA = {
       description: 'Installation of 60kVA Cummins generator with hybrid solar-diesel capability for boarding school operations.',
       image: '/images/KIVUKONI-4K-CINEMATIC.jpg',
       year: 2024,
-      highlights: ['60kVA Cummins', 'Hybrid Solar-Diesel', '24/7 Monitoring', '100% Reliability']
+      highlights: ['60kVA Cummins', 'Hybrid Solar-Diesel', '24/7 Monitoring', 'Boarding School Supply']
     },
     {
       id: 3,
@@ -58,7 +58,7 @@ const GALLERY_DATA = {
       description: 'Real-estate development standby power: 44kVA Cummins Voltka with load management and estate-wide distribution integration in Kilifi County.',
       image: '/images/GREENHEART-KILIFI-4K-CINEMATIC.jpg',
       year: 2024,
-      highlights: ['44kVA Cummins Voltka', 'Load Management', 'Estate Distribution', '30% Cost Reduction']
+      highlights: ['44kVA Cummins Voltka', 'Load Management', 'Estate Distribution', 'Standby Power']
     },
     {
       id: 5,
@@ -68,7 +68,7 @@ const GALLERY_DATA = {
       description: 'Government critical operations power with 300kVA Atlas Copco generator, redundant system and real-time monitoring.',
       image: '/images/NTSA-4K-CINEMATIC.jpg',
       year: 2024,
-      highlights: ['300kVA Atlas Copco', 'Government Compliance', 'Real-time Dashboard', 'Predictive Maintenance']
+      highlights: ['300kVA Atlas Copco', 'Critical Operations', 'Real-time Dashboard', 'Redundant Backup']
     },
     {
       id: 6,
@@ -78,7 +78,7 @@ const GALLERY_DATA = {
       description: '250kVA FG Wilson generator with Perkins engine for waste processing facility continuous operations.',
       image: '/images/SANERGY-FG-WILSON-4K-CINEMATIC.jpg',
       year: 2024,
-      highlights: ['250kVA FG Wilson', 'Perkins Engine', '95% Downtime Reduction', 'KSh 1.8M Annual Savings']
+      highlights: ['250kVA FG Wilson', 'Perkins Engine', 'Continuous Operations', 'Waste Processing Plant']
     },
     {
       id: 7,
@@ -116,10 +116,10 @@ const GALLERY_DATA = {
       category: 'solar',
       title: 'Solar Power for Flower Farms',
       location: 'Naivasha, Kenya',
-      description: 'Large-scale solar installation for flower farm irrigation and cold storage, reducing electricity bills by 70%.',
+      description: 'Large-scale solar installation for flower farm irrigation and cold storage.',
       image: '/images/solar for flower farms.png',
       year: 2024,
-      highlights: ['Agricultural Solar', '70% Bill Reduction', 'Irrigation Power', 'Net Metering']
+      highlights: ['Agricultural Solar', 'Cold Storage', 'Irrigation Power', 'Daytime Load']
     },
     {
       id: 11,
@@ -129,7 +129,7 @@ const GALLERY_DATA = {
       description: 'Commercial solar water heating systems for hotels and resorts across Kenya.',
       image: '/images/solar hotel heaters.png',
       year: 2024,
-      highlights: ['Hot Water System', 'Hotel Grade', '80% Energy Savings', '10-Year Warranty']
+      highlights: ['Hot Water System', 'Hotel Grade', 'Solar Thermal', 'Commercial Scale']
     },
     {
       id: 12,
@@ -169,7 +169,7 @@ const GALLERY_DATA = {
       description: 'Solar-powered borehole pumping systems for agricultural and residential water supply.',
       image: '/images/solar-water-pumping.png',
       year: 2024,
-      highlights: ['Borehole Pump', 'No Fuel Costs', '25-Year Lifespan', 'Remote Areas']
+      highlights: ['Borehole Pump', 'No Fuel Costs', 'Daytime Pumping', 'Remote Areas']
     },
     // ========== UPS SYSTEMS ==========
     {
@@ -180,7 +180,7 @@ const GALLERY_DATA = {
       description: 'Enterprise-grade UPS installation for data center with N+1 redundancy.',
       image: '/images/ups-power-protection-system.png',
       year: 2024,
-      highlights: ['Enterprise Grade', 'N+1 Redundancy', '30 Min Runtime', 'Hot-Swappable']
+      highlights: ['Enterprise Grade', 'N+1 Redundancy', 'Battery Backup', 'Hot-Swappable']
     },
     {
       id: 17,
@@ -231,7 +231,7 @@ const GALLERY_DATA = {
       description: 'Medium voltage switchgear panel for manufacturing plant power distribution.',
       image: '/images/switchgear-panel.png',
       year: 2024,
-      highlights: ['Medium Voltage', 'Factory Power', 'Safety Interlocks', 'Arc Flash Protection']
+      highlights: ['Medium Voltage', 'Factory Power', 'Safety Interlocks', 'Plant Distribution']
     },
     {
       id: 22,
@@ -241,7 +241,7 @@ const GALLERY_DATA = {
       description: 'High voltage transformer installation and commissioning for industrial facility.',
       image: '/images/high-voltage-transformer.png',
       year: 2024,
-      highlights: ['11kV/415V', 'KPLC Approved', 'Oil Cooled', 'Surge Protection']
+      highlights: ['11kV/415V', 'Commissioned', 'Oil Cooled', 'Surge Protection']
     },
     {
       id: 23,
@@ -262,7 +262,7 @@ const GALLERY_DATA = {
       description: 'Genuine Perkins, Cummins, and CAT engine parts for generator maintenance and repair.',
       image: '/images/PERKINS-ENGINE-PARTS.jpg',
       year: 2024,
-      highlights: ['Genuine Parts', 'All Brands', 'Same-Day Dispatch', 'Manufacturer Warranty']
+      highlights: ['Genuine Parts', 'All Brands', 'Part-Number Matched', 'Quoted Per Order']
     },
     {
       id: 25,
@@ -272,7 +272,7 @@ const GALLERY_DATA = {
       description: 'Scheduled filter replacement and maintenance service for Perkins engines.',
       image: '/images/PERKINS FILTER 2 (1).webp',
       year: 2024,
-      highlights: ['OEM Filters', 'Scheduled Service', '500-Hour Intervals', 'Engine Protection']
+      highlights: ['OEM Filters', 'Scheduled Service', 'Maker Service Intervals', 'Engine Protection']
     },
     {
       id: 26,
@@ -323,7 +323,7 @@ const GALLERY_DATA = {
       description: 'Heavy steel fabrication for generator enclosures, frames, and industrial structures.',
       image: '/images/steel-fabrication-workshop.png',
       year: 2024,
-      highlights: ['Heavy Steel', 'Custom Design', 'Welding Certified', 'Powder Coating']
+      highlights: ['Heavy Steel', 'Custom Design', 'Qualified Welders', 'Powder Coating']
     },
     {
       id: 31,
@@ -353,7 +353,7 @@ const GALLERY_DATA = {
       description: 'Medical-grade incinerator for safe disposal of hospital and clinical waste.',
       image: '/images/medical-waste-incinerator.png',
       year: 2024,
-      highlights: ['Hospital Grade', 'Pathological Waste', 'Sharps Disposal', 'EPA Compliant']
+      highlights: ['Hospital Grade', 'Pathological Waste', 'Sharps Disposal', 'Clinical Waste']
     },
     {
       id: 34,
@@ -363,7 +363,7 @@ const GALLERY_DATA = {
       description: 'Emission control systems for incinerators meeting environmental standards.',
       image: '/images/incinerator-emission-control.png',
       year: 2024,
-      highlights: ['Scrubber System', 'Particulate Filter', 'NEMA Standards', 'Monitoring']
+      highlights: ['Scrubber System', 'Particulate Filter', 'Emission Testing', 'Monitoring']
     },
     // ========== HVAC SYSTEMS ==========
     {
@@ -445,7 +445,7 @@ const GALLERY_DATA = {
       description: 'Wastewater treatment and management system for commercial facility.',
       image: '/images/waste-management-system.png',
       year: 2024,
-      highlights: ['Wastewater Treatment', 'Designed to NEMA emission limits', 'Recycling', 'Monitoring']
+      highlights: ['Wastewater Treatment', 'Effluent Treatment', 'Recycling', 'Monitoring']
     },
     // ========== MORE GENERATOR PROJECTS FROM IMG FILES ==========
     {
