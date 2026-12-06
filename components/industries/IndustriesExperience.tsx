@@ -35,9 +35,8 @@ export interface IndustryCardData {
 interface IndustriesExperienceProps {
   industries: IndustryCardData[];
   stats: {
-    totalHotelsTarget: string;
-    totalHospitalsTarget: string;
-    totalSchoolsTarget: string;
+    /** Sourced market figures; each label names its source (site truth audit 2026-12-06). */
+    marketStats: { value: string; label: string }[];
     totalCountiesCovered: number;
   };
 }
@@ -335,10 +334,10 @@ function IndustriesHero({ stats }: { stats: IndustriesExperienceProps['stats'] }
 
         {/* Market stats (preserved) */}
         <div className="ind-hero-fade mt-14 grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-white/10 pt-10">
-          <StatCounter value={stats.totalHotelsTarget} label="Hotels in Kenya" />
-          <StatCounter value={stats.totalHospitalsTarget} label="Hospitals & Clinics" />
-          <StatCounter value={stats.totalSchoolsTarget} label="Schools & Universities" />
-          <StatCounter value={stats.totalCountiesCovered} label="Counties Covered" />
+          {stats.marketStats.map((s) => (
+            <StatCounter key={s.label} value={s.value} label={s.label} />
+          ))}
+          <StatCounter value={stats.totalCountiesCovered} label="Counties We Cover" />
         </div>
       </div>
     </section>

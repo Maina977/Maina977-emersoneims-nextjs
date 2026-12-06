@@ -47,12 +47,13 @@ export default function AdvancedSEO() {
             logo: 'https://www.emersoneims.com/images/logo-tagline.png',
             description: 'Kenya\'s Generator Sales & Service Company - Sales, Installation, Maintenance & Repairs. Cummins, Perkins and FG Wilson generator sales and service. Solar, UPS, Motor Rewinding. 47 Counties.',
 
-            numberOfEmployees: '50+',
             slogan: 'Reliable Power. Without Limits.',
             sameAs: [
               // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
+              // Site truth audit 2026-12-06: youtube.com/@emersoneims answers 404; numberOfEmployees '50+' had no source.
+              'https://www.facebook.com/profile.php?id=100090175376280',
               'https://www.instagram.com/emersoneims',
-              'https://www.youtube.com/@emersoneims',
+              'https://www.tiktok.com/@emersoneims',
             ],
             contactPoint: [
               {

@@ -476,9 +476,11 @@ Modern controllers integrate the starting system with comprehensive engine and g
         location: 'Private Hospital, Karen, Nairobi',
         generatorModel: 'Cummins C350 D5B with DSE 7320 Controller',
         symptom: 'Generator failed to start during unexpected power outage at 3 AM. Night security reported hearing clicking sound but no cranking. Hospital on UPS backup with 45 minutes remaining.',
-        diagnosis: 'Emergency call-out revealed corroded battery terminals despite batteries showing 12.7V. Under cranking load, voltage dropped to 6V due to resistance at corroded positive terminal. Resistance at terminal was 0.8 ohms.',
+        // Site truth audit 2026-12-06: said the terminal resistance was 0.8 ohms. At 12.7 V that limits current to about 16 A,
+        // which cannot crank anything; a 6 V drop at a few hundred amps means roughly 15-20 milliohms (V = I x R).
+        diagnosis: 'Batteries read 12.7 V at rest, so they looked healthy. A voltage-drop test across the corroded positive terminal while cranking read about 6 V; a good connection drops well under 0.5 V for the whole cable run. At the 300-400 A a starter draws, 6 V corresponds to a contact resistance of only about 15-20 milliohms (R = V / I), enough to stop the engine cranking.',
         solution: 'Emergency cleaning of terminals using improvised materials (wire brush from security shed, petroleum jelly from first aid kit). After cleaning, generator started immediately on first crank. Followed up next day with proper terminal treatment and spare batteries delivered to site.',
-        lessonsLearned: 'This hospital now has quarterly terminal cleaning on schedule and keeps spare batteries on site. Their maintenance technician received training on starting system inspection. A 45-minute outage was avoided by emergency response in 25 minutes.',
+        lessonsLearned: 'Open-circuit battery voltage does not prove the starting circuit is good; test voltage drop under cranking. Clean and protect terminals on a schedule (quarterly suits humid sites), and train the site technician to do the check.',
         timeToResolve: '25 minutes emergency, 2 hours follow-up'
       },
       {

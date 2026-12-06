@@ -37,7 +37,7 @@ export default function GeneratorFuelEfficiencyBlogPage() {
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Fix #1: Right-Sized Generator (Not Oversized)</h2>
 
           <p>
-            Oversized generator = wasted fuel. A 50 kVA generator running 20 kVA load burns 40% more fuel than a 25 kVA unit at the same load.
+            Oversized generator = wasted fuel. Fuel use is roughly a fixed no-load amount (which grows with engine size) plus an amount proportional to output (the linear fuel curve used by HOMER and similar tools). So a 50 kVA set carrying 20 kVA burns more than a 25-30 kVA set carrying the same 20 kVA, typically in the region of 10-30% more depending on the two engines. Compare both data sheets at your actual load. Light loading also causes wet-stacking.
           </p>
 
           <p className="mt-3">
@@ -45,7 +45,7 @@ export default function GeneratorFuelEfficiencyBlogPage() {
           </p>
 
           <p className="mt-3">
-            <strong>Savings:</strong> 15-25% fuel reduction
+            <strong>Savings:</strong> the difference between the two data-sheet consumptions at your load, often 10-30%
           </p>
 
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Fix #2: Run at Optimal Load (70-80% Capacity)</h2>

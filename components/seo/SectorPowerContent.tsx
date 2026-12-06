@@ -12,16 +12,21 @@ import {
 
 interface Sector { name: string; category: string; description?: string; powerNeeds?: string[]; challenges?: string[] }
 
-const CAT: Record<string, { target: string; angle: string }> = {
-  educational: { target: '99.9% during teaching and exams', angle: 'The priority is continuity during exams and protection for computer and science labs, with budget and fee-cycle realities in mind. Boarding facilities add overnight safety-critical loads (lighting, water, security). Solar suits the heavy daytime, large-roof profile and cuts running costs.' },
-  healthcare: { target: '99.99% — millisecond transfer to the critical branch', angle: 'Theatres, ICU and life-support sit on a critical branch that must never see darkness — bridged by an online UPS to a generator with zero transfer time. Compliance documentation and clean power are part of the deliverable, alongside incineration and water where needed.' },
-  financial: { target: '99.99%+ with N+1 / 2N redundancy', angle: 'Continuity and clean power decide everything: dual-corded equipment, redundant UPS, synchronised generators, surge protection and CBK-aligned reliability documentation, standardised across the branch network.' },
-  commercial: { target: '99.9% with seamless changeover', angle: 'Customer experience and stock are at stake — point-of-sale, refrigeration and lighting must ride through outages with a fast, near-seamless changeover, and cold chain must restore automatically.' },
-  institutional: { target: '99.9%, often off-grid-ready', angle: 'Government and NGO facilities add procurement compliance (AGPO, documentation) and frequently sit in remote or off-grid locations — favouring solar-plus-storage with generator backup and remote monitoring.' },
-  industrial: { target: '99.9% with clean, motor-start-capable power', angle: 'The challenge is brute load and clean control together: heavy motor starts dictate generator and alternator sizing, while VFDs and rectifiers demand power-quality management (power-factor correction, harmonic mitigation) to protect drives and avoid KPLC penalties.' },
-  residential: { target: '99.9% for common-area and unit loads', angle: 'Silent operation and seamless changeover matter most — lifts, water pressurisation, common lighting, security and fire systems are the loads residents depend on, with estate-wide distribution for multi-block developments.' },
-  religious: { target: '99.9% during services and events', angle: 'Large, occasional gatherings mean the audio-visual, lighting and cooling for a full hall must work flawlessly for a few hours — sized for the peak event without an oversized set idling all week, and affordable, often with solar.' },
-  tourism: { target: '99.9% — invisible to guests', angle: 'The power system must be invisible: silent, attenuated generators and seamless changeover so guests never notice an outage, with coastal corrosion protection where applicable and priority on kitchens, cold storage and lifts.' },
+// Site truth audit 2026-12-06: each category used to state a "realistic availability target" (99.9%, 99.99%,
+// "99.99%+") with no source, and claimed "zero transfer time" generators, "seamless" generator changeover,
+// "CBK-aligned" documentation and AGPO compliance. A generator with an ATS restores supply in seconds, not
+// seamlessly; only a UPS (or a static/closed-transition arrangement) carries a load through the break. Each
+// category now states what must stay live, which is what a design is actually built from.
+const CAT: Record<string, { priority: string; angle: string }> = {
+  educational: { priority: 'lighting, ICT and labs during teaching and exams, plus water and security for boarding', angle: 'Computer and science labs need surge protection and, for servers, a UPS. Boarding adds overnight loads (lighting, water pumping, security). Solar suits the heavy daytime, large-roof profile and cuts running costs.' },
+  healthcare: { priority: 'theatres, ICU, emergency and life-support circuits', angle: 'IEC 60364-7-710 sets the changeover times for medical locations: supply to surgical luminaires restored within 0.5 s, other safety services within 15 s. A generator with an ATS meets the 15 s class; theatre lights and equipment that cannot tolerate any break go on an online UPS (or a medical IT system with its own UPS). Commissioning and test records are part of the deliverable, with incineration and water where needed.' },
+  financial: { priority: 'core systems, ATMs, branch security and the server room', angle: 'Redundancy (N+1 or 2N UPS, dual-corded equipment, more than one generator where justified) is chosen to match the availability your own business continuity plan requires. Surge protection, test records and maintenance records go into your continuity file, standardised across the branch network.' },
+  commercial: { priority: 'point-of-sale, refrigeration, lighting and security', angle: 'Tills and servers ride the transfer on a UPS; the generator takes over within seconds through an ATS. Cold chain must restart automatically when supply returns, with temperature alarms if it does not.' },
+  institutional: { priority: 'records, ICT, security and public-facing services', angle: 'Public procurement adds documentation (tax compliance, tender documents, delivery and acceptance records). Many facilities are remote or off-grid, which favours solar-plus-storage with generator backup and remote monitoring.' },
+  industrial: { priority: 'process loads, motor starts and controls', angle: 'Heavy motor starts dictate generator and alternator sizing (a direct-on-line start draws about 6-8 times full-load current). VFDs and rectifiers call for power-quality work: power-factor correction to lower kVA demand and any low power factor surcharge, and harmonic mitigation to protect drives.' },
+  residential: { priority: 'lifts, water pressurisation, common lighting, security and fire systems', angle: 'Silent sets, automatic changeover within seconds, and lift rescue arrangements for the transfer gap. Multi-block developments need estate-wide distribution and discrimination between feeders.' },
+  religious: { priority: 'sound, lighting and projection during services and events', angle: 'Large, occasional gatherings mean the audio-visual, lighting and cooling for a full hall must work for a few hours. Size for the peak event without an oversized set idling all week; a small UPS keeps the sound desk and stream running through the transfer. Solar often fits the budget.' },
+  tourism: { priority: 'guest rooms, kitchens, cold storage and lifts', angle: 'Attenuated generators sited away from rooms, automatic changeover within seconds, and UPS on reception and booking systems so guests notice as little as possible. Coastal sites need corrosion protection.' },
 };
 
 export default function SectorPowerContent({ sector }: { sector: Sector }) {
@@ -39,7 +44,7 @@ export default function SectorPowerContent({ sector }: { sector: Sector }) {
     >
       <DeepDiveBlock heading={`The reliability the ${sector.category} sector demands`} accent="cyan">
         <p>
-          For {sector.name.toLowerCase()}, the realistic availability target is around <strong>{c.target}</strong>. {c.angle}
+          For {sector.name.toLowerCase()}, what must stay live first: <strong>{c.priority}</strong>. {c.angle}
         </p>
         {needs && (
           <p>
@@ -50,8 +55,8 @@ export default function SectorPowerContent({ sector }: { sector: Sector }) {
         )}
         {challenges && (
           <p>
-            The recurring challenges here — {challenges} — are exactly what the engineering has to defeat: correct sizing,
-            clean power, a fast and reliable changeover, the right protection, and an SLA that keeps the system ready. We solve
+            The recurring challenges here — {challenges} — are what the engineering has to address: correct sizing,
+            clean power, a reliable changeover, the right protection, and a maintenance contract that keeps the system ready. We solve
             them as a system (generator, UPS, solar and switchgear designed to cooperate), document it, and maintain it across
             every site under one contract.
           </p>

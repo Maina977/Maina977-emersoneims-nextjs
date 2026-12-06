@@ -83,7 +83,6 @@ export default function TeamPage() {
         'Solar installer certification',
         'Renewable energy specialist',
         'Battery system technician',
-        'Solar Genius Pro certified',
       ],
       availability: 'Solar assessments: Monday-Friday, 8am-4pm',
     },
@@ -101,7 +100,6 @@ export default function TeamPage() {
       certifications: [
         'Pump technician certification',
         'Water systems specialist',
-        'AquaScan Pro certified',
         'Electrical submersible pump qualified',
       ],
       availability: 'Water assessments: Monday-Friday, 8am-4pm',
@@ -119,7 +117,6 @@ export default function TeamPage() {
       ],
       certifications: [
         'AC technician certification',
-        'EPA refrigeration certified',
         'HVAC systems specialist',
         'Energy audit qualified',
       ],
@@ -150,9 +147,12 @@ export default function TeamPage() {
         <div className="max-w-6xl mx-auto">
           <div className="grid md:grid-cols-4 gap-6">
             {[
-              { number: '50+', label: 'Certified Technicians' },
-              { number: '11+', label: 'Years Experience' },
-              { number: '500+', label: 'Active Projects' },
+              // Site truth audit 2026-12-06: "50+ Certified Technicians" (no count on record), "11+ Years" (founded 2011:
+              // 15 years) and "500+ Active Projects" (500+ is the total completed) corrected; tool "certifications"
+              // (SolarGenius, AquaScan), a US EPA refrigerant certificate and a money-back guarantee removed.
+              { number: '15', label: 'Years Experience (since 2011)' },
+              { number: '24/7', label: 'Emergency Line' },
+              { number: '500+', label: 'Projects Completed' },
               { number: '47', label: 'County Coverage' },
             ].map((stat, idx) => (
               <div key={idx} className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-amber-500/20 rounded-lg text-center">
@@ -239,7 +239,7 @@ export default function TeamPage() {
               {
                 icon: '🏆',
                 title: 'Accountability',
-                description: 'We guarantee our work with money-back guarantees. Our reputation is on the line every day.',
+                description: 'We stand behind our work: 2 years on every generator we sell, 6 months on repairs and services.',
               },
               {
                 icon: '📞',
@@ -302,7 +302,7 @@ export default function TeamPage() {
                 {[
                   'Licensed Electrical Installers',
                   'High-Voltage Work Qualified',
-                  'Safety & OSHA Compliance',
+                  'Occupational Safety and Health Act 2007 compliance',
                   'ISO 9001 Quality Management',
                   'Professional Engineers Registered',
                   'First Aid & Emergency Response',
@@ -345,7 +345,7 @@ export default function TeamPage() {
               {
                 question: 'What if I\'m not happy with the work?',
                 answer:
-                  'Money-back guarantee. If you\'re not satisfied, we\'ll redo the work or refund your payment. Your satisfaction is non-negotiable.',
+                  'Tell us straight away. Work under warranty (6 months on repairs and services, 2 years on generators we sell) is put right at no charge, and anything else is agreed with you in writing before we start.',
               },
               {
                 question: 'Can I meet the team before they start work?',

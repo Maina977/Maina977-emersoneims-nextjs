@@ -247,7 +247,7 @@ export const INDUSTRY_TARGETS = [
     count: '50+',
     services: ['ups', 'generators', 'ac', 'electrical'],
     keywords: ['data center UPS', 'server room power', 'data center generator', 'precision cooling', 'data center electrical'],
-    description: 'Critical infrastructure power for Kenya\'s growing data center industry. 99.999% uptime guarantee.',
+    description: 'Critical infrastructure power for Kenya\'s growing data center industry: redundant UPS, generators and cooling. Availability is agreed per site; we make no blanket guarantee.',
   },
   {
     industry: 'Supermarkets & Malls',

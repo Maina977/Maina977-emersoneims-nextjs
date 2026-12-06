@@ -22,7 +22,7 @@ export default function SouthernAfricaPage() {
             </span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            South Africa, Botswana, Zimbabwe, Zambia — the world's richest mining regions. Gold, platinum, diamonds, copper, uranium. Mines generating KES 1T+ annual revenue depend on power infrastructure that never fails.
+            South Africa, Botswana, Zimbabwe, Zambia: gold, platinum, diamonds and copper. Mines and processing plants need power that keeps running when the grid does not.
           </p>
         </div>
       </section>
@@ -30,32 +30,34 @@ export default function SouthernAfricaPage() {
       {/* Regional Overview */}
       <section className="py-20 px-4 bg-slate-900/30">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Southern Africa's Mining Legacy</h2>
+          {/* Site truth audit 2026-12-06: "KES 400B+/120B+/80B+/100B+ mining value", "KES 1T+ (25% of world minerals)",
+              "300+ active mine sites", kVA bands per mine and "Mega-scale generators (5-10 MW)" had no source; removed. */}
+          <h2 className="text-4xl font-bold mb-12 text-center">Southern Africa at a Glance</h2>
 
           <div className="grid md:grid-cols-4 gap-6">
             {[
               {
                 country: '🇿🇦 South Africa',
-                profile: 'Mining superpower (gold, platinum, diamonds)',
-                economy: 'KES 400B+ mining value annual',
+                profile: 'Gold, platinum, diamonds, coal',
+                economy: 'Deep-level mines, smelters, manufacturing',
                 coverage: 'Premium (response time confirmed when you call)',
               },
               {
                 country: '🇧🇼 Botswana',
                 profile: 'Diamond mining center',
-                economy: 'KES 120B+ mining value annual',
+                economy: 'Diamond mines and processing',
                 coverage: 'Premium (response time confirmed when you call)',
               },
               {
                 country: '🇿🇼 Zimbabwe',
                 profile: 'Gold & platinum extraction',
-                economy: 'KES 80B+ mining value annual',
+                economy: 'Gold, platinum and chrome',
                 coverage: 'Standard (response time confirmed when you call)',
               },
               {
                 country: '🇿🇲 Zambia',
                 profile: 'Copper belt operations',
-                economy: 'KES 100B+ mining value annual',
+                economy: 'Copperbelt mines and smelters',
                 coverage: 'Standard (response time confirmed when you call)',
               },
             ].map((item, idx) => (
@@ -70,15 +72,15 @@ export default function SouthernAfricaPage() {
           </div>
 
           <div className="mt-12 p-8 bg-gradient-to-r from-yellow-900/30 to-orange-900/30 border border-yellow-500/20 rounded-lg">
-            <h3 className="text-2xl font-bold text-yellow-400 mb-4">Why Southern Africa Matters</h3>
+            <h3 className="text-2xl font-bold text-yellow-400 mb-4">What Power Has to Do Here</h3>
             <ul className="grid md:grid-cols-2 gap-4">
               {[
-                '⛏️ KES 1T+ annual mining production (25% of world minerals)',
-                '💼 300+ active mine sites requiring industrial power',
-                '🏭 Manufacturing & processing infrastructure competing globally',
-                '📊 Mining export revenue = primary source for national budgets',
-                '⚡ Power infrastructure critical to competitive positioning',
-                '🌍 Global commodity prices set by Southern African volume',
+                '⛏️ Keep ventilation, pumping and hoisting safe when the grid fails',
+                '💼 Start large motors without collapsing the site voltage',
+                '🏭 Keep processing plants running through grid load-shedding',
+                '📊 Hold fuel cost down with load-matched sets and solar where it pays',
+                '⚡ Protect control systems with UPS and surge protection',
+                '🌍 Run remote sites with planned fuel and parts logistics',
               ].map((item, idx) => (
                 <li key={idx} className="text-gray-300 flex gap-3">
                   <span>{item.split(' ')[0]}</span>
@@ -101,7 +103,7 @@ export default function SouthernAfricaPage() {
                 icon: '⛏️',
                 title: 'Gold Mining',
                 locations: 'South Africa (Witwatersrand), Zimbabwe, Zambia',
-                scale: 'Super-large (5000-50000+ kVA per mine)',
+                scale: 'Large: multi-set plants for deep-level operations',
                 challenge: 'Deep underground operations requiring continuous power for safety & extraction',
                 solution: 'Multi-megawatt power infrastructure, redundancy, remote monitoring',
               },
@@ -109,15 +111,15 @@ export default function SouthernAfricaPage() {
                 icon: '💎',
                 title: 'Diamond Mining',
                 locations: 'Botswana (Debswana), South Africa (De Beers)',
-                scale: 'Large (1000-5000 kVA per mine)',
-                challenge: 'Processing & security critical, 99.9% uptime required',
+                scale: 'Large: processing plant and security loads',
+                challenge: 'Processing and security systems cannot lose power',
                 solution: 'Enterprise backup systems, UPS for control, security power',
               },
               {
                 icon: '🔶',
                 title: 'Platinum & PGM',
                 locations: 'South Africa (Rustenburg, Bushveld)',
-                scale: 'Large (2000-10000 kVA per operation)',
+                scale: 'Large: concentrators and smelters',
                 challenge: 'Refining process sensitive to power fluctuations',
                 solution: 'Precision power + UPS + harmonic filtering',
               },
@@ -125,7 +127,7 @@ export default function SouthernAfricaPage() {
                 icon: '🔴',
                 title: 'Copper Mining',
                 locations: 'Zambia (Copper Belt), Zimbabwe',
-                scale: 'Large (1000-3000 kVA per mine)',
+                scale: 'Large: mines, concentrators and refineries',
                 challenge: 'Refining requires continuous power, downtime = production loss',
                 solution: 'Industrial backup systems with fuel logistics',
               },
@@ -133,8 +135,8 @@ export default function SouthernAfricaPage() {
                 icon: '🏭',
                 title: 'Manufacturing & Refining',
                 locations: 'South Africa (Johannesburg), Zimbabwe, Botswana',
-                scale: 'Industrial (500-2000 kVA per facility)',
-                challenge: 'Export competitive manufacturing requires 99.5% uptime',
+                scale: 'Industrial: plant and process loads',
+                challenge: 'Production lines stop when the grid fails',
                 solution: 'Reliable backup power + solar integration',
               },
               {
@@ -181,7 +183,7 @@ export default function SouthernAfricaPage() {
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-yellow-500/20 rounded-lg">
               <h3 className="text-xl font-bold text-yellow-400 mb-6">Equipment & Systems</h3>
               <ul className="space-y-3 text-gray-300">
-                <li>✓ Mega-scale generators (5-10 MW)</li>
+                <li>✓ Synchronised multi-set generator plants</li>
                 <li>✓ Enterprise UPS systems</li>
                 <li>✓ Multi-site power networks</li>
                 <li>✓ Remote monitoring & control</li>
@@ -193,7 +195,7 @@ export default function SouthernAfricaPage() {
               <h3 className="text-xl font-bold text-yellow-400 mb-6">Services & Support</h3>
               <ul className="space-y-3 text-gray-300">
                 <li>✓ Multi-site deployments</li>
-                <li>✓ 99.5% SLA guarantees</li>
+                <li>✓ 99.5% uptime on systems we maintain</li>
                 <li>✓ Preventive maintenance</li>
                 <li>✓ Emergency response (24/7)</li>
                 <li>✓ Regional coordination</li>
@@ -208,7 +210,7 @@ export default function SouthernAfricaPage() {
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-4xl font-bold mb-6">Power Southern Africa's Mining Future</h2>
           <p className="text-lg text-gray-300 mb-10">
-            From South African goldfields to Botswana diamonds to Zambian copper — we power Southern Africa's mining dominance.
+            From South African goldfields to Botswana diamonds to Zambian copper: tell us your loads and site and we will size and quote the system.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

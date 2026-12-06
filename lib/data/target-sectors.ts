@@ -51,7 +51,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     faqs: [
       { question: 'What size generator does a school need in {location}?', answer: 'Most schools in {location} need 20-100kVA depending on size. We assess your specific needs and recommend the right capacity.' },
       { question: 'Can generators power computer labs?', answer: 'Yes, we install generators with clean power output suitable for computers, projectors, and sensitive equipment.' },
-      { question: 'Do you offer payment plans for schools?', answer: 'Yes, we offer flexible payment options and financing for educational institutions in {location}.' }
+      { question: 'Do you offer payment plans for schools?', answer: 'We quote in writing for institutions in {location}. Payment terms are agreed on the written quotation.' }
     ]
   },
   {
@@ -72,8 +72,8 @@ export const TARGET_SECTORS: TargetSector[] = [
     challenges: ['24/7 power needs', 'Noise restrictions', 'Large campuses', 'Multiple buildings'],
     solutions: ['Silent canopy generators', 'Centralized power systems', 'Remote monitoring', 'Preventive maintenance'],
     faqs: [
-      { question: 'What generators are best for boarding schools in {location}?', answer: 'Boarding schools need reliable 24/7 power. We recommend Cummins or Perkins generators with automatic changeover systems.' },
-      { question: 'How quiet are your generators?', answer: 'Our soundproof generators operate at 65-70dB, suitable for school environments without disturbing classes.' },
+      { question: 'What generators are best for boarding schools in {location}?', answer: 'Boarding schools need power through the night for lighting, water and security. We supply new VOLTKA sets (Cummins engines) or quality used units, with automatic changeover.' },
+      { question: 'How quiet are your generators?', answer: 'Silent (canopied) sets are typically about 65-75 dB(A) at 7 m depending on size; check the data sheet of the set quoted. Noise falls about 6 dB each time the distance doubles, and barriers cut it further, so siting matters as much as the canopy.' },
       { question: 'Can you power an entire school campus?', answer: 'Yes, we design and install centralized or distributed power systems for large school campuses in {location}.' }
     ]
   },
@@ -134,7 +134,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     shortName: 'Hospitals',
     category: 'healthcare',
     icon: 'Hospital',
-    description: 'Critical power solutions for hospitals, engineered so a single failure never reaches theatre, ICU or the cold chain',
+    description: 'Critical power solutions for hospitals, designed with redundancy so a single equipment failure does not take down theatre, ICU or the cold chain',
     keywords: ['hospital generators', 'medical facility power', 'hospital backup power', 'healthcare generators', 'ICU power backup'],
     metaTemplate: {
       title: 'Generators for Hospitals in {location} | Hospital Power Solutions Kenya',
@@ -142,12 +142,12 @@ export const TARGET_SECTORS: TargetSector[] = [
       h1: 'Generators for Hospitals in {location}'
     },
     powerNeeds: ['ICU units', 'Operating theatres', 'Medical equipment', 'Ventilators', 'Blood banks'],
-    challenges: ['Zero downtime requirement', 'Critical equipment', 'Life safety', 'Regulatory compliance'],
+    challenges: ['Critical loads that cannot drop', 'Critical equipment', 'Life safety', 'Regulatory compliance'],
     solutions: ['Redundant power systems', 'Instant transfer', 'Medical-grade power', '24/7 emergency response'],
     faqs: [
-      { question: 'How quickly does backup power activate in hospitals?', answer: 'Our hospital systems provide power transfer within 10 seconds, with critical circuits on UPS for instant backup.' },
-      { question: 'Are your generators medical facility compliant?', answer: 'Yes, we install generators that meet international healthcare standards for power quality and reliability.' },
-      { question: 'Do you provide 24/7 hospital support in {location}?', answer: 'Yes, hospitals receive priority 24/7 emergency support with response times under 2 hours.' }
+      { question: 'How quickly does backup power activate in hospitals?', answer: 'A generator with an automatic transfer switch typically restores supply within about 10-15 seconds (IEC 60364-7-710 allows up to 15 s for most safety services). Theatre lights and equipment that cannot tolerate a break go on a UPS, which carries them with no interruption.' },
+      { question: 'Are your generators medical facility compliant?', answer: 'We design the hospital supply to IEC 60364-7-710 (electrical installations in medical locations): changeover classes, medical IT systems for theatres and ICU, and test records. Equipment-level standards such as IEC 60601 apply to the medical devices themselves.' },
+      { question: 'Do you provide 24/7 hospital support in {location}?', answer: 'Yes. Hospitals get priority 24/7 emergency support. Response is under 4 hours in the Nairobi metro; elsewhere in {location} the response time is written into the service contract.' }
     ]
   },
   {
@@ -161,7 +161,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     keywords: ['private hospital generators', 'clinic power solutions', 'specialist hospital power', 'medical center generators'],
     metaTemplate: {
       title: 'Generators for Private Hospitals in {location} | Medical Power Solutions',
-      description: 'Premium power solutions for private hospitals in {location}. Specialist clinics, imaging centers. Zero downtime systems. Call +254768860665',
+      description: 'Premium power solutions for private hospitals in {location}. Specialist clinics, imaging centers. Redundant UPS and generator systems. Call +254768860665',
       h1: 'Generators for Private Hospitals in {location}'
     },
     powerNeeds: ['MRI machines', 'CT scanners', 'Radiology', 'Pharmacy cold storage', 'Patient monitoring'],
@@ -195,7 +195,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     challenges: ['Transaction continuity', 'Data security', 'Multi-site requirements', 'Regulatory compliance'],
     solutions: ['Instant transfer systems', 'Remote monitoring', 'Centralized management', 'Secure installations'],
     faqs: [
-      { question: 'How do you ensure ATM uptime in {location}?', answer: 'We install generators with instant transfer switches ensuring ATMs remain operational during power outages.' },
+      { question: 'How do you ensure ATM uptime in {location}?', answer: 'An ATM rides through the changeover on its UPS; the generator takes over within seconds through an automatic transfer switch. Both are needed: the generator alone leaves a gap that resets the ATM.' },
       { question: 'Can you power multiple bank branches?', answer: 'Yes, we provide solutions for single branches to entire bank networks with centralized monitoring.' },
       { question: 'What about bank data center power?', answer: 'We design redundant power systems for bank data centers with multiple backup levels.' }
     ]
@@ -220,7 +220,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     faqs: [
       { question: 'What size generator for a typical office in {location}?', answer: 'Small offices need 15-30kVA, medium offices 50-100kVA. We assess your specific power requirements.' },
       { question: 'Can generators be installed on office rooftops?', answer: 'Yes, we install rooftop generators with proper soundproofing and vibration isolation.' },
-      { question: 'How quiet are office generators?', answer: 'Our office generators operate at 65dB or less, suitable for commercial environments.' }
+      { question: 'How quiet are office generators?', answer: 'Silent (canopied) sets are typically about 65-75 dB(A) at 7 m depending on size; check the data sheet of the set quoted. Noise falls about 6 dB each time the distance doubles, and barriers cut it further, so siting matters as much as the canopy.' }
     ]
   },
 
@@ -268,7 +268,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     challenges: ['Guest comfort', 'Noise sensitivity', '24/7 operation', 'Peak demand management'],
     solutions: ['Silent generators', 'Load management', 'Scheduled testing', 'Solar integration'],
     faqs: [
-      { question: 'How quiet are hotel generators?', answer: 'We install soundproof generators at 65dB or less, ensuring guest comfort even when backup power is running.' },
+      { question: 'How quiet are hotel generators?', answer: 'Silent (canopied) sets are typically about 65-75 dB(A) at 7 m depending on size; check the data sheet of the set quoted. Noise falls about 6 dB each time the distance doubles, and barriers cut it further, so siting matters as much as the canopy. We site hotel sets away from guest rooms.' },
       { question: 'Can generators power hotel elevators in {location}?', answer: 'Yes, we size generators to handle elevator starting currents and prioritize critical loads.' },
       { question: 'What about hotel kitchen equipment?', answer: 'We ensure adequate power for all kitchen equipment including large ovens and refrigeration.' }
     ]
@@ -291,7 +291,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     challenges: ['Remote locations', 'Environmental sensitivity', 'Fuel logistics', 'Wildlife consideration'],
     solutions: ['Hybrid solar-generator', 'Silent operation', 'Fuel-efficient systems', 'Remote monitoring'],
     faqs: [
-      { question: 'Do you serve remote safari lodges in {location}?', answer: 'Yes, we specialize in remote installations including safari camps with solar-generator hybrid systems.' },
+      { question: 'Do you serve remote safari lodges in {location}?', answer: 'Yes. We install solar-generator hybrid systems for remote camps and lodges in all 47 counties.' },
       { question: 'What about eco-friendly options?', answer: 'We offer hybrid systems with solar priority, reducing fuel consumption and environmental impact.' },
       { question: 'How do you handle fuel delivery to remote areas?', answer: 'We design fuel-efficient systems and can coordinate with fuel suppliers for remote locations.' }
     ]
@@ -315,7 +315,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     solutions: ['Compact generators', 'Fast transfer', 'Remote installation', 'Priority circuits'],
     faqs: [
       { question: 'What size generator for a restaurant in {location}?', answer: 'Small restaurants need 20-40kVA, large restaurants 50-100kVA depending on kitchen equipment.' },
-      { question: 'How quickly does backup power activate?', answer: 'Our automatic systems activate within 10 seconds, protecting refrigeration and keeping kitchens operational.' },
+      { question: 'How quickly does backup power activate?', answer: 'An automatic transfer switch typically restores supply within about 10-15 seconds. Refrigeration tolerates that gap; tills and booking systems need a small UPS.' },
       { question: 'Can generators be installed away from the dining area?', answer: 'Yes, we can install generators remotely with proper cabling to minimize noise impact.' }
     ]
   },
@@ -339,10 +339,10 @@ export const TARGET_SECTORS: TargetSector[] = [
     },
     powerNeeds: ['Field offices', 'Communication', 'Medical facilities', 'Storage facilities', 'Staff accommodation'],
     challenges: ['Budget constraints', 'Remote locations', 'Rapid deployment', 'Varied requirements'],
-    solutions: ['Cost-effective options', 'Mobile generators', 'Quick installation', 'Flexible financing'],
+    solutions: ['Cost-effective options', 'Mobile generators', 'Quick installation', 'Used units with 2-year warranty'],
     faqs: [
-      { question: 'Do you offer special pricing for NGOs in {location}?', answer: 'Yes, we offer competitive pricing and flexible payment terms for registered non-profit organizations.' },
-      { question: 'Can you deploy generators to remote field locations?', answer: 'Yes, we have experience deploying power solutions to remote humanitarian sites.' },
+      { question: 'Do you offer special pricing for NGOs in {location}?', answer: 'We quote in writing for registered non-profit organizations in {location}. Payment terms are agreed on the written quotation.' },
+      { question: 'Can you deploy generators to remote field locations?', answer: 'Yes. We work in all 47 counties and can supply containerised or trailer-mounted sets, solar hybrids and remote monitoring for field sites.' },
       { question: 'What about temporary installations?', answer: 'We offer both permanent and temporary generator solutions with rental options available.' }
     ]
   },
@@ -365,7 +365,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     solutions: ['Reliable backup', 'UPS integration', 'Cost optimization', 'Maintenance contracts'],
     faqs: [
       { question: 'What size generator for an NGO office in {location}?', answer: 'Typical NGO offices need 20-50kVA. We assess your specific requirements for accurate sizing.' },
-      { question: 'Can you integrate with existing office UPS?', answer: 'Yes, we design systems that work seamlessly with existing UPS for comprehensive power protection.' },
+      { question: 'Can you integrate with existing office UPS?', answer: 'Yes. We check that the generator is sized for the UPS input (rectifier loads need extra generator capacity) and that the UPS accepts the generator\'s frequency during transfer.' },
       { question: 'Do you offer maintenance contracts for NGOs?', answer: 'Yes, we offer flexible maintenance agreements tailored to NGO operational and budget requirements.' }
     ]
   },
@@ -408,10 +408,10 @@ export const TARGET_SECTORS: TargetSector[] = [
     },
     powerNeeds: ['Visa processing', 'Biometric systems', 'Communication', 'Security', 'Public areas'],
     challenges: ['Public-facing operations', 'Data security', 'Service continuity', 'Queue management'],
-    solutions: ['Instant backup', 'Clean power', 'Professional service', 'Maintenance contracts'],
+    solutions: ['UPS for no-break loads', 'Clean power', 'Professional service', 'Maintenance contracts'],
     faqs: [
       { question: 'Can generators support biometric visa systems?', answer: 'Yes, we provide clean, stable power suitable for sensitive biometric and IT equipment.' },
-      { question: 'What about power during public hours?', answer: 'Our automatic systems ensure seamless power transition without interrupting public services.' },
+      { question: 'What about power during public hours?', answer: 'A generator with an automatic transfer switch restores supply within seconds; counters, biometric and IT equipment ride through that gap on a UPS, so public services continue.' },
       { question: 'Do you serve multiple consulates in {location}?', answer: 'Yes, we can provide standardized solutions across multiple consular offices.' }
     ]
   },
@@ -430,7 +430,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     keywords: ['industrial generators', 'factory generators', 'manufacturing power', 'industrial backup power'],
     metaTemplate: {
       title: 'Generators for Industries in {location} | Industrial Power Solutions',
-      description: 'Heavy-duty generators for industries in {location}. Manufacturing, factories, warehouses. 10kVA to 2500kVA. Call +254768860665',
+      description: 'Heavy-duty generators for industries in {location}. Manufacturing, factories, warehouses. New VOLTKA sets 10 kVA to 3000 kVA. Call +254768860665',
       h1: 'Generators for Industries in {location}'
     },
     powerNeeds: ['Production lines', 'Heavy machinery', 'Compressors', 'HVAC', 'Warehousing'],
@@ -510,9 +510,9 @@ export const TARGET_SECTORS: TargetSector[] = [
     challenges: ['Noise restrictions', 'Space limitations', 'Multiple stakeholders', 'Cost sharing'],
     solutions: ['Silent generators', 'Rooftop installation', 'Shared systems', 'Management support'],
     faqs: [
-      { question: 'What size generator for an apartment building in {location}?', answer: 'Depends on building size and amenities. Small buildings need 50-100kVA, larger ones 150-300kVA.' },
+      { question: 'What size generator for an apartment building in {location}?', answer: 'It depends on lifts, pumps and what else must run. As a rough guide, small blocks often need 50-100 kVA and larger ones 150-300 kVA; lift and pump starting usually sets the size, so we confirm it with a load calculation.' },
       { question: 'Can generators power building elevators?', answer: 'Yes, we size generators to handle elevator motor starting requirements safely.' },
-      { question: 'How quiet are apartment generators?', answer: 'We install soundproof generators at 65dB or less, compliant with residential noise regulations.' }
+      { question: 'How quiet are apartment generators?', answer: 'Silent (canopied) sets are typically about 65-75 dB(A) at 7 m depending on size; check the data sheet of the set quoted. Noise falls about 6 dB each time the distance doubles, and barriers cut it further, so siting matters as much as the canopy. We design to the limits in the Environmental Management and Coordination (Noise and Excessive Vibration Pollution) (Control) Regulations, 2009 at the neighbouring property.' }
     ]
   },
   {
@@ -558,7 +558,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     faqs: [
       { question: 'What size generator for a typical home in {location}?', answer: 'Most homes need 10-25kVA depending on air conditioning and appliances. We assess your needs.' },
       { question: 'Will the generator start automatically?', answer: 'Yes, we install automatic transfer switches so backup power activates without any action needed.' },
-      { question: 'Are home generators noisy?', answer: 'We offer quiet generators at 60-65dB, suitable for residential neighborhoods.' }
+      { question: 'Are home generators noisy?', answer: 'Silent (canopied) sets are typically about 65-75 dB(A) at 7 m depending on size; check the data sheet of the set quoted. Noise falls about 6 dB each time the distance doubles, and barriers cut it further, so siting matters as much as the canopy.' }
     ]
   },
   {
@@ -595,7 +595,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     keywords: ['ranch generators', 'livestock farm power', 'ranch backup power', 'cattle ranch generators'],
     metaTemplate: {
       title: 'Generators for Ranches in {location} | Ranch Power Solutions',
-      description: 'Reliable power for ranches in {location}. Water pumping, fencing, processing facilities. Remote site experts. Call +254768860665',
+      description: 'Reliable power for ranches in {location}. Water pumping, fencing, processing facilities. Remote sites in all 47 counties. Call +254768860665',
       h1: 'Generators for Ranches in {location}'
     },
     powerNeeds: ['Water pumping', 'Electric fencing', 'Processing facilities', 'Cold storage', 'Staff quarters'],
@@ -604,7 +604,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     faqs: [
       { question: 'Can generators power ranch water systems in {location}?', answer: 'Yes, we provide generators for borehole pumps, water storage, and distribution systems.' },
       { question: 'What about electric fencing?', answer: 'We can integrate generator backup for electric fence energizers to maintain livestock security.' },
-      { question: 'Do you handle very remote ranch locations?', answer: 'Yes, we specialize in remote installations with fuel-efficient designs to reduce logistics needs.' }
+      { question: 'Do you handle very remote ranch locations?', answer: 'Yes. For remote ranches we combine solar pumping, fuel-efficient sizing and larger fuel tanks to reduce trips.' }
     ]
   },
 
@@ -627,11 +627,11 @@ export const TARGET_SECTORS: TargetSector[] = [
     },
     powerNeeds: ['Sound systems', 'Lighting', 'Projectors', 'HVAC', 'Recording equipment'],
     challenges: ['Service continuity', 'Sound quality', 'Budget management', 'Large gatherings'],
-    solutions: ['Clean power', 'Silent operation', 'Flexible financing', 'Automatic backup'],
+    solutions: ['Clean power', 'Silent operation', 'Used units with 2-year warranty', 'Automatic backup'],
     faqs: [
-      { question: 'Will generators affect sound system quality?', answer: 'No, we install generators with clean power output suitable for professional sound and recording equipment.' },
+      { question: 'Will generators affect sound system quality?', answer: 'A correctly sized set with a good automatic voltage regulator gives a stable supply for sound equipment. A small UPS on the mixing desk covers the changeover and filters the supply.' },
       { question: 'What size for a large church in {location}?', answer: 'Large churches with PA systems and AC typically need 50-150kVA. We assess your specific needs.' },
-      { question: 'Do you offer financing for churches?', answer: 'Yes, we offer flexible payment options suitable for religious organization budgets.' }
+      { question: 'How are payment terms agreed for churches?', answer: 'Payment terms are agreed on the written quotation. A quality used set with our 2-year warranty costs less than a new one.' }
     ]
   },
 
@@ -656,9 +656,9 @@ export const TARGET_SECTORS: TargetSector[] = [
     challenges: ['Wildlife consideration', 'Environmental sensitivity', 'Remote location', 'Guest experience'],
     solutions: ['Hybrid solar systems', 'Silent generators', 'Eco-friendly options', 'Remote monitoring'],
     faqs: [
-      { question: 'How quiet are generators for Mara camps?', answer: 'We use ultra-quiet generators at 60dB or less, minimizing wildlife disturbance and maintaining guest experience.' },
-      { question: 'What about solar-generator hybrid systems?', answer: 'We specialize in hybrid systems that prioritize solar, using generators only when needed for eco-friendly operation.' },
-      { question: 'Can you service generators in the Mara?', answer: 'Yes, we provide regular maintenance and emergency support for Masai Mara installations.' }
+      { question: 'How quiet are generators for Mara camps?', answer: 'Silent (canopied) sets are typically about 65-75 dB(A) at 7 m depending on size; check the data sheet of the set quoted. Noise falls about 6 dB each time the distance doubles, and barriers cut it further, so siting matters as much as the canopy. For camps we put solar first, so the generator runs as little as possible.' },
+      { question: 'What about solar-generator hybrid systems?', answer: 'We design hybrid systems that run on solar and batteries first and start the generator only when the batteries are low or the load is high.' },
+      { question: 'Can you service generators in the Mara?', answer: 'Yes. We work in all 47 counties, Narok included, with scheduled maintenance visits and 24/7 emergency support.' }
     ]
   },
   {
@@ -679,7 +679,7 @@ export const TARGET_SECTORS: TargetSector[] = [
     challenges: ['Visitor experience', 'Operational hours', 'Peak seasons', 'Environmental impact'],
     solutions: ['Reliable backup', 'Silent operation', 'Scalable systems', 'Green options'],
     faqs: [
-      { question: 'How do you ensure visitor experience during outages?', answer: 'Our automatic systems provide seamless power transition, keeping attractions and facilities running smoothly.' },
+      { question: 'How do you ensure visitor experience during outages?', answer: 'An automatic transfer switch restores supply within seconds; tills, ticketing and IT ride through the gap on a UPS.' },
       { question: 'What about seasonal demand variations?', answer: 'We design systems that can handle peak season demands while remaining efficient during quieter periods.' },
       { question: 'Are eco-friendly options available?', answer: 'Yes, we offer solar-hybrid systems and fuel-efficient generators for environmentally-conscious destinations.' }
     ]

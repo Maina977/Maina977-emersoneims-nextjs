@@ -108,7 +108,7 @@ Every technician at Emerson EiMS undergoes rigorous training and certification. 
 
 The hospitality industry depends on generators to maintain guest comfort and protect their reputation. Hotels and lodges, particularly in remote safari destinations, rely on our services to keep generators running quietly and efficiently. We specialize in acoustic enclosures and exhaust treatment systems that minimize noise and emissions, ensuring generators don't disturb guests or damage the environment.
 
-Telecommunications infrastructure requires 99.999% uptime, making generator reliability critical. We maintain backup generators at cell tower sites, switching centers, and data centers throughout Kenya. Our remote monitoring capabilities are particularly valuable for telecom sites, allowing us to identify and respond to issues before they affect network availability.
+Telecommunications networks are designed for very high availability, which makes generator reliability at each site critical. We maintain backup generators at cell tower sites, switching centers, and data centers throughout Kenya. Our remote monitoring capabilities are particularly valuable for telecom sites, allowing us to identify and respond to issues before they affect network availability.
 
 Manufacturing and industrial facilities often have complex power requirements with multiple generators operating in parallel, load sharing systems, and integration with process control systems. Our industrial team has experience with generator installations from 50kVA single units to 10MVA paralleled systems, and we understand the critical importance of power quality for sensitive manufacturing processes.`
     },

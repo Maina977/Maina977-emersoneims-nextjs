@@ -116,7 +116,7 @@ export default function CTAForm() {
           <span className="text-4xl">✓</span>
         </motion.div>
         <h3 className="text-2xl font-bold text-white mb-3">Thank You!</h3>
-        <p className="text-gray-400 mb-6">We&apos;ll get back to you within 2 hours. For an instant reply, message us on WhatsApp.</p>
+        <p className="text-gray-400 mb-6">Our team will contact you shortly. For a faster reply, message us on WhatsApp.</p>
         <a
           href={whatsappFallback || `https://wa.me/254768860665?text=${encodeURIComponent('Hello EmersonEIMS, I would like to ask about your services.')}`}
           target="_blank"
@@ -142,7 +142,7 @@ export default function CTAForm() {
       
       <div className="relative z-10">
         <h3 className="text-2xl font-bold text-white mb-2">Get Expert Consultation</h3>
-        <p className="text-gray-400 mb-8">Fill in your details and our team will contact you within 2 hours.</p>
+        <p className="text-gray-400 mb-8">Fill in your details and our team will contact you shortly.</p>
         
         <form onSubmit={handleSubmit} className="space-y-5" noValidate aria-describedby={error ? 'form-error' : undefined}>
       <div>
@@ -303,7 +303,7 @@ export default function CTAForm() {
       </motion.button>
       
       <p className="text-center text-sm text-gray-500">
-        We respond within 2 hours during business hours
+        Our team will contact you shortly
       </p>
         </form>
       </div>

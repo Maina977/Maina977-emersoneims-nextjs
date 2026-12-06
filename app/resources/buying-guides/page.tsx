@@ -167,7 +167,7 @@ export default function BuyingGuidesPage() {
                 <div>
                   <p className="font-semibold text-blue-400">Advantages</p>
                   <ul className="space-y-2 text-sm mt-2">
-                    <li>• 30-50% cost savings</li>
+                    <li>• Lower price than new (depends on age, hours and condition)</li>
                     <li>• Immediate availability</li>
                     <li>• Proven reliability if serviced</li>
                     <li>• Good for spare/backup use</li>
@@ -176,7 +176,7 @@ export default function BuyingGuidesPage() {
                 <div>
                   <p className="font-semibold text-orange-400">Disadvantages</p>
                   <ul className="space-y-2 text-sm mt-2">
-                    <li>• Limited warranty (6-12 months)</li>
+                    <li>• Warranty varies by seller (ours: 2 years on every generator sold)</li>
                     <li>• Unknown operating history</li>
                     <li>• May need repairs soon</li>
                     <li>• No customization possible</li>

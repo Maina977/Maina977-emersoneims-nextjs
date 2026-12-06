@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/why-choose-us' },
   title: 'Why Choose EmersonEIMS',
-  description: 'Why 100+ companies choose EmersonEIMS. 47-county coverage, 15 services, 4 AI tools, fastest response times, transparent pricing.',
+  description: 'Why clients choose EmersonEIMS: 500+ projects since 2011, 47-county coverage, integrated generator, solar and UPS design, under 4 hours emergency response in the Nairobi metro, written quotations.',
 };
 
 export default function WhyChooseUsPage() {
@@ -72,7 +72,7 @@ export default function WhyChooseUsPage() {
                 Other providers sell individual products. We design complete systems that work together. Generator + solar + UPS + controls = one unified solution.
               </p>
               <p className="text-sm text-gray-400">
-                Result: 40% faster commissioning, 30% better efficiency, one vendor to coordinate with.
+                Result: equipment that is designed to work together, and one team to coordinate with.
               </p>
             </div>
 
@@ -89,7 +89,7 @@ export default function WhyChooseUsPage() {
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-amber-500/20 rounded-lg">
               <h3 className="text-2xl font-bold text-amber-400 mb-4">3. Maintenance Partnerships, Not One-Time Sales</h3>
               <p className="text-gray-300 mb-4">
-                We offer lifetime maintenance contracts. We want your system running well for years—that's how we build loyalty.
+                We offer maintenance contracts for as long as you run the system. We want it running well for years—that's how we build loyalty.
               </p>
               <p className="text-sm text-gray-400">
                 Result: Predictable costs, prevented downtime, better equipment lifespan.
@@ -99,7 +99,7 @@ export default function WhyChooseUsPage() {
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-blue-500/20 rounded-lg">
               <h3 className="text-2xl font-bold text-blue-400 mb-4">4. AI Diagnostics Speed Up Troubleshooting</h3>
               <p className="text-gray-300 mb-4">
-                When problems arise, our AI tools diagnose issues in minutes (not days). Generator Oracle analyzes 400K fault codes. Solar Genius sizes systems instantly.
+                Our online tools look up controller fault codes and size solar systems, so the first visit starts from a likely cause; an engineer confirms every diagnosis on site.
               </p>
               <p className="text-sm text-gray-400">
                 Result: Faster problem-solving, lower emergency repair costs, reduced downtime.
@@ -127,7 +127,7 @@ export default function WhyChooseUsPage() {
             <div className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-cyan-500/20 rounded-lg">
               <h3 className="text-lg font-bold text-cyan-400 mb-4">🏭 Manufacturing</h3>
               <ul className="space-y-2 text-gray-300 text-sm">
-                <li>✓ Backup power (zero downtime)</li>
+                <li>✓ Backup power with automatic changeover</li>
                 <li>✓ Process cooling (HVAC)</li>
                 <li>✓ Water systems (boreholes + pumps)</li>
                 <li>✓ Equipment automation</li>
@@ -137,7 +137,7 @@ export default function WhyChooseUsPage() {
             <div className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-emerald-500/20 rounded-lg">
               <h3 className="text-lg font-bold text-emerald-400 mb-4">🏥 Healthcare & Education</h3>
               <ul className="space-y-2 text-gray-300 text-sm">
-                <li>✓ Mission-critical power (lives depend on it)</li>
+                <li>✓ No-break UPS and generator backup for critical areas</li>
                 <li>✓ Clean water systems</li>
                 <li>✓ Climate control</li>
                 <li>✓ Backup testing & commissioning</li>
@@ -165,11 +165,11 @@ export default function WhyChooseUsPage() {
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-emerald-500/20 rounded-lg">
               <h3 className="text-xl font-bold text-emerald-400 mb-6">Quality First</h3>
               <ul className="space-y-3 text-gray-300 text-sm">
-                <li>✓ Certified technicians only</li>
+                <li>✓ Qualified engineers and technicians</li>
                 <li>✓ Quality equipment (no knockoffs)</li>
                 <li>✓ Professional installation standards</li>
                 <li>✓ Thorough testing before handover</li>
-                <li>✓ Warranty on all work</li>
+                <li>✓ Warranty: 2 years on generators sold, 6 months on repairs and services</li>
               </ul>
             </div>
 
@@ -177,8 +177,8 @@ export default function WhyChooseUsPage() {
               <h3 className="text-xl font-bold text-cyan-400 mb-6">Transparency Always</h3>
               <ul className="space-y-3 text-gray-300 text-sm">
                 <li>✓ Written quotes (no surprises)</li>
-                <li>✓ All prices online</li>
-                <li>✓ Clear timelines upfront</li>
+                <li>✓ VOLTKA list prices online; everything else on a written quotation</li>
+                <li>✓ Cost and turnaround confirmed before work starts</li>
                 <li>✓ No hidden fees</li>
                 <li>✓ Honest about limitations</li>
               </ul>
@@ -198,7 +198,7 @@ export default function WhyChooseUsPage() {
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-green-500/20 rounded-lg">
               <h3 className="text-xl font-bold text-green-400 mb-6">Long-Term Partnership</h3>
               <ul className="space-y-3 text-gray-300 text-sm">
-                <li>✓ Lifetime maintenance available</li>
+                <li>✓ Maintenance contracts for the life of the system</li>
                 <li>✓ Priority emergency response</li>
                 <li>✓ Technology upgrades</li>
                 <li>✓ Regular system optimization</li>
@@ -213,7 +213,7 @@ export default function WhyChooseUsPage() {
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-4xl font-bold mb-8">Ready to Choose Better?</h2>
           <p className="text-lg text-gray-300 mb-10">
-            Stop comparing individual services. Compare complete solutions. That's where EmersonEIMS wins.
+            Compare complete solutions, not individual parts. Tell us about your site and we will show you the sizing behind our quotation.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

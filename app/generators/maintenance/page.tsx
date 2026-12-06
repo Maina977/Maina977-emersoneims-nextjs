@@ -671,8 +671,8 @@ export default function GeneratorMaintenancePage() {
               {[
                 { value: '47', label: 'Counties Covered' },
                 { value: '20+', label: 'Brands Serviced' },
-                { value: '15,000+', label: 'Generators Maintained' },
-                { value: '98%', label: 'First-Time Fix Rate' },
+                { value: '500+', label: 'Projects Completed' },
+                { value: '99.5%', label: 'Uptime on Systems We Maintain' },
               ].map((stat, i) => (
                 <div key={i} className="text-center p-4 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10">
                   <div className="text-2xl md:text-3xl font-bold text-orange-500">{stat.value}</div>

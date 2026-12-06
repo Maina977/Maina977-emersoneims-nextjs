@@ -685,8 +685,8 @@ export default function GalleryPage() {
               <div className="text-gray-400">Counties Served</div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-green-400 mb-2">98%</div>
-              <div className="text-gray-400">Client Satisfaction</div>
+              <div className="text-4xl font-bold text-green-400 mb-2">24/7</div>
+              <div className="text-gray-400">Emergency Support</div>
             </div>
             <div>
               {/* "15+ years" was not true — operating since 2011 (verified Google Business Profile, owner-confirmed 15 years 2026-10-20). */}

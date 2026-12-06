@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Power Solutions Rwanda | Kigali Tech Hub',
-  description: 'Reliable generator and power solutions across Rwanda. Kigali datacenters, tech infrastructure, government services. 24/7 support in RWF. Call +254768860665.',
+  description: 'Reliable generator and power solutions across Rwanda. Kigali data rooms, offices, banks and government facilities. 24/7 support. Call +254768860665.',
   alternates: {
     canonical: 'https://www.emersoneims.com/east-africa/rwanda',
   },
@@ -22,7 +22,7 @@ export default function RwandaPage() {
             </span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Kigali is emerging as Africa's premier technology and innovation hub. From government digital transformation to international tech companies — Rwanda's digital ambitions depend on rock-solid, reliable power infrastructure.
+            Kigali's offices, data rooms, banks and government services need power that keeps running when the grid does not. We size, supply and maintain generators, UPS and solar systems in Rwanda, with site visits arranged from our Kenya team.
           </p>
         </div>
       </section>
@@ -34,12 +34,12 @@ export default function RwandaPage() {
 
           <div className="p-8 bg-gradient-to-r from-purple-900/30 to-pink-900/30 border border-purple-500/30 rounded-lg mb-12">
             <p className="text-lg text-gray-300 mb-6">
-              Rwanda's ambitious development roadmap positions the nation as a leading tech and innovation hub in Africa. This vision requires:
+              Rwanda's long-term development plan puts digital services at its centre. That depends on:
             </p>
             <ul className="grid md:grid-cols-2 gap-4">
               {[
                 '🏭 Uninterrupted power for government datacenters',
-                '💻 99.99% uptime for financial systems (BNR, fintech)',
+                '💻 Continuous power for banks, payment systems and fintech',
                 '🌐 Reliable infrastructure for tech companies',
                 '📡 5G rollout requiring redundant power systems',
                 '🔒 Secure power for cybersecurity operations',
@@ -54,7 +54,7 @@ export default function RwandaPage() {
           </div>
 
           <p className="text-center text-gray-300">
-            EmersonEIMS is proud to support Rwanda's digital transformation with world-class power infrastructure.
+            Tell us your loads and site and we will size and quote the system.
           </p>
         </div>
       </section>
@@ -62,20 +62,22 @@ export default function RwandaPage() {
       {/* Kigali Hub */}
       <section className="py-20 px-4 bg-black">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Kigali Datacenter & Tech Hub</h2>
+          {/* Site truth audit 2026-12-06: "99.99%" uptime (x3), "BNR-compliant", "ISO 27001 power infrastructure" (an
+              information-security certificate we do not hold), "Tier III/IV" (Uptime Institute certifications) and an
+              unsourced "50.6% ... Rwanda leads Africa" figure were removed. */}
+          <h2 className="text-4xl font-bold mb-12 text-center">Kigali Data Rooms & Offices</h2>
 
           <div className="grid md:grid-cols-2 gap-8">
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-purple-500/20 rounded-lg">
               <h3 className="text-2xl font-bold text-purple-400 mb-6">Our Kigali Capabilities</h3>
               <ul className="space-y-3">
                 {[
-                  'Tier III/IV datacenter power design',
+                  'Redundant power design for data rooms (N+1, dual feeds)',
                   'N+1 redundant UPS architecture',
                   'Multi-generator synchronization',
                   'Real-time remote monitoring',
                   'Emergency response (time confirmed when you call)',
-                  'BNR-compliant documentation',
-                  'ISO 27001 power infrastructure',
+                  'Test and maintenance records for your auditors',
                 ].map((item, idx) => (
                   <li key={idx} className="text-gray-300 flex gap-3">
                     <span className="text-purple-400 font-bold">✓</span>
@@ -116,12 +118,12 @@ export default function RwandaPage() {
           <div className="grid md:grid-cols-2 gap-6">
             {[
               {
-                title: 'Tier III/IV Datacenter Design',
-                details: 'N+1 UPS, dual generators, automatic failover, 99.99% availability',
+                title: 'Data Room Power Design',
+                details: 'N+1 UPS, dual generators, automatic failover, designed around your availability target',
               },
               {
                 title: 'Financial Services Power',
-                details: 'BNR-compliant systems for banks, fintech, payment processors',
+                details: 'Redundant power for banks, fintech and payment processors',
               },
               {
                 title: 'Government Solutions',
@@ -137,7 +139,7 @@ export default function RwandaPage() {
               },
               {
                 title: 'Remote Monitoring',
-                details: 'Real-time alerts via SMS/app, predictive maintenance',
+                details: 'Alarms sent to your team, planned maintenance',
               },
             ].map((service, idx) => (
               <div key={idx} className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-purple-500/20 rounded-lg">
@@ -157,14 +159,14 @@ export default function RwandaPage() {
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                metric: '99.99%',
-                label: 'Uptime Required',
-                explanation: 'Government and financial systems cannot afford downtime',
+                metric: 'N+1',
+                label: 'Redundancy',
+                explanation: 'One spare UPS module or generator so a single failure does not drop the load',
               },
               {
-                metric: '50.6%',
-                label: 'Digital Financial',
-                explanation: 'Rwanda leads Africa in digital financial adoption',
+                metric: '24/7',
+                label: 'Support',
+                explanation: 'Emergency response time confirmed when you call',
               },
               {
                 metric: 'Vision 2050',

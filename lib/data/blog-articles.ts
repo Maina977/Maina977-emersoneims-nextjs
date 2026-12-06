@@ -523,7 +523,7 @@ The initial purchase price is misleading. Here's a 10-year comparison:
 
 Our engineers can conduct a comprehensive audit of your power system and identify specific savings opportunities.
 
-**Free Power Audit Includes:**
+**A Power Audit Includes:**
 - Load analysis
 - Fuel consumption assessment
 - Efficiency recommendations

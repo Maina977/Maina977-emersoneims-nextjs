@@ -48,9 +48,7 @@ export default function IndustriesPage() {
       <IndustriesExperience
         industries={industries}
         stats={{
-          totalHotelsTarget: INDUSTRY_STATS.totalHotelsTarget,
-          totalHospitalsTarget: INDUSTRY_STATS.totalHospitalsTarget,
-          totalSchoolsTarget: INDUSTRY_STATS.totalSchoolsTarget,
+          marketStats: INDUSTRY_STATS.marketStats,
           totalCountiesCovered: INDUSTRY_STATS.totalCountiesCovered,
         }}
       />

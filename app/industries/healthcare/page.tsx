@@ -39,8 +39,10 @@ export default function HealthcareIndustriesPage() {
       ],
       applications: 'Operating theatres, ICU, emergency wards, imaging labs, blood bank refrigeration',
       reliability: '99.5% uptime guarantee, written into the service contract',
-      cost: 'KES 2.5M - 5M (installed)',
-      timeline: '4-6 weeks',
+      // Site truth audit 2026-12-06: the installed-cost bands sat far below the owner's VOLTKA list (100 kVA open =
+      // KES 2.1M for the set alone, against "KES 350K-800K installed" for 50-150 kVA) and the week counts had no source.
+      cost: 'VOLTKA 312 kVA from KES 4,000,000 (generator only)',
+      timeline: 'Agreed in the quotation',
     },
     {
       icon: '🏨',
@@ -57,8 +59,8 @@ export default function HealthcareIndustriesPage() {
       ],
       applications: 'Outpatient departments, consultation rooms, X-ray labs, laboratory equipment',
       reliability: '99.5% uptime guarantee, written into the service contract',
-      cost: 'KES 350K - 800K (installed)',
-      timeline: '1-2 weeks',
+      cost: 'VOLTKA 100 kVA from KES 2,100,000 (generator only); smaller sizes: request current price',
+      timeline: 'Agreed in the quotation',
     },
     {
       icon: '🩺',
@@ -74,8 +76,8 @@ export default function HealthcareIndustriesPage() {
       ],
       applications: 'CT/MRI scanners, ultrasound, pathology labs, blood analysis equipment',
       reliability: '99.5% uptime guarantee, written into the service contract',
-      cost: 'KES 200K - 500K (installed)',
-      timeline: '1-2 weeks',
+      cost: 'Request current price',
+      timeline: 'Agreed in the quotation',
     },
     {
       icon: '🔬',
@@ -91,8 +93,8 @@ export default function HealthcareIndustriesPage() {
       ],
       applications: 'Vaccine cold-chain, blood storage, laboratory sample preservation',
       reliability: '99.5% uptime guarantee, written into the service contract',
-      cost: 'KES 150K - 350K (installed)',
-      timeline: '1 week',
+      cost: 'Request current price',
+      timeline: 'Agreed in the quotation',
     },
   ];
 

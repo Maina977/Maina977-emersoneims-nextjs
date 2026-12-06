@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Agro-Industrial Power Solutions',
-  description: 'Power solutions for African agricultural processing and export. Coffee mills, cocoa processing, tea factories, grain storage. 50-200M contracts. Call +254768860665.',
+  description: 'Power solutions for African agricultural processing and export. Coffee mills, cocoa processing, tea factories, grain storage. Sized from your load schedule. Call +254768860665.',
   alternates: {
     canonical: 'https://www.emersoneims.com/africa/agro-industrial',
   },
@@ -18,11 +18,11 @@ export default function AgroIndustrialPage() {
             <span className="text-white">Agricultural Export</span>
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600">
-              KES 200B+ Annual Value
+              Power for Processing & Cold Chain
             </span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Africa's agricultural exports feed the world. Coffee, cocoa, tea, flowers, spices — KES 200B+ annual revenue flows through processing facilities and export terminals. Every facility depends on power that doesn't fail.
+            Coffee, cocoa, tea, flowers, grains: processing plants and cold stores lose product when the power fails. We size, supply and maintain the generators, UPS and solar systems that keep them running.
           </p>
         </div>
       </section>
@@ -30,27 +30,9 @@ export default function AgroIndustrialPage() {
       {/* The Opportunity */}
       <section className="py-20 px-4 bg-slate-900/30">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Africa's Agricultural Export Powerhouse</h2>
-
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            <div className="p-8 bg-gradient-to-br from-green-900/30 to-emerald-900/30 border border-green-500/30 rounded-lg">
-              <div className="text-4xl font-bold text-green-400 mb-2">KES 200B+</div>
-              <p className="text-sm text-gray-300 mb-4">Annual agricultural exports</p>
-              <p className="text-xs text-gray-400">Coffee, cocoa, tea, flowers, spices, grains</p>
-            </div>
-
-            <div className="p-8 bg-gradient-to-br from-green-900/30 to-emerald-900/30 border border-green-500/30 rounded-lg">
-              <div className="text-4xl font-bold text-green-400 mb-2">40M</div>
-              <p className="text-sm text-gray-300 mb-4">Farming families employed</p>
-              <p className="text-xs text-gray-400">Smallholder to large commercial</p>
-            </div>
-
-            <div className="p-8 bg-gradient-to-br from-green-900/30 to-emerald-900/30 border border-green-500/30 rounded-lg">
-              <div className="text-4xl font-bold text-green-400 mb-2">KES 50M-200M</div>
-              <p className="text-sm text-gray-300 mb-4">Processing facility investment</p>
-              <p className="text-xs text-gray-400">Per mill or processing center</p>
-            </div>
-          </div>
+          {/* Site truth audit 2026-12-06: "KES 200B+", "40M" families, "KES 50M-200M" per facility, export values and
+              world rankings per commodity, kVA bands and price-premium / yield percentages had no source; removed. */}
+          <h2 className="text-4xl font-bold mb-12 text-center">Why Processing Plants Need Reliable Power</h2>
 
           <p className="text-center text-gray-300 text-lg">
             Agricultural processing is competitive. Power reliability separates export-grade facilities from local operations.
@@ -67,53 +49,53 @@ export default function AgroIndustrialPage() {
             {[
               {
                 commodity: 'Coffee',
-                regions: 'Ethiopia (world\'s 5th largest), Kenya, Uganda, Rwanda, Cameroon',
-                export: 'KES 50B+ annually',
+                regions: 'Ethiopia, Kenya, Uganda, Rwanda, Cameroon',
+                export: 'Wet mills, dry mills, roasters',
                 process: 'Pulping, fermentation, drying, roasting, packaging',
-                power: '30-150 kVA (continuous operation during harvest)',
+                power: 'Sized for harvest-season peak load',
                 challenge: 'Seasonal harvest peaks requiring 24/7 operations for 4-6 months',
                 solution: 'Generators sized for peak harvest demand, solar for base load, fuel logistics',
-                roi: 'Quality improvement + export speed = 15-30% price premium',
+                roi: 'Generator and solar running cost modelled for your mill before you commit',
               },
               {
                 commodity: 'Cocoa',
-                regions: 'Ivory Coast (world\'s largest), Ghana, Cameroon, Nigeria',
-                export: 'KES 80B+ annually',
+                regions: 'Ivory Coast, Ghana, Cameroon, Nigeria',
+                export: 'Fermentaries, dryers, processing plants',
                 process: 'Fermentation pods, drying, roasting, processing',
-                power: '50-200 kVA (continuous)',
+                power: 'Continuous; sized from dryer and process loads',
                 challenge: 'Fermentation timing critical, temperature control essential',
                 solution: 'UPS for temperature monitoring, generator for continuous drying',
-                roi: 'Fermentation quality = 20-40% price premium per batch',
+                roi: 'Generator and solar running cost modelled for your plant before you commit',
               },
               {
                 commodity: 'Tea',
-                regions: 'Kenya (world\'s 3rd largest), Uganda, Tanzania, Malawi, Rwanda',
-                export: 'KES 30B+ annually',
+                regions: 'Kenya, Uganda, Tanzania, Malawi, Rwanda',
+                export: 'Tea factories',
                 process: 'Withering, rolling, fermentation, drying, sorting, packaging',
-                power: '50-150 kVA (continuous during harvest)',
+                power: 'Sized from withering fans, rollers and dryers',
                 challenge: 'Withering & rolling highly temperature/time sensitive',
                 solution: 'Precise power control + UPS for critical processes + backup generators',
-                roi: 'Leaf quality control = 25-35% yield improvement',
+                roi: 'Generator and solar running cost modelled for your factory before you commit',
               },
               {
                 commodity: 'Flowers & Horticulture',
-                regions: 'Kenya (world\'s 4th largest exporter), Uganda, Tanzania, Ethiopia',
-                export: 'KES 40B+ annually',
+                regions: 'Kenya, Uganda, Tanzania, Ethiopia',
+                export: 'Farms, pack-houses, cold stores',
                 process: 'Greenhouse climate control, refrigeration, packaging',
-                power: '100-300 kVA (24/7 year-round)',
+                power: '24/7 year-round; sized from cold rooms and climate control',
                 challenge: 'Cold chain maintenance non-negotiable, climate control precision',
                 solution: 'Dedicated cold room generators + solar for daytime loads + UPS',
-                roi: 'Flower quality preservation = 30-50% reduction in waste',
+                roi: 'Generator and solar running cost modelled for your farm before you commit',
               },
               {
                 commodity: 'Grains & Pulses',
                 regions: 'Ethiopia, Kenya, Uganda, Tanzania, Malawi',
-                export: 'KES 20B+ annually',
+                export: 'Mills, dryers, stores',
                 process: 'Milling, drying, sorting, packaging for export',
-                power: '20-80 kVA (variable demand)',
+                power: 'Variable; sized from mill and dryer motors',
                 challenge: 'Grain spoilage from moisture, pest infestation during storage',
                 solution: 'Drying equipment power + climate control + storage monitoring',
-                roi: 'Spoilage reduction = 10-25% yield improvement',
+                roi: 'Generator and solar running cost modelled for your store before you commit',
               },
             ].map((commodity, idx) => (
               <div key={idx} className="p-8 bg-gradient-to-r from-slate-800/50 to-slate-900/50 border border-green-500/20 rounded-lg">
@@ -126,7 +108,7 @@ export default function AgroIndustrialPage() {
                         <p className="text-sm text-gray-300">{commodity.regions}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-gray-400 font-bold">Annual Export Value</p>
+                        <p className="text-xs text-gray-400 font-bold">Facilities</p>
                         <p className="text-sm text-green-300 font-semibold">{commodity.export}</p>
                       </div>
                       <div>
@@ -150,7 +132,7 @@ export default function AgroIndustrialPage() {
                       <p className="text-sm text-gray-300">{commodity.solution}</p>
                     </div>
                     <div className="bg-green-900/20 border border-green-500/30 p-3 rounded">
-                      <p className="text-xs text-green-400 font-bold mb-1">ROI</p>
+                      <p className="text-xs text-green-400 font-bold mb-1">COST CASE</p>
                       <p className="text-sm text-green-300">{commodity.roi}</p>
                     </div>
                   </div>
@@ -167,7 +149,7 @@ export default function AgroIndustrialPage() {
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-4xl font-bold mb-6">Power Africa's Agricultural Exports</h2>
           <p className="text-lg text-gray-300 mb-10">
-            Coffee, cocoa, tea, flowers, grains — Africa feeds the world. Reliable power keeps your commodity competitive and premium-priced.
+            Coffee, cocoa, tea, flowers, grains: tell us your loads and site and we will size and quote the system.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

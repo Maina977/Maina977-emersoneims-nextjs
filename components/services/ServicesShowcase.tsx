@@ -8,36 +8,36 @@ const NikeStyleServiceCard = lazy(() => import('./NikeStyleServiceCard'));
 const services = [
   {
     title: 'Generator Systems',
-    description: 'Premium diesel generators engineered for reliability, efficiency, and performance. From 10 kVA to 3000 kVA, we supply, install and service Cummins, VOLTKA and Perkins systems.',
+    description: 'Premium diesel generators engineered for reliability, efficiency, and performance. New VOLTKA sets on Cummins engines from 10 kVA to 3000 kVA, used sets of other makes, and servicing for all major makes.',
     image: '/images/GEN%202-1920x1080.png',
     href: '/generators',
     stats: [
-      { label: 'Models', value: '50+' },
-      { label: 'Uptime', value: '99.2%' },
+      { label: 'New range', value: '10–3000 kVA' },
+      { label: 'Warranty', value: '2 years' },
     ],
-    tags: ['Diesel', 'Gas', 'Hybrid'],
+    tags: ['Diesel', 'New & Used', 'Service'],
   },
   {
     title: 'Solar Energy',
-    description: 'Transform sunlight into sustainable power. Our solar solutions range from residential installations to large-scale commercial farms, delivering 45% average savings across Kenya.',
+    description: 'Transform sunlight into sustainable power. Our solar solutions range from homes to commercial and industrial sites, with the saving modelled for your site before you commit.',
     image: '/images/solar%20power%20farms.png',
     href: '/solar',
     stats: [
-      { label: 'Capacity', value: '10MW+' },
-      { label: 'Savings', value: '45%' },
+      { label: 'Design', value: 'Per site' },
+      { label: 'Savings', value: 'Modelled' },
     ],
     tags: ['Residential', 'Commercial', 'Grid-Tie'],
   },
   {
     title: 'Intelligent Diagnostics',
-    description: 'AI-powered diagnostic systems that predict, prevent, and optimize. Real-time monitoring for maximum uptime and efficiency with 98.7% accuracy.',
+    description: 'Fault-finding guides, fault-code lookups and calculators for generators, solar, UPS and motors, with an engineer to confirm every diagnosis.',
     image: '/images/solar%20changeover%20control.png',
     href: '/diagnostics',
     stats: [
-      { label: 'Accuracy', value: '98.7%' },
-      { label: 'Response', value: '<1min' },
+      { label: 'Tools', value: 'Free' },
+      { label: 'Engineer', value: 'On call' },
     ],
-    tags: ['AI', 'Real-time', 'Predictive'],
+    tags: ['Fault codes', 'Calculators', 'Guides'],
   },
 ];
 

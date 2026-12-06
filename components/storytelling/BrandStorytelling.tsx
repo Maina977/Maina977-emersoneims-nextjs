@@ -8,7 +8,7 @@ const stories = [
   {
     title: 'Our Engineering Philosophy',
     content: 'We believe in engineering excellence that transcends specifications. Every system we design is built with the understanding that reliability isn\'t just a feature—it\'s a promise to communities, businesses, and futures.',
-    stat: '12+ Years',
+    stat: '15 Years',
     statLabel: 'Of Engineering Excellence',
   },
   {
@@ -20,14 +20,14 @@ const stories = [
   {
     title: 'Why East Africa Trusts Us',
     content: 'We understand the unique challenges of power infrastructure in East Africa. From grid instability to remote locations, we\'ve engineered solutions that work in the real world, not just on paper.',
-    stat: '98.7%',
-    statLabel: 'Uptime Guarantee',
+    stat: '99.5%',
+    statLabel: 'Uptime on Systems We Maintain',
   },
   {
     title: 'Our Impact',
     content: 'Every generator that powers a hospital, every solar array that lights a school, every system that keeps a business running—these aren\'t just installations. They\'re investments in progress, resilience, and hope.',
-    stat: '500',
-    statLabel: 'Projects Completed',
+    stat: '47',
+    statLabel: 'Counties Covered',
   },
 ];
 

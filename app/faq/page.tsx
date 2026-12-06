@@ -247,7 +247,8 @@ const FAQ_DATA = [
     id: 'price-2',
     category: 'Pricing',
     question: 'What is the cost of generator servicing?',
-    answer: 'Service costs: Basic service (oil, filters) KES 15,000-35,000, Full service KES 45,000-85,000, Major overhaul KES 150,000-500,000 depending on generator size. AMC packages offer 15-25% savings on service costs.',
+    // Site truth audit 2026-12-06: the KES ranges and "AMC packages offer 15-25% savings" had no source.
+    answer: 'It depends on the generator size and what the service includes (oil and filters only, a full service with coolant, belts and load test, or an overhaul). We confirm the cost in writing before any work starts. A maintenance contract fixes the schedule and price per visit in advance.',
     tags: ['service', 'maintenance', 'cost', 'amc']
   },
   {

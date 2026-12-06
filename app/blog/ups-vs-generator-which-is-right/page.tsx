@@ -215,7 +215,7 @@ export default function UPSVsGeneratorBlogPage() {
               <strong>Need help designing your backup power system?</strong> We analyze your outage patterns, load requirements, and budget to recommend the right solution.
             </p>
             <Link href="/contact" className="inline-block px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition-all">
-              Get Free Power Assessment
+              Request a Power Assessment
             </Link>
           </div>
         </div>

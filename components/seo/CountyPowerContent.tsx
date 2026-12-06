@@ -97,8 +97,8 @@ export default function CountyPowerContent({ county }: { county: County }) {
             We cover the whole of {county.name} County, including{' '}
             {areas.join(', ')}{county.constituencies.length > areas.length ? ' and beyond' : ''}
             {sampleTowns.length > 0 ? ` — and towns and centres such as ${sampleTowns.join(', ')}.` : '.'}{' '}
-            Site surveys are free and our technicians reach sites across the county for installation, service and 24/7 emergency
-            response.
+            Written quotations are free (a site survey carries a modest fee, deducted if you award us the work), and our
+            technicians reach sites across the county for installation, service and 24/7 emergency response.
           </p>
         </DeepDiveBlock>
       )}

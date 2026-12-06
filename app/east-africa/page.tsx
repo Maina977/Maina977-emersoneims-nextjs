@@ -51,16 +51,18 @@ export default function EastAfricaPage() {
             <h3 className="text-2xl font-bold text-cyan-400 mb-4">Region at a Glance</h3>
             <div className="grid md:grid-cols-2 gap-8">
               <div className="space-y-3">
-                <p className="text-gray-300">✓ 200+ million population (growing 3% annually)</p>
-                <p className="text-gray-300">✓ Africa's tech hub (Kampala, Kigali)</p>
-                <p className="text-gray-300">✓ Massive mining & agricultural exports</p>
-                <p className="text-gray-300">✓ Telecom coverage race (99% 4G target)</p>
+                {/* Site truth audit 2026-12-06: "200+ million (growing 3% annually)" overstated the four countries
+                    (about 190 million in the UN World Population Prospects 2024); "99% 4G target" had no source. */}
+                <p className="text-gray-300">✓ About 190 million people across Kenya, Tanzania, Uganda and Rwanda</p>
+                <p className="text-gray-300">✓ Growing tech sectors in Nairobi, Kampala and Kigali</p>
+                <p className="text-gray-300">✓ Mining and agricultural exports</p>
+                <p className="text-gray-300">✓ Telecom networks expanding into rural areas</p>
               </div>
               <div className="space-y-3">
-                <p className="text-gray-300">✓ Healthcare infrastructure boom</p>
+                <p className="text-gray-300">✓ New hospitals and clinics</p>
                 <p className="text-gray-300">✓ Government digital transformation</p>
                 <p className="text-gray-300">✓ Real estate & construction surge</p>
-                <p className="text-gray-300">✓ Manufacturing competitiveness race</p>
+                <p className="text-gray-300">✓ Growing manufacturing</p>
               </div>
             </div>
           </div>
@@ -87,7 +89,7 @@ export default function EastAfricaPage() {
                 <li>✓ Same-day dispatch on confirmed stock parts orders</li>
                 <li>✓ All 47 counties covered</li>
                 <li>✓ Emergency response under 4 hours in the Nairobi metro</li>
-                <li>✓ 500+ installations in healthcare alone</li>
+                <li>✓ 500+ projects completed</li>
               </ul>
               <p className="mt-6 text-red-400 font-bold">Explore Kenya Services →</p>
             </Link>
@@ -100,13 +102,13 @@ export default function EastAfricaPage() {
               <div className="text-4xl mb-4">🇹🇿</div>
               <h3 className="text-2xl font-bold text-green-400 mb-2">Tanzania</h3>
               <p className="text-gray-300 mb-4">
-                Rapid industrial growth. Dar es Salaam factories, Arusha healthcare boom, Mbeya mining expansion. We're scaling presence across all 31 regions.
+                Dar es Salaam factories, Arusha hospitals and hotels, Mbeya and Geita mining. Site visits arranged from our Kenya team.
               </p>
               <ul className="space-y-2 text-sm text-gray-400">
-                <li>✓ Dar es Salaam premium response</li>
-                <li>✓ Mining operations specialists</li>
-                <li>✓ TZS pricing & local support</li>
-                <li>✓ Regional expansion ongoing</li>
+                <li>✓ Generators, UPS and solar hybrids</li>
+                <li>✓ Mining and agro-processing sites</li>
+                <li>✓ Price and delivery on a written quotation</li>
+                <li>✓ Emergency response times confirmed when you call</li>
               </ul>
               <p className="mt-6 text-green-400 font-bold">Explore Tanzania →</p>
             </Link>
@@ -119,12 +121,12 @@ export default function EastAfricaPage() {
               <div className="text-4xl mb-4">🇺🇬</div>
               <h3 className="text-2xl font-bold text-blue-400 mb-2">Uganda</h3>
               <p className="text-gray-300 mb-4">
-                Africa's tech boom. Kampala startup ecosystem, Jinja manufacturing hub, nationwide telecom expansion. UGX pricing, local expertise, rapid growth.
+                Kampala offices and tech companies, Jinja manufacturing, telecom sites across the country.
               </p>
               <ul className="space-y-2 text-sm text-gray-400">
-                <li>✓ Kampala tech startup specialists</li>
-                <li>✓ Jinja industrial expert network</li>
-                <li>✓ UGX pricing & payment options</li>
+                <li>✓ Offices, data rooms and tech companies</li>
+                <li>✓ Factory standby power and power quality</li>
+                <li>✓ Price and delivery on a written quotation</li>
                 <li>✓ Emergency response times confirmed when you call</li>
               </ul>
               <p className="mt-6 text-blue-400 font-bold">Explore Uganda →</p>
@@ -138,13 +140,13 @@ export default function EastAfricaPage() {
               <div className="text-4xl mb-4">🇷🇼</div>
               <h3 className="text-2xl font-bold text-purple-400 mb-2">Rwanda</h3>
               <p className="text-gray-300 mb-4">
-                Powering Rwanda's digital future. Kigali datacenter expertise, Vision 2050 alignment, government digital transformation support.
+                Kigali offices, data rooms, banks and government facilities that cannot lose power.
               </p>
               <ul className="space-y-2 text-sm text-gray-400">
-                <li>✓ Tier III/IV datacenter design</li>
-                <li>✓ 99.99% uptime SLA capability</li>
-                <li>✓ RWF pricing available</li>
-                <li>✓ Government solutions specialist</li>
+                <li>✓ Redundant (N+1) UPS and generator designs</li>
+                <li>✓ Synchronised multi-generator systems</li>
+                <li>✓ Price and delivery on a written quotation</li>
+                <li>✓ Emergency response times confirmed when you call</li>
               </ul>
               <p className="mt-6 text-purple-400 font-bold">Explore Rwanda →</p>
             </Link>
@@ -214,9 +216,9 @@ export default function EastAfricaPage() {
               { icon: '⛏️', title: 'Mining & Extraction', desc: 'Gold, tanzanite, gemstones operations' },
               { icon: '🌾', title: 'Agriculture & Processing', desc: 'Mills, farms, exporters, cold chain' },
               { icon: '🏢', title: 'Commercial Real Estate', desc: 'Offices, malls, residential towers' },
-              { icon: '💳', title: 'Banking & Finance', desc: 'SLA-backed systems for 99.99% availability' },
-              { icon: '💻', title: 'Tech & Startups', desc: 'Kampala, Kigali datacenter specialists' },
-              { icon: '🏛️', title: 'Government', desc: 'Digital transformation, all 4 countries' },
+              { icon: '💳', title: 'Banking & Finance', desc: 'Redundant UPS and generators for branches and data rooms' },
+              { icon: '💻', title: 'Tech & Startups', desc: 'Offices and data rooms in Kampala and Kigali' },
+              { icon: '🏛️', title: 'Government', desc: 'Offices, hospitals and public facilities' },
             ].map((industry, idx) => (
               <div key={idx} className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-cyan-500/20 rounded-lg">
                 <div className="text-3xl mb-3">{industry.icon}</div>

@@ -310,7 +310,10 @@ export function LocalBusinessWithAreasSchema() {
     ],
     sameAs: [
       // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
-      'https://www.youtube.com/@EmersonEIMS'
+      // Site truth audit 2026-12-06: youtube.com/@EmersonEIMS answers 404; the footer's accounts instead.
+      'https://www.facebook.com/profile.php?id=100090175376280',
+      'https://www.instagram.com/emersoneims',
+      'https://www.tiktok.com/@emersoneims'
     ]
   };
 
@@ -431,7 +434,7 @@ export const SOLAR_FAQS = [
   },
   {
     question: 'How many solar panels do I need for my house?',
-    answer: 'A typical Kenyan home needs 4-10 solar panels (1.5-4kW system) depending on electricity consumption. EmersonEIMS provides free energy audits to determine your exact needs.'
+    answer: 'A typical Kenyan home needs 4-10 solar panels (1.5-4kW system) depending on electricity consumption. EmersonEIMS sizes the system from your bills and a site survey.'
   },
   {
     question: 'Can solar work during power outages?',

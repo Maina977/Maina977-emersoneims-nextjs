@@ -265,8 +265,8 @@ export default function NairobiCountyPage() {
                 <div className="text-sm text-gray-400">Operating in Kenya since</div>
               </div>
               <div>
-                <div className="text-4xl font-bold text-brand-gold mb-2">98.7%</div>
-                <div className="text-sm text-gray-400">First-Time Fix Rate</div>
+                <div className="text-4xl font-bold text-brand-gold mb-2">&lt;4 h</div>
+                <div className="text-sm text-gray-400">Emergency Response, Nairobi Metro</div>
               </div>
               <div>
                 <div className="text-4xl font-bold text-brand-gold mb-2">24/7/365</div>
