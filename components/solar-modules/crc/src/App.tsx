@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 // without conflicting with the host app's URL/routing. All internal nav uses #/...
 import { HashRouter as Router, Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import styled, { createGlobalStyle } from 'styled-components';
-import { FiMenu, FiX, FiBarChart2, FiGrid, FiBox, FiTrendingUp, FiSettings, FiStar, FiClipboard, FiTool, FiCpu, FiZap, FiAlertTriangle, FiLayout, FiEye, FiActivity, FiCheckSquare, FiGlobe, FiBell, FiUser, FiChevronsLeft, FiChevronsRight } from 'react-icons/fi';
+import { FiMenu, FiX, FiBarChart2, FiGrid, FiBox, FiTrendingUp, FiSettings, FiStar, FiClipboard, FiTool, FiCpu, FiZap, FiAlertTriangle, FiLayout, FiEye, FiActivity, FiCheckSquare, FiUser, FiChevronsLeft, FiChevronsRight } from 'react-icons/fi';
 
 // Pages: each one is its own download (Solar performance, 2026-11-25; see ./routes.ts).
 // The loaders are shared with SolarGeniusProV2, which starts the current page's
@@ -454,9 +454,8 @@ const App: React.FC = () => {
         { path: '/proposal',      label: 'Proposal',          icon: FiClipboard, badge: 'NEW' },
         { path: '/designer',      label: 'System Designer',   icon: FiBox },
         { path: '/design-studio', label: 'Design Studio',     icon: FiLayout },
-        { path: '/voice',         label: 'Voice Commands',    icon: FiBell },
         { path: '/viewer-3d',     label: 'True 3D Viewer',    icon: FiEye },
-        { path: '/global-3d',     label: 'Global 3D Map',     icon: FiGlobe },
+        // Voice Commands and Global 3D Map withdrawn 2026-12-06 (tool audit); their routes show WithdrawnToolPage.
         { path: '/panel-layout',  label: 'Panel Layout',      icon: FiGrid },
         { path: '/sun-weather',   label: 'Sun & Weather',     icon: FiActivity, badge: 'NEW' },
         { path: '/wiring',        label: 'Wiring Diagram',    icon: FiActivity },

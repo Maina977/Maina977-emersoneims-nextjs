@@ -88,10 +88,8 @@ const Saved = styled(motion.div)`
 `;
 
 const SettingsPage: React.FC = () => {
-  const settings = useSolarStore(s => s.settings);
   const brand = useSolarStore(s => s.brand);
   const site = useSolarStore(s => s.site);
-  const updateSettings = useSolarStore(s => s.updateSettings);
   const updateBrand = useSolarStore(s => s.updateBrand);
   const updateSite = useSolarStore(s => s.updateSite);
   const saveProject = useSolarStore(s => s.saveProject);
@@ -106,7 +104,8 @@ const SettingsPage: React.FC = () => {
   useEffect(() => { setTariff(site.tariffKesPerKwh); }, [site.tariffKesPerKwh]);
 
   function handleSave() {
-    if (tariff !== site.tariffKesPerKwh) updateSite({ tariffKesPerKwh: tariff });
+    // Only a real tariff is saved (blank, 0 or negative were accepted before).
+    if (Number.isFinite(tariff) && tariff >= 1 && tariff <= 200 && tariff !== site.tariffKesPerKwh) updateSite({ tariffKesPerKwh: tariff });
     saveProject();
     setSavedFlag(true);
     setTimeout(() => setSavedFlag(false), 2500);
@@ -133,50 +132,24 @@ const SettingsPage: React.FC = () => {
 
       <Card initial={{opacity:0}} animate={{opacity:1}}>
         <h2>🏷 Brand &amp; Identity</h2>
+        <p style={{fontSize:'0.8rem', color:'rgba(255,255,255,0.6)', marginTop:0}}>Printed on the reports and quotations you make in Reports &amp; Quotation.</p>
         <Grid>
           <Field>Company name<input value={brand.companyName} onChange={e => updateBrand({companyName: e.target.value})} /></Field>
           <Field>Tagline<input value={brand.tagline} onChange={e => updateBrand({tagline: e.target.value})} /></Field>
           <Field>Contact email<input type="email" value={brand.contactEmail} onChange={e => updateBrand({contactEmail: e.target.value})} /></Field>
           <Field>Contact phone<input value={brand.contactPhone} onChange={e => updateBrand({contactPhone: e.target.value})} /></Field>
-          <Field>Primary colour<input type="color" value={brand.primaryColor} onChange={e => updateBrand({primaryColor: e.target.value})} /></Field>
-          <Field>Accent colour<input type="color" value={brand.accentColor} onChange={e => updateBrand({accentColor: e.target.value})} /></Field>
         </Grid>
       </Card>
 
       <Card initial={{opacity:0}} animate={{opacity:1}} transition={{delay:0.05}}>
-        <h2>📊 Calculation defaults</h2>
+        <h2>📊 Your electricity tariff</h2>
         <Grid>
-          <Field>Currency
-            <select value={settings.currency} onChange={e => updateSettings({currency: e.target.value as any})}>
-              <option value="KES">KES — Kenya Shilling</option>
-              <option value="USD">USD — US Dollar</option>
-              <option value="EUR">EUR — Euro</option>
-            </select>
-          </Field>
-          <Field>Units
-            <select value={settings.units} onChange={e => updateSettings({units: e.target.value as any})}>
-              <option value="metric">Metric (m, kWh, °C)</option>
-              <option value="imperial">Imperial (ft, kBtu, °F)</option>
-            </select>
-          </Field>
-          <Field>Language
-            <select value={settings.language} onChange={e => updateSettings({language: e.target.value as any})}>
-              <option value="en">English</option>
-              <option value="sw">Kiswahili</option>
-              <option value="fr">Français</option>
-            </select>
-          </Field>
-          <Field>Theme
-            <select value={settings.theme} onChange={e => updateSettings({theme: e.target.value as any})}>
-              <option value="dark">Dark (sci-fi)</option>
-              <option value="light">Light (print-friendly)</option>
-            </select>
-          </Field>
+          {/* Audit 2026-12-06: currency, units, language, theme, API endpoint and the
+              notifications toggle were saved but no page read them, so changing them did
+              nothing. They are no longer shown; the tariff below is used by every
+              savings figure. */}
           <Field>Tariff (KSh/kWh)
-            <input type="number" step={0.01} value={tariff} onChange={e => setTariff(parseFloat(e.target.value) || 0)} />
-          </Field>
-          <Field>API endpoint
-            <input value={settings.apiEndpoint} onChange={e => updateSettings({apiEndpoint: e.target.value})} />
+            <input type="number" step={0.01} min={1} max={200} value={Number.isFinite(tariff) ? tariff : ''} onChange={e => setTariff(parseFloat(e.target.value))} />
           </Field>
         </Grid>
         <p style={{fontSize:'0.78rem', color:'rgba(255,255,255,0.5)', marginTop:'0.75rem', fontFamily:'JetBrains Mono, monospace'}}>
@@ -184,16 +157,8 @@ const SettingsPage: React.FC = () => {
         </p>
       </Card>
 
-      <Card initial={{opacity:0}} animate={{opacity:1}} transition={{delay:0.1}}>
-        <h2>🔔 Notifications</h2>
-        <Toggle>
-          <span>Show in-app notifications</span>
-          <input type="checkbox" checked={settings.notifications} onChange={e => updateSettings({notifications: e.target.checked})} />
-        </Toggle>
-      </Card>
-
       <div style={{display:'flex', gap:'1rem', flexWrap:'wrap'}}>
-        <Btn onClick={handleSave}><FiSave /> Save settings</Btn>
+        <Btn onClick={handleSave} disabled={!(Number.isFinite(tariff) && tariff >= 1 && tariff <= 200)}><FiSave /> Save settings</Btn>
         <Btn $variant="ghost" onClick={handleReset}>
           <FiRotateCcw /> {confirmReset ? 'Click again to confirm reset' : 'Reset project data'}
         </Btn>

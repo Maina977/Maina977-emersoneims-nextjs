@@ -11,6 +11,7 @@ import {
   BATTERY_DOD,
   DISCHARGE_PATH_EFFICIENCY,
   GRID_CO2_KG_PER_KWH,
+  GRID_CO2_NOTE,
   GRID_DC_AC,
   MIN_PANELS,
   PANEL_WATT,
@@ -50,7 +51,7 @@ export default function SolarGeniusGuide() {
             <><strong className="text-white">Battery.</strong> Usable energy is your after-dark share (hybrid) or the full load for the days without sun (off-grid). Nominal LiFePO4 capacity = usable ÷ ({pct(BATTERY_DOD)} depth of discharge × {pct(DISCHARGE_PATH_EFFICIENCY)} discharge-path efficiency), rounded up to modules of about 5 kWh.</>,
             <><strong className="text-white">Inverter.</strong> For hybrid and off-grid, 1.25 × your largest load, or 4 × your average load (never under 2.4 kW) if you leave it blank, then the next standard size.</>,
             <><strong className="text-white">Saving and payback.</strong> Only solar used on site is counted, valued at your tariff, or at your diesel price off-grid. Payback appears once you enter a quoted installed cost. Over 25 years, the panels’ life, it is flagged as not worthwhile. Battery replacement after 10–12 years is not included.</>,
-            <><strong className="text-white">Carbon.</strong> Grid electricity avoided is counted at the Kenya grid factor of {GRID_CO2_KG_PER_KWH} kg CO₂ per kWh, which is low because most of the grid is geothermal and hydro.</>,
+            <><strong className="text-white">Carbon.</strong> Grid electricity avoided is counted at the Kenya grid factor of {GRID_CO2_KG_PER_KWH} kg CO₂ per kWh ({GRID_CO2_NOTE}), which is low because most of the grid is geothermal and hydro.</>,
           ]}
         />
         <p className="mt-6 max-w-3xl text-sm leading-relaxed text-gray-400">
@@ -81,6 +82,8 @@ export default function SolarGeniusGuide() {
             'Solar water pumping: the pump is sized from your borehole’s test-pumping results, not from this estimate.',
             'Connecting to the KPLC supply or exporting to it: this needs a qualified installer and the utility’s requirements.',
             'An existing system that underperforms or trips: see the fault code reference, then call us.',
+            'Prices: the Equipment BOQ lists only panels, hybrid inverters up to 10 kW and LiFePO4 batteries, each as a sourced market range. Mounting, cabling, labour and the installed total are by quotation after a survey.',
+            'Withdrawn while they are rebuilt: Global 3D Map, Voice Commands, Quote Parser and the GA optimiser. Their pages say why and point to the working tool.',
           ]}
         />
       </GuideSection>
@@ -98,7 +101,7 @@ export default function SolarGeniusGuide() {
             { href: '/services/solar-inverters', label: 'Solar inverters', text: 'Selection, installation and repair.' },
             { href: '/solar-design-studio', label: 'Solar Design Studio', text: 'Draw your roof, place the panels and get a wiring schedule.' },
             { href: '/solutions/solar-sizing', label: 'Solar sizing guide', text: 'The same sizing steps explained with worked examples.' },
-            { href: '/solar-genius-pro/fault-codes', label: 'Inverter and battery fault codes', text: 'What the codes on your inverter or battery mean.' },
+            { href: '/solar-genius-pro/fault-codes', label: 'Inverter and battery fault codes', text: 'What the codes on your inverter mean. Deye codes are checked against Deye’s manual; other brands are marked unverified until checked.' },
           ]}
         />
       </GuideSection>

@@ -83,7 +83,7 @@ const Viewer3DPage: React.FC = () => {
             {site.lat == null ? 'Step 1: Assess a site on Mission Control. ' : ''}
             {metrics.panelCount === 0 ? 'Step 2: Run Solar Calculator to size the array.' : ''}
           </p>
-          <Btn onClick={() => router.push(site.lat == null ? '/solar-genius-pro/solar-dashboard' : '/calculator')}>
+          <Btn onClick={() => router.push(site.lat == null ? '/solar-genius-pro/solar-dashboard' : '/solar-genius-pro/calculator-advanced')}>
             {site.lat == null ? 'Go to Mission Control' : 'Open Calculator'}
           </Btn>
         </Banner>

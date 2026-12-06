@@ -100,9 +100,12 @@ export function nominalBatteryKwh(usableAcKwh: number, dod: number, dischargeEff
 }
 export const DIESEL_L_PER_KWH = 0.35; // small genset at part load
 export const DIESEL_CO2_KG_PER_L = 2.68;
-/** Kenya grid emission factor (kg CO2/kWh; Climate Watch / KPLC 2023, mostly
- *  geothermal and hydro). One CO2 policy for every solar tool (2026-10-29 audit). */
+/** Kenya grid emission factor (kg CO2/kWh; mostly geothermal and hydro). One CO2
+ *  policy for every solar tool (2026-10-29 audit). Audit 2026-12-06: the source it
+ *  was cited to (Climate Watch / KPLC 2023) does not publish 0.213, so the figure is
+ *  UNCONFIRMED and every place that shows it says so (GRID_CO2_NOTE). */
 export const GRID_CO2_KG_PER_KWH = 0.213;
+export const GRID_CO2_NOTE = 'indicative: the published source for this Kenya grid factor has not been confirmed';
 /** Diesel pump price (KES/L) when the client gives none: an assumption, shown with every
  *  result, and one value for every solar tool (2026-10-27 audit: 175, 195 and 210 were used). */
 export const DEFAULT_DIESEL_KES_PER_LITRE = 175;

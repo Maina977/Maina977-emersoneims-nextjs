@@ -474,17 +474,19 @@ const EvTool = () => {
   const t = useTool();
   const [v, setV] = useState('sedan_ev');
   const [km, setKm] = useState(50);
+  const [psh, setPsh] = useState(5.82);
   return (
     <Card>
       <CardH>EV Charging Sizing</CardH>
-      <CardSub>EV-Database 2024 efficiencies</CardSub>
+      <CardSub>Extra PV = kWh at the plug × 70 % solar share ÷ (sun-hours × PR 0.78). Sun-hours default: NASA POWER, Nairobi; enter your site's.</CardSub>
       <Row>
         <Select aria-label="Vehicle type" value={v} onChange={(e) => setV(e.target.value)}>
           {['compact_ev','sedan_ev','suv_ev','pickup_ev','twowheel_ev','tuktuk_ev','minibus_ev','matatu_ev'].map((x) => <option key={x}>{x}</option>)}
         </Select>
-        <Input type="number" value={km} onChange={(e) => setKm(+e.target.value)} placeholder="km/day" aria-label="km/day" />
+        <Input type="number" min={0} value={km} onChange={(e) => setKm(+e.target.value)} placeholder="km/day" aria-label="km/day" />
+        <Input type="number" step="0.01" min={0.5} max={9} value={psh} onChange={(e) => setPsh(+e.target.value)} placeholder="Peak sun hours" aria-label="Peak sun hours (kWh/m²/day)" />
       </Row>
-      <Btn disabled={t.busy} onClick={() => t.run(() => sustain.evCharging({ vehicleType: v, kmPerDay: km }))}>Size</Btn>
+      <Btn disabled={t.busy} onClick={() => t.run(() => sustain.evCharging({ vehicleType: v, kmPerDay: km, peakSunHours: psh }))}>Size</Btn>
       <Result {...t} />
     </Card>
   );
@@ -514,17 +516,32 @@ const MicrogridTool = () => {
 
 const DieselVsSolarTool = () => {
   const t = useTool();
-  const [p, setP] = useState({ annualKwh: 50000, pvCapexKes: 4500000 });
-  const upd = (k: string) => (e: any) => setP({ ...p, [k]: +e.target.value });
+  // Audit 2026-12-06 C13: it opened with sample figures (50,000 kWh, KES 4.5 M) and
+  // one click gave "payback 1.38 yrs, NPV KES 20.35 M" with PV replacing 100 % of
+  // the diesel. Every project figure is now the user's own; nothing is prefilled.
+  const [p, setP] = useState({ annualKwh: '', solarSharePct: '', dieselLitresPerKwh: '', pvCapexKes: '', dieselKesPerLitre: '' });
+  const upd = (k: keyof typeof p) => (e: React.ChangeEvent<HTMLInputElement>) => setP({ ...p, [k]: e.target.value });
+  const n = (x: string) => (x === '' ? NaN : Number(x));
+  const ready = n(p.annualKwh) > 0 && n(p.solarSharePct) > 0 && n(p.solarSharePct) <= 100 && n(p.dieselLitresPerKwh) > 0 && n(p.pvCapexKes) > 0;
   return (
     <Card>
-      <CardH>Diesel vs Solar TCO</CardH>
-      <CardSub>EPRA fuel + DEFRA CO2 + NPV</CardSub>
+      <CardH>Diesel vs Solar</CardH>
+      <CardSub>Your figures only. Diesel price blank = current EPRA Nairobi maximum pump price (source shown). Without a battery solar replaces daytime kWh only: set the share to match.</CardSub>
       <Row>
-        <Input type="number" value={p.annualKwh} onChange={upd('annualKwh')} placeholder="Annual kWh" aria-label="Annual kWh" />
-        <Input type="number" value={p.pvCapexKes} onChange={upd('pvCapexKes')} placeholder="PV CAPEX KES" aria-label="PV CAPEX KES" />
+        <Input type="number" min={0} value={p.annualKwh} onChange={upd('annualKwh')} placeholder="Generator kWh a year" aria-label="Generator kWh a year" />
+        <Input type="number" min={0} max={100} value={p.solarSharePct} onChange={upd('solarSharePct')} placeholder="Share solar replaces %" aria-label="Share solar replaces (%)" />
       </Row>
-      <Btn disabled={t.busy} onClick={() => t.run(() => sustain.dieselVsSolar(p))}>Compare</Btn>
+      <Row>
+        <Input type="number" step="0.01" min={0} value={p.dieselLitresPerKwh} onChange={upd('dieselLitresPerKwh')} placeholder="Generator L/kWh" aria-label="Generator fuel use (litres per kWh)" />
+        <Input type="number" min={0} value={p.pvCapexKes} onChange={upd('pvCapexKes')} placeholder="Quoted solar price KES" aria-label="Quoted solar price (KES)" />
+      </Row>
+      <Row>
+        <Input type="number" step="0.01" min={0} value={p.dieselKesPerLitre} onChange={upd('dieselKesPerLitre')} placeholder="Diesel KES/L (optional)" aria-label="Diesel price KES per litre (optional)" />
+      </Row>
+      <Btn disabled={t.busy || !ready} onClick={() => t.run(() => sustain.dieselVsSolar({
+        annualKwh: n(p.annualKwh), solarSharePct: n(p.solarSharePct), dieselLitresPerKwh: n(p.dieselLitresPerKwh), pvCapexKes: n(p.pvCapexKes),
+        ...(p.dieselKesPerLitre !== '' ? { dieselKesPerLitre: n(p.dieselKesPerLitre) } : {}),
+      }))}>Compare</Btn>
       <Result {...t} />
     </Card>
   );

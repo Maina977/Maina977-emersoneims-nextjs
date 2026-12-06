@@ -102,6 +102,12 @@ export const AdvancedSolarCalculator: React.FC = () => {
 
   const handleUpdateAppliance = (index: number, field: string, value: any) => {
     const updated = [...appliances];
+    // Audit 2026-12-06: negative (and blank → NaN) loads were accepted. Watts,
+    // hours and quantity are now 0 or more; hours at most 24 a day.
+    if (field === 'wattage' || field === 'quantity' || field === 'dailyHours') {
+      const n = Number(value);
+      value = Number.isFinite(n) && n > 0 ? (field === 'dailyHours' ? Math.min(24, n) : n) : 0;
+    }
     (updated[index] as any)[field] = value;
     setAppliances(updated);
   };
