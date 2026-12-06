@@ -453,5 +453,9 @@ describe('site truth audit 2026-12-06', () => {
     const l = read('app/solutions/incinerators/layout.tsx');
     expect(l).not.toMatch(/KES|Add 20-30%|<50mg\/Nm³/);
     expect(l).toMatch(/2010\/75\/EU, Article 50/);
+    const v = visible(p);
+    expect(v).not.toMatch(/WHO Guideline|EU WID compliant|minimum 50 meters|<50 mg\/Nm³|NEMA-accredited laboratories/);
+    expect(p).toMatch(/Fourteenth Schedule/);
+    expect(p).toMatch(/whoLimit: '0\.1 ng I-TEQ\/Nm³/);
   });
 });
