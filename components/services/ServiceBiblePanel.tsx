@@ -343,12 +343,15 @@ export default function ServiceBiblePanel({ bible, contactPhoneDisplay, contactW
         {filtered.roi.length > 0 && (
           <section id="bible-roi" className="mb-14 scroll-mt-32">
             <h3 className="text-2xl font-bold text-white mb-2">ROI &amp; Cost Scenarios</h3>
+            {/* 2026-12-06 truth audit: the table carried KES CapEx, saving and payback figures
+                presented as typical Kenyan-market figures with no source. Costs are now
+                quoted per site (owner policy) and the saving column says where the money comes from. */}
             <p className="text-sm text-slate-400 mb-4 max-w-3xl">
-              Indicative planning estimates only, not a quotation. Figures are typical
-              ranges for the Kenyan market and move with exchange rates, import duty,
-              specification and site conditions. Savings and payback depend on your own
-              tariff, runtime and load profile. Ask us for a site-specific figure before
-              committing budget to any of these numbers.
+              Where the money comes from in each decision. Costs move with exchange rates,
+              import duty, specification and site conditions, so we quote each one after a
+              site survey. Payback is the quoted cost divided by the annual saving, and the
+              saving is worked from your own tariff, runtime, outage log and load profile.
+              We work both out with you before you commit budget.
             </p>
             <div className="overflow-x-auto rounded-xl border border-slate-700">
               <table className="w-full text-sm">

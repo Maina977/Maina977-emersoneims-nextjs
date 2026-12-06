@@ -421,4 +421,28 @@ describe('site truth audit 2026-12-06', () => {
     expect(read('lib/hub/quoteExporters.ts')).not.toMatch(/KES 195\/L|KES 28\/kWh/);
     expect(read('lib/data/blog-articles.ts')).not.toMatch(/KES 170 per litre|KES 170 a litre/);
   });
+
+  it('batch 14: /services/* price bands, tiers and ROI tables carry no unsourced KES; VOLTKA figures match the confirmed list', async () => {
+    const { ALL_SERVICES: allServices } = await import('@/lib/services/allServices');
+    const { VOLTKA_CONFIRMED_PRICES } = await import('@/lib/pricing/voltkaConfirmedPrices');
+    const confirmed = new Set<number>();
+    for (const r of VOLTKA_CONFIRMED_PRICES) for (const v of [r.openKes, r.silentKes]) if (typeof v === 'number') confirmed.add(v);
+    for (const s of allServices) {
+      const texts = [s.priceRange, s.startingPrice, s.metaDescription ?? '', ...(s.pricingTiers ?? []).map((t) => t.price)];
+      for (const t of texts) {
+        for (const m of t.matchAll(/KES ([\d,]+)/g)) {
+          const n = Number(m[1].replace(/,/g, ''));
+          expect(confirmed.has(n), `${s.slug}: ${t}`).toBe(true);
+        }
+      }
+    }
+    const ac = allServices.find((s) => s.slug === 'ac-installation')!;
+    expect(ac.priceRange).toBe('Quoted after a site survey');
+    expect(ac.metaDescription).not.toMatch(/KES/);
+    const bibles = read('lib/services/serviceBibles.ts');
+    const roiRows = bibles.split('\n').filter((l) => /\{ scenario: /.test(l));
+    expect(roiRows.length).toBeGreaterThanOrEqual(40);
+    for (const r of roiRows.filter((l) => !/VOLTKA/.test(l))) expect(r, r.slice(0, 80)).not.toMatch(/KES|KSh|~70%|10–15%|year 5/);
+    expect(read('components/services/ServiceBiblePanel.tsx')).not.toMatch(/typical\s+ranges for the Kenyan market/);
+  });
 });
