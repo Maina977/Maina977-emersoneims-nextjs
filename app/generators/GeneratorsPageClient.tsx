@@ -970,7 +970,7 @@ const FAQSection = () => {
     },
     {
       question: 'Do you offer maintenance contracts?',
-      answer: 'Yes, from basic (quarterly service) to comprehensive (24/7 monitoring, parts included). Maintenance contracts extend warranty, reduce downtime, and typically save 40% vs. pay-as-you-go repairs.'
+      answer: 'Yes, from basic (quarterly service) to comprehensive (24/7 monitoring, parts included). Scheduled servicing finds wear before it causes a breakdown; the scope and price are agreed in writing before the contract starts.'
     },
     {
       question: 'What\'s included in the price?',

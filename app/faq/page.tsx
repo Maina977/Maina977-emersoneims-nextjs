@@ -83,7 +83,7 @@ const FAQ_DATA = [
     id: 'sol-3',
     category: 'Solar Energy',
     question: 'Can I connect solar to KPLC grid (net metering)?',
-    answer: 'Yes! Kenya allows net metering for solar installations. Excess power generated is exported to the grid and credited to your account. We handle the entire KPLC application and approval process. You can reduce your electricity bill by 50-80%.',
+    answer: 'Yes. The Energy (Net-Metering) Regulations, 2024 (Legal Notice 104 of 2024) let customers with renewable systems below 1 MW connect to KPLC under a net-metering agreement; systems above 10 kW need a feasibility report prepared by an engineer. We prepare the application documents and the installation to KPLC requirements; approval is KPLC’s decision. Exported units are credited under the regulations and KPLC’s tariff, so most of the saving comes from solar you use on site. The solar calculators work out the figure for your loads.',
     tags: ['net metering', 'kplc', 'grid', 'export']
   },
   {

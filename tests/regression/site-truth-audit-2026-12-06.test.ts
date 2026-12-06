@@ -230,4 +230,27 @@ describe('site truth audit 2026-12-06', () => {
     expect(blog).toMatch(/ln 1,500 = 7\.31/);
     expect(blog).toMatch(/about 10%/);
   });
+
+  it('batch 8: fuel blog numbers are worked from the HOMER fuel curve; no unsourced savings or free audit', () => {
+    const blog = visible(read('app/blog/generator-fuel-efficiency-reduce-costs/page.tsx'));
+    expect(blog).not.toMatch(/20-40%|10-20%|8-15%|5-12%|20-30%|15-20% less|60-80%|KES 384K|100-200 operating hours|±5% of rated|Free Efficiency Audit/);
+    const F0 = 0.033, F1 = 0.273;
+    const fuel = (rated: number, out: number) => F0 * rated + F1 * out;
+    expect(Math.abs(fuel(50, 25) - 8.48)).toBeLessThanOrEqual(0.0051); // HOMER manual example
+    expect(fuel(50, 50)).toBeCloseTo(15.3, 2);
+    expect(fuel(40, 16)).toBeCloseTo(5.69, 2);
+    expect(fuel(24, 16)).toBeCloseTo(5.16, 2);
+    expect((fuel(40, 16) - fuel(24, 16)) / fuel(40, 16)).toBeCloseTo(0.093, 3);
+    expect(fuel(50, 12.5) / 12.5).toBeCloseTo(0.41, 2);
+    expect(fuel(50, 37.5) / 37.5).toBeCloseTo(0.32, 2);
+    expect(blog).toMatch(/0\.53 L\/h, about 9%/);
+    expect(blog).toMatch(/0\.41 L\/kWh/);
+  });
+
+  it('batch 8: net metering cites LN 104 of 2024 without a bill-saving percentage; contract FAQ has no 40%', () => {
+    const faq = visible(read('app/faq/page.tsx'));
+    expect(faq).toMatch(/Legal Notice 104 of 2024/);
+    expect(faq).not.toMatch(/reduce your electricity bill by 50-80%|We handle the entire KPLC application and approval/);
+    expect(visible(read('app/generators/GeneratorsPageClient.tsx'))).not.toMatch(/typically save 40%/);
+  });
 });
