@@ -191,7 +191,7 @@ export function hybridFuelSaving(i: FuelSavingInput): FuelSavingResult {
   if (!(ok(i.genHoursPerDay) && i.genHoursPerDay > 0 && i.genHoursPerDay <= 24)) e.push('Generator hours per day must be more than 0 and at most 24.');
   if (!(ok(i.avgLoadKw) && i.avgLoadKw > 0)) e.push('Enter the average load while the generator runs (kW).');
   if (!(ok(i.fuelLph) && i.fuelLph > 0)) e.push('Enter the generator’s fuel use in litres per hour at that load.');
-  if (!(ok(i.pvKwp) && i.pvKwp >= 0)) e.push('PV size cannot be negative.');
+  if (!(ok(i.pvKwp) && i.pvKwp >= 0)) e.push('Enter the solar array size in kWp (0 or more).');
   if (!(ok(i.psh) && i.psh > 0 && i.psh <= 9)) e.push('Peak sun hours must be more than 0 and at most 9.');
   if (!(ok(pr) && pr > 0 && pr <= 1)) e.push('Performance ratio must be between 0 and 1.');
   if (e.length) return { errors: e, genKwhPerDay: 0, solarKwhPerDay: 0, displacedFraction: 0, hoursSavedPerDay: 0, litresPerYear: 0, kesPerYear: null, co2KgPerYear: 0 };

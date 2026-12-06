@@ -16,7 +16,7 @@ export const metadata = {
    */
   title: 'Installation Visualizer',
   description:
-    'Single-line diagram, breaker chain, earthing, SPD coordination, ventilation and cable schedule for residential, SME and small data-centre architectures.',
+    'Example single-line diagrams for residential, SME and small data-centre solar and UPS systems, with a battery cable and fuse calculator, earthing and surge-protection guidance.',
 };
 
 export default function InstallationPage() {
@@ -24,7 +24,7 @@ export default function InstallationPage() {
     <HubShell
       active="/hub/installation"
       title="Installation Visualizer"
-      caption="Pick the architecture, see the single-line diagram, the breaker chain, the earthing target, the SPD class and the cable schedule. Sample reference data — confirm against the site survey."
+      caption="Pick an example architecture, see its single-line diagram, and calculate the battery cable and fuse for it. Examples, not a design: confirm against the site survey."
     >
       <InstallationClient />
     </HubShell>
