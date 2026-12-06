@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { HubShell } from '@/components/hub/HubShell';
-import LibraryClient from '@/components/hub/LibraryClient';
+import LibraryClient, { type LibraryItem } from '@/components/hub/LibraryClient';
+import { repairGuideLinks, SOLAR_UPS_REPAIR_HUBS } from '@/lib/hub/repairGuides';
 
 export const metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -13,20 +14,32 @@ export const metadata = {
    * /hub ranked at position 34.7 for exactly that phrase. The root
    * template supplies ' | EmersonEIMS Kenya' instead, which at least
    * names the company. Visible Hub branding on the page is untouched.
+   *
+   * 2026-12-06 (audit M1): the library listed manuals, training tracks and case studies that
+   * could not be opened and did not exist as documents. It now lists the site's published
+   * repair and troubleshooting guides for UPS, inverters, solar, safe isolation and test
+   * instruments, every one a working link. Title and description say so.
    */
-  title: 'Solar & UPS Case Library',
+  title: 'Solar, UPS & Inverter Repair Guides Library',
   description:
-    'Documentation, training tracks and customer case studies in one indexed library.',
+    'Published troubleshooting guides for UPS, inverters, solar PV, safe isolation and test instruments, searchable in one list, each with its last review date.',
 };
 
 export default function LibraryPage() {
+  const items: LibraryItem[] = repairGuideLinks(SOLAR_UPS_REPAIR_HUBS).map((g) => ({
+    title: g.title,
+    href: g.href,
+    summary: g.summary,
+    tags: [g.hubTitle],
+    lastReviewed: g.lastReviewed,
+  }));
   return (
     <HubShell
       active="/hub/library"
-      title="Documentation, Training & Cases"
-      caption="Manuals, training tracks and case studies. Freshness badges share the same status palette as the rest of the hub."
+      title="Repair & Troubleshooting Library"
+      caption="Our published guides for UPS, inverters, solar PV, safe isolation and test instruments. Search or filter, then open the guide."
     >
-      <LibraryClient />
+      <LibraryClient items={items} />
     </HubShell>
   );
 }

@@ -16,7 +16,7 @@ export const metadata = {
    */
   title: 'Power Quality Analysis — Solar & UPS',
   description:
-    'Voltage, THD-V, THD-I, frequency, sag/swell and flicker dashboard with EN 50160 / IEEE 519 reference limits and connected workflow into the simulator and diagnostics.',
+    'Check your own voltage, frequency, harmonic (THD, TDD) and flicker readings against EN 50160 and IEEE 519-2022 limits, with the method and limits shown.',
 };
 
 export default function PowerQualityPage() {
@@ -24,7 +24,7 @@ export default function PowerQualityPage() {
     <HubShell
       active="/hub/power-quality"
       title="Power Quality"
-      caption="Enter site readings; the page returns voltage and harmonic compliance against EN 50160 / IEEE 519 with a 24-hour envelope and prioritised recommendations."
+      caption="Enter your meter or analyser readings; each one is compared with the EN 50160 or IEEE 519-2022 limit. A spot check, not a week-long compliance recording."
     >
       <PowerQualityClient />
     </HubShell>
