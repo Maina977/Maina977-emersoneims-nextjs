@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   // See app/generators/cummins/layout.tsx — client page, inherited canonical.
   alternates: { canonical: 'https://www.emersoneims.com/generators/perkins' },
-  title: "Perkins Generators Kenya | 20-1000 kVA",
+  title: "Used Perkins Generators Kenya & Service",
   description:
-    "Perkins diesel generators in Kenya from 20 kVA to 1000 kVA. Engine series, specifications and local support from EmersonEIMS.",
+    "Used Perkins-engined generators in Kenya, including FG Wilson, inspected and sold unit by unit with a 2-year warranty, plus Perkins servicing, fault-code help and parts.",
   openGraph: {
-    title: "Perkins Diesel Power — 20 kVA to 1000 kVA",
+    title: "Used Perkins & FG Wilson Generators in Kenya",
     description:
-      "Perkins generators for commercial and industrial applications across Kenya, with expert local support.",
+      "Perkins-engined sets sold used, inspected, with a 2-year warranty; Perkins servicing and parts across Kenya.",
     type: "website",
     locale: "en_KE",
   },

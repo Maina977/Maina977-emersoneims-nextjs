@@ -5,13 +5,13 @@ export const metadata: Metadata = {
   // /generators needs its own server layout: without one it inherits the
   // section canonical and de-indexes itself.
   alternates: { canonical: 'https://www.emersoneims.com/generators/caterpillar' },
-  title: "Caterpillar Generators Kenya | 100-2000 kVA",
+  title: "Used Caterpillar & Olympian Generators",
   description:
-    "Caterpillar generators for mining, construction and heavy industry in Kenya. 100-2000 kVA sets supplied, installed and serviced by EmersonEIMS.",
+    "Used Caterpillar and Olympian generators in Kenya, inspected and sold unit by unit with a 2-year warranty, plus Cat servicing, fault-code help and parts.",
   openGraph: {
-    title: "Caterpillar Heavy-Duty Power — 100-2000 kVA",
+    title: "Used Caterpillar & Olympian Generators in Kenya",
     description:
-      "Caterpillar generators for mission-critical mining, construction and heavy industrial applications.",
+      "Cat-family sets sold used, inspected, with a 2-year warranty; servicing, repairs and parts across Kenya.",
     type: "website",
     locale: "en_KE",
   },

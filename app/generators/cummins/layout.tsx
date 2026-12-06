@@ -15,14 +15,14 @@ export const metadata: Metadata = {
    * headers(), which forces the whole site to render dynamically).
    */
   alternates: { canonical: 'https://www.emersoneims.com/generators/cummins' },
-  // Root layout appends " | EmersonEIMS Kenya" (20 chars) — keep this <= 45.
-  title: "Cummins Generators: Range & Specifications",
+  // 2026-12-06: titles say USED; VOLTKA is the only make sold new. Root layout appends " | EmersonEIMS Kenya" (20 chars) — keep this <= 45.
+  title: "Used Cummins Generators Kenya & Parts",
   description:
-    "Cummins diesel generators from 10 kVA to 2000 kVA: product range, technical specifications and installation. Supplied and serviced by EmersonEIMS Kenya.",
+    "Used Cummins-engined generators in Kenya, inspected and sold unit by unit with a 2-year warranty, plus Cummins servicing, repairs and parts. New sets on Cummins engines: VOLTKA.",
   openGraph: {
-    title: "Cummins Power Solutions — 10 kVA to 2000 kVA",
+    title: "Used Cummins Generators in Kenya — Inspected, 2-Year Warranty",
     description:
-      "Cummins diesel generators engineered for reliability and efficiency, with specialist installation and 24/7 support.",
+      "Used Cummins sets sold unit by unit, Cummins parts and servicing, and new VOLTKA sets on the same engine.",
     type: "website",
     locale: "en_KE",
   },

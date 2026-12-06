@@ -1,8 +1,20 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { getEngineIndex } from '@/lib/parts/engineIndex';
-import { VOLTKA_CONFIRMED_PRICES, confirmedSpan, kesMillions, VOLTKA_PRICE_BASIS_SHORT } from '@/lib/pricing/voltkaConfirmedPrices';
+import {
+  VOLTKA_CONFIRMED_PRICES,
+  confirmedSpan,
+  kes,
+  kesMillions,
+  VOLTKA_PRICE_BASIS,
+  VOLTKA_PRICE_BASIS_SHORT,
+  VOLTKA_PRICES_AS_OF_LABEL,
+} from '@/lib/pricing/voltkaConfirmedPrices';
+import { GENERATOR_SIZES } from '@/lib/products/generatorSizes';
+import { AFTER_SALES_FACTS, CardGrid, FaqBlock, SalesCta, SalesSection, type Faq } from '@/components/generators/sales/SalesShared';
+import { OpenVsCanopyDiagram, PriceScopeDiagram, SizingDiagram } from '@/components/generators/sales/SalesDiagrams';
 
 /**
  * VOLTKA — the only generator brand EmersonEIMS actually sells.
@@ -196,6 +208,38 @@ const GALLERY = [
 const MODEL_NUMBERS = [10, 20, 22, 40, 44, 119, 165, 188, 206, 275] as const;
 const MODELS = MODEL_NUMBERS.map((n) => ({ name: `VKS${n}`, kva: n }));
 
+/** Published sizes that also have their own size page, for linking from the price table. */
+const SIZE_PAGES = new Set(GENERATOR_SIZES.map((s) => s.kva));
+
+const WHO: { title: string; text: string; tag: string }[] = [
+  { tag: 'Smaller models', title: 'Homes, shops and small offices', text: 'Lights, sockets, a fridge, a borehole pump and the office computers. The VKS10 to VKS22 end of the range, sized on what must run during an outage rather than on the whole house.' },
+  { tag: 'Mid range', title: 'Schools, churches, clinics and offices', text: 'Several buildings or floors on one changeover, often with water pumping and a server room. Prime-rated sets that can carry the load through long outages.' },
+  { tag: 'Critical loads', title: 'Hospitals, hotels and apartment blocks', text: 'Lifts, kitchens, theatres and cold rooms that cannot wait. A canopied set with automatic changeover, so power returns without anyone pressing a button.' },
+  { tag: 'Process power', title: 'Factories, flower farms and water works', text: 'Motors, pumps and cold chains with large starting currents. Sized against the biggest motor start, not only the running kilowatts.' },
+  { tag: 'Remote sites', title: 'Sites far from the grid', text: 'Construction, quarries and off-grid premises that run on the set every day, where prime rating and service access matter more than anything else.' },
+  { tag: 'Hybrid', title: 'Solar and battery systems', text: 'A set as the backup source for a hybrid solar system, with the inverter and changeover specified for it. We design both sides.' },
+];
+
+const ORDER_STEPS: { title: string; text: ReactNode }[] = [
+  { title: '1. Load and site check', text: <>Send a list of what must run, or ask for a site survey. Try the <Link href="/calculators" className="text-amber-400 underline">sizing calculators</Link> first if you want a starting figure.</> },
+  { title: '2. Written quotation', text: 'The set at the published or current price, with every separately quoted item listed on the same page, so nothing appears later.' },
+  { title: '3. Delivery', text: 'From our Nairobi warehouse by truck, with crane offloading where the site needs it. Quoted per site, anywhere in Kenya.' },
+  { title: '4. Installation and changeover', text: <>Plinth, exhaust, cabling and the <Link href="/services/ats-changeover" className="text-amber-400 underline">automatic transfer switch</Link>. See how we do <Link href="/generators/installation" className="text-amber-400 underline">generator installation</Link>.</> },
+  { title: '5. Commissioning and handover', text: 'The set is started, tested on your load and handed over with a walk-through of starting, stopping and the daily checks.' },
+  { title: '6. Free first service', text: 'Your new VOLTKA gets its first service free, then servicing at the intervals in its schedule keeps the two-year warranty valid.' },
+];
+
+const FAQS: Faq[] = [
+  { q: 'Who makes VOLTKA generators?', a: 'VOLTKA is the generator brand EmersonEIMS sells new. Every VOLTKA set is built on a Cummins diesel engine. It is the only make we sell new; other makes we sell used, after inspection, and we service every make.' },
+  { q: 'What sizes does VOLTKA come in?', a: 'From 10 kVA to 3000 kVA, open frame or in a canopy. Prices are published for 100 to 750 kVA; every other size is quoted on request against your load and site.' },
+  { q: 'What does the published price include?', a: VOLTKA_PRICE_BASIS },
+  { q: 'What warranty comes with a VOLTKA set?', a: 'Two years, with a free first service. Repairs and services we carry out after that carry six months. Keeping to the service schedule is a condition of the warranty.' },
+  { q: 'Do you deliver and install outside Nairobi?', a: 'Yes. Delivery, installation and commissioning are quoted per site, in any of the 47 counties. After-sales support comes from eight mobile workshops, each crewed by an electrician and a mechanical engineer.' },
+  { q: 'Is the price prime or standby rated?', a: 'Prime. A prime rating is the power the set can deliver for unlimited hours on a varying load. A standby rating is higher, but is meant only for the length of a mains outage. Comparing a prime price with someone else’s standby price makes the other set look bigger than it is.' },
+  { q: 'Do I need an automatic transfer switch?', a: 'If you want the set to start and take the load by itself when the mains fail, yes. The ATS is quoted separately because its size and type depend on your main switchboard.' },
+  { q: 'How do I know what size I need?', a: 'Add the kilowatts of everything that must run at once, allow for the starting surge of the largest motor, divide by 0.8 to get kVA and leave headroom so the set normally runs at about three quarters of its rating. Send us the list and we will check it, or ask for a site survey.' },
+];
+
 export default function VoltkaPage() {
   /*
    * VOLTKA sets run Cummins engines, so the Cummins catalogue is the parts
@@ -287,8 +331,8 @@ export default function VoltkaPage() {
                 Cummins-powered diesel generating sets from 10 kVA to 3000 kVA, with a two-year
                 warranty. Published prices: {kesMillions(SPAN.lowKes)} ({SPAN.minKva} kVA open frame) to{' '}
                 {kesMillions(SPAN.highKes)} ({SPAN.maxKva} kVA silent), {VOLTKA_PRICE_BASIS_SHORT}; other
-                sizes on request. VOLTKA is the brand EmersonEIMS sells. Every other make on this
-                site we maintain, repair and stock parts for.
+                sizes on request. VOLTKA is the only make EmersonEIMS sells new. Other makes we sell
+                used, inspected and with the same two-year warranty, and we service every make.
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <Link
@@ -307,6 +351,24 @@ export default function VoltkaPage() {
             </div>
           </div>
         </section>
+
+        <nav aria-label="On this page" className="sticky top-16 z-20 border-y border-white/5 bg-black/80 backdrop-blur">
+          <ul className="container mx-auto flex gap-5 overflow-x-auto px-4 py-3 text-sm text-gray-300">
+            {[
+              ['prices', 'Prices'],
+              ['sizing', 'Sizing'],
+              ['open-or-canopy', 'Open or canopy'],
+              ['who', 'Who it is for'],
+              ['order', 'Order to power'],
+              ['warranty', 'Warranty'],
+              ['faq', 'FAQ'],
+            ].map(([id, label]) => (
+              <li key={id} className="shrink-0">
+                <a href={`#${id}`} className="hover:text-amber-400">{label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <section className="border-t border-white/5 py-16">
           <div className="container mx-auto px-4">
@@ -384,6 +446,149 @@ export default function VoltkaPage() {
           </div>
         </section>
 
+        <SalesSection
+          id="prices"
+          eyebrow={`Owner price list, ${VOLTKA_PRICES_AS_OF_LABEL}`}
+          title="Published VOLTKA prices"
+          lead={<>Prices for {SPAN.minKva} to {SPAN.maxKva} kVA, {VOLTKA_PRICE_BASIS_SHORT}. Every other size in the range is quoted on request.</>}
+        >
+          <div className="overflow-x-auto rounded-2xl border border-white/10">
+            <table className="w-full min-w-[520px] text-left text-gray-200">
+              <caption className="sr-only">VOLTKA generator prices by size, open frame and silent canopy, in Kenya shillings excluding VAT</caption>
+              <thead className="bg-white/5 text-sm uppercase tracking-wider text-gray-400">
+                <tr>
+                  <th scope="col" className="px-5 py-3">Size (prime)</th>
+                  <th scope="col" className="px-5 py-3">Open frame</th>
+                  <th scope="col" className="px-5 py-3">Silent canopy</th>
+                </tr>
+              </thead>
+              <tbody>
+                {VOLTKA_CONFIRMED_PRICES.map((p) => (
+                  <tr key={p.kva} className="border-t border-white/5">
+                    <th scope="row" className="px-5 py-3 font-semibold text-white">
+                      {SIZE_PAGES.has(p.kva) ? (
+                        <Link href={`/generators/sizes/${p.kva}-kva`} className="text-amber-400 underline underline-offset-4">{p.kva} kVA</Link>
+                      ) : (
+                        <>{p.kva} kVA</>
+                      )}
+                    </th>
+                    <td className="px-5 py-3">{p.openKes ? kes(p.openKes) : 'Silent only'}</td>
+                    <td className="px-5 py-3">{p.silentKes ? kes(p.silentKes) : 'Request current price'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 text-sm text-gray-400">{VOLTKA_PRICE_BASIS}</p>
+          <div className="mt-10 grid items-center gap-8 lg:grid-cols-2">
+            <PriceScopeDiagram />
+            <div className="space-y-4 text-gray-300">
+              <h3 className="text-xl font-semibold text-white">What the price covers, and what it does not</h3>
+              <p>
+                The published figure is the generator set itself, collected from our Nairobi warehouse. Everything that depends on your site
+                is quoted separately, because it changes from one site to the next: the distance to deliver, the length of cable to the main
+                board, the plinth and exhaust run, and the size of changeover your switchboard needs.
+              </p>
+              <p>
+                All of it goes on one written quotation, so the total is known before you commit. VAT is added at 16%.
+              </p>
+            </div>
+          </div>
+        </SalesSection>
+
+        <SalesSection
+          id="sizing"
+          eyebrow="Choosing the size"
+          title="How to size a generator for your site"
+          tone="raised"
+          lead="Most oversized sets are bought on the total of everything in the building. Most undersized sets fail on the day the biggest motor starts. Size on what must run together, and on the surge that motor pulls."
+        >
+          <SizingDiagram />
+          <div className="mt-10 grid gap-8 md:grid-cols-2">
+            <div className="space-y-4 text-gray-300">
+              <h3 className="text-xl font-semibold text-white">A worked example</h3>
+              <p>
+                A school needs 60 kW running at once: lights, sockets, the kitchen and a borehole pump. At a power factor of 0.8 that is
+                60 ÷ 0.8 = 75 kVA. Running the set at about three quarters of its rating gives 75 ÷ 0.75 = 100 kVA, so the 100 kVA set is the
+                one to look at. If the borehole pump starts direct-on-line, its starting surge is checked against that set before the size is
+                confirmed; a soft starter or a variable-speed drive on the pump can keep a set one size smaller.
+              </p>
+              <p>
+                Light loading is a problem too. A diesel that idles along at a small fraction of its rating for months glazes its cylinders and
+                &ldquo;wet-stacks&rdquo; unburnt fuel into the exhaust, which is why the biggest set is not automatically the safest choice.
+              </p>
+            </div>
+            <div className="space-y-4 text-gray-300">
+              <h3 className="text-xl font-semibold text-white">Prime or standby rating</h3>
+              <p>
+                VOLTKA prices are prime rated: the power the set can deliver for unlimited hours on a varying load. A standby rating is
+                higher, but it is meant only for the length of a mains outage. When you compare quotations, compare prime with prime.
+              </p>
+              <h3 className="pt-2 text-xl font-semibold text-white">Single or three phase</h3>
+              <p>
+                Most premises with a three-phase supply need a three-phase set, and so does any site with three-phase motors. The rating
+                plate of your incoming supply and your main switchboard settle it; we check both on the survey.
+              </p>
+              <p>
+                Size pages: {VOLTKA_CONFIRMED_PRICES.filter((p) => SIZE_PAGES.has(p.kva)).map((p, i, a) => (
+                  <span key={p.kva}>
+                    <Link href={`/generators/sizes/${p.kva}-kva`} className="text-amber-400 underline">{p.kva} kVA</Link>
+                    {i < a.length - 1 ? ', ' : '.'}
+                  </span>
+                ))}
+              </p>
+            </div>
+          </div>
+        </SalesSection>
+
+        <SalesSection
+          id="open-or-canopy"
+          eyebrow="Enclosure"
+          title="Open frame or silent canopy"
+          lead="Every VOLTKA size comes both ways. The choice is about where the set will stand, not about the engine inside, which is the same Cummins either way."
+        >
+          <OpenVsCanopyDiagram />
+          <div className="mt-8 grid gap-6 md:grid-cols-2 text-gray-300">
+            <p>
+              <strong className="text-white">Open frame</strong> suits a plant room that already provides air in and out, an exhaust run to
+              the outside and sound treatment. It costs less, where a price for it is published, and is easier to reach for servicing.
+            </p>
+            <p>
+              <strong className="text-white">A canopy</strong> is a weatherproof, sound-attenuated enclosure with its own louvres and
+              silencer. It is the choice for a set standing outdoors, near neighbours, wards, classrooms or guest rooms. From 500 kVA the
+              published prices are for canopied sets only.
+            </p>
+          </div>
+        </SalesSection>
+
+        <SalesSection id="who" eyebrow="Who VOLTKA is for" title="From a shop to a factory" tone="raised">
+          <CardGrid items={WHO} />
+        </SalesSection>
+
+        <SalesSection
+          id="order"
+          eyebrow="From order to power"
+          title="What happens after you ask for a quotation"
+          lead="One team from the first load list to the first service, so there is nobody else to chase when something needs doing."
+        >
+          <CardGrid items={ORDER_STEPS} />
+        </SalesSection>
+
+        <SalesSection id="warranty" eyebrow="After you buy" title="Warranty and after-sales support" tone="raised">
+          <ul className="grid gap-4 md:grid-cols-2">
+            {[AFTER_SALES_FACTS.warranty, AFTER_SALES_FACTS.firstService, AFTER_SALES_FACTS.repairs, AFTER_SALES_FACTS.network, AFTER_SALES_FACTS.response, AFTER_SALES_FACTS.founded].map((f) => (
+              <li key={f} className="flex gap-3 rounded-xl border border-white/10 bg-gray-950/70 p-5 text-gray-300">
+                <span className="text-amber-400" aria-hidden="true">✓</span>
+                {f}.
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-gray-400">
+            Full terms are on the <Link href="/warranty" className="text-amber-400 underline">warranty page</Link>. Maintenance contracts are on the{' '}
+            <Link href="/maintenance-hub/generators" className="text-amber-400 underline">maintenance hub</Link>.
+          </p>
+        </SalesSection>
+
         {cumminsEngines.length > 0 && (
           <section className="border-t border-white/5 py-16">
             <div className="container mx-auto px-4">
@@ -453,14 +658,20 @@ export default function VoltkaPage() {
           <div className="container mx-auto px-4">
             <div className="mx-auto max-w-3xl text-center">
               <h2 className="mb-4 text-3xl font-bold text-white">
-                We sell one brand. We service every brand.
+                One make sold new. Every make serviced.
               </h2>
               <p className="mb-8 leading-relaxed text-gray-400">
-                VOLTKA is what we build and sell. For Cummins, Perkins, Caterpillar, Volvo, Doosan,
-                SDMO, Himoinsa and the rest, we do maintenance, repairs and spare parts, with a
-                mobile workshop reaching all 47 counties.
+                VOLTKA is the only make we sell new. Cummins, Perkins, Caterpillar, Volvo Penta and
+                other makes we sell used, one inspected unit at a time, and for every make we do
+                maintenance, repairs and spare parts, with mobile workshops reaching all 47 counties.
               </p>
               <div className="flex flex-wrap justify-center gap-4">
+                <Link
+                  href="/generators/used"
+                  className="rounded-lg border border-amber-400/40 px-8 py-3 text-amber-400 transition-all hover:bg-amber-400/10"
+                >
+                  Used generators
+                </Link>
                 <Link
                   href="/repair-centre"
                   className="rounded-lg border border-cyan-400/30 px-8 py-3 text-cyan-400 transition-all hover:bg-cyan-400/10"
@@ -477,6 +688,15 @@ export default function VoltkaPage() {
             </div>
           </div>
         </section>
+
+        <FaqBlock id="faq" title="VOLTKA questions, answered" faqs={FAQS} withSchema />
+
+        <SalesCta
+          title="Price a VOLTKA set for your site"
+          text="Tell us what must run and where the set will stand. You get one written quotation with the set, delivery, installation and changeover itemised."
+          message="Hello EmersonEIMS, I would like a quotation for a VOLTKA generator."
+          quoteHref="/contact?type=voltka-quote"
+        />
       </div>
     </>
   );
