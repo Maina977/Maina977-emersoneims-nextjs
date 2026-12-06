@@ -2,13 +2,19 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
+// Site truth audit 2026-12-06 (batch 10): rewritten. Removed: invented equipment and fuel costs and the 5-year
+// "KES 7.5M vs 5.2M" comparison, battery prices per kWh, system-type price bands, "zero downtime", "Cost: Zero",
+// bill thresholds (KES 10K/20-50K/50K+). Corrected: "South-facing preferred" (wrong near the equator: tilt matters
+// more than orientation), "Lithium-Ion (Best) vs Lithium Phosphate (Better)" (LiFePO4 is a lithium-ion chemistry),
+// "6-10 AM strong solar" (morning output is low), "10 kW = 60-80 sqm" (worked from module efficiency below).
+
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/solar-generator-hybrid-integration' },
   title: 'Solar + Generator Hybrid Integration: Best of Both Worlds',
-  description: 'Hybrid power systems combining solar + generator + battery. How they work, when to use them, cost analysis for Kenya.',
+  description: 'How solar, batteries and a generator work together, how the daily power flow runs near the equator, battery chemistry choices, roof area and how to judge whether a hybrid pays for your site.',
 };
 
 export default function SolarGeneratorBlogPage() {
@@ -22,226 +28,106 @@ export default function SolarGeneratorBlogPage() {
             </Link>
           </div>
           <h1 className="text-5xl font-bold mb-4">Solar + Generator Hybrid Integration: Best of Both Worlds</h1>
-          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Read time: 10 minutes</p>
+          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Updated: December 6, 2026 | Read time: 9 minutes</p>
         </header>
 
         <div className="prose prose-invert max-w-none space-y-6 text-gray-300">
           <p className="text-lg leading-relaxed">
-            Solar can't work at night. Generators are expensive to run. What if they worked together? Solar during day. Battery backup for evening/night. Generator as final backup. Result: lowest cost, zero downtime.
+            Solar produces only in daylight; a generator costs fuel for every hour it runs. A hybrid system lets solar carry
+            the daytime load, a battery cover part of the evening, and the generator start only when both fall short. This
+            guide explains how it works and how to judge it for your site.
           </p>
 
-          <p>
-            This is hybrid power. And it's the smartest choice for most Kenyan businesses.
-          </p>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">How a Hybrid System Works</h2>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">How Hybrid Systems Work</h2>
+          <ol className="list-decimal list-inside space-y-2 mt-3 ml-2">
+            <li><strong>Solar array</strong> on the roof or ground produces DC power in daylight.</li>
+            <li><strong>Hybrid inverter</strong> supplies the loads, charges the battery and decides when to call the generator.</li>
+            <li><strong>Battery bank</strong> stores daytime surplus for the evening.</li>
+            <li><strong>Grid connection</strong> (where there is one) supplies or, under a net-metering agreement, receives power.</li>
+            <li><strong>Generator</strong> starts automatically when the battery reaches the set level or the load exceeds the inverter.</li>
+          </ol>
 
-          <div className="bg-slate-800/50 border border-emerald-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-emerald-400 mb-4">Typical Hybrid Setup</p>
-            <div className="space-y-3 text-sm">
-              <p>1. <strong>Solar panels</strong> (on roof) generate power during day</p>
-              <p>2. <strong>Hybrid inverter</strong> (brain of system) decides where power goes</p>
-              <p>3. <strong>Battery bank</strong> (ground level) stores excess solar</p>
-              <p>4. <strong>Grid connection</strong> (optional) sells excess power or draws when needed</p>
-              <p>5. <strong>Generator</strong> (backup) starts if battery depletes</p>
-            </div>
-          </div>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">A Typical Day in Kenya</h2>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Power Flow Throughout the Day</h2>
-
-          <p>
-            <strong>6 AM - 10 AM (Morning, Strong Solar):</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-1 mt-2 ml-2">
-            <li>Solar powers building directly</li>
-            <li>Excess charges battery</li>
-            <li>Grid/generator OFF</li>
-            <li>Cost: Minimal (only solar)</li>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>Early morning:</strong> output is low; the battery or grid carries most of the load.</li>
+            <li><strong>Mid-morning to mid-afternoon:</strong> peak output; solar supplies the load and charges the battery. Surplus is exported only under a net-metering agreement; otherwise the inverter curtails it.</li>
+            <li><strong>Late afternoon:</strong> output falls; the battery starts to supplement.</li>
+            <li><strong>Evening and night:</strong> the battery supplies the load until it reaches the set minimum, then the generator (or grid) takes over and can recharge it.</li>
           </ul>
 
-          <p className="mt-4">
-            <strong>10 AM - 4 PM (Peak Solar):</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-1 mt-2 ml-2">
-            <li>Solar provides all power</li>
-            <li>Battery fully charged</li>
-            <li>Excess fed to grid (if applicable) OR wasted</li>
-            <li>Cost: Zero</li>
-          </ul>
-
-          <p className="mt-4">
-            <strong>4 PM - 6 PM (Afternoon, Declining Solar):</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-1 mt-2 ml-2">
-            <li>Solar declining but still strong</li>
-            <li>Battery provides supplement if needed</li>
-            <li>Building mostly solar-powered</li>
-            <li>Cost: Minimal</li>
-          </ul>
-
-          <p className="mt-4">
-            <strong>6 PM - 10 PM (Evening, No Solar):</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-1 mt-2 ml-2">
-            <li>Solar dead</li>
-            <li>Battery powers building</li>
-            <li>Inverter drawing from battery bank</li>
-            <li>Cost: Free (battery is stored solar)</li>
-          </ul>
-
-          <p className="mt-4">
-            <strong>10 PM - 6 AM (Night, Battery Depleting):</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-1 mt-2 ml-2">
-            <li>Battery still providing power</li>
-            <li>When battery hits 20% → generator auto-starts</li>
-            <li>Generator charges battery while powering building</li>
-            <li>Cost: Fuel for generator (if solar is insufficient)</li>
-          </ul>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Financial Advantage Over Generator-Only</h2>
-
-          <div className="bg-slate-800/50 border border-emerald-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-emerald-400 mb-4">Comparison: Generator Only vs Hybrid</p>
-            <div className="space-y-4 text-sm">
-              <div>
-                <p className="font-bold">Generator Only (20 kVA):</p>
-                <div className="space-y-1 ml-4 text-gray-400">
-                  <div className="flex justify-between"><span>Equipment cost:</span><span>KES 1.2M</span></div>
-                  <div className="flex justify-between"><span>Monthly fuel:</span><span>KES 80-120K</span></div>
-                  <div className="flex justify-between"><span>Maintenance/year:</span><span>KES 100-200K</span></div>
-                  <div className="border-t border-slate-600 pt-1 mt-1 flex justify-between">
-                    <span>1-year cost:</span><span className="text-emerald-400">KES 2.3-2.5M</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <p className="font-bold">Hybrid (Solar + Battery + Generator):</p>
-                <div className="space-y-1 ml-4 text-gray-400">
-                  <div className="flex justify-between"><span>Solar (10 kW):</span><span>KES 1.5M</span></div>
-                  <div className="flex justify-between"><span>Battery (20 kWh):</span><span>KES 1.5M</span></div>
-                  <div className="flex justify-between"><span>Small generator (5 kVA):</span><span>Request current price</span></div>
-                  <div className="flex justify-between"><span>Monthly fuel:</span><span>KES 15-25K</span></div>
-                  <div className="border-t border-slate-600 pt-1 mt-1 flex justify-between">
-                    <span>1-year cost:</span><span className="text-emerald-400">KES 3.2-3.3M plus the generator</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <p className="mt-4 text-sm">
-            <strong>Year 1 looks expensive.</strong> But over 5 years:
-          </p>
-          <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
-            <li>Generator-only: KES 2.5M + KES 5M fuel = KES 7.5M</li>
-            <li>Hybrid: KES 3.7M + KES 1.5M fuel = KES 5.2M</li>
-            <li><strong>5-Year Savings: KES 2.3M with hybrid</strong></li>
-          </ul>
-
-          <p className="mt-3 text-sm">
-            Plus: Hybrid is quieter (smaller generator), more reliable (solar + backup), and better for environment.
+          <p className="mt-3">
+            Near the equator the sun rises and sets at about the same times all year, so the daily pattern changes less with
+            the seasons than with cloud and rain.
           </p>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Hybrid System Types</h2>
-
-          <h3 className="text-xl font-bold text-emerald-400 mt-6 mb-3">Type 1: Solar + Battery Only (No Generator)</h3>
-          <p>
-            Best for: Businesses with predictable daytime usage, good solar resource, willing to accept rare evening outages.
-          </p>
-          <p className="mt-2">
-            <strong>Cost:</strong> KES 2.5-4M | <strong>Battery size:</strong> 10-30 kWh | <strong>Limitation:</strong> No backup if battery depletes during extended cloud
-          </p>
-
-          <h3 className="text-xl font-bold text-emerald-400 mt-6 mb-3">Type 2: Solar + Battery + Generator (Full Hybrid)</h3>
-          <p>
-            Best for: Most businesses. Solar handles day. Battery handles evening. Generator handles night/emergencies.
-          </p>
-          <p className="mt-2">
-            <strong>Cost:</strong> KES 3.5-6M | <strong>Battery size:</strong> 15-40 kWh | <strong>Generator:</strong> 5-15 kVA | <strong>Advantage:</strong> Zero downtime, lowest fuel cost
-          </p>
-
-          <h3 className="text-xl font-bold text-emerald-400 mt-6 mb-3">Type 3: Solar + Grid (No Battery or Generator)</h3>
-          <p>
-            Best for: Facilities with strong grid connection, want to sell excess power to utility.
-          </p>
-          <p className="mt-2">
-            <strong>Cost:</strong> KES 1.5-3M | <strong>Benefit:</strong> Lowest upfront cost, can earn money selling excess | <strong>Risk:</strong> Vulnerable to outages
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Battery Technology (Important Choice)</h2>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Where the Saving Comes From</h2>
 
           <p>
-            <strong>Lithium-Ion (Best):</strong> KES 120-150K per kWh, 10-15 year lifespan, 95% efficiency
+            A generator burns a fixed amount of fuel every hour it runs, plus an amount per kWh (see our{' '}
+            <Link href="/blog/generator-fuel-efficiency-reduce-costs" className="text-emerald-400 underline">fuel-efficiency guide</Link>).
+            A hybrid saves fuel mainly by cutting generator <em>hours</em>: every hour solar or battery carries the load is
+            an hour of no-load fuel not burnt, and the hours the set does run are at a higher, more efficient load because it
+            is also charging the battery.
           </p>
 
           <p className="mt-3">
-            <strong>Lithium Phosphate (Better):</strong> KES 80-100K per kWh, 12-20 year lifespan, safer than Li-Ion
+            Whether that pays depends on how many hours the generator runs now, the price of diesel, the size of system needed
+            and the replacement cost of batteries over the period. It should be modelled for your load profile; we do this
+            in the quotation, and our solar calculators give a first figure.
           </p>
 
-          <p className="mt-3">
-            <strong>Lead-Acid (Cheaper):</strong> KES 30-50K per kWh, 5-8 year lifespan, 80% efficiency, needs maintenance
-          </p>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">System Types</h2>
+
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>Solar + battery:</strong> suits sites with mostly daytime load and a good battery budget; an extended cloudy spell can drain the battery.</li>
+            <li><strong>Solar + battery + generator:</strong> the generator covers long cloudy spells and heavy night loads; it is the usual choice where supply must not fail.</li>
+            <li><strong>Solar + grid (no battery):</strong> lowest capital cost; most grid-tied inverters shut down in a power cut for safety, so it gives no backup.</li>
+          </ul>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Battery Chemistry</h2>
+
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>Lithium iron phosphate (LiFePO4 / LFP):</strong> a lithium-ion chemistry with good thermal stability and long cycle life; the usual choice for stationary storage. Cycle life and warranty are on the data sheet.</li>
+            <li><strong>Other lithium-ion (NMC):</strong> higher energy density, used in vehicles; less common for stationary systems.</li>
+            <li><strong>Lead-acid:</strong> lowest purchase cost; shorter cycle life, should not be discharged as deeply, and flooded types need ventilation and topping up.</li>
+          </ul>
 
           <p className="mt-3">
-            <strong>Recommendation:</strong> For most businesses, lithium phosphate is the sweet spot—good lifespan, safe, reasonable cost.
+            Compare batteries on cost per kWh delivered over their life (usable kWh × rated cycles), not on purchase price.
+            Prices move, so we quote them per project.
           </p>
 
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Design Considerations</h2>
 
-          <p>
-            <strong>1. Roof space:</strong> 10 kW solar = ~60-80 sqm of roof. South-facing preferred.
-          </p>
-
-          <p className="mt-3">
-            <strong>2. Battery placement:</strong> Ground level. Climate-controlled room preferred (heat reduces lifespan).
-          </p>
-
-          <p className="mt-3">
-            <strong>3. Generator location:</strong> Separate shed recommended (noise isolation).
-          </p>
-
-          <p className="mt-3">
-            <strong>4. Electrical infrastructure:</strong> May require panel upgrade, new breakers, grounding modifications.
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Is Hybrid Right for You?</h2>
-
-          <p>
-            <strong>YES if:</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
-            <li>High electricity bills (KES 50K+/month)</li>
-            <li>Frequent/long power outages</li>
-            <li>Cannot afford downtime</li>
-            <li>Budget for upfront investment exists</li>
-            <li>Planning 10+ year operation</li>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li>
+              <strong>Roof area:</strong> a module of about 21% efficiency produces about 210 W per m² at standard test
+              conditions, so 10 kW needs about 10,000 / 210 = 48 m² of module area, plus walkways and spacing.
+            </li>
+            <li>
+              <strong>Orientation and tilt:</strong> near the equator the sun is overhead for much of the year, so
+              orientation matters little; a tilt of about 10–15° lets rain clean the panels. Avoid shade, which costs more
+              than a poor orientation.
+            </li>
+            <li><strong>Battery room:</strong> cool, ventilated and secure; heat shortens battery life.</li>
+            <li><strong>Generator:</strong> sized for the load it must carry plus battery charging, with the inverter set to start it; noise and exhaust kept away from occupied rooms.</li>
+            <li><strong>Electrical:</strong> earthing, surge protection and correctly sized DC and AC cables (see our cable sizing reference).</li>
           </ul>
 
-          <p className="mt-4">
-            <strong>MAYBE if:</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
-            <li>Moderate bills (KES 20-50K/month)</li>
-            <li>Occasional outages</li>
-            <li>Limited upfront budget</li>
-            <li>Can phase approach (solar now, battery later)</li>
-          </ul>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Is a Hybrid Right for You?</h2>
 
-          <p className="mt-4">
-            <strong>NO if:</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
-            <li>Low usage (KES 10K/month or less)</li>
-            <li>Grid is 99% reliable</li>
-            <li>No upfront capital</li>
-            <li>Only need backup for 1-2 hours</li>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>Strong case:</strong> the generator runs many hours a week, much of the load is in daylight, and outages are frequent or long.</li>
+            <li><strong>Weaker case:</strong> the grid is reliable, the generator rarely runs, or most of the load is at night.</li>
+            <li><strong>Either way:</strong> measure the load and generator hours for a few weeks before deciding; the design and payback come from those figures.</li>
           </ul>
 
           <div className="bg-emerald-900/20 border border-emerald-500/30 rounded-lg p-6 mt-8">
             <p className="text-emerald-300 mb-4">
-              <strong>Want a hybrid design for your facility?</strong> We analyze your load, location, climate, and budget to recommend the right solar/battery/generator mix.
+              <strong>Want a hybrid design for your facility?</strong> We size the solar, battery and generator from your
+              measured load and quote it in writing; installation carries a 1-year workmanship warranty.
             </p>
             <Link href="/contact" className="inline-block px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition-all">
               Get Hybrid System Design

@@ -2,13 +2,20 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
+// Site truth audit 2026-12-06 (batch 10): rewritten. Removed: unsourced cost bands (UPS KES 100K-500K, generator
+// KES 500K-3M+, ATS KES 100-300K, battery KES 200K-500K, maintenance KES 100-300K), "80-90 dB", "zero downtime /
+// zero patient risk", and a "20 kW critical load" office served by a 5 kW UPS. Corrected: the UPS sits downstream of
+// the transfer switch and carries the load until the generator is on line (the old timeline had it "stop
+// discharging" at 3 s); online double-conversion UPSs have no transfer time, line-interactive and offline types a few
+// milliseconds. Changeover references: IEC 60364-7-710 (0.5 s / 15 s classes in medical locations).
+
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/ups-vs-generator-which-is-right' },
   title: 'UPS vs Generator: Which Backup Power Is Right for You?',
-  description: 'Compare UPS systems and generators. Cost, runtime, use cases. When to choose UPS, when to choose generator, when to use both.',
+  description: 'How a UPS and a generator differ, how they work together through the transfer switch, how to size UPS runtime, and which loads need which.',
 };
 
 export default function UPSVsGeneratorBlogPage() {
@@ -22,21 +29,19 @@ export default function UPSVsGeneratorBlogPage() {
             </Link>
           </div>
           <h1 className="text-5xl font-bold mb-4">UPS vs Generator: Which Backup Power Is Right for You?</h1>
-          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Read time: 7 minutes</p>
+          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Updated: December 6, 2026 | Read time: 7 minutes</p>
         </header>
 
         <div className="prose prose-invert max-w-none space-y-6 text-gray-300">
           <p className="text-lg leading-relaxed">
-            Power goes out. You need backup power fast. Two options appear: UPS (Uninterruptible Power Supply) or generator. Which one?
-          </p>
-
-          <p>
-            The honest answer: they're not competing. They're complementary. UPS is the sprinter. Generator is the marathon runner. Smart businesses use both.
+            A UPS and a generator solve different problems. A UPS gives power with no break, for minutes to a few hours,
+            from batteries. A generator gives power for as long as there is fuel, but only after it has started and the
+            transfer switch has changed over. Most critical sites need both.
           </p>
 
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Quick Comparison</h2>
 
-          <div className="bg-slate-800/50 border border-amber-500/20 rounded-lg p-6 my-6 overflow-x-auto">
+          <div className="overflow-x-auto bg-slate-800/50 border border-amber-500/20 rounded-lg p-4 my-6">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-amber-500/20">
@@ -45,174 +50,75 @@ export default function UPSVsGeneratorBlogPage() {
                   <th className="text-left py-2 text-amber-400">Generator</th>
                 </tr>
               </thead>
-              <tbody className="space-y-2">
-                <tr>
-                  <td className="py-2">Startup time</td>
-                  <td>Instant (milliseconds)</td>
-                  <td>3-10 seconds</td>
-                </tr>
-                <tr>
-                  <td className="py-2">Runtime</td>
-                  <td>30 min - 8 hours</td>
-                  <td>8 hours - continuous</td>
-                </tr>
-                <tr>
-                  <td className="py-2">Cost (typical)</td>
-                  <td>KES 100K-500K</td>
-                  <td>KES 500K-3M+</td>
-                </tr>
-                <tr>
-                  <td className="py-2">Maintenance</td>
-                  <td>Battery replacement (5yr)</td>
-                  <td>Monthly service, fuel</td>
-                </tr>
-                <tr>
-                  <td className="py-2">Noise level</td>
-                  <td>Silent</td>
-                  <td>80-90 dB (loud)</td>
-                </tr>
+              <tbody>
+                <tr><td className="py-2">Break on mains failure</td><td>None (online double-conversion) or a few ms (line-interactive, offline)</td><td>Seconds: start, reach speed, then transfer</td></tr>
+                <tr><td className="py-2">Runtime</td><td>Set by battery kWh and load</td><td>As long as there is fuel</td></tr>
+                <tr><td className="py-2">Main upkeep</td><td>Battery condition and replacement; fans and capacitors</td><td>Service at the maker&apos;s intervals, fuel quality, monthly load run</td></tr>
+                <tr><td className="py-2">Noise</td><td>Fans only</td><td>Engine; a silent canopy reduces it (typically about 65–75 dB(A) at 7 m)</td></tr>
+                <tr><td className="py-2">Best at</td><td>Bridging the gap and keeping electronics clean</td><td>Carrying large loads through long outages</td></tr>
               </tbody>
             </table>
           </div>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">When UPS Is Better</h2>
-
-          <h3 className="text-xl font-bold text-amber-400 mt-6 mb-3">Hospitals & Medical Equipment</h3>
-          <p>
-            Patients on monitors. Operating rooms. Medical equipment can't tolerate power gaps. UPS handles instant switchover. Generator takes 3-10 seconds to start—too long for critical care.
-          </p>
-
-          <h3 className="text-xl font-bold text-amber-400 mt-6 mb-3">Data Centers & Server Rooms</h3>
-          <p>
-            Computers crash on sudden power loss. UPS bridges the gap while generator starts up. Typical setup: UPS (5-10 min runtime) buys time for generator to start safely.
-          </p>
-
-          <h3 className="text-xl font-bold text-amber-400 mt-6 mb-3">Banks & Financial Systems</h3>
-          <p>
-            Transaction systems need uninterrupted power. Power blinks = lost transactions = regulatory fines. UPS handles the blink. Generator handles longer outages.
-          </p>
-
-          <h3 className="text-xl font-bold text-amber-400 mt-6 mb-3">Home Office & Small IT Setups</h3>
-          <p>
-            For laptops, WiFi routers, monitors: UPS is perfect. Cost is low. Runtime is enough. No need for expensive generator.
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">When Generator Is Better</h2>
-
-          <h3 className="text-xl font-bold text-amber-400 mt-6 mb-3">Long Outages (Hours)</h3>
-          <p>
-            UPS runs out in 30 min - 8 hours. Generator runs as long as you have fuel. For events lasting 2+ hours, generator is cheaper than UPS batteries.
-          </p>
-
-          <h3 className="text-xl font-bold text-amber-400 mt-6 mb-3">High Power Loads (AC Units, Machinery)</h3>
-          <p>
-            Large AC systems need 30-50 kW. UPS at that scale costs millions. Generator costs KES 2-5M. Economics favor generator.
-          </p>
-
-          <h3 className="text-xl font-bold text-amber-400 mt-6 mb-3">Manufacturing & Industrial</h3>
-          <p>
-            Production lines running hours = generator needed. UPS just buys time to shut down safely.
-          </p>
-
-          <h3 className="text-xl font-bold text-amber-400 mt-6 mb-3">Frequent Long Outages</h3>
-          <p>
-            If your area loses power multiple times per month for 1-4 hours, generator pays for itself vs. replacing UPS batteries repeatedly.
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">The Hybrid Approach (Best Practice)</h2>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">How They Work Together</h2>
 
           <p>
-            Top organizations use both:
+            The mains and the generator both feed an automatic transfer switch (ATS). The UPS sits after the ATS and feeds
+            only the critical loads. When the mains fails:
           </p>
 
-          <div className="bg-slate-800/50 border border-amber-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-amber-400 mb-4">Typical Setup:</p>
-            <div className="space-y-3">
-              <p>• <strong>UPS (5-10 min runtime):</strong> Handles instant power loss. Protects critical systems. Costs KES 200K-400K.</p>
-              <p>• <strong>Generator (backup):</strong> Starts automatically when UPS is about to run out. Takes over for long outages. Costs KES 1-3M.</p>
-              <p>• <strong>Controller (ATS):</strong> Automatically transfers between grid → UPS → generator. Hands-off operation. Costs KES 100-300K.</p>
-            </div>
+          <ol className="list-decimal list-inside space-y-2 mt-3 ml-2">
+            <li>The UPS carries the critical loads from its batteries at once.</li>
+            <li>The generator controller sees the failure, starts the engine and waits for stable voltage and frequency.</li>
+            <li>The ATS transfers the supply to the generator; the UPS then recharges from it while still feeding the loads.</li>
+            <li>When the mains returns and is stable, the ATS transfers back and the generator runs a cool-down before stopping.</li>
+          </ol>
+
+          <p className="mt-3">
+            The UPS must last longer than the generator takes to come on line, with a margin for a failed first start. Non-critical
+            loads (air conditioning, water heaters) go on the generator only, never on the UPS.
+          </p>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Which Loads Need What</h2>
+
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>Servers, network and control systems:</strong> UPS for no break, generator for duration.</li>
+            <li><strong>Medical locations:</strong> IEC 60364-7-710 classes safety supplies by changeover time: 0.5 s for operating-theatre luminaires and similar, 15 s for other safety services. The short class needs a UPS or battery source; a generator alone cannot meet it.</li>
+            <li><strong>Motors, pumps, air conditioning, cold rooms:</strong> generator; a short break is acceptable and these loads would need a very large UPS.</li>
+            <li><strong>Small office equipment:</strong> a small UPS may be enough if outages are short; for long outages add a generator or a solar-battery system.</li>
+          </ul>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Sizing UPS Runtime</h2>
+
+          <div className="bg-slate-800/50 border border-amber-500/20 rounded-lg p-6 my-6 text-sm">
+            <p className="font-mono text-amber-300 mb-3">Runtime (h) ≈ usable battery kWh × inverter efficiency ÷ load kW</p>
+            <p>
+              Example: 4.8 kWh usable, 92% efficiency, 3 kW load: 4.8 × 0.92 ÷ 3 = 1.47 h, about 88 minutes. Lead-acid
+              capacity falls at high discharge rates, so use the battery maker&apos;s discharge tables for short runtimes.
+              Size the UPS kVA for the critical load plus growth, and check the generator can supply the UPS input including
+              battery recharge.
+            </p>
           </div>
 
-          <p className="mt-4">
-            <strong>Total cost:</strong> KES 1.5-3.7M
-          </p>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Maintenance</h2>
 
-          <p className="mt-3">
-            <strong>Benefit:</strong> Zero downtime for hours-long outages. Systems never crash. Automatic switchover.
-          </p>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>UPS:</strong> battery life depends on type and temperature; test runtime under load each year and replace batteries before they fail. Check fans, alarms and bypass operation.</li>
+            <li><strong>Generator:</strong> service at the maker&apos;s intervals; run it on load monthly (NFPA 110 asks for at least 30 minutes at 30% or more of nameplate kW); test the ATS changeover.</li>
+          </ul>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Real-World Scenario</h2>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Decision Guide</h2>
 
-          <div className="bg-slate-800/50 border border-amber-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-amber-400 mb-4">Hospital Power Failure (4-Hour Outage)</p>
-            <div className="space-y-3">
-              <p><strong>T=0 sec:</strong> Grid power fails. UPS kicks in instantly. Monitors keep running. Surgeons continue safely.</p>
-              <p><strong>T=3 sec:</strong> Generator starts automatically (ATS controlled). UPS stops discharging.</p>
-              <p><strong>T=10 sec:</strong> Generator reaches full power. Seamless transition.</p>
-              <p><strong>T=4 hours:</strong> Grid power returns. ATS switches back to grid. Generator shuts down.</p>
-              <p><strong>Result:</strong> Zero downtime. Zero patient risk. Zero data loss.</p>
-            </div>
-          </div>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Cost Analysis: UPS vs Generator vs Both</h2>
-
-          <div className="bg-slate-800/50 border border-amber-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-amber-400 mb-4">Medium Office (20 kW critical load)</p>
-            <div className="space-y-4">
-              <div>
-                <p className="font-bold">Option A: UPS Only</p>
-                <p className="text-sm">Capacity: 5 kW UPS, 2-hour runtime</p>
-                <p className="text-sm">Cost: KES 300K | Solves: Short outages only</p>
-                <p className="text-sm">Problem: Dies after 2 hours</p>
-              </div>
-              <div>
-                <p className="font-bold">Option B: Generator Only</p>
-                <p className="text-sm">Capacity: 25 kVA generator</p>
-                <p className="text-sm">Cost: request current price | Solves: Long outages</p>
-                <p className="text-sm">Problem: 5-second startup gap = system crashes</p>
-              </div>
-              <div>
-                <p className="font-bold">Option C: UPS + Generator (Recommended)</p>
-                <p className="text-sm">UPS (5 kW, 10-min): KES 300K</p>
-                <p className="text-sm">Generator (25 kVA): request current price</p>
-                <p className="text-sm">ATS Controller: KES 150K</p>
-                <p className="text-sm">Total: KES 450K plus the generator | Result: Zero downtime, seamless operation</p>
-              </div>
-            </div>
-          </div>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Maintenance Reality</h2>
-
-          <p>
-            <strong>UPS:</strong> Replace battery every 5 years (KES 200K-500K). Otherwise minimal maintenance.
-          </p>
-
-          <p className="mt-3">
-            <strong>Generator:</strong> Monthly service, fuel cost, oil changes, filter replacement. Annual maintenance: KES 100-300K.
-          </p>
-
-          <p className="mt-3">
-            <strong>Both:</strong> Generator needs more maintenance, but both are necessary for true reliability.
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Decision Framework</h2>
-
-          <p>
-            <strong>Use UPS if:</strong> Outages typically short (under 30 min), critical systems (servers/medical), silent operation required, budget limited.
-          </p>
-
-          <p className="mt-3">
-            <strong>Use Generator if:</strong> Outages typically 1+ hours, high power loads (AC/machinery), cost is priority, noise acceptable.
-          </p>
-
-          <p className="mt-3">
-            <strong>Use Both if:</strong> Cannot tolerate ANY downtime, mission-critical operations, mixed loads, and budget allows.
-          </p>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>UPS alone:</strong> loads are small and outages are short.</li>
+            <li><strong>Generator alone:</strong> a few seconds&apos; break is acceptable and the loads are large or outages long.</li>
+            <li><strong>Both:</strong> some loads cannot tolerate any break and outages can last hours.</li>
+          </ul>
 
           <div className="bg-amber-900/20 border border-amber-500/30 rounded-lg p-6 mt-8">
             <p className="text-amber-300 mb-4">
-              <strong>Need help designing your backup power system?</strong> We analyze your outage patterns, load requirements, and budget to recommend the right solution.
+              <strong>Need a backup power design?</strong> We size the UPS, generator and transfer switch from your loads and
+              outage pattern and quote them in writing.
             </p>
             <Link href="/contact" className="inline-block px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition-all">
               Request a Power Assessment
