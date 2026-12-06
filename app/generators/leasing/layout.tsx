@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.emersoneims.com/generators/leasing' },
   title: "Generator Leasing Kenya | From 3 Months",
   description:
-    "Generator leasing in Kenya without the capital outlay: terms from 3 months to lease-to-own, maintenance included. Plans and available fleet from EmersonEIMS.",
+    "Generator leasing in Kenya without the capital outlay: terms from 3 months to lease-to-own, maintenance included. Terms are quoted per site by EmersonEIMS.",
   openGraph: {
     title: "Generator Leasing Kenya — Maintenance Included",
     description:

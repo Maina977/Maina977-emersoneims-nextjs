@@ -36,3 +36,19 @@ This file was `app/generators/maintenance-companion/loading.tsx`. The r8 preview
 `<main>` for /generators/maintenance-companion, because the route-level boundary sent only the skeleton.
 The page now opens with a server-rendered guide to the tool, which crawlers can read, and the tool itself
 follows.
+
+## Added 6 December 2026: four tool loaders
+
+| File here | Was at | Added in |
+|---|---|---|
+| `aquascan-pro-v3-loading.tsx` | `app/aquascan-pro-v3/loading.tsx` | 9d10c6db (2026-05-01) |
+| `diagnostics-loading.tsx` | `app/diagnostics/loading.tsx` | cfacbd54 (2026-02-01) |
+| `generator-oracle-loading.tsx` | `app/generator-oracle/loading.tsx` | cfacbd54 (2026-02-01) |
+| `solar-genius-pro-loading.tsx` | `app/solar-genius-pro/loading.tsx` | 9d10c6db (2026-05-01) |
+
+This reverses the earlier note above that the tools keep their loaders. The r8 preview measured words
+in `<main>` before JavaScript: /aquascan-pro-v3 had 7, /diagnostics 196, /generator-oracle 271 and
+/solar-genius-pro 294. The flagship groundwater tool told crawlers and AI assistants nothing about
+itself. All four are listed in the sitemap. Building Suite and EIMS Pro are not in the sitemap and keep
+their loaders. The tools themselves are unchanged. Only the route-level Suspense boundary is gone, so
+the server sends each page's own content in `<main>`.

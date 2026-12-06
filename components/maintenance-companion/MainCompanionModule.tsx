@@ -16,7 +16,8 @@ import SchematicExplorer from './SchematicExplorer';
 import FinancialDashboard from './FinancialDashboard';
 
 export default function MainCompanionModule() {
-  const [activeModule, setActiveModule] = useState<ModuleId>('analyzer');
+  // Opens on a working module (2026-12-06): 'analyzer' is the safety-withdrawn predictive tab.
+  const [activeModule, setActiveModule] = useState<ModuleId>('efficiency');
   const [userMode, setUserMode] = useState<UserMode>('technician');
   const [targetGuideId, setTargetGuideId] = useState<string | undefined>();
   const [targetPartNumber, setTargetPartNumber] = useState<string | undefined>();
@@ -86,6 +87,8 @@ export default function MainCompanionModule() {
             exit={{ opacity: 0, height: 0 }}
             className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"
           >
+            {/* 2026-12-06: these four tiles are fixed sample values, not readings from any generator; say so. */}
+            <p className="col-span-2 md:col-span-4 text-xs text-amber-400/90">Example figures to show the owner view. They are not readings from your generator.</p>
             <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
               <span className="text-slate-500 text-xs block mb-1">Next Service</span>
               <span className="text-emerald-400 font-mono text-lg font-bold">250 hrs</span>

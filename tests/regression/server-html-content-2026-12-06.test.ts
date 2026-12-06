@@ -11,7 +11,9 @@ import path from 'node:path';
 const root = process.cwd();
 
 describe('marketing pages are not wrapped in a route-level loading boundary', () => {
-  for (const f of ['app/loading.tsx', 'app/(pages)/loading.tsx', 'app/generators/loading.tsx', 'app/contact/loading.tsx', 'app/services/loading.tsx', 'app/services/[service]/loading.tsx', 'app/solar/loading.tsx']) {
+  for (const f of ['app/loading.tsx', 'app/(pages)/loading.tsx', 'app/generators/loading.tsx', 'app/contact/loading.tsx', 'app/services/loading.tsx', 'app/services/[service]/loading.tsx', 'app/solar/loading.tsx',
+    // Tools in the sitemap (2026-12-06, r9): AquaScan measured 7 words in <main> before JavaScript.
+    'app/aquascan-pro-v3/loading.tsx', 'app/diagnostics/loading.tsx', 'app/generator-oracle/loading.tsx', 'app/solar-genius-pro/loading.tsx']) {
     it(`${f} does not exist`, () => {
       expect(existsSync(path.join(root, f))).toBe(false);
     });
