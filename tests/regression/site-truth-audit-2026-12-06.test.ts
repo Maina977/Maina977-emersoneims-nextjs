@@ -72,6 +72,19 @@ describe('site truth audit 2026-12-06', () => {
     expect(read('components/solutions/MotorRewindingEngineeringDeepDive.tsx')).not.toMatch(/rule: 1 MΩ\/kV \+ 1/);
   });
 
+  it('batch 4: no invented case studies or results; stories come only from published records', () => {
+    const invented = /zero tenant complaints|KES 60M annual production protected|child patients more stable|Real Results Across Nairobi|Factory Success Stories|Sanergy|300kVA CAT|Automatic compensation|Fixed pricing per service|5\+ year contracts/;
+    for (const p of ['app/industries/commercial-property/page.tsx', 'app/industries/healthcare/page.tsx', 'app/industries/manufacturing/page.tsx', 'app/customer-success/page.tsx']) {
+      const t = visible(read(p));
+      expect(t, p).not.toMatch(invented);
+      expect(t, p).not.toMatch(/99\.(6|7|8|9|95)% (uptime|Uptime)/);
+      expect(t, p).not.toMatch(/\d+-\d+% (energy|fuel) (cost )?(reduction|savings)/);
+    }
+    expect(read('app/customer-success/page.tsx')).toMatch(/getPublishedCaseStudies\(\)\.map/);
+    expect(visible(read('app/industries/healthcare/page.tsx'))).not.toMatch(/200ms/);
+    expect(visible(read('app/services/page.tsx'))).not.toMatch(/Measured uptime &gt;98\.7%/);
+  });
+
   it('motor rewinding: no fixed repair days; 6-month warranty', () => {
     const page = visible(read('app/solutions/motor-rewinding/page.tsx'));
     expect(page).not.toMatch(/turnaround: '\d+-\d+ days'/);

@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import { getPublishedCaseStudies } from '@/data/caseStudies';
 
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/customer-success' },
-  title: 'Customer Success Stories | Verified Outcomes',
-  description: 'Real customer success stories across healthcare, manufacturing, telecom, agriculture. Verified outcomes, ROI metrics, and transformation stories.',
+  title: 'Customer Success Stories: Published Projects',
+  description: 'Published EmersonEIMS projects, each named with the client’s permission and backed by a test report or monitoring record: generators, solar hybrids and cold-chain power in Kenya.',
 };
 
 export default function CustomerSuccessPage() {
@@ -17,158 +18,50 @@ export default function CustomerSuccessPage() {
         <div className="max-w-6xl mx-auto">
           <h1 className="text-5xl font-bold mb-6">Customer Success Stories</h1>
           <p className="text-xl text-gray-300">
-            Real outcomes from real customers. Verified results across all 15 services and 47 counties. See how EmersonEIMS leads the market through proven customer success.
+            Projects we have completed and published with the client’s permission, each backed by a test report or monitoring record.
           </p>
         </div>
       </section>
 
+      {/* Site truth audit 2026-12-06: these cards were hand-written and contradicted the verified records
+          (e.g. Bigot Flowers "300kVA CAT + 100kVA, Naivasha, 99.9% uptime" against the record: 30 kVA
+          Caterpillar, Nairobi) and included Sanergy, which is in neither confirmedClients nor caseStudies.
+          They now render only from the published, evidenced records in data/caseStudies.ts. */}
       <section className="py-20 px-4 bg-slate-900/30">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold mb-12">Featured Customer Success Stories</h2>
-
+          <h2 className="text-3xl font-bold mb-12">Published Projects</h2>
           <div className="space-y-8">
-            <div className="p-8 bg-gradient-to-br from-orange-800/20 to-slate-900/50 border border-orange-500/30 rounded-lg">
-              <div className="flex gap-6 mb-4">
-                <div className="text-5xl">🌻</div>
-                <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-orange-400 mb-2">Bigot Flowers: Export Quality Cold Chain</h3>
-                  <p className="text-gray-300 mb-4">
-                    Premium flower export operation in Naivasha requiring zero downtime for temperature-sensitive products. 300kVA CAT + 100kVA redundancy system installed. Achieved zero product loss due to power failures. Export-grade reliability maintained 24/7.
-                  </p>
-                  <div className="flex gap-8 text-sm">
-                    <div>
-                      <p className="text-orange-500 font-bold">Zero</p>
-                      <p className="text-gray-400">Product Loss</p>
+            {getPublishedCaseStudies().map((cs) => (
+              <div key={cs.id} className="p-8 bg-gradient-to-br from-slate-800/40 to-slate-900/50 border border-emerald-500/20 rounded-lg">
+                <h3 className="text-2xl font-bold text-emerald-400 mb-1">{cs.title}</h3>
+                <p className="text-sm text-gray-400 mb-4">{cs.location}{cs.completedAt ? ` · completed ${cs.completedAt}` : ''}</p>
+                <p className="text-gray-300 mb-4">{cs.solution}</p>
+                <div className="flex flex-wrap gap-8 text-sm">
+                  {cs.results.slice(0, 3).map((r) => (
+                    <div key={r.metric}>
+                      <p className="text-emerald-400 font-bold">{r.after}</p>
+                      <p className="text-gray-400">{r.metric}</p>
                     </div>
-                    <div>
-                      <p className="text-orange-500 font-bold">99.9%</p>
-                      <p className="text-gray-400">Uptime</p>
-                    </div>
-                    <div>
-                      <p className="text-orange-500 font-bold">24/7</p>
-                      <p className="text-gray-400">Continuous Operation</p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
-            </div>
-
-            <div className="p-8 bg-gradient-to-br from-blue-800/20 to-slate-900/50 border border-blue-500/30 rounded-lg">
-              <div className="flex gap-6 mb-4">
-                <div className="text-5xl">🏛️</div>
-                <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-blue-400 mb-2">NTSA Headquarters: Government Operations Continuity</h3>
-                  <p className="text-gray-300 mb-4">
-                    National Transport and Safety Authority headquarters requiring uninterrupted government service delivery. 300kVA Atlas Copco system installed with real-time monitoring. Ensured 100% continuity through grid failures. Critical infrastructure reliability.
-                  </p>
-                  <div className="flex gap-8 text-sm">
-                    <div>
-                      <p className="text-blue-500 font-bold">100%</p>
-                      <p className="text-gray-400">Continuity</p>
-                    </div>
-                    <div>
-                      <p className="text-blue-500 font-bold">24/7</p>
-                      <p className="text-gray-400">Monitoring</p>
-                    </div>
-                    <div>
-                      <p className="text-blue-500 font-bold">Real-time</p>
-                      <p className="text-gray-400">Alerts Enabled</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-8 bg-gradient-to-br from-green-800/20 to-slate-900/50 border border-green-500/30 rounded-lg">
-              <div className="flex gap-6 mb-4">
-                <div className="text-5xl">🏗️</div>
-                <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-green-400 mb-2">Greenheart Kilifi: Real Estate Development Power</h3>
-                  <p className="text-gray-300 mb-4">
-                    Coastal real estate development project in Kilifi requiring reliable power across multiple unit phases. 44kVA Cummins Voltka system installed. Eliminated power outages during construction and resident operations. Property value enhanced through power reliability.
-                  </p>
-                  <div className="flex gap-8 text-sm">
-                    <div>
-                      <p className="text-green-500 font-bold">30%</p>
-                      <p className="text-gray-400">Maintenance Savings</p>
-                    </div>
-                    <div>
-                      <p className="text-green-500 font-bold">Coastal</p>
-                      <p className="text-gray-400">Kilifi Location</p>
-                    </div>
-                    <div>
-                      <p className="text-green-500 font-bold">Multi-unit</p>
-                      <p className="text-gray-400">Coverage</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-8 bg-gradient-to-br from-purple-800/20 to-slate-900/50 border border-purple-500/30 rounded-lg">
-              <div className="flex gap-6 mb-4">
-                <div className="text-5xl">🏭</div>
-                <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-purple-400 mb-2">Sanergy Limited: Industrial Operations Excellence</h3>
-                  <p className="text-gray-300 mb-4">
-                    Manufacturing and waste management operations requiring continuous power for critical processes. FG Wilson generator system deployed. Achieved 95% reduction in downtime. Annual operational savings of KES 1.8M through uninterrupted production.
-                  </p>
-                  <div className="flex gap-8 text-sm">
-                    <div>
-                      <p className="text-purple-500 font-bold">95%</p>
-                      <p className="text-gray-400">Downtime Reduction</p>
-                    </div>
-                    <div>
-                      <p className="text-purple-500 font-bold">KES 1.8M</p>
-                      <p className="text-gray-400">Annual Savings</p>
-                    </div>
-                    <div>
-                      <p className="text-purple-500 font-bold">24/7</p>
-                      <p className="text-gray-400">Operations</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-8 bg-gradient-to-br from-cyan-800/20 to-slate-900/50 border border-cyan-500/30 rounded-lg">
-              <div className="flex gap-6 mb-4">
-                <div className="text-5xl">🎓</div>
-                <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-cyan-400 mb-2">Kivukoni International School: Campus Power Security</h3>
-                  <p className="text-gray-300 mb-4">
-                    Coastal educational institution in Kilifi requiring reliable power for daily operations and staff/student services. 60kVA Cummins generator with hybrid solar integration installed. Achieved 40% energy cost reduction while ensuring 24/7 campus availability.
-                  </p>
-                  <div className="flex gap-8 text-sm">
-                    <div>
-                      <p className="text-cyan-500 font-bold">40%</p>
-                      <p className="text-gray-400">Energy Cost Reduction</p>
-                    </div>
-                    <div>
-                      <p className="text-cyan-500 font-bold">Hybrid</p>
-                      <p className="text-gray-400">Solar + Generator</p>
-                    </div>
-                    <div>
-                      <p className="text-cyan-500 font-bold">24/7</p>
-                      <p className="text-gray-400">Campus Operations</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
+          <p className="mt-8 text-gray-400">
+            Full records, with the evidence for each, are on the <Link href="/case-studies" className="text-emerald-400 underline">case studies page</Link>.
+          </p>
         </div>
       </section>
 
       <section className="py-20 px-4 bg-black">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl font-bold mb-12">By the Numbers: Real Impact Across Services</h2>
+          <h2 className="text-3xl font-bold mb-12">By the Numbers</h2>
 
           <div className="grid md:grid-cols-3 gap-8">
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-emerald-500/20 rounded-lg">
               <h3 className="text-5xl font-bold text-emerald-400 mb-3">47</h3>
               <p className="text-gray-300 mb-4"><strong>Counties Served</strong></p>
-              <p className="text-gray-400 text-sm">Nationwide coverage means customers in every region get the same quality service and response time standards.</p>
+              <p className="text-gray-400 text-sm">Eight mobile workshops and partner workshops reach every county; response is under 4 hours in the Nairobi metro and under 12 hours elsewhere.</p>
             </div>
 
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-emerald-500/20 rounded-lg">
@@ -178,9 +71,9 @@ export default function CustomerSuccessPage() {
             </div>
 
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-emerald-500/20 rounded-lg">
-              <h3 className="text-5xl font-bold text-emerald-400 mb-3">99.9%</h3>
-              <p className="text-gray-300 mb-4"><strong>Average Uptime</strong></p>
-              <p className="text-gray-400 text-sm">Verified performance across customer base. Real SLAs backed by real results, not marketing promises.</p>
+              <h3 className="text-5xl font-bold text-emerald-400 mb-3">500+</h3>
+              <p className="text-gray-300 mb-4"><strong>Completed Projects</strong></p>
+              <p className="text-gray-400 text-sm">Generator, solar, UPS and electrical projects completed since 2011.</p>
             </div>
 
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-emerald-500/20 rounded-lg">
@@ -190,15 +83,15 @@ export default function CustomerSuccessPage() {
             </div>
 
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-emerald-500/20 rounded-lg">
-              <h3 className="text-5xl font-bold text-emerald-400 mb-3">30%+</h3>
-              <p className="text-gray-300 mb-4"><strong>Average Cost Reduction</strong></p>
-              <p className="text-gray-400 text-sm">Through load management, solar integration, and efficiency optimization. Real savings measured across customer base.</p>
+              <h3 className="text-5xl font-bold text-emerald-400 mb-3">24/7</h3>
+              <p className="text-gray-300 mb-4"><strong>Emergency Line</strong></p>
+              <p className="text-gray-400 text-sm">A 24-hour command centre answers on 0768 860 665.</p>
             </div>
 
             <div className="p-8 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-emerald-500/20 rounded-lg">
-              <h3 className="text-5xl font-bold text-emerald-400 mb-3">5+yr</h3>
-              <p className="text-gray-300 mb-4"><strong>Average Contract Length</strong></p>
-              <p className="text-gray-400 text-sm">Customer retention speaks louder than marketing. Long-term contracts prove satisfaction and value delivery.</p>
+              <h3 className="text-5xl font-bold text-emerald-400 mb-3">2 yrs</h3>
+              <p className="text-gray-300 mb-4"><strong>Warranty on Every Generator Sold</strong></p>
+              <p className="text-gray-400 text-sm">New and used, with a free first service on new generators.</p>
             </div>
           </div>
         </div>
@@ -210,12 +103,12 @@ export default function CustomerSuccessPage() {
 
           <div className="space-y-6">
             {[
-              { title: 'Proven Emergency Response', desc: '24/7 emergency response with documented success across hospitals, manufacturers, and telecom facilities nationwide.' },
-              { title: 'Comprehensive Solutions', desc: '15 services mean no coordination needed across multiple vendors. One contract, unified quality.' },
-              { title: 'Transparent Pricing', desc: 'Fixed pricing per service. No surprise quotes. No hidden fees. Customers know costs upfront.' },
-              { title: 'Written Guarantees', desc: 'SLA-based commitments with measurable SLOs. Automatic compensation if we miss targets.' },
-              { title: 'Long-Term Partnership', desc: '5+ year contracts show mutual commitment. Customers become partners, not transactions.' },
-              { title: 'Real Performance Data', desc: 'Verified metrics: response times, uptime, cost savings. Not estimates—actual field results.' },
+              { title: 'Emergency Response', desc: '24/7 emergency line; under 4 hours in the Nairobi metro and under 12 hours in other counties.' },
+              { title: 'One Contractor', desc: 'Generators, solar, UPS, electrical and pumps from one company, so one team answers for the whole system.' },
+              { title: 'Price Agreed First', desc: 'We confirm the cost and the timeline with you in writing before any work starts.' },
+              { title: 'Written Warranties', desc: '2 years on every generator sold; 6 months on rewinding, repairs and servicing; terms in writing.' },
+              { title: 'Long-Term Service', desc: 'Maintenance contracts keep a full service history for each machine, for audits and warranty claims.' },
+              { title: 'Published Evidence', desc: 'Every project on this page is published with the client’s permission and a test or monitoring record.' },
             ].map((item, idx) => (
               <div key={idx} className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700 rounded-lg flex gap-4">
                 <div className="text-3xl flex-shrink-0">{idx + 1}</div>

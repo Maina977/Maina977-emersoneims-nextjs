@@ -25,10 +25,10 @@ export default function CommercialPropertyIndustriesPage() {
         'Preventive maintenance SLA',
       ],
       applications: 'Office spaces, server rooms, HVAC systems, emergency lighting, elevator backup',
-      reliability: '99.5% uptime SLA',
+      reliability: '99.5% uptime guarantee, written into the service contract',
       cost: 'KES 2.5M - 8M (installed)',
       timeline: '6-8 weeks',
-      savings: '25-35% energy cost reduction typical',
+      savings: 'Saving modelled for your site before you commit',
     },
     {
       icon: '🛍️',
@@ -44,10 +44,10 @@ export default function CommercialPropertyIndustriesPage() {
         '24/7 monitoring and emergency response',
       ],
       applications: 'Retail shops, food courts, HVAC, security systems, parking lot lighting, elevators',
-      reliability: '99.7% uptime SLA',
+      reliability: '99.5% uptime guarantee, written into the service contract',
       cost: 'KES 5M - 15M (installed)',
       timeline: '8-12 weeks',
-      savings: '30-50% energy cost reduction (depending on mall footprint)',
+      savings: 'Saving modelled for your site before you commit',
     },
     {
       icon: '🏠',
@@ -63,10 +63,10 @@ export default function CommercialPropertyIndustriesPage() {
         'Access to backup water tank during power loss',
       ],
       applications: 'Elevators, water pumps, emergency lighting, HVAC, security, common area lighting',
-      reliability: '99.6% uptime SLA',
+      reliability: '99.5% uptime guarantee, written into the service contract',
       cost: 'KES 2M - 6M (installed)',
       timeline: '4-6 weeks',
-      savings: '20-30% energy cost reduction',
+      savings: 'Saving modelled for your site before you commit',
     },
     {
       icon: '🏭',
@@ -77,52 +77,19 @@ export default function CommercialPropertyIndustriesPage() {
         'Multi-building distribution network (main + secondary backup)',
         'Fuel supply management (bulk storage, delivery schedule)',
         'Tenant billing system (charge by consumption)',
-        'Solar canopies on warehouses (20-40% reduction)',
+        'Solar canopies on warehouses (saving modelled per site)',
         'Forklift charging stations (powered by hybrid)',
         'Predictive maintenance across all buildings',
       ],
       applications: 'Manufacturing zones, warehousing, office blocks, security, lighting, forklifts',
-      reliability: '99.5% uptime SLA',
+      reliability: '99.5% uptime guarantee, written into the service contract',
       cost: 'KES 8M - 25M (depending on scale)',
       timeline: '10-14 weeks',
-      savings: '35-45% energy cost reduction (economies of scale)',
+      savings: 'Saving modelled for your site before you commit',
     },
   ];
-
-  const caseStudies = [
-    {
-      property: 'Nairobi CBD Tower (15-floor office complex)',
-      issue: 'Daily 2-4 hour outages causing tenant complaints, business disruption, KES 150K/hour productivity loss',
-      solution: 'Installed 400 kVA generator + solar canopy + UPS for data centers + predictive maintenance SLA',
-      result: '99.7% uptime, zero tenant complaints, 35% electricity cost reduction, KES 2.5M annual savings',
-      investment: 'KES 3.8M',
-      roi: 'Break-even in 14-16 months',
-    },
-    {
-      property: 'Nairobi Shopping Mall (50,000 sq m)',
-      issue: 'Power cuts causing retail closures, spoiled cold-chain food, frustrated shoppers, KES 500K per outage',
-      solution: '800 kVA dual-redundant generators + solar + smart load management + 24/7 support',
-      result: '99.8% uptime, zero retail closures, 40% energy savings despite 30% traffic increase',
-      investment: 'KES 8.2M',
-      roi: 'Break-even in 18-20 months',
-    },
-    {
-      property: 'Westlands Residential Complex (200-unit apartment tower)',
-      issue: 'Elevator outages causing tenant churn, water pump failures leaving residents without water',
-      solution: 'Installed redundant 200 kVA generators + UPS for critical systems + preventive maintenance',
-      result: '99.6% uptime, zero elevator downtime, full tenant satisfaction score improvement to 4.8/5',
-      investment: 'KES 2.1M',
-      roi: 'Paid back through tenant retention (prevented 5-6 vacancy months)',
-    },
-    {
-      property: 'Industrial Park Authority (12-building complex, 8 hectares)',
-      issue: 'Multiple manufacturer tenants losing KES 50-100K per outage, fuel costs rising (KES 300K/month)',
-      solution: 'Multi-building power network with 1200 kVA capacity, solar canopies, fuel management, tenant billing',
-      result: '99.5% uptime, 42% energy cost reduction, 8 manufacturers renewed 3-year leases',
-      investment: 'KES 15M',
-      roi: 'Break-even in 28-32 months, but increased lease renewals worth KES 50M+',
-    },
-  ];
+
+  // Site truth audit 2026-12-06: unevidenced caseStudies array removed (see the note in the page body).
 
   const benefits = [
     {
@@ -131,7 +98,7 @@ export default function CommercialPropertyIndustriesPage() {
       explanation: 'Energy typically represents 15-30% of commercial property operating costs. Smart power + solar can reduce this by 25-50%.',
     },
     {
-      metric: '99.5-99.8%',
+      metric: '99.5%',
       label: 'Uptime SLA Guarantee',
       explanation: 'Contractual uptime keeps tenants happy, enables premium rent, and protects your reputation.',
     },
@@ -300,46 +267,16 @@ export default function CommercialPropertyIndustriesPage() {
         </div>
       </section>
 
-      {/* Case Studies */}
-      <section className="py-20 px-4 bg-slate-900/30">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Real Results Across Nairobi</h2>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            {caseStudies.map((study, idx) => (
-              <div key={idx} className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-amber-500/20 rounded-lg">
-                <h3 className="text-lg font-bold text-amber-400 mb-4">{study.property}</h3>
-
-                <div className="space-y-3">
-                  <div className="bg-black/40 p-3 rounded">
-                    <p className="text-xs text-gray-400 font-bold mb-1">THE PROBLEM</p>
-                    <p className="text-sm text-gray-300">{study.issue}</p>
-                  </div>
-
-                  <div className="bg-black/40 p-3 rounded">
-                    <p className="text-xs text-gray-400 font-bold mb-1">OUR SOLUTION</p>
-                    <p className="text-sm text-gray-300">{study.solution}</p>
-                  </div>
-
-                  <div className="bg-green-900/20 border border-green-500/30 p-3 rounded">
-                    <p className="text-xs text-green-400 font-bold mb-1">RESULT</p>
-                    <p className="text-sm text-green-300">{study.result}</p>
-                  </div>
-
-                  <div className="border-t border-white/10 pt-3">
-                    <div className="flex justify-between text-sm mb-2">
-                      <span className="text-gray-400">Investment:</span>
-                      <span className="font-bold text-amber-400">{study.investment}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-400">ROI:</span>
-                      <span className="font-bold text-green-400">{study.roi}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* Site truth audit 2026-12-06: this section showed unnamed "case studies" with uptime, savings and
+          outcome figures (added 2026-07-24) that are not in data/caseStudies.ts and have no evidence behind
+          them. Removed; the verified, client-named projects are on /case-studies. */}
+      <section className="py-16 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl font-bold mb-4">Verified projects</h2>
+          <p className="text-gray-300">
+            Our published project records name the client and show what was installed. Read them on the{' '}
+            <Link href="/case-studies" className="text-amber-400 underline">case studies page</Link>.
+          </p>
         </div>
       </section>
 

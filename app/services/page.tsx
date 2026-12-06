@@ -221,7 +221,7 @@ export default function ServicesPage() {
                 title: 'Maintain & monitor',
                 problem: 'Reactive call-outs are 4&times; more expensive than scheduled service.',
                 action: 'SLA-backed planned maintenance, remote monitoring, fuel polishing, spare-parts cover.',
-                outcome: 'Measured uptime &gt;98.7% &mdash; and a single accountable engineering partner.',
+                outcome: 'Uptime measured and reported against the commitment in your contract, with a single accountable engineering partner.',
               },
             ].map((s) => (
               <li key={s.step} className="p-5 rounded-2xl bg-slate-900/60 border border-slate-700/60">

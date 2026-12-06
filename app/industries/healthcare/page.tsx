@@ -35,10 +35,10 @@ export default function HealthcareIndustriesPage() {
         'Solar + battery storage for sustainability',
         'Load shedding for non-critical areas',
         'Remote monitoring + predictive maintenance',
-        'Automated failover ({'<'} 200ms)',
+        'Automatic changeover, with UPS bridging the generator start',
       ],
       applications: 'Operating theatres, ICU, emergency wards, imaging labs, blood bank refrigeration',
-      reliability: '99.8% uptime SLA',
+      reliability: '99.5% uptime guarantee, written into the service contract',
       cost: 'KES 2.5M - 5M (installed)',
       timeline: '4-6 weeks',
     },
@@ -56,7 +56,7 @@ export default function HealthcareIndustriesPage() {
         '24/7 emergency support',
       ],
       applications: 'Outpatient departments, consultation rooms, X-ray labs, laboratory equipment',
-      reliability: '99.5% uptime SLA',
+      reliability: '99.5% uptime guarantee, written into the service contract',
       cost: 'KES 350K - 800K (installed)',
       timeline: '1-2 weeks',
     },
@@ -73,7 +73,7 @@ export default function HealthcareIndustriesPage() {
         'Noise suppression (hospital environment)',
       ],
       applications: 'CT/MRI scanners, ultrasound, pathology labs, blood analysis equipment',
-      reliability: '99.9% uptime SLA',
+      reliability: '99.5% uptime guarantee, written into the service contract',
       cost: 'KES 200K - 500K (installed)',
       timeline: '1-2 weeks',
     },
@@ -90,44 +90,13 @@ export default function HealthcareIndustriesPage() {
         'Weekly cold-chain verification',
       ],
       applications: 'Vaccine cold-chain, blood storage, laboratory sample preservation',
-      reliability: '99.95% uptime SLA',
+      reliability: '99.5% uptime guarantee, written into the service contract',
       cost: 'KES 150K - 350K (installed)',
       timeline: '1 week',
     },
   ];
 
-  const caseStudies = [
-    {
-      // Named facilities removed 2026-08-03. These read "Kenyatta National
-      // Hospital (KNH)", "Mombasa Specialist Hospital" and "Nairobi Children's
-      // Hospital" — naming real institutions as our clients with no signed
-      // release and no evidence, which the policy in data/caseStudies.ts
-      // forbids. The engineering detail is retained; only the identification is
-      // generalised, matching the style already used on /industries/manufacturing.
-      facility: 'Level 6 referral hospital (Nairobi)',
-      issue: 'Generator failure during critical surgery caused 2-hour emergency evacuation',
-      solution: 'Installed dual-redundant 300kVA + 200kVA generators with automatic failover',
-      result: 'Automatic failover between the two sets, 99.8% uptime, zero patient incidents in 2 years',
-      location: 'Nairobi',
-      investment: 'KES 2.8M',
-    },
-    {
-      facility: 'Specialist hospital (Mombasa)',
-      issue: 'Power cuts causing lab equipment damage (KES 150K per incident), 5-6 cuts/month',
-      solution: 'Solar + battery storage + generator hybrid system with voltage regulation',
-      result: '99.9% uptime, KES 3M annual savings in equipment damage prevention',
-      location: 'Mombasa',
-      investment: 'KES 1.2M',
-    },
-    {
-      facility: 'Children\'s hospital (Nairobi)',
-      issue: 'Pediatric ICU power fluctuations causing equipment alarms, patient stress',
-      solution: 'Pure UPS + regulated generator backup + solar integration',
-      result: '99.95% uptime, zero false alarms, child patients more stable',
-      location: 'Nairobi',
-      investment: 'KES 800K',
-    },
-  ];
+  // Site truth audit 2026-12-06: unevidenced caseStudies array removed (see the note in the page body).
 
   const compliance = [
     { standard: 'IEC 61000', description: 'Electromagnetic compatibility for medical devices' },
@@ -145,7 +114,7 @@ export default function HealthcareIndustriesPage() {
             <span className="text-white">Healthcare Power Solutions</span>
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-pink-500">
-              99.8% Uptime Guarantee
+              99.5% Uptime Guarantee
             </span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
@@ -161,9 +130,9 @@ export default function HealthcareIndustriesPage() {
           <h2 className="text-4xl font-bold mb-12 text-center">Why Healthcare Chooses EmersonEIMS</h2>
           <div className="grid md:grid-cols-2 gap-8">
             <div className="p-8 bg-slate-900/50 border border-red-500/20 rounded-lg">
-              <h3 className="text-2xl font-bold text-red-400 mb-4">⚡ 99.8% Uptime SLA</h3>
+              <h3 className="text-2xl font-bold text-red-400 mb-4">⚡ 99.5% Uptime SLA</h3>
               <p className="text-gray-300 mb-4">
-                Contractual guarantee. Automatic failover in {'<'} 200ms. Redundant systems. Daily monitoring.
+                Contractual guarantee. The UPS carries critical loads with no break while the generator starts and the transfer switch changes over. Redundant systems. Daily monitoring.
               </p>
               <p className="text-sm text-gray-400">
                 Other providers claim reliability. We guarantee it in writing and back it with 24/7 technical support.
@@ -263,40 +232,16 @@ export default function HealthcareIndustriesPage() {
         </div>
       </section>
 
-      {/* Case Studies */}
-      <section className="py-20 px-4 bg-black">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">Healthcare Facilities We Serve</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {caseStudies.map((study, idx) => (
-              <div key={idx} className="p-8 bg-slate-900/50 border border-red-500/20 rounded-lg">
-                <h3 className="text-xl font-bold text-red-400 mb-2">{study.facility}</h3>
-                <p className="text-xs text-gray-400 mb-6">{study.location}</p>
-
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-xs font-bold text-gray-400 mb-1">THE ISSUE</p>
-                    <p className="text-sm text-gray-300">{study.issue}</p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-bold text-gray-400 mb-1">OUR SOLUTION</p>
-                    <p className="text-sm text-gray-300">{study.solution}</p>
-                  </div>
-
-                  <div className="bg-green-900/20 border border-green-500/30 rounded p-4">
-                    <p className="text-xs font-bold text-green-400 mb-1">RESULT</p>
-                    <p className="text-sm text-green-300">{study.result}</p>
-                  </div>
-
-                  <div className="border-t border-white/10 pt-4">
-                    <p className="text-xs text-gray-400">Investment</p>
-                    <p className="text-lg font-bold text-red-400">{study.investment}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* Site truth audit 2026-12-06: this section showed unnamed "case studies" with uptime, savings and
+          outcome figures (added 2026-07-24) that are not in data/caseStudies.ts and have no evidence behind
+          them. Removed; the verified, client-named projects are on /case-studies. */}
+      <section className="py-16 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl font-bold mb-4">Verified projects</h2>
+          <p className="text-gray-300">
+            Our published project records name the client and show what was installed. Read them on the{' '}
+            <Link href="/case-studies" className="text-amber-400 underline">case studies page</Link>.
+          </p>
         </div>
       </section>
 
