@@ -210,7 +210,7 @@ export default function EastAfricaPage() {
             {[
               { icon: '🏥', title: 'Healthcare', desc: 'Hospitals, clinics, diagnostics across all countries' },
               { icon: '🏭', title: 'Manufacturing', desc: 'Textiles, steel, food processing, assembly' },
-              { icon: '📡', title: 'Telecom', desc: '99.7% tower uptime guarantee, national coverage' },
+              { icon: '📡', title: 'Telecom', desc: 'Tower power with uptime commitments written into the SLA' },
               { icon: '⛏️', title: 'Mining & Extraction', desc: 'Gold, tanzanite, gemstones operations' },
               { icon: '🌾', title: 'Agriculture & Processing', desc: 'Mills, farms, exporters, cold chain' },
               { icon: '🏢', title: 'Commercial Real Estate', desc: 'Offices, malls, residential towers' },

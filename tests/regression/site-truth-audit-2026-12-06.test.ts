@@ -59,6 +59,19 @@ describe('site truth audit 2026-12-06', () => {
     expect(visible(read('app/fabrication/page.tsx'))).not.toMatch(/Most projects in 5-10 days/);
   });
 
+  it('batch 3: no unconfirmed uptime or savings percentages; insulation criteria match IEEE 43 and the pump makers', () => {
+    expect(visible(read('app/east-africa/page.tsx'))).not.toMatch(/99\.7% tower uptime/);
+    const cp = visible(read('app/industries/commercial-property/page.tsx'));
+    expect(cp).not.toMatch(/99\.5-99\.8% uptime SLA|25-50% energy cost reduction|never leave building without power/);
+    const bib = read('lib/services/serviceBibles.ts');
+    expect(bib).not.toMatch(/IR test motor wet & dry > 100 MΩ|Pumps & motors 24 mo standard/);
+    const d = visible(read('components/services/BibleDiagrams.tsx'));
+    expect(d).not.toMatch(/R₆₀\/R₃₀|415 V motor → ≥ 2 MΩ/);
+    expect(d).toMatch(/PI = IR 10 min \/ IR 1 min/);
+    expect(read('lib/technical/services/motorRewinding.ts')).not.toMatch(/ideally >100MΩ per kV/);
+    expect(read('components/solutions/MotorRewindingEngineeringDeepDive.tsx')).not.toMatch(/rule: 1 MΩ\/kV \+ 1/);
+  });
+
   it('motor rewinding: no fixed repair days; 6-month warranty', () => {
     const page = visible(read('app/solutions/motor-rewinding/page.tsx'));
     expect(page).not.toMatch(/turnaround: '\d+-\d+ days'/);

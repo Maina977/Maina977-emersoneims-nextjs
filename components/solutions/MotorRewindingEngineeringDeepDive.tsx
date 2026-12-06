@@ -159,7 +159,7 @@ export default function MotorRewindingEngineeringDeepDive() {
         accent="rose"
         headers={['Test', 'What it proves', 'Healthy result']}
         rows={[
-          ['Insulation resistance (IR)', 'Winding cleanliness / dryness', '≥ 100 MΩ (rule: 1 MΩ/kV + 1)'],
+          ['Insulation resistance (IR)', 'Winding cleanliness / dryness', '≥ 100 MΩ at 500 V d.c. (our acceptance target for a fresh rewind; IEEE 43-2013 minimum is 5 MΩ at 40 °C)'],
           ['Polarization index (PI)', 'Moisture / contamination', '≥ 2.0'],
           ['Surge comparison', 'Turn-to-turn insulation', 'Matched waveforms, no shift'],
           ['Core loss', 'Core damage from stripping', 'Within pre-strip baseline'],
