@@ -1,29 +1,15 @@
-'use client';
-
 /**
  * SOLAR DESIGN STUDIO - Interactive Solar Design Platform
  * Interactive solar design and sizing
+ *
+ * 2026-12-06: a server component. The studio itself is still client-only (dynamic, ssr:false),
+ * now mounted through ./SolarDesignStudioClient, unchanged. Crawlers got 178 words; the page now
+ * also sends a server-rendered guide to what the studio calculates and its limits.
  */
-
-import dynamic from 'next/dynamic';
 import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
-
-const SolarDesignStudioPro = dynamic(
-  () => import('@/components/solar/SolarDesignStudioPro'),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-amber-500/30 border-t-amber-500 rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-amber-400 text-lg">Loading Solar Design Studio...</p>
-          <p className="text-slate-500 text-sm mt-2">Interactive Roof Designer & SLD Generator</p>
-        </div>
-      </div>
-    )
-  }
-);
+import SolarDesignStudioGuide from '@/components/tools/guides/SolarDesignStudioGuide';
+import SolarDesignStudioClient from './SolarDesignStudioClient';
 
 export default function SolarDesignStudioPage() {
   return (
@@ -35,9 +21,10 @@ export default function SolarDesignStudioPage() {
         renders its own title once loaded.
       */}
       <h1 className="sr-only">Solar Design Studio — PV System Layout &amp; Yield Modelling for Kenya</h1>
-      <SolarDesignStudioPro />
+      <SolarDesignStudioClient />
       {/* Band below the tool (2026-10-20 audit: the first input sat ~2,050 px down on a phone). */}
       <B2BCommercialBand profile={B2B_PROFILES.solarDesignStudio} />
+      <SolarDesignStudioGuide />
     </>
   );
 }

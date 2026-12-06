@@ -22,7 +22,7 @@ export default function SolarProTopHeading() {
     <div className="mx-auto max-w-7xl px-4 pt-4">
       <h1 className="text-lg font-bold text-white sm:text-xl">{title}</h1>
       <p className="text-xs text-slate-400">
-        Free estimate from NASA sun-hours and typical Kenyan prices; a site survey gives the quotation.
+        Free estimate from NASA sun-hours for your town; a site survey gives the quotation.
       </p>
     </div>
   );

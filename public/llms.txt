@@ -88,7 +88,13 @@ Head office: Embakasi, off Airport North Road, Nairobi, Kenya. Workshop hours Mo
 ## Free engineering tools
 - [Generator Oracle](https://www.emersoneims.com/generator-oracle): AI generator fault diagnosis with chat, photo diagnosis and parameter analysis, with escalation to EmersonEIMS field repair.
 - [AquaScan Pro](https://www.emersoneims.com/aquascan-pro-v3): desktop borehole and groundwater pre-feasibility reports; methodology at https://www.emersoneims.com/aquascan-pro-v3/methodology
-- [SolarGenius Pro](https://www.emersoneims.com/solar-genius-pro): solar system design, sizing and payback for Kenya
+- [SolarGenius Pro](https://www.emersoneims.com/solar-genius-pro): solar system sizing for Kenya: panels, inverter and battery from your monthly kWh and NASA sun-hours; payback from your own tariff and quoted cost
+- [Solar sizing guide](https://www.emersoneims.com/solutions/solar-sizing): load analysis, panel, battery and inverter sizing explained with worked examples
+- [Solar Design Studio](https://www.emersoneims.com/solar-design-studio): draw a roof to scale, place panels, follow the sun angle, and get a single-line diagram and wire schedule (trees and walls are not modelled)
+- [Solar, UPS & inverter sizing tools](https://www.emersoneims.com/hub): free hub of UPS, inverter, battery and generator sizing, lifecycle cost, power quality and battery-room safety tools
+- [UPS Live Lab](https://www.emersoneims.com/hub/ups-lab): add UPS units and loads to check kW, kVA and surge limits, headroom and battery runtime
+- [Solar PV & UPS readings explained](https://www.emersoneims.com/hub/solar-ups): a labelled sample site explaining solar performance, insulation checks, UPS load, runtime and UPS types
+- [Building Suite](https://www.emersoneims.com/solutions/building): building design calculators worked to the cited clause: wind (ASCE 7-22, EN 1991-1-4), seismic, EN 1992 concrete, EN 1993 bolts, bearing capacity, runoff, U-value, daylight and acoustics; desk checks, not signed designs
 - [Engineering calculators](https://www.emersoneims.com/calculators): generator sizing, UPS runtime, cable sizing, fuel cost
 - [Equipment diagnostics](https://www.emersoneims.com/diagnostics) · [All AI tools](https://www.emersoneims.com/ai-tools)
 

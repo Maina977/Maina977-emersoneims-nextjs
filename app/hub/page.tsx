@@ -14,6 +14,7 @@ import { hubPhotoExists } from '@/components/hub/hub-photo-availability';
 import { HUB_HERO_PHOTO, HUB_TOOL_PHOTOS } from '@/components/hub/hub-photos';
 import { StatusBar } from '@/components/charts/dataviz';
 import LazyLockedChart from '@/components/charts/LazyLockedChart';
+import { HubLandingGuide } from '@/components/tools/guides/HubGuides';
 
 /*
  * This title, NOT the one in app/hub/layout.tsx, is what /hub actually serves.
@@ -32,9 +33,12 @@ export const metadata = {
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/hub' },
-  title: 'UPS & Inverter Sizing Calculator — Free',
+  // 2026-12-06: title and h1 now name the same thing. The page is a hub of tools, not one
+  // calculator; "UPS" and "inverter" stay because that is what it ranks for. The description no
+  // longer promises a quotation audit (that tool audits a sample quote only).
+  title: 'Solar, UPS & Inverter Sizing Tools — Free',
   description:
-    'Free UPS and inverter sizing calculator for Kenya: work out kVA, battery runtime and derating, audit a supplier quotation, and compare products — built by EmersonEIMS engineers.',
+    'Free UPS, inverter and battery sizing tools for Kenya: UPS load and runtime, generator derating, lifecycle cost, power quality and battery-room safety, by EmersonEIMS engineers.',
 };
 
 /* ---------- Local content ---------- */
@@ -89,7 +93,7 @@ export default function HubLandingPage() {
   return (
     <HubShell
       active="/hub"
-      title="Solar & UPS Intelligence Hub"
+      title="Solar, UPS & Inverter Sizing Tools"
       caption="All engineering tools in one workspace. Sizing, audit, product intelligence, diagnostics, solar/UPS and the case library."
     >      {/* Hero photo strip — anchors the page in real installations.
           Image is sourced from components/hub/hub-photos.ts so the file
@@ -340,6 +344,8 @@ export default function HubLandingPage() {
           </p>
         </Card>
       </section>
+      {/* Server-rendered guide (2026-12-06): what each working tool does, its method and limits. */}
+      <HubLandingGuide />
     </HubShell>
   );
 }
