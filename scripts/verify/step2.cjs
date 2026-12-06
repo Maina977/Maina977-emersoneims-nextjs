@@ -112,8 +112,10 @@ async function functional(browser) {
     if (await tab.count()) {
       await tab.click(); await page.waitForTimeout(600);
       const t = await page.evaluate(() => document.body.innerText);
-      /Typical window only/.test(t) ? pass('studio', 'MPPT window check shown') : fail('studio', 'MPPT window check missing');
-      /MPPT minimum|Inside the typical/.test(t) ? pass('studio', 'MPPT verdict shown') : fail('studio', 'MPPT verdict missing');
+      // r11 (7cf80ab7) replaced the "Typical window only" note with datasheet string checks: cold Voc at
+      // the record low against the inverter limit, Vmp inside the inverter's own MPPT range (2026-12-07).
+      /open-circuit at the record low[\s\S]*Voc,max = N × Voc/.test(t) ? pass('studio', 'MPPT window check shown (datasheet string check)') : fail('studio', 'MPPT window check missing');
+      /Passes the Design Check string checks|MPPT minimum|Inside the typical/.test(t) ? pass('studio', 'MPPT verdict shown') : fail('studio', 'MPPT verdict missing');
     } else fail('studio', 'Electrical tab not found');
     await ctx.close();
   }
