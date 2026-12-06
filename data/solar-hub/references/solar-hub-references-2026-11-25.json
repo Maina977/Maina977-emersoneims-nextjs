@@ -104,7 +104,7 @@
     { "id": "roi.batteryEfficiency", "value": 95, "unit": "%", "status": "modelled-estimate", "where": "lib/solar/sizing.ts BATTERY_EFFICIENCY", "checkedAgainst": "no manufacturer round-trip figure found (gap)" },
     { "id": "roi.batteryReplacementYear", "value": 12, "unit": "year", "status": "modelled-estimate", "where": "SolarROICalculator batteryReplacementYear (cost only when the customer enters a quote)", "checkedAgainst": "battery.us5000.designLife 15+ years and >6,000 cycles (16.4 years at one cycle a day): year 12 is earlier, i.e. conservative" },
     { "id": "roi.maintenance", "value": 1, "unit": "% of system cost per year", "status": "modelled-estimate", "where": "KENYA_SOLAR.maintenanceCostPercent" },
-    { "id": "roi.gridCo2", "value": 0.213, "unit": "kg CO2/kWh", "status": "modelled-estimate", "where": "KENYA_SOLAR.gridKgCo2PerKwh (Climate Watch / KPLC 2023, as cited in the code; not re-verified here)" },
+    { "id": "roi.gridCo2", "value": 0.478, "unit": "kg CO2/kWh", "status": "published-reference", "where": "KENYA_SOLAR.gridKgCo2PerKwh = GRID_CO2_KG_PER_KWH (lib/solar/sizing.ts): margin method, IFI Harmonized Grid Emission Factor dataset v2.0 (Jul 2019), Kenya, intermittent renewables; review 2026-12-06 (was an unsourced 0.213)" },
     { "id": "roi.tariff", "value": null, "unit": "KES/kWh", "status": "user-provided-assumption", "where": "input roi-tariff" },
     { "id": "roi.installedCost", "value": null, "unit": "KES", "status": "user-provided-assumption", "where": "input roi-cost" }
   ]

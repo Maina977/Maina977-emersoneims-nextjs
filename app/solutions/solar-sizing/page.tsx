@@ -7,7 +7,7 @@ import UnifiedCTA from "@/components/cta/UnifiedCTA";
 import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
 import SolarSizingEngineeringDeepDive from '@/components/solutions/SolarSizingEngineeringDeepDive';
-import { GUIDE_EXAMPLES, NAIROBI_PSH, NAIROBI_PSH_CLOUDIEST, GUIDE_PR, EXAMPLE_DOD, EXAMPLE_EFF, pvKwp, moduleCount, batteryAh, batteryBank } from '@/lib/solar/sizingGuide';
+import { GUIDE_EXAMPLES, EXAMPLE_SYSTEM_TYPE, EXAMPLE_BASIS_NOTE, NAIROBI_PSH, NAIROBI_PSH_CLOUDIEST, GUIDE_PR, EXAMPLE_DOD, EXAMPLE_EFF, pvKwp, moduleCount, batteryAh, batteryBank } from '@/lib/solar/sizingGuide';
 // LiFePO4 price: Kenya market price reference row C4 (owner-approved 2026-11-29),
 // client-safe subset. Lead-acid has no sourced row: "Request a quotation".
 import { priced } from '@/lib/pricing/marketRowsSolar';
@@ -708,6 +708,9 @@ export default function SolarSizingHub() {
                 <p className="text-gray-400 max-w-3xl mx-auto">
                   Reference designs for common applications. Use these as starting points for your system planning.
                 </p>
+                <p className="text-gray-400 max-w-3xl mx-auto mt-3 text-sm">
+                  {EXAMPLE_BASIS_NOTE}
+                </p>
               </div>
 
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -720,7 +723,8 @@ export default function SolarSizingHub() {
                     className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-amber-500/30 p-6"
                   >
                     <h3 className="text-xl font-bold text-amber-400 mb-2">{example.name}</h3>
-                    <p className="text-gray-400 text-sm mb-4">{example.description}</p>
+                    <p className="text-gray-400 text-sm mb-1">{example.description}</p>
+                    <p className="text-gray-500 text-xs mb-4">{EXAMPLE_SYSTEM_TYPE}</p>
                     
                     <div className="space-y-3 text-sm">
                       <div className="flex justify-between">
@@ -736,6 +740,7 @@ export default function SolarSizingHub() {
                         <h4 className="text-amber-400 font-medium mb-2">System Design (formulas above):</h4>
                         <div className="space-y-1 text-xs">
                           <p><span className="text-gray-400">Panels:</span> <span className="text-white">{example.dailyKwh} ÷ ({NAIROBI_PSH} × {GUIDE_PR}) = {example.pvKwp.toFixed(2)} kWp → {example.modules} × {example.moduleW} W = {example.arrayKwp.toFixed(2)} kWp</span></p>
+                          <p><span className="text-gray-400">Off-grid instead:</span> <span className="text-white">{example.dailyKwh} ÷ ({NAIROBI_PSH_CLOUDIEST} × {GUIDE_PR}) = {example.offGridPvKwp.toFixed(2)} kWp → {example.offGridModules} × {example.moduleW} W = {example.offGridArrayKwp.toFixed(2)} kWp</span></p>
                           <p><span className="text-gray-400">Inverter:</span> <span className="text-white">≥ {example.peakKw} kW × 1.25 = {example.inverterMinKva.toFixed(2)} kVA (next standard size up)</span></p>
                           <p><span className="text-gray-400">Batteries:</span> <span className="text-white">{example.batteryAh.toFixed(0)} Ah at 48 V ({example.batteryKwh.toFixed(1)} kWh, LiFePO4 DoD {EXAMPLE_DOD * 100}%, η {EXAMPLE_EFF * 100}%){example.bank100Ah ? ` → ${example.bank100Ah.parallel} × 48 V 100 Ah = ${example.bank100Ah.bankKwh.toFixed(1)} kWh` : ''}</span></p>
                           <p><span className="text-gray-400">Autonomy:</span> <span className="text-white">{example.autonomy} day{example.autonomy === 1 ? '' : 's'} target; this bank gives {Number.isFinite(example.deliveredDays) ? example.deliveredDays.toFixed(2) : '—'} days</span></p>
@@ -744,7 +749,7 @@ export default function SolarSizingHub() {
 
                       <div className="bg-green-500/10 rounded-lg p-3 mt-3">
                         <p className="text-green-400 font-bold text-sm">Installed price: {REQUEST_A_QUOTATION}</p>
-                        <p className="text-gray-400 text-xs mt-1">{example.notes} Sizes are a first estimate on Nairobi&apos;s average sun; a site survey and the equipment datasheets govern the final design.</p>
+                        <p className="text-gray-400 text-xs mt-1">{example.notes} Sizes are a first estimate (hybrid on Nairobi&apos;s average sun; off-grid on June); a site survey and the equipment datasheets govern the final design.</p>
                       </div>
                     </div>
                   </motion.div>

@@ -281,6 +281,12 @@ export default function SolarDesignStudioPro() {
   const stringVocCold = checkOf('cold-voc')?.value ?? NaN;
   const stringVmpHot = checkOf('hot-vmp')?.value ?? NaN;
   const stringVmpCold = checkOf('cold-vmp')?.value ?? NaN;
+  // Review 2026-12-06: the DC isolator's voltage rating is sized from the string's
+  // cold open-circuit voltage at the record-low temperature (the highest voltage it
+  // can see), not from Voc at STC × 1.15. Hand check (built-in Jinko, Voc 52.63 V,
+  // β -0.25 %/°C), 8 in series, record low 5 °C: 52.63 × (1 + 0.0025 × 20) × 8 =
+  // 442.09 V -> at least 443 V (the old 8 × 52.63 × 1.15 = 484.2 V had no temperature basis).
+  const isolatorVoltsLabel = Number.isFinite(stringVocCold) ? `${Math.ceil(stringVocCold)}V` : 'Voc(cold)V';
   const mpptProblems: string[] = stringCheck.errors.length
     ? stringCheck.errors
     : stringCheck.checks.filter((c) => c.verdict !== 'PASS' && c.id !== 'module-temperature' && c.id !== 'dc-ac')
@@ -1104,7 +1110,7 @@ export default function SolarDesignStudioPro() {
                            │
                     ┌──────┴──────┐
                     │  DC ISOLATOR │
-                    │  ${Math.ceil(stringVoc * 1.15)}V / ${Math.ceil(arrayDesignA * 1.25)}A   │
+                    │  ≥${isolatorVoltsLabel} / ${Math.ceil(arrayDesignA * 1.25)}A  │
                     └──────┬──────┘
                            │
           ┌────────────────┴────────────────┐
@@ -1166,7 +1172,7 @@ PROTECTION:
 ───────────────────────────────────────────────────────────────────────────────
   DC Surge Protection  : Type II SPD
   AC Surge Protection  : Type II SPD
-  DC Isolator          : ${Math.ceil(stringVoc * 1.15)}V / ${Math.ceil(arrayDesignA * 1.25)}A
+  DC Isolator          : at least ${isolatorVoltsLabel} DC (string Voc at the record-low temperature) / ${Math.ceil(arrayDesignA * 1.25)}A
   AC MCB               : ${acBreakerLabel} (1.25 x ${acAmps.toFixed(1)} A inverter output)
   ELCB/RCD             : 30mA, rated at least ${acBreakerA}A
 

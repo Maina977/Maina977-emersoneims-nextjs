@@ -41,6 +41,8 @@ export interface SizingInput {
   peakLoadKw?: number;
   /** Off-grid: diesel price KES/litre for the generator being replaced. */
   dieselKesPerLitre?: number;
+  /** Grid CO2 factor (kg/kWh) to use instead of the default margin factor 0.478 (e.g. 0.095 average intensity). */
+  gridCo2KgPerKwh?: number;
   /** Battery usable depth of discharge, 0-1 (datasheet). Default BATTERY_DOD. */
   batteryDod?: number;
   /** Battery discharge × inverter efficiency, 0-1 (datasheets). Default DISCHARGE_PATH_EFFICIENCY. */
@@ -100,12 +102,27 @@ export function nominalBatteryKwh(usableAcKwh: number, dod: number, dischargeEff
 }
 export const DIESEL_L_PER_KWH = 0.35; // small genset at part load
 export const DIESEL_CO2_KG_PER_L = 2.68;
-/** Kenya grid emission factor (kg CO2/kWh; mostly geothermal and hydro). One CO2
- *  policy for every solar tool (2026-10-29 audit). Audit 2026-12-06: the source it
- *  was cited to (Climate Watch / KPLC 2023) does not publish 0.213, so the figure is
- *  UNCONFIRMED and every place that shows it says so (GRID_CO2_NOTE). */
-export const GRID_CO2_KG_PER_KWH = 0.213;
-export const GRID_CO2_NOTE = 'indicative: the published source for this Kenya grid factor has not been confirmed';
+/**
+ * Kenya grid CO2 factors (review 2026-12-06; replaces an unsourced 0.213). One
+ * policy for every solar tool. Two dated, cited figures, both overridable:
+ *
+ * 1. CO2 avoided by solar (margin method), the DEFAULT: 0.478 kg/kWh. IFI
+ *    Harmonized Grid Emission Factor dataset v2.0 (Jul 2019), Kenya,
+ *    intermittent renewables. Solar displaces the marginal generation on the
+ *    grid, not the average mix (combined-margin approach of CDM TOOL07), so
+ *    the margin figure is the one for "CO2 avoided". The Kenya CDM standardized
+ *    baseline ASB0050-2020 (combined margin 0.4087 t/MWh for wind and solar)
+ *    expired on 28 Dec 2023 and is not used.
+ * 2. Average grid intensity: 0.095 kg/kWh (Ember via Our World in Data, 2025:
+ *    95.44 g/kWh). For the footprint of electricity used, not for what solar avoids.
+ */
+export const GRID_CO2_MARGIN_KG_PER_KWH = 0.478;
+export const GRID_CO2_MARGIN_SOURCE = 'IFI Harmonized Grid Emission Factor dataset v2.0 (Jul 2019), Kenya, intermittent renewables: 0.478 kg CO₂/kWh (https://unfccc.int/sites/default/files/resource/Harmonized_Grid_Emission_factor_data_set.pdf). Margin method: solar displaces marginal generation (CDM TOOL07). The Kenya CDM standardized baseline ASB0050-2020 (0.4087 t/MWh for wind and solar) expired on 28 Dec 2023.';
+export const GRID_AVG_INTENSITY_KG_PER_KWH = 0.095;
+export const GRID_AVG_INTENSITY_SOURCE = 'Ember via Our World in Data, carbon intensity of electricity, Kenya, 2025: 95.44 g CO₂/kWh (https://ourworldindata.org/grapher/carbon-intensity-electricity).';
+/** The default "CO2 avoided by solar" factor (margin method). */
+export const GRID_CO2_KG_PER_KWH = GRID_CO2_MARGIN_KG_PER_KWH;
+export const GRID_CO2_NOTE = 'margin method, IFI harmonized dataset v2.0, Jul 2019; Kenya’s average grid intensity is 0.095 kg/kWh (Ember via OWID, 2025); you can enter either';
 /** Diesel pump price (KES/L) when the client gives none: an assumption, shown with every
  *  result, and one value for every solar tool (2026-10-27 audit: 175, 195 and 210 were used). */
 export const DEFAULT_DIESEL_KES_PER_LITRE = 175;
@@ -402,8 +419,11 @@ export function sizeSolar(input: SizingInput): SizingResult {
     assumptions.push((input as any).tariffAssumed
       ? `Tariff assumed: KES ${tariff}/kWh${tariff === 18 ? ' (a commercial rate, for use above 15,000 kWh a month)' : ''}. Enter yours (your bill total divided by its kWh) for your own figures.`
       : `Your tariff: KES ${tariff}/kWh (your total bill divided by the kWh on it).`);
-    co2 = Math.round(energyUsedKwh * GRID_CO2_KG_PER_KWH);
-    assumptions.push(`CO₂ avoided: the grid energy replaced × ${GRID_CO2_KG_PER_KWH} kg/kWh (Kenya's grid is mostly geothermal and hydro).`);
+    const gridCo2 = typeof input.gridCo2KgPerKwh === 'number' && Number.isFinite(input.gridCo2KgPerKwh) && input.gridCo2KgPerKwh >= 0 && input.gridCo2KgPerKwh <= 1.5 ? input.gridCo2KgPerKwh : GRID_CO2_KG_PER_KWH;
+    co2 = Math.round(energyUsedKwh * gridCo2);
+    assumptions.push(gridCo2 === GRID_CO2_KG_PER_KWH
+      ? `CO₂ avoided: the grid energy replaced × ${GRID_CO2_KG_PER_KWH} kg/kWh (margin method: ${GRID_CO2_MARGIN_SOURCE}) Kenya's average grid intensity is ${GRID_AVG_INTENSITY_KG_PER_KWH} kg/kWh (${GRID_AVG_INTENSITY_SOURCE}).`
+      : `CO₂ avoided: the grid energy replaced × ${gridCo2} kg/kWh (the factor you entered).`);
   }
 
   // ── Cost and payback ────────────────────────────────────────────────────

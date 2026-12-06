@@ -51,7 +51,7 @@ export default function SolarGeniusGuide() {
             <><strong className="text-white">Battery.</strong> Usable energy is your after-dark share (hybrid) or the full load for the days without sun (off-grid). Nominal LiFePO4 capacity = usable ÷ ({pct(BATTERY_DOD)} depth of discharge × {pct(DISCHARGE_PATH_EFFICIENCY)} discharge-path efficiency), rounded up to modules of about 5 kWh.</>,
             <><strong className="text-white">Inverter.</strong> For hybrid and off-grid, 1.25 × your largest load, or 4 × your average load (never under 2.4 kW) if you leave it blank, then the next standard size.</>,
             <><strong className="text-white">Saving and payback.</strong> Only solar used on site is counted, valued at your tariff, or at your diesel price off-grid. Payback appears once you enter a quoted installed cost. Over 25 years, the panels’ life, it is flagged as not worthwhile. Battery replacement after 10–12 years is not included.</>,
-            <><strong className="text-white">Carbon.</strong> Grid electricity avoided is counted at the Kenya grid factor of {GRID_CO2_KG_PER_KWH} kg CO₂ per kWh ({GRID_CO2_NOTE}), which is low because most of the grid is geothermal and hydro.</>,
+            <><strong className="text-white">Carbon.</strong> Grid electricity avoided is counted at {GRID_CO2_KG_PER_KWH} kg CO₂ per kWh ({GRID_CO2_NOTE}). The margin figure is used because solar displaces the generation at the margin of the grid (often thermal plant), not the average mix, which is mostly geothermal and hydro.</>,
           ]}
         />
         <p className="mt-6 max-w-3xl text-sm leading-relaxed text-gray-400">

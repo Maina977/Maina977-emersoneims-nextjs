@@ -368,7 +368,7 @@ const AdvancedFeaturesDashboard: React.FC = () => {
             <Kpi>
               <div className="l">Annual CO₂ Offset</div>
               <div className="v">{hasProject ? `${Math.round(metrics.carbonOffsetKg).toLocaleString()} kg` : '—'}</div>
-              <div className="s">{hasProject ? (metrics.carbonOffsetKg > 0 ? (designData?.systemType === 'off-grid' ? 'Diesel displaced, 2.68 kg CO₂/L' : 'Kenya grid 0.213 kg CO₂/kWh (mostly renewable; source not confirmed, indicative)') : 'Run the calculator for a CO₂ figure') : 'Awaiting project'}</div>
+              <div className="s">{hasProject ? (metrics.carbonOffsetKg > 0 ? (designData?.systemType === 'off-grid' ? 'Diesel displaced, 2.68 kg CO₂/L' : 'Kenya grid, margin method 0.478 kg CO₂/kWh (IFI dataset v2.0, 2019)') : 'Run the calculator for a CO₂ figure') : 'Awaiting project'}</div>
             </Kpi>
             <Kpi>
               <div className="l">Monthly Saving</div>
@@ -949,20 +949,28 @@ const MicrogridRunner: React.FC = () => {
 
 const TariffRunner: React.FC = () => {
   const r = useRunner();
-  const [cat, setCat] = useState('DC2');
+  const [cat, setCat] = useState('domestic');
   const [kwh, setKwh] = useState(250);
+  const [rates, setRates] = useState<Record<string, string>>({});
+  const RATE_FIELDS: [string, string, string][] = [
+    ['energyKES', 'Energy charge (KES/kWh)', 'band rate'], ['fuelEnergyCharge', 'Fuel energy cost (KES/kWh)', '3.54'],
+    ['foreignExchange', 'Forex adjustment (KES/kWh)', '1.0031'], ['wraLevy', 'WRA levy (KES/kWh)', '0.013606'],
+    ['inflationAdjustment', 'Inflation adjustment (KES/kWh)', '0'], ['epraLevy', 'EPRA levy (KES/kWh)', '0.03'],
+    ['repLevyPct', 'REP levy (% of energy)', '5'], ['vatPct', 'VAT (%)', '16'],
+  ];
   return (
     <>
-      <Hint>All-in KPLC bill (fuel, forex, EPRA & inflation levies).</Hint>
+      <Hint>Indicative; check your latest KPLC bill. Energy charges: 2023 Schedule of Tariffs (Gazette Notice 3899 of 2023), as reported. Pass-throughs: EPRA notice of 20 Nov 2026. The band follows your 3-month average use. Leave a rate blank to use the dated default, or type the one on your bill.</Hint>
       <Field><span className="l">Tariff category</span>
         <select value={cat} onChange={e => setCat(e.target.value)}>
-          <option value="DC1">DC1 (≤100 kWh)</option>
-          <option value="DC2">DC2 (100-15,000 kWh)</option>
-          <option value="SC">SC (Small Commercial)</option>
-          <option value="CI1">CI1 (Commercial-Industrial 1)</option>
+          <option value="domestic">Domestic (DC1 0–30 / DC2 31–100 / DC3 over 100 kWh)</option>
+          <option value="smallCommercial">Small commercial (SC1 / SC2 / SC3, same bands)</option>
         </select></Field>
-      <Field><span className="l">kWh consumption</span><input type="number" value={kwh} onChange={e => setKwh(+e.target.value)} /></Field>
-      <Run disabled={r.loading} onClick={() => r.run(() => finance.tariff(cat, kwh))}>
+      <Field><span className="l">Average kWh/month (last 3 months)</span><input type="number" min="1" value={kwh} onChange={e => setKwh(+e.target.value)} /></Field>
+      {RATE_FIELDS.map(([k, label, dflt]) => (
+        <Field key={k}><span className="l">{label}</span><input type="number" step="any" min="0" placeholder={dflt} value={rates[k] ?? ''} onChange={e => setRates({ ...rates, [k]: e.target.value })} /></Field>
+      ))}
+      <Run disabled={r.loading || !(kwh > 0)} onClick={() => r.run(() => finance.tariff(cat, kwh, rates))}>
         {r.loading ? 'Computing…' : 'Compute KPLC bill'}
       </Run>
       <ResultBlock {...r} />
@@ -996,30 +1004,32 @@ const SuppliersRunner: React.FC = () => {
 
 const EvChargingRunner: React.FC = () => {
   const r = useRunner();
-  const [type, setType] = useState('sedan_ev');
+  const [type, setType] = useState('tesla_model3_lr_rwd');
   const [km, setKm] = useState(50);
   const [days, setDays] = useState(330);
   const [psh, setPsh] = useState(5.82);
   const [share, setShare] = useState(70);
+  const [own, setOwn] = useState('');
   return (
     <>
-      <Hint>Extra PV = daily kWh at the plug × solar share ÷ (peak sun hours × PR 0.78). Peak sun hours default: NASA POWER long-term mean for Nairobi (5.82); enter your site's.</Hint>
+      <Hint>Extra PV = daily kWh at the plug × solar share ÷ (peak sun hours × PR 0.78). Car figures are US EPA 2024 ratings, measured at the wall; the motorcycle is the maker's battery over range; tuk-tuk, matatu and bus are assumptions, so enter your vehicle's kWh/km if you know it. Peak sun hours default: NASA POWER long-term mean for Nairobi (5.82); enter your site's.</Hint>
       <Field><span className="l">Vehicle</span>
         <select value={type} onChange={e => setType(e.target.value)}>
-          <option value="compact_ev">Compact EV</option>
-          <option value="sedan_ev">Sedan EV</option>
-          <option value="suv_ev">SUV EV</option>
-          <option value="pickup_ev">Pickup EV</option>
-          <option value="twowheel_ev">Two-wheeler EV</option>
-          <option value="tuktuk_ev">Tuk-tuk EV</option>
-          <option value="minibus_ev">Minibus EV</option>
-          <option value="matatu_ev">Matatu / bus EV</option>
+          <option value="tesla_model3_lr_rwd">Tesla Model 3 LR RWD (EPA 0.155 kWh/km)</option>
+          <option value="tesla_modely_lr_rwd">Tesla Model Y LR RWD (EPA 0.174 kWh/km)</option>
+          <option value="ioniq5_lr_rwd">Hyundai Ioniq 5 LR RWD (EPA 0.186 kWh/km)</option>
+          <option value="f150_lightning_4wd">Ford F-150 Lightning 4WD (EPA 0.30 kWh/km)</option>
+          <option value="roam_air_motorcycle">Roam Air motorcycle (maker, 0.036 kWh/km)</option>
+          <option value="tuktuk_ev">Electric tuk-tuk (assumption 0.07 kWh/km)</option>
+          <option value="matatu_ev">Electric matatu, minibus (assumption 0.38 kWh/km)</option>
+          <option value="bus_ev">Electric bus (assumption 0.43 kWh/km)</option>
         </select></Field>
+      <Field><span className="l">Your vehicle's kWh/km, energy into the battery (optional)</span><input type="number" step="0.001" min="0" max="5" value={own} onChange={e => setOwn(e.target.value)} /></Field>
       <Field><span className="l">km / day</span><input type="number" min="0" value={km} onChange={e => setKm(+e.target.value)} /></Field>
       <Field><span className="l">Days / year</span><input type="number" min="0" max="366" value={days} onChange={e => setDays(+e.target.value)} /></Field>
       <Field><span className="l">Share charged from solar (%)</span><input type="number" min="0" max="100" value={share} onChange={e => setShare(+e.target.value)} /></Field>
       <Field><span className="l">Peak sun hours (kWh/m²/day)</span><input type="number" step="0.01" min="0.5" max="9" value={psh} onChange={e => setPsh(+e.target.value)} /></Field>
-      <Run disabled={r.loading} onClick={() => r.run(() => sustain.evCharging({ vehicleType: type, kmPerDay: km, daysPerYear: days, solarOnlyShare: share / 100, peakSunHours: psh }))}>
+      <Run disabled={r.loading} onClick={() => r.run(() => sustain.evCharging({ vehicleType: type, kmPerDay: km, daysPerYear: days, solarOnlyShare: share / 100, peakSunHours: psh, ...(own !== '' ? { efficiencyKwhPerKm: Number(own) } : {}) }))}>
         {r.loading ? 'Calculating…' : 'Calculate EV impact'}
       </Run>
       <ResultBlock {...r} />
@@ -1073,11 +1083,14 @@ const CarbonFootprintRunner: React.FC<{ ctx: RunnerCtx }> = ({ ctx }) => {
   const r = useRunner();
   const [annualKwh, setAnnualKwh] = useState((ctx.site?.monthlyConsumptionKwh || 1000) * 12);
   const [country, setCountry] = useState('KE');
+  const [gf, setGf] = useState('');
   return (
     <>
+      <Hint>Footprint of electricity used. Kenya default: average grid intensity 0.095 kg/kWh (Ember via Our World in Data, 2025). Enter another factor if you have one.</Hint>
       <Field><span className="l">Annual kWh load</span><input type="number" value={annualKwh} onChange={e => setAnnualKwh(+e.target.value)} /></Field>
       <Field><span className="l">Country (ISO-2)</span><input value={country} onChange={e => setCountry(e.target.value.toUpperCase())} /></Field>
-      <Run disabled={r.loading} onClick={() => r.run(() => sustain.carbonFootprint(annualKwh, country))}>
+      <Field><span className="l">Grid factor kg CO₂/kWh (optional)</span><input type="number" step="0.001" min="0" max="1.5" placeholder="country default" value={gf} onChange={e => setGf(e.target.value)} /></Field>
+      <Run disabled={r.loading} onClick={() => r.run(() => sustain.carbonFootprint(annualKwh, country, gf === '' ? undefined : Number(gf)))}>
         {r.loading ? 'Computing…' : 'Compute footprint'}
       </Run>
       <ResultBlock {...r} />
@@ -1088,10 +1101,13 @@ const CarbonFootprintRunner: React.FC<{ ctx: RunnerCtx }> = ({ ctx }) => {
 const SolarOffsetRunner: React.FC<{ ctx: RunnerCtx }> = ({ ctx }) => {
   const r = useRunner();
   const [annualPv, setAnnualPv] = useState(ctx.metrics?.annualProduction || 12000);
+  const [gf, setGf] = useState('');
   return (
     <>
+      <Hint>CO₂ avoided by solar. Default 0.478 kg/kWh, margin method (IFI harmonized dataset v2.0, Jul 2019, Kenya, intermittent renewables): solar displaces marginal generation. Kenya's average grid intensity is 0.095 kg/kWh (Ember via OWID, 2025); enter it, or another factor, to compare.</Hint>
       <Field><span className="l">Annual PV yield (kWh)</span><input type="number" value={annualPv} onChange={e => setAnnualPv(+e.target.value)} /></Field>
-      <Run disabled={r.loading} onClick={() => r.run(() => sustain.solarOffset(annualPv, 'KE', 25))}>
+      <Field><span className="l">Grid factor kg CO₂/kWh (optional)</span><input type="number" step="0.001" min="0" max="1.5" placeholder="0.478" value={gf} onChange={e => setGf(e.target.value)} /></Field>
+      <Run disabled={r.loading} onClick={() => r.run(() => sustain.solarOffset(annualPv, 'KE', 25, gf === '' ? undefined : Number(gf)))}>
         {r.loading ? 'Computing…' : 'Compute 25-yr offset'}
       </Run>
       <ResultBlock {...r} />

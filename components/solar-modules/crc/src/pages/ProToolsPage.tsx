@@ -283,24 +283,40 @@ const LoanTool = () => {
   );
 };
 
+// Rates a user can take from their own bill (defaults dated in lib/solar-genius/server/financial.js).
+const TARIFF_FIELDS: [string, string, string][] = [
+  ['energyKES', 'Energy KES/kWh', 'band rate'],
+  ['fuelEnergyCharge', 'Fuel cost KES/kWh', '3.54'],
+  ['foreignExchange', 'Forex KES/kWh', '1.0031'],
+  ['wraLevy', 'WRA levy KES/kWh', '0.013606'],
+  ['inflationAdjustment', 'Inflation adj. KES/kWh', '0'],
+  ['epraLevy', 'EPRA levy KES/kWh', '0.03'],
+  ['repLevyPct', 'REP levy %', '5'],
+  ['vatPct', 'VAT %', '16'],
+];
+
 const TariffTool = () => {
   const t = useTool();
-  const [cat, setCat] = useState('DC2');
+  const [cat, setCat] = useState('domestic');
   const [kwh, setKwh] = useState(250);
+  const [rates, setRates] = useState<Record<string, string>>({});
   return (
     <Card>
       <CardH>KPLC Tariff Bill</CardH>
-      <CardSub>Indicative bill from the EPRA consumption bands; check the rates on your latest KPLC bill</CardSub>
+      <CardSub>Indicative; check your latest KPLC bill. 2023 Schedule of Tariffs (rates as reported) and EPRA pass-throughs of 20 Nov 2026. The band follows your 3-month average use. Every rate can be replaced with the one on your bill.</CardSub>
       <Row>
         <Select aria-label="Tariff category" value={cat} onChange={(e) => setCat(e.target.value)}>
-          <option value="DC">Domestic lifeline (0–30 kWh)</option>
-          <option value="DC1">Domestic ordinary (31–100 kWh)</option>
-          <option value="DC2">Domestic ordinary (over 100 kWh)</option>
-          <option value="SC">Small commercial</option>
+          <option value="domestic">Domestic (DC1/DC2/DC3)</option>
+          <option value="smallCommercial">Small commercial (SC1/SC2/SC3)</option>
         </Select>
-        <Input type="number" value={kwh} onChange={(e) => setKwh(+e.target.value)} placeholder="kWh" aria-label="kWh" />
+        <Input type="number" min={1} value={kwh} onChange={(e) => setKwh(+e.target.value)} placeholder="kWh/month (3-month average)" aria-label="Average kWh per month over the last 3 months" />
       </Row>
-      <Btn disabled={t.busy} onClick={() => t.run(() => finance.tariff(cat, kwh))}>Compute Bill</Btn>
+      <Row>
+        {TARIFF_FIELDS.map(([k, label, dflt]) => (
+          <Input key={k} type="number" step="any" min={0} value={rates[k] ?? ''} placeholder={`${label} (${dflt})`} aria-label={`${label}, default ${dflt}`} onChange={(e) => setRates({ ...rates, [k]: e.target.value })} />
+        ))}
+      </Row>
+      <Btn disabled={t.busy || !(kwh > 0)} onClick={() => t.run(() => finance.tariff(cat, kwh, rates))}>Compute Bill</Btn>
       <Result {...t} />
     </Card>
   );
@@ -432,17 +448,21 @@ const CarbonFootprintTool = () => {
   const t = useTool();
   const [k, setK] = useState(12000);
   const [c, setC] = useState('KE');
+  const [gf, setGf] = useState('');
   return (
     <Card>
       <CardH>Carbon Footprint</CardH>
-      <CardSub>Grid emission factors for 10 African countries plus a world average</CardSub>
+      <CardSub>Footprint of electricity used. Kenya: average grid intensity 0.095 kg/kWh (Ember via OWID, 2025); other countries from the table. You can enter your own factor.</CardSub>
       <Row>
         <Input type="number" value={k} onChange={(e) => setK(+e.target.value)} placeholder="Annual kWh" aria-label="Annual kWh" />
         <Select aria-label="Country" value={c} onChange={(e) => setC(e.target.value)}>
           {['KE','UG','TZ','RW','ET','NG','ZA','EG','MA','GH','GLOBAL_AVG'].map((x) => <option key={x}>{x}</option>)}
         </Select>
       </Row>
-      <Btn disabled={t.busy} onClick={() => t.run(() => sustain.carbonFootprint(k, c))}>Compute</Btn>
+      <Row>
+        <Input type="number" step="0.001" min={0} max={1.5} value={gf} onChange={(e) => setGf(e.target.value)} placeholder="Grid factor kg/kWh (optional)" aria-label="Grid factor kg CO2 per kWh (optional)" />
+      </Row>
+      <Btn disabled={t.busy} onClick={() => t.run(() => sustain.carbonFootprint(k, c, gf === '' ? undefined : Number(gf)))}>Compute</Btn>
       <Result {...t} />
     </Card>
   );
@@ -453,10 +473,11 @@ const SolarOffsetTool = () => {
   const [k, setK] = useState(12600);
   const [c, setC] = useState('KE');
   const [y, setY] = useState(25);
+  const [gf, setGf] = useState('');
   return (
     <Card>
       <CardH>Solar Offset (Lifetime)</CardH>
-      <CardSub>Net of UNECE PV LCA</CardSub>
+      <CardSub>Net of UNECE PV LCA. Kenya default 0.478 kg/kWh, margin method (IFI dataset v2.0, 2019): solar displaces marginal generation. Average grid intensity is 0.095 (Ember via OWID, 2025); enter either.</CardSub>
       <Row>
         <Input type="number" value={k} onChange={(e) => setK(+e.target.value)} placeholder="Annual PV kWh" aria-label="Annual PV kWh" />
         <Select aria-label="Country" value={c} onChange={(e) => setC(e.target.value)}>
@@ -464,7 +485,10 @@ const SolarOffsetTool = () => {
         </Select>
         <Input type="number" value={y} onChange={(e) => setY(+e.target.value)} placeholder="Years" aria-label="Years" />
       </Row>
-      <Btn disabled={t.busy} onClick={() => t.run(() => sustain.solarOffset(k, c, y))}>Compute</Btn>
+      <Row>
+        <Input type="number" step="0.001" min={0} max={1.5} value={gf} onChange={(e) => setGf(e.target.value)} placeholder="Grid factor kg/kWh (optional)" aria-label="Grid factor kg CO2 per kWh (optional)" />
+      </Row>
+      <Btn disabled={t.busy} onClick={() => t.run(() => sustain.solarOffset(k, c, y, gf === '' ? undefined : Number(gf)))}>Compute</Btn>
       <Result {...t} />
     </Card>
   );
@@ -472,16 +496,25 @@ const SolarOffsetTool = () => {
 
 const EvTool = () => {
   const t = useTool();
-  const [v, setV] = useState('sedan_ev');
+  const [v, setV] = useState('tesla_model3_lr_rwd');
   const [km, setKm] = useState(50);
   const [psh, setPsh] = useState(5.82);
   return (
     <Card>
       <CardH>EV Charging Sizing</CardH>
-      <CardSub>Extra PV = kWh at the plug × 70 % solar share ÷ (sun-hours × PR 0.78). Sun-hours default: NASA POWER, Nairobi; enter your site's.</CardSub>
+      <CardSub>Extra PV = kWh at the plug × 70 % solar share ÷ (sun-hours × PR 0.78). Cars: US EPA 2024 ratings at the wall; motorcycle: maker's figure; tuk-tuk, matatu, bus: assumptions. Sun-hours default: NASA POWER, Nairobi; enter your site's.</CardSub>
       <Row>
         <Select aria-label="Vehicle type" value={v} onChange={(e) => setV(e.target.value)}>
-          {['compact_ev','sedan_ev','suv_ev','pickup_ev','twowheel_ev','tuktuk_ev','minibus_ev','matatu_ev'].map((x) => <option key={x}>{x}</option>)}
+          {[
+            ['tesla_model3_lr_rwd', 'Tesla Model 3 LR RWD (EPA)'],
+            ['tesla_modely_lr_rwd', 'Tesla Model Y LR RWD (EPA)'],
+            ['ioniq5_lr_rwd', 'Hyundai Ioniq 5 LR RWD (EPA)'],
+            ['f150_lightning_4wd', 'Ford F-150 Lightning 4WD (EPA)'],
+            ['roam_air_motorcycle', 'Roam Air motorcycle (maker)'],
+            ['tuktuk_ev', 'Electric tuk-tuk (assumption)'],
+            ['matatu_ev', 'Electric matatu, minibus (assumption)'],
+            ['bus_ev', 'Electric bus (assumption)'],
+          ].map(([x, l]) => <option key={x} value={x}>{l}</option>)}
         </Select>
         <Input type="number" min={0} value={km} onChange={(e) => setKm(+e.target.value)} placeholder="km/day" aria-label="km/day" />
         <Input type="number" step="0.01" min={0.5} max={9} value={psh} onChange={(e) => setPsh(+e.target.value)} placeholder="Peak sun hours" aria-label="Peak sun hours (kWh/m²/day)" />

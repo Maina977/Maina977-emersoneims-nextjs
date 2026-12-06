@@ -1,0 +1,29 @@
+{
+  "schedule": "2023 Schedule of Tariffs (in force 1 Apr 2023, Gazette Notice 3899 of 2023), still applied in EPRA's notice of 20 Nov 2026",
+  "bandRule": "The band is set by the customer's 3-month moving average consumption (kWh/month), not by one month's use.",
+  "energyRatesBasis": "As reported (The Star, 25 Mar 2023, on the 2023 Schedule of Tariffs); not verified against the gazette notice.",
+  "domestic": {
+    "DC1": { "name": "Domestic DC1 (0–30 kWh)", "energyKES": 12.22, "fixedKES": 0, "upTo": 30 },
+    "DC2": { "name": "Domestic DC2 (31–100 kWh)", "energyKES": 16.30, "fixedKES": 0, "upTo": 100 },
+    "DC3": { "name": "Domestic DC3 (over 100 kWh)", "energyKES": 20.97, "fixedKES": 0, "upTo": null }
+  },
+  "smallCommercial": {
+    "SC1": { "name": "Small commercial SC1 (0–30 kWh)", "energyKES": 12.22, "fixedKES": 0, "upTo": 30 },
+    "SC2": { "name": "Small commercial SC2 (31–100 kWh)", "energyKES": 16.40, "fixedKES": 0, "upTo": 100 },
+    "SC3": { "name": "Small commercial SC3 (over 100 kWh)", "energyKES": 20.18, "fixedKES": 0, "upTo": null }
+  },
+  "levies": {
+    "fuelEnergyCharge": 3.54,
+    "foreignExchange": 1.0031,
+    "wraLevy": 0.013606,
+    "inflationAdjustment": 0,
+    "epraLevy": 0.03,
+    "repLevyPct": 5,
+    "vat": 0.16
+  },
+  "leviesBasis": "Fuel energy cost 3.54, forex 1.0031 and WRA levy 0.013606 KES/kWh: EPRA notice of 20 Nov 2026 (as reported by kenyans.co.ke/news/129599); no inflation adjustment in that notice. REP levy 5 % of the energy charge, EPRA levy 0.03 KES/kWh.",
+  "vatBasis": "VAT 16 % on the energy charge, fuel cost charge and forex adjustment (Kenya Power bill guide, https://kplc.co.ke/knowyourbill); the inflation adjustment, when there is one, is treated like the forex adjustment (check your bill). No VAT on the REP, EPRA or WRA levies.",
+  "source": "2023 Schedule of Tariffs (Gazette Notice 3899 of 2023) energy charges as reported by The Star, 25 Mar 2023; pass-through charges from EPRA's notice of 20 Nov 2026 as reported; VAT base from Kenya Power's bill guide (kplc.co.ke/knowyourbill). Indicative; check your latest KPLC bill.",
+  "sourceCheckedOn": "2026-12-06",
+  "calculatorDefaultNote": "The solar calculators default to KES 25/kWh, deliberately below this estimate so savings are not overstated. For your own result, enter your bill total divided by the kWh on it."
+}

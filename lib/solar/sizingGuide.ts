@@ -67,6 +67,8 @@ export interface GuideExample {
   name: string; description: string; dailyKwh: number; peakKw: number;
   moduleW: number; autonomy: number;
   pvKwp: number; modules: number; arrayKwp: number;
+  /** Review 2026-12-06: the same load off-grid, sized on the cloudiest month (June 4.74). */
+  offGridPvKwp: number; offGridModules: number; offGridArrayKwp: number;
   batteryAh: number; batteryKwh: number;
   /** 48 V bank of 51.2 V-class 100 Ah LiFePO4 modules is NOT assumed: the bank is stated in Ah and kWh at 48 V. */
   bank100Ah: { parallel: number; bankKwh: number } | null;
@@ -80,14 +82,27 @@ export const EXAMPLE_DOD = 0.8;
 export const EXAMPLE_EFF = 0.95;
 export const EXAMPLE_V = 48;
 
+/**
+ * Review 2026-12-06: the examples are sized on the yearly average sun (5.82), so
+ * they are hybrids with the grid or a generator behind them: in cloudy months the
+ * grid or generator makes up the shortfall and the battery covers outages. An
+ * off-grid system with no backup is sized on the cloudiest month (June 4.74);
+ * each example also gives that array.
+ */
+export const EXAMPLE_SYSTEM_TYPE = 'Hybrid: solar and battery, backed by the grid or a generator';
+export const EXAMPLE_BASIS_NOTE = `Sized on Nairobi's yearly average sun (${NAIROBI_PSH} kWh/m²/day), so each design is a hybrid backed by the grid or a generator, which makes up the shortfall in cloudy months; the battery covers outages. Off-grid with no backup, size the array on the cloudiest month (June, ${NAIROBI_PSH_CLOUDIEST}): that figure is given for each example.`;
+
 export function guideExample(name: string, description: string, dailyKwh: number, peakKw: number, moduleW: number, autonomy: number, notes: string): GuideExample {
   const kwp = pvKwp(dailyKwh, NAIROBI_PSH);
   const modules = moduleCount(kwp, moduleW);
+  const offKwp = pvKwp(dailyKwh, NAIROBI_PSH_CLOUDIEST);
+  const offModules = moduleCount(offKwp, moduleW);
   const ah = batteryAh(dailyKwh, autonomy, EXAMPLE_DOD, EXAMPLE_V, EXAMPLE_EFF);
   const bank = batteryBank(ah, 100, 48, 48);
   return {
     name, description, dailyKwh, peakKw, moduleW, autonomy,
     pvKwp: kwp, modules, arrayKwp: (modules * moduleW) / 1000,
+    offGridPvKwp: offKwp, offGridModules: offModules, offGridArrayKwp: (offModules * moduleW) / 1000,
     batteryAh: ah, batteryKwh: (ah * EXAMPLE_V) / 1000,
     bank100Ah: bank ? { parallel: bank.parallel, bankKwh: bank.bankKwh } : null,
     deliveredDays: bank ? autonomyDays(bank.bankKwh, dailyKwh, EXAMPLE_DOD, EXAMPLE_EFF) : NaN,

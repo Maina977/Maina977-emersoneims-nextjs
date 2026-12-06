@@ -351,7 +351,7 @@ export default function ReportPage() {
         // 25 years with the cash flow's 0.5%/yr panel degradation.
         lifetimeMwh: Math.round(annualProduction * (a.panelDegradationPct > 0 ? (1 - Math.pow(1 - a.panelDegradationPct / 100, 25)) / (a.panelDegradationPct / 100) : 25) / 1000),
         // The calculator's CO2: diesel displaced (2.68 kg/L) or grid energy
-        // replaced (0.213 kg/kWh, Kenya's mostly renewable grid). A flat 0.82
+        // replaced (margin factor 0.478 kg/kWh, lib/solar/sizing.ts, review 2026-12-06). A flat 0.82
         // kg/kWh overstated it several times over (2026-10-18 tool audit).
         // 25 years with 0.5%/yr panel degradation, as lifetimeMwh (2026-10-30 audit).
         co2AvoidedTonnes: metrics.carbonOffsetKg > 0 ? Math.round((metrics.carbonOffsetKg * ((1 - Math.pow(0.995, 25)) / 0.005)) / 1000) : null,

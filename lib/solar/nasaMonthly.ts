@@ -9,7 +9,7 @@
  * negative is dropped. A month with fewer than MIN_DAYS valid days gives null
  * (no stand-in value).
  *
- * Hand check: Jan days 6.0, 6.2, ... see tests/regression/solar-nasa-monthly-2026-12-06.test.ts.
+ * Hand check: Jan days 6.0, 6.2, ... see tests/regression/solar-genius-fixes-2026-12-06.test.ts.
  */
 export const MIN_DAYS = 10;
 

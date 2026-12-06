@@ -104,13 +104,15 @@ describe('M16 3-phase imbalance (NEMA MG 1 definition)', () => {
 });
 
 describe('M16 EV charging with performance ratio', () => {
-  it('sedan 50 km: 9.0 kWh ÷ 0.9 = 10 kWh; × 0.7 ÷ (5.82 × 0.78) = 7 ÷ 4.5396 = 1.542 kWp', () => {
-    const r = sustain.evCharging({});
+  // Review 2026-12-06: the default vehicle is now an EPA (at-the-wall) row; these PR checks use an
+  // entered battery-side 0.180 kWh/km so the arithmetic is unchanged.
+  it('0.180 kWh/km (battery) × 50 km: 9.0 kWh ÷ 0.9 = 10 kWh; × 0.7 ÷ (5.82 × 0.78) = 7 ÷ 4.5396 = 1.542 kWp', () => {
+    const r = sustain.evCharging({ efficiencyKwhPerKm: 0.18 });
     expect(r.dailyKwhAtPlug).toBe(10);
     expect(r.additionalSolarKwpRecommended).toBeCloseTo(1.54, 2);
   });
   it('at 4.5 PSH: 7 ÷ (4.5 × 0.78 = 3.51) = 1.994 kWp (old 1.556 was 22 % short)', () => {
-    const r = sustain.evCharging({ peakSunHours: 4.5 });
+    const r = sustain.evCharging({ efficiencyKwhPerKm: 0.18, peakSunHours: 4.5 });
     expect(r.additionalSolarKwpRecommended).toBeCloseTo(1.99, 2);
     expect(1 - 7 / 4.5 / (7 / 3.51)).toBeCloseTo(0.22, 2);
   });
@@ -123,9 +125,9 @@ describe('M16 EV charging with performance ratio', () => {
   it('runner vehicle options all exist in the engine table', () => {
     const ui = read('components/solar-modules/crc/components/AdvancedFeaturesDashboard.tsx');
     const block = ui.slice(ui.indexOf('const EvChargingRunner'), ui.indexOf('const DieselVsSolarRunner'));
-    const opts = [...block.matchAll(/option value="([a-z_]+)"/g)].map((m) => m[1]);
+    const opts = [...block.matchAll(/option value="([a-z0-9_]+)"/g)].map((m) => m[1]);
     expect(opts.length).toBe(8);
-    for (const o of opts) expect(sustain.EV_EFFICIENCY_KWH_PER_KM.vehicles[o]).toBeGreaterThan(0);
+    for (const o of opts) expect(sustain.EV_EFFICIENCY_KWH_PER_KM.vehicles[o].kwhPerKm).toBeGreaterThan(0);
   });
 });
 
@@ -244,9 +246,10 @@ describe('C12 / M16 withdrawals and minor items', () => {
   it('KPLC tariff and Kenya grid factor carry their checked status', () => {
     const fin = require('../../lib/solar-genius/server/financial.js');
     const bill = fin.kplcMonthlyBill(200, 'DC2');
-    expect(bill.source).toMatch(/2023 tariff review/);
-    expect(bill.source).toMatch(/not confirmed/);
-    expect(sustain.carbonFootprint({ annualKwh: 1000 }).factorNote).toMatch(/not published/);
+    // Review 2026-12-06: 2023 Schedule of Tariffs + EPRA 20 Nov 2026 pass-throughs; Ember/OWID average.
+    expect(bill.source).toMatch(/Gazette Notice 3899 of 2023/);
+    expect(bill.totalLabel).toBe('indicative; check your latest KPLC bill');
+    expect(sustain.carbonFootprint({ annualKwh: 1000 }).factorNote).toMatch(/Ember/);
   });
   it('Repair: every guided fix opens with the isolate-first step; weekly roof cleaning is gone', () => {
     const src = read('components/solar-modules/crc/src/pages/RepairMaintenancePage.tsx');
