@@ -27,7 +27,9 @@ describe('/api/payments/initiate is retired', () => {
 
 describe('spare-parts quick filter', () => {
   it('the "4+ Stars" button is rendered only when real ratings exist', () => {
-    const src = fs.readFileSync(path.join(process.cwd(), 'app', 'generators', 'spare-parts', 'page.tsx'), 'utf8');
+    // The catalogue moved out of the route file on 2026-12-06 (the page is now a server page with the catalogue
+    // below it); the quick filter lives in the client catalogue component.
+    const src = fs.readFileSync(path.join(process.cwd(), 'components', 'generators', 'spare-parts', 'SparePartsCatalogClient.tsx'), 'utf8');
     const i = src.indexOf('4+ Stars');
     expect(i).toBeGreaterThan(-1);
     const before = src.slice(Math.max(0, i - 600), i);
