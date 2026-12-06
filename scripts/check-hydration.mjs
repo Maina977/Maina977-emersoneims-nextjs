@@ -64,7 +64,12 @@ const RISKS = [
 ];
 
 const isComment = (l) => /^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l);
-const isDead = (rel) => /(^|\/)building(\/|$)|^_archive\//.test(rel);
+// WITHDRAWN: unmounted components kept on disk (never-delete rule) and imported by nothing.
+// GeneratorSalesBooster: the invented "Hot Generator Deals" widget, unmounted from /generators
+// 2026-12-06 (site truth audit batch 11). It was ssr:false while mounted; with no importer left it
+// fell out of the clientOnly set and was reported as server-rendered (gate rc-c01948f3).
+const WITHDRAWN = new Set(['components/generators/GeneratorSalesBooster.tsx']);
+const isDead = (rel) => WITHDRAWN.has(rel) || /(^|\/)building(\/|$)|^_archive\//.test(rel);
 
 /*
  * ENFORCED SCOPE.
