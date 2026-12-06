@@ -83,7 +83,7 @@ const OptimizedImage = dynamic(() => import('@/components/media/OptimizedImage')
 const GeneratorSizingCalculator = dynamic(() => import('@/components/calculators/GeneratorSizingCalculator'), { ssr: false });
 
 // SALES BOOSTING COMPONENTS - MAXIMIZE CONVERSIONS
-const GeneratorSalesBooster = dynamic(() => import('@/components/generators/GeneratorSalesBooster'), { ssr: false });
+// GeneratorSalesBooster is no longer mounted (site truth audit 2026-12-06, batch 11; see the sizing section).
 /*
  * SERVER-RENDERED ON PURPOSE — do not add `ssr: false` back.
  *
@@ -2370,23 +2370,24 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════════════
-          💰 SALES BOOSTERS - MAXIMIZE GENERATOR CONVERSIONS
-          Flash deals, pricing, social proof, financing options
-      ════════════════════════════════════════════════════════════════════ */}
+      {/* Site truth audit 2026-12-06 (batch 11): the "Hot Generator Deals" widget (GeneratorSalesBooster) is no
+          longer mounted. Every element of it was invented: "sale" prices for new Cummins, Perkins and FG Wilson sets
+          (we sell VOLTKA new), "only N units left" stock counts, a countdown that reset every 24 hours, pop-ups saying
+          named hotels, a mall and a university had "just purchased" a generator, free delivery and installation, and
+          "30% deposit, 12 months, 0% interest" financing. The component file is kept, unused. The sizing calculator
+          that shared the section stays. */}
       <section id="deals" className="py-20 bg-gradient-to-br from-black via-red-900/10 to-black">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-12">
             <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-red-400 via-amber-400 to-red-400 bg-clip-text text-transparent">
-              Hot Generator Deals
+              Size Your Generator
             </h2>
             <p className="text-xl text-white/70">
-              Sized to your measured load, with a 2-year warranty on new sets
+              Sized to your measured load, with a 2-year warranty on every set we sell, new or used
             </p>
           </div>
           <LazyOnVisible minHeight="min-h-[600px]" rootMargin="800px">
-            <div className="grid lg:grid-cols-2 gap-8">
-              <GeneratorSalesBooster />
+            <div className="max-w-3xl mx-auto">
               <SizingCalculatorNew />
             </div>
           </LazyOnVisible>

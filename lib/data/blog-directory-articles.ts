@@ -62,7 +62,7 @@ export const DIRECTORY_ARTICLES: readonly DirectoryArticle[] = [
     slug: 'ups-vs-generator-which-is-right',
     title: 'UPS vs Generator: Which Backup Power Is Right for You?',
     excerpt:
-      'Cost, runtime and use case compared. When a UPS is enough, when you need a generator, and when the answer is both.',
+      'Break time, runtime and use case compared, how the UPS and generator work together through the transfer switch, and how to size UPS runtime.',
     date: '2026-07-24',
     readTime: '7 min read',
     category: 'Buying Guide',
@@ -71,7 +71,7 @@ export const DIRECTORY_ARTICLES: readonly DirectoryArticle[] = [
     slug: 'solar-generator-hybrid-integration',
     title: 'Solar + Generator Hybrid Integration: Best of Both Worlds',
     excerpt:
-      'How hybrid solar, generator and battery systems work together, when they pay for themselves, and what they cost in Kenya.',
+      'How hybrid solar, generator and battery systems work together near the equator, battery chemistry, roof area, and how to judge whether a hybrid pays for your site.',
     date: '2026-07-24',
     readTime: '10 min read',
     category: 'Solar',
@@ -80,7 +80,7 @@ export const DIRECTORY_ARTICLES: readonly DirectoryArticle[] = [
     slug: 'maintenance-contracts-roi',
     title: 'Generator Maintenance Contracts: Real ROI Analysis',
     excerpt:
-      'Preventive maintenance against emergency repair, with the cost analysis and payback periods behind why contracts save money.',
+      'How to work out whether a maintenance contract pays: the expected cost of failure, your downtime cost, and the NFPA 110 exercise schedule.',
     date: '2026-07-24',
     readTime: '7 min read',
     category: 'Maintenance',
@@ -98,7 +98,7 @@ export const DIRECTORY_ARTICLES: readonly DirectoryArticle[] = [
     slug: 'motor-rewinding-repair-vs-replace',
     title: 'Motor Rewinding: When to Repair vs Replace',
     excerpt:
-      'An electric motor has failed. A decision framework and cost analysis for choosing between a rewind and a new motor.',
+      'An electric motor has failed. The checks that decide rewind or replace, how rewinding affects efficiency, and a worked energy-cost comparison.',
     date: '2026-07-24',
     readTime: '5 min read',
     category: 'Electrical',
@@ -116,7 +116,7 @@ export const DIRECTORY_ARTICLES: readonly DirectoryArticle[] = [
     slug: 'electrical-load-management',
     title: 'Electrical Load Management: Lower Your Bills',
     excerpt:
-      'Load scheduling, demand factor and peak shaving — how smart load management takes 15–25% off an electricity bill.',
+      'Which KPLC bills have a demand charge, how to cut peak kVA with load scheduling and power-factor correction, and how to work out the saving.',
     date: '2026-07-24',
     readTime: '5 min read',
     category: 'Cost Savings',
@@ -134,7 +134,7 @@ export const DIRECTORY_ARTICLES: readonly DirectoryArticle[] = [
     slug: 'borehole-drilling-avoid-dry-holes',
     title: 'Borehole Drilling: How to Avoid Dry Holes in Kenya',
     excerpt:
-      'Site selection, aquifer mapping, drilling success rates by county and yield prediction — how to avoid paying for a dry hole.',
+      'Why boreholes come up dry, what a hydrogeological survey can and cannot tell you, the WRA steps, and what really controls yield.',
     date: '2026-07-24',
     readTime: '9 min read',
     category: 'Water',
@@ -143,7 +143,7 @@ export const DIRECTORY_ARTICLES: readonly DirectoryArticle[] = [
     slug: 'water-pump-maintenance-5-checks',
     title: 'Water Pump Maintenance: 5 Critical Checks',
     excerpt:
-      'A borehole pump checklist: the monthly checks, the seasonal care, and the signs that mean you should call a technician.',
+      'Five checks for submersible and surface pumps: water level, current, flow and pressure, insulation resistance, and controls.',
     date: '2026-07-24',
     readTime: '5 min read',
     category: 'Water',
@@ -152,7 +152,7 @@ export const DIRECTORY_ARTICLES: readonly DirectoryArticle[] = [
     slug: 'incinerator-systems-waste-management',
     title: 'Medical Incinerator Systems: Waste Management Solutions',
     excerpt:
-      'Incinerators for hospitals and clinics: disposal compliance, maintenance and the environmental standards that apply.',
+      'Medical incinerators: two-chamber combustion, the 850°C / 2-second reference, ash handling, NEMA licensing and maintenance.',
     date: '2026-07-24',
     readTime: '6 min read',
     category: 'Healthcare',
@@ -161,7 +161,7 @@ export const DIRECTORY_ARTICLES: readonly DirectoryArticle[] = [
     slug: 'grid-reliability-africa',
     title: 'Grid Reliability Across Africa: The Hidden Cost of Downtime',
     excerpt:
-      'Published data on sub-Saharan grid reliability, what unplanned outages actually cost a business, and where backup power pays.',
+      'What the World Bank Enterprise Survey says about outages for Kenyan firms, how to cost your own downtime, and how to choose backup from it.',
     date: '2026-07-24',
     readTime: '10 min read',
     category: 'Infrastructure',

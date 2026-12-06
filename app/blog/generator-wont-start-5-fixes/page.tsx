@@ -3,6 +3,10 @@ import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 import SafetyChecksWithdrawnNotice from '@/components/safety/SafetyChecksWithdrawnNotice';
 
+// Site truth audit 2026-12-06 (batch 10): removed "80% of start failures", battery and solenoid prices, hand-cranking
+// and "no smell = empty tank" checks, "diagnose in 30-60 minutes" and the 10-minute unloaded monthly run; the
+// compression explanation now describes compression ignition.
+
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
   // on the root layout reading headers() — that call forced the whole site
@@ -23,7 +27,7 @@ export default function GeneratorWontStartBlogPage() {
             </Link>
           </div>
           <h1 className="text-5xl font-bold mb-4">Why Your Generator Won't Start: 5 Common Causes & Quick Fixes</h1>
-          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Read time: 6 minutes</p>
+          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Updated: December 6, 2026 | Read time: 6 minutes</p>
         </header>
 
         <div className="prose prose-invert max-w-none space-y-6 text-gray-300">
@@ -32,7 +36,7 @@ export default function GeneratorWontStartBlogPage() {
           </p>
 
           <p>
-            Generator won't start. It's the worst timing—always when you need it most. But here's the good news: 80% of generator start failures have simple causes you can check yourself in 10 minutes.
+            Generator won't start. It's the worst timing—always when you need it most. The good news: many start failures have simple causes you can check yourself before calling anyone.
           </p>
 
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Cause #1: Dead or Weak Battery (Most Common)</h2>
@@ -42,7 +46,7 @@ export default function GeneratorWontStartBlogPage() {
           </p>
 
           <p className="mt-3">
-            <strong>Why it happens:</strong> Batteries discharge over time (even when not used). Cold weather drains them faster. Corroded battery terminals block current flow.
+            <strong>Why it happens:</strong> Batteries self-discharge when not used, a failed charger lets them run down, and lead-acid batteries lose capacity with age and heat. Corroded terminals block current flow.
           </p>
 
           <p className="mt-3">
@@ -50,7 +54,7 @@ export default function GeneratorWontStartBlogPage() {
           </p>
           <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
             <li>Look at battery terminals (should be shiny, not white/blue corrosion)</li>
-            <li>Try hand-cranking if available (manual backup start)</li>
+            <li>Check the battery charger is on and charging (most sets have one built in)</li>
             <li>Listen for clicks when you try to start (click = weak battery)</li>
           </ul>
 
@@ -61,7 +65,7 @@ export default function GeneratorWontStartBlogPage() {
             <li>Clean battery terminals with baking soda + water (remove corrosion)</li>
             <li>Tighten battery connections</li>
             <li>Charge battery (12V charger, 4-8 hours)</li>
-            <li>If battery won't hold charge → replace it (KES 8K-15K for quality battery)</li>
+            <li>If the battery won't hold charge → replace it with one of the rating on the engine data plate</li>
           </ul>
 
           <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-4 my-6">
@@ -85,7 +89,7 @@ export default function GeneratorWontStartBlogPage() {
           </p>
           <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
             <li>Open fuel cap and look inside (is there actually fuel?)</li>
-            <li>Smell the fuel fill opening (no smell = empty tank)</li>
+            <li>Check the day tank and that any valve between the main and day tank is open</li>
           </ul>
 
           {/* Content-safety withdrawal 2026-11-25: the leak check followed by a
@@ -122,7 +126,7 @@ export default function GeneratorWontStartBlogPage() {
           <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
             <li>Check electrical connection to solenoid (is it loose?)</li>
             <li>Clean solenoid terminals</li>
-            <li>If solenoid still won't click → it's failed, needs replacement (KES 3K-8K)</li>
+            <li>If the solenoid gets voltage but still won't operate → it has failed and needs replacement</li>
           </ul>
 
           {/* Content-safety withdrawal 2026-11-25: spark-plug section (unsourced
@@ -136,15 +140,15 @@ export default function GeneratorWontStartBlogPage() {
           </p>
 
           <p className="mt-3">
-            <strong>Why it happens:</strong> Compression is the force pushing fuel/air mixture into the cylinder. Low compression = fuel won't ignite. Caused by worn piston rings, valve leaks, or bent valves.
+            <strong>Why it happens:</strong> A diesel engine has no spark: compressing the air heats it enough to ignite the injected fuel. If the rings, valves or head gasket leak, the air does not get hot enough and the fuel will not fire, especially on a cold engine.
           </p>
 
           <p className="mt-3">
             <strong>Quick check:</strong>
           </p>
           <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
-            <li>Manual hand-crank (should feel resistance)</li>
-            <li>If it spins freely with no resistance → compression is gone</li>
+            <li>Listen to the cranking: an uneven rhythm or unusually fast, free cranking can point to low compression</li>
+            <li>Heavy white smoke while cranking (unburnt fuel) can point the same way</li>
           </ul>
 
           <p className="mt-3">
@@ -167,13 +171,13 @@ export default function GeneratorWontStartBlogPage() {
           <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
             <li>Engine compression is low (need professional test)</li>
             <li>Controller module failed (electrical diagnosis needed)</li>
-            <li>Fuel pump failed (internal engine part)</li>
+            <li>Fuel lift pump or injection pump fault</li>
             <li>Multiple systems failing at once (full system check)</li>
           </ul>
 
           <div className="bg-cyan-900/20 border border-cyan-500/30 rounded-lg p-6 mt-8">
             <p className="text-cyan-300 mb-4">
-              <strong>Emergency generator won't start?</strong> We diagnose in 30-60 minutes and repair same-day if possible.
+              <strong>Emergency generator won't start?</strong> Our engineers are on call 24/7; the repair cost and turnaround are confirmed with you before work starts.
             </p>
             <a href="tel:+254768860665" className="inline-block px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-lg transition-all">
               Call Emergency Service: +254 768 860 665
@@ -188,12 +192,12 @@ export default function GeneratorWontStartBlogPage() {
           <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
             <li><strong>Weekly fuel check:</strong> Keep tank at least 3/4 full</li>
             <li><strong>Monthly battery charge:</strong> Use maintenance charger</li>
-            <li><strong>Monthly dry run:</strong> Start generator monthly for 10 minutes (even if no power outage)</li>
+            <li><strong>Monthly run on load:</strong> NFPA 110 asks for at least 30 minutes a month at 30% or more of nameplate kW; short unloaded runs cause wet-stacking</li>
             <li><strong>Annual service:</strong> Professional maintenance catches issues early</li>
           </ul>
 
           <p className="mt-3">
-            Generators are like cars—neglect them, they'll fail when you need them most. Maintain them, they'll start reliably every time.
+            Generators that are maintained and exercised on load are far more likely to start when the mains fails.
           </p>
         </div>
         <ArticleServiceLinks keys={['generator-repairs', 'spare-parts']} />

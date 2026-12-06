@@ -2,13 +2,20 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
+// Site truth audit 2026-12-06 (batch 10): rewritten. Removed: invented price bands (rewind KES 200-400K, new
+// KES 500K-1.5M), "rewinding is 50% the cost", "reliability after 90-95%", "saves 10-15% energy", fixed timelines
+// ("3-7 days"; owner: turnaround is confirmed before work starts, never a fixed number of days) and a "long-term
+// cost" table whose energy figure was about five times too low (15 kW for 6,000 h is about 100,000 kWh of input,
+// not KES 450K a year). Corrected: "bearings seized -> don't rewind" (bearings are replaced as part of a rewind).
+// The worked example below uses the site's sourced KPLC SC3 rate (KES 29.73/kWh, see the solar ROI article).
+
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/motor-rewinding-repair-vs-replace' },
   title: 'Motor Rewinding: When to Repair vs Replace',
-  description: 'Electric motor failure? Rewind repair vs new motor. Cost analysis and decision framework for different scenarios.',
+  description: 'Rewind or replace a failed electric motor? The checks that decide it, how rewinding affects efficiency, and a worked energy-cost comparison you can repeat with your own nameplates.',
 };
 
 export default function MotorRewindingBlogPage() {
@@ -20,136 +27,81 @@ export default function MotorRewindingBlogPage() {
             ← Back to Blog
           </Link>
           <h1 className="text-5xl font-bold mb-4">Motor Rewinding: When to Repair vs Replace</h1>
-          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Read time: 5 minutes</p>
+          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Updated: December 6, 2026 | Read time: 6 minutes</p>
         </header>
 
         <div className="prose prose-invert max-w-none space-y-6 text-gray-300">
           <p className="text-lg leading-relaxed">
-            Electric motor burns out. You call a technician. He tells you two options: rewind it (KES 200-400K) or replace it (KES 500-1.5M). Which is right?
+            When a motor burns out, the choice is to rewind it or replace it. The answer depends on what failed, the condition
+            of the core and mechanical parts, how long a replacement takes to arrive, and how many hours a year the motor runs.
           </p>
 
-          <p>
-            The answer depends on motor age, failure cause, and criticality. Here's the decision framework.
-          </p>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">What a Proper Rewind Involves</h2>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Rewinding (Repair)</h2>
-
-          <p>
-            <strong>Cost:</strong> KES 200-400K depending on motor size (5-30 kW)
-          </p>
-
-          <p className="mt-3">
-            <strong>Process:</strong> Strip old windings. Inspect core for damage. Install new copper windings. Test performance.
-          </p>
-
-          <p className="mt-3">
-            <strong>Timeline:</strong> 3-7 days
-          </p>
-
-          <p className="mt-3">
-            <strong>Reliability after:</strong> 90-95% (new windings, but core may be aged)
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">New Motor</h2>
-
-          <p>
-            <strong>Cost:</strong> KES 500-1.5M depending on power and efficiency class
-          </p>
-
-          <p className="mt-3">
-            <strong>Advantage:</strong> Latest efficiency standards (saves 10-15% energy vs 15-year-old motors)
-          </p>
-
-          <p className="mt-3">
-            <strong>Timeline:</strong> 1-2 days delivery + 1 day installation
-          </p>
-
-          <p className="mt-3">
-            <strong>Warranty:</strong> 1-3 years factory warranty
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Decision Framework</h2>
-
-          <div className="bg-slate-800/50 border border-indigo-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-indigo-400 mb-4">REWIND IF:</p>
-            <ul className="space-y-2 text-sm list-disc list-inside">
-              <li>Motor is less than 10 years old</li>
-              <li>Failure was electrical (winding burn-out) only</li>
-              <li>Core shows no heat damage</li>
-              <li>Budget is tight (rewinding is 50% the cost)</li>
-              <li>Motor will be retired in 3-5 years anyway</li>
-            </ul>
-          </div>
-
-          <div className="bg-slate-800/50 border border-indigo-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-indigo-400 mb-4">REPLACE IF:</p>
-            <ul className="space-y-2 text-sm list-disc list-inside">
-              <li>Motor is 15+ years old</li>
-              <li>Core or bearing damage exists (not just windings)</li>
-              <li>Motor is mission-critical (downtime = high cost)</li>
-              <li>Efficiency upgrade saves money over time</li>
-              <li>You need warranty protection</li>
-              <li>Multiple failures in past 5 years</li>
-            </ul>
-          </div>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Real Examples</h2>
-
-          <p>
-            <strong>Scenario 1: Water pump motor (7 years old, winding failure)</strong>
-          </p>
-          <p className="text-sm mt-2">
-            Rewind cost: KES 250K. New motor cost: KES 800K. Downtime: 5 days rewind, 2 days replace.
-          </p>
-          <p className="text-sm mt-2">
-            <strong>Decision: REWIND</strong> — Motor has 8+ years of life left. Winding failure is rewindable. Save KES 550K.
-          </p>
-
-          <p className="mt-4">
-            <strong>Scenario 2: CNC Machine spindle motor (18 years old, recurring failures)</strong>
-          </p>
-          <p className="text-sm mt-2">
-            Previous repairs: 3 in past 6 years. Cost so far: KES 600K. Rewind cost: KES 350K. New motor: KES 1.2M.
-          </p>
-          <p className="text-sm mt-2">
-            <strong>Decision: REPLACE</strong> — Motor is age-end-of-life. Repeated failures suggest bearing/core aging. New motor has warranty. Stop recurring repairs.
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Long-Term Cost Analysis</h2>
-
-          <div className="bg-slate-800/50 border border-indigo-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-indigo-400 mb-4">Scenario: 15 kW Motor Operating 6,000 hours/year</p>
-
-            <p className="font-bold text-gray-300 mt-4 mb-2">Keep Rewinding Old Motor:</p>
-            <div className="space-y-1 text-sm ml-4">
-              <div className="flex justify-between"><span>Rewind cost:</span><span>KES 300K</span></div>
-              <div className="flex justify-between"><span>Annual energy cost (old efficiency):</span><span>KES 450K</span></div>
-              <div className="flex justify-between"><span>5-year total:</span><span className="text-indigo-400">KES 2.55M</span></div>
-            </div>
-
-            <p className="font-bold text-gray-300 mt-4 mb-2">Replace with New Motor:</p>
-            <div className="space-y-1 text-sm ml-4">
-              <div className="flex justify-between"><span>New motor cost:</span><span>KES 1M</span></div>
-              <div className="flex justify-between"><span>Annual energy cost (modern, 15% efficient):</span><span>KES 382K</span></div>
-              <div className="flex justify-between"><span>5-year total:</span><span className="text-indigo-400">KES 2.9M</span></div>
-            </div>
-
-            <p className="text-sm text-gray-400 mt-3">Close race. With newer motor lasting 15+ years, 10-year cost heavily favors replacement.</p>
-          </div>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Red Flags: Don't Rewind</h2>
-
-          <ul className="list-disc list-inside space-y-2 mt-3 ml-2 text-sm">
-            <li>Motor shows burn marks on core (heat damage beyond windings)</li>
-            <li>Bearings are seized or grinding</li>
-            <li>Shaft is bent or damaged</li>
-            <li>Multiple failures in 24 months (aging)</li>
-            <li>Cost of downtime exceeds replacement cost</li>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li>Record the original winding data (turns, wire size, connection, pitch) before stripping.</li>
+            <li>Strip the old winding without overheating the core: excessive burn-off temperature damages the lamination insulation and raises core losses.</li>
+            <li>Test the core (core-loss test) and inspect the shaft, bearing housings and rotor.</li>
+            <li>Rewind to the original data with copper of the same or larger section, then varnish and cure.</li>
+            <li>Replace the bearings, then test: insulation resistance, winding resistance balance, surge test where available, and a no-load run with current and vibration recorded.</li>
           </ul>
+
+          <p className="mt-3">
+            Research by EASA and AEMT on rewound motors found that a rewind done to good practice keeps the motor&apos;s
+            original efficiency, while poor practice, especially overheating the core during stripping, lowers it. Ask how
+            the old winding is removed and for the test results.
+          </p>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Rewind When</h2>
+
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li>The failure is in the winding and the core tests sound</li>
+            <li>The motor is large or special (flange, shaft, frame or voltage not stocked locally), so a replacement would take long to arrive</li>
+            <li>The motor runs few hours a year, so an efficiency gain would save little</li>
+          </ul>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Replace When</h2>
+
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li>The core is damaged (hot spots, fused laminations) or the frame, shaft or rotor is damaged beyond economic repair</li>
+            <li>A standard replacement is readily available and costs little more than the rewind</li>
+            <li>The motor runs long hours and a higher-efficiency motor pays back (see the worked example)</li>
+            <li>It has failed repeatedly; find the cause first (overload, single-phasing, voltage imbalance, contamination, poor cooling), or the new motor will fail too</li>
+          </ul>
+
+          <p className="mt-3">
+            Seized or noisy bearings alone are not a reason to replace: bearings are changed as part of any rewind or
+            overhaul. A bent shaft or worn bearing housings may be repairable; it depends on the cost against a new motor.
+          </p>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Worked Example: Is a More Efficient Motor Worth It?</h2>
+
+          <div className="bg-slate-800/50 border border-indigo-500/20 rounded-lg p-6 my-6 text-sm space-y-1">
+            <p className="font-bold text-indigo-400 mb-2">15 kW motor at full load, 6,000 hours a year (inputs are examples)</p>
+            <div className="flex justify-between"><span>Input power at 90.0% efficiency: 15 ÷ 0.900</span><span>16.667 kW</span></div>
+            <div className="flex justify-between"><span>Input power at 91.5% efficiency: 15 ÷ 0.915</span><span>16.393 kW</span></div>
+            <div className="flex justify-between"><span>Difference × 6,000 h</span><span>0.273 kW × 6,000 = 1,640 kWh/year</span></div>
+            <div className="flex justify-between font-bold border-t border-slate-600 pt-2 mt-2"><span>Value at KES 29.73/kWh</span><span>about KES 48,700/year</span></div>
+            <p className="mt-2 text-gray-400">
+              For scale, the same motor draws about 100,000 kWh a year (16.667 kW × 6,000 h), roughly KES 2.97M of
+              electricity, so the purchase price of the motor is small beside its running cost. Take both efficiencies from
+              the nameplates or data sheets (IEC 60034-30-1 efficiency classes), and use your own tariff and hours. A motor
+              that runs 500 hours a year would save only about KES 4,100 a year on the same figures.
+            </p>
+          </div>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Downtime Decides Many Cases</h2>
+
+          <p>
+            If the motor stops production, the time to get it running again can outweigh everything else. Keep a record of
+            each critical motor&apos;s frame, rating, mounting and shaft so you know whether a replacement is available
+            locally, and consider holding a spare for motors you cannot do without.
+          </p>
 
           <div className="bg-indigo-900/20 border border-indigo-500/30 rounded-lg p-6 mt-8">
             <p className="text-indigo-300 mb-4">
-              <strong>Need help deciding?</strong> We inspect your motor and recommend repair vs replace based on damage, age, and operating cost.
+              <strong>Need help deciding?</strong> We test the motor and give you the repair cost and turnaround before any
+              work starts; rewinding carries a 6-month warranty.
             </p>
             <Link href="/contact?type=motor-assessment" className="inline-block px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition-all">
               Get Motor Assessment

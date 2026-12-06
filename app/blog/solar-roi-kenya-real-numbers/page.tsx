@@ -2,13 +2,21 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
+// Site truth audit 2026-12-06 (batch 10): rewritten. The earlier "real numbers" were not derived from anything and
+// contradicted each other: a "5 kWh/day" office (about 150 kWh a month) shown with a KES 15-25K bill and a KES 1M
+// system; system-cost and payback bands; "KPLC raises rates 5-8% a year"; inverter/battery replacement prices;
+// "dust reduces efficiency 15-25%"; a 10-15 year "useful life" for panels with 25-year warranties. The rewrite
+// gives the yield and payback method with a worked example. The tariff is the one SolarGenius uses
+// (lib/solar-genius/kplc-tariff-2023.json): SC3 energy 20.18 + fuel 3.54 + forex 1.0031 + WRA 0.013606 + EPRA 0.03
+// + REP 5% of energy + VAT 16% on energy, fuel and forex = KES 29.73 per kWh.
+
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/solar-roi-kenya-real-numbers' },
   title: 'Solar ROI in Kenya: Real Numbers, Not Hype',
-  description: 'Honest solar ROI analysis for Kenya. Transparent costs, realistic savings, payback periods. Based on actual installation data.',
+  description: 'How to work out solar payback in Kenya: yield from sun hours, the value of a kWh on your KPLC bill, self-use versus export, and the costs over the system life. Worked example included.',
 };
 
 export default function SolarROIBlogPage() {
@@ -22,138 +30,93 @@ export default function SolarROIBlogPage() {
             </Link>
           </div>
           <h1 className="text-5xl font-bold mb-4">Solar ROI in Kenya: Real Numbers, Not Hype</h1>
-          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Read time: 8 minutes</p>
+          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Updated: December 6, 2026 | Read time: 8 minutes</p>
         </header>
 
         <div className="prose prose-invert max-w-none space-y-6 text-gray-300">
           <p className="text-lg leading-relaxed">
-            Everyone wants to talk about solar energy in Kenya. "Switch to solar," they say, "and save money forever." But what's the real number? What actually happens to your electricity bill? Let's look at honest data, not marketing hype.
+            Solar payback is arithmetic: how many kWh the system produces, what each kWh is worth on your bill, and what the
+            system costs over its life. Generic payback figures hide all three, so this article shows the calculation.
           </p>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">The Numbers Everyone Should Know</h2>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Step 1: What the System Produces</h2>
 
-          <div className="bg-slate-800/50 border border-emerald-500/20 rounded-lg p-6 my-6">
-            <h3 className="text-emerald-400 font-bold mb-4">Small Office (5 kWh/day)</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between"><span>System Cost:</span><span className="text-emerald-400">KES 800K-1.2M</span></div>
-              <div className="flex justify-between"><span>Monthly Electricity Bill (before):</span><span>KES 15K-25K</span></div>
-              <div className="flex justify-between"><span>Monthly Bill (after, grid-tied):</span><span className="text-emerald-400">KES 2K-5K</span></div>
-              <div className="flex justify-between"><span>Monthly Savings:</span><span className="text-emerald-400">KES 10K-20K</span></div>
-              <div className="border-t border-slate-600 pt-2 mt-2 flex justify-between font-bold">
-                <span>Payback Period:</span><span className="text-emerald-400">48-60 months (4-5 years)</span>
-              </div>
-            </div>
+          <div className="bg-slate-800/50 border border-emerald-500/20 rounded-lg p-6 my-6 text-sm">
+            <p className="font-mono text-emerald-300 mb-3">kWh per year = kWp × peak sun hours × 365 × performance ratio</p>
+            <p>
+              Peak sun hours (PSH) are the daily solar energy in kWh/m² at your location; SolarGenius reads them from NASA
+              data for your coordinates. The performance ratio (PR) covers heat, dust, cable and inverter losses; 0.75–0.80
+              is a common design value for a clean, well-installed system.
+            </p>
           </div>
 
-          <div className="bg-slate-800/50 border border-emerald-500/20 rounded-lg p-6 my-6">
-            <h3 className="text-emerald-400 font-bold mb-4">Medium Factory (30 kWh/day)</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between"><span>System Cost:</span><span className="text-emerald-400">KES 4-6M</span></div>
-              <div className="flex justify-between"><span>Monthly Bill (before):</span><span>KES 80K-150K</span></div>
-              <div className="flex justify-between"><span>Monthly Bill (after):</span><span className="text-emerald-400">KES 15K-30K</span></div>
-              <div className="flex justify-between"><span>Monthly Savings:</span><span className="text-emerald-400">KES 50K-120K</span></div>
-              <div className="border-t border-slate-600 pt-2 mt-2 flex justify-between font-bold">
-                <span>Payback Period:</span><span className="text-emerald-400">36-50 months (3-4 years)</span>
-              </div>
-            </div>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Step 2: What Each kWh Is Worth</h2>
+
+          <p>
+            A kWh you do not buy from KPLC saves the full price on your bill at your band, including the pass-through charges.
+            For a small commercial customer in the top band (SC3, over 100 kWh a month) that is:
+          </p>
+
+          <div className="bg-slate-800/50 border border-emerald-500/20 rounded-lg p-6 my-6 text-sm space-y-1">
+            <div className="flex justify-between"><span>Energy charge (2023 Schedule of Tariffs, as reported)</span><span>20.18</span></div>
+            <div className="flex justify-between"><span>Fuel energy cost (EPRA, 20 Nov 2026)</span><span>3.54</span></div>
+            <div className="flex justify-between"><span>Forex adjustment</span><span>1.0031</span></div>
+            <div className="flex justify-between"><span>REP levy (5% of energy) + WRA + EPRA levies</span><span>1.009 + 0.0136 + 0.03</span></div>
+            <div className="flex justify-between"><span>VAT 16% on energy, fuel and forex</span><span>3.956</span></div>
+            <div className="flex justify-between font-bold border-t border-slate-600 pt-2 mt-2"><span>Total per kWh (KES)</span><span>29.73</span></div>
+            <p className="mt-2 text-gray-400">Pass-through charges change monthly; use the figures on your latest bill.</p>
           </div>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">What Changes Your ROI</h2>
-
-          <h3 className="text-xl font-bold text-emerald-400 mt-6 mb-3">1. Your Current Electricity Bill</h3>
           <p>
-            Higher bills = faster payback. If you're paying KES 200K/month, solar makes sense faster than someone paying KES 30K/month. Simple math: more savings = quicker ROI.
+            Solar you <strong>use on site</strong> earns this full value. Solar you <strong>export</strong> is credited only
+            under a net-metering agreement (Energy (Net-Metering) Regulations, 2024), on the terms of the regulations and the
+            tariff, so a system sized to your daytime use usually pays back faster than one sized to export.
           </p>
 
-          <h3 className="text-xl font-bold text-emerald-400 mt-6 mb-3">2. System Type (Grid-Tied vs Hybrid)</h3>
-          <p>
-            <strong>Grid-tied (cheapest):</strong> KES 800K-1.2M for 5kW system. No battery. Feed excess to grid. Payback: 4-5 years. Problem: no backup during outages.
-          </p>
-          <p className="mt-3">
-            <strong>Hybrid (recommended):</strong> KES 1.5-2.5M for 5kW + 10kWh battery. Solar + grid + backup. Payback: 5-7 years. Benefit: power during blackouts.
-          </p>
-          <p className="mt-3">
-            <strong>Off-grid (expensive):</strong> KES 3-5M for 5kW + 50kWh battery. Total independence. Payback: 7-10 years. Only makes sense in remote areas without grid connection.
-          </p>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Step 3: Worked Example</h2>
 
-          <h3 className="text-xl font-bold text-emerald-400 mt-6 mb-3">3. Electricity Rate Increases</h3>
-          <p>
-            Kenya Power raises rates ~5-8% per year. Your solar investment locks in savings today. In 10 years, as grid rates climb, your savings grow while solar cost stays fixed.
-          </p>
+          <div className="bg-slate-800/50 border border-emerald-500/20 rounded-lg p-6 my-6 text-sm space-y-1">
+            <p className="font-bold text-emerald-400 mb-2">3 kWp grid-tied system, all output used on site (inputs are examples)</p>
+            <div className="flex justify-between"><span>Yield: 3 × 5.0 PSH × 365 × 0.78</span><span>4,270 kWh/year</span></div>
+            <div className="flex justify-between"><span>Value: 4,270 × KES 29.73</span><span>KES 126,970/year</span></div>
+            <div className="flex justify-between"><span>Simple payback = installed cost ÷ yearly value</span><span>e.g. KES 500,000 ÷ 126,970 = 3.9 years</span></div>
+            <p className="mt-2 text-gray-400">
+              KES 500,000 is an example input, not our price; your installed cost is quoted for your roof and equipment.
+              If only 70% of the output is used on site and the rest is not credited, the yearly value falls to KES 88,880
+              and the payback rises to 5.6 years.
+            </p>
+          </div>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Hidden Costs Nobody Mentions</h2>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Step 4: Costs Over the Life of the System</h2>
 
-          <ul className="space-y-3 ml-4">
-            <li className="flex gap-3">
-              <span className="text-emerald-400 flex-shrink-0">•</span>
-              <span><strong>Inverter replacement (10-15 years):</strong> KES 300K-800K. Plan for this.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-emerald-400 flex-shrink-0">•</span>
-              <span><strong>Battery replacement (5-10 years, if hybrid):</strong> KES 500K-2M. Budget accordingly.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-emerald-400 flex-shrink-0">•</span>
-              <span><strong>Panel cleaning & maintenance:</strong> KES 5K-20K/year. Dust reduces efficiency 15-25%.</span>
-            </li>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>Panels:</strong> performance warranties of 25 years or more are common (typically 80% or more of rated output at 25 years); check the data sheet.</li>
+            <li><strong>Inverter:</strong> usually has a shorter warranty than the panels; plan for at least one replacement over the panel life.</li>
+            <li><strong>Batteries (if any):</strong> life depends on chemistry, depth of discharge and temperature; compare on cost per kWh delivered over the rated cycles, and budget for replacement.</li>
+            <li><strong>Cleaning and inspection:</strong> dust losses depend on the site and rainfall; monitor output and clean when it drops.</li>
           </ul>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">10-Year Financial Picture</h2>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Grid-Tied, Hybrid or Off-Grid?</h2>
 
-          <div className="bg-slate-800/50 border border-emerald-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-emerald-400 mb-4">5kW System Example (Small Office)</p>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between"><span>Initial investment:</span><span>KES 1M</span></div>
-              <div className="flex justify-between"><span>Maintenance (10 years):</span><span>KES 100K</span></div>
-              <div className="flex justify-between"><span>Total cost:</span><span>KES 1.1M</span></div>
-              <div className="border-t border-slate-600 pt-2 mt-2"></div>
-              <div className="flex justify-between text-emerald-400"><span>Savings (10 years):</span><span>KES 1.5-2.5M</span></div>
-              <div className="flex justify-between font-bold text-emerald-400"><span>Net gain:</span><span>KES 400K-1.4M</span></div>
-            </div>
-          </div>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">The Honest Truth</h2>
-
-          <p>
-            Solar makes financial sense for most Kenyan businesses. But it's not "free electricity." It's an investment with a 4-7 year payback and 10-15 year useful life. After that, you save money for years.
-          </p>
-
-          <p className="mt-3">
-            Best use case: Companies paying KES 50K+ per month on electricity. Payback in 3-5 years. Clear ROI.
-          </p>
-
-          <p className="mt-3">
-            Worse use case: Small shops paying KES 10K/month. ROI takes 8-10 years. Works, but slow.
-          </p>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>Grid-tied:</strong> lowest cost per kWh saved; most grid-tied inverters shut down in a power cut, so there is no backup.</li>
+            <li><strong>Hybrid (with battery):</strong> gives backup and can shift solar to the evening, but the battery adds cost and has a shorter life, so payback is longer.</li>
+            <li><strong>Off-grid:</strong> sized for the worst weather with no grid to fall back on; justified mainly where there is no grid or a connection would cost more.</li>
+          </ul>
 
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">What We Recommend</h2>
 
-          <ol className="space-y-3 ml-4">
-            <li className="flex gap-3">
-              <span className="text-emerald-400 flex-shrink-0">1.</span>
-              <span>Audit your actual electricity usage (get last 12 months of bills)</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-emerald-400 flex-shrink-0">2.</span>
-              <span>Get a site assessment (roof condition, shading, orientation)</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-emerald-400 flex-shrink-0">3.</span>
-              <span>Calculate your specific ROI (not generic numbers)</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-emerald-400 flex-shrink-0">4.</span>
-              <span>Choose system type based on budget and backup power needs</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="text-emerald-400 flex-shrink-0">5.</span>
-              <span>Plan for inverter/battery replacement costs in budget</span>
-            </li>
+          <ol className="list-decimal list-inside space-y-2 mt-3 ml-2">
+            <li>Collect 12 months of bills and note your band and the share of use in daylight.</li>
+            <li>Check the roof: area, condition, shade and structure.</li>
+            <li>Run the yield and payback for your site in SolarGenius, then ask for a written quotation.</li>
+            <li>Budget for the inverter and any battery replacement over the system life.</li>
           </ol>
 
           <div className="bg-emerald-900/20 border border-emerald-500/30 rounded-lg p-6 mt-8">
             <p className="text-emerald-300 mb-4">
-              <strong>Want your specific solar ROI?</strong> We analyze your actual bills and building conditions to give you honest numbers—not estimates.
+              <strong>Want your own solar payback?</strong> SolarGenius Pro works it out from your location and bill; our
+              quotation then fixes the installed cost.
             </p>
             <Link href="/solar-genius-pro" className="inline-block px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition-all">
               Try Solar Genius Pro

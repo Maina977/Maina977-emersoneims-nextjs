@@ -269,4 +269,99 @@ describe('site truth audit 2026-12-06', () => {
     expect(inc).toMatch(/850°C for at least 2 seconds/);
     expect(inc).toMatch(/2010\/75\/EU/);
   });
+
+  it('batch 10: standalone blog posts carry no invented figures and their worked numbers are correct', () => {
+    const b = (slug: string) => visible(read(`app/blog/${slug}/page.tsx`));
+    const noKes = /KES ?\d+(\.\d+)?[KM]? ?[-–] ?\d/; // price bands; computed single figures are allowed
+    expect(b('maintenance-contracts-roi')).not.toMatch(/Spark plug|KES 1\.2M|18-24 months|KES 30-50K/);
+    expect(60000 + 6 * 40000).toBe(300000);
+    expect(b('solar-generator-hybrid-integration')).not.toMatch(/South-facing preferred|Lithium Phosphate \(Better\)|5-Year Savings|60-80 sqm/);
+    expect(10000 / 210).toBeCloseTo(47.6, 1);
+    const roi = b('solar-roi-kenya-real-numbers');
+    expect(roi).not.toMatch(/5-8% per year|15-25%|48-60 months/);
+    const rate = 20.18 + 3.54 + 1.0031 + 0.013606 + 0.03 + 0.05 * 20.18 + 0.16 * (20.18 + 3.54 + 1.0031);
+    expect(rate).toBeCloseTo(29.73, 2);
+    expect(3 * 5.0 * 365 * 0.78).toBeCloseTo(4270.5, 1);
+    expect(roi).toMatch(/29\.73/);
+    const motor = b('motor-rewinding-repair-vs-replace');
+    expect(motor).not.toMatch(/3-7 days|KES 450K|Bearings are seized/);
+    expect((15 / 0.9 - 15 / 0.915) * 6000).toBeCloseTo(1639, 0);
+    expect(b('ups-vs-generator-which-is-right')).not.toMatch(/80-90 dB|UPS stops discharging|Zero patient risk/);
+    expect(4.8 * 0.92 / 3).toBeCloseTo(1.47, 2);
+    const elm = b('electrical-load-management');
+    expect(elm).not.toMatch(/15-minute power draw|25% lower bill|75% less energy/);
+    expect(80 * (Math.tan(Math.acos(0.8)) - Math.tan(Math.acos(0.95)))).toBeCloseTo(33.7, 1);
+    const hvac = b('hvac-sizing-kenya-climate');
+    expect(hvac).not.toMatch(/150-300 watts|1 ton per 80 sqm|35-40°C/);
+    expect(3000 + 2000 + 300 + 600 + 960 + 400 + 1.2 * 0.08 * 1006 * 6 + 440).toBeCloseTo(8279, 0);
+    expect(b('grid-reliability-africa')).not.toMatch(/Infrastructure Report|ICASA|65-75%|Free Facility Assessment|href="#"/);
+    expect((180 + 68) / 1001).toBeCloseTo(0.248, 3);
+    expect(b('three-phase-power-explained')).not.toMatch(/one power wire|57 kW max|KES 1\.2-1\.5 per watt/);
+    expect(Math.sqrt(3) * 415 * 63).toBeCloseTo(45285, -1);
+    expect(b('water-pump-maintenance-5-checks')).not.toMatch(/prevent 80%|KES 200K|1\.5-3\.5 bar/);
+    expect(b('high-voltage-systems-industrial-power')).not.toMatch(/5-15% energy|reliability is absolute|zero downtime|66kV, 132kV/);
+    expect((11000 / 415) ** 2).toBeCloseTo(702.6, 1);
+    expect(b('generator-wont-start-5-fixes')).not.toMatch(/80% of generator start failures|30-60 minutes|for 10 minutes|hand-crank/);
+    expect(b('generator-roi')).not.toMatch(/6-18 months|KES 500K - 5M/);
+    for (const slug of ['maintenance-contracts-roi', 'solar-generator-hybrid-integration', 'motor-rewinding-repair-vs-replace',
+      'ups-vs-generator-which-is-right', 'electrical-load-management', 'three-phase-power-explained', 'water-pump-maintenance-5-checks',
+      'high-voltage-systems-industrial-power', 'generator-roi']) {
+      expect(b(slug)).not.toMatch(noKes);
+    }
+    const ex = read('lib/data/blog-directory-articles.ts');
+    expect(ex).not.toMatch(/15–25% off|success rates by county|what they cost in Kenya|sub-Saharan grid reliability/);
+  });
+
+  it('batch 10: gallery shows no result metrics or unverifiable approvals on named projects', () => {
+    const g = visible(read('app/gallery/page.tsx'));
+    expect(g).not.toMatch(/100% Reliability|30% Cost Reduction|95% Downtime Reduction|KSh 1\.8M|70% Bill Reduction|reducing electricity bills by 70%|80% Energy Savings|10-Year Warranty|EPA Compliant|KPLC Approved|Welding Certified|5-Year Contract|Same-Day Dispatch|500-Hour Intervals/);
+  });
+
+  it('batch 11: data-driven blog articles carry no invented prices, stats or contradictory engineering', () => {
+    const src = read('lib/data/blog-articles.ts');
+    const art = (slug: string) => {
+      const a = src.indexOf(`    id: '${slug}',`);
+      expect(a).toBeGreaterThan(-1);
+      const z = src.indexOf('\n  },', a + 10); // end of this article object, before the next one's audit comment
+      return src.slice(a, z === -1 ? undefined : z);
+    };
+    expect(art('generator-maintenance-tips-kenya')).not.toMatch(/4-8 power outages|20,000\+ hours|Maintenance Packages|KES 50,000-200,000/);
+    expect(art('generator-cost-saving-strategies')).not.toMatch(/40%|708,000|12-16/);
+    const buy = art('generator-buying-guide-kenya');
+    expect(buy).not.toMatch(/2,100,000|1,400,000|20-40% above|5-10% discount|5-15% typical|910,000|100,000 to several million|showroom in Nairobi|Cash transactions only|certified refurbished/);
+    expect(buy).toMatch(/2-year warranty on every generator we sell, new or used/);
+    expect(675 + (1200 - 200)).toBe(1675);
+    expect((1675 * 1.25) / 1000 / 0.8).toBeCloseTo(2.6, 1);
+    const safety = art('generator-safety-tips-kenya');
+    expect(safety).not.toMatch(/Over 100 Kenyans|family of four|dozens of Kenyans|2\.4m|Class C for electrical|criminal charges|KEBS standards/);
+    expect(safety).toMatch(/Kisii County/);
+    expect(art('generator-fire-safety-prevention')).not.toMatch(/\(Class C\)|2kg minimum|every 5 years|1\.5m clearance|5\+ minutes/);
+    const solar = art('solar-energy-solutions-kenya');
+    expect(solar).not.toMatch(/KES 750,000|350,000-500,000|15-20% in recent|Zero VAT|Tier-1 panel|20-30% reduction| 150 \| 24 \| 3\.6/);
+    expect((2.75 * 1.3) / 5).toBeCloseTo(0.72, 2);
+    expect(1.6 / 0.8 / 0.9).toBeCloseTo(2.2, 1);
+    expect(art('weather-impact-generators-kenya-counties')).not.toMatch(/~20%|~24%|~80kVA|compensation kit|winter-grade|150-200 hours/);
+    expect(art('diesel-generator-best-practices')).not.toMatch(/50-80%|Total, Shell, Rubis|20,000-30,000|3-4 years|3-5 minutes/);
+    const roi = art('generator-roi-analysis-kenya');
+    expect(roi).not.toMatch(/6-18 months|4-8 outages|3-5% of purchase|2\.25 years|1\.7 years|Free consultation/);
+    expect(0.273 * 12 + 0.033 * 16).toBeCloseTo(3.804, 3);
+    expect(3.804 * 100 * 170).toBeCloseTo(64668, 0);
+    expect(art('solar-installation-tips-kenya')).not.toMatch(/ERC license|5-10% discount|5-15% typically|30-40% deposit/);
+    expect(art('generator-procurement-kenya')).not.toMatch(/KES 700-900K|10-20% potential|40-60% cost|45-50%|25% import duty|Authorized Local Dealers/);
+    expect(art('generator-servicing-cost-kenya')).not.toMatch(/KES \d|match or beat|2-3x longer|15,000-20,000 Hours/);
+    const kwh = art('true-cost-per-kwh-kenya');
+    expect(kwh).not.toMatch(/8-15|40-55|40-70%|3-5 years|nearly twice/);
+    expect((0.273 * 60 + 0.033 * 80) * 170 / 60).toBeCloseTo(53.9, 1);
+    expect((0.273 * 20 + 0.033 * 80) / 20 / ((0.273 * 64 + 0.033 * 80) / 64)).toBeCloseTo(1.29, 2);
+    expect(art('power-factor-correction-kenya')).not.toMatch(/within 12 months|within a year|0\.7-0\.8/);
+    expect(200 * (Math.tan(Math.acos(0.75)) - Math.tan(Math.acos(0.95)))).toBeCloseTo(110.6, 0);
+    expect(art('hv-intake-upgrade-kenya')).toMatch(/132kV, 220kV and 400kV/);
+  });
+
+  it('batch 11: /generators no longer mounts the invented "Hot Generator Deals" widget; sizing counts surge once', () => {
+    const g = visible(read('app/generators/GeneratorsPageClient.tsx'));
+    expect(g).not.toMatch(/<GeneratorSalesBooster|Hot Generator Deals|import\('@\/components\/generators\/GeneratorSalesBooster'\)/);
+    const calc = read('components/generators/GeneratorSizingCalculator.tsx');
+    expect(calc).toMatch(/appliance\.watts \* Math\.max\(appliance\.startupMultiplier - 1, 0\)/);
+  });
 });

@@ -2,13 +2,20 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
+// Site truth audit 2026-12-06 (batch 10): rewritten. The earlier "Real Numbers" were invented and inconsistent (a
+// 3-year table of KES 1.2M vs KES 1.08M, then "KES 600K/year" for the same contract; downtime losses of KES 50K-2M
+// by sector; "break even within 18-24 months"; monthly service at "KES 30-50K"). It also listed "spark plug
+// inspection" for a diesel generator (diesels have no spark plugs) and called a starter motor a KES 500K "major
+// failure". The rewrite gives the method, a worked example whose inputs are labelled as the reader's own, and the
+// NFPA 110 exercise schedule as the published reference.
+
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/maintenance-contracts-roi' },
   title: 'Generator Maintenance Contracts: Real ROI Analysis',
-  description: 'Why maintenance contracts save money. Preventive maintenance vs emergency repairs. Cost analysis and payback periods.',
+  description: 'How to work out whether a generator maintenance contract pays: expected cost of failure, downtime cost, what a proper service covers, and the NFPA 110 exercise schedule.',
 };
 
 export default function MaintenanceContractsROIBlogPage() {
@@ -22,191 +29,102 @@ export default function MaintenanceContractsROIBlogPage() {
             </Link>
           </div>
           <h1 className="text-5xl font-bold mb-4">Generator Maintenance Contracts: Real ROI Analysis</h1>
-          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Read time: 7 minutes</p>
+          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Updated: December 6, 2026 | Read time: 7 minutes</p>
         </header>
 
         <div className="prose prose-invert max-w-none space-y-6 text-gray-300">
           <p className="text-lg leading-relaxed">
-            Your generator fails. Power is out. Business stops. Customers frustrated. Then you call a technician. He says: "I need parts. Can't come until tomorrow." That outage costs you more than a year of maintenance contracts.
+            A standby generator is only worth having if it starts and carries the load when the mains fails. Whether a
+            maintenance contract pays depends on what a failure would cost you, so this article shows how to work it out
+            with your own figures instead of quoting generic savings.
           </p>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">The Method: Expected Cost of Failure</h2>
 
           <p>
-            Maintenance contracts prevent this. But most facilities skip them because they "cost too much." Let's do the math.
+            Compare the yearly cost of the contract with the yearly cost you expect without it:
           </p>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">The Two Approaches</h2>
+          <div className="bg-slate-800/50 border border-green-500/20 rounded-lg p-6 my-6 text-sm">
+            <p className="font-mono text-green-300 mb-3">
+              Expected yearly cost without a contract = failures per year × (repair cost + downtime hours × cost per hour)
+            </p>
+            <p>
+              A contract pays if it costs less than the reduction it brings in that figure, plus the ad-hoc servicing you would
+              have paid for anyway. The two inputs that decide it are your <strong>cost per hour of downtime</strong> and how
+              many failures-on-demand regular servicing prevents for your set.
+            </p>
+          </div>
 
-          <p>
-            <strong>Approach A: Reactive Maintenance</strong>
-          </p>
-          <p className="text-sm mt-2">
-            Run generator until it breaks. Call technician. Wait for parts. Pay emergency fees. Deal with downtime losses.
-          </p>
-
-          <p className="mt-4">
-            <strong>Approach B: Preventive Maintenance</strong>
-          </p>
-          <p className="text-sm mt-2">
-            Service generator monthly. Replace parts before failure. Prevent emergencies. Predictable cost.
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Cost Comparison (Real Numbers)</h2>
-
-          <div className="bg-slate-800/50 border border-green-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-green-400 mb-4">20 kVA Generator, 3-Year Period</p>
-
-            <p className="font-bold text-gray-300 mt-6 mb-3">REACTIVE (No Maintenance Contract)</p>
-            <div className="space-y-2 text-sm ml-4">
-              <div className="flex justify-between"><span>Year 1: No issues</span><span>KES 0</span></div>
-              <div className="flex justify-between"><span>Year 2: Minor repair (fuel system)</span><span>KES 150K</span></div>
-              <div className="flex justify-between"><span>Year 2: Emergency call (extra fee)</span><span>KES 50K</span></div>
-              <div className="flex justify-between"><span>Year 3: Major failure (starter motor)</span><span>KES 500K</span></div>
-              <div className="flex justify-between"><span>Year 3: Downtime cost (est. 12 hours)</span><span>KES 500K</span></div>
-              <div className="border-t border-slate-600 pt-2 mt-2 flex justify-between font-bold">
-                <span>Total:</span><span className="text-red-400">KES 1.2M</span>
-              </div>
+          <div className="bg-slate-800/50 border border-green-500/20 rounded-lg p-6 my-6 text-sm">
+            <p className="font-bold text-green-400 mb-3">Worked example (replace every input with your own)</p>
+            <div className="space-y-1">
+              <div className="flex justify-between"><span>Your downtime cost (input)</span><span>KES 40,000 per hour</span></div>
+              <div className="flex justify-between"><span>Outage length when the set fails (input)</span><span>6 hours</span></div>
+              <div className="flex justify-between"><span>Call-out and repair per failure (input)</span><span>KES 60,000</span></div>
+              <div className="flex justify-between"><span>Cost of one failure: 60,000 + 6 × 40,000</span><span>KES 300,000</span></div>
+              <div className="flex justify-between"><span>Failures avoided per year (input)</span><span>1</span></div>
+              <div className="flex justify-between font-bold border-t border-slate-600 pt-2 mt-2"><span>Value of the contract per year</span><span>KES 300,000</span></div>
             </div>
-
-            <p className="font-bold text-gray-300 mt-6 mb-3">PREVENTIVE (Maintenance Contract)</p>
-            <div className="space-y-2 text-sm ml-4">
-              <div className="flex justify-between"><span>Year 1: Monthly service (12 × KES 30K)</span><span>KES 360K</span></div>
-              <div className="flex justify-between"><span>Year 2: Monthly service</span><span>KES 360K</span></div>
-              <div className="flex justify-between"><span>Year 2: Parts replacement (battery)</span><span>KES 100K (included)</span></div>
-              <div className="flex justify-between"><span>Year 3: Monthly service</span><span>KES 360K</span></div>
-              <div className="border-t border-slate-600 pt-2 mt-2 flex justify-between font-bold">
-                <span>Total:</span><span className="text-green-400">KES 1.08M</span>
-              </div>
-            </div>
+            <p className="mt-3">
+              If the contract (less the servicing you would buy anyway) costs less than this, it pays. With a downtime cost
+              of KES 4,000 an hour instead, one avoided failure is worth KES 84,000, and the answer may change. The inputs are
+              illustrations, not our prices; your contract price is quoted for your set and site.
+            </p>
           </div>
 
-          <p className="mt-4 font-bold text-green-400">
-            Preventive approach saves KES 120K over 3 years. PLUS zero downtime emergencies.
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">The Real Savings: Downtime Prevention</h2>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Why Standby Sets Fail When Needed</h2>
 
           <p>
-            Above analysis ignores biggest cost: <strong>business downtime</strong>.
+            Most standby failures are not dramatic engine breakdowns. They are a flat or sulphated starting battery, fuel
+            contaminated with water or microbial growth, a clogged fuel filter, low coolant, a controller left in the wrong
+            mode, or an automatic transfer switch that has not been tested. Each is cheap to find on a routine visit and
+            expensive to find during an outage.
           </p>
 
-          <div className="bg-slate-800/50 border border-green-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-green-400 mb-4">Downtime Impact Examples</p>
-
-            <p className="font-bold text-gray-300 mb-2">Hospital (8-hour power outage):</p>
-            <p className="text-sm ml-4">Surgical suite down. Lost surgeries = KES 500K-1M lost revenue. Zero acceptable.</p>
-
-            <p className="font-bold text-gray-300 mb-2 mt-4">Manufacturing (4-hour outage):</p>
-            <p className="text-sm ml-4">Production line stops. Lost output = KES 200-400K. Plus overtime restart costs = KES 100K.</p>
-
-            <p className="font-bold text-gray-300 mb-2 mt-4">Retail (3-hour outage):</p>
-            <p className="text-sm ml-4">Stores close. Lost sales = KES 50-150K. Customer frustration = future lost sales.</p>
-
-            <p className="font-bold text-gray-300 mb-2 mt-4">Data center (6-hour outage):</p>
-            <p className="text-sm ml-4">Customers see site down. Lost trust = KES 500K+ in future business.</p>
-          </div>
-
-          <p className="mt-4">
-            <strong>Most facilities lose more in ONE downtime event than they pay for 2+ years of maintenance.</strong>
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">What Maintenance Contracts Include</h2>
-
-          <div className="bg-slate-800/50 border border-green-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-green-400 mb-4">Typical Monthly Service (KES 30-50K)</p>
-            <ul className="space-y-2 text-sm list-disc list-inside">
-              <li>Oil and filter change</li>
-              <li>Fuel system inspection</li>
-              <li>Battery check and cleaning</li>
-              <li>Coolant level/quality verification</li>
-              <li>Start test (verify it starts reliably)</li>
-              <li>30-minute operational run</li>
-              <li>Documentation/log update</li>
-              <li>Priority scheduling (get service before non-contract customers)</li>
-            </ul>
-          </div>
-
-          <div className="bg-slate-800/50 border border-green-500/20 rounded-lg p-6 my-6">
-            <p className="font-bold text-green-400 mb-4">Quarterly Deep Service (KES 100-200K, included)</p>
-            <ul className="space-y-2 text-sm list-disc list-inside">
-              <li>Spark plug inspection/replacement</li>
-              <li>Air filter cleaning/replacement</li>
-              <li>Fuel injector cleaning</li>
-              <li>Generator output test under load</li>
-              <li>Wiring/connection inspection</li>
-            </ul>
-          </div>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Real-World Scenario</h2>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">A Published Reference Schedule</h2>
 
           <p>
-            <strong>Hospital with 50 kVA Backup Generator</strong>
+            NFPA 110 (Standard for Emergency and Standby Power Systems), widely used for hospitals and other critical
+            sites, requires a weekly inspection and a monthly exercise of diesel sets under load for at least 30 minutes, at
+            no less than 30% of the nameplate kW rating or at a load that reaches the manufacturer&apos;s recommended exhaust
+            temperature. Sets that run unloaded for long periods suffer wet-stacking. Service intervals for oil, filters and
+            coolant come from the engine maker&apos;s manual and depend on hours run.
           </p>
 
-          <p className="mt-3 font-bold">Without Maintenance Contract:</p>
-          <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
-            <li>Year 1: No service. Generator works fine.</li>
-            <li>Year 2: Grid fails for 6 hours. Generator starts... then shuts down after 20 minutes (fuel line clogged, nobody noticed because no maintenance).</li>
-            <li>Surgeries cancelled. Emergency diversion to other hospitals. Lost revenue: KES 2M+. Reputation damage: ongoing.</li>
-            <li>Emergency technician called (premium fee). Fuel system repair: KES 400K.</li>
-            <li>Total cost: KES 2.4M+ from one incident</li>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">What a Proper Service Covers</h2>
+
+          <ul className="list-disc list-inside space-y-1 mt-2 ml-2 text-sm">
+            <li>Oil, oil filter, fuel filters and air filter at the maker&apos;s intervals</li>
+            <li>Fuel: drain water from the separator, check tank condition, sample if stored long</li>
+            <li>Starting batteries: voltage, electrolyte or condition test, terminals, charger output</li>
+            <li>Cooling: coolant level and strength, hoses, belts, radiator cleanliness</li>
+            <li>Controller: alarms, settings and the event log</li>
+            <li>Transfer switch: a real changeover test, and back</li>
+            <li>A run under load with voltage, frequency and temperatures recorded</li>
+            <li>A written report with readings and anything needing attention, priced before work is done</li>
           </ul>
 
-          <p className="mt-4 font-bold">With Maintenance Contract:</p>
-          <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
-            <li>Year 1: Monthly service (KES 600K/year). Technician catches and cleans fuel line during routine check.</li>
-            <li>Year 2: Grid fails for 6 hours. Generator starts instantly and runs flawlessly for entire duration.</li>
-            <li>All surgeries completed on schedule. Zero downtime.</li>
-            <li>Total cost: KES 600K/year (preventive)</li>
-            <li>Result: KES 2.4M+ saved by spending KES 600K on maintenance</li>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">When a Contract Clearly Makes Sense</h2>
+
+          <ul className="list-disc list-inside space-y-1 mt-2 ml-2 text-sm">
+            <li>Downtime is costly or unsafe: hospitals, data rooms, cold chains, continuous production</li>
+            <li>The set runs rarely, so faults stay hidden until an outage</li>
+            <li>Nobody on site is trained to do the weekly checks</li>
           </ul>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">When Maintenance Contracts Make Sense</h2>
-
-          <p>
-            <strong>ESSENTIAL (Non-negotiable):</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
-            <li>Hospitals, medical clinics, critical care</li>
-            <li>Data centers, server rooms</li>
-            <li>Banks, financial institutions</li>
-            <li>Manufacturing with continuous production</li>
-            <li>Any business where downtime = major losses</li>
-          </ul>
-
-          <p className="mt-4">
-            <strong>RECOMMENDED:</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
-            <li>Retail stores, restaurants</li>
-            <li>Offices with customer-facing operations</li>
-            <li>Facilities with large generators (30+ kVA)</li>
-          </ul>
-
-          <p className="mt-4">
-            <strong>OPTIONAL:</strong>
-          </p>
-          <ul className="list-disc list-inside space-y-2 mt-2 ml-2">
-            <li>Small offices with minimal customer impact</li>
-            <li>Backup power for home office</li>
-            <li>Rural facilities with rare outages</li>
-          </ul>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">ROI Calculation</h2>
-
-          <p>
-            Most facilities break even on maintenance contracts within 18-24 months by avoiding one emergency repair.
-          </p>
 
           <p className="mt-3">
-            <strong>Example:</strong> Maintenance contract = KES 35K/month = KES 420K/year. One emergency generator repair = KES 300-500K. One prevented downtime = KES 500K-2M+. ROI is immediate.
+            Where outages are rare and the downtime cost is low, scheduled servicing on call may be enough. Run the numbers
+            above either way.
           </p>
 
           <div className="bg-green-900/20 border border-green-500/30 rounded-lg p-6 mt-8">
             <p className="text-green-300 mb-4">
-              <strong>Your generator deserves maintenance.</strong> Monthly service prevents failures, extends equipment life, and protects your business. Don't wait for emergency.
+              <strong>Want a maintenance plan for your generator?</strong> We quote the scope and price in writing for your set
+              and site; repairs and services carry a 6-month warranty.
             </p>
             <Link href="/contact?type=maintenance" className="inline-block px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-all">
-              Start Maintenance Contract
+              Ask About a Maintenance Contract
             </Link>
           </div>
         </div>

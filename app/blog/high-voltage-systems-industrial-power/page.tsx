@@ -2,6 +2,10 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
+// Site truth audit 2026-12-06 (batch 10): prices (transformer KES 2-5M, switchgear KES 1.5-3M, relays KES 0.5-1.5M,
+// MV generators KES 15-30M), "saves 5-15% energy", "30-40 year lifespan", "reliability is absolute" and "zero
+// downtime" removed; transmission voltages corrected (132/220/400 kV); losses worked from I squared R.
+
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
   // on the root layout reading headers() — that call forced the whole site
@@ -20,31 +24,31 @@ export default function HighVoltageBlogPage() {
             ← Back to Blog
           </Link>
           <h1 className="text-5xl font-bold mb-4">High-Voltage Systems: Industrial Power Solutions</h1>
-          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Read time: 6 minutes</p>
+          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Updated: December 6, 2026 | Read time: 6 minutes</p>
         </header>
 
         <div className="prose prose-invert max-w-none space-y-6 text-gray-300">
           <p className="text-lg leading-relaxed">
-            Large facilities don't connect to grid at 400V like offices. They connect at 11,000V (11kV) or higher. High-voltage power is efficient, safe (when properly maintained), and necessary for industrial operations. Here's what every facility manager should know.
+            Offices and small businesses take their supply at 415/240 V. Large facilities often take it at 11 kV or 33 kV and run their own transformer. High-voltage supply carries large power efficiently, but it is unforgiving: it needs proper protection, maintenance and trained people. Here's what every facility manager should know.
           </p>
 
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Power Transmission Hierarchy</h2>
 
           <div className="bg-slate-800/50 border border-pink-500/20 rounded-lg p-6 my-6 text-sm space-y-2">
-            <p><strong>Grid:</strong> 66kV, 132kV (transmission)</p>
+            <p><strong>Transmission:</strong> 132 kV, 220 kV and 400 kV (66 kV on some older lines)</p>
             <p><strong>Substations:</strong> Step down to 11kV/33kV (distribution)</p>
             <p><strong>Large Industries:</strong> Receive 11kV or 33kV directly</p>
-            <p><strong>Transformer:</strong> Steps down to 400V for equipment use</p>
+            <p><strong>Transformer:</strong> Steps down to 415/240 V for equipment use</p>
           </div>
 
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Why High-Voltage?</h2>
 
           <p>
-            <strong>1. Efficiency:</strong> 11kV transmission loses less power than 400V over distance. For large facilities, saves 5-15% energy vs low-voltage.
+            <strong>1. Efficiency:</strong> For the same power, the current at 11 kV is 11,000 ÷ 415 = 26.5 times smaller than at 415 V. Cable losses go with the square of the current (I²R), so in the same conductor they are about 700 times smaller.
           </p>
 
           <p className="mt-3">
-            <strong>2. Capacity:</strong> Delivers massive power (5-50 MW+) in single connection. Low-voltage would need multiple parallel connections.
+            <strong>2. Capacity:</strong> One medium-voltage connection can carry power that would need many parallel low-voltage cables.
           </p>
 
           <p className="mt-3">
@@ -57,21 +61,21 @@ export default function HighVoltageBlogPage() {
             <strong>Oil-Immersed Transformer (Most Common)</strong>
           </p>
           <p className="text-sm mt-2">
-            Converts 11kV to 400V. Cost: KES 2-5M depending on capacity (500 kVA - 2 MVA typical). Lifespan: 30-40 years with maintenance.
+            Converts 11 kV or 33 kV to 415 V. Its life depends mainly on how hot its insulation runs (load and cooling) and on keeping the oil dry and clean.
           </p>
 
           <p className="mt-4">
             <strong>Switchgear Cabinet</strong>
           </p>
           <p className="text-sm mt-2">
-            Controls high-voltage distribution. Cost: KES 1.5-3M. Contains circuit breakers, isolators, protective relays.
+            Controls high-voltage distribution. Contains circuit breakers, isolators, earthing switches and protective relays.
           </p>
 
           <p className="mt-4">
             <strong>Protection Relay System</strong>
           </p>
           <p className="text-sm mt-2">
-            Monitors high-voltage supply. Auto-shuts down if fault detected. Prevents equipment damage. Cost: KES 500K-1.5M.
+            Measures current and voltage and trips the breaker on overcurrent, earth faults and other abnormal conditions, limiting damage and danger.
           </p>
 
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Maintenance Requirements</h2>
@@ -126,11 +130,11 @@ export default function HighVoltageBlogPage() {
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Integration with Backup Power</h2>
 
           <p>
-            For mission-critical facilities, high-voltage systems often include backup generators at high-voltage level (5-10 MVA units). Cost is high (KES 15-30M+) but reliability is absolute.
+            Large critical sites sometimes generate at medium voltage, or step generator output up through a transformer, so backup can feed the main switchgear. More often, low-voltage generators back up the essential boards.
           </p>
 
           <p className="mt-3">
-            <strong>Example:</strong> Hospital or data center with redundant high-voltage connections + backup generator = zero downtime.
+            <strong>Example:</strong> A hospital or data centre with two independent supplies plus generators and UPS reduces the risk of losing power; it never removes it, which is why testing and maintenance matter.
           </p>
 
           <div className="bg-pink-900/20 border border-pink-500/30 rounded-lg p-6 mt-8">

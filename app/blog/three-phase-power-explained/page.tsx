@@ -2,13 +2,19 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
+// Site truth audit 2026-12-06 (batch 10): rewritten. Corrected: "single-phase = one power wire" (phase and neutral),
+// the garbled "1.73x more power at the same voltage; 400 V three-phase = 100 kW, single-phase = 57 kW" (worked
+// properly below), "three-phase generators cost the same but you need larger capacity". Removed unsourced figures:
+// "6-15 kW typical home", "50-500 kW", "KES 1.2-1.5 vs 2-3 per watt", a 30 kW cost table with "40-50% savings",
+// conversion prices and "3-8 weeks". Voltage: Kenya Power specifications give 415/240 V, 50 Hz (one lists 415/230 V).
+
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/three-phase-power-explained' },
   title: 'Three-Phase Power Explained for Business Owners',
-  description: 'What is three-phase power? Single-phase vs three-phase. Why industrial facilities need it. Kenya power standards.',
+  description: 'What three-phase power is, how much more it delivers than single-phase (worked out), why motors need it, Kenya supply voltages, converting single to three-phase, and generator sizing.',
 };
 
 export default function ThreePhasePowerBlogPage() {
@@ -20,127 +26,63 @@ export default function ThreePhasePowerBlogPage() {
             ← Back to Blog
           </Link>
           <h1 className="text-5xl font-bold mb-4">Three-Phase Power Explained for Business Owners</h1>
-          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Read time: 6 minutes</p>
+          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Updated: December 6, 2026 | Read time: 6 minutes</p>
         </header>
 
         <div className="prose prose-invert max-w-none space-y-6 text-gray-300">
           <p className="text-lg leading-relaxed">
-            Your facility needs industrial power. Supplier says "you need three-phase." What does that mean? Why not regular power? Why does it cost differently?
+            When a supplier says your machine &quot;needs three-phase&quot;, they mean it needs a supply with three live
+            conductors whose voltages peak one after another. This guide explains what that gives you and how to work out
+            what you need.
           </p>
 
-          <p>
-            Here's what every business owner should know about three-phase power.
-          </p>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Single-Phase and Three-Phase in Kenya</h2>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Single-Phase (Household Power)</h2>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>Single-phase:</strong> one phase conductor and a neutral, about 240 V between them. Used for homes, offices and small shops.</li>
+            <li><strong>Three-phase:</strong> three phase conductors (and usually a neutral). About 415 V between any two phases and 240 V from each phase to neutral, 50 Hz. Kenya Power&apos;s specifications state 415/240 V (one document gives 415/230 V); appliances rated 230/400 V work within the supply tolerance.</li>
+          </ul>
 
-          <p>
-            Your home runs on single-phase: one power wire delivering power in waves. Think of it as a pulsing river—up, down, up, down.
-          </p>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">How Much More Power?</h2>
 
-          <p className="mt-3">
-            <strong>Capacity:</strong> 6-15 kW typical home
-          </p>
-
-          <p className="mt-3">
-            <strong>Voltage:</strong> 230V (Kenya standard)
-          </p>
-
-          <p className="mt-3">
-            <strong>Use case:</strong> Lights, fridges, small AC units, computers
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Three-Phase Power (Industrial)</h2>
-
-          <p>
-            Three separate power wires, each delivering power at slightly different times. Result: smoother, stronger power delivery.
-          </p>
-
-          <p className="mt-3">
-            <strong>Capacity:</strong> 50 kW - 500 kW+ (scalable)
-          </p>
-
-          <p className="mt-3">
-            <strong>Voltage:</strong> 380V/400V (Kenya industrial standard)
-          </p>
-
-          <p className="mt-3">
-            <strong>Use case:</strong> Industrial motors, heavy machinery, large AC systems, production equipment
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Why Three-Phase Is Better for Industry</h2>
-
-          <p>
-            <strong>1. More Power Capacity</strong> — Three-phase delivers 1.73× more power than single-phase at the same voltage. 400V three-phase = 100 kW. Single-phase = 57 kW max.
-          </p>
-
-          <p className="mt-3">
-            <strong>2. Smoother Power Delivery</strong> — Three waves instead of one = fewer voltage dips = machines run smoother = less vibration + wear.
-          </p>
-
-          <p className="mt-3">
-            <strong>3. Better for Motors</strong> — Large industrial motors MUST be three-phase. Single-phase motors above 3-5 kW become inefficient and overheat.
-          </p>
-
-          <p className="mt-3">
-            <strong>4. Lower Cost Per Watt</strong> — KES 1.2-1.5 per watt three-phase vs KES 2-3 per watt single-phase.
-          </p>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Cost: Single vs Three-Phase</h2>
-
-          <div className="bg-slate-800/50 border border-violet-500/20 rounded-lg p-6 my-6">
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between"><span>30 kW System (Single-Phase):</span><span className="text-violet-400">KES 90-120K</span></div>
-              <div className="flex justify-between"><span>30 kW System (Three-Phase):</span><span className="text-violet-400">KES 45-60K</span></div>
-              <div className="flex justify-between text-gray-400"><span className="text-sm">Savings: 40-50%</span></div>
-            </div>
+          <div className="bg-slate-800/50 border border-violet-500/20 rounded-lg p-6 my-6 text-sm space-y-1">
+            <p className="font-bold text-violet-400 mb-2">Same 63 A per conductor</p>
+            <div className="flex justify-between"><span>Single-phase: 240 V × 63 A</span><span>15.1 kVA</span></div>
+            <div className="flex justify-between"><span>Three-phase: √3 × 415 V × 63 A</span><span>45.3 kVA</span></div>
+            <p className="mt-2 text-gray-400">
+              Three times the power for the same current per conductor (√3 × 415 ≈ 3 × 240), which is why larger supplies
+              are three-phase: the cables and switchgear for 45 kVA single-phase would have to carry about 189 A.
+            </p>
           </div>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">When to Use Each</h2>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Why Motors Need It</h2>
 
-          <p>
-            <strong>Single-Phase:</strong> Offices, retail stores, small workshops, homes
-          </p>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li>Three-phase power flows steadily, so a three-phase motor produces smooth torque and starts on its own without a starting capacitor.</li>
+            <li>Single-phase motors are uncommon above a few kW; larger pumps, compressors and machines are built for three-phase.</li>
+            <li>A three-phase load shares the current over three conductors, so the supply stays balanced if loads are spread evenly across phases.</li>
+          </ul>
 
-          <p className="mt-3">
-            <strong>Three-Phase:</strong> Manufacturing, large data centers, hospitals, commercial kitchens, industrial facilities
-          </p>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">If You Have Single-Phase but Need Three-Phase</h2>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Converting Single to Three-Phase</h2>
-
-          <p>
-            If your facility has single-phase but needs three-phase:
-          </p>
-
-          <p className="mt-3">
-            <strong>Option 1: Request from Kenya Power</strong> — If supply line is available. Cost: KES 200K-2M depending on distance. Timeline: 3-8 weeks.
-          </p>
-
-          <p className="mt-3">
-            <strong>Option 2: VFD (Variable Frequency Drive)</strong> — Converts single-phase to three-phase for motors. Cost: KES 200-500K. Good for one or two motors.
-          </p>
-
-          <p className="mt-3">
-            <strong>Option 3: Three-Phase Converter</strong> — Rotary converter generates three-phase from single-phase. Cost: KES 150K-400K. Maintains supply for whole facility.
-          </p>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2">
+            <li><strong>Apply to Kenya Power for a three-phase supply:</strong> cost and time depend on the network near you and are set in Kenya Power&apos;s quotation.</li>
+            <li><strong>Variable-speed drive with single-phase input:</strong> runs a small three-phase motor from a single-phase supply; check the drive&apos;s rating and derating for single-phase input.</li>
+            <li><strong>Rotary phase converter:</strong> generates a third phase for several machines; it adds losses and needs correct sizing for the largest motor start.</li>
+          </ul>
 
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Three-Phase and Backup Power</h2>
 
           <p>
-            <strong>Generator Requirement:</strong> If you need three-phase power, your backup generator must also provide three-phase.
-          </p>
-
-          <p className="mt-3">
-            <strong>Example:</strong> Industrial facility with 50 kW three-phase load needs 60-70 kVA three-phase generator (not single-phase).
-          </p>
-
-          <p className="mt-3">
-            <strong>Cost Implication:</strong> Three-phase generators cost same as single-phase (no premium). But you need larger capacity for same load.
+            A site with three-phase loads needs a three-phase generator. Generators are rated in kVA at a power factor of
+            0.8, so a 50 kW load needs at least 50 ÷ 0.8 = 62.5 kVA, before checking the starting current of the largest motor
+            and allowing for known growth. Spread single-phase loads across the three phases so no phase is overloaded.
           </p>
 
           <div className="bg-violet-900/20 border border-violet-500/30 rounded-lg p-6 mt-8">
             <p className="text-violet-300 mb-4">
-              <strong>Unsure if you need three-phase?</strong> We assess your electrical requirements and recommend the right power solution.
+              <strong>Unsure what supply or generator you need?</strong> We measure your loads and recommend the supply,
+              wiring and backup, quoted in writing.
             </p>
             <Link href="/contact?type=power-assessment" className="inline-block px-6 py-3 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-lg transition-all">
               Get Power Assessment
