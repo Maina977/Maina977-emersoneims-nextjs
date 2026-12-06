@@ -37,7 +37,7 @@ const RingGallery = dynamic(() => import('@/components/home/RingGallery'), {
 // are serviced with parts supplied. See lib/services/serviceDivisions.ts for
 // the same three-way split, and /generators/used for the used range.
 const BRANDS_RING = [
-  { src: '/images/desktop/generators/cummins-teal-canopy.jpg', title: 'Cummins — Super Silent', subtitle: 'Supplied & serviced · 10–2000 kVA' },
+  { src: '/images/desktop/generators/cummins-teal-canopy.jpg', title: 'Cummins — Super Silent', subtitle: 'Supplied & serviced · 10–3000 kVA' },
   { src: '/images/voltka/voltka-vks44-hero-profile.webp', title: 'VOLTKA VKS Series', subtitle: 'Cummins-powered, 2-year warranty' },
   { src: '/images/enhanced/BIGOT CATERPILLAR 30KVA-4K-CINEMATIC.jpg', title: 'Caterpillar', subtitle: 'Heavy-duty industrial power' },
   { src: '/images/enhanced/FG-WILSON-GENERATOR-4K-CINEMATIC.jpg', title: 'FG Wilson · Perkins', subtitle: 'Commercial workhorses' },
@@ -311,7 +311,9 @@ export default function SOTDWinningHomepage() {
             >
               {[
                 { value: '500+', label: 'Projects Delivered', color: 'gold' },
-                { value: '98.7%', label: 'Uptime Guarantee', color: 'cyan' },
+                // Site truth audit 2026-12-06: "98.7% Uptime Guarantee" was never confirmed (the owner confirmed a
+                // 99.5% uptime figure for /africa only). Replaced by the owner-confirmed 47-county coverage.
+                { value: '47', label: 'Counties Served', color: 'cyan' },
                 { value: '24/7', label: 'Support Available', color: 'gold' },
               ].map((stat, i) => (
                 <motion.div
@@ -475,12 +477,14 @@ export default function SOTDWinningHomepage() {
                 </h2>
                 <div className="space-y-6">
                   {[
-                    { label: 'Power Range', value: '10 - 2000 kVA', highlight: true },
-                    { label: 'Fuel Type', value: 'Diesel / Gas / Hybrid' },
-                    { label: 'Efficiency', value: '98.7%', highlight: true },
-                    { label: 'Warranty', value: '5 Years Comprehensive' },
-                    { label: 'Noise Level', value: '< 65 dB @ 7m' },
-                    { label: 'Start Time', value: '< 10 seconds' },
+                    // Site truth audit 2026-12-06: this block said 10–2000 kVA, "Diesel / Gas / Hybrid",
+                    // "Efficiency 98.7%", "5 Years Comprehensive", "< 65 dB @ 7m" and "< 10 seconds", none
+                    // sourced and the warranty contrary to the owner's terms (2 years on every generator sold).
+                    { label: 'Power Range (new VOLTKA sets)', value: '10 – 3000 kVA', highlight: true },
+                    { label: 'Build', value: 'Open or in a sound-attenuated canopy' },
+                    { label: 'Fuel Type', value: 'Diesel' },
+                    { label: 'Warranty', value: '2 years on every generator we sell', highlight: true },
+                    { label: 'Noise, fuel use, start time', value: 'From the datasheet of the exact set quoted' },
                   ].map((spec, i) => (
                     <motion.div
                       key={i}
@@ -531,7 +535,7 @@ export default function SOTDWinningHomepage() {
                 {/* Spec caption overlay */}
                 <div className="absolute bottom-0 left-0 right-0 p-8">
                   <span className="text-xs font-mono uppercase tracking-[0.3em] text-cyan-400">Cummins Power</span>
-                  <p className="mt-2 text-2xl font-display font-bold text-white">10–2000 kVA · Diesel / Gas / Hybrid</p>
+                  <p className="mt-2 text-2xl font-display font-bold text-white">10–3000 kVA · Diesel · open or canopy</p>
                 </div>
 
                 <motion.div

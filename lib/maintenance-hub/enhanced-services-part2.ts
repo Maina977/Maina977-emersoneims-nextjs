@@ -306,7 +306,7 @@ Fire response may be needed if the motor actually ignites. Electrical fires shou
         toolsRequired: ['Inspection equipment', 'Winding machine', 'VPI system', 'Testing equipment', 'Documentation']
       }
     ],
-    turnaroundTime: '2-5 days for standard rewinds, express service available',
+    turnaroundTime: 'Confirmed with you before work starts; express service available',
     priceRange: 'KES 5,000 - 200,000',
     requiredTools: [
       { name: 'Megger Tester', purpose: 'Measure insulation resistance between windings and to ground', importance: 'Essential' },

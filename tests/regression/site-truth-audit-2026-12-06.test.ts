@@ -1,0 +1,46 @@
+/**
+ * Site truth audit 2026-12-06 (owner: "check all our over 400 pages and make sure nothing is misleading").
+ * Scripted scan of the live pages (EmersonEIMS-proposals/site-truth-audit-2026-12-06) against owner-confirmed facts:
+ * - VOLTKA new sets 10–3000 kVA (owner 2026-09-29); 17 /generators/sizes pages still said "10 to 2000 kVA".
+ * - Repairs: "We confirm the repair cost and turnaround time with you before any work starts"; never a number of
+ *   days (owner 2026-12-06). Motor rewinding said "2-5 days" etc.
+ * - Warranty: 2 years on every generator sold; 6 months on rewinding, repairs and services (owner 2026-11-06).
+ *   /brands said "5 Years Comprehensive"; motor rewinding said "6-10 months".
+ * - New = VOLTKA only; other makes are sold used (owner 2026-09-25). /about-us labelled every make "New & Used"
+ *   and paired VOLTKA with Aksa as "Turkish".
+ */
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { CUMMINS_BRAND_INFO, CUMMINS_FAQ } from '@/lib/brands/cumminsData';
+
+const read = (p: string) => readFileSync(p, 'utf8');
+const visible = (s: string) => s.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+
+describe('site truth audit 2026-12-06', () => {
+  it('VOLTKA / Cummins supply range is 10–3000 kVA everywhere it is stated', () => {
+    expect(CUMMINS_BRAND_INFO.powerRange).toMatchObject({ min: 10, max: 3000 });
+    const faq = JSON.stringify(CUMMINS_FAQ);
+    expect(faq).not.toMatch(/2000\s?KVA|We stock|full manufacturer warranty/i);
+    expect(JSON.stringify(CUMMINS_BRAND_INFO.taglines) + JSON.stringify(CUMMINS_BRAND_INFO.benefits)).not.toMatch(/2000|Trusted Worldwide/); // the SEO keyword 'Cummins 2000KVA generator' is a real size within range
+    const brands = visible(read('app/brands/page.tsx'));
+    expect(brands).not.toMatch(/10\s?[-–]\s?2000 kVA|Gas \/ Hybrid|98\.7%|5 Years Comprehensive|< 65 dB|< 10 seconds/);
+    expect(brands).toMatch(/2 years on every generator we sell/);
+  });
+
+  it('about-us: new = VOLTKA only; other makes used and serviced; no Aksa pairing', () => {
+    const a = visible(read('app/about-us/page.tsx'));
+    expect(a).not.toMatch(/New & Used/);
+    expect(a).not.toMatch(/VOLTKA\/Aksa|Turkish quality|Global leader/);
+    expect(a).toMatch(/name: 'VOLTKA', description: 'Our own make on Cummins engines, 10–3000 kVA/);
+  });
+
+  it('motor rewinding: no fixed repair days; 6-month warranty', () => {
+    const page = visible(read('app/solutions/motor-rewinding/page.tsx'));
+    expect(page).not.toMatch(/turnaround: '\d+-\d+ days'/);
+    expect(page).not.toMatch(/6-10 months/);
+    expect(read('app/solutions/motor-rewinding/layout.tsx')).toMatch(/We confirm the repair cost and turnaround time with you before any work starts/);
+    const svc = read('lib/services/allServices.ts');
+    expect(svc).not.toMatch(/Standard motors completed in 2-5 days|Small motors \(up to 10HP\): 2-3 days/);
+    expect(read('lib/maintenance-hub/enhanced-services-part2.ts')).not.toMatch(/2-5 days for standard rewinds/);
+  });
+});

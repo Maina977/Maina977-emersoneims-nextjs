@@ -1250,8 +1250,8 @@ QUALITY ASSURANCE: Every rewound motor undergoes comprehensive testing including
         icon: '💰'
       },
       {
-        title: 'Fast Turnaround',
-        description: 'Standard motors completed in 2-5 days. Emergency service available.',
+        title: 'Cost and Time Agreed First',
+        description: 'We confirm the repair cost and turnaround time with you before any work starts. Emergency service available.',
         icon: '⏱️'
       },
       {
@@ -1354,7 +1354,7 @@ QUALITY ASSURANCE: Every rewound motor undergoes comprehensive testing including
     faqs: [
       {
         question: 'How long does motor rewinding take?',
-        answer: 'Small motors (up to 10HP): 2-3 days. Medium motors (15-50HP): 3-5 days. Large motors (75HP+): 5-10 days. Emergency service available for faster turnaround.'
+        answer: 'It depends on the motor size, its condition and parts. We confirm the repair cost and turnaround time with you before any work starts. Emergency service is available.'
       },
       {
         question: 'Is rewinding as good as a new motor?',
