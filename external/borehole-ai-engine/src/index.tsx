@@ -1,7 +1,7 @@
 import { inKenya } from './kenyaLand';
 import { evidenceGate, evidenceChecklist, gated, drillingDepthTargetM, DEPTH_NEEDS, YIELD_NEEDS, COST_NEEDS, DRILL_TARGET_NOT_SUPPLIED } from './evidenceGate';
 import { DRILL_TARGET_PENDING } from './drillTargetWithhold';
-import { costSourcing, costLineText } from './costSources';
+import { costSourcing, costLineText, SOLAR_SOURCE } from './costSources';
 import { PRICE_STATE, PRICING_CATEGORY_LABEL, COST_ITEMS, COST_ITEM_LABEL, REFERENCE_QUOTATION_TEXT, ENTRY_LABEL, USER_ENTERED_LABEL, projectPricingOf, validateQuotation, fmtKES } from './projectPricing';
 import { geocodeSearchUrl } from '../../../lib/data-sources/geocodeClient';
 import { finalVerdict, salinityEvidence, chemEvidence, nearbyLabelText } from './verdict';
@@ -2049,32 +2049,28 @@ const AIBoreholeAnalyzer: React.FC = () => {
 
       {/* Feature Highlights */}
       <div className="feature-highlights">
-        <h3 className="section-title">23 Analysis Features</h3>
+        {/*
+          Independent audit 2026-12-06 (A6): this was "23 Analysis Features" and advertised features that are hidden
+          or not as described: Site Comparison (tab hidden, route redirected), battery and inverter sizing (the Solar
+          tab says "Battery: None"), NASA/Google Earth "verification" (links for the user to check), video analysis
+          (a video is read as a still image), recalibrating self-learning (stored on this device only), and cost,
+          payback, treatment and structure costs (withheld until field evidence or a quotation). Trimmed to what runs.
+        */}
+        <h3 className="section-title">What the pre-screen shows</h3>
         <div className="feature-grid">
           {[
-            ['\u{1F4F7}','Photo Geolocation','GPS + NASA/Google Earth verification'],
-            ['\u{1F4B5}','Cost Breakdown','Line-item: drilling, pump, casing, labour'],
-            ['\u2600\uFE0F','Solar + Shelter','Panel, battery, inverter, structure sizing'],
-            ['\u{1F6F0}\uFE0F','Remote Sensing','Rainfall + soil + satellite + borehole records'],
-            ['\u{1F5FA}\uFE0F','Map Integration','Nearby boreholes, depths, yields, success rates'],
-            ['\u{1FA78}','Subsurface Model','Visual layer diagram with confidence metrics'],
-            ['\u{1F4A7}','Water Quality','Salinity, fluoride, iron, treatment cost'],
-            ['\u{1F4C8}','ROI & Payback','Monthly savings, NPV, IRR, break-even'],
-            ['\u{1F504}','Site Comparison','Compare A vs B vs C — pick the best'],
-            ['\u{1F9E0}','Self-Learning','Feedback loop: drilled results recalibrate the estimates'],
-            ['\u{1F3AC}','Video Analysis','Terrain slope, soil exposure, vegetation spread'],
-            ['\u2601\uFE0F','Climate Modeling','Rainfall, drought cycles, best drilling season'],
-            ['\u{1F4DD}','Report Tiers','Basic / Professional / Expert reports'],
-            ['\u{1F3AF}','Scenario Simulation','Depth vs yield vs cost trade-offs'],
-            ['\u{1F4CA}','Success Score Breakdown (uncalibrated)','Aquifer hit, yield improvement, recharge'],
-            ['\u2696\uFE0F','Simple Outputs','Water table stability, recharge, 5yr risk'],
-            ['\u{1F6E0}\uFE0F','Drilling Strategy','Season, method, casing, screen, duration'],
-            ['\u{1F30D}','Data Integration','Rainfall, soil maps, satellite moisture, records'],
-            ['\u{1FAA8}','Geological Analysis','25 classes, fault lines, lineament density'],
-            ['\u{1F4A6}','Hydrogeological','Flow nets, drawdown, sustainable yield'],
-            ['\u{26A0}\uFE0F','Risk Matrix','5-category risk + mitigation strategies'],
-            ['\u{1F3D7}\uFE0F','Structure Costing','Steel, blocks, prefab shelter, labour'],
-            ['\u{1F52C}','Treatment Cost','If water needs treatment: estimated cost'],
+            ['\u{1F4F7}','Photo location','Reads the GPS position in a site photo; links to check the site yourself on satellite maps'],
+            ['\u{1F5FA}\uFE0F','Nearby boreholes','Recorded depths and yields of drilled boreholes near you, and how many were dry, where records exist'],
+            ['\u2601\uFE0F','Rain and climate','Rainfall, dry seasons and the drier months for drilling access'],
+            ['\u{1F30D}','Data sources','Rainfall, soil and climate data, mapped water points, each source named'],
+            ['\u{1F4A7}','Water quality','Screening against WHO guideline values, measured and modelled values labelled'],
+            ['\u{1F4A6}','Pumping-test analysis','Cooper-Jacob, Theis, Hantush and step-drawdown on your test readings'],
+            ['\u{1F4B5}','Costs','Sourced, dated rates labelled indicative where they exist; otherwise "Request a quotation"'],
+            ['\u{1F6E0}\uFE0F','Drilling plan','Season, method, casing, screen and development steps for the driller to confirm'],
+            ['\u{26A0}\uFE0F','Risks','Site risks and what to check before drilling'],
+            ['\u{1F4CA}','Success score (uncalibrated)','A ranking of the desktop evidence, not a probability of success'],
+            ['\u{1F4DD}','Reports','Basic, Professional and Expert PDF reports'],
+            ['\u{1F9E0}','Drilled-result log','Record what was found when the hole is drilled; kept on this device only'],
           ].map(([icon,title,desc],i) => (
             <div key={i} className="feature-chip"><span className="feat-icon">{icon}</span><span className="feat-title">{title}</span><span className="feat-desc">{desc}</span></div>
           ))}
@@ -5675,8 +5671,9 @@ const AIBoreholeAnalyzer: React.FC = () => {
                           <div className="result-item"><span className="rl">Expected Yield</span><span className="rv">{gated(evidenceGate(result).yield, `${integrated.drillSpec.expectedYield_m3hr} m³/hr`, YIELD_NEEDS)}</span></div>
                           <div className="result-item"><span className="rl">Projected siting score after survey (hypothetical, uncalibrated)</span><span className="rv">{Math.round(Number(integrated.drillSpec.successProbability_pct) || 0)}/100</span></div>
                           <div className="result-item"><span className="rl">Method</span><span className="rv">{integrated.drillSpec.drillingMethod}</span></div>
-                          <div className="result-item"><span className="rl">Drill Cost Est.</span><span className="rv">${integrated.drillSpec.estimatedCost_usd.toLocaleString()}</span></div>
-                          <div className="result-item"><span className="rl">Geophysics survey (optional)</span><span className="rv">${integrated.totalCost_usd.toLocaleString()}</span></div>
+                          {/* Independent audit 2026-12-06 (A4): these showed unsourced USD figures that bypass the Costs-tab pricing policy (costSources.ts). */}
+                          <div className="result-item"><span className="rl">Drill cost</span><span className="rv">{PRICE_STATE.REQUEST} (sourced rates, where any exist, are in the Costs tab)</span></div>
+                          <div className="result-item"><span className="rl">Geophysics survey (optional)</span><span className="rv">{PRICE_STATE.REQUEST}</span></div>
                         </div>
                         <div style={{fontSize:10,padding:'6px 10px',background:'rgba(22,163,74,0.08)',borderRadius:8}}>
                           Drill specification from the field survey entered. The contractor confirms the final depth and method on site.
@@ -5900,7 +5897,8 @@ const AIBoreholeAnalyzer: React.FC = () => {
                 <div className="result-item"><span className="rl">Battery</span><span className="rv">None — the pump fills a storage tank in daylight</span></div>
                 <div className="result-item"><span className="rl">Solar cost (in the project total)</span><span className="rv" style={{fontWeight:700}}>{evG.cost ? `${fmtUSD(eco ? eco.solarCost : solar.totalSolar)} (${fmtKSH(eco ? eco.solarCost : solar.totalSolar)})` : COST_NEEDS}</span></div>
               </div>
-              <p className="tab-desc" style={{marginTop:12}}>Priced at about $1,500 per kW installed (array, controller, mounting and wiring). A supplier quotation fixes the real price.</p>
+              {/* Independent audit 2026-12-06: name the source of the per-kW figure (costSources.ts SOLAR_SOURCE) and label it indicative. */}
+              <p className="tab-desc" style={{marginTop:12}}>Indicative, not a binding offer: {SOLAR_SOURCE} (array, controller, mounting and wiring). A supplier quotation fixes the real price.</p>
             </div>
           )}
 
@@ -7600,7 +7598,8 @@ const AIBoreholeAnalyzer: React.FC = () => {
                         <tr><td style={{fontWeight:600}}>Total Depth</td><td>{wd.boreholeSpecifications.totalDepth_m}m (incl. {wd.boreholeSpecifications.ratHole_m}m rat hole)</td></tr>
                         <tr><td style={{fontWeight:600}}>Pilot Hole</td><td>{wd.boreholeSpecifications.pilotHole ? 'Yes' : 'Not required'}</td></tr>
                         <tr><td style={{fontWeight:600}}>Est. Drilling Days</td><td>{wd.boreholeSpecifications.estimatedDrillingDays[0]}-{wd.boreholeSpecifications.estimatedDrillingDays[1]} days</td></tr>
-                        <tr><td style={{fontWeight:600}}>Cost/Meter (USD)</td><td>${wd.boreholeSpecifications.drillingCostPerMeter_usd[0]}-${wd.boreholeSpecifications.drillingCostPerMeter_usd[1]}</td></tr>
+                        {/* Independent audit 2026-12-06 (A4): was an unsourced USD rate per metre. */}
+                        <tr><td style={{fontWeight:600}}>Drilling cost per metre</td><td>{PRICE_STATE.REQUEST} (sourced rates, where any exist, are in the Costs tab)</td></tr>
                       </tbody>
                     </table>
                   </div>
@@ -7691,14 +7690,17 @@ const AIBoreholeAnalyzer: React.FC = () => {
                       <tbody>
                         <tr><td style={{fontWeight:600}}>Type</td><td>{pm.type}</td></tr>
                         <tr><td style={{fontWeight:600}}>Suggested Model</td><td>{pm.make_model_suggestion}</td></tr>
-                        <tr><td style={{fontWeight:600}}>Motor Rating</td><td>{pm.motorRating_kW} kW ({pm.motorRating_hp} HP)</td></tr>
+                        {/* Independent audit 2026-12-06 (A1): "Motor Rating" showed the pump shaft power. */}
+                        <tr><td style={{fontWeight:600}}>Pump shaft power</td><td>{pm.shaftPower_kW > 0 ? `${pm.shaftPower_kW} kW` : 'Not sized'}</td></tr>
+                        <tr><td style={{fontWeight:600}}>Motor (standard size)</td><td>{pm.motorRating_kW > 0 ? `${pm.motorRating_kW} kW (${pm.motorRating_hp} HP), next IEC size with a 10% margin` : pm.motorSizingBasis}</td></tr>
+                        {pm.motorInput_kW > 0 && <tr><td style={{fontWeight:600}}>Electrical input</td><td>about {pm.motorInput_kW} kW (motor efficiency 80% assumed; the nameplate governs)</td></tr>}
                         <tr><td style={{fontWeight:600}}>Total Dynamic Head</td><td>{pumpSizingAllowed(result) ? `${pm.totalDynamicHead_m}m` : PUMP_NEEDS}{(result as any).pumpHeadAssumption ? ' (water level assumed, not measured)' : ''}</td></tr>
-                        <tr><td style={{fontWeight:600}}>Pump Efficiency</td><td>{pm.pumpEfficiency_pct}% (at operating point from curve)</td></tr>
+                        <tr><td style={{fontWeight:600}}>Pump Efficiency</td><td>{pm.dutyMet === false ? 'Not given: no catalogue pump meets this duty' : `${pm.pumpEfficiency_pct}% (at operating point from curve)`}</td></tr>
                         <tr><td style={{fontWeight:600}}>Installation Depth</td><td>{pm.installationDepth_m}m bgl</td></tr>
                         <tr><td style={{fontWeight:600}}>Power Source</td><td>{pm.powerSource}</td></tr>
-                        {pm.solarPanels_kW && <tr><td style={{fontWeight:600}}>Solar Array</td><td>{pm.solarPanels_kW} kWp</td></tr>}
+                        {pm.solarPanels_kW && <tr><td style={{fontWeight:600}}>Solar Array</td><td>{pm.solarPanels_kW} kWp (1.5 × the motor's electrical input, a planning ratio; the supplier sizes the array from irradiance)</td></tr>}
                         <tr><td style={{fontWeight:600}}>Riser Pipe</td><td>{pm.riserPipe.material}, {pm.riserPipe.diameter_mm}mm, {pm.riserPipe.length_m}m</td></tr>
-                        <tr><td style={{fontWeight:600}}>Est. Cost (USD)</td><td>${pm.estimatedCost_usd[0].toLocaleString()} - ${pm.estimatedCost_usd[1].toLocaleString()}</td></tr>
+                        <tr><td style={{fontWeight:600}}>Pump cost</td><td>{PRICE_STATE.REQUEST} (see the Costs tab)</td></tr>
                       </tbody>
                     </table>
                   </div>
@@ -7729,7 +7731,7 @@ const AIBoreholeAnalyzer: React.FC = () => {
                         ))}
                       </tbody>
                     </table>
-                    <p style={{fontSize:11,marginTop:6}}>Total core: {cs.totalCoreLengths_m}m | Est. cost: ${cs.estimatedCost_usd[0].toLocaleString()}-${cs.estimatedCost_usd[1].toLocaleString()}</p>
+                    <p style={{fontSize:11,marginTop:6}}>Total core: {cs.totalCoreLengths_m}m | Cost: {PRICE_STATE.REQUEST}</p>
                     <p style={{fontSize:12,fontWeight:600,marginTop:6}}>Lab Analyses:</p>
                     <ul style={{fontSize:11,paddingLeft:20}}>{cs.analyses.map((a,i) => <li key={i}>{a}</li>)}</ul>
                     {cs.thinSectionRequired && (

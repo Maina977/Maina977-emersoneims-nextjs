@@ -209,7 +209,8 @@ export default function AquaScanMethodologyPage() {
             <li>No satellite can see individual fractures. In basement terrain the difference between a disappointing and an excellent borehole is often a single fracture zone that only field ERT/VES resolves — this is physics, not a software limit.</li>
             <li>Registry water points prove groundwater occurrence, but most registries do not publish true drilled depths. Depth/yield calibration is registry- and literature-based until WRA completion records are ingested.</li>
             <li>Modelled water quality is a screening, not a test. Only an ISO 17025 laboratory analysis proves potability.</li>
-            <li>A strong desktop score is not a wet borehole. A 64% success probability means roughly one site in three still disappoints — the report states its uncertainty ranges for exactly this reason.</li>
+            {/* Independent audit 2026-12-06 (A7): said "A 64% success probability means…", contradicting "uncalibrated score, not a probability". */}
+            <li>A strong desktop score is not a wet borehole. The score is an uncalibrated ranking of the desktop evidence, not a probability of success: it has not been tested against drilling outcomes, so it cannot say how many sites with a given score turn out dry. Where drilled-borehole records exist, the share of nearby holes that were dry is shown instead.</li>
           </ul>
         </section>
 

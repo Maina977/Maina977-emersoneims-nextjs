@@ -32,6 +32,7 @@ import {
 import { J1939_FAULT_CODES, COOL_DOWN, type J1939FaultCode } from '@/lib/data/j1939FaultCodes';
 import { FAULT_CODES as CURATED_ENGINE_CODES } from '@/lib/data/faultCodes';
 import { REPAIR_ARTICLES, type RepairArticle } from '@/lib/repair-centre';
+import { CITED_COUNTS } from '@/lib/generator-oracle/safety/citedCodes';
 
 export const J1939_BRAND = 'J1939 engine codes';
 
@@ -462,6 +463,15 @@ export interface HealthReport {
     /** Controller models the alarms are written for. */
     models: number;
     categories: number;
+    /**
+     * What the public lookup actually gives a meaning for (independent audit 2026-12-06, O2): J1939 SPNs and
+     * FMIs named in the cited public sources, and controller alarms published in an OEM document we hold.
+     * Pages show THESE counts. The totals above are index rows (hand-written guides, verified=false) that the
+     * lookup does not serve as meanings, so they must not be shown to customers as coverage.
+     */
+    citedSpns: number;
+    citedFmis: number;
+    citedControllerAlarms: number;
   };
   byBrand: Record<string, number>;
   bySeverity: Record<string, number>;
@@ -497,12 +507,16 @@ export function buildHealthReport(): HealthReport {
       brands: new Set(controllers.map((c) => c.brand)).size,
       models: models.size,
       categories: Object.keys(byCategory).length,
+      citedSpns: CITED_COUNTS.spn,
+      citedFmis: CITED_COUNTS.fmi,
+      citedControllerAlarms: CITED_COUNTS.alarms,
     },
     byBrand,
     bySeverity,
     byCategory,
     notes: [
-      'Controller alarm descriptions are written by EmersonEIMS in our own words, one entry per brand and code. They are guidance, not manufacturer text; the OEM manual is authoritative.',
+      'The public code lookup gives a meaning only for the cited counts (citedSpns, citedFmis, citedControllerAlarms); every other code gets "no cited source".',
+      'Controller alarm descriptions are written by EmersonEIMS in our own words, one entry per brand and code. They are not verified against manufacturer documents, are not served as code meanings, and the OEM manual is authoritative.',
       'J1939 entries pair a standard SPN (what is measured) with a standard FMI (how it is wrong), as reported by electronic diesel engines.',
       'Codes marked codeKind "reference" are our lookup numbers for controllers that show a text alarm; match those by the alarm name.',
     ],

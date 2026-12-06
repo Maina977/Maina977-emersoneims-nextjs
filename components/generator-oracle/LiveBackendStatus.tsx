@@ -23,6 +23,10 @@ export interface BackendHealthTotals {
   brands: number;
   models: number;
   categories: number;
+  /** What the lookup gives a meaning for (independent audit 2026-12-06, O2). Shown instead of the row counts. */
+  citedSpns?: number;
+  citedFmis?: number;
+  citedControllerAlarms?: number;
 }
 
 export interface BackendHealthState {
@@ -112,7 +116,7 @@ export default function LiveBackendStatus({ variant = 'banner', className = '' }
         />
         <span className="text-slate-300">
           {health.status === 'connected' && health.totals
-            ? `Diagnostic engine connected · ${formatNumber(health.totals.faultCodes)} searchable fault codes`
+            ? `Diagnostic engine connected${health.totals.citedSpns != null ? ` · cited J1939 lookup: ${formatNumber(health.totals.citedSpns)} SPNs, ${formatNumber(health.totals.citedFmis ?? NaN)} FMIs` : ''}`
             : health.status === 'checking'
               ? 'Checking diagnostic engine…'
               : 'Diagnostic engine unreachable — using offline references'}
@@ -156,15 +160,17 @@ export default function LiveBackendStatus({ variant = 'banner', className = '' }
 
       {health.status === 'connected' && health.totals && (
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-300">
+          {/*
+            Independent audit 2026-12-06 (O2): this showed the index row counts (375 controller alarms,
+            898 J1939 entries, brands and controllers). The lookup gives a meaning only for cited data,
+            so only the cited counts are shown; the hand-written alarm rows are not served as meanings.
+          */}
           <span>
-            <span className="text-cyan-300 font-semibold">{formatNumber(health.totals.controllerAlarms)}</span> controller alarms
+            <span className="text-emerald-300 font-semibold">{formatNumber(health.totals.citedSpns ?? NaN)}</span> J1939 SPNs and{' '}
+            <span className="text-emerald-300 font-semibold">{formatNumber(health.totals.citedFmis ?? NaN)}</span> FMIs, each with its public source
           </span>
           <span>
-            <span className="text-emerald-300 font-semibold">{formatNumber(health.totals.j1939Codes)}</span> J1939 engine codes
-          </span>
-          <span>
-            <span className="text-amber-300 font-semibold">{formatNumber(health.totals.brands)}</span> brands ·{' '}
-            <span className="text-amber-300 font-semibold">{formatNumber(health.totals.models)}</span> controllers
+            <span className="text-cyan-300 font-semibold">{formatNumber(health.totals.citedControllerAlarms ?? NaN)}</span> controller alarms from a published OEM document
           </span>
         </div>
       )}

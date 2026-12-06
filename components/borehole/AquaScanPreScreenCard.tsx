@@ -35,8 +35,10 @@ export default function AquaScanPreScreenCard({ headingLevel = 'h2' }: { heading
           AquaScan Pro — free borehole pre-screen
         </Heading>
         <p className="text-slate-300 max-w-3xl mx-auto">
-          Before you pay for a survey, get a first look at a site: likely depth, yield and drilling-cost ranges from
-          public climate, soil and water-point data, and the water-quality risks to test for. It screens a site{' '}
+          {/* Independent audit 2026-12-06 (A5): cost is withheld without field evidence; depth/yield only where records exist. */}
+          Before you pay for a survey, get a first look at a site: where drilled-borehole records exist nearby, their
+          recorded depth and yield range (including how many were dry), plus public climate, soil and water-point data
+          and the water-quality risks to test for. Drilling cost needs a quotation for the site. It screens a site{' '}
           <strong>before</strong> the hydrogeological survey — it does not replace it.
         </p>
       </div>

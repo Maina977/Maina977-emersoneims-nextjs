@@ -129,8 +129,16 @@ export interface GravelPackDesign {
 export interface PumpDesign {
   type: string;
   make_model_suggestion: string;
+  /** Next IEC 60072-1 motor size ≥ 1.1 × shaft power (kW); 0 when not sized (hand pump, or no catalogue pump fits). */
   motorRating_kW: number;
   motorRating_hp: number;
+  /** Pump shaft power ρgQH/η_pump (kW); 0 when not sized. */
+  shaftPower_kW: number;
+  /** Electrical input at the duty point, shaft power / assumed motor efficiency (kW); 0 when not sized. */
+  motorInput_kW: number;
+  motorSizingBasis: string;
+  /** False when no pump curve in the catalogue reaches the duty (no model, efficiency or motor is given). */
+  dutyMet: boolean;
   installationDepth_m: number;
   inletDepth_m: number;
   designFlow_m3hr: number;
@@ -450,6 +458,23 @@ function computeGrainSize(input: WellDesignInput): GrainSizeParams {
 // s = BQ + CQ²  where B = aquifer loss, C = well loss coefficient
 // ════════════════════════════════════════════════════════════
 
+/**
+ * Well-loss constant C (s = BQ + CQ²) criteria of Walton (1962), Selected analytical methods for well and
+ * aquifer evaluation, Illinois State Water Survey Bulletin 49; in min²/m⁵:
+ *   < 0.5 properly designed and developed · 0.5–1 mild deterioration or clogging ·
+ *   1–4 severe deterioration or clogging · > 4 difficult to restore to original capacity.
+ * Unit conversion (hand check): 1 min = 1/1440 day, so 1 min²/m⁵ = 1/1440² = 4.8225e-7 day²/m⁵;
+ * 0.5 min²/m⁵ = 2.4113e-7 day²/m⁵; 4 min²/m⁵ = 1.9290e-6 day²/m⁵.
+ */
+export const MIN2_TO_DAY2 = 1 / (1440 * 1440);
+export const WALTON_DEVELOPED_C_DAY2 = 0.5 * MIN2_TO_DAY2;
+export const WALTON_SEVERE_C_DAY2 = 4 * MIN2_TO_DAY2;
+export function waltonClass(C_day2_m5: number): string {
+  if (!Number.isFinite(C_day2_m5) || C_day2_m5 < 0) return 'not classified';
+  const c = C_day2_m5 / MIN2_TO_DAY2;
+  return c < 0.5 ? 'properly designed and developed' : c <= 1 ? 'mild deterioration or clogging' : c <= 4 ? 'severe deterioration or clogging' : 'difficult to restore to original capacity';
+}
+
 interface WellLossResult {
   B: number;
   C: number;
@@ -488,35 +513,31 @@ function computeWellLoss(input: WellDesignInput, Q_m3day: number): WellLossResul
       aquiferLoss_m: B_pos * Q_m3day,
       wellLoss_m: C_pos * Q_m3day * Q_m3day,
       source: 'step_test',
-      note: `Step-drawdown test (${n} steps, Jacob method). B=${B_pos.toExponential(3)} day/m², C=${C_pos.toExponential(3)} day²/m⁵. Well efficiency = ${efficiency.toFixed(0)}%.`,
+      note: `Step-drawdown test (${n} steps, Jacob method). B=${B_pos.toExponential(3)} day/m², C=${C_pos.toExponential(3)} day²/m⁵ (${(C_pos / MIN2_TO_DAY2).toFixed(2)} min²/m⁵: ${waltonClass(C_pos)}, Walton 1962). Well efficiency = ${efficiency.toFixed(0)}%.`,
     };
   }
 
-  // Empirical well loss ranges: Kruseman & de Ridder (1994), Table 13.1
-  const EMPIRICAL_C: Record<string, { C_low: number; C_high: number }> = {
-    alluvial:    { C_low: 5e-6,  C_high: 5e-5  },
-    sedimentary: { C_low: 8e-6,  C_high: 8e-5  },
-    weathered:   { C_low: 1e-5,  C_high: 1e-4  },
-    fractured:   { C_low: 1e-5,  C_high: 1.5e-4 },
-    karst:       { C_low: 3e-6,  C_high: 3e-5  },
-    unknown:     { C_low: 1e-5,  C_high: 1e-4  },
-  };
-
-  const aqKey = Object.keys(EMPIRICAL_C).find(k => input.aquiferType.toLowerCase().includes(k)) ?? 'unknown';
-  const emp = EMPIRICAL_C[aqKey];
-  const C_mid = (emp.C_low + emp.C_high) / 2;
+  // Independent audit 2026-12-06 (A3): the old table, cited to "Kruseman & de Ridder Table 13.1" (not
+  // verifiable), used C = 5e-6…1.5e-4 day²/m⁵ (≈10…310 min²/m⁵), up to ~80× above Walton's top class, so
+  // well loss swamped aquifer loss (28.8 m against 2.1 m at 25 m³/h). Without a step test the well loss is
+  // NOT measured: the design assumes a properly developed well at the upper limit of that Walton class and
+  // states what a deteriorated well (C = 4 min²/m⁵) would add, as an uncertainty.
+  const C_assumed = WALTON_DEVELOPED_C_DAY2;
+  const C_poor = WALTON_SEVERE_C_DAY2;
   const T = input.fieldTransmissivity_m2day ?? input.transmissivity_m2day ?? 50;
   const rw = input.wellRadius_m ?? 0.1;
   const S = input.fieldStorativity ?? input.storativity ?? 0.05;
   const B_est = (1 / (4 * Math.PI * T)) * Math.log(2.25 * T * 1 / (rw * rw * S));
+  const wl = C_assumed * Q_m3day * Q_m3day;
+  const wlPoor = C_poor * Q_m3day * Q_m3day;
 
   return {
     B: Math.max(0, B_est),
-    C: C_mid,
+    C: C_assumed,
     aquiferLoss_m: Math.max(0, B_est) * Q_m3day,
-    wellLoss_m: C_mid * Q_m3day * Q_m3day,
+    wellLoss_m: wl,
     source: 'empirical',
-    note: `No step-drawdown test. C estimated from Kruseman & de Ridder (1994) for ${aqKey}: C=${C_mid.toExponential(2)} day²/m⁵ (range: ${emp.C_low.toExponential(1)} to ${emp.C_high.toExponential(1)}). STEP TEST REQUIRED for final design.`,
+    note: `No step-drawdown test: well loss NOT measured. Assumed C = 0.5 min²/m⁵ (${C_assumed.toExponential(2)} day²/m⁵), the upper limit for a properly designed and developed well in Walton (1962), giving ${wl.toFixed(2)} m of well loss at ${Q_m3day.toFixed(0)} m³/day. A deteriorated or poorly developed well (C = 4 min²/m⁵) would lose about ${wlPoor.toFixed(2)} m. STEP TEST REQUIRED for final design.`,
   };
 }
 
@@ -655,9 +676,66 @@ const PUMP_DATABASE: PumpFamily[] = [
   },
 ];
 
-interface PumpSelection { pump: PumpFamily; operatingPoint: PumpCurvePoint; matchScore: number; }
+/** fits=false: no curve in PUMP_DATABASE reaches the duty (independent audit 2026-12-06, A2). */
+interface PumpSelection { pump: PumpFamily; operatingPoint: PumpCurvePoint; matchScore: number; fits: boolean; }
 
-function selectPump(Q_m3hr: number, TDH_m: number): PumpSelection {
+/**
+ * IEC 60072-1 standard rated outputs of electric motors (kW), the sizes a motor is bought in.
+ * Independent audit 2026-12-06 (A1): the "Motor Rating" shown was the pump SHAFT power ρgQH/η_pump.
+ */
+export const IEC_MOTOR_RATINGS_KW = [0.18, 0.25, 0.37, 0.55, 0.75, 1.1, 1.5, 2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 90, 110, 132, 160, 200];
+/** Motor sizing margin over the shaft power at the duty point (planning assumption; the pump maker's selection governs). */
+export const MOTOR_SIZING_MARGIN = 1.1;
+/** Motor efficiency assumed for the electrical input (planning assumption for small submersible motors; nameplate governs). */
+export const ASSUMED_MOTOR_EFFICIENCY = 0.8;
+/** Solar array kWp per kW of motor electrical input (planning ratio, assumption; the supplier sizes the array from irradiance). */
+export const SOLAR_ARRAY_RATIO = 1.5;
+
+export interface MotorSizing {
+  /** Pump shaft power P2 = ρgQH/η_pump (kW). */
+  shaft_kW: number;
+  /** Next IEC 60072-1 rating ≥ MOTOR_SIZING_MARGIN × P2, or null above the table (specialist selection). */
+  motorRating_kW: number | null;
+  /** Electrical input at the duty point P1 = P2/η_motor (kW). */
+  input_kW: number;
+  basis: string;
+}
+
+/** Shaft power, standard motor size and electrical input for a duty point. Null for invalid input (no NaN/Infinity). */
+export function sizePumpMotor(Q_m3hr: number, TDH_m: number, pumpEff_pct: number): MotorSizing | null {
+  if (![Q_m3hr, TDH_m, pumpEff_pct].every(Number.isFinite) || Q_m3hr <= 0 || TDH_m <= 0 || pumpEff_pct <= 0 || pumpEff_pct > 100) return null;
+  const shaft_kW = (1000 * 9.81 * (Q_m3hr / 3600) * TDH_m) / (pumpEff_pct / 100) / 1000;
+  const need = shaft_kW * MOTOR_SIZING_MARGIN;
+  const motorRating_kW = IEC_MOTOR_RATINGS_KW.find((r) => r >= need - 1e-9) ?? null;
+  const input_kW = shaft_kW / ASSUMED_MOTOR_EFFICIENCY;
+  return {
+    shaft_kW, motorRating_kW, input_kW,
+    basis: `Shaft power ${shaft_kW.toFixed(2)} kW = ρgQH/η (Q ${Q_m3hr} m³/h, H ${TDH_m.toFixed(1)} m, η_pump ${pumpEff_pct}%). Motor: next IEC 60072-1 size ≥ ${MOTOR_SIZING_MARGIN} × shaft power${motorRating_kW == null ? ' is above 200 kW: specialist selection' : ` = ${motorRating_kW} kW`}. Electrical input ≈ ${input_kW.toFixed(2)} kW at an assumed motor efficiency of ${Math.round(ASSUMED_MOTOR_EFFICIENCY * 100)}%. Planning figures: the pump maker's selection and the motor nameplate govern.`,
+  };
+}
+
+export const NO_CATALOGUE_PUMP = 'None: no pump in the AquaScan catalogue reaches this duty; a pump supplier selects one after the pump test';
+
+/** Standard drill-bit diameters (mm) and their inch sizes. */
+export const STANDARD_BITS: ReadonlyArray<{ mm: number; label: string }> = [
+  { mm: 203, label: '8"' }, { mm: 216, label: '8½"' }, { mm: 254, label: '10"' },
+  { mm: 311, label: '12¼"' }, { mm: 375, label: '14¾"' }, { mm: 445, label: '17½"' },
+];
+
+/**
+ * Independent audit 2026-12-06 (A8): the bit was rounded DOWN (165 mm casing → 254 mm bit, about 45 mm of pack
+ * while 50 mm was displayed). Now: the smallest standard bit with at least `minPack_mm` of annulus on each side,
+ * and the TRUE annulus is reported. ok=false when even the largest bit is too small.
+ */
+export function selectDrillBit(casingOD_mm: number, minPack_mm = 50): { bit_mm: number; label: string; annulus_mm: number; required_mm: number; ok: boolean } {
+  const od = Number.isFinite(casingOD_mm) && casingOD_mm > 0 ? casingOD_mm : 165;
+  const pack = Number.isFinite(minPack_mm) && minPack_mm >= 0 ? minPack_mm : 50;
+  const required_mm = od + 2 * pack;
+  const bit = STANDARD_BITS.find((b) => b.mm >= required_mm) ?? STANDARD_BITS[STANDARD_BITS.length - 1];
+  return { bit_mm: bit.mm, label: `${bit.label}(${bit.mm}mm)`, annulus_mm: Math.floor((bit.mm - od) / 2), required_mm, ok: bit.mm >= required_mm };
+}
+
+export function selectPump(Q_m3hr: number, TDH_m: number): PumpSelection {
   let best: PumpSelection | null = null;
 
   for (const pump of PUMP_DATABASE) {
@@ -685,7 +763,7 @@ function selectPump(Q_m3hr: number, TDH_m: number): PumpSelection {
                 H_m: Math.round(H_at_Q * 10) / 10,
                 eff_pct: Math.round(eff_at_Q * 10) / 10,
               },
-              matchScore: score,
+              matchScore: score, fits: true,
             };
           }
         }
@@ -696,7 +774,7 @@ function selectPump(Q_m3hr: number, TDH_m: number): PumpSelection {
     if (Q_m3hr <= last.Q_m3hr * 1.05 && last.H_m >= TDH_m) {
       const score = last.eff_pct - 10;
       if (!best || score > best.matchScore) {
-        best = { pump, operatingPoint: last, matchScore: score };
+        best = { pump, operatingPoint: last, matchScore: score, fits: true };
       }
     }
   }
@@ -711,7 +789,7 @@ function selectPump(Q_m3hr: number, TDH_m: number): PumpSelection {
       return Math.abs(am - Q_m3hr) - Math.abs(bm - Q_m3hr);
     })[0];
     const mid = fb.curve.reduce((p, c) => Math.abs(c.Q_m3hr - Q_m3hr) < Math.abs(p.Q_m3hr - Q_m3hr) ? c : p, fb.curve[0]);
-    best = { pump: fb, operatingPoint: mid, matchScore: 0 };
+    best = { pump: fb, operatingPoint: mid, matchScore: 0, fits: false };
   }
   return best;
 }
@@ -947,10 +1025,12 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
   const needsLarge = yield_m3hr > 5;
   const casingOD_mm = needsLarge ? 219 : 165;
   const casingOD_inches = needsLarge ? '8"(219mm)' : '6"(165mm)';
-  const gpThickness = 50;
-  const drillDiaMM = casingOD_mm + 2 * gpThickness + 20;
-  const drillDiaInches = drillDiaMM >= 300 ? '12"(311mm)' : drillDiaMM >= 240 ? '10"(254mm)' : '8"(203mm)';
-  const actualDrill = drillDiaMM >= 300 ? 311 : drillDiaMM >= 240 ? 254 : 203;
+  // Independent audit 2026-12-06 (A8): round the bit UP to keep at least 50 mm of gravel pack; report the true annulus.
+  const bitSel = selectDrillBit(casingOD_mm, 50);
+  const gpThickness = bitSel.annulus_mm;
+  const drillDiaInches = bitSel.label;
+  const actualDrill = bitSel.bit_mm;
+  if (!bitSel.ok) notes.push(`DRILL BIT: no standard bit in the table gives a 50 mm gravel pack around ${casingOD_mm} mm casing (needs ${bitSel.required_mm} mm); the driller confirms the bit.`);
   const ratHole = Math.max(3, Math.round(depth * 0.05));
   const rw = input.wellRadius_m ?? (actualDrill / 2000);
 
@@ -1074,7 +1154,7 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
   // ─── WELL LOSS: FIX #3 ───
   const wlResult = computeWellLoss(input, yield_m3day);
   provenance.push({ parameter: 'Well loss coefficient', source: wlResult.source === 'step_test' ? 'field_measured' : 'estimated', note: wlResult.note });
-  if (wlResult.source === 'empirical') notes.push('Well loss empirically estimated. Step-drawdown test (≥3 steps) REQUIRED for accurate well loss.');
+  if (wlResult.source === 'empirical') notes.push('Well loss NOT measured: a properly developed well is assumed (Walton 1962). Step-drawdown test (≥3 steps) REQUIRED for accurate well loss.');
 
   // ─── DRAWDOWN ───
   const tSec = 24 * 3600;
@@ -1144,7 +1224,7 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
         const lgR = Math.max(0.3, Math.log10(2.25 * T_recon * (tSec / 86400) / (S_eff * rw * rw)));
         const aR = (2.3 / (4 * Math.PI * T_recon)) * lgR;
         cCoef = Math.max(0, (usableDD - aR * Qd) / (Qd * Qd));
-        notes.push(`WELL LOSS RECONCILED: the empirical well-loss coefficient could not sustain the ${target} m³/hr that boreholes on record nearby typically deliver; reduced to ${cCoef.toExponential(2)} day²/m⁵. A step-drawdown test measures the real value.`);
+        notes.push(`WELL LOSS RECONCILED: the assumed well-loss coefficient could not sustain the ${target} m³/hr that boreholes on record nearby typically deliver; reduced to ${cCoef.toExponential(2)} day²/m⁵. A step-drawdown test measures the real value.`);
       }
       notes.push(
         `TRANSMISSIVITY RECONCILED: the modelled T (${T_eff.toFixed(2)} m²/day) implied only ${qMaxModel.toFixed(2)} m³/hr — below the ${band[0]}–${band[1]} m³/hr yield range of boreholes on record for this site. T revised to ${T_recon.toFixed(1)} m²/day so yield, drawdown and pump are consistent with real drilled outcomes. CONFIRM with a 24-h pump test.`,
@@ -1192,7 +1272,7 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
   }
   if (modelBelowMeasured) {
     notes.push(
-      `MEASURED RATE GOVERNS: the design model (transmissivity ${T_recon.toFixed(1)} m²/day${hasFieldT ? ', from the pumping test' : ', modelled'}, empirical well loss, ${availDD.toFixed(1)} m available drawdown) gives about ${qMaxSustainable_m3hr.toFixed(2)} m³/hr, below the ${measuredQ} m³/hr actually pumped in the field test. The measured rate is used for the pump and well design; the model figure is shown for comparison only. A step-drawdown test measures the real well loss.`,
+      `MEASURED RATE GOVERNS: the design model (transmissivity ${T_recon.toFixed(1)} m²/day${hasFieldT ? ', from the pumping test' : ', modelled'}, assumed well loss (Walton 1962 developed-well class), ${availDD.toFixed(1)} m available drawdown) gives about ${qMaxSustainable_m3hr.toFixed(2)} m³/hr, below the ${measuredQ} m³/hr actually pumped in the field test. The measured rate is used for the pump and well design; the model figure is shown for comparison only. A step-drawdown test measures the real well loss.`,
     );
   }
   if (aquiferLimited) {
@@ -1227,15 +1307,29 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
 
   // ─── PUMP: FIX #5 (sized for the sustainable design rate) ───
   const pSel = selectPump(yield_m3hr_design, TDH);
-  const realEff = pSel.operatingPoint.eff_pct;
-  // Report efficiency against the SYSTEM design TDH used everywhere else, not the
-  // pump's raw curve-point head — the two differed (49.9 m vs 92.5 m) and read as
-  // a contradiction (re-audit #4). Curve point noted parenthetically for traceability.
-  provenance.push({ parameter: 'Pump efficiency', source: 'published_literature', note: `${realEff}% at Q=${yield_m3hr_design.toFixed(2)} m³/hr against the ${Math.round(TDH * 10) / 10} m design TDH (${pSel.pump.name} curve; nearest curve point H=${pSel.operatingPoint.H_m}m). Final pump selected after the pump test.` });
+  // Independent audit 2026-12-06 (A2): when no curve reached the TDH a fallback pump was named and its efficiency
+  // read from an unrelated curve point. Now no model, efficiency or motor is given and the note says so.
+  const dutyMet = pSel.fits;
+  const realEff = dutyMet ? pSel.operatingPoint.eff_pct : 0;
+  const isManual = /manual/i.test(pSel.pump.powerSource);
+  const tdhR = Math.round(TDH * 10) / 10;
+  if (dutyMet) {
+    // Report efficiency against the SYSTEM design TDH used everywhere else, not the
+    // pump's raw curve-point head — the two differed (49.9 m vs 92.5 m) and read as
+    // a contradiction (re-audit #4). Curve point noted parenthetically for traceability.
+    provenance.push({ parameter: 'Pump efficiency', source: 'published_literature', note: `${realEff}% at Q=${yield_m3hr_design.toFixed(2)} m³/hr against the ${tdhR} m design TDH (${pSel.pump.name} curve; nearest curve point H=${pSel.operatingPoint.H_m}m). Final pump selected after the pump test.` });
+  } else {
+    notes.push(`NO PUMP IN THE AQUASCAN CATALOGUE MEETS THIS DUTY: none of the pump curves held here reaches ${tdhR} m at ${yield_m3hr_design.toFixed(2)} m³/hr. No pump model, efficiency or motor rating is given; a pump supplier selects a pump for this duty after the pump test.`);
+    provenance.push({ parameter: 'Pump efficiency', source: 'estimated', note: `Not given: no catalogue pump reaches ${tdhR} m at ${yield_m3hr_design.toFixed(2)} m³/hr.` });
+  }
 
-  const motorkW = (Qm3s * 1000 * 9.81 * TDH) / ((realEff / 100) * 1000);
+  // Independent audit 2026-12-06 (A1): "Motor Rating" was the pump SHAFT power. Now shaft power, the next IEC
+  // motor size with a margin, and the electrical input at an assumed motor efficiency; solar from the input.
+  const motor = dutyMet && !isManual ? sizePumpMotor(yield_m3hr_design, TDH, realEff) : null;
+  if (motor) provenance.push({ parameter: 'Motor sizing', source: 'estimated', note: motor.basis });
+  const motorkW = motor?.motorRating_kW ?? 0;
   const motorHP = motorkW * 1.341;
-  const solar = pSel.pump.powerSource.includes('Solar') ? Math.round(motorkW * 1.5 * 10) / 10 : undefined;
+  const solar = motor && pSel.pump.powerSource.includes('Solar') ? Math.round(motor.input_kW * SOLAR_ARRAY_RATIO * 10) / 10 : undefined;
 
   // ─── COST: FIX #7 ───
   const costAdj = getCostMultiplier(input.countryCode);
@@ -1243,8 +1337,12 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
   const pCost: [number, number] = [Math.round(pSel.pump.costRange_usd[0] * costAdj.multiplier), Math.round(pSel.pump.costRange_usd[1] * costAdj.multiplier)];
 
   const pump: PumpDesign = {
-    type: pSel.pump.type, make_model_suggestion: pSel.pump.name,
+    type: dutyMet ? pSel.pump.type : 'Not selected', make_model_suggestion: dutyMet ? pSel.pump.name : NO_CATALOGUE_PUMP,
     motorRating_kW: Math.round(motorkW * 100) / 100, motorRating_hp: Math.round(motorHP * 100) / 100,
+    shaftPower_kW: motor ? Math.round(motor.shaft_kW * 100) / 100 : 0,
+    motorInput_kW: motor ? Math.round(motor.input_kW * 100) / 100 : 0,
+    motorSizingBasis: motor ? motor.basis : (isManual && dutyMet ? 'Hand pump: no motor.' : 'Not sized: no catalogue pump meets this duty.'),
+    dutyMet,
     // Installation/inlet depths are hard-bounded to the borehole (never below TD)
     installationDepth_m: Math.min(depth - 1, Math.round(dynWL + 5)),
     inletDepth_m: Math.min(depth - 1, Math.round(dynWL + 3)),
@@ -1269,7 +1367,7 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
     wellLossCoefficient_C: wlResult.C,
     wellLossSource: wlResult.source === 'step_test'
       ? `Step test (Jacob): C=${wlResult.C.toExponential(3)} day²/m⁵`
-      : `Empirical (Kruseman & de Ridder 1994). STEP TEST REQUIRED.`,
+      : `Not measured: assumed C = 0.5 min²/m⁵, a properly developed well (Walton 1962). STEP TEST REQUIRED.`,
     totalDrawdown_m: Math.round(Math.max(0, totalDD) * 100) / 100,
     dynamicWaterLevel_m: Math.round(Math.max(0, dynWL) * 100) / 100,
     availableDrawdown_m: Math.round(Math.max(0, availDD) * 100) / 100,

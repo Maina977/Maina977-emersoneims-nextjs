@@ -2,6 +2,10 @@
 
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { sizeBoreholePump, PUMP_EFFICIENCY_LABEL, PANEL_W, SOLAR_PERFORMANCE_RATIO } from '@/lib/calculators/boreholePump';
+
+/** Formats a figure that may be missing (never prints NaN or Infinity). */
+const fmt = (v: number | null | undefined, d = 0) => (v == null || !Number.isFinite(v) ? '\u2014' : v.toLocaleString('en-KE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 
 // =====================================================
 // ADVANCED BOREHOLE PUMP CALCULATOR
@@ -66,6 +70,7 @@ export default function AdvancedBoreholePumpCalculator() {
     pipeLength: 100, // meters to tank
     pipeSize: '2"',
     tankElevation: 10, // meters above ground
+    pumpSettingDepth: NaN, // blank: pumping level + 5 m
   });
 
   const [config, setConfig] = useState({
@@ -74,10 +79,17 @@ export default function AdvancedBoreholePumpCalculator() {
     solarPanels: 0,
     voltage: 220,
     useVFD: false,
-    electricityRate: 25, // KES per kWh
+    // 2026-12-06 (audit O7): the KES 25/kWh default had no source; the customer enters the tariff from the bill.
+    electricityRate: NaN as number, // KES per kWh
+    peakSunHours: 5,
   });
 
-  const results = useMemo(() => {
+  // Independent audit 2026-12-06 (O6, O7, O10): the arithmetic is in lib/calculators/boreholePump.ts (tested).
+  const r = useMemo(() => sizeBoreholePump(demand, borehole, config), [demand, borehole, config]);
+
+  /* Withdrawn 2026-12-06 (audit O6/O7/O10), kept for the record and not used: uncapped hours, Infinity at yield 0,
+     Darcy-Weisbach labelled Hazen-Williams with no riser, flat unsourced prices.
+  const legacy = useMemo(() => {
     // Calculate daily demand
     const domesticDemand = demand.people * 150;
     const cattleDemand = demand.cattle * 50;
@@ -175,27 +187,19 @@ export default function AdvancedBoreholePumpCalculator() {
       monthlyElectricityCost,
       velocity,
       yieldSufficient: borehole.yield >= requiredFlowRate,
-      demandBreakdown: {
-        domestic: domesticDemand,
-        cattle: cattleDemand,
-        goats: goatsDemand,
-        poultry: poultryDemand,
-        irrigation: irrigationDemand,
-        garden: gardenDemand,
-        other: demand.otherDaily,
-      },
     };
-  }, [demand, borehole, config]);
+  }, []);
+  */
 
   return (
     <div className="bg-gray-900 rounded-xl border border-cyan-500/30 overflow-hidden">
       {/* Header */}
       <div className="bg-gradient-to-r from-cyan-900/50 to-blue-900/50 p-4 border-b border-cyan-500/30">
         <h3 className="text-xl font-bold text-cyan-400 flex items-center gap-2">
-          <span>💧</span> Advanced Borehole Pump Calculator
+          <span>💧</span> Borehole Pump Calculator (planning estimate)
         </h3>
         <p className="text-gray-400 text-sm mt-1">
-          Complete water system design with TDH calculation & solar pumping options
+          Daily demand, pumping hours against the tested yield, head (Hazen-Williams on riser and delivery pipe), motor size and solar array. A pump supplier confirms the selection.
         </p>
       </div>
 
@@ -321,7 +325,7 @@ export default function AdvancedBoreholePumpCalculator() {
                   <label className="text-xs text-gray-400 block mb-1">Peak Factor</label>
                   <select
                     value={demand.peakFactor}
-                    onChange={(e) => setDemand({...demand, peakFactor: parseFloat(e.target.value)})}
+                    onChange={(e) => setDemand({...demand, peakFactor: parseFloat(e.target.value) || 1.5})}
                     className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
                   >
                     <option value={1.2}>1.2× (Low)</option>
@@ -333,7 +337,7 @@ export default function AdvancedBoreholePumpCalculator() {
                   <label className="text-xs text-gray-400 block mb-1">Storage Days</label>
                   <select
                     value={demand.storageDays}
-                    onChange={(e) => setDemand({...demand, storageDays: parseInt(e.target.value)})}
+                    onChange={(e) => setDemand({...demand, storageDays: parseInt(e.target.value) || 1})}
                     className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
                   >
                     {[1, 2, 3, 5, 7].map(d => (
@@ -347,11 +351,11 @@ export default function AdvancedBoreholePumpCalculator() {
                 <h4 className="text-sm font-bold text-cyan-400 mb-3">📊 DAILY DEMAND SUMMARY</h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <div className="text-3xl font-bold text-white">{(results.baseDailyDemand / 1000).toFixed(1)} m³</div>
+                    <div className="text-3xl font-bold text-white">{fmt(r.baseDailyL / 1000, 1)} m³</div>
                     <div className="text-xs text-gray-400">Base Daily Demand</div>
                   </div>
                   <div>
-                    <div className="text-3xl font-bold text-cyan-400">{(results.peakDailyDemand / 1000).toFixed(1)} m³</div>
+                    <div className="text-3xl font-bold text-cyan-400">{fmt(r.peakDailyL / 1000, 1)} m³</div>
                     <div className="text-xs text-gray-400">Peak Daily Demand</div>
                   </div>
                 </div>
@@ -414,7 +418,18 @@ export default function AdvancedBoreholePumpCalculator() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">Pipe Length (m)</label>
+                  <label className="text-xs text-gray-400 block mb-1">Pump setting depth (m)</label>
+                  <input
+                    type="number"
+                    placeholder={`blank: pumping level + 5 m (${fmt(r.riserLength_m)} m)`}
+                    value={Number.isFinite(borehole.pumpSettingDepth) ? borehole.pumpSettingDepth : ''}
+                    onChange={(e) => setBorehole({...borehole, pumpSettingDepth: parseFloat(e.target.value)})}
+                    className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
+                  />
+                  <span className="text-xs text-gray-500">Riser length; counted in the friction</span>
+                </div>
+                <div>
+                  <label className="text-xs text-gray-400 block mb-1">Delivery pipe length to tank (m)</label>
                   <input
                     type="number"
                     value={borehole.pipeLength}
@@ -441,28 +456,27 @@ export default function AdvancedBoreholePumpCalculator() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-400">Static Head (Pumping Level):</span>
-                    <span className="text-white">{results.staticHead.toFixed(1)} m</span>
+                    <span className="text-white">{fmt(r.pumpingLevel_m, 1)} m</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-400">Delivery Head (Tank Elevation):</span>
-                    <span className="text-white">{results.deliveryHead.toFixed(1)} m</span>
+                    <span className="text-white">{fmt(r.deliveryHead_m, 1)} m</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Friction Losses:</span>
-                    <span className="text-white">{results.frictionLoss.toFixed(1)} m</span>
+                    <span className="text-gray-400">Friction (Hazen-Williams, C 150, {fmt(r.pipeTotal_m)} m of pipe incl. riser, +10% fittings):</span>
+                    <span className="text-white">{fmt(r.frictionLoss_m + r.minorLoss_m, 2)} m</span>
                   </div>
                   <div className="flex justify-between pt-2 border-t border-gray-600 font-bold">
                     <span className="text-cyan-400">Total Dynamic Head (TDH):</span>
-                    <span className="text-cyan-400">{results.totalDynamicHead.toFixed(1)} m</span>
+                    <span className="text-cyan-400">{fmt(r.totalDynamicHead_m, 1)} m</span>
                   </div>
                 </div>
               </div>
 
-              {!results.yieldSufficient && (
-                <div className="bg-red-900/30 rounded-lg p-4 border border-red-500/30">
-                  <p className="text-red-400 text-sm">
-                    ⚠️ <strong>Warning:</strong> Borehole yield ({borehole.yield} m³/hr) is less than required flow rate ({results.requiredFlowRate.toFixed(2)} m³/hr). Extended pumping hours required.
-                  </p>
+              {(r.messages.length > 0 || r.notes.length > 0) && (
+                <div className={`rounded-lg p-4 border ${r.demandMet && r.yieldValid ? 'bg-amber-900/20 border-amber-500/30' : 'bg-red-900/30 border-red-500/30'}`} role="alert">
+                  {r.messages.map((m) => <p key={m} className={`text-sm ${r.demandMet && r.yieldValid ? 'text-amber-300' : 'text-red-400'}`}>⚠️ {m}</p>)}
+                  {r.notes.map((n) => <p key={n} className="text-xs text-gray-400 mt-1">{n}</p>)}
                 </div>
               )}
             </motion.div>
@@ -503,45 +517,55 @@ export default function AdvancedBoreholePumpCalculator() {
               <div className="bg-gradient-to-r from-cyan-900/30 to-blue-900/30 rounded-lg p-6 border border-cyan-500/30">
                 <h4 className="text-lg font-bold text-cyan-400 mb-2">✅ RECOMMENDED PUMP</h4>
                 <div className="text-4xl font-bold text-white mb-2">
-                  {results.selectedMotorPower} kW {config.pumpType}
+                  {r.motor_kW != null ? `${r.motor_kW} kW motor, ${config.pumpType}` : r.yieldValid ? 'Specialist selection' : 'Enter the tested yield'}
                 </div>
                 <p className="text-gray-400">
-                  Flow: {results.flowRateLimited.toFixed(2)} m³/hr | TDH: {results.totalDynamicHead.toFixed(1)} m
+                  Flow: {fmt(r.designFlow_m3h, 2)} m³/hr | TDH: {fmt(r.totalDynamicHead_m, 1)} m | Shaft power {fmt(r.shaft_kW, 2)} kW, next IEC motor size with a 10% margin; electrical input about {fmt(r.input_kW, 2)} kW (motor efficiency 80% assumed).
                 </p>
+                <p className="text-xs text-gray-500 mt-1">{PUMP_EFFICIENCY_LABEL}</p>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div className="bg-gray-800/50 rounded-lg p-4 text-center border border-gray-700">
-                  <div className="text-2xl font-bold text-white">{results.requiredFlowRate.toFixed(2)}</div>
+                  <div className="text-2xl font-bold text-white">{fmt(r.requiredFlow_m3h, 2)}</div>
                   <div className="text-xs text-gray-400">Required m³/hr</div>
                 </div>
                 <div className="bg-gray-800/50 rounded-lg p-4 text-center border border-gray-700">
-                  <div className="text-2xl font-bold text-cyan-400">{results.totalDynamicHead.toFixed(0)}</div>
+                  <div className="text-2xl font-bold text-cyan-400">{fmt(r.totalDynamicHead_m)}</div>
                   <div className="text-xs text-gray-400">TDH (meters)</div>
                 </div>
                 <div className="bg-gray-800/50 rounded-lg p-4 text-center border border-gray-700">
-                  <div className="text-2xl font-bold text-yellow-400">{results.motorPower.toFixed(2)}</div>
-                  <div className="text-xs text-gray-400">Calc. Power (kW)</div>
+                  <div className="text-2xl font-bold text-yellow-400">{fmt(r.shaft_kW, 2)}</div>
+                  <div className="text-xs text-gray-400">Shaft power (kW)</div>
                 </div>
                 <div className="bg-gray-800/50 rounded-lg p-4 text-center border border-gray-700">
-                  <div className="text-2xl font-bold text-green-400">{results.actualOperatingHours}</div>
-                  <div className="text-xs text-gray-400">Hours/Day</div>
+                  <div className="text-2xl font-bold text-green-400">{fmt(r.pumpingHours, 1)}</div>
+                  <div className="text-xs text-gray-400">Pumping hours/day{r.demandMet ? '' : ' (24 h max: demand not met)'}</div>
                 </div>
               </div>
 
               {config.pumpType.includes('Solar') && (
                 <div className="bg-yellow-900/20 rounded-lg p-4 border border-yellow-500/30">
                   <h4 className="text-sm font-bold text-yellow-400 mb-2">☀️ SOLAR PUMPING SYSTEM</h4>
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <span className="text-gray-400">Required Solar Panels:</span>
-                      <span className="text-white ml-2">{results.requiredPanels} × 400W</span>
-                    </div>
-                    <div>
-                      <span className="text-gray-400">Total Solar Array:</span>
-                      <span className="text-white ml-2">{(results.requiredPanels * 0.4).toFixed(1)} kW</span>
-                    </div>
+                  <div className="mb-3">
+                    <label className="text-xs text-gray-400 block mb-1">Peak sun hours at the site (h/day)</label>
+                    <input type="number" step="0.1" value={config.peakSunHours} onChange={(e) => setConfig({...config, peakSunHours: parseFloat(e.target.value) || 5})} className="w-32 bg-black border border-gray-600 rounded px-3 py-2 text-white" />
                   </div>
+                  {r.solar ? (
+                    <>
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <span className="text-gray-400">Solar modules:</span>
+                          <span className="text-white ml-2">{r.solar.panels} × {PANEL_W} W</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400">Total Solar Array:</span>
+                          <span className="text-white ml-2">{fmt(r.solar.kWp, 2)} kWp</span>
+                        </div>
+                      </div>
+                      <p className="text-xs text-gray-400 mt-2">{r.solar.basis} Performance ratio {SOLAR_PERFORMANCE_RATIO} assumed.</p>
+                    </>
+                  ) : <p className="text-sm text-gray-400">Not sized until the yield and head are valid.</p>}
                 </div>
               )}
             </motion.div>
@@ -557,51 +581,41 @@ export default function AdvancedBoreholePumpCalculator() {
             >
               <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
                 <h4 className="text-sm font-bold text-green-400 mb-3">💧 STORAGE TANK</h4>
-                <div className="text-2xl font-bold text-white">{results.selectedTank.type}</div>
+                <div className="text-2xl font-bold text-white">{fmt(r.requiredStorageL / 1000, 1)} m³</div>
                 <p className="text-gray-400 text-sm mt-1">
-                  Required: {(results.requiredStorage / 1000).toFixed(1)} m³ for {demand.storageDays} days reserve
+                  Peak daily demand × {demand.storageDays} day(s) of reserve. Choose a tank of at least this size.
                 </p>
               </div>
 
               <div className="bg-gray-800/50 rounded-lg p-6 border border-gray-700">
-                <h4 className="text-lg font-bold text-green-400 mb-4">💰 COST ESTIMATION</h4>
+                {/* 2026-12-06 (audit O7): flat unsourced prices replaced: a market-reference row where one exists, else a quotation. */}
+                <h4 className="text-lg font-bold text-green-400 mb-4">💰 COSTS</h4>
                 <div className="space-y-3">
-                  <div className="flex justify-between py-2 border-b border-gray-700">
-                    <span className="text-gray-400">Pump ({results.selectedMotorPower} kW {config.pumpType})</span>
-                    <span className="text-white">KES {results.pumpCost.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-gray-700">
-                    <span className="text-gray-400">Piping ({borehole.pipeLength}m × {borehole.pipeSize})</span>
-                    <span className="text-white">KES {results.pipingCost.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-gray-700">
-                    <span className="text-gray-400">Storage Tank ({results.selectedTank.type})</span>
-                    <span className="text-white">KES {results.tankCost.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-gray-700">
-                    <span className="text-gray-400">Installation & Accessories</span>
-                    <span className="text-white">KES {results.installationCost.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between py-3 text-lg font-bold">
-                    <span className="text-green-400">TOTAL (AC SYSTEM)</span>
-                    <span className="text-green-400">KES {results.totalCost.toLocaleString()}</span>
-                  </div>
-                  {config.pumpType.includes('Solar') && (
-                    <div className="flex justify-between py-3 text-lg font-bold border-t border-gray-700">
-                      <span className="text-yellow-400">TOTAL (SOLAR SYSTEM)</span>
-                      <span className="text-yellow-400">KES {(results.totalCost + results.solarTotalCost).toLocaleString()}</span>
+                  {r.prices.map((p) => (
+                    <div key={p.item} className="flex justify-between gap-4 py-2 border-b border-gray-700">
+                      <span className="text-gray-400">{p.item}{p.source ? <span className="block text-xs text-gray-500">{p.source}</span> : null}</span>
+                      <span className="text-white text-right">{p.text}</span>
                     </div>
-                  )}
+                  ))}
+                  <div className="flex justify-between py-3 text-lg font-bold">
+                    <span className="text-green-400">PRICED ITEMS ONLY</span>
+                    <span className="text-green-400">KES {fmt(r.pricedLowKes)} – {fmt(r.pricedHighKes)}</span>
+                  </div>
+                  {r.quotationItems.length > 0 && <p className="text-xs text-gray-400">Request a quotation for: {r.quotationItems.join(', ')}.</p>}
                 </div>
               </div>
 
               <div className="bg-yellow-900/20 rounded-lg p-4 border border-yellow-500/30">
-                <h4 className="text-sm font-bold text-yellow-400 mb-2">📊 MONTHLY OPERATING COST</h4>
+                <h4 className="text-sm font-bold text-yellow-400 mb-2">📊 MONTHLY ELECTRICITY</h4>
+                <div className="mb-2">
+                  <label className="text-xs text-gray-400 block mb-1">Your tariff (KES per kWh, from your bill)</label>
+                  <input type="number" step="0.01" value={Number.isFinite(config.electricityRate) ? config.electricityRate : ''} onChange={(e) => setConfig({...config, electricityRate: parseFloat(e.target.value)})} className="w-40 bg-black border border-gray-600 rounded px-3 py-2 text-white" />
+                </div>
                 <div className="text-2xl font-bold text-white">
-                  KES {results.monthlyElectricityCost.toLocaleString()}/month
+                  {r.monthlyRunningCostKes != null ? `KES ${fmt(r.monthlyRunningCostKes)}/month` : 'Enter your tariff'}
                 </div>
                 <p className="text-gray-400 text-sm">
-                  Based on {(results.selectedMotorPower * results.actualOperatingHours * 30).toFixed(0)} kWh @ KES {config.electricityRate}/kWh
+                  {fmt(r.dailyEnergy_kWh == null ? null : r.dailyEnergy_kWh * 30)} kWh a month: electrical input {fmt(r.input_kW, 2)} kW × {fmt(r.pumpingHours, 1)} h/day × 30.
                 </p>
               </div>
             </motion.div>
@@ -612,7 +626,7 @@ export default function AdvancedBoreholePumpCalculator() {
       {/* Footer */}
       <div className="bg-gray-800 border-t border-gray-700 p-4 flex items-center justify-between text-sm">
         <div className="text-gray-400">
-          {results.selectedMotorPower} kW | {results.flowRateLimited.toFixed(1)} m³/hr | TDH: {results.totalDynamicHead.toFixed(0)}m
+          {r.motor_kW != null ? `${r.motor_kW} kW` : '\u2014'} | {fmt(r.designFlow_m3h, 1)} m³/hr | TDH: {fmt(r.totalDynamicHead_m)}m
         </div>
         <a 
           href="https://wa.me/254768860665?text=I%20need%20borehole%20pump%20installation"

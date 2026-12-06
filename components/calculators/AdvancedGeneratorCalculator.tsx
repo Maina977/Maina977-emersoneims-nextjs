@@ -37,6 +37,7 @@ import {
   Filler
 } from 'chart.js';
 import { Line, Bar, Doughnut, Radar } from 'react-chartjs-2';
+import { sizeGenerator, DERATING_ASSUMPTION_LABEL, FUEL_ASSUMPTION_LABEL, DIESEL_PRICE_SOURCE, LIGHT_LOAD_PCT, type SizingResult } from '@/lib/calculators/generatorSizing';
 
 // Register Chart.js components
 ChartJS.register(
@@ -67,29 +68,10 @@ interface Appliance {
   type: 'resistive' | 'inductive' | 'capacitive';
 }
 
-interface CalculationResults {
-  totalRunningLoad: number;
-  totalStartingLoad: number;
-  apparentPower: number;
-  recommendedSize: number;
-  optimalSize: number;
-  fuelConsumption: {
-    perHour: number;
-    perDay: number;
-    perWeek: number;
-    perMonth: number;
-  };
-  operatingCost: {
-    perHour: number;
-    perDay: number;
-    perMonth: number;
-  };
-  deratedCapacity: number;
-  efficiency: number;
-  criticalLoad: number;
-  essentialLoad: number;
-  nonEssentialLoad: number;
-}
+/** All figures come from lib/calculators/generatorSizing.ts (independent audit 2026-12-06, O5/O9). */
+type CalculationResults = SizingResult & { recommended: number };
+/** Formats a figure that may be missing (never prints NaN or Infinity). */
+const fmt = (v: number | null | undefined, d = 0) => (v == null || !Number.isFinite(v) ? '\u2014' : v.toLocaleString('en-KE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 
 // =====================================================
 // PRESET APPLIANCES DATABASE
@@ -165,6 +147,9 @@ const TEMPERATURE_DERATING = [
   { temp: 50, factor: 0.88 },
 ];
 
+/** 2026-12-06 (audit O9): the multi-fuel comparison is withdrawn (see where it is used). */
+const FUEL_COMPARISON_SHOWN = false as boolean;
+
 // =====================================================
 // MAIN COMPONENT
 // =====================================================
@@ -195,6 +180,7 @@ export default function AdvancedGeneratorCalculator() {
     loadPercentage: 75,
     efficiency: 92,
     runHoursPerDay: 8,
+    dieselPriceKesPerL: DIESEL_PRICE_SOURCE.kesPerL as number,
   });
 
   // Add appliance from preset
@@ -251,7 +237,18 @@ export default function AdvancedGeneratorCalculator() {
   };
 
   // Calculate results
+  // Independent audit 2026-12-06 (O5, O9): one margin; next size in the ladder (not +20 % and up to the next
+  // 10 kVA); light-load warning; kVA against kVA; fuel at the ACTUAL load. The old inline arithmetic is replaced.
   const results = useMemo((): CalculationResults | null => {
+    const r = sizeGenerator(appliances, {
+      powerFactor: settings.powerFactor, safetyMargin: settings.safetyMargin, altitude_m: settings.altitude,
+      ambientTemp_C: settings.ambientTemp, runHoursPerDay: settings.runHoursPerDay, dieselPriceKesPerL: settings.dieselPriceKesPerL,
+    });
+    return r ? { ...r, recommended: r.recommendedKVA ?? r.minimumKVA } : null;
+  }, [appliances, settings]);
+
+  /* Withdrawn 2026-12-06 (audit O5/O9), kept for the record and not used:
+  const legacyResults = useMemo((): null => {
     if (appliances.length === 0) return null;
 
     // Calculate loads by priority
@@ -277,7 +274,7 @@ export default function AdvancedGeneratorCalculator() {
       (Math.max(...appliances.map(a => a.watts * a.quantity)) / 1000);
 
     // Apparent power (kVA)
-    const apparentPower = totalRunningLoad / settings.powerFactor;
+    const apparentPower = totalRunningLoad / results.powerFactorUsed;
 
     // Apply derating factors
     const altitudeFactor = ALTITUDE_DERATING.find(a => a.altitude >= settings.altitude)?.factor || 0.82;
@@ -315,31 +312,19 @@ export default function AdvancedGeneratorCalculator() {
       perMonth: fuelConsumption.perMonth * fuelPrice,
     };
 
-    return {
-      totalRunningLoad,
-      totalStartingLoad,
-      apparentPower,
-      recommendedSize,
-      optimalSize,
-      fuelConsumption,
-      operatingCost,
-      deratedCapacity,
-      efficiency: settings.efficiency,
-      criticalLoad: criticalLoad / 1000,
-      essentialLoad: essentialLoad / 1000,
-      nonEssentialLoad: nonEssentialLoad / 1000,
-    };
-  }, [appliances, settings]);
+    return null;
+  }, []);
+  */
 
   return (
     <div className="bg-gray-900 rounded-xl border border-cyan-500/30 overflow-hidden">
       {/* Header */}
       <div className="bg-gradient-to-r from-cyan-900/50 to-blue-900/50 p-4 border-b border-cyan-500/30">
         <h3 className="text-xl font-bold text-cyan-400 flex items-center gap-2">
-          <span>⚡</span> World-Class Generator Sizing Calculator with Chart.js
+          <span>⚡</span> Generator Sizing Calculator (planning estimate)
         </h3>
         <p className="text-gray-400 text-sm mt-1">
-          Professional load analysis • Pressure gauges • Real-time visualizations • Engineering-grade calculations
+          Load analysis • one sizing margin • next common size • light-load check. A planning estimate: the supplier confirms the set.
         </p>
       </div>
 
@@ -615,7 +600,7 @@ export default function AdvancedGeneratorCalculator() {
                       className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
                     />
                     <div className="text-xs text-yellow-500 mt-1">
-                      Derating: {((1 - (ALTITUDE_DERATING.find(a => a.altitude >= settings.altitude)?.factor || 0.82)) * 100).toFixed(0)}%
+                      Derating: {results ? ((1 - results.altitudeFactor) * 100).toFixed(1) : '\u2014'}%
                     </div>
                   </div>
                   <div>
@@ -627,7 +612,7 @@ export default function AdvancedGeneratorCalculator() {
                       className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
                     />
                     <div className="text-xs text-yellow-500 mt-1">
-                      Derating: {((1 - (TEMPERATURE_DERATING.find(t => t.temp >= settings.ambientTemp)?.factor || 0.88)) * 100).toFixed(0)}%
+                      Derating: {results ? ((1 - results.temperatureFactor) * 100).toFixed(1) : '\u2014'}%
                     </div>
                   </div>
                   <div>
@@ -641,18 +626,9 @@ export default function AdvancedGeneratorCalculator() {
                       className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
                     />
                   </div>
-                  <div>
-                    <label className="text-xs text-gray-400 block mb-1">Efficiency (%)</label>
-                    <input
-                      type="number"
-                      min="80"
-                      max="98"
-                      value={settings.efficiency}
-                      onChange={(e) => setSettings({...settings, efficiency: parseInt(e.target.value)})}
-                      className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
-                    />
-                  </div>
+                  {/* "Efficiency (%)" input withdrawn 2026-12-06 (audit O9): it fed nothing but a gauge that echoed it as a result. */}
                 </div>
+                <p className="text-xs text-gray-500 mt-3">{DERATING_ASSUMPTION_LABEL}</p>
               </div>
 
               {/* Fuel & Operation */}
@@ -661,29 +637,22 @@ export default function AdvancedGeneratorCalculator() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="text-xs text-gray-400 block mb-1">Fuel Type</label>
-                    <select
-                      value={settings.fuelType}
-                      onChange={(e) => setSettings({...settings, fuelType: e.target.value as keyof typeof FUEL_CONSUMPTION})}
-                      className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
-                    >
-                      <option value="diesel">Diesel (KES {FUEL_PRICES.diesel}/L)</option>
-                      <option value="petrol">Petrol (KES {FUEL_PRICES.petrol}/L)</option>
-                      <option value="naturalGas">Natural Gas (KES {FUEL_PRICES.naturalGas}/m³)</option>
-                      <option value="lpg">LPG (KES {FUEL_PRICES.lpg}/L)</option>
-                    </select>
+                    {/* 2026-12-06 (audit O9): petrol, natural gas and LPG had unsourced prices and litre-per-kWh figures
+                        (natural gas in litres), so only diesel is offered. The load % picker is withdrawn: fuel is now
+                        estimated at the actual load on the recommended set. */}
+                    <div className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white">Diesel</div>
                   </div>
                   <div>
-                    <label className="text-xs text-gray-400 block mb-1">Load Percentage (%)</label>
-                    <select
-                      value={settings.loadPercentage}
-                      onChange={(e) => setSettings({...settings, loadPercentage: parseInt(e.target.value)})}
+                    <label className="text-xs text-gray-400 block mb-1">Diesel price (KES/L)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={Number.isFinite(settings.dieselPriceKesPerL) ? settings.dieselPriceKesPerL : ''}
+                      onChange={(e) => setSettings({...settings, dieselPriceKesPerL: parseFloat(e.target.value)})}
                       className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
-                    >
-                      <option value={25}>25% Load</option>
-                      <option value={50}>50% Load</option>
-                      <option value={75}>75% Load (Optimal)</option>
-                      <option value={100}>100% Load</option>
-                    </select>
+                    />
+                    <div className="text-xs text-gray-500 mt-1">Default KES {DIESEL_PRICE_SOURCE.kesPerL}: {DIESEL_PRICE_SOURCE.label} ({DIESEL_PRICE_SOURCE.basis}) Enter your own price.</div>
                   </div>
                   <div>
                     <label className="text-xs text-gray-400 block mb-1">Run Hours/Day</label>
@@ -714,30 +683,31 @@ export default function AdvancedGeneratorCalculator() {
                 <>
                   {/* CIRCULAR PRESSURE GAUGES */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {/* kVA against kVA (audit O5: it divided kW by kVA). The Efficiency gauge echoed an input (O9); replaced. */}
                     <CircularGauge
-                      label="Load Capacity"
-                      value={(results.totalRunningLoad / results.optimalSize) * 100}
+                      label="Running load (% of rating)"
+                      value={results.loadPct ?? 0}
                       max={100}
                       unit="%"
                       color="from-cyan-500 to-blue-600"
                     />
                     <CircularGauge
-                      label="Efficiency"
-                      value={results.efficiency}
-                      max={100}
+                      label="Peak start (% of rating)"
+                      value={results.startPct ?? 0}
+                      max={150}
                       unit="%"
                       color="from-green-500 to-emerald-600"
                     />
                     <CircularGauge
-                      label="Power Factor"
-                      value={settings.powerFactor * 100}
+                      label="Power Factor (your input)"
+                      value={results.powerFactorUsed * 100}
                       max={100}
                       unit="%"
                       color="from-purple-500 to-pink-600"
                     />
                     <CircularGauge
-                      label="Safety Margin"
-                      value={settings.safetyMargin}
+                      label="Safety Margin (your input)"
+                      value={results.safetyMarginUsed}
                       max={50}
                       unit="%"
                       color="from-orange-500 to-red-600"
@@ -747,22 +717,31 @@ export default function AdvancedGeneratorCalculator() {
                   {/* Main Sizing Results */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <div className="bg-gradient-to-br from-cyan-900/50 to-blue-900/50 rounded-lg p-4 border border-cyan-500/30 text-center">
-                      <div className="text-3xl font-bold text-cyan-400">{results.totalRunningLoad.toFixed(1)}</div>
+                      <div className="text-3xl font-bold text-cyan-400">{fmt(results.runningKW, 1)}</div>
                       <div className="text-xs text-gray-400">Total Running Load (kW)</div>
                     </div>
                     <div className="bg-gradient-to-br from-orange-900/50 to-red-900/50 rounded-lg p-4 border border-orange-500/30 text-center">
-                      <div className="text-3xl font-bold text-orange-400">{results.totalStartingLoad.toFixed(1)}</div>
-                      <div className="text-xs text-gray-400">Peak Starting Load (kW)</div>
+                      <div className="text-3xl font-bold text-orange-400">{fmt(results.peakStartKW, 1)}</div>
+                      <div className="text-xs text-gray-400">Peak Starting Load (kW, largest motor starting)</div>
                     </div>
                     <div className="bg-gradient-to-br from-green-900/50 to-teal-900/50 rounded-lg p-4 border border-green-500/30 text-center">
-                      <div className="text-3xl font-bold text-green-400">{results.recommendedSize}</div>
-                      <div className="text-xs text-gray-400">Minimum Size (kVA)</div>
+                      <div className="text-3xl font-bold text-green-400">{fmt(results.minimumKVA)}</div>
+                      <div className="text-xs text-gray-400">Minimum Size (kVA, with your margin)</div>
                     </div>
                     <div className="bg-gradient-to-br from-purple-900/50 to-pink-900/50 rounded-lg p-4 border border-purple-500/30 text-center">
-                      <div className="text-3xl font-bold text-purple-400">{results.optimalSize}</div>
-                      <div className="text-xs text-gray-400">Optimal Size (kVA)</div>
+                      <div className="text-3xl font-bold text-purple-400">{results.recommendedKVA ?? 'Over 3,000'}</div>
+                      <div className="text-xs text-gray-400">Recommended Size (kVA, next size up)</div>
                     </div>
                   </div>
+
+                  {results.warnings.length > 0 && (
+                    <div className="bg-amber-900/30 rounded-lg p-4 border border-amber-500/40 text-sm text-amber-200 space-y-2" role="alert">
+                      {results.warnings.map((w) => <p key={w}>{w}</p>)}
+                    </div>
+                  )}
+                  {results.notes.length > 0 && (
+                    <div className="text-xs text-gray-400 space-y-1">{results.notes.map((n) => <p key={n}>{n}</p>)}</div>
+                  )}
 
                   {/* CHART.JS VISUALIZATIONS */}
                   <div className="grid md:grid-cols-2 gap-6">
@@ -770,13 +749,13 @@ export default function AdvancedGeneratorCalculator() {
                     <ChartCard title="Load Distribution by Priority" icon="⚡">
                       <Doughnut
                         data={{
-                          labels: ['Critical Load', 'Essential Load', 'Non-Essential Load', 'Reserve Capacity'],
+                          labels: ['Critical Load (kVA)', 'Essential Load (kVA)', 'Non-Essential Load (kVA)', 'Reserve Capacity (kVA)'],
                           datasets: [{
                             data: [
-                              results.criticalLoad,
-                              results.essentialLoad,
-                              results.nonEssentialLoad,
-                              results.optimalSize - results.totalRunningLoad
+                              results.priority.critical / results.powerFactorUsed,
+                              results.priority.essential / results.powerFactorUsed,
+                              results.priority.nonEssential / results.powerFactorUsed,
+                              Math.max(0, results.recommended - results.runningKVA)
                             ],
                             backgroundColor: [
                               'rgba(239, 68, 68, 0.8)',
@@ -814,10 +793,10 @@ export default function AdvancedGeneratorCalculator() {
                           datasets: [{
                             label: 'Liters',
                             data: [
-                              results.fuelConsumption.perHour,
-                              results.fuelConsumption.perDay,
-                              results.fuelConsumption.perWeek,
-                              results.fuelConsumption.perMonth
+                              results.fuelLPerHour ?? 0,
+                              results.fuelLPerDay ?? 0,
+                              (results.fuelLPerDay ?? 0) * 7,
+                              results.fuelLPerMonth ?? 0
                             ],
                             backgroundColor: 'rgba(251, 191, 36, 0.8)',
                             borderColor: 'rgb(251, 191, 36)',
@@ -851,14 +830,14 @@ export default function AdvancedGeneratorCalculator() {
                           labels: Array.from({ length: 12 }, (_, i) => `Month ${i + 1}`),
                           datasets: [{
                             label: 'Monthly Cost (KES)',
-                            data: Array.from({ length: 12 }, () => results.operatingCost.perMonth),
+                            data: Array.from({ length: 12 }, () => results.costKesPerMonth ?? 0),
                             borderColor: 'rgb(239, 68, 68)',
                             backgroundColor: 'rgba(239, 68, 68, 0.1)',
                             fill: true,
                             tension: 0.4
                           }, {
                             label: 'Cumulative Cost (KES)',
-                            data: Array.from({ length: 12 }, (_, i) => results.operatingCost.perMonth * (i + 1)),
+                            data: Array.from({ length: 12 }, (_, i) => (results.costKesPerMonth ?? 0) * (i + 1)),
                             borderColor: 'rgb(251, 191, 36)',
                             backgroundColor: 'rgba(251, 191, 36, 0.1)',
                             fill: true,
@@ -892,16 +871,15 @@ export default function AdvancedGeneratorCalculator() {
                     <ChartCard title="Load Analysis Radar" icon="📊">
                       <Radar
                         data={{
-                          labels: ['Running Load', 'Starting Load', 'Critical Load', 'Essential Load', 'Reserve Capacity', 'Efficiency'],
+                          labels: ['Running Load', 'Starting Load', 'Critical Load', 'Essential Load', 'Reserve Capacity'],
                           datasets: [{
-                            label: 'Performance Metrics',
+                            label: '% of the recommended rating (kVA)',
                             data: [
-                              (results.totalRunningLoad / results.optimalSize) * 100,
-                              (results.totalStartingLoad / results.optimalSize) * 100,
-                              (results.criticalLoad / results.optimalSize) * 100,
-                              (results.essentialLoad / results.optimalSize) * 100,
-                              ((results.optimalSize - results.totalRunningLoad) / results.optimalSize) * 100,
-                              results.efficiency
+                              results.loadPct ?? 0,
+                              results.startPct ?? 0,
+                              (results.priority.critical / results.powerFactorUsed / results.recommended) * 100,
+                              (results.priority.essential / results.powerFactorUsed / results.recommended) * 100,
+                              Math.max(0, 100 - (results.loadPct ?? 0)),
                             ],
                             backgroundColor: 'rgba(6, 182, 212, 0.2)',
                             borderColor: 'rgb(6, 182, 212)',
@@ -934,11 +912,13 @@ export default function AdvancedGeneratorCalculator() {
                   <div className="bg-gradient-to-r from-green-900/30 to-cyan-900/30 rounded-lg p-4 border border-green-500/30">
                     <h4 className="text-lg font-bold text-green-400 mb-2">✅ RECOMMENDED GENERATOR</h4>
                     <div className="text-2xl font-bold text-white mb-2">
-                      {results.optimalSize} kVA {settings.phase === 'three' ? 'Three-Phase' : 'Single-Phase'} Generator
+                      {results.recommendedKVA != null ? `${results.recommendedKVA} kVA` : 'Over 3,000 kVA: several sets or a project design'} {settings.phase === 'three' ? 'Three-Phase' : 'Single-Phase'} Generator
                     </div>
                     <p className="text-gray-400 text-sm">
-                      Based on your {results.totalRunningLoad.toFixed(1)} kW running load with {settings.safetyMargin}% safety margin,
-                      altitude derating at {settings.altitude}m, and ambient temperature of {settings.ambientTemp}°C.
+                      The next common size above the {results.minimumKVA} kVA minimum: your {fmt(results.runningKW, 1)} kW running load and the largest motor start
+                      ({fmt(results.peakStartKW, 1)} kW peak) with one {results.safetyMarginUsed}% margin, derated for {settings.altitude} m and {settings.ambientTemp}°C.
+                      Running load is about {fmt(results.loadPct)}% of this rating{results.lightLoad ? `, below the ${LIGHT_LOAD_PCT}% light-load guide (see the warning above)` : ''}.
+                      Planning estimate: the supplier confirms the size against the set&apos;s own ratings and motor-starting capability.
                     </p>
                   </div>
                 </>
@@ -967,51 +947,54 @@ export default function AdvancedGeneratorCalculator() {
                     <h4 className="text-sm font-bold text-yellow-400 mb-3">⛽ FUEL CONSUMPTION PROJECTION</h4>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                       <div className="text-center">
-                        <div className="text-2xl font-bold text-yellow-400">{results.fuelConsumption.perHour.toFixed(2)}</div>
+                        <div className="text-2xl font-bold text-yellow-400">{fmt(results.fuelLPerHour, 2)}</div>
                         <div className="text-xs text-gray-400">Liters/Hour</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-2xl font-bold text-yellow-400">{results.fuelConsumption.perDay.toFixed(1)}</div>
+                        <div className="text-2xl font-bold text-yellow-400">{fmt(results.fuelLPerDay, 1)}</div>
                         <div className="text-xs text-gray-400">Liters/Day</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-2xl font-bold text-yellow-400">{results.fuelConsumption.perWeek.toFixed(0)}</div>
+                        <div className="text-2xl font-bold text-yellow-400">{fmt(results.fuelLPerDay == null ? null : results.fuelLPerDay * 7)}</div>
                         <div className="text-xs text-gray-400">Liters/Week</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-2xl font-bold text-yellow-400">{results.fuelConsumption.perMonth.toFixed(0)}</div>
+                        <div className="text-2xl font-bold text-yellow-400">{fmt(results.fuelLPerMonth)}</div>
                         <div className="text-xs text-gray-400">Liters/Month</div>
                       </div>
                     </div>
+                    <p className="text-xs text-gray-500 mt-3">At the actual load (about {fmt(results.loadPct)}% of {results.recommended} kVA), {fmt(results.fuelLPerKWh, 2)} L/kWh. {FUEL_ASSUMPTION_LABEL}</p>
                   </div>
 
                   {/* Operating Costs */}
                   <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
-                    <h4 className="text-sm font-bold text-green-400 mb-3">💰 OPERATING COST ESTIMATION ({settings.fuelType.toUpperCase()})</h4>
+                    <h4 className="text-sm font-bold text-green-400 mb-3">💰 FUEL COST ESTIMATE (DIESEL, KES {fmt(settings.dieselPriceKesPerL, 2)}/L)</h4>
                     <div className="grid grid-cols-3 gap-4">
                       <div className="bg-green-900/20 rounded-lg p-4 text-center border border-green-500/30">
-                        <div className="text-2xl font-bold text-green-400">KES {results.operatingCost.perHour.toFixed(0)}</div>
+                        <div className="text-2xl font-bold text-green-400">KES {fmt(results.costKesPerHour)}</div>
                         <div className="text-xs text-gray-400">Cost per Hour</div>
                       </div>
                       <div className="bg-green-900/20 rounded-lg p-4 text-center border border-green-500/30">
-                        <div className="text-2xl font-bold text-green-400">KES {results.operatingCost.perDay.toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-green-400">KES {fmt(results.costKesPerDay)}</div>
                         <div className="text-xs text-gray-400">Cost per Day</div>
                       </div>
                       <div className="bg-green-900/20 rounded-lg p-4 text-center border border-green-500/30">
-                        <div className="text-2xl font-bold text-green-400">KES {results.operatingCost.perMonth.toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-green-400">KES {fmt(results.costKesPerMonth)}</div>
                         <div className="text-xs text-gray-400">Cost per Month</div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Fuel Type Comparison with Doughnut Chart */}
+                  {/* Fuel Type Comparison withdrawn 2026-12-06 (audit O9): unsourced petrol, gas and LPG prices and
+                      unit-inconsistent consumption figures. Kept in the source, not rendered. */}
+                  {FUEL_COMPARISON_SHOWN && results.runningKW > 0 && (
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
                       <h4 className="text-sm font-bold text-cyan-400 mb-3">📊 FUEL TYPE COMPARISON (Monthly Cost)</h4>
                       <div className="space-y-3">
                         {Object.entries(FUEL_CONSUMPTION).map(([fuelType, rates]) => {
                           const rate = rates[settings.loadPercentage as keyof typeof rates];
-                          const monthlyConsumption = results.totalRunningLoad * rate * settings.runHoursPerDay * 30;
+                          const monthlyConsumption = results.runningKW * rate * settings.runHoursPerDay * 30;
                           const monthlyCost = monthlyConsumption * FUEL_PRICES[fuelType as keyof typeof FUEL_PRICES];
                           const isSelected = fuelType === settings.fuelType;
 
@@ -1050,7 +1033,7 @@ export default function AdvancedGeneratorCalculator() {
                           datasets: [{
                             data: Object.entries(FUEL_CONSUMPTION).map(([fuelType, rates]) => {
                               const rate = rates[settings.loadPercentage as keyof typeof rates];
-                              const monthlyConsumption = results.totalRunningLoad * rate * settings.runHoursPerDay * 30;
+                              const monthlyConsumption = results.runningKW * rate * settings.runHoursPerDay * 30;
                               return monthlyConsumption * FUEL_PRICES[fuelType as keyof typeof FUEL_PRICES];
                             }),
                             backgroundColor: [
@@ -1081,6 +1064,7 @@ export default function AdvancedGeneratorCalculator() {
                       />
                     </ChartCard>
                   </div>
+                  )}
 
                   {/* Compliance Note */}
                   <div className="bg-blue-900/20 rounded-lg p-4 border border-blue-500/30">
@@ -1108,11 +1092,11 @@ export default function AdvancedGeneratorCalculator() {
       {results && (
         <div className="bg-gray-800 border-t border-gray-700 p-4 flex items-center justify-between text-sm">
           <div className="flex gap-6">
-            <span className="text-gray-400">Total Load: <span className="text-cyan-400 font-bold">{results.totalRunningLoad.toFixed(1)} kW</span></span>
-            <span className="text-gray-400">Recommended: <span className="text-green-400 font-bold">{results.optimalSize} kVA</span></span>
+            <span className="text-gray-400">Total Load: <span className="text-cyan-400 font-bold">{fmt(results.runningKW, 1)} kW</span></span>
+            <span className="text-gray-400">Recommended: <span className="text-green-400 font-bold">{results.recommendedKVA != null ? `${results.recommendedKVA} kVA` : 'over 3,000 kVA'}</span></span>
           </div>
           <a
-            href={`https://wa.me/254768860665?text=I%20need%20a%20quote%20for%20a%20${results.optimalSize}kVA%20generator`}
+            href={`https://wa.me/254768860665?text=I%20need%20a%20quote%20for%20a%20${results.recommended}kVA%20generator`}
             target="_blank"
             className="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded font-bold"
           >

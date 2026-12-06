@@ -68,6 +68,9 @@ export const STOP_CHECKLIST: readonly string[] = [
   'the engine is seized or will not turn by hand',
   'oil or fumes blowing from the dipstick or breather',
   'a controller shutdown, reverse-power or protective alarm',
+  // 2026-12-06 independent audit (O1): carbon monoxide and flooding were not covered.
+  'exhaust fumes indoors or in a closed room, or anyone near a running set with a headache, dizziness, nausea, drowsiness or who has collapsed (possible carbon monoxide: get everyone into fresh air and call 999 or 112)',
+  'flood water, a submerged set, or water in the alternator, control panel or cables (do not touch; isolate the supply from a dry place; do not start a flooded set)',
 ];
 export const STOP_CHECKLIST_TEXT = `${STOP_CHECKLIST_TITLE} ${STOP_CHECKLIST.join('; ')}. Then consult the applicable OEM service manual and a qualified technician.`;
 
@@ -103,11 +106,39 @@ export const OVERHEAT_STOP = 'STOP: the engine is reported as overheating. Take 
 
 export const OIL_IN_COOLANT_STOP = 'STOP: oil in the coolant means oil and coolant are mixing inside the engine (oil cooler, head gasket or liner seals are the usual sources). Stop the engine and do not restart it until a qualified technician has found the leak; check the oil for coolant too, and never open the radiator or expansion-tank cap while hot.';
 
+/**
+ * 2026-12-06 independent audit (O1). Carbon monoxide from diesel exhaust has no smell or colour; the first signs in
+ * people are headache, dizziness, nausea, drowsiness and confusion, then collapse. Kenya emergency numbers: 999 and 112.
+ * Wording is ours; it gives no exposure threshold and no medical advice beyond fresh air and calling for help.
+ */
+export const CO_STOP = 'STOP: this could be carbon monoxide poisoning from engine exhaust. Get everyone out into fresh air now and do not go back in to the fumes. Stop the set from outside, or with the emergency stop on your way out: never stay in the fumes to do it. If anyone has a headache, dizziness, nausea, drowsiness or confusion, or has collapsed or will not wake, call emergency services on 999 or 112 now. Carbon monoxide has no smell or colour, so do not wait for smoke. Do not run the set again until a qualified technician has checked the exhaust and the room is properly ventilated, or the set has been moved outdoors.';
+
+/** 2026-12-06 independent audit (O1): flooding. Our wording; general electrical-safety practice. */
+export const FLOOD_STOP = 'STOP: water has reached the generator or its electrics. Do not touch the set, its control panel or any cable while you are in water or on wet ground. Isolate the supply (generator breaker, changeover and mains incomer) only from a dry place that is safe to reach; otherwise keep everyone away and call a qualified electrician. Do not start a set that has been flooded, and do not crank it: water in the engine can cause a hydraulic lock, and wet windings or controls can fail to earth. A qualified technician must dry and inspect the alternator, cables and controls, check the windings for insulation faults and check the engine for water before anyone uses the set again.';
+
 const S = (q: string, value = 'yes') => ({ q, value });
 const FUEL_SW = '(?:mafuta|dizeli|disel|diseli|diesel|petroli|oili|oil|fueli|fuel)';
 
-/** Order = order of the safety screen; text-only STOPs last. */
+/** Person-safety STOPs first (carbon monoxide, flood), then the order of the safety screen; other text-only STOPs last. */
 export const TEXT_TRIGGERS: TextTrigger[] = [
+  // 2026-12-06 independent audit (O1): carbon monoxide. Exhaust indoors, a set run inside a building, or the
+  // symptoms in people. Symptom words alone raise it: everything typed into the Oracle is about a generator site.
+  // "Generator room" alone is not a trigger (a ventilated plant room with a ducted exhaust is normal); fumes or
+  // smoke inside it are.
+  {
+    id: 'carbonMonoxide', message: CO_STOP,
+    re: /\bcarbon[\s-]?mon\w*xide\b|\bmonoxide\b|\bCO\s+(alarm|detector|poison\w*|gas|levels?|meter|reading|sensor)\b|\b(fumes?|exhaust(?!\s+fans?\b)|smoky|smoke(?!\s*(detectors?|alarms?|tests?|sensors?)\b))\b[^.]{0,40}\b(indoors?|inside(?! the (canopy|enclosure|engine|panel|alternator))|in(to)? (the |a |an |our |my |this |that )?(house|home|room|building|office|shop|kitchen|garage|basement|store ?room|hall|bedroom|living room|sitting room|plant room|generator room|container|flat|apartment)|filling (up )?(the |a )?(room|house|building|garage|office|basement)|enclosed|closed room|no ventilation|not ventilated|poor(ly)? ventilat\w*)\b|\b(room|house|home|building|garage|basement|office|kitchen|indoors|inside)\b[^.]{0,30}\b(full of|filled with|filling with|smells? of|smelling of|thick with)\s+(exhaust|fumes|smoke|diesel smoke)\b/i,
+    more: /\b(generator|genset|gen|set|engine|jenny)\b[^.]{0,40}\b(indoors|inside (the |a |an |our |my )?(house|home|building|office|shop|kitchen|garage|basement|store ?room|bedroom|sitting room|living room|hall|closed room|container|flat|apartment)|in (the |a |an |our |my )?(house|home|kitchen|garage|basement|bedroom|sitting room|living room|closed room|store ?room|flat|apartment)|in a closed\b|with (the )?(doors?|windows?) (closed|shut))\b|\b(dizz\w*|light[\s-]?headed|headaches?|head\s?ache|nause\w*|vomit\w*|throw(ing|s)? up|threw up|feel(s|ing)? sick|drows\w*|sleepy|unconscious|unresponsive|won'?t wake( up)?|not waking( up)?|not breathing|can'?t breathe|cannot breathe|difficulty breathing|short(ness)? of breath|fainted|fainting|passed out|pass(ing)? out|blacked out)\b|\bmy head\b[^.]{0,15}\b(hurt\w*|ach\w*|pound\w*|spin\w*|throb\w*)|\b(head|heads)\s+(hurt|hurts|hurting|ache|aches|aching|pounding|spinning)\b|\b(someone|somebody|he|she|they|person|people|man|woman|worker|workers|operator|guard|watchman|staff|child|children|kid|kids|colleague|technician|fundi|attendant)\b[^.]{0,20}\b(collaps\w*|fell down|fell over|keeled over)\b/i,
+    sw: /\bkizunguzungu\b|\bkichefuchefu\b|\bkichwa\b[^.]{0,20}\b(kinauma|inauma|kinaniuma|kinaniuma|kinagonga|kinazunguka)\b|\bmaumivu ya kichwa\b|\b(amezimia|wamezimia|alizimia|walizimia|kuzimia|anazimia|hajitambui|hawajitambui|amepoteza fahamu|wamepoteza fahamu|ameanguka|wameanguka|anatapika|wanatapika|kutapika)\b|\bmoshi\b[^.]{0,30}\bndani ya (nyumba|chumba|jengo|ofisi|duka|gereji|garage|stoo)\b|\b(jenereta|generator|genset)\b[^.]{0,25}\bndani ya (nyumba|chumba|jengo|ofisi|duka|gereji|stoo)\b/i,
+  },
+  // 2026-12-06 independent audit (O1): flood, a submerged set, water in the alternator, controls or cables.
+  // "water pump", "water separator", "jacket water heater" and "wet stacking" are part names or faults, not water ingress.
+  {
+    id: 'flood', message: FLOOD_STOP,
+    re: /\bflood(s|ed|ing)?\b|\bfloodwater\b|\bsubmerg\w*|\bunder[\s-]?water\b|\bwater[\s-]?logged\b|\b(rain|rainwater|water|storm ?water)\b(?![\s-]*(pump|separator|trap|tank|heater|level|temp\w*|jacket|cooled|filter|bowl|line|hose|in the (fuel|diesel|oil|sump|radiator|coolant)))[^.,;]{0,20}\b(in|into|inside|entered|got into|got in|reached|up to|over|leak\w* into|leaking in|came into|coming into|poured into|seeped into|dripping into|dripping onto)\s+(the |my |our |this |that )?(alternator|generator|genset|gen set|controller|control panel|control box|panel|switchboard|switchgear|cubicle|changeover|ats|terminal box|junction box|cables?|wiring|canopy|enclosure|air (filter|intake)|intake|exciter|avr|windings?|stator|breaker|db|distribution board|engine(?! (oil|coolant|block heater)))\b/i,
+    more: /\b(alternator|generator|genset|controller|control panel|control box|panel|switchboard|switchgear|cubicle|changeover|ats|cables?|wiring|windings?|generator room|plant room)\b[^.,;]{0,25}\b(wet(?![\s-]*(stack\w*|exhaust|slobber|sump|liner))(?!\s+with\s+(oil|diesel|fuel|coolant|grease))|soaked|drenched|full of water|in water|standing in water|sitting in water|got wet|rained on)\b/i,
+    sw: /\bmafuriko\b|\b(imefurika|zimefurika|limefurika|kumefurika|inafurika|imejaa maji|imezama|zimezama)\b|\bmaji\b[^.]{0,20}\b(yameingia|imeingia|yamefika|yamejaa|ndani ya|kwa|kwenye)\b[^.]{0,25}\b(alternator|altaneta|generator|jenereta|paneli|panel|kontrola|controller|injini|waya|kebo|canopy|kanopi|chumba cha generator|chumba cha jenereta)\b|\bmaji ya mvua\b[^.]{0,25}\b(alternator|altaneta|paneli|panel|kontrola|jenereta|generator|injini|canopy|kanopi|waya)\b|\b(jenereta|generator|paneli|panel|alternator|altaneta|waya|kebo)\b[^.]{0,20}\b(imelowa|imeloa|imelowana|zimelowa|iko kwa maji|iko ndani ya maji)\b/i,
+  },
   {
     id: 'alarm', screen: S('alarm', 'shutdown'),
     r3: /\b(shut|switched|turned)\s+(itself\s+)?off\b[^.]{0,30}\b(alarm|fault|warning|by itself|on its own)\b|\b(alarm|fault)\b[^.]{0,30}\b(shut|switched|turned)\s+(it\s+|itself\s+)?off\b/i,
@@ -216,7 +247,7 @@ export const TEXT_TRIGGERS: TextTrigger[] = [
 const KEY_TERMS = [
   'overheating', 'overheat', 'overheated', 'overheats', 'temperature', 'pressure', 'knocking', 'knocks', 'bearing', 'leaking',
   'smoke', 'smoking', 'burning', 'burnt', 'overspeed', 'runaway', 'battery', 'swollen', 'coolant', 'alternator',
-  'diesel', 'milky', 'crankcase', 'revving', 'gassing', 'bulging', 'melted',
+  'diesel', 'milky', 'crankcase', 'monoxide', 'flooded', 'headache', 'dizziness', 'unconscious', 'submerged', 'revving', 'gassing', 'bulging', 'melted',
   'radiator', 'boiling', 'electrocuted', 'tingling', 'hydraulic', 'mayonnaise', 'scorched', 'shutdown',
 ];
 const TERM_SET = new Set(KEY_TERMS);

@@ -697,8 +697,9 @@ export default function BoreholePumpsPage() {
                   AquaScan Pro — free borehole pre-screen
                 </h2>
                 <p className="text-gray-300 max-w-3xl mx-auto">
-                  Before you pay for a survey, get a first look at a site: likely depth, yield and drilling-cost ranges
-                  from public climate, soil and water-point data, and the water-quality risks to test for. It screens a
+                  Before you pay for a survey, get a first look at a site: where drilled-borehole records exist nearby, their
+                  recorded depth and yield range (including how many were dry), plus public climate, soil and water-point
+                  data and the water-quality risks to test for. Drilling cost needs a quotation for the site. It screens a
                   site <strong>before</strong> the hydrogeological survey — it does not replace it.
                 </p>
               </div>

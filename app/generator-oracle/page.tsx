@@ -22,7 +22,9 @@ const GeneratorOracleModule = lazy(() => importWithRetry(() => import('@/compone
  * It is NOT affiliated with, endorsed by, or sponsored by any controller manufacturer.
  * All brand names are trademarks of their respective owners.
  *
- * What it holds (2026-10-18 tool audit, owner chose an honest count):
+ * What it holds (2026-10-18 tool audit, owner chose an honest count; 2026-12-06 audit O2: the
+ * public lookup gives meanings only for cited J1939 SPN/FMI data and OEM-published alarms, so
+ * only those counts are shown):
  * - Hand-written controller alarm guides for 10 controller brands, one entry
  *   per brand + code, plus the J1939 SPN/FMI engine-code reference. Live
  *   totals come from /api/generator-oracle/health; never write them here.
@@ -60,9 +62,10 @@ function fmtNum(n: number): string {
 }
 
 interface OracleTotals {
-  controllerAlarms: number;
-  j1939Codes: number;
-  brands: number;
+  /** Cited counts only (independent audit 2026-12-06, O2). */
+  citedSpns?: number;
+  citedFmis?: number;
+  citedControllerAlarms?: number;
 }
 
 function LoadingFallback() {
@@ -107,34 +110,26 @@ function LoadingFallback() {
 
         {/* Loading Stats */}
         <div className="mt-6 flex justify-center gap-6 text-sm">
+          {/*
+            COUNTS COME FROM THE INDEX, NOT FROM A LITERAL (see the health endpoint).
+            Independent audit 2026-12-06 (O2): this screen showed 375 "Controller Alarms" and 898
+            "J1939 Engine Codes". Those are index rows; the public lookup gives a meaning only for
+            the cited data (J1939 SPNs and FMIs named in public sources, and controller alarms
+            published in an OEM document we hold). Every hand-written alarm is verified=false and
+            is answered "no cited source". So the screen now shows only the cited counts, which
+            is what a customer will actually get a meaning for. Blank until the fetch resolves.
+          */}
           <div className="text-center">
-            {/*
-              COUNTS COME FROM THE INDEX, NOT FROM A LITERAL.
-              These were hardcoded, and the verified figure had gone stale: the
-              page claimed "6,700+" while /api/generator-oracle/health — which
-              counts `verified === true` across the loaded index — reported
-              54,192. Neither of us could say which was right, and that is the
-              problem with writing a number into markup. It is now read from the
-              same endpoint the tool itself uses, so the page states whatever the
-              data actually holds and cannot drift again.
-
-              Until the fetch resolves the figures are simply absent rather than
-              approximated — a placeholder number is how the stale one got here.
-
-              The two counts stay separate on purpose: hand-written controller
-              alarm guides, and J1939 engine-code reference entries. They are
-              different kinds of entry, so they are not summed into one headline.
-            */}
-            <div className="text-amber-400 font-bold">{stats ? fmtNum(stats.controllerAlarms) : '—'}</div>
-            <div className="text-slate-500">Controller Alarms</div>
+            <div className="text-amber-400 font-bold">{stats?.citedSpns != null ? fmtNum(stats.citedSpns) : '—'}</div>
+            <div className="text-slate-500">J1939 SPNs (cited)</div>
           </div>
           <div className="text-center">
-            <div className="text-amber-400 font-bold">{stats ? fmtNum(stats.j1939Codes) : '—'}</div>
-            <div className="text-slate-500">J1939 Engine Codes</div>
+            <div className="text-amber-400 font-bold">{stats?.citedFmis != null ? fmtNum(stats.citedFmis) : '—'}</div>
+            <div className="text-slate-500">J1939 FMIs (cited)</div>
           </div>
           <div className="text-center">
-            <div className="text-amber-400 font-bold">{stats ? stats.brands : '—'}</div>
-            <div className="text-slate-500">Controller Brands</div>
+            <div className="text-amber-400 font-bold">{stats?.citedControllerAlarms != null ? fmtNum(stats.citedControllerAlarms) : '—'}</div>
+            <div className="text-slate-500">OEM controller alarms (cited)</div>
           </div>
         </div>
       </div>
