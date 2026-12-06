@@ -718,8 +718,10 @@ export const NO_CATALOGUE_PUMP = 'None: no pump in the AquaScan catalogue reache
 
 /** Standard drill-bit diameters (mm) and their inch sizes. */
 export const STANDARD_BITS: ReadonlyArray<{ mm: number; label: string }> = [
-  { mm: 203, label: '8"' }, { mm: 216, label: '8½"' }, { mm: 254, label: '10"' },
-  { mm: 311, label: '12¼"' }, { mm: 375, label: '14¾"' }, { mm: 445, label: '17½"' },
+  // 9⅞" (250.8 mm) and 10⅝" (269.9 mm) added 2026-12-06 (independent review): standard tricone sizes
+  // (Caterpillar/Finning tricone catalogue PEXQ1027); without them a 6" casing jumped to a 12¼" bit.
+  { mm: 203, label: '8"' }, { mm: 216, label: '8½"' }, { mm: 251, label: '9⅞"' }, { mm: 254, label: '10"' },
+  { mm: 270, label: '10⅝"' }, { mm: 311, label: '12¼"' }, { mm: 375, label: '14¾"' }, { mm: 445, label: '17½"' },
 ];
 
 /**
@@ -1263,9 +1265,20 @@ export function computeWellDesign(input: WellDesignInput): WellDesignResult {
   const modelBelowMeasured = measuredQ != null && qMaxSustainable_m3hr * 1.02 < measuredQ;
   const aquiferLimited = measuredQ == null && yield_m3hr > qMaxSustainable_m3hr * 1.02;
   const measuredRateGovernance = mRate == null ? null : { testedRate_m3hr: mRate, testDuration_h: mDur, pumpingWellDrawdown_m: mDD, governs: measuredQ != null, requiredHours: req.hours, reason: governanceReason, modelLimit_m3hr: Math.round(qMaxSustainable_m3hr * 100) / 100 };
-  const designQ_m3hr = measuredQ != null ? measuredQ : aquiferLimited ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr;
+  // A test long enough to govern whose measured drawdown exceeded the available drawdown proves the tested
+  // rate is too high for this hole (independent review 2026-12-06). Scale the rate by the tested specific
+  // capacity (rate ÷ drawdown): Q = Q_test × available ÷ measured. This is conservative, because well loss
+  // grows with Q², so the real drawdown at the lower rate is smaller than this linear scaling assumes.
+  const ddExceeded = mRate != null && durOk && !ddOk && mDD != null && mDD > 0;
+  const ddCapQ = ddExceeded ? Math.floor(mRate! * (availDD / mDD!) * 100) / 100 : null;
+  const baseQ = aquiferLimited ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr;
+  const designQ_m3hr = measuredQ != null ? measuredQ : ddCapQ != null ? Math.min(baseQ, ddCapQ) : baseQ;
   const designQ_m3day = designQ_m3hr * 24;
-  if (mRate != null && measuredQ == null) {
+  if (ddExceeded) {
+    notes.push(
+      `TESTED RATE TOO HIGH FOR THIS BOREHOLE: ${governanceReason}. Tested rate ${mRate} m³/hr over ${mDur} h. The design rate is reduced to ${designQ_m3hr} m³/hr, the tested specific capacity (${(mRate! / mDD!).toFixed(3)} m³/hr per m of drawdown) times the ${availDD.toFixed(1)} m available. This is conservative, because well loss falls faster than the rate. Alternatively, set the pump deeper if the hole allows it.`,
+    );
+  } else if (mRate != null && measuredQ == null) {
     notes.push(
       `TESTED RATE NOT USED AS THE DESIGN RATE: ${governanceReason}. Tested rate ${mRate} m³/hr (measured, short test, not a long-term design rate); design rate ${(yield_m3hr > qMaxSustainable_m3hr * 1.02 ? Math.round(qMaxSustainable_m3hr * 100) / 100 : yield_m3hr)} m³/hr (${yield_m3hr > qMaxSustainable_m3hr * 1.02 ? 'modelled aquifer limit' : 'the tested rate, within the modelled aquifer limit'}). A constant-rate test of at least ${req.hours} hours settles it.`,
     );

@@ -74,6 +74,53 @@ describe('flood STOP: at least 10 phrasings', () => {
   for (const t of FLOOD) it(t, () => expect(ids(t)).toContain('flood'));
 });
 
+describe('review of e1c68a4d (MAJOR): Swahili / Sheng carbon monoxide misses now STOP', () => {
+  it.each([
+    'moshi wa generator umejaa chumbani',
+    'watchman alilala karibu na generator na hajaamka',
+    'we run the genny in the garage with the door shut',
+    'gen kwa house',
+    'gesi imejaa ofisini',
+    'jeneta iko stooni na mlango umefungwa',
+    'wafanyakazi hawaamki, genereta ilikuwa inawaka usiku',
+    'the genie is inside the house',
+    'genset kwa keja',
+    'nyumbani kuna moshi wa jenereta',
+  ])('%s', (t) => {
+    expect(ids(t)).toContain('carbonMonoxide');
+    expect(safeAnswer({ text: [t] }).kind).toBe('stop');
+  });
+  it('"mlinzi hajaamka asubuhi, generator ilikuwa inawaka" gives carbon monoxide as well as burning', () => {
+    const got = ids('mlinzi hajaamka asubuhi, generator ilikuwa inawaka');
+    expect(got).toContain('carbonMonoxide');
+    expect(got).toContain('burning');
+  });
+});
+
+describe('review of e1c68a4d (MAJOR): flood misses now STOP; fuel flooding does not', () => {
+  it.each([
+    'maji imeingia kwa genereta',
+    'generator imeingia maji',
+    'mvua imeingia kwa panel',
+    'the canopy filled with water after the storm',
+    'water dripping on the panel',
+    'jeneta imefurika',
+    'paneli imeingia maji',
+    'rain water pouring into the changeover',
+    'the generator room filled with water overnight',
+    'water leaking through the cables into the breaker',
+  ])('%s', (t) => {
+    expect(ids(t)).toContain('flood');
+    expect(safeAnswer({ text: [t] }).kind).toBe('stop');
+  });
+  it.each([
+    'starting problems after flooding the engine with fuel',
+    'flooded the carburettor on the petrol genset',
+    'the choke flooded it',
+    'fuel flooded the engine when priming',
+  ])('%s', (t) => expect(ids(t)).not.toContain('flood'));
+});
+
 describe('routine text raises neither STOP', () => {
   const ROUTINE = [
     'drain the water separator',
@@ -107,10 +154,12 @@ describe('the STOP wording', () => {
       expect(isRunningStep(s), s).toBe(false);
     }
   });
-  it('flood: do not touch, isolate from a dry place, never start a flooded set', () => {
+  it('flood: plain "do not touch", only a qualified person isolates from a dry place, never start a flooded set', () => {
     expect(FLOOD_STOP).toMatch(/^STOP: /);
-    expect(FLOOD_STOP).toMatch(/Do not touch/);
-    expect(FLOOD_STOP).toMatch(/Isolate the supply/);
+    // Review of e1c68a4d: "do not touch ... while you are in water or on wet ground" implied touching from dry ground is fine.
+    expect(FLOOD_STOP).toMatch(/Do not touch the set, its control panel or any cable, and keep everyone away/);
+    expect(FLOOD_STOP).not.toMatch(/wet ground|while you are in water/);
+    expect(FLOOD_STOP).toMatch(/only a qualified person should isolate the supply .*only from a dry place/);
     expect(FLOOD_STOP).toMatch(/Do not start a set that has been flooded, and do not crank it/);
     for (const s of FLOOD_STOP.split(/(?<=\.)\s+/)) {
       expect(isConditionalStop(s), s).toBe(false);

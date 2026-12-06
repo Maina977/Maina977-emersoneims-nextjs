@@ -71,6 +71,7 @@ export default function AdvancedBoreholePumpCalculator() {
     pipeSize: '2"',
     tankElevation: 10, // meters above ground
     pumpSettingDepth: NaN, // blank: pumping level + 5 m
+    altitude_m: 1600, // m above sea level (surface-pump suction limit); typical central Kenya, edit for the site
   });
 
   const [config, setConfig] = useState({
@@ -416,6 +417,17 @@ export default function AdvancedBoreholePumpCalculator() {
                 </div>
               </div>
 
+              <div>
+                <label className="text-xs text-gray-400 block mb-1">Site altitude (m above sea level)</label>
+                <input
+                  type="number"
+                  value={Number.isFinite(borehole.altitude_m) ? borehole.altitude_m : ''}
+                  onChange={(e) => setBorehole({...borehole, altitude_m: parseFloat(e.target.value)})}
+                  className="w-full bg-black border border-gray-600 rounded px-3 py-2 text-white"
+                />
+                <span className="text-xs text-gray-500">A surface pump can lift only about {fmt(r.suctionLimit_m, 1)} m here; deeper water needs a submersible</span>
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs text-gray-400 block mb-1">Pump setting depth (m)</label>
@@ -475,7 +487,7 @@ export default function AdvancedBoreholePumpCalculator() {
 
               {(r.messages.length > 0 || r.notes.length > 0) && (
                 <div className={`rounded-lg p-4 border ${r.demandMet && r.yieldValid ? 'bg-amber-900/20 border-amber-500/30' : 'bg-red-900/30 border-red-500/30'}`} role="alert">
-                  {r.messages.map((m) => <p key={m} className={`text-sm ${r.demandMet && r.yieldValid ? 'text-amber-300' : 'text-red-400'}`}>⚠️ {m}</p>)}
+                  {r.messages.map((m) => <p key={m} className={`text-sm ${r.demandMet && r.yieldValid && !r.surfacePumpTooDeep ? 'text-amber-300' : 'text-red-400'}`}>⚠️ {m}</p>)}
                   {r.notes.map((n) => <p key={n} className="text-xs text-gray-400 mt-1">{n}</p>)}
                 </div>
               )}
