@@ -840,7 +840,7 @@ const FabricationPage = () => {
     { id: 'materials', label: 'Materials', icon: Layers },
     { id: 'quality', label: 'Quality', icon: Award },
     { id: 'equipment', label: 'Equipment', icon: Settings },
-    { id: 'projects', label: 'Projects', icon: Building },
+    { id: 'projects', label: 'Industries', icon: Building },
     { id: 'pricing', label: 'Pricing', icon: DollarSign },
     { id: 'shipping', label: 'Delivery', icon: Truck },
     { id: 'warranty', label: 'Warranty', icon: Shield }
@@ -1625,57 +1625,9 @@ const FabricationPage = () => {
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
               >
-                {/* 2026-12-06 truth audit: this was a "Project Portfolio" with anonymous clients, durations and
-                    contract values (KES 95M-450M) that no record confirms; shown now as the kinds of scope we
-                    quote, pending owner confirmation of real, citable projects. */}
-                <h2 className="text-3xl font-bold text-white mb-2">Typical scopes we quote</h2>
-                <p className="text-gray-400 mb-8">Examples of the work this division prices. Ask for references from completed jobs of a similar size.</p>
-
-                <div className="grid md:grid-cols-2 gap-6 mb-8">
-                  {[
-                    {
-                      title: "Cement Factory Expansion",
-                      scope: "500 tons structural steel, conveyors, hoppers"
-                    },
-                    {
-                      title: "Oil Terminal Storage Tanks",
-                      scope: "4 x 5000m³ API 650 storage tanks"
-                    },
-                    {
-                      title: "Geothermal Power Plant",
-                      scope: "Pipe spools, pressure vessels, structural steel"
-                    },
-                    {
-                      title: "Beverage Processing Plant",
-                      scope: "Stainless steel tanks, piping, platforms"
-                    },
-                    {
-                      title: "Mining Crushing Plant",
-                      scope: "Structural steel, hoppers, chutes, wear plates"
-                    },
-                    {
-                      title: "Airport Terminal Expansion",
-                      scope: "Architectural steelwork, canopies, facades"
-                    }
-                  ].map((project, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      className="bg-white/5 rounded-xl shadow-sm border border-white/10 p-6"
-                    >
-                      <h3 className="text-lg font-semibold text-white mb-2">{project.title}</h3>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span className="text-gray-400">Scope:</span>
-                          <span className="text-white text-right max-w-[60%]">{project.scope}</span>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-
+                {/* 2026-12-07: the six "Project Portfolio" cards (cement factory, oil terminal tanks,
+                    geothermal plant, beverage plant, mining crusher, airport terminal; anonymous clients,
+                    KES 95M-450M values) were not real projects. Removed on the owner's instruction. */}
                 <div className="bg-orange-500/10 rounded-xl p-6 border border-orange-500/30">
                   <h3 className="text-xl font-semibold text-white mb-4">Industries Served</h3>
                   <div className="grid md:grid-cols-4 gap-4">
@@ -1714,7 +1666,7 @@ const FabricationPage = () => {
               >
                 <h2 className="text-3xl font-bold text-white mb-4">Fabrication Pricing</h2>
                 <p className="text-gray-300 mb-8">
-                  Indicative pricing for fabrication services. Final quotations depend on specific requirements.
+                  Every item is quoted to your drawings, material grade, finish and quantity. Send the drawings for a written quote.
                 </p>
 
                 <div className="bg-white/5 rounded-xl shadow-sm border border-white/10 overflow-hidden">

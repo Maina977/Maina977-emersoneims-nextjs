@@ -467,6 +467,9 @@ describe('site truth audit 2026-12-06', () => {
     }
     const fab = visible(read('app/solutions/fabrication/page.tsx'));
     expect(fab).not.toMatch(/Project Portfolio|Major Cement Manufacturer|\{project\.value\}|\{project\.client\}/);
+    // Owner 2026-12-07: the six portfolio projects were not real; removed entirely.
+    expect(fab).not.toMatch(/Cement Factory Expansion|Oil Terminal Storage Tanks|Geothermal Power Plant"|Beverage Processing Plant|Mining Crushing Plant|Airport Terminal Expansion|\{project\.title\}/);
+    expect(fab).not.toMatch(/Indicative pricing for fabrication services/);
   });
 
   it('batch 14e: maintenance hubs (general, motors, HVAC) and enhanced-services data carry no unsourced cost bands', () => {
