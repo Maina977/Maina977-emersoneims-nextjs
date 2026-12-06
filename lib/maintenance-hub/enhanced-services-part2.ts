@@ -1,3 +1,4 @@
+// 2026-12-06 truth audit: KES cost bands had no source; quoted before work starts (owner policy).
 /**
  * Enhanced Maintenance Hub Services Data - Part 2
  * Motor Rewinding, Borehole Pumps, UPS Power Services
@@ -147,7 +148,7 @@ Single-phasing occurs when one phase of a three-phase motor loses power, causing
           'Follow manufacturer\'s maintenance recommendations'
         ],
         estimatedTime: '2-5 days if rewinding required',
-        estimatedCost: 'KES 8,000 - 65,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Infrared thermometer', 'Clamp meter', 'Multimeter', 'Megger tester', 'Vibration analyzer']
       },
@@ -198,7 +199,7 @@ Centrifugal switch faults in single-phase motors prevent switching from start to
           'Consider soft starter for motors with high starting current'
         ],
         estimatedTime: '1-3 days if rewinding required',
-        estimatedCost: 'KES 3,000 - 45,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Multimeter', 'Megger tester', 'Capacitance meter', 'Clamp meter', 'Hand tools']
       },
@@ -249,7 +250,7 @@ Resonance occurs when exciting forces from the motor match the natural frequency
           'Ensure adequate motor mounting stiffness'
         ],
         estimatedTime: '1-2 days',
-        estimatedCost: 'KES 5,000 - 35,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Advanced',
         toolsRequired: ['Vibration analyzer', 'Laser alignment tool', 'Stroboscope', 'Balancing machine', 'Thermal camera']
       },
@@ -301,13 +302,13 @@ Fire response may be needed if the motor actually ignites. Electrical fires shou
           'Investigate any unusual motor behavior'
         ],
         estimatedTime: '3-7 days for rewind',
-        estimatedCost: 'KES 15,000 - 120,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Expert',
         toolsRequired: ['Inspection equipment', 'Winding machine', 'VPI system', 'Testing equipment', 'Documentation']
       }
     ],
     turnaroundTime: 'Confirmed with you before work starts; express service available',
-    priceRange: 'KES 5,000 - 200,000',
+    priceRange: 'On quotation',
     requiredTools: [
       { name: 'Megger Tester', purpose: 'Measure insulation resistance between windings and to ground', importance: 'Essential' },
       { name: 'Winding Machine', purpose: 'Produce consistent, precise coils for motor winding', importance: 'Essential' },
@@ -575,7 +576,7 @@ Electrical issues including voltage drop, phase loss, and control panel failures
           'Use quality cable and splices to prevent electrical failures'
         ],
         estimatedTime: '4-8 hours for diagnosis, 1-3 days for repair',
-        estimatedCost: 'KES 15,000 - 80,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Advanced',
         toolsRequired: ['Water level indicator', 'Clamp meter', 'Pressure gauge', 'Pump extraction equipment', 'Test pump']
       },
@@ -627,13 +628,13 @@ System leaks divert water before it reaches intended delivery points. Undergroun
           'Consider borehole CCTV inspection if yield declining'
         ],
         estimatedTime: '4-8 hours for diagnosis, variable for repair',
-        estimatedCost: 'KES 10,000 - 60,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Flow meter', 'Pressure gauge', 'Water level indicator', 'Clamp meter', 'Pump extraction equipment']
       }
     ],
     turnaroundTime: '1-3 days for most repairs, same-day emergency service available',
-    priceRange: 'KES 10,000 - 300,000',
+    priceRange: 'On quotation',
     requiredTools: [
       { name: 'Pump Extraction Rig', purpose: 'Safe extraction of submersible pumps from boreholes', importance: 'Essential' },
       { name: 'Water Level Indicator', purpose: 'Measure static and pumping water levels', importance: 'Essential' },

@@ -468,4 +468,12 @@ describe('site truth audit 2026-12-06', () => {
     const fab = visible(read('app/solutions/fabrication/page.tsx'));
     expect(fab).not.toMatch(/Project Portfolio|Major Cement Manufacturer|\{project\.value\}|\{project\.client\}/);
   });
+
+  it('batch 14e: maintenance hubs (general, motors, HVAC) and enhanced-services data carry no unsourced cost bands', () => {
+    for (const f of ['app/maintenance-hub/general/page.tsx', 'app/maintenance-hub/motors/page.tsx', 'app/maintenance-hub/hvac/page.tsx',
+      'lib/maintenance-hub/enhanced-services-data.ts', 'lib/maintenance-hub/enhanced-services-part2.ts',
+      'lib/maintenance-hub/enhanced-services-part3.ts', 'lib/maintenance-hub/enhanced-services-part4.ts']) {
+      expect(visible(read(f)), f).not.toMatch(/KES \d/);
+    }
+  });
 });

@@ -12,6 +12,8 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RESPONSE_NAIROBI_SHORT, RESPONSE_ELSEWHERE_SHORT, RESPONSE_SUMMARY } from '@/lib/business/responseTime';
 import Link from 'next/link';
+// 2026-12-06 truth audit: the KES cost bands on this page had no source; repair and service costs
+// are confirmed in writing before work starts (owner policy 2026-12-06).
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // COMPREHENSIVE SERVICE CATEGORIES
@@ -32,7 +34,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Borehole Drilling',
         description: 'Professional borehole drilling using modern rotary and DTH (Down-The-Hole) hammer techniques. We conduct geological surveys, hydro-geological assessments, and yield testing to ensure optimal water production.',
-        priceRange: 'KES 3,500 - 8,000 per meter',
+        priceRange: 'On quotation',
         duration: '3-14 days depending on depth',
         includes: ['Site survey', 'Geological assessment', 'Drilling', 'Casing installation', 'Gravel packing', 'Test pumping', '6-month warranty'],
         process: [
@@ -51,7 +53,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Submersible Pump Installation',
         description: 'Installation of submersible pumps for boreholes. We supply and install pumps from leading brands including Grundfos, DAB, Pedrollo, Franklin Electric, and Wilo.',
-        priceRange: 'KES 45,000 - 350,000',
+        priceRange: 'On quotation',
         duration: '1-2 days',
         includes: ['Pump supply', 'Drop pipes', 'Safety rope', 'Control panel', 'Cables', 'Installation', 'Testing', '1-year installation warranty'],
         brands: ['Grundfos SP', 'DAB S4', 'Pedrollo 4SR', 'Franklin Electric', 'Wilo Sub-TWU', 'Saer MS', 'Ebara', 'Lowara']
@@ -59,7 +61,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Pump Repair & Overhaul',
         description: 'Complete repair and overhaul of all pump types. We diagnose issues using vibration analysis, motor testing, and performance curves.',
-        priceRange: 'KES 8,000 - 65,000',
+        priceRange: 'On quotation',
         duration: '1-5 days',
         includes: ['Diagnosis', 'Parts replacement', 'Impeller repair', 'Motor overhaul', 'Bearing replacement', 'Testing'],
         commonIssues: ['Low yield', 'Motor burnout', 'Impeller wear', 'Sand damage', 'Cable fault', 'Control panel failure']
@@ -67,7 +69,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Solar-Powered Pumping Systems',
         description: 'Complete solar water pumping solutions for areas without grid power. Includes solar panels, inverter, pump, and storage tank.',
-        priceRange: 'KES 180,000 - 1,200,000',
+        priceRange: 'On quotation',
         duration: '3-7 days',
         includes: ['Solar panels', 'Mounting structure', 'VFD/Inverter', 'Submersible pump', 'Storage tank', 'Piping', 'Installation', '5-year warranty']
       }
@@ -96,7 +98,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Motor Rewinding',
         description: 'Complete stator and rotor rewinding using high-quality copper wire and Class F/H insulation. We maintain original specifications for optimal performance.',
-        priceRange: 'KES 3,500 - 250,000',
+        priceRange: 'On quotation',
         duration: '1-7 days',
         includes: ['Winding removal', 'Core inspection', 'New copper winding', 'Insulation', 'VPI treatment', 'Balancing', 'Testing'],
         process: [
@@ -115,21 +117,21 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Bearing Replacement',
         description: 'Replacement of motor bearings with OEM-quality parts from SKF, FAG, NSK, NTN, and Timken.',
-        priceRange: 'KES 2,500 - 45,000',
+        priceRange: 'On quotation',
         duration: '4-24 hours',
         includes: ['Bearing removal', 'Shaft inspection', 'New bearings', 'Greasing', 'Assembly', 'Testing']
       },
       {
         name: 'Motor Shaft Repair',
         description: 'Repair of worn, damaged, or broken motor shafts using metal spray, welding, or sleeve installation.',
-        priceRange: 'KES 8,000 - 85,000',
+        priceRange: 'On quotation',
         duration: '2-5 days',
         includes: ['Shaft removal', 'Machining', 'Metal spray/welding', 'Grinding', 'Polishing', 'Balancing']
       },
       {
         name: 'VFD/Inverter Installation',
         description: 'Variable Frequency Drive installation for motor speed control, soft starting, and energy savings.',
-        priceRange: 'KES 25,000 - 500,000',
+        priceRange: 'On quotation',
         duration: '1-3 days',
         includes: ['VFD supply', 'Panel fabrication', 'Wiring', 'Programming', 'Testing', 'Training'],
         brands: ['ABB', 'Siemens', 'Danfoss', 'Schneider Altivar', 'WEG', 'Fuji', 'Mitsubishi', 'Delta']
@@ -168,7 +170,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Split AC Installation',
         description: 'Professional installation of wall-mounted, floor-standing, and ceiling-mounted split air conditioners.',
-        priceRange: 'KES 8,000 - 25,000',
+        priceRange: 'On quotation',
         duration: '4-8 hours',
         includes: ['Mounting brackets', 'Piping (up to 5m)', 'Drainage', 'Electrical connection', 'Gas charging', 'Testing'],
         brands: ['LG', 'Samsung', 'Daikin', 'Carrier', 'Midea', 'Hisense', 'TCL', 'Panasonic', 'Haier', 'General']
@@ -176,7 +178,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Ducted AC Systems',
         description: 'Design and installation of centralized ducted air conditioning for offices, hotels, and large residences.',
-        priceRange: 'KES 350,000 - 5,000,000',
+        priceRange: 'On quotation',
         duration: '5-30 days',
         includes: ['System design', 'Ductwork fabrication', 'Unit installation', 'Grille installation', 'Insulation', 'Commissioning'],
         applications: ['Office buildings', 'Hotels', 'Hospitals', 'Shopping malls', 'Factories']
@@ -184,7 +186,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'VRF/VRV Systems',
         description: 'Variable Refrigerant Flow systems for large buildings with multiple indoor units.',
-        priceRange: 'KES 1,500,000 - 25,000,000',
+        priceRange: 'On quotation',
         duration: '2-8 weeks',
         brands: ['Daikin VRV', 'Mitsubishi City Multi', 'LG Multi V', 'Samsung DVM', 'Carrier XCT'],
         includes: ['System design', 'Outdoor units', 'Indoor units', 'Piping', 'Controls', 'Commissioning']
@@ -192,14 +194,14 @@ const SERVICE_CATEGORIES = {
       {
         name: 'AC Repair & Maintenance',
         description: 'Comprehensive repair services including compressor replacement, gas charging, PCB repair, and preventive maintenance.',
-        priceRange: 'KES 2,500 - 150,000',
+        priceRange: 'On quotation',
         duration: '2-48 hours',
         commonRepairs: ['Gas recharging', 'Compressor replacement', 'PCB/Control board repair', 'Fan motor replacement', 'Capacitor replacement', 'Coil cleaning']
       },
       {
         name: 'Cold Room Installation',
         description: 'Design and installation of walk-in coolers and freezers for commercial and industrial applications.',
-        priceRange: 'KES 450,000 - 8,000,000',
+        priceRange: 'On quotation',
         duration: '2-6 weeks',
         includes: ['Room design', 'Panel installation', 'Refrigeration unit', 'Shelving', 'Temperature controls', 'Commissioning'],
         applications: ['Supermarkets', 'Restaurants', 'Hotels', 'Hospitals', 'Pharmaceutical', 'Meat processing']
@@ -248,7 +250,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'House Wiring & Rewiring',
         description: 'New electrical installations and rewiring for residential properties following KEBS and IEE standards.',
-        priceRange: 'KES 1,500 - 3,500 per point',
+        priceRange: 'On quotation',
         duration: '2-7 days',
         includes: ['Conduit/trunking', 'Cables', 'Switches', 'Sockets', 'Distribution board', 'Testing', 'Compliance certificate'],
         standards: ['BS 7671', 'KEBS KS IEC 60364', 'Kenya Electrical Installation Regulations']
@@ -256,7 +258,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Industrial Power Distribution',
         description: 'Design and installation of industrial power systems including HV/LV switchgear, transformers, and motor control centers.',
-        priceRange: 'KES 500,000 - 50,000,000',
+        priceRange: 'On quotation',
         duration: '2-12 weeks',
         includes: ['System design', 'Switchgear supply', 'Installation', 'Cabling', 'Testing', 'Commissioning'],
         components: ['Main switchboard', 'Distribution boards', 'Motor control centers', 'Capacitor banks', 'UPS systems', 'Standby generators']
@@ -264,7 +266,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Power Factor Correction',
         description: 'Installation of capacitor banks to improve power factor and reduce electricity bills.',
-        priceRange: 'KES 150,000 - 2,500,000',
+        priceRange: 'On quotation',
         duration: '3-10 days',
         includes: ['Power quality analysis', 'Capacitor bank design', 'Supply and installation', 'APFC controller', 'Commissioning'],
         benefits: ['Up to 30% bill reduction', 'Reduced KPLC penalties', 'Improved voltage', 'Reduced losses']
@@ -272,7 +274,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Earthing & Lightning Protection',
         description: 'Design and installation of earthing systems and lightning protection for buildings and equipment.',
-        priceRange: 'KES 25,000 - 500,000',
+        priceRange: 'On quotation',
         duration: '2-7 days',
         includes: ['Soil resistivity testing', 'Earth electrode installation', 'Lightning arresters', 'SPD installation', 'Testing & certification'],
         types: ['Conventional rods', 'Chemical earthing', 'Plate earthing', 'ESE lightning protection', 'Faraday cage']
@@ -280,7 +282,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Solar Power Installation',
         description: 'Grid-tie, off-grid, and hybrid solar power systems for homes and businesses.',
-        priceRange: 'KES 150,000 - 25,000,000',
+        priceRange: 'On quotation',
         duration: '3-21 days',
         includes: ['Site assessment', 'System design', 'Panels', 'Inverter', 'Batteries (if applicable)', 'Installation', 'EPRA licensing'],
         sizes: ['1-5 kW (Residential)', '10-50 kW (Commercial)', '100+ kW (Industrial)']
@@ -320,7 +322,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Structural Steel Fabrication',
         description: 'Fabrication and erection of steel structures including warehouses, factories, roofing, and mezzanines.',
-        priceRange: 'KES 15,000 - 25,000 per ton',
+        priceRange: 'On quotation',
         duration: '1-12 weeks',
         includes: ['Design/detailing', 'Material supply', 'Fabrication', 'Surface treatment', 'Erection', 'Bolting/welding'],
         applications: ['Warehouses', 'Factories', 'Sheds', 'Canopies', 'Mezzanine floors', 'Bridges']
@@ -328,7 +330,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Gates & Grills',
         description: 'Custom design and fabrication of security gates, grills, burglar proofing, and decorative metalwork.',
-        priceRange: 'KES 3,500 - 25,000 per m²',
+        priceRange: 'On quotation',
         duration: '3-14 days',
         includes: ['Design', 'Material', 'Fabrication', 'Finishing', 'Installation'],
         types: ['Sliding gates', 'Swing gates', 'Roller shutters', 'Burglar bars', 'Balcony rails', 'Staircases']
@@ -336,7 +338,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Tank Fabrication',
         description: 'Fabrication of water tanks, fuel tanks, pressure vessels, and storage tanks.',
-        priceRange: 'KES 85,000 - 5,000,000',
+        priceRange: 'On quotation',
         duration: '1-8 weeks',
         includes: ['Design', 'Material procurement', 'Fabrication', 'Testing', 'Coating', 'Installation'],
         types: ['Water storage tanks', 'Fuel tanks', 'Chemical tanks', 'Pressure vessels', 'Process tanks']
@@ -344,7 +346,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Repair & Maintenance Welding',
         description: 'On-site and workshop repair welding for machinery, vehicles, equipment, and structures.',
-        priceRange: 'KES 1,500 - 150,000',
+        priceRange: 'On quotation',
         duration: '2 hours - 5 days',
         includes: ['Assessment', 'Welding', 'Grinding', 'Testing', 'Surface treatment'],
         capabilities: ['Crack repair', 'Build-up welding', 'Hard facing', 'Stainless steel', 'Aluminum', 'Cast iron']
@@ -381,7 +383,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Water Supply Installation',
         description: 'Complete water supply systems including pipe installation, tank installation, and pressure boosting.',
-        priceRange: 'KES 15,000 - 500,000',
+        priceRange: 'On quotation',
         duration: '1-14 days',
         includes: ['Design', 'Materials', 'Pipe installation', 'Tank installation', 'Pump installation', 'Testing'],
         materials: ['PPR pipes', 'HDPE pipes', 'GI pipes', 'PVC pipes', 'Copper pipes']
@@ -389,7 +391,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Drainage & Sewerage',
         description: 'Installation and repair of drainage systems, septic tanks, and sewer connections.',
-        priceRange: 'KES 25,000 - 800,000',
+        priceRange: 'On quotation',
         duration: '3-21 days',
         includes: ['Design', 'Excavation', 'Pipe laying', 'Manhole construction', 'Backfilling', 'Testing'],
         types: ['Gravity drainage', 'Pump-based systems', 'Septic tanks', 'Bio-digesters', 'Soak pits']
@@ -397,7 +399,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Hot Water Systems',
         description: 'Installation of solar water heaters, electric geysers, heat pumps, and instant water heaters.',
-        priceRange: 'KES 35,000 - 350,000',
+        priceRange: 'On quotation',
         duration: '1-5 days',
         includes: ['Unit supply', 'Mounting', 'Piping', 'Insulation', 'Electrical connection', 'Testing'],
         types: ['Solar water heaters', 'Electric geysers', 'Heat pump water heaters', 'Instant heaters', 'Central hot water systems']
@@ -405,7 +407,7 @@ const SERVICE_CATEGORIES = {
       {
         name: 'Water Treatment',
         description: 'Installation of water treatment systems for borehole water, harvested rainwater, and municipal supply.',
-        priceRange: 'KES 25,000 - 2,500,000',
+        priceRange: 'On quotation',
         duration: '2-14 days',
         includes: ['Water testing', 'System design', 'Equipment supply', 'Installation', 'Commissioning'],
         technologies: ['Sediment filtration', 'Activated carbon', 'UV sterilization', 'Reverse osmosis', 'Water softening', 'Iron removal']
