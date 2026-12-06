@@ -84,7 +84,12 @@ describe('published Dalem test (7.99 h) + survey: not blocked; the tested rate i
     expect(gov.governs).toBe(false);
     expect(gov.reason).toMatch(/less than the 24 h needed/);
     const dr = r.wellDesign.drawdown.designPumpingRate_m3hr;
-    expect(dr).toBeLessThan(Q);
+    // 2026-12-06 (audit A3): with Walton's (1962) well-loss constant in its real units (0.5 min²/m⁵ =
+    // 2.41e-7 day²/m⁵) the well loss at 761 m³/d is ~0.1 m, not ~29 m, so the Dalem aquifer (leaky,
+    // T in the thousands of m²/d) is not the limit: the modelled limit is at or above the tested rate,
+    // the design takes the tested rate, and it is never above what was pumped.
+    expect(gov.modelLimit_m3hr).toBeGreaterThanOrEqual(Q * 0.98);
+    expect(dr).toBeLessThanOrEqual(Q + 1e-9);
     expect(dr).toBeGreaterThan(19.19); // the measured T now feeds the model (was 19.19 with the satellite T)
     expect(r.wellDesign.pump.designFlow_m3hr).toBe(dr);
     // one governing figure: executive and drill decision follow the design rate
@@ -93,8 +98,9 @@ describe('published Dalem test (7.99 h) + survey: not blocked; the tested rate i
   });
 
   it('both figures are stated and labelled: tested rate (measured, short test) and design rate (modelled aquifer limit)', () => {
-    expect(r.governingYieldNote).toMatch(/^Tested rate 31\.7\d* m³\/h \(measured, short test, not a long-term design rate\)/);
-    expect(r.governingYieldNote).toMatch(/Design yield [\d.]+ m³\/h \(modelled aquifer limit\)/);
+    expect(r.governingYieldNote).toMatch(/^Tested rate 31\.7\d* m³\/h \(measured, short test, not yet proven long-term\): the test lasted 7\.99 h, less than the 24 h/);
+    expect(r.governingYieldNote).toMatch(/modelled aquifer limit \([\d.]+ m³\/h\) is not below it, so the design uses [\d.]+ m³\/h/);
+    expect(r.governingYieldNote).toMatch(/constant-rate test of at least 24 hours confirms the long-term rate/);
     expect(r.wellDesign.designNotes.join(' ')).toMatch(/TESTED RATE NOT USED AS THE DESIGN RATE: the test lasted 7\.99 h, less than the 24 h/);
     expect(r.wellDesign.designNotes.join(' ')).toMatch(/Kruseman & de Ridder 1994, section 2\.7/);
   });

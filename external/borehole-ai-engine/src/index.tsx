@@ -5897,8 +5897,9 @@ const AIBoreholeAnalyzer: React.FC = () => {
                 <div className="result-item"><span className="rl">Battery</span><span className="rv">None — the pump fills a storage tank in daylight</span></div>
                 <div className="result-item"><span className="rl">Solar cost (in the project total)</span><span className="rv" style={{fontWeight:700}}>{evG.cost ? `${fmtUSD(eco ? eco.solarCost : solar.totalSolar)} (${fmtKSH(eco ? eco.solarCost : solar.totalSolar)})` : COST_NEEDS}</span></div>
               </div>
-              {/* Independent audit 2026-12-06: name the source of the per-kW figure (costSources.ts SOLAR_SOURCE) and label it indicative. */}
-              <p className="tab-desc" style={{marginTop:12}}>Indicative, not a binding offer: {SOLAR_SOURCE} (array, controller, mounting and wiring). A supplier quotation fixes the real price.</p>
+              {/* Independent audit 2026-12-06: name the source of the per-kW figure (costSources.ts SOLAR_SOURCE) and label it indicative.
+                  Shown only when a cost is shown (B-2/B-3: no money figure on any tab without field evidence). */}
+              {evG.cost && <p className="tab-desc" style={{marginTop:12}}>Indicative, not a binding offer: {SOLAR_SOURCE} (array, controller, mounting and wiring). A supplier quotation fixes the real price.</p>}
             </div>
           )}
 

@@ -3709,6 +3709,17 @@ export class BoreholeAnalyzer {
         }
         if (result.uncertainty) result.uncertainty.yieldRange = [Math.round(dr * 0.7 * 100) / 100, Math.round(gov.testedRate_m3hr * 100) / 100];
         (result as any).governingYieldNote = `Tested rate ${gov.testedRate_m3hr} m³/h (measured, short test, not a long-term design rate): ${gov.reason}. Design yield ${dr} m³/h (modelled aquifer limit), used for the executive figure, the pump and the costs. A constant-rate test of at least ${gov.requiredHours ?? 72} hours settles the long-term rate.`;
+      } else if (gov && gov.governs === false && dr > 0) {
+        // 2026-12-06: with well loss in Walton's (1962) units the modelled aquifer limit can sit at or above
+        // the tested rate. The design then uses the tested rate, but the test is still too short to prove
+        // it long-term, and the user must be told so rather than see one unqualified figure.
+        // One governing figure, exactly as in the branch above.
+        result.estimatedYield = dr;
+        if (result.drillDecision) {
+          result.drillDecision.expectedYield_m3hr = dr;
+          if ((result.drillDecision as any).sustainableYield_m3hr != null) (result.drillDecision as any).sustainableYield_m3hr = dr;
+        }
+        (result as any).governingYieldNote = `Tested rate ${gov.testedRate_m3hr} m³/h (measured, short test, not yet proven long-term): ${gov.reason}. The modelled aquifer limit (${gov.modelLimit_m3hr} m³/h) is not below it, so the design uses ${dr} m³/h for the executive figure, the pump and the costs. A constant-rate test of at least ${gov.requiredHours ?? 72} hours confirms the long-term rate.`;
       }
     } catch (e) { console.warn('[Pipeline] Measured-rate governance failed:', e); }
     try {
