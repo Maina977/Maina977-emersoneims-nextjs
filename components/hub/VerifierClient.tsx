@@ -549,6 +549,7 @@ export default function VerifierClient() {
                     style={{ borderColor: 'var(--color-border-subtle)' }}>
                   <input
                     type="checkbox"
+                    aria-label={`Include ${a.label}`}
                     checked={!!sel}
                     onChange={(e) => {
                       setInput((prev) => ({
@@ -571,6 +572,7 @@ export default function VerifierClient() {
                       type="number"
                       min={1}
                       max={20}
+                      aria-label={`Quantity of ${a.label}`}
                       value={sel.qty}
                       onChange={(e) => {
                         const n = Math.max(1, Number(e.target.value) || 1);
@@ -602,6 +604,7 @@ export default function VerifierClient() {
                 <li key={idx} className="grid grid-cols-[1fr_70px_120px_28px] items-center gap-2 rounded-md border px-2 py-1.5"
                     style={{ borderColor: 'var(--color-border-subtle)' }}>
                   <select
+                    aria-label={`Quote line ${idx + 1}: product`}
                     value={l.productId}
                     onChange={(e) => {
                       const np = PRODUCT_LIBRARY.find((x) => x.id === e.target.value)!;
@@ -622,6 +625,7 @@ export default function VerifierClient() {
                   <input
                     type="number"
                     min={1}
+                    aria-label={`Quote line ${idx + 1}: quantity`}
                     value={l.qty}
                     onChange={(e) => {
                       const n = Math.max(1, Number(e.target.value) || 1);
@@ -636,6 +640,7 @@ export default function VerifierClient() {
                   <input
                     type="number"
                     min={0}
+                    aria-label={`Quote line ${idx + 1}: unit price (KES)`}
                     value={l.unitPriceKes}
                     onChange={(e) => {
                       const n = Math.max(0, Number(e.target.value) || 0);
