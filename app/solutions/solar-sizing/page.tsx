@@ -7,6 +7,22 @@ import UnifiedCTA from "@/components/cta/UnifiedCTA";
 import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
 import SolarSizingEngineeringDeepDive from '@/components/solutions/SolarSizingEngineeringDeepDive';
+import { GUIDE_EXAMPLES, EXAMPLE_SYSTEM_TYPE, EXAMPLE_BASIS_NOTE, NAIROBI_PSH, NAIROBI_PSH_CLOUDIEST, GUIDE_PR, EXAMPLE_DOD, EXAMPLE_EFF, pvKwp, moduleCount, batteryAh, batteryBank } from '@/lib/solar/sizingGuide';
+// LiFePO4 price: Kenya market price reference row C4 (owner-approved 2026-11-29),
+// client-safe subset. Lead-acid has no sourced row: "Request a quotation".
+import { priced } from '@/lib/pricing/marketRowsSolar';
+import { rangeText, vatText, citation, MARKET_PRICE_LABEL, REQUEST_A_QUOTATION } from '@/lib/pricing/marketCore';
+
+const C4 = priced('C4');
+const C4_TEXT = `${rangeText(C4)} per kWh (${C4.label})`;
+const C4_NOTE = `${MARKET_PRICE_LABEL} ${vatText(C4)} Source: ${citation(C4)} (market reference C4).`;
+
+// Worked examples, computed (2026-12-06 audit C8: "784 Ah → 4 × 200 Ah batteries" was 4x too small).
+const PANEL_EX = { kwp: pvKwp(10, NAIROBI_PSH), offGridKwp: pvKwp(10, NAIROBI_PSH_CLOUDIEST) };
+const PANEL_EX_MODULES = moduleCount(PANEL_EX.kwp, 550);
+const PANEL_EX_OFFGRID_MODULES = moduleCount(PANEL_EX.offGridKwp, 550);
+const BATT_EX_AH = batteryAh(8, 2, 0.5, 48, 0.85);
+const BATT_EX_BANK = batteryBank(BATT_EX_AH, 200, 12, 48)!;
 
 // =====================================================
 // COMPREHENSIVE SOLAR SIZING SOLUTIONS HUB
@@ -121,7 +137,7 @@ const PANEL_SPECS = [
     bestFor: 'Ground mounts, reflective surfaces',
     priceRange: 'Premium+',
     sizes: ['450W', '500W', '550W', '600W'],
-    pros: ['Up to 30% more energy', 'Premium performance', 'Future-proof'],
+    pros: ['Extra yield from the rear face (gain depends on ground reflectance and mounting height; see the datasheet bifaciality factor)', 'Glass-glass construction on most models'],
     cons: ['Needs proper mounting', 'Higher cost', 'Needs reflective ground'],
   },
 ];
@@ -135,7 +151,7 @@ const BATTERY_TYPES = [
     life: '3-5 years',
     efficiency: '80%',
     maintenance: 'High (water top-up)',
-    cost: 'KES 15,000-25,000 / kWh',
+    cost: null,
     pros: ['Lowest upfront cost', 'Easy to source', 'Recyclable'],
     cons: ['Shortest life', 'Heavy', 'Requires maintenance', 'Off-gassing'],
   },
@@ -146,7 +162,7 @@ const BATTERY_TYPES = [
     life: '4-7 years',
     efficiency: '85%',
     maintenance: 'None',
-    cost: 'KES 20,000-35,000 / kWh',
+    cost: null,
     pros: ['Maintenance-free', 'Sealed', 'Better cycle life'],
     cons: ['Higher cost than flooded', 'Still heavy', 'Temperature sensitive'],
   },
@@ -157,7 +173,7 @@ const BATTERY_TYPES = [
     life: '5-8 years',
     efficiency: '85%',
     maintenance: 'None',
-    cost: 'KES 25,000-40,000 / kWh',
+    cost: null,
     pros: ['Best lead-acid cycle life', 'Temperature tolerant', 'Deep discharge ok'],
     cons: ['Higher cost', 'Slower charging', 'Voltage sensitive'],
   },
@@ -168,85 +184,16 @@ const BATTERY_TYPES = [
     life: '10-15 years',
     efficiency: '95%',
     maintenance: 'None',
-    cost: 'KES 50,000-80,000 / kWh',
+    cost: 'C4',
     pros: ['Longest life', 'Lightest weight', 'Best efficiency', 'Deep discharge'],
     cons: ['Highest upfront cost', 'Needs BMS', 'Cold performance'],
   },
 ];
 
-// DESIGN EXAMPLES
-const DESIGN_EXAMPLES = [
-  {
-    name: 'Basic Home System',
-    description: 'Lights, TV, phone charging, basic appliances',
-    dailyLoad: '3 kWh',
-    peakLoad: '1.5 kW',
-    design: {
-      panels: '4 × 450W = 1.8 kWp',
-      inverter: '3 kVA Hybrid',
-      batteries: '5 kWh (100Ah @ 48V)',
-      autonomy: '1.5 days',
-    },
-    estimatedCost: 'KES 280,000 - 350,000',
-    notes: 'Suitable for small family, no AC or heavy loads',
-  },
-  {
-    name: 'Standard Home System',
-    description: 'Full home power including fridge, washing machine',
-    dailyLoad: '8 kWh',
-    peakLoad: '4 kW',
-    design: {
-      panels: '10 × 450W = 4.5 kWp',
-      inverter: '5 kVA Hybrid',
-      batteries: '10 kWh (200Ah @ 48V)',
-      autonomy: '1 day',
-    },
-    estimatedCost: 'KES 550,000 - 700,000',
-    notes: 'Covers most home needs except AC',
-  },
-  {
-    name: 'Premium Home + AC',
-    description: 'Full home with air conditioning, all appliances',
-    dailyLoad: '20 kWh',
-    peakLoad: '8 kW',
-    design: {
-      panels: '20 × 550W = 11 kWp',
-      inverter: '10 kVA Hybrid (or 2 × 5 kVA)',
-      batteries: '20 kWh (400Ah @ 48V Lithium)',
-      autonomy: '1 day',
-    },
-    estimatedCost: 'KES 1,200,000 - 1,600,000',
-    notes: 'Full energy independence, can run AC units',
-  },
-  {
-    name: 'Small Office',
-    description: 'Computers, lighting, small server, printer',
-    dailyLoad: '15 kWh',
-    peakLoad: '5 kW',
-    design: {
-      panels: '15 × 500W = 7.5 kWp',
-      inverter: '8 kVA Hybrid',
-      batteries: '15 kWh (Lithium)',
-      autonomy: '1 day',
-    },
-    estimatedCost: 'KES 850,000 - 1,100,000',
-    notes: 'Ideal for 5-10 person office',
-  },
-  {
-    name: 'Commercial (Warehouse)',
-    description: 'Lighting, cold storage, machinery',
-    dailyLoad: '100 kWh',
-    peakLoad: '50 kW',
-    design: {
-      panels: '100 × 550W = 55 kWp',
-      inverter: '60 kVA (3-phase)',
-      batteries: '100 kWh (Commercial Lithium)',
-      autonomy: '1 day',
-    },
-    estimatedCost: 'KES 6,000,000 - 8,000,000',
-    notes: 'May require grid-tie for economics',
-  },
-];
+// DESIGN EXAMPLES (2026-12-06 audit C9): every design is now computed with the
+// page's own formulas in lib/solar/sizingGuide.ts (they were 2-2.5x the formula,
+// "1 day" banks held about 0.8 day, and the installed prices had no source).
+const DESIGN_EXAMPLES = GUIDE_EXAMPLES;
 
 // KENYA PEAK SUN HOURS BY REGION
 // NASA POWER climatology (ALLSKY_SFC_SW_DWN, long-term average), retrieved
@@ -330,7 +277,7 @@ export default function SolarSizingHub() {
                     Daily Energy (kWh) = Σ (Appliance Watts × Hours Used) ÷ 1000
                   </p>
                   <p className="text-gray-400 text-sm">
-                    Add 20-30% safety margin for efficiency losses and future expansion
+                    Add a 20-30% design margin (this page's rule of thumb) for losses and future expansion
                   </p>
                 </div>
               </div>
@@ -430,9 +377,13 @@ export default function SolarSizingHub() {
                     </div>
                     <div>
                       <h4 className="text-white font-bold mb-2">Result:</h4>
-                      <p className="text-green-400 font-mono">= 10 ÷ (5.82 × 0.78)</p>
-                      <p className="text-green-400 text-2xl font-bold mt-2">= 2.20 kWp</p>
-                      <p className="text-gray-400 text-sm mt-1">→ 4 × 550 W panels (off-grid: size on the cloudiest month, 4.74)</p>
+                      <p className="text-green-400 font-mono">= 10 ÷ ({NAIROBI_PSH} × {GUIDE_PR}) = 10 ÷ {(NAIROBI_PSH * GUIDE_PR).toFixed(4)}</p>
+                      <p className="text-green-400 text-2xl font-bold mt-2">= {PANEL_EX.kwp.toFixed(3)} kWp</p>
+                      <p className="text-gray-400 text-sm mt-1">
+                        → {(PANEL_EX.kwp * 1000).toFixed(0)} W ÷ 550 W = {((PANEL_EX.kwp * 1000) / 550).toFixed(3)}, rounded up to {PANEL_EX_MODULES} × 550 W = {(PANEL_EX_MODULES * 0.55).toFixed(2)} kWp
+                        (4 panels give 2.20 kWp, just short). Off-grid, size on the cloudiest month ({NAIROBI_PSH_CLOUDIEST}):
+                        10 ÷ ({NAIROBI_PSH_CLOUDIEST} × {GUIDE_PR}) = {PANEL_EX.offGridKwp.toFixed(2)} kWp → {PANEL_EX_OFFGRID_MODULES} × 550 W.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -490,7 +441,7 @@ export default function SolarSizingHub() {
                         >
                           <div className="space-y-3 text-sm">
                             <div className="flex justify-between">
-                              <span className="text-gray-400">Temp Coefficient:</span>
+                              <span className="text-gray-400">Temp Coefficient (typical; the datasheet governs):</span>
                               <span className="text-white">{panel.tempCoeff}</span>
                             </div>
                             <div className="flex justify-between">
@@ -570,8 +521,13 @@ export default function SolarSizingHub() {
                     <div>
                       <h4 className="text-white font-bold mb-2">Result:</h4>
                       <p className="text-purple-400 font-mono">= (8 × 2 × 1000) ÷ (0.5 × 48 × 0.85)</p>
-                      <p className="text-purple-400 text-2xl font-bold mt-2">= 784 Ah @ 48V</p>
-                      <p className="text-gray-400 text-sm mt-1">→ 4 × 200Ah batteries in series-parallel</p>
+                      <p className="text-purple-400 text-2xl font-bold mt-2">= {BATT_EX_AH.toFixed(0)} Ah @ 48V</p>
+                      <p className="text-gray-400 text-sm mt-1">
+                        = 16,000 ÷ 20.4 = {BATT_EX_AH.toFixed(1)} Ah, i.e. {((BATT_EX_AH * 48) / 1000).toFixed(1)} kWh nominal at 48 V.
+                        With 12 V 200 Ah batteries: 48 ÷ 12 = {BATT_EX_BANK.series} in series per string, and
+                        {' '}{BATT_EX_AH.toFixed(1)} ÷ 200 = {(BATT_EX_AH / 200).toFixed(2)} → {BATT_EX_BANK.parallel} strings in parallel:
+                        {' '}<strong className="text-white">{BATT_EX_BANK.units} batteries</strong> ({BATT_EX_BANK.series} series × {BATT_EX_BANK.parallel} parallel = {BATT_EX_BANK.bankAh} Ah, {BATT_EX_BANK.bankKwh.toFixed(1)} kWh).
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -593,7 +549,7 @@ export default function SolarSizingHub() {
                       <h3 className="text-lg font-bold text-white">{battery.type}</h3>
                       <div className="flex items-center gap-4 mt-2 text-sm">
                         <span className="text-purple-400">DOD: {battery.dod}</span>
-                        <span className="text-green-400">Cycles: {battery.cycles}</span>
+                        <span className="text-green-400">Cycles (typical): {battery.cycles}</span>
                         <span className="text-gray-400">Life: {battery.life}</span>
                       </div>
                     </button>
@@ -618,8 +574,15 @@ export default function SolarSizingHub() {
                               </div>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">Est. Cost:</span>
-                              <span className="text-green-400 font-mono">{battery.cost}</span>
+                              <span className="text-gray-400 block">Price guide:</span>
+                              {battery.cost === 'C4' ? (
+                                <>
+                                  <span className="text-green-400 font-mono">{C4_TEXT}</span>
+                                  <span className="text-gray-500 text-xs block mt-1">{C4_NOTE}</span>
+                                </>
+                              ) : (
+                                <span className="text-gray-300">{REQUEST_A_QUOTATION} (no sourced current market price for this type)</span>
+                              )}
                             </div>
                             <div className="pt-2 border-t border-white/10">
                               <p className="text-green-400 text-xs mb-1">✓ Advantages:</p>
@@ -667,7 +630,7 @@ export default function SolarSizingHub() {
                     <h4 className="text-white font-bold mb-3">1. Size for Peak Load</h4>
                     <p className="text-gray-300 text-sm">
                       Inverter VA ≥ Peak Load × 1.25<br/>
-                      (Add 25% safety margin for surge loads)
+                      (25% design margin used on this page, not a standard clause; check motor starting surge against the inverter's surge rating)
                     </p>
                     <div className="mt-2 bg-black/30 rounded p-3">
                       <p className="text-green-400 font-mono text-sm">
@@ -745,6 +708,9 @@ export default function SolarSizingHub() {
                 <p className="text-gray-400 max-w-3xl mx-auto">
                   Reference designs for common applications. Use these as starting points for your system planning.
                 </p>
+                <p className="text-gray-400 max-w-3xl mx-auto mt-3 text-sm">
+                  {EXAMPLE_BASIS_NOTE}
+                </p>
               </div>
 
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -757,31 +723,33 @@ export default function SolarSizingHub() {
                     className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl border border-amber-500/30 p-6"
                   >
                     <h3 className="text-xl font-bold text-amber-400 mb-2">{example.name}</h3>
-                    <p className="text-gray-400 text-sm mb-4">{example.description}</p>
+                    <p className="text-gray-400 text-sm mb-1">{example.description}</p>
+                    <p className="text-gray-500 text-xs mb-4">{EXAMPLE_SYSTEM_TYPE}</p>
                     
                     <div className="space-y-3 text-sm">
                       <div className="flex justify-between">
                         <span className="text-gray-400">Daily Load:</span>
-                        <span className="text-white font-mono">{example.dailyLoad}</span>
+                        <span className="text-white font-mono">{example.dailyKwh} kWh/day</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-400">Peak Load:</span>
-                        <span className="text-white font-mono">{example.peakLoad}</span>
+                        <span className="text-white font-mono">{example.peakKw} kW</span>
                       </div>
-                      
+
                       <div className="border-t border-white/10 pt-3 mt-3">
-                        <h4 className="text-amber-400 font-medium mb-2">System Design:</h4>
+                        <h4 className="text-amber-400 font-medium mb-2">System Design (formulas above):</h4>
                         <div className="space-y-1 text-xs">
-                          <p><span className="text-gray-400">Panels:</span> <span className="text-white">{example.design.panels}</span></p>
-                          <p><span className="text-gray-400">Inverter:</span> <span className="text-white">{example.design.inverter}</span></p>
-                          <p><span className="text-gray-400">Batteries:</span> <span className="text-white">{example.design.batteries}</span></p>
-                          <p><span className="text-gray-400">Autonomy:</span> <span className="text-white">{example.design.autonomy}</span></p>
+                          <p><span className="text-gray-400">Panels:</span> <span className="text-white">{example.dailyKwh} ÷ ({NAIROBI_PSH} × {GUIDE_PR}) = {example.pvKwp.toFixed(2)} kWp → {example.modules} × {example.moduleW} W = {example.arrayKwp.toFixed(2)} kWp</span></p>
+                          <p><span className="text-gray-400">Off-grid instead:</span> <span className="text-white">{example.dailyKwh} ÷ ({NAIROBI_PSH_CLOUDIEST} × {GUIDE_PR}) = {example.offGridPvKwp.toFixed(2)} kWp → {example.offGridModules} × {example.moduleW} W = {example.offGridArrayKwp.toFixed(2)} kWp</span></p>
+                          <p><span className="text-gray-400">Inverter:</span> <span className="text-white">≥ {example.peakKw} kW × 1.25 = {example.inverterMinKva.toFixed(2)} kVA (next standard size up)</span></p>
+                          <p><span className="text-gray-400">Batteries:</span> <span className="text-white">{example.batteryAh.toFixed(0)} Ah at 48 V ({example.batteryKwh.toFixed(1)} kWh, LiFePO4 DoD {EXAMPLE_DOD * 100}%, η {EXAMPLE_EFF * 100}%){example.bank100Ah ? ` → ${example.bank100Ah.parallel} × 48 V 100 Ah = ${example.bank100Ah.bankKwh.toFixed(1)} kWh` : ''}</span></p>
+                          <p><span className="text-gray-400">Autonomy:</span> <span className="text-white">{example.autonomy} day{example.autonomy === 1 ? '' : 's'} target; this bank gives {Number.isFinite(example.deliveredDays) ? example.deliveredDays.toFixed(2) : '—'} days</span></p>
                         </div>
                       </div>
-                      
+
                       <div className="bg-green-500/10 rounded-lg p-3 mt-3">
-                        <p className="text-green-400 font-bold text-sm">{example.estimatedCost}</p>
-                        <p className="text-gray-400 text-xs mt-1">{example.notes}</p>
+                        <p className="text-green-400 font-bold text-sm">Installed price: {REQUEST_A_QUOTATION}</p>
+                        <p className="text-gray-400 text-xs mt-1">{example.notes} Sizes are a first estimate (hybrid on Nairobi&apos;s average sun; off-grid on June); a site survey and the equipment datasheets govern the final design.</p>
                       </div>
                     </div>
                   </motion.div>

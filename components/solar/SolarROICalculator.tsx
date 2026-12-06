@@ -15,7 +15,7 @@
 
 import { useMemo } from 'react';
 import { useSessionDraft } from '@/lib/loading/sessionDraft';
-import { estimateInstalledCost, pricesVerified, customerRate, REQUEST_QUOTATION, PERFORMANCE_RATIO, BATTERY_DOD, BATTERY_EFFICIENCY } from '@/lib/solar/sizing';
+import { estimateInstalledCost, pricesVerified, customerRate, REQUEST_QUOTATION, PERFORMANCE_RATIO, BATTERY_DOD, BATTERY_EFFICIENCY, GRID_CO2_KG_PER_KWH } from '@/lib/solar/sizing';
 import {
   TrendingUp, DollarSign,
   Calendar, PiggyBank, Leaf
@@ -27,7 +27,9 @@ const KENYA_SOLAR = {
   degradationRate: 0.005, // 0.5% per year
   maintenanceCostPercent: 0.01, // 1% of system cost per year
   tariffGrowth: 0, // tariffs held flat: no assumed price rises
-  gridKgCo2PerKwh: 0.213, // Kenya grid (Climate Watch / KPLC 2023), as the sustainability tool
+  // Review 2026-12-06: the shared margin factor (lib/solar/sizing.ts): 0.478 kg/kWh,
+  // IFI harmonized dataset v2.0 (Jul 2019), Kenya, intermittent renewables.
+  gridKgCo2PerKwh: GRID_CO2_KG_PER_KWH,
 };
 
 /** sessionStorage form name and the starting values (unchanged from before 2026-11-21). */

@@ -12,6 +12,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { WIRING_DIAGRAMS, REPAIR_MANUALS, PARTS_CATALOGUE, MAINTENANCE_SCHEDULES, KENYA_SUPPLIERS } from '@/lib/maintenance-hub/electrical-bible';
+import KPLC_TARIFF_2023 from '@/lib/solar-genius/kplc-tariff-2023.json';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // ELECTRICAL SYSTEM TYPES
@@ -110,14 +111,16 @@ const ELECTRICAL_SYSTEMS = [
 // ═══════════════════════════════════════════════════════════════════════════════
 // KPLC TARIFF CATEGORIES
 // ═══════════════════════════════════════════════════════════════════════════════
+// Review 2026-12-06: the same dated, sourced figures as the SolarGenius tariff
+// calculator (lib/solar-genius/kplc-tariff-2023.json). The earlier table
+// (d5d0e202, 2026-02-21) had no source for its rates, fixed charges or
+// CI/street-lighting rows, so only the sourced domestic and small-commercial
+// bands are listed; other categories point to the bill.
 const KPLC_TARIFFS = [
-  { code: 'DC', name: 'Domestic Consumer', voltage: '240V', demand: '0-15 kVA', rate: 'KES 15.80/kWh', fixedCharge: 'KES 150/month' },
-  { code: 'SC', name: 'Small Commercial', voltage: '240V/415V', demand: '15-100 kVA', rate: 'KES 14.50/kWh', fixedCharge: 'KES 800/month' },
-  { code: 'CI1', name: 'Commercial & Industrial (LV)', voltage: '415V', demand: '100-500 kVA', rate: 'KES 12.20/kWh', fixedCharge: 'KES 2,500/month' },
-  { code: 'CI2', name: 'Commercial & Industrial (MV)', voltage: '11kV', demand: '500-5000 kVA', rate: 'KES 10.90/kWh', fixedCharge: 'KES 4,500/month' },
-  { code: 'CI3', name: 'Commercial & Industrial (HV)', voltage: '33kV+', demand: '5+ MVA', rate: 'KES 9.50/kWh', fixedCharge: 'KES 15,000/month' },
-  { code: 'SL', name: 'Street Lighting', voltage: '240V/415V', demand: 'Varies', rate: 'KES 8.70/kWh', fixedCharge: 'N/A' },
-];
+  ...Object.entries(KPLC_TARIFF_2023.domestic),
+  ...Object.entries(KPLC_TARIFF_2023.smallCommercial),
+].map(([code, b]) => ({ code, name: b.name, energyKES: b.energyKES }));
+const KPLC_LEVIES = KPLC_TARIFF_2023.levies;
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // WIRE & CABLE SIZING GUIDE (Kenya Standards)
@@ -985,17 +988,14 @@ export default function ElectricalMaintenanceHub() {
 
               {/* KPLC Tariffs */}
               <div className="mt-12">
-                <h2 className="text-2xl font-bold text-white mb-6">KPLC Tariff Categories (2024)</h2>
+                <h2 className="text-2xl font-bold text-white mb-6">KPLC Energy Charges (2023 Schedule of Tariffs)</h2>
                 <div className="overflow-x-auto">
                   <table className="w-full bg-slate-800 rounded-xl overflow-hidden">
                     <thead className="bg-slate-700">
                       <tr>
-                        <th className="px-4 py-3 text-left text-yellow-400">Code</th>
-                        <th className="px-4 py-3 text-left text-yellow-400">Category</th>
-                        <th className="px-4 py-3 text-left text-yellow-400">Voltage</th>
-                        <th className="px-4 py-3 text-left text-yellow-400">Demand</th>
-                        <th className="px-4 py-3 text-left text-yellow-400">Rate</th>
-                        <th className="px-4 py-3 text-left text-yellow-400">Fixed Charge</th>
+                        <th className="px-4 py-3 text-left text-yellow-400">Band</th>
+                        <th className="px-4 py-3 text-left text-yellow-400">Category (3-month average use)</th>
+                        <th className="px-4 py-3 text-left text-yellow-400">Energy charge</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1003,14 +1003,20 @@ export default function ElectricalMaintenanceHub() {
                         <tr key={tariff.code} className="border-t border-slate-700">
                           <td className="px-4 py-3 text-white font-mono">{tariff.code}</td>
                           <td className="px-4 py-3 text-slate-300">{tariff.name}</td>
-                          <td className="px-4 py-3 text-slate-300">{tariff.voltage}</td>
-                          <td className="px-4 py-3 text-slate-300">{tariff.demand}</td>
-                          <td className="px-4 py-3 text-green-400">{tariff.rate}</td>
-                          <td className="px-4 py-3 text-slate-300">{tariff.fixedCharge}</td>
+                          <td className="px-4 py-3 text-green-400">KES {tariff.energyKES.toFixed(2)}/kWh</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                </div>
+                <div className="mt-4 space-y-2 text-sm text-slate-400">
+                  <p>{KPLC_TARIFF_2023.schedule}. {KPLC_TARIFF_2023.bandRule} Energy charges: {KPLC_TARIFF_2023.energyRatesBasis}</p>
+                  <p>
+                    Added to each kWh (EPRA notice of 20 Nov 2026, as reported; these change monthly): fuel cost KES {KPLC_LEVIES.fuelEnergyCharge},
+                    forex KES {KPLC_LEVIES.foreignExchange}, WRA levy KES {KPLC_LEVIES.wraLevy}, EPRA levy KES {KPLC_LEVIES.epraLevy}; REP levy {KPLC_LEVIES.repLevyPct} % of the energy charge.
+                    {' '}{KPLC_TARIFF_2023.vatBasis}
+                  </p>
+                  <p>Commercial and industrial (CI) and street-lighting rates are not listed: see your bill. Figures checked {KPLC_TARIFF_2023.sourceCheckedOn}; indicative, check your latest KPLC bill.</p>
                 </div>
               </div>
             </motion.div>

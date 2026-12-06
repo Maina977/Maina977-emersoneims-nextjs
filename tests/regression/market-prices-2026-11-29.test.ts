@@ -255,26 +255,24 @@ describe('solar', () => {
     expect(inv(5)).toMatchObject({ refId: 'C2', lowKes: 65000, typicalKes: 114000, highKes: 125000 });
     expect(inv(8).item).toMatch(/derived pro rata/);
   });
-  it('S1: no VAT is added on market-reference lines in the Solar Genius BOQs', async () => {
+  it('S1 / audit 2026-12-06 C11: the Solar Genius BOQs list sourced lines only, add no VAT, and give no installed total', async () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { pricedBoq } = require('../../lib/solar-genius/server/engineering-extras.js');
-    const noVat = pricedBoq({ systemKw: 5, batteryKwh: 10, vatPct: 0 });
-    const vat = pricedBoq({ systemKw: 5, batteryKwh: 10, vatPct: 16 });
-    const market = vat.lineItems.filter((l: any) => l.marketPrice);
-    expect(market.map((l: any) => l.item.split(' ')[0])).toEqual(['Solar', 'Hybrid', 'LiFePO4']);
-    const nonMarket = vat.lineItems.filter((l: any) => !l.marketPrice).reduce((s: number, l: any) => s + l.subtotalKes, 0);
-    expect(vat.totals.vatKes).toBeCloseTo(nonMarket * 1.05 * 1.18 * 0.16, 0);
-    expect(vat.totals.vatKes).toBeLessThan(noVat.totals.sellingPriceExVatKes * 0.16);
-    expect(vat.provenance.vatBasis).toMatch(/no VAT is added on them/);
-    // A caller-supplied unit price is taken as ex VAT, so VAT applies to it.
-    const own = pricedBoq({ systemKw: 5, batteryKwh: 10, vatPct: 16, panelUnitKes: 12000, batteryUnitKesPerKwh: 25000, inverterUnitKes: 100000 });
-    expect(own.lineItems.every((l: any) => !l.marketPrice)).toBe(true);
+    const b = pricedBoq({ systemKw: 5, batteryKwh: 10, vatPct: 16, marginPct: 18 });
+    expect(b.lineItems.map((l: any) => l.refId)).toEqual(['C1', 'C2', 'C4']);
+    // 10 x 550 W = 5,500 W x 17/21/30; C2 5 kW; C4 10 kWh x 17k/22k/30k
+    expect(b.equipmentSubtotal).toMatchObject({ lowKes: 93500 + 65000 + 170000, typicalKes: 115500 + 114000 + 220000, highKes: 165000 + 125000 + 300000 });
+    expect(b.installedPrice).toBe('Request a quotation');
+    expect(b.totals).toBeUndefined();
+    expect(b.ignoredInputs).toEqual(['marginPct', 'vatPct']);
+    expect(b.provenance.vatBasis).toMatch(/No VAT is added or removed/);
+    expect(b.notPriced.map((n: any) => n.item)).toEqual(expect.arrayContaining(['Mounting structure', 'Installation labour', 'Transport']));
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { pricedBoqFx } = require('../../lib/solar-genius/server/engineering-pro.js');
-    // pricedBoqFx is async since the data-licence branch (live FX lookup); a supplied rate skips the lookup.
     const fx = await pricedBoqFx({ systemKw: 5, batteryKwh: 10, vatPct: 16, fxKesPerUsd: 130 });
-    const fxNonMarket = fx.lineItems.filter((l: any) => !l.marketPrice).reduce((s: number, l: any) => s + l.subtotalKes, 0);
-    expect(fx.totals.vatKes).toBeCloseTo(fxNonMarket * 1.05 * 1.18 * 0.16, 0);
+    expect(fx.equipmentSubtotal.typicalKes).toBe(b.equipmentSubtotal.typicalKes);
+    expect(fx.equipmentSubtotal.typicalUsd).toBeCloseTo(449500 / 130, 2);
+    expect(fx.totals).toBeUndefined();
     expect(read('components/solar-modules/crc/src/pages/QuoteCheckerPage.tsx')).not.toMatch(/All references are before VAT/);
     expect(VAT_NOTE).toMatch(/VAT-inclusive where VAT applies/);
     expect(VAT_NOTE).not.toMatch(/^Prices are before VAT/);

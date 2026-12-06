@@ -128,8 +128,9 @@ describe('Solar & UPS page: sample figures agree with each other', () => {
     const src = read('components/hub/SolarUpsClient.tsx');
     expect(src).not.toMatch(/co2KgPerKwh = 0\.45|grid factor 0\.45/);
     expect(src).toContain('GRID_CO2_KG_PER_KWH');
-    // 540 kWh × 0.213 = 115 kg = 0.12 t (0.45 gave 0.24 t).
-    expect((540 * GRID_CO2_KG_PER_KWH) / 1000).toBeCloseTo(0.115, 3);
+    // Review 2026-12-06: margin factor 0.478 (IFI dataset v2.0, 2019).
+    // 540 kWh × 0.478 = 258.12 kg = 0.258 t (0.213 gave 0.115 t).
+    expect((540 * GRID_CO2_KG_PER_KWH) / 1000).toBeCloseTo(0.25812, 5);
   });
 });
 

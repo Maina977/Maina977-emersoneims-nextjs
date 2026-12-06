@@ -206,10 +206,10 @@ const FEATURES: FeatureCfg[] = [
   { id: 'panel-layout',      icon: '🟦', title: 'Panel Layout', tier: 'design', desc: 'Deterministic grid layout with NEC 690.12 setbacks', status: 'Open', open: { kind: 'route', path: '/panel-layout' } },
   { id: 'wiring',            icon: '🔌', title: 'Wiring Diagram', tier: 'design', desc: 'SVG single-line diagram from your project string config', status: 'Open', open: { kind: 'route', path: '/wiring' } },
   { id: 'true-3d',           icon: '🏠', title: 'True 3D Viewer', tier: 'design', desc: 'WebGL render of array on the actual OSM building footprint', status: 'Open', open: { kind: 'route', path: '/viewer-3d' } },
-  { id: 'global-3d',         icon: '🌐', title: 'Global 3D Map', tier: 'design', desc: 'Geo-positioned 3D scene at your site lat/lon', status: 'Open', open: { kind: 'route', path: '/global-3d' } },
+  // 'global-3d' tile removed 2026-12-06 (audit C12): it showed fixed values (12.5 % shading, 25° tilt facing south, 85-95 % "confidence", NASA × 0.78 labelled NREL) as site analysis. The /global-3d route now explains the withdrawal.
   // 'smart-home' tile removed 2026-10-19: the screen returned the same invented result for any photo.
   { id: 'sun-weather',       icon: '☀️', title: 'Sun & Weather', tier: 'design', desc: 'Sun-path chart, NASA POWER GHI, live weather', status: 'Open', open: { kind: 'route', path: '/sun-weather' } },
-  { id: 'fault-codes',       icon: '🛠️', title: 'Fault Codes Database', tier: 'design', desc: '80+ inverter fault codes (Deye, Sungrow, Growatt, SMA, Huawei…)', status: 'Open', open: { kind: 'route', path: '/fault-codes' } },
+  { id: 'fault-codes',       icon: '🛠️', title: 'Fault Codes Database', tier: 'design', desc: 'Inverter fault codes; Deye codes checked against the Deye manual, other brands marked unverified', status: 'Open', open: { kind: 'route', path: '/fault-codes' } },
 
   // ===== ENGINEERING TIER 1 — peer-reviewer essentials =====
   { id: 'string-mppt',       icon: '🧮', title: 'String / MPPT Validator', tier: 'design', desc: 'Cold-Voc & hot-Vmpp string check vs inverter MPPT window (IEC 62548, NEC 690.7)', status: 'Run live', open: { kind: 'drawer', runner: 'string-mppt' } },
@@ -217,8 +217,8 @@ const FEATURES: FeatureCfg[] = [
   { id: 'ocpd-fuse',         icon: '🧯', title: 'Fuse / OCPD Sizing', tier: 'design', desc: 'String fuse + AC breaker per NEC 690.9 / IEC 60269-6 (gPV) / IEC 60898', status: 'Run live', open: { kind: 'drawer', runner: 'ocpd-fuse' } },
   { id: 'lightning-iec62305',icon: '⚡', title: 'Lightning Protection (IEC 62305)', tier: 'design', desc: 'Risk class + rolling sphere per IEC 62305; SPD selection per IEC 61643-32; earthing per KS 503-2:1990 (clauses to be confirmed against the purchased standards)', status: 'Run live', open: { kind: 'drawer', runner: 'lightning' } },
   { id: 'battery-sizing',    icon: '🔋', title: 'Battery Sizing Wizard', tier: 'financial', desc: 'IEEE 1561 sizing: autonomy × critical loads × DoD × derating', status: 'Run live', open: { kind: 'drawer', runner: 'battery-sizing' } },
-  { id: 'priced-boq',        icon: '📄', title: 'Priced BOQ (estimate)', tier: 'financial', desc: 'Line-itemised BOM → cost → contingency → margin → 16 % VAT', status: 'Run live', open: { kind: 'drawer', runner: 'priced-boq' } },
-  { id: 'om-schedule',       icon: '📅', title: 'O&M Schedule Generator', tier: 'iot', desc: 'IEC 62446-1 annual maintenance calendar + labour cost', status: 'Run live', open: { kind: 'drawer', runner: 'om-schedule' } },
+  { id: 'priced-boq',        icon: '📄', title: 'Equipment BOQ (market prices)', tier: 'financial', desc: 'Sourced equipment lines (panels, hybrid inverter, battery) with market ranges; installed price by quotation', status: 'Run live', open: { kind: 'drawer', runner: 'priced-boq' } },
+  { id: 'om-schedule',       icon: '📅', title: 'O&M Schedule Generator', tier: 'iot', desc: 'IEC 62446-1 annual maintenance calendar + labour hours', status: 'Run live', open: { kind: 'drawer', runner: 'om-schedule' } },
   { id: 'net-metering-ke',   icon: '⇄', title: 'Net-Metering (KE)', tier: 'financial', desc: 'Self-use vs export maths; the export credit rate is your input', status: 'Run live', open: { kind: 'drawer', runner: 'net-metering' } },
 
   // ===== ENGINEERING TIER 2 — differentiators =====
@@ -226,7 +226,7 @@ const FEATURES: FeatureCfg[] = [
   { id: 'soiling-loss',      icon: '🌫️', title: 'Soiling & Cleaning ROI', tier: 'sustainability', desc: 'NREL/Kimber soiling derate + climate-tuned wash interval', status: 'Run live', open: { kind: 'drawer', runner: 'soiling' } },
   { id: 'tariff-sens',       icon: '📉', title: 'Tariff Sensitivity (IRR)', tier: 'financial', desc: 'IRR vs ±tariff escalation slider (NREL SAM methodology)', status: 'Run live', open: { kind: 'drawer', runner: 'tariff-sens' } },
   { id: 'genset-displace',   icon: '⛽', title: 'Generator Displacement', tier: 'iot', desc: 'Diesel hours saved + fuel + CO₂ + overhaul accrual', status: 'Run live', open: { kind: 'drawer', runner: 'genset-displace' } },
-  { id: 'three-phase',       icon: '⏺️', title: '3-Phase Imbalance Check', tier: 'design', desc: 'NEMA / IEC 61000-3-13 phase-unbalance for hybrid C&I', status: 'Run live', open: { kind: 'drawer', runner: '3phase' } },
+  { id: 'three-phase',       icon: '⏺️', title: '3-Phase Imbalance Check', tier: 'design', desc: 'NEMA MG 1 percent unbalance of the net load per phase', status: 'Run live', open: { kind: 'drawer', runner: '3phase' } },
   { id: 'geo-risk',          icon: '🗺️', title: 'Geo-Risk Overlay (KE)', tier: 'design', desc: 'Wind / seismic / flood zoning per KS EAS 162 + KE NBC', status: 'Run live', open: { kind: 'drawer', runner: 'geo-risk' } },
   { id: 'inverter-match',    icon: '⚖️', title: 'DC/AC Ratio Validator', tier: 'design', desc: 'Inverter sizing per NREL/IEC 62109 (1.10–1.30 typical)', status: 'Run live', open: { kind: 'drawer', runner: 'inverter-match' } },
 
@@ -237,7 +237,7 @@ const FEATURES: FeatureCfg[] = [
   { id: 'hourly-shading',    icon: '🌄', title: 'Hourly Shading (sun-path)', tier: 'design', desc: 'Per-azimuth horizon mask × Spencer 1971 sun-path → hourly losses', status: 'Run live', open: { kind: 'drawer', runner: 'hourly-shading' } },
   { id: 'battery-mc',        icon: '🎲', title: 'Battery Sizing (Monte Carlo)', tier: 'financial', desc: '1000-trial Gaussian load profile → P50/P75/P90/P95 sizing', status: 'Run live', open: { kind: 'drawer', runner: 'battery-mc' } },
   { id: 'lightning-full',    icon: '☢️', title: 'Lightning Risk Full (R1–R4)', tier: 'design', desc: 'IEC 62305-2 full risk: life loss, service loss, economic loss', status: 'Run live', open: { kind: 'drawer', runner: 'lightning-full' } },
-  { id: 'priced-boq-fx',     icon: '💱', title: 'Priced BOQ (live FX)', tier: 'financial', desc: 'USD-pegged unit costs × live KES/USD FX + supplier feed', status: 'Run live', open: { kind: 'drawer', runner: 'priced-boq-fx' } },
+  { id: 'priced-boq-fx',     icon: '💱', title: 'Equipment BOQ (KES + USD)', tier: 'financial', desc: 'The sourced equipment lines with USD equivalents at the live or entered KES/USD rate', status: 'Run live', open: { kind: 'drawer', runner: 'priced-boq-fx' } },
   { id: 'geo-risk-ke',       icon: '🗺️', title: 'Geo-Risk KE (12 zones)', tier: 'design', desc: 'County-resolution wind/seismic/flood/corrosion zoning', status: 'Run live', open: { kind: 'drawer', runner: 'geo-risk-ke' } },
   { id: 'net-metering-tou',  icon: '⏰', title: 'Net-Metering TOU (C&I)', tier: 'financial', desc: 'Hour-by-hour PV vs load × peak/shoulder/off-peak tariff bands', status: 'Run live', open: { kind: 'drawer', runner: 'net-metering-tou' } },
   { id: 'structural-wind',   icon: '🏗️', title: 'Structural Wind & Ballast', tier: 'design', desc: 'EN 1991-1-4 uplift + ballast/anchor sizing for PV mounts', status: 'Run live', open: { kind: 'drawer', runner: 'structural-wind' } },
@@ -368,7 +368,7 @@ const AdvancedFeaturesDashboard: React.FC = () => {
             <Kpi>
               <div className="l">Annual CO₂ Offset</div>
               <div className="v">{hasProject ? `${Math.round(metrics.carbonOffsetKg).toLocaleString()} kg` : '—'}</div>
-              <div className="s">{hasProject ? (metrics.carbonOffsetKg > 0 ? (designData?.systemType === 'off-grid' ? 'Diesel displaced, 2.68 kg CO₂/L' : 'Kenya grid 0.213 kg CO₂/kWh (mostly renewable)') : 'Run the calculator for a CO₂ figure') : 'Awaiting project'}</div>
+              <div className="s">{hasProject ? (metrics.carbonOffsetKg > 0 ? (designData?.systemType === 'off-grid' ? 'Diesel displaced, 2.68 kg CO₂/L' : 'Kenya grid, margin method 0.478 kg CO₂/kWh (IFI dataset v2.0, 2019)') : 'Run the calculator for a CO₂ figure') : 'Awaiting project'}</div>
             </Kpi>
             <Kpi>
               <div className="l">Monthly Saving</div>
@@ -446,6 +446,12 @@ const NOT_ONLINE_RUNNERS = new Set([
   'planning-narrative',
   // CRM-backed (/api/biz is admin-only) and /api/market/suppliers (404).
   'portfolio', 'suppliers',
+  // Audit 2026-12-06 C11: the GA optimiser ranked designs by an installed cost
+  // built from unsourced rates (KES 49,000/kWp balance of system, +12 %
+  // installation), a generic three-panel catalogue and a "-10 °C" Voc factor.
+  // An LCOE ranking needs the customer's quoted prices, which this tile could
+  // not take. Withdrawn; the Design Check and Proposal size and check a design.
+  'ga-optimiser',
 ]);
 
 const isNotOnline = (f: FeatureCfg) => f.open.kind === 'drawer' && NOT_ONLINE_RUNNERS.has(f.open.runner);
@@ -943,20 +949,28 @@ const MicrogridRunner: React.FC = () => {
 
 const TariffRunner: React.FC = () => {
   const r = useRunner();
-  const [cat, setCat] = useState('DC2');
+  const [cat, setCat] = useState('domestic');
   const [kwh, setKwh] = useState(250);
+  const [rates, setRates] = useState<Record<string, string>>({});
+  const RATE_FIELDS: [string, string, string][] = [
+    ['energyKES', 'Energy charge (KES/kWh)', 'band rate'], ['fuelEnergyCharge', 'Fuel energy cost (KES/kWh)', '3.54'],
+    ['foreignExchange', 'Forex adjustment (KES/kWh)', '1.0031'], ['wraLevy', 'WRA levy (KES/kWh)', '0.013606'],
+    ['inflationAdjustment', 'Inflation adjustment (KES/kWh)', '0'], ['epraLevy', 'EPRA levy (KES/kWh)', '0.03'],
+    ['repLevyPct', 'REP levy (% of energy)', '5'], ['vatPct', 'VAT (%)', '16'],
+  ];
   return (
     <>
-      <Hint>All-in KPLC bill (fuel, forex, EPRA & inflation levies).</Hint>
+      <Hint>Indicative; check your latest KPLC bill. Energy charges: 2023 Schedule of Tariffs (Gazette Notice 3899 of 2023), as reported. Pass-throughs: EPRA notice of 20 Nov 2026. The band follows your 3-month average use. Leave a rate blank to use the dated default, or type the one on your bill.</Hint>
       <Field><span className="l">Tariff category</span>
         <select value={cat} onChange={e => setCat(e.target.value)}>
-          <option value="DC1">DC1 (≤100 kWh)</option>
-          <option value="DC2">DC2 (100-15,000 kWh)</option>
-          <option value="SC">SC (Small Commercial)</option>
-          <option value="CI1">CI1 (Commercial-Industrial 1)</option>
+          <option value="domestic">Domestic (DC1 0–30 / DC2 31–100 / DC3 over 100 kWh)</option>
+          <option value="smallCommercial">Small commercial (SC1 / SC2 / SC3, same bands)</option>
         </select></Field>
-      <Field><span className="l">kWh consumption</span><input type="number" value={kwh} onChange={e => setKwh(+e.target.value)} /></Field>
-      <Run disabled={r.loading} onClick={() => r.run(() => finance.tariff(cat, kwh))}>
+      <Field><span className="l">Average kWh/month (last 3 months)</span><input type="number" min="1" value={kwh} onChange={e => setKwh(+e.target.value)} /></Field>
+      {RATE_FIELDS.map(([k, label, dflt]) => (
+        <Field key={k}><span className="l">{label}</span><input type="number" step="any" min="0" placeholder={dflt} value={rates[k] ?? ''} onChange={e => setRates({ ...rates, [k]: e.target.value })} /></Field>
+      ))}
+      <Run disabled={r.loading || !(kwh > 0)} onClick={() => r.run(() => finance.tariff(cat, kwh, rates))}>
         {r.loading ? 'Computing…' : 'Compute KPLC bill'}
       </Run>
       <ResultBlock {...r} />
@@ -990,21 +1004,32 @@ const SuppliersRunner: React.FC = () => {
 
 const EvChargingRunner: React.FC = () => {
   const r = useRunner();
-  const [type, setType] = useState('sedan_ev');
+  const [type, setType] = useState('tesla_model3_lr_rwd');
   const [km, setKm] = useState(50);
   const [days, setDays] = useState(330);
+  const [psh, setPsh] = useState(5.82);
+  const [share, setShare] = useState(70);
+  const [own, setOwn] = useState('');
   return (
     <>
+      <Hint>Extra PV = daily kWh at the plug × solar share ÷ (peak sun hours × PR 0.78). Car figures are US EPA 2024 ratings, measured at the wall; the motorcycle is the maker's battery over range; tuk-tuk, matatu and bus are assumptions, so enter your vehicle's kWh/km if you know it. Peak sun hours default: NASA POWER long-term mean for Nairobi (5.82); enter your site's.</Hint>
       <Field><span className="l">Vehicle</span>
         <select value={type} onChange={e => setType(e.target.value)}>
-          <option value="sedan_ev">Sedan EV</option>
-          <option value="suv_ev">SUV EV</option>
-          <option value="bakkie_ev">Pickup EV</option>
-          <option value="motorbike_ev">Motorbike EV</option>
+          <option value="tesla_model3_lr_rwd">Tesla Model 3 LR RWD (EPA 0.155 kWh/km)</option>
+          <option value="tesla_modely_lr_rwd">Tesla Model Y LR RWD (EPA 0.174 kWh/km)</option>
+          <option value="ioniq5_lr_rwd">Hyundai Ioniq 5 LR RWD (EPA 0.186 kWh/km)</option>
+          <option value="f150_lightning_4wd">Ford F-150 Lightning 4WD (EPA 0.30 kWh/km)</option>
+          <option value="roam_air_motorcycle">Roam Air motorcycle (maker, 0.036 kWh/km)</option>
+          <option value="tuktuk_ev">Electric tuk-tuk (assumption 0.07 kWh/km)</option>
+          <option value="matatu_ev">Electric matatu, minibus (assumption 0.38 kWh/km)</option>
+          <option value="bus_ev">Electric bus (assumption 0.43 kWh/km)</option>
         </select></Field>
-      <Field><span className="l">km / day</span><input type="number" value={km} onChange={e => setKm(+e.target.value)} /></Field>
-      <Field><span className="l">Days / year</span><input type="number" value={days} onChange={e => setDays(+e.target.value)} /></Field>
-      <Run disabled={r.loading} onClick={() => r.run(() => sustain.evCharging({ vehicleType: type, kmPerDay: km, daysPerYear: days }))}>
+      <Field><span className="l">Your vehicle's kWh/km, energy into the battery (optional)</span><input type="number" step="0.001" min="0" max="5" value={own} onChange={e => setOwn(e.target.value)} /></Field>
+      <Field><span className="l">km / day</span><input type="number" min="0" value={km} onChange={e => setKm(+e.target.value)} /></Field>
+      <Field><span className="l">Days / year</span><input type="number" min="0" max="366" value={days} onChange={e => setDays(+e.target.value)} /></Field>
+      <Field><span className="l">Share charged from solar (%)</span><input type="number" min="0" max="100" value={share} onChange={e => setShare(+e.target.value)} /></Field>
+      <Field><span className="l">Peak sun hours (kWh/m²/day)</span><input type="number" step="0.01" min="0.5" max="9" value={psh} onChange={e => setPsh(+e.target.value)} /></Field>
+      <Run disabled={r.loading} onClick={() => r.run(() => sustain.evCharging({ vehicleType: type, kmPerDay: km, daysPerYear: days, solarOnlyShare: share / 100, peakSunHours: psh, ...(own !== '' ? { efficiencyKwhPerKm: Number(own) } : {}) }))}>
         {r.loading ? 'Calculating…' : 'Calculate EV impact'}
       </Run>
       <ResultBlock {...r} />
@@ -1014,15 +1039,27 @@ const EvChargingRunner: React.FC = () => {
 
 const DieselVsSolarRunner: React.FC<{ ctx: RunnerCtx }> = ({ ctx }) => {
   const r = useRunner();
-  const [annualKwh, setAnnualKwh] = useState(ctx.metrics?.annualProduction || 50000);
-  const [pvCapex, setPvCapex] = useState(ctx.financial?.capexKes || ctx.metrics?.totalCost || 0);
+  // Audit 2026-12-06 C13: no prefilled sample figures; every project figure is the user's.
+  void ctx;
+  const [v, setV] = useState({ annualKwh: '', solarSharePct: '', dieselLitresPerKwh: '', pvCapexKes: '', dieselKesPerLitre: '', dieselServiceKesPerYear: '' });
+  const upd = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
+  const n = (x: string) => (x === '' ? NaN : Number(x));
+  const ready = n(v.annualKwh) > 0 && n(v.solarSharePct) > 0 && n(v.solarSharePct) <= 100 && n(v.dieselLitresPerKwh) > 0 && n(v.pvCapexKes) > 0;
   return (
     <>
-      <Hint>TCO comparison of diesel vs PV.</Hint>
-      <Field><span className="l">Annual kWh load</span><input type="number" value={annualKwh} onChange={e => setAnnualKwh(+e.target.value)} /></Field>
-      <Field><span className="l">PV capex (KSh)</span><input type="number" value={pvCapex} onChange={e => setPvCapex(+e.target.value)} /></Field>
-      {!(pvCapex > 0) && <Hint>Enter your quoted PV capex (your own figure) to run this.</Hint>}
-      <Run disabled={r.loading || !(pvCapex > 0)} onClick={() => r.run(() => sustain.dieselVsSolar({ annualKwh, pvCapexKes: pvCapex }))}>
+      <Hint>Your figures only. Fuel use per kWh comes from your generator's fuel log or datasheet. Without a battery, solar can only replace daytime kWh: set the share accordingly. Diesel price left blank = current EPRA Nairobi maximum pump price (source shown with the result).</Hint>
+      <Field><span className="l">kWh a year from the generator</span><input type="number" min="0" value={v.annualKwh} onChange={upd('annualKwh')} /></Field>
+      <Field><span className="l">Share solar will replace (%)</span><input type="number" min="0" max="100" value={v.solarSharePct} onChange={upd('solarSharePct')} /></Field>
+      <Field><span className="l">Generator fuel use (L/kWh)</span><input type="number" step="0.01" min="0" value={v.dieselLitresPerKwh} onChange={upd('dieselLitresPerKwh')} /></Field>
+      <Field><span className="l">Quoted solar price (KSh)</span><input type="number" min="0" value={v.pvCapexKes} onChange={upd('pvCapexKes')} /></Field>
+      <Field><span className="l">Diesel price (KSh/L, optional)</span><input type="number" step="0.01" min="0" placeholder="EPRA Nairobi" value={v.dieselKesPerLitre} onChange={upd('dieselKesPerLitre')} /></Field>
+      <Field><span className="l">Generator service (KSh/yr, optional)</span><input type="number" min="0" value={v.dieselServiceKesPerYear} onChange={upd('dieselServiceKesPerYear')} /></Field>
+      {!ready && <Hint>Fill in the first four fields to run the comparison.</Hint>}
+      <Run disabled={r.loading || !ready} onClick={() => r.run(() => sustain.dieselVsSolar({
+        annualKwh: n(v.annualKwh), solarSharePct: n(v.solarSharePct), dieselLitresPerKwh: n(v.dieselLitresPerKwh), pvCapexKes: n(v.pvCapexKes),
+        ...(v.dieselKesPerLitre !== '' ? { dieselKesPerLitre: n(v.dieselKesPerLitre) } : {}),
+        ...(v.dieselServiceKesPerYear !== '' ? { dieselServiceKesPerYear: n(v.dieselServiceKesPerYear) } : {}),
+      }))}>
         {r.loading ? 'Comparing…' : 'Run TCO comparison'}
       </Run>
       <ResultBlock {...r} />
@@ -1046,11 +1083,14 @@ const CarbonFootprintRunner: React.FC<{ ctx: RunnerCtx }> = ({ ctx }) => {
   const r = useRunner();
   const [annualKwh, setAnnualKwh] = useState((ctx.site?.monthlyConsumptionKwh || 1000) * 12);
   const [country, setCountry] = useState('KE');
+  const [gf, setGf] = useState('');
   return (
     <>
+      <Hint>Footprint of electricity used. Kenya default: average grid intensity 0.095 kg/kWh (Ember via Our World in Data, 2025). Enter another factor if you have one.</Hint>
       <Field><span className="l">Annual kWh load</span><input type="number" value={annualKwh} onChange={e => setAnnualKwh(+e.target.value)} /></Field>
       <Field><span className="l">Country (ISO-2)</span><input value={country} onChange={e => setCountry(e.target.value.toUpperCase())} /></Field>
-      <Run disabled={r.loading} onClick={() => r.run(() => sustain.carbonFootprint(annualKwh, country))}>
+      <Field><span className="l">Grid factor kg CO₂/kWh (optional)</span><input type="number" step="0.001" min="0" max="1.5" placeholder="country default" value={gf} onChange={e => setGf(e.target.value)} /></Field>
+      <Run disabled={r.loading} onClick={() => r.run(() => sustain.carbonFootprint(annualKwh, country, gf === '' ? undefined : Number(gf)))}>
         {r.loading ? 'Computing…' : 'Compute footprint'}
       </Run>
       <ResultBlock {...r} />
@@ -1061,10 +1101,13 @@ const CarbonFootprintRunner: React.FC<{ ctx: RunnerCtx }> = ({ ctx }) => {
 const SolarOffsetRunner: React.FC<{ ctx: RunnerCtx }> = ({ ctx }) => {
   const r = useRunner();
   const [annualPv, setAnnualPv] = useState(ctx.metrics?.annualProduction || 12000);
+  const [gf, setGf] = useState('');
   return (
     <>
+      <Hint>CO₂ avoided by solar. Default 0.478 kg/kWh, margin method (IFI harmonized dataset v2.0, Jul 2019, Kenya, intermittent renewables): solar displaces marginal generation. Kenya's average grid intensity is 0.095 kg/kWh (Ember via OWID, 2025); enter it, or another factor, to compare.</Hint>
       <Field><span className="l">Annual PV yield (kWh)</span><input type="number" value={annualPv} onChange={e => setAnnualPv(+e.target.value)} /></Field>
-      <Run disabled={r.loading} onClick={() => r.run(() => sustain.solarOffset(annualPv, 'KE', 25))}>
+      <Field><span className="l">Grid factor kg CO₂/kWh (optional)</span><input type="number" step="0.001" min="0" max="1.5" placeholder="0.478" value={gf} onChange={e => setGf(e.target.value)} /></Field>
+      <Run disabled={r.loading} onClick={() => r.run(() => sustain.solarOffset(annualPv, 'KE', 25, gf === '' ? undefined : Number(gf)))}>
         {r.loading ? 'Computing…' : 'Compute 25-yr offset'}
       </Run>
       <ResultBlock {...r} />
@@ -1268,16 +1311,15 @@ const PricedBoqRunner: React.FC<{ ctx: RunnerCtx }> = ({ ctx }) => {
   const r = useRunner();
   const [systemKw, setSystemKw] = useState(ctx.metrics?.systemSizeKw > 0 ? ctx.metrics.systemSizeKw : 5);
   const [batteryKwh, setBatteryKwh] = useState(ctx.design?.batteryKwh || 10);
-  const [margin, setMargin] = useState(18);
+  // Audit 2026-12-06 C11: no margin, contingency, VAT or unsourced rates; sourced equipment lines only.
   return (
     <>
-      <Hint>Bottom-up cost build with 5 % contingency, your margin and 16 % VAT (KE 2025).</Hint>
-      <Field><span className="l">System size (kW DC)</span><input type="number" step="0.1" value={systemKw} onChange={e=>setSystemKw(+e.target.value)} /></Field>
-      <Field><span className="l">Battery (kWh, 0 if none)</span><input type="number" step="0.5" value={batteryKwh} onChange={e=>setBatteryKwh(+e.target.value)} /></Field>
-      <Field><span className="l">Sales margin (%)</span><input type="number" step="0.5" value={margin} onChange={e=>setMargin(+e.target.value)} /></Field>
-      <Run disabled={r.loading} onClick={() => r.run(() => eng.pricedBoq({
-        systemKw, batteryKwh, marginPct: margin,
-      }))}>{r.loading ? 'Building BOQ…' : 'Generate priced BOQ'}</Run>
+      <Hint>Panels, hybrid inverter (up to 10 kW) and LiFePO4 battery priced from the Kenya market price reference (Nov 2026, rows C1-C4), each as a low / typical / high range with its source and VAT basis. Mounting, cabling, labour and transport are not priced here: the installed price is by quotation after a site survey.</Hint>
+      <Field><span className="l">System size (kW DC)</span><input type="number" step="0.1" min="0.1" value={systemKw} onChange={e=>setSystemKw(+e.target.value)} /></Field>
+      <Field><span className="l">Battery (kWh, 0 if none)</span><input type="number" step="0.5" min="0" value={batteryKwh} onChange={e=>setBatteryKwh(+e.target.value)} /></Field>
+      <Run disabled={r.loading || !(systemKw > 0) || !(batteryKwh >= 0)} onClick={() => r.run(() => eng.pricedBoq({
+        systemKw, batteryKwh,
+      }))}>{r.loading ? 'Building BOQ…' : 'List sourced equipment prices'}</Run>
       <ResultBlock {...r} />
     </>
   );
@@ -1423,7 +1465,7 @@ const ThreePhaseRunner: React.FC = () => {
   const [pv1, setPv1] = useState(3); const [pv2, setPv2] = useState(3); const [pv3, setPv3] = useState(3);
   return (
     <>
-      <Hint>IEC 61000-3-13 phase-unbalance. EPRA limit: 2 % at PCC.</Hint>
+      <Hint>Percent unbalance of the net load per phase (load − PV), NEMA MG 1 definition: 100 × largest deviation from the average ÷ average. This is a load-balance figure; voltage unbalance (2 % compatibility level, IEC 61000-2-2 / EN 50160) can only be measured at the supply point.</Hint>
       <Field><span className="l">Load L1 (kW)</span><input type="number" step="0.5" value={l1} onChange={e=>setL1(+e.target.value)} /></Field>
       <Field><span className="l">Load L2 (kW)</span><input type="number" step="0.5" value={l2} onChange={e=>setL2(+e.target.value)} /></Field>
       <Field><span className="l">Load L3 (kW)</span><input type="number" step="0.5" value={l3} onChange={e=>setL3(+e.target.value)} /></Field>
@@ -1610,17 +1652,16 @@ const PricedBoqFxRunner: React.FC<{ ctx: RunnerCtx }> = ({ ctx }) => {
   const [batteryKwh, setBatteryKwh] = useState(ctx.design?.batteryKwh || 10);
   // Blank = the server reads the live rate (no hard-coded 130; 2026-12-03).
   const [fx, setFx] = useState<number | ''>('');
-  const [margin, setMargin] = useState(18);
+  // Audit 2026-12-06 C11: no unsourced USD rates, margin or contingency; the sourced KES lines with USD equivalents.
   return (
     <>
-      <Hint>USD-pegged BOQ × FX rate. Leave FX blank to use the live rate (source and date are shown), or enter the day's rate.</Hint>
+      <Hint>The same sourced equipment lines as the Equipment BOQ (KES, Kenya market price reference rows C1-C4) with USD equivalents. Leave FX blank to use the live rate (source and date are shown), or enter the day's rate. Installed price: by quotation.</Hint>
       <Field><span className="l">System (kW)</span><input type="number" step="0.1" value={systemKw} onChange={e=>setSystemKw(+e.target.value)} /></Field>
       <Field><span className="l">Battery (kWh, 0=none)</span><input type="number" step="0.5" value={batteryKwh} onChange={e=>setBatteryKwh(+e.target.value)} /></Field>
       <Field><span className="l">FX (KES per USD)</span><input type="number" step="0.5" placeholder="live rate" value={fx} onChange={e=>setFx(e.target.value === '' ? '' : +e.target.value)} /></Field>
-      <Field><span className="l">Margin (%)</span><input type="number" step="0.5" value={margin} onChange={e=>setMargin(+e.target.value)} /></Field>
-      <Run disabled={r.loading} onClick={() => r.run(() => engPro.pricedBoqFx({
-        systemKw, batteryKwh, ...(fx === '' ? {} : { fxKesPerUsd: fx }), marginPct: margin,
-      }))}>{r.loading ? 'Building…' : 'Build FX-aware BOQ'}</Run>
+      <Run disabled={r.loading || !(systemKw > 0) || !(batteryKwh >= 0)} onClick={() => r.run(() => engPro.pricedBoqFx({
+        systemKw, batteryKwh, ...(fx === '' ? {} : { fxKesPerUsd: fx }),
+      }))}>{r.loading ? 'Building…' : 'List prices in KES and USD'}</Run>
       <ResultBlock {...r} />
     </>
   );

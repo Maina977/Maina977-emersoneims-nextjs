@@ -16,7 +16,9 @@ import { DRAFT_PREFIX } from '@/lib/loading/sessionDraft';
  *   saved 495 kWh x 25 = KES 12,375/month = KES 148,500/year
  *   cost KES 600,000, maintenance 1% = 6,000/year, output -0.5%/year
  *   running net: 142,500 / 284,258 / 425,276 / 565,560 / 705,112 -> payback in year 5
- *   25-year net KES 2.7M, ROI 458%, CO2 495 x 12 x 0.213 = 1,265 kg/year, 32 t over 25 years
+ *   25-year net KES 2.7M, ROI 458%, CO2 495 x 12 x 0.478 = 2,839.32 -> 2,839 kg/year, x 25 = 70,983 kg -> 71 t
+ *   (review 2026-12-06: margin factor 0.478 kg/kWh, IFI dataset v2.0; was 0.213)
+ *   Example 2: 100 kWh x 12 x 0.478 = 573.6 -> 574 kg/year, x 25 = 14,340 kg -> 14 t
  */
 
 type Draft = {
@@ -55,8 +57,8 @@ describe('ROI calculator: results for fixed inputs are unchanged', () => {
     expect(coverage()).toBe('100%');
     expect(screen.getByText(/System produces ~644 kWh\/month/)).toBeTruthy();
     expect(screen.getByText(/Estimated consumption: ~600 kWh\/month/)).toBeTruthy();
-    expect(co2('Annual CO2 Offset')).toBe('1265 kg');
-    expect(co2('25-Year CO2 Offset')).toBe('32 tonnes');
+    expect(co2('Annual CO2 Offset')).toBe('2839 kg');
+    expect(co2('25-Year CO2 Offset')).toBe('71 tonnes');
     expect(screen.getByText(`KES ${(600000).toLocaleString()}`)).toBeTruthy();
   });
 
@@ -70,8 +72,8 @@ describe('ROI calculator: results for fixed inputs are unchanged', () => {
     expect(value('25-Year ROI')).toBe('63%');
     expect(value('25-Year Net Savings')).toBe('KES 0.3M');
     expect(coverage()).toBe('100%');
-    expect(co2('Annual CO2 Offset')).toBe('256 kg');
-    expect(co2('25-Year CO2 Offset')).toBe('6 tonnes');
+    expect(co2('Annual CO2 Offset')).toBe('574 kg');
+    expect(co2('25-Year CO2 Offset')).toBe('14 tonnes');
   });
 
   it('worked example 3: battery replacement quoted for year 12 is deducted', () => {

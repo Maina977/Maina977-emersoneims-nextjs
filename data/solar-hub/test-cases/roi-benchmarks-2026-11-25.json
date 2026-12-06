@@ -20,22 +20,22 @@
     {
       "id": "B1-hybrid-household",
       "inputs": { "monthlyBill": 15000, "tariffInput": "25", "systemSize": 5, "quotedCostInput": "600000", "batteryReplacementInput": "", "includesBattery": true, "batteryCapacity": 10 },
-      "handCalc": "600 kWh; 643.5 kWh produced; direct 225; stored min(397.6, 375, 270) = 270; saved 495 kWh x 25 = 12,375/month; running total 142,500 / 284,258 / 425,276 / 565,560 / 705,112",
-      "expected": { "monthlySavingsKes": 12375, "paybackYears": 5, "roiPercent": 458, "netSavingsMillions": 2.7, "coveragePercent": 100, "co2KgPerYear": 1265 },
+      "handCalc": "600 kWh; 643.5 kWh produced; direct 225; stored min(397.6, 375, 270) = 270; saved 495 kWh x 25 = 12,375/month; running total 142,500 / 284,258 / 425,276 / 565,560 / 705,112; CO2 495 x 12 x 0.478 = 2,839.3 kg/yr (margin factor, review 2026-12-06; was 0.213)",
+      "expected": { "monthlySavingsKes": 12375, "paybackYears": 5, "roiPercent": 458, "netSavingsMillions": 2.7, "coveragePercent": 100, "co2KgPerYear": 2839 },
       "tolerance": { "monthlySavingsKes": 1, "paybackYears": 0, "roiPercent": 1, "netSavingsMillions": 0.05, "coveragePercent": 0, "co2KgPerYear": 1 }
     },
     {
       "id": "B2-grid-tied-small-shop",
       "inputs": { "monthlyBill": 8000, "tariffInput": "30", "systemSize": 3, "quotedCostInput": "450000", "batteryReplacementInput": "", "includesBattery": false, "batteryCapacity": 10 },
-      "handCalc": "266.7 kWh; 386.1 produced; direct min(386.1, 133.3) x 0.75 = 100 kWh x 30 = 3,000/month; 36,000/yr less 4,500 maintenance; running total passes 450,000 in year 15 (453,996)",
-      "expected": { "monthlySavingsKes": 3000, "paybackYears": 15, "roiPercent": 63, "netSavingsMillions": 0.3, "coveragePercent": 100, "co2KgPerYear": 256 },
+      "handCalc": "266.7 kWh; 386.1 produced; direct min(386.1, 133.3) x 0.75 = 100 kWh x 30 = 3,000/month; 36,000/yr less 4,500 maintenance; running total passes 450,000 in year 15 (453,996); CO2 100 x 12 x 0.478 = 573.6 kg/yr",
+      "expected": { "monthlySavingsKes": 3000, "paybackYears": 15, "roiPercent": 63, "netSavingsMillions": 0.3, "coveragePercent": 100, "co2KgPerYear": 574 },
       "tolerance": { "monthlySavingsKes": 1, "paybackYears": 0, "roiPercent": 1, "netSavingsMillions": 0.05, "coveragePercent": 0, "co2KgPerYear": 1 }
     },
     {
       "id": "B3-battery-replacement-year-12",
       "inputs": { "monthlyBill": 40000, "tariffInput": "28", "systemSize": 10, "quotedCostInput": "1500000", "batteryReplacementInput": "400000", "includesBattery": true, "batteryCapacity": 20 },
-      "handCalc": "1,428.6 kWh; 1,287 produced; direct 535.7; stored min(713.7, 892.9, 540) = 540 (battery-limited); saved 1,075.7 x 28 = 30,120/month; 25 years 361,440 x 23.556 - 375,000 - 400,000 = 7.74M",
-      "expected": { "monthlySavingsKes": 30120, "paybackYears": 5, "roiPercent": 416, "netSavingsMillions": 6.2, "coveragePercent": 90, "co2KgPerYear": 2750 },
+      "handCalc": "1,428.6 kWh; 1,287 produced; direct 535.7; stored min(713.7, 892.9, 540) = 540 (battery-limited); saved 1,075.7 x 28 = 30,120/month; 25 years 361,440 x 23.556 - 375,000 - 400,000 = 7.74M; CO2 1,075.71 x 12 x 0.478 = 6,170.3 kg/yr",
+      "expected": { "monthlySavingsKes": 30120, "paybackYears": 5, "roiPercent": 416, "netSavingsMillions": 6.2, "coveragePercent": 90, "co2KgPerYear": 6170 },
       "tolerance": { "monthlySavingsKes": 1, "paybackYears": 0, "roiPercent": 1, "netSavingsMillions": 0.05, "coveragePercent": 0, "co2KgPerYear": 1 }
     },
     {

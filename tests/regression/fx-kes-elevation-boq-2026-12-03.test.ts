@@ -118,7 +118,7 @@ describe('3. Solar priced BOQ: live FX with source and date, never a silent 130'
     expect(r.fx.basis).toBe('monthly');
     expect(r.fx.source).toMatch(/InforEuro/);
     expect(r.provenance.reference).not.toMatch(/default 130/);
-    expect(r.totals.totalIncVatKes).toBeGreaterThan(0);
+    expect(r.equipmentSubtotal.typicalKes).toBeGreaterThan(0);
   });
   it('a given rate is used and labelled as supplied', async () => {
     const spy = stub({ ecb: 'down', ie: 'down' });

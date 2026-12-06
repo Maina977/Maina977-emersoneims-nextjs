@@ -1,10 +1,10 @@
 /**
  * SolarGeniusPro fault catalogue endpoint.
  *
- * Serves the real curated fault-codes catalogue (80+ entries) ported from
- * the original SolarGeniusPro Express backend. Source dataset compiled from
- * public manufacturer service manuals (Deye, Sungrow, Growatt, Solis, SMA,
- * Huawei, GoodWe, Fronius). See `_provenance` in the response payload.
+ * Serves the fault-codes catalogue (lib/solar-genius/data/fault-codes.json).
+ * Since 2026-12-06 the Deye codes are copied from Deye's own manual and marked
+ * verified: true with the source; every other brand is marked verified: false
+ * until checked against that maker's manual. See `_provenance` in the payload.
  */
 import { NextRequest } from 'next/server';
 import { handleSolarGenius } from '@/lib/solar-genius/adapter';

@@ -45,20 +45,30 @@ const Input = styled.input`
 interface Fault {
   code: string; brand: string; title: string; description?: string;
   severity?: string; cause?: string[]; solution?: string[]; tags?: string[];
+  verified?: boolean; source?: string;
 }
+
+// Audit 2026-12-06 M14: 24 of 31 guided fixes on live electrical parts had no
+// "isolate first / qualified person" warning. Every guided fix now opens with
+// this safety step, and the warning stays on screen at every step.
+export const ISOLATE_FIRST = 'Safety first: PV strings stay live whenever light falls on the panels, and batteries are always live. Do not open covers or touch terminals, cables or connectors yourself. Any check on PV, battery, inverter or AC terminals is for a qualified, licensed electrician or solar technician, who first switches off the PV (DC) isolator, the battery breaker and the AC supply and proves them dead. Steps you can do yourself are reading the display, noting the code and restarting from the switches as the manual describes.';
+const withSafety = (sol: string[]) => [ISOLATE_FIRST, ...sol];
 
 const sevTone = (s?: string): 'ok' | 'warn' | 'err' | undefined =>
   s === 'critical' || s === 'high' ? 'err' : s === 'medium' ? 'warn' : undefined;
 
-// Default maintenance schedule template — durations from manufacturer best-
-// practice manuals (Sungrow O&M, Deye installation guide). Cron expressions
-// are real and ready to be activated server-side.
+// Maintenance schedule template (EmersonEIMS guidance; durations are our
+// estimates, not manufacturer figures). Audit 2026-12-06 M14: it told owners
+// to clean panels weekly (roof work, no warning) and to inspect DC/AC
+// connections monthly (live parts). Cleaning is now "when soiled", with the
+// roof-safety rule; connection checks are a visual look from outside, with
+// terminal work left to the technician.
 const SCHEDULE_TEMPLATE = [
-  { task: '📊 Check system production metrics',          frequency: 'daily',     cron: '0 8 * * *',     duration: 5 },
-  { task: '🧹 Clean PV panels (if dry season)',          frequency: 'weekly',    cron: '0 9 * * SUN',   duration: 30 },
-  { task: '🔍 Inspect wiring and DC/AC connections',     frequency: 'monthly',   cron: '0 10 1 * *',    duration: 60 },
-  { task: '⚙️ Inverter performance review',              frequency: 'quarterly', cron: '0 10 1 */3 *',  duration: 45 },
-  { task: '🏥 Annual system health check by technician', frequency: 'yearly',    cron: '0 10 1 1 *',    duration: 120 }
+  { task: '📊 Check system production on the inverter display or app',          frequency: 'daily',     cron: '0 8 * * *',     duration: 5 },
+  { task: '🧹 Look for dust or droppings on the panels; clean only when soiled. From the ground with a soft brush or hose and plain water, early morning or evening (not on hot glass). Never climb onto a roof without fall protection: roof cleaning is for trained people.', frequency: 'monthly check', cron: '0 9 1 * *', duration: 15 },
+  { task: '🔍 Look (without opening covers) for damaged cables, scorch marks, loose conduit or water ingress; report anything to a technician', frequency: 'monthly',   cron: '0 10 1 * *',    duration: 15 },
+  { task: '⚙️ Compare production with the same months last year',              frequency: 'quarterly', cron: '0 10 1 */3 *',  duration: 30 },
+  { task: '🏥 Annual inspection and terminal checks by a qualified technician (isolated, IEC 62446-1 style tests)', frequency: 'yearly',    cron: '0 10 1 1 *',    duration: 120 }
 ];
 
 const RepairMaintenancePage: React.FC = () => {
@@ -116,6 +126,10 @@ const RepairMaintenancePage: React.FC = () => {
 
       {tab === 'repair' && (
         <>
+          <Card role="note" style={{ borderColor: 'rgba(239,68,68,0.55)', background: 'rgba(239,68,68,0.08)' }}>
+            <strong style={{ color: '#fca5a5' }}>⚠ Isolate first.</strong>{' '}
+            <span style={{ color: 'rgba(230,241,255,0.85)' }}>{ISOLATE_FIRST}</span>
+          </Card>
           <Card>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 200px', gap: '0.6rem' }}>
               <Input aria-label="Search fault codes" placeholder="Search by code, title or tag…" value={q} onChange={e => setQ(e.target.value)} />
@@ -145,6 +159,9 @@ const RepairMaintenancePage: React.FC = () => {
               </div>
               <h4 style={{ margin: '0.4rem 0 0.5rem' }}>{f.title}</h4>
               {f.description && <p style={{ margin: 0, color: 'rgba(230,241,255,0.78)' }}>{f.description}</p>}
+              <p style={{ margin: '0.35rem 0 0', fontSize: '0.78rem', color: f.verified ? '#86efac' : '#fde68a' }}>
+                {f.verified ? 'Checked against the manufacturer\'s manual.' : 'Not yet checked against the manufacturer\'s manual: confirm the code in your inverter\'s own manual before acting.'}
+              </p>
               {(f.cause && f.cause.length > 0) && (
                 <details style={{ marginTop: '0.6rem' }}>
                   <summary style={{ cursor: 'pointer', color: '#00D9FF' }}>Likely causes ({f.cause.length})</summary>
@@ -152,8 +169,9 @@ const RepairMaintenancePage: React.FC = () => {
                 </details>
               )}
               {(f.solution && f.solution.length > 0) && (() => {
+                const steps = withSafety(f.solution!);
                 const step = wizards[wizardKey(f)];
-                const total = f.solution!.length;
+                const total = steps.length;
                 const inWizard = step != null;
                 return (
                   <>
@@ -172,7 +190,7 @@ const RepairMaintenancePage: React.FC = () => {
                       )}
                       <details style={{ alignSelf: 'center' }}>
                         <summary style={{ cursor: 'pointer', color: 'rgba(230,241,255,0.6)', fontSize: '0.85rem' }}>View all {total} steps</summary>
-                        <ol style={{ marginTop: '0.4rem' }}>{f.solution!.map((s, i) => <li key={i}>{s}</li>)}</ol>
+                        <ol style={{ marginTop: '0.4rem' }}>{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
                       </details>
                     </div>
                     {inWizard && (
@@ -188,7 +206,8 @@ const RepairMaintenancePage: React.FC = () => {
                           </div>
                           <span style={{ color: 'rgba(230,241,255,0.6)', fontSize: '0.82rem' }}>{Math.round(((step! + 1) / total) * 100)}%</span>
                         </div>
-                        <p style={{ margin: '0.4rem 0 1rem', fontSize: '1rem', lineHeight: 1.5 }}>{f.solution![step!]}</p>
+                        {step! > 0 && <p style={{ margin: '0.2rem 0 0.4rem', fontSize: '0.8rem', color: '#fca5a5' }}>⚠ Terminal and wiring work only by a qualified technician, with PV, battery and AC isolated.</p>}
+                        <p style={{ margin: '0.4rem 0 1rem', fontSize: '1rem', lineHeight: 1.5 }}>{steps[step!]}</p>
                         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'space-between' }}>
                           <button disabled={step === 0} onClick={() => setStep(f, step! - 1)} style={{
                             padding: '0.45rem 0.9rem', borderRadius: 8,
@@ -235,11 +254,11 @@ const RepairMaintenancePage: React.FC = () => {
         <>
           <Card>
             <p style={{ marginTop: 0, color: 'rgba(230,241,255,0.78)' }}>
-              Recommended maintenance cadence for grid-tied and hybrid PV systems.
-              Automatic email / SMS reminders are ready to be enabled — add your
-              SMTP and SMS-gateway credentials in Settings to activate dispatch.
+              A maintenance routine for grid-tied and hybrid PV systems. The owner&apos;s
+              tasks are looking and reading only; anything that touches wiring, terminals or the
+              roof is for a qualified technician. The cron column is for setting your own calendar reminders.
             </p>
-            <Pill $tone="warn">Automated reminders: inactive (configure delivery in Settings)</Pill>
+            <Pill $tone="warn">Automatic reminders are not offered online</Pill>
           </Card>
 
           <Card>

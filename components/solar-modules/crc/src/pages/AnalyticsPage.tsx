@@ -2,7 +2,8 @@
 import styled from "styled-components";
 import { motion } from "framer-motion";
 import { useSolarStore } from "../services/store";
-import { solar } from "../services/api";
+import { solar, core } from "../services/api";
+import { monthlyPshFromDaily, monthlyKwh as nasaMonthlyKwh } from "@/lib/solar/nasaMonthly";
 import { PERFORMANCE_RATIO, REQUEST_QUOTATION } from "@/lib/solar/sizing";
 
 const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -110,6 +111,9 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
   const [src, setSrc] = useState<string>('');
+  // Audit 2026-12-06 M13: the chart said "Real NASA POWER seasonal data" while it
+  // drew a sun-angle model. 'nasa' only when the bars come from NASA POWER daily data.
+  const [basis, setBasis] = useState<'nasa' | 'model' | 'flat' | ''>('');
 
   useEffect(() => { loadProject(); }, [loadProject]);
 
@@ -120,7 +124,22 @@ export default function AnalyticsPage() {
     }
     let cancelled = false;
     (async () => {
-      setLoading(true); setErr('');
+      setLoading(true); setErr(''); setBasis('');
+      // First choice: NASA POWER daily irradiance for this site (last 12 months), averaged per month.
+      try {
+        const n: any = await core.nasa(site.lat as number, site.lon as number);
+        const psh = monthlyPshFromDaily(n?.parameters?.ALLSKY_SFC_SW_DWN);
+        if (psh.every((p) => p != null)) {
+          const kwh = nasaMonthlyKwh(metrics.systemSizeKw, psh, PERFORMANCE_RATIO);
+          if (!cancelled && kwh.every((k) => k != null)) {
+            setMonthly(kwh.map((k, i) => ({ month: MONTHS[i], kwh: Math.round(k as number) })));
+            setSrc('NASA POWER daily all-sky irradiance (ALLSKY_SFC_SW_DWN), last 12 months, averaged per month × system kW × days × 0.78 performance ratio');
+            setBasis('nasa');
+            setLoading(false);
+            return;
+          }
+        }
+      } catch { /* fall through to the seasonal model, labelled as a model */ }
       try {
         const r: any = await solar.seasonal(site.lat as number, site.lon as number);
         const data = r?.data || r;
@@ -141,7 +160,7 @@ export default function AnalyticsPage() {
             monthlyKwh = yields.map((y: number, i: number) =>
               Math.round(metrics.systemSizeKw * psh * y * DAYS[i] * PERFORMANCE_RATIO)
             );
-            usedSource = `${sourceLabel || 'Seasonal model'} × site PSH ${psh.toFixed(2)} × 0.78 performance ratio, as the calculator`;
+            usedSource = `Seasonal sun-angle model (${sourceLabel || 'not measured data'}) × site PSH ${psh.toFixed(2)} × 0.78 performance ratio`;
           }
         }
         // Shape B: { monthlyPeakSunHours: number[12] }
@@ -178,6 +197,7 @@ export default function AnalyticsPage() {
           usedSource = 'Annual production / 12 (seasonal data unavailable)';
         }
         setSrc(usedSource);
+        if (!cancelled) setBasis(usedSource.startsWith('Annual production') ? 'flat' : usedSource.startsWith('NASA POWER') ? 'nasa' : 'model');
         if (!cancelled) setMonthly(monthlyKwh.map((kwh, i) => ({ month: MONTHS[i], kwh })));
       } catch (e: any) {
         if (!cancelled) {
@@ -185,6 +205,7 @@ export default function AnalyticsPage() {
           const flat = Math.round((metrics.annualProduction || 0) / 12);
           setMonthly(MONTHS.map(m => ({ month: m, kwh: flat })));
           setSrc('Annual production / 12 (NASA fetch failed)');
+          setBasis('flat');
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -202,7 +223,7 @@ export default function AnalyticsPage() {
   return (
     <Container>
       <Title>📊 Energy Analytics</Title>
-      <Sub>Live monthly production curve from NASA POWER seasonal irradiance, pinned to your designed system.</Sub>
+      <Sub>Monthly production estimate for your designed system from NASA POWER irradiance for the site (the source used is stated under the chart).</Sub>
 
       {!hasSystem && (
         <EmptyState>
@@ -216,7 +237,7 @@ export default function AnalyticsPage() {
           <Card initial={{opacity: 0, y: 8}} animate={{opacity: 1, y: 0}}>
             <h3 style={{margin: "0 0 0.25rem", color: "#00D9FF"}}>Monthly Production (kWh)</h3>
             <div style={{fontSize: '0.78rem', color: 'rgba(255,255,255,0.5)'}}>
-              {loading ? 'Loading NASA POWER…' : err ? `⚠ ${err}` : 'Real NASA POWER seasonal data'}
+              {loading ? 'Loading NASA POWER…' : err ? `⚠ ${err}` : basis === 'nasa' ? 'NASA POWER daily irradiance for this site, last 12 months' : basis === 'model' ? 'Seasonal model (NASA monthly data not available right now)' : basis === 'flat' ? 'Annual figure spread evenly (no monthly data)' : ''}
             </div>
             <ChartContainer>
               {monthly.map((d, i) => (

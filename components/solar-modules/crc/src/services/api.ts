@@ -38,8 +38,14 @@ export const finance = {
     post('/finance/loan', { principal, annualRate, years }),
   inflation: (baseAmount: number, inflationRate: number, years: number) =>
     post('/finance/inflation', { baseAmount, inflationRate, years }),
-  tariff: (category = 'DC2', kWh?: number) =>
-    get(`/finance/tariff/${category}${kWh ? `?kWh=${kWh}` : ''}`),
+  // Every rate can be overridden from the user's own bill (review 2026-12-06).
+  tariff: (category = 'domestic', kWh?: number, overrides: Record<string, string | number> = {}) => {
+    const qs = new URLSearchParams();
+    if (kWh) qs.set('kWh', String(kWh));
+    for (const [k, v] of Object.entries(overrides)) if (v !== '' && v != null) qs.set(k, String(v));
+    const s = qs.toString();
+    return get(`/finance/tariff/${category}${s ? `?${s}` : ''}`);
+  },
   currency: (amount: number, from: string, to: string) =>
     get(`/finance/currency?amount=${amount}&from=${from}&to=${to}`),
   margin: (cost: number, sellingPrice: number) => post('/finance/margin', { cost, sellingPrice }),
@@ -112,10 +118,11 @@ export function downloadBlob(blob: Blob, filename: string) {
 
 // ---------------- Sustainability ----------------
 export const sustain = {
-  carbonFootprint: (annualKwh: number, country = 'KE') =>
-    post('/sustain/carbon-footprint', { annualKwh, country }),
-  solarOffset: (annualPvKwh: number, country = 'KE', projectYears = 25) =>
-    post('/sustain/solar-offset', { annualPvKwh, country, projectYears }),
+  // gridFactorKgPerKwh: optional override of the grid CO2 factor (review 2026-12-06).
+  carbonFootprint: (annualKwh: number, country = 'KE', gridFactorKgPerKwh?: number) =>
+    post('/sustain/carbon-footprint', { annualKwh, country, ...(gridFactorKgPerKwh != null ? { gridFactorKgPerKwh } : {}) }),
+  solarOffset: (annualPvKwh: number, country = 'KE', projectYears = 25, gridFactorKgPerKwh?: number) =>
+    post('/sustain/solar-offset', { annualPvKwh, country, projectYears, ...(gridFactorKgPerKwh != null ? { gridFactorKgPerKwh } : {}) }),
   carbonCredits: (tonnesCO2: number, marketTier = 'voluntary_avg') =>
     post('/sustain/carbon-credits', { tonnesCO2, marketTier }),
   evCharging: (p: any) => post('/sustain/ev-charging', p),
