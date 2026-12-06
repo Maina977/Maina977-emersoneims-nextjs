@@ -3701,7 +3701,18 @@ export class BoreholeAnalyzer {
     try {
       const gov = (result as any).wellDesign?.drawdown?.measuredRateGovernance;
       const dr = Number(result.wellDesign?.drawdown?.designPumpingRate_m3hr);
-      if (gov && gov.governs === false && dr > 0 && dr < gov.testedRate_m3hr) {
+      // A test long enough to govern can still be rejected because its drawdown exceeded the available
+      // drawdown (independent review 2026-12-06): then the test was NOT short, and the rate is too high.
+      const longEnough = gov && gov.testDuration_h != null && gov.requiredHours != null && gov.testDuration_h >= gov.requiredHours;
+      if (gov && gov.governs === false && dr > 0 && longEnough) {
+        result.estimatedYield = dr;
+        if (result.drillDecision) {
+          result.drillDecision.expectedYield_m3hr = dr;
+          if ((result.drillDecision as any).sustainableYield_m3hr != null) (result.drillDecision as any).sustainableYield_m3hr = dr;
+        }
+        if (result.uncertainty) result.uncertainty.yieldRange = [Math.round(dr * 0.7 * 100) / 100, Math.round(dr * 100) / 100];
+        (result as any).governingYieldNote = `Tested rate ${gov.testedRate_m3hr} m³/h over ${gov.testDuration_h} h (measured) is too high for this borehole: ${gov.reason}. Design yield ${dr} m³/h, reduced in proportion to the tested specific capacity, is used for the executive figure, the pump and the costs. Pump at this lower rate, or set the pump deeper if the hole allows it.`;
+      } else if (gov && gov.governs === false && dr > 0 && dr < gov.testedRate_m3hr) {
         result.estimatedYield = dr;
         if (result.drillDecision) {
           result.drillDecision.expectedYield_m3hr = dr;

@@ -1070,9 +1070,14 @@ export default function AdvancedGeneratorCalculator() {
                   <div className="bg-blue-900/20 rounded-lg p-4 border border-blue-500/30">
                     <h4 className="text-sm font-bold text-blue-400 mb-2">⚡ SAFETY & COMPLIANCE</h4>
                     <ul className="text-sm text-gray-400 space-y-1">
-                      <li>• Overload protection: Install breakers rated at 125% of generator capacity</li>
-                      <li>• Earth leakage protection: 30mA ELCB/RCCB recommended for personnel safety</li>
-                      <li>• Reference: IEC 60364, KEBS KS 1347, IEEE Std 446</li>
+                      {/* Research 2026-12-06: the old lines said "breakers rated at 125% of generator capacity" (a breaker
+                          above the alternator's rating does not protect it from overload; the 115% figure in NEC 445.13(A)
+                          is for the conductors to the generator's own protective device) and cited "KEBS KS 1347", which is
+                          the Kenya Standard for metric steel tape measures (Standards Order, LN 111 of 2014), and IEEE 446,
+                          withdrawn on 25 March 2021. */}
+                      <li>• Overload protection: the generator&apos;s main breaker is matched to the alternator&apos;s rated current and set by the manufacturer, so it trips before the alternator overheats. Never fit a larger breaker. Cables from the alternator to that breaker are rated for at least 115% of the nameplate current (NEC 445.13(A)).</li>
+                      <li>• Additional protection: a residual current device (RCD) of 30 mA or less on socket-outlet circuits up to 32 A (IEC 60364-4-41, 411.3.3)</li>
+                      <li>• Reference: IEC 60364-5-55 clause 551 (low-voltage generating sets); IEC 60364-4-41 (protection against electric shock)</li>
                       <li>• Synchronization: Required if connecting multiple generators (DSE/ComAp controllers)</li>
                     </ul>
                   </div>

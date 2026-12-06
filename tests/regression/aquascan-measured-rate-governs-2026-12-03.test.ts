@@ -279,6 +279,26 @@ describe('well-design engine: a tested rate governs only after a test of at leas
     expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThan(30);
   });
 
+  it('independent review 2026-12-06: a long-enough test whose drawdown exceeds the available drawdown is NOT called short; the rate is scaled by the tested specific capacity', () => {
+    // Available drawdown = planned depth − 5 m − static level = 60 − 5 − 20 = 35 m (the reason text states it).
+    // Specific capacity = 30 / 50 = 0.6 m³/h per m → 0.6 × 35 = 21 m³/h (floored to 2 dp), unless the model is lower.
+    const wd: any = computeWellDesign(inp({ measuredTestDuration_h: 48, measuredPumpingWellDrawdown_m: 50, testAquiferType: 'confined' }));
+    const avail = Number(/exceeds the ([\d.]+) m available drawdown/.exec(wd.drawdown.measuredRateGovernance.reason)![1]);
+    const cap = Math.floor(30 * (avail / 50) * 100) / 100;
+    expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThanOrEqual(cap);
+    expect(notes(wd)).toMatch(/TESTED RATE TOO HIGH FOR THIS BOREHOLE: .*Tested rate 30 m³\/hr over 48 h/);
+    expect(notes(wd)).toMatch(/tested specific capacity \(0\.600 m³\/hr per m of drawdown\)/);
+    expect(notes(wd)).not.toMatch(/short test/);
+  });
+
+  it('independent review 2026-12-06: with a high-transmissivity model the drawdown case still cuts the rate (model limit not below the tested rate)', () => {
+    // T = 2,000 m²/d: the model alone would allow ≥ 30 m³/h; the field drawdown (50 m > available) must still cut it.
+    const wd: any = computeWellDesign(inp({ transmissivity_m2day: 2000, storativity: 0.0005, measuredTestDuration_h: 48, measuredPumpingWellDrawdown_m: 50, testAquiferType: 'confined' }));
+    const avail = Number(/exceeds the ([\d.]+) m available drawdown/.exec(wd.drawdown.measuredRateGovernance.reason)![1]);
+    expect(wd.drawdown.designPumpingRate_m3hr).toBe(Math.floor(30 * (avail / 50) * 100) / 100);
+    expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThan(30);
+  });
+
   it('desktop run (no test): the aquifer-limited cap applies, no governance record', () => {
     const wd: any = computeWellDesign(inp({ hasPumpTestData: false, isFieldValidated: false, measuredTestedRate_m3hr: undefined }));
     expect(wd.drawdown.designPumpingRate_m3hr).toBeLessThan(30);

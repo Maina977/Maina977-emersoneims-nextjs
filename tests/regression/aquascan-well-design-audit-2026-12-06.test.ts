@@ -102,25 +102,31 @@ describe('A3: well-loss constant from Walton (1962), not an unverifiable table',
 });
 
 describe('A8: the drill bit is rounded UP to keep at least 50 mm of gravel pack', () => {
-  it('165 mm casing: needs 165 + 2 × 50 = 265 mm → 311 mm (12¼") bit, annulus (311 − 165)/2 = 73 mm (it chose 254 mm, about 45 mm)', () => {
+  // Independent review 2026-12-06: the 9⅞" (251 mm) and 10⅝" (270 mm) tricone sizes were missing, so a 6"
+  // casing jumped to a 12¼" bit. With them: the smallest standard bit that still leaves 50 mm.
+  it('165 mm casing: needs 165 + 2 × 50 = 265 mm → 270 mm (10⅝") bit, annulus floor((270 − 165)/2) = 52 mm (was 311 mm, 73 mm)', () => {
     const b = selectDrillBit(165);
     expect(b.required_mm).toBe(265);
-    expect(b.bit_mm).toBe(311);
-    expect(b.annulus_mm).toBe(73);
+    expect(b.bit_mm).toBe(270);
+    expect(b.label).toBe('10⅝"(270mm)');
+    expect(b.annulus_mm).toBe(52);
     expect(b.ok).toBe(true);
+  });
+  it('140 mm casing: 240 mm needed → 251 mm (9⅞") bit, annulus floor(111/2) = 55 mm', () => {
+    expect(selectDrillBit(140)).toMatchObject({ bit_mm: 251, annulus_mm: 55, ok: true });
   });
   it('219 mm casing: 319 mm needed → 375 mm bit, annulus 78 mm; 400 mm casing: no bit large enough (flagged)', () => {
     expect(selectDrillBit(219)).toMatchObject({ bit_mm: 375, annulus_mm: 78, ok: true });
     expect(selectDrillBit(400)).toMatchObject({ bit_mm: 445, ok: false });
-    expect(selectDrillBit(NaN).bit_mm).toBe(311); // invalid → 165 mm default casing
+    expect(selectDrillBit(NaN).bit_mm).toBe(270); // invalid → 165 mm default casing
   });
   it('in the full design the pack thickness shown is the true annulus', () => {
     const wd: any = computeWellDesign({
       recommendedDepth_m: 80, estimatedYield_m3hr: 3, staticWaterLevel_m: 20, aquiferType: 'alluvial', primaryRockType: 'sandstone', soilType: 'sand',
       transmissivity_m2day: 50, storativity: 0.01, hasPumpTestData: false, isFieldValidated: false,
     } as any);
-    expect(wd.boreholeSpecifications.drillingDiameter_mm).toBe(311);
-    expect(wd.gravelPack.thickness_mm).toBe(73);
+    expect(wd.boreholeSpecifications.drillingDiameter_mm).toBe(270);
+    expect(wd.gravelPack.thickness_mm).toBe(52);
   });
 });
 
