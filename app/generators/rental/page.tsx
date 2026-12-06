@@ -1,632 +1,165 @@
-'use client';
-import ServiceCTASection from '@/components/cta/ServiceCTASection';
-import RepairCentreCallout from '@/components/repair-centre/RepairCentreCallout';
-
-import { useState } from 'react';
+/*
+ * /generators/rental — server page, 2026-12-06.
+ *
+ * Replaces the former 'use client' page (components/generators/retired-client-pages/RentalPageClient.tsx,
+ * moved with git mv). That page published daily, weekly and monthly KSh ranges, a model list with brands,
+ * noise, weights and dimensions, and deposit and payment terms, none of which had an owner confirmation or a
+ * source; see the README beside it. What stays is what the route's own metadata already states: rental from
+ * 7.5 kVA to 2 MVA, in all 47 counties, for events, construction and emergencies, with delivery time
+ * confirmed at booking (lib/business/deliveryTime.ts). Rates are quoted when you book.
+ * Metadata stays in layout.tsx (pinned by the content-safety snapshot and health-a11y-seo tests).
+ */
+import Image from 'next/image';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { RENTAL_DELIVERY } from '@/lib/business/deliveryTime';
+import { CardGrid, FaqBlock, SalesCta, SalesSection, type Faq } from '@/components/generators/sales/SalesShared';
+import { RentalFlowDiagram, RentLeaseBuyDiagram } from '@/components/generators/guides/GuideDiagrams';
 
-// Comprehensive Rental Fleet Data
-const rentalFleet = [
-  {
-    category: 'Small Generators (5-20 kVA)',
-    icon: '🔌',
-    description: 'Perfect for small offices, shops, residential backup',
-    units: [
-      { model: '7.5 kVA Silent', brand: 'Kipor/Lister', fuel: 'Diesel', noise: '65 dB', weight: '180 kg', dimensions: '1.2m x 0.6m x 0.8m' },
-      { model: '10 kVA Silent', brand: 'Perkins/FG Wilson', fuel: 'Diesel', noise: '68 dB', weight: '250 kg', dimensions: '1.4m x 0.7m x 0.9m' },
-      { model: '15 kVA Silent', brand: 'Cummins/Perkins', fuel: 'Diesel', noise: '70 dB', weight: '380 kg', dimensions: '1.6m x 0.8m x 1.0m' },
-      { model: '20 kVA Silent', brand: 'Perkins/FG Wilson', fuel: 'Diesel', noise: '72 dB', weight: '520 kg', dimensions: '1.8m x 0.9m x 1.1m' },
-    ],
-    applications: ['Home backup', 'Small retail shops', 'Mobile food vendors', 'Outdoor events (small)', 'Construction site offices', 'Temporary clinics'],
-    rentalTerms: {
-      daily: 'KSh 5,000 - 15,000',
-      weekly: 'KSh 25,000 - 75,000',
-      monthly: 'KSh 80,000 - 250,000',
-      deposit: '1 month rent or 30% of equipment value',
-    },
-  },
-  {
-    category: 'Medium Generators (25-100 kVA)',
-    icon: '⚡',
-    description: 'Ideal for medium businesses, events, construction sites',
-    units: [
-      { model: '30 kVA Silent', brand: 'Cummins/Perkins', fuel: 'Diesel', noise: '72 dB', weight: '850 kg', dimensions: '2.2m x 0.9m x 1.3m' },
-      { model: '50 kVA Silent', brand: 'Cummins/Caterpillar', fuel: 'Diesel', noise: '75 dB', weight: '1,200 kg', dimensions: '2.5m x 1.0m x 1.4m' },
-      { model: '60 kVA Silent', brand: 'Perkins/FG Wilson', fuel: 'Diesel', noise: '75 dB', weight: '1,400 kg', dimensions: '2.7m x 1.1m x 1.5m' },
-      { model: '80 kVA Silent', brand: 'Cummins/Caterpillar', fuel: 'Diesel', noise: '76 dB', weight: '1,800 kg', dimensions: '3.0m x 1.2m x 1.6m' },
-      { model: '100 kVA Silent', brand: 'Cummins/Perkins', fuel: 'Diesel', noise: '77 dB', weight: '2,200 kg', dimensions: '3.2m x 1.3m x 1.7m' },
-    ],
-    applications: ['Wedding venues', 'Corporate events', 'Medium factories', 'Shopping centers backup', 'Hotels', 'Schools', 'Construction projects'],
-    rentalTerms: {
-      daily: 'KSh 15,000 - 40,000',
-      weekly: 'KSh 75,000 - 200,000',
-      monthly: 'KSh 250,000 - 650,000',
-      deposit: '1 month rent or 30% of equipment value',
-    },
-  },
-  {
-    category: 'Large Generators (150-500 kVA)',
-    icon: '🏭',
-    description: 'For large events, industrial applications, major construction',
-    units: [
-      { model: '150 kVA Silent', brand: 'Cummins/Caterpillar', fuel: 'Diesel', noise: '78 dB', weight: '3,200 kg', dimensions: '3.8m x 1.4m x 2.0m' },
-      { model: '200 kVA Silent', brand: 'Cummins/MTU', fuel: 'Diesel', noise: '78 dB', weight: '4,000 kg', dimensions: '4.2m x 1.5m x 2.1m' },
-      { model: '250 kVA Silent', brand: 'Caterpillar/Cummins', fuel: 'Diesel', noise: '79 dB', weight: '4,800 kg', dimensions: '4.5m x 1.6m x 2.2m' },
-      { model: '350 kVA Silent', brand: 'Cummins/MTU', fuel: 'Diesel', noise: '80 dB', weight: '5,500 kg', dimensions: '5.0m x 1.8m x 2.3m' },
-      { model: '500 kVA Silent', brand: 'Caterpillar/Cummins', fuel: 'Diesel', noise: '82 dB', weight: '7,000 kg', dimensions: '6.0m x 2.0m x 2.5m' },
-    ],
-    applications: ['Large concerts', 'Film production', 'Major construction', 'Mining operations', 'Industrial backup', 'Hospital emergencies', 'Data centers'],
-    rentalTerms: {
-      daily: 'KSh 40,000 - 120,000',
-      weekly: 'KSh 200,000 - 600,000',
-      monthly: 'KSh 650,000 - 2,000,000',
-      deposit: '1 month rent or 30% of equipment value',
-    },
-  },
-  {
-    category: 'Extra Large Generators (600+ kVA)',
-    icon: '🏗️',
-    description: 'For mega events, large industrial projects, utility backup',
-    units: [
-      { model: '750 kVA Silent', brand: 'Cummins/MTU', fuel: 'Diesel', noise: '83 dB', weight: '9,500 kg', dimensions: '6.5m x 2.2m x 2.6m' },
-      { model: '1000 kVA (1 MVA)', brand: 'Caterpillar/Cummins', fuel: 'Diesel', noise: '85 dB', weight: '12,000 kg', dimensions: '7.5m x 2.4m x 2.8m' },
-      { model: '1250 kVA', brand: 'MTU/Cummins', fuel: 'Diesel', noise: '85 dB', weight: '15,000 kg', dimensions: '9.0m x 2.5m x 3.0m' },
-      { model: '1500 kVA', brand: 'Caterpillar/MTU', fuel: 'Diesel', noise: '86 dB', weight: '18,000 kg', dimensions: '10.0m x 2.6m x 3.0m' },
-      { model: '2000 kVA (2 MVA)', brand: 'Cummins/MTU', fuel: 'Diesel', noise: '88 dB', weight: '22,000 kg', dimensions: '12.0m x 2.8m x 3.2m' },
-    ],
-    applications: ['Stadium events', 'Political rallies', 'Major industrial plants', 'Grid backup', 'Mining operations', 'Oil & gas', 'Mega concerts'],
-    rentalTerms: {
-      daily: 'KSh 120,000 - 400,000',
-      weekly: 'KSh 600,000 - 2,000,000',
-      monthly: 'KSh 2,000,000 - 6,000,000',
-      deposit: '1 month rent or 30% of equipment value',
-    },
-  },
+const USES = [
+  { title: 'Events and functions', text: 'Weddings, conferences, concerts and church events. A silent set placed away from the guests, with cabling run safely to the stage, kitchen and lighting.' },
+  { title: 'Construction sites', text: 'Power for site offices, welding, pumps and small plant before the permanent supply is connected, moved as the site moves.' },
+  { title: 'Breakdown cover', text: 'A temporary set while your own generator is repaired or overhauled, so a hospital, factory or school is not left without standby power.' },
+  { title: 'Planned outages and tests', text: 'Cover during a mains shutdown, a switchboard upgrade or a load test, connected through a changeover so the building switches cleanly.' },
 ];
 
-const deliveryAreas = [
-  {
-    region: 'Nairobi Metropolitan',
-    counties: ['Nairobi', 'Kiambu', 'Machakos', 'Kajiado'],
-    deliveryTime: 'Confirmed when you book',
-    deliveryCost: 'Quoted with your booking',
-    icon: '🏙️',
-  },
-  {
-    region: 'Central Kenya',
-    counties: ['Nyeri', 'Kirinyaga', 'Murang\'a', 'Nyandarua', 'Laikipia'],
-    deliveryTime: 'Confirmed when you book',
-    deliveryCost: 'Quoted with your booking',
-    icon: '🏔️',
-  },
-  {
-    region: 'Rift Valley',
-    counties: ['Nakuru', 'Narok', 'Kericho', 'Bomet', 'Baringo', 'Uasin Gishu', 'Nandi', 'Trans Nzoia', 'Elgeyo-Marakwet', 'West Pokot'],
-    deliveryTime: 'Confirmed when you book',
-    deliveryCost: 'Quoted with your booking',
-    icon: '🌄',
-  },
-  {
-    region: 'Western Kenya',
-    counties: ['Kisumu', 'Siaya', 'Homa Bay', 'Migori', 'Kisii', 'Nyamira', 'Kakamega', 'Vihiga', 'Bungoma', 'Busia'],
-    deliveryTime: 'Confirmed when you book',
-    deliveryCost: 'Quoted with your booking',
-    icon: '🌅',
-  },
-  {
-    region: 'Coast Region',
-    counties: ['Mombasa', 'Kilifi', 'Kwale', 'Taita-Taveta', 'Tana River', 'Lamu'],
-    deliveryTime: 'Confirmed when you book',
-    deliveryCost: 'Quoted with your booking',
-    icon: '🏖️',
-  },
-  {
-    region: 'Eastern Kenya',
-    counties: ['Meru', 'Tharaka-Nithi', 'Embu', 'Kitui', 'Makueni', 'Marsabit', 'Isiolo'],
-    deliveryTime: 'Confirmed when you book',
-    deliveryCost: 'Quoted with your booking',
-    icon: '🌵',
-  },
-  {
-    region: 'Northern Kenya',
-    counties: ['Turkana', 'Samburu', 'Wajir', 'Mandera', 'Garissa'],
-    deliveryTime: 'Confirmed when you book',
-    deliveryCost: 'Quoted with your booking',
-    icon: '🏜️',
-  },
+const SIZING = [
+  { title: '1. List what must run', text: 'Lights, sockets, fridges, pumps, motors, air conditioners, sound and kitchen equipment. Use the rating plate on each item, in watts or amps.' },
+  { title: '2. Add the starting surge', text: 'Motors, compressors and pumps draw several times their running current for a moment when they start. The set must carry that surge, or it stalls or trips.' },
+  { title: '3. Check phase and voltage', text: 'Most homes and small venues are single phase. Three-phase motors and large venues need a three-phase set.' },
+  { title: '4. Leave headroom', text: 'A set running near its full rating for hours wears faster and has nothing left for a surge. Plan for margin, especially for long events.' },
 ];
 
-const rentalInclusions = [
-  {
-    title: 'Equipment',
-    icon: '🔧',
-    included: [
-      'Generator unit (silenced canopy)',
-      'Fuel tank (8-24 hour capacity)',
-      'Distribution board with MCBs',
-      'Emergency stop button',
-      'Hour meter and fuel gauge',
-      'Earth rod and cable',
-    ],
-  },
-  {
-    title: 'Delivery Services',
-    icon: '🚚',
-    included: [
-      'Transportation to site',
-      'Offloading with crane/forklift',
-      'Positioning and leveling',
-      'Initial fuel fill (first tank)',
-      'Basic electrical connection',
-      'Return collection',
-    ],
-  },
-  {
-    title: 'Technical Support',
-    icon: '👨‍🔧',
-    included: [
-      'Commissioning and start-up',
-      'Operator briefing',
-      '24/7 phone support',
-      'Emergency breakdown response',
-      'Fuel delivery arrangement',
-      'Load monitoring advice',
-    ],
-  },
-  {
-    title: 'Documentation',
-    icon: '📋',
-    included: [
-      'Equipment inspection checklist',
-      'Rental agreement and terms',
-      'Operating manual',
-      'Emergency contact numbers',
-      'Daily log sheet',
-      'Handover certificate',
-    ],
-  },
+const SAFETY = [
+  'The set is connected through a changeover switch or a dedicated distribution board, never by back-feeding a socket.',
+  'It stands outdoors or in a ventilated space, with the exhaust pointing away from people, windows and air intakes.',
+  'The frame is earthed and the cables are rated for the load, protected where people walk and drive.',
+  'Refuelling is done with the set stopped and cool, away from ignition sources.',
 ];
 
-const rentalFAQs = [
+const FAQS: Faq[] = [
   {
-    question: 'What size generator do I need?',
-    answer: 'Generator sizing depends on your total load. As a rule of thumb: add up all your equipment wattages, multiply by 1.25 for safety margin. Our team can do a free load assessment. Common examples: Average home (5-10 kVA), Small office (15-20 kVA), Wedding venue (50-100 kVA), Factory (100-500 kVA).',
+    q: 'What sizes can I rent?',
+    a: 'From 7.5 kVA, enough for a home or small office, up to 2 MVA for large sites. If you are not sure which size you need, give us the list of equipment and we size it.',
   },
   {
-    question: 'What is included in the rental price?',
-    answer: 'Our rental includes: generator with silenced canopy, fuel tank, distribution board, delivery and setup within Nairobi (other areas charged extra), commissioning, 24/7 technical support, and collection. Fuel is typically the customer\'s responsibility, but we can arrange fuel delivery.',
+    q: 'How much does it cost to rent a generator?',
+    a: 'It depends on the size, the period, the distance to your site and the hours it will run. We quote a written price when you book, with delivery, connection and collection shown separately.',
   },
   {
-    question: 'What are your payment terms?',
-    answer: 'We require: rental period payment in advance, plus a refundable security deposit (1 month rent or 30% of equipment value). We accept cash, bank transfer, M-Pesa, and cheques (cleared before delivery). For long-term rentals, monthly invoicing may be arranged for established clients.',
+    q: 'How quickly can you deliver?',
+    a: `${RENTAL_DELIVERY} Call the 24-hour line for breakdown cover.`,
   },
   {
-    question: 'How quickly can you deliver?',
-    answer: 'Delivery time and transport cost are confirmed when you book: they depend on the unit, distance and site access. For urgent requirements, call our emergency line.',
+    q: 'Who provides the fuel?',
+    a: 'That is set in the rental agreement before delivery. Either way, the fuel level is recorded at delivery and at collection, so use is clear on both sides.',
   },
   {
-    question: 'What happens if the generator breaks down?',
-    answer: 'We provide 24/7 breakdown support. Emergency response is under 4 hours in the Nairobi metro; other counties are served by mobile workshop, with the time depending on distance. For critical applications, we can position a standby unit on site. Replacement-unit terms are set out in your rental agreement.',
+    q: 'Do you deliver outside Nairobi?',
+    a: 'Yes, to all 47 counties. Our mobile workshops and partner workshops also support the set while it is on hire.',
   },
   {
-    question: 'Who is responsible for fuel?',
-    answer: 'The customer is responsible for fuel during the rental period. We deliver with the first tank full (approximately 8-24 hours of running depending on load). We can arrange regular fuel delivery at competitive rates, or you can arrange your own supply.',
-  },
-  {
-    question: 'What if I damage the generator?',
-    answer: 'Normal wear and tear is expected and covered. Damage due to negligence, overloading, using wrong fuel, or vandalism is the customer\'s responsibility. We recommend adding the generator to your insurance, or we can provide coverage (additional cost).',
-  },
-  {
-    question: 'Can I extend my rental period?',
-    answer: 'Yes, extensions are usually possible subject to availability. Please notify us at least 48 hours before your rental ends. Long-term rentals (3+ months) qualify for discounted rates. We also offer rent-to-own options.',
+    q: 'What if the rented set develops a fault?',
+    a: 'Call the 24-hour line and our engineers attend. How faults on a hired set are handled is set out in the agreement.',
   },
 ];
-
-const eventTypes = [
-  {
-    type: 'Weddings & Social Events',
-    icon: '💒',
-    requirements: ['Lighting systems', 'PA and music', 'Catering equipment', 'Air conditioning (tents)', 'Photography'],
-    recommended: '30-100 kVA depending on guest count',
-    tips: ['Book 2 weeks in advance', 'Consider backup unit for peace of mind', 'We provide silent units to not disturb ceremony'],
-  },
-  {
-    type: 'Corporate Events',
-    icon: '🏢',
-    requirements: ['Stage lighting', 'AV equipment', 'Climate control', 'Catering', 'IT equipment'],
-    recommended: '50-200 kVA depending on venue size',
-    tips: ['We can provide multiple units for redundancy', 'Load distribution prevents single point failure', 'Professional setup team available'],
-  },
-  {
-    type: 'Concerts & Festivals',
-    icon: '🎵',
-    requirements: ['High-power PA systems', 'Stage lighting rigs', 'LED screens', 'Vendor power', 'VIP areas'],
-    recommended: '200 kVA - 2 MVA or more',
-    tips: ['Book 1 month in advance for large events', 'Multiple synchronized units available', 'On-site technician included'],
-  },
-  {
-    type: 'Film & TV Production',
-    icon: '🎬',
-    requirements: ['Lighting (very high power)', 'Cameras and equipment', 'Base camp facilities', 'Catering', 'AC for talent'],
-    recommended: '100-500 kVA depending on production scale',
-    tips: ['Ultra-quiet units available for sound recording', 'Power distribution boards included', 'Flexible positioning on set'],
-  },
-  {
-    type: 'Construction Sites',
-    icon: '🏗️',
-    requirements: ['Power tools', 'Welding machines', 'Tower cranes', 'Site offices', 'Lighting'],
-    recommended: '50-500 kVA depending on project',
-    tips: ['Long-term rates available', 'Robust units for tough environments', 'Weekly fuel delivery available'],
-  },
-  {
-    type: 'Emergency Backup',
-    icon: '🏥',
-    requirements: ['Hospital equipment', 'Data centers', 'Manufacturing continuity', 'Cold storage'],
-    recommended: 'Matched to your existing load',
-    tips: ['Rapid deployment available', 'ATS/synchronization possible', '24/7 monitoring available'],
-  },
-];
-
-function FleetCard({ fleet, isExpanded, onToggle }: { fleet: typeof rentalFleet[0]; isExpanded: boolean; onToggle: () => void }) {
-  return (
-    <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl border border-white/10 overflow-hidden">
-      <button 
-        onClick={onToggle}
-        className="w-full p-6 flex items-center justify-between hover:bg-white/5 transition-all duration-300"
-      >
-        <div className="flex items-center gap-4">
-          <div className="text-4xl">{fleet.icon}</div>
-          <div className="text-left">
-            <h3 className="text-xl font-bold text-white">{fleet.category}</h3>
-            <p className="text-blue-400 text-sm">{fleet.description}</p>
-          </div>
-        </div>
-        <div className={`text-2xl text-white/60 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}>
-          ▼
-        </div>
-      </button>
-      
-      <AnimatePresence>
-        {isExpanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="border-t border-white/10"
-          >
-            <div className="p-6 space-y-6">
-              {/* Units Table */}
-              <div>
-                <h4 className="text-green-400 font-bold mb-3">Available Units:</h4>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="text-white/60 border-b border-white/10">
-                        <th className="text-left py-2 px-2">Model</th>
-                        <th className="text-left py-2 px-2">Brand</th>
-                        <th className="text-left py-2 px-2">Noise</th>
-                        <th className="text-left py-2 px-2">Weight</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {fleet.units.map((unit, idx) => (
-                        <tr key={idx} className="border-b border-white/5 text-white/80">
-                          <td className="py-2 px-2 font-medium text-yellow-300">{unit.model}</td>
-                          <td className="py-2 px-2">{unit.brand}</td>
-                          <td className="py-2 px-2">{unit.noise}</td>
-                          <td className="py-2 px-2">{unit.weight}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Applications */}
-              <div className="bg-white/5 rounded-xl p-4">
-                <h4 className="text-blue-400 font-bold mb-3">Best For:</h4>
-                <div className="flex flex-wrap gap-2">
-                  {fleet.applications.map((app, idx) => (
-                    <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full text-sm">
-                      {app}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Rental Rates */}
-              <div className="bg-gradient-to-r from-green-900/30 to-blue-900/30 rounded-xl p-4">
-                <h4 className="text-green-400 font-bold mb-3">💰 Rental Rates:</h4>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div>
-                    <div className="text-white/60 text-xs uppercase">Daily</div>
-                    <div className="text-white font-bold">{fleet.rentalTerms.daily}</div>
-                  </div>
-                  <div>
-                    <div className="text-white/60 text-xs uppercase">Weekly</div>
-                    <div className="text-white font-bold">{fleet.rentalTerms.weekly}</div>
-                  </div>
-                  <div>
-                    <div className="text-white/60 text-xs uppercase">Monthly</div>
-                    <div className="text-white font-bold">{fleet.rentalTerms.monthly}</div>
-                  </div>
-                  <div>
-                    <div className="text-white/60 text-xs uppercase">Deposit</div>
-                    <div className="text-yellow-300 text-sm">{fleet.rentalTerms.deposit}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
 
 export default function GeneratorRentalPage() {
-  const [expandedFleet, setExpandedFleet] = useState<string | null>('Medium Generators (25-100 kVA)');
-  const [expandedFAQ, setExpandedFAQ] = useState<number | null>(0);
-
   return (
-    <div className="min-h-screen bg-black text-white">
-      {/* Hero Section */}
-      <section className="relative py-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-black to-purple-900/20" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
-        
-        <div className="relative z-10 max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <div className="inline-block mb-4 px-4 py-2 bg-blue-500/20 rounded-full text-blue-400 text-sm font-medium">
-              Flexible Generator Rental Solutions
+    <div className="min-h-screen bg-gradient-to-b from-black via-slate-950 to-black">
+      <section className="relative overflow-hidden py-20">
+        <div className="container mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-2">
+          <div>
+            <p className="mb-4 inline-flex rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-sm text-amber-300">
+              7.5 kVA to 2 MVA · all 47 counties · 24-hour line
+            </p>
+            <h1 className="mb-6 text-4xl font-bold text-white md:text-6xl">Generator Rental Kenya</h1>
+            <p className="mb-4 text-lg leading-relaxed text-gray-300">
+              Diesel generators for hire for events, construction sites, breakdown cover and planned outages. We size
+              the set to what you need to run, deliver it, connect it safely and collect it at the end of the hire.
+            </p>
+            <p className="mb-8 text-gray-400">{RENTAL_DELIVERY}</p>
+            <div className="flex flex-wrap gap-3">
+              <a href="#size" className="rounded-lg bg-amber-500 px-6 py-3 font-bold text-black hover:bg-amber-400">Size your rental</a>
+              <a href="#quote" className="rounded-lg border border-white/30 px-6 py-3 font-bold text-white hover:bg-white/10">Ask for a quotation</a>
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-300 via-white to-purple-300 bg-clip-text text-transparent">
-              Generator Rental Kenya
-            </h1>
-            <p className="text-xl text-white/80 max-w-3xl mx-auto">
-              From 7.5 kVA to 2 MVA. Daily, weekly, or monthly rentals. 
-              Delivered anywhere in Kenya with 24/7 support.
-            </p>
           </div>
-          
-          {/* Quick Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
-            {[
-              { value: '50+', label: 'Units in Fleet', icon: '🔋' },
-              { value: '47', label: 'Counties Covered', icon: '📍' },
-              { value: '2-4 hrs', label: 'Nairobi Delivery', icon: '🚚' },
-              { value: '24/7', label: 'Support Available', icon: '📞' },
-            ].map((stat, idx) => (
-              <div key={idx} className="bg-white/5 rounded-xl p-6 text-center border border-white/10">
-                <div className="text-3xl mb-2">{stat.icon}</div>
-                <div className="text-3xl font-bold text-blue-400">{stat.value}</div>
-                <div className="text-white/60 text-sm">{stat.label}</div>
-              </div>
-            ))}
-          </div>
+          <figure>
+            <Image
+              src="/images/work-photos/IMG_20250513_133922.jpg"
+              alt="An orange canopied diesel generator on site beside a crane truck, with a technician preparing the lift"
+              width={1506}
+              height={2000}
+              className="mx-auto max-h-[540px] w-auto rounded-2xl border border-white/10 object-cover"
+              priority
+              sizes="(min-width: 1024px) 40vw, 90vw"
+            />
+            <figcaption className="mt-2 text-center text-xs text-gray-500">Larger sets are moved and placed by crane truck.</figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* Fleet Section */}
-      <section className="py-16 bg-gradient-to-b from-black to-gray-900">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Our Rental Fleet
-            </h2>
-            <p className="text-white/70 max-w-2xl mx-auto">
-              Browse our range of generators available for rent. Click each category to see available units and pricing.
-            </p>
-          </div>
-          
-          <div className="space-y-4">
-            {rentalFleet.map((fleet) => (
-              <FleetCard
-                key={fleet.category}
-                fleet={fleet}
-                isExpanded={expandedFleet === fleet.category}
-                onToggle={() => setExpandedFleet(expandedFleet === fleet.category ? null : fleet.category)}
-              />
-            ))}
-          </div>
+      <SalesSection id="uses" eyebrow="Who rents" title="When renting is the right answer">
+        <CardGrid items={USES} cols={4} />
+      </SalesSection>
+
+      <SalesSection
+        id="size"
+        eyebrow="Sizing"
+        title="How to work out the size you need"
+        lead="The most common rental mistake is a set that is too small for the starting surge of pumps, compressors and motors. Four steps avoid it."
+        tone="raised"
+      >
+        <CardGrid items={SIZING} cols={4} />
+        <p className="mt-6 text-gray-300">
+          Prefer to have it done for you? Send the equipment list and we size the set. For a permanent installation, the{' '}
+          <Link href="/calculators" className="text-amber-300 underline">sizing calculators</Link> and our{' '}
+          <Link href="/voltka" className="text-amber-300 underline">VOLTKA sizing guide</Link> go further.
+        </p>
+      </SalesSection>
+
+      <SalesSection id="process" eyebrow="How it works" title="From your enquiry to collection">
+        <div className="mb-6 rounded-2xl border border-white/10 bg-gray-950/70 p-4 md:p-6">
+          <RentalFlowDiagram />
         </div>
-      </section>
+        <CardGrid
+          items={[
+            { title: 'What the agreement states', text: 'The set, the hire period, delivery and collection, who provides fuel, connection, and what happens if it develops a fault.' },
+            { title: 'What we record', text: 'Hour-meter reading and fuel level at delivery and at collection, so use is clear on both sides.' },
+            { title: 'Connection', text: 'For buildings, through a changeover switch or distribution board. For events, cabling laid and protected to each load.' },
+          ]}
+        />
+      </SalesSection>
 
-      {/* Event Types */}
-      <section className="py-16 bg-gradient-to-b from-gray-900 to-black">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Rental for Every Occasion
-            </h2>
-            <p className="text-white/70 max-w-2xl mx-auto">
-              We've powered thousands of events across Kenya. Here's our expertise:
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {eventTypes.map((event, idx) => (
-              <div key={idx} className="bg-white/5 rounded-xl p-6 border border-white/10 hover:border-blue-500/50 transition-all">
-                <div className="text-4xl mb-4">{event.icon}</div>
-                <h3 className="text-xl font-bold text-white mb-3">{event.type}</h3>
-                
-                <div className="mb-4">
-                  <div className="text-blue-400 text-sm font-medium mb-2">Power Requirements:</div>
-                  <ul className="space-y-1">
-                    {event.requirements.map((req, reqIdx) => (
-                      <li key={reqIdx} className="text-white/70 text-sm flex items-center gap-2">
-                        <span className="text-blue-400">•</span> {req}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                
-                <div className="mb-4">
-                  <div className="text-green-400 text-sm font-medium">Recommended Size:</div>
-                  <div className="text-white font-bold">{event.recommended}</div>
-                </div>
-                
-                <div className="bg-yellow-500/10 rounded-lg p-3 border border-yellow-500/20">
-                  <div className="text-yellow-400 text-sm font-medium mb-1">💡 Pro Tips:</div>
-                  <ul className="space-y-1">
-                    {event.tips.map((tip, tipIdx) => (
-                      <li key={tipIdx} className="text-white/70 text-xs">• {tip}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
-          </div>
+      <SalesSection id="safety" eyebrow="Safety" title="Running a rented set safely" tone="raised">
+        <ul className="grid gap-3 md:grid-cols-2">
+          {SAFETY.map((s) => (
+            <li key={s} className="rounded-xl border border-white/10 bg-gray-950/70 p-4 text-gray-300">{s}</li>
+          ))}
+        </ul>
+      </SalesSection>
+
+      <SalesSection id="compare" eyebrow="Rent, lease or buy" title="Is renting the cheapest option for you?">
+        <div className="mb-6 rounded-2xl border border-white/10 bg-gray-950/70 p-4 md:p-6">
+          <RentLeaseBuyDiagram />
         </div>
-      </section>
+        <p className="text-gray-300">
+          Renting suits needs measured in days or months. For standing power without the capital cost, see{' '}
+          <Link href="/generators/leasing" className="text-amber-300 underline">generator leasing</Link>. To own a set, see{' '}
+          <Link href="/voltka" className="text-amber-300 underline">new VOLTKA generators</Link> and{' '}
+          <Link href="/generators/used" className="text-amber-300 underline">used generators</Link>, both with a two-year warranty.
+        </p>
+      </SalesSection>
 
-      {/* Delivery Coverage */}
-      <section className="py-16 bg-gradient-to-b from-black to-gray-900">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Delivery Coverage - All 47 Counties
-            </h2>
-            <p className="text-white/70 max-w-2xl mx-auto">
-              We deliver generators anywhere in Kenya. Here are our delivery zones and timelines:
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {deliveryAreas.map((area, idx) => (
-              <div key={idx} className="bg-white/5 rounded-xl p-4 border border-white/10">
-                <div className="flex items-center gap-3 mb-3">
-                  <span className="text-2xl">{area.icon}</span>
-                  <h3 className="text-lg font-bold text-white">{area.region}</h3>
-                </div>
-                
-                <div className="space-y-2 text-sm">
-                  <div>
-                    <span className="text-white/60">Counties: </span>
-                    <span className="text-white/80">{area.counties.join(', ')}</span>
-                  </div>
-                  <div>
-                    <span className="text-white/60">Delivery Time: </span>
-                    <span className="text-green-400 font-medium">{area.deliveryTime}</span>
-                  </div>
-                  <div>
-                    <span className="text-white/60">Transport Cost: </span>
-                    <span className="text-yellow-400 font-medium">{area.deliveryCost}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <FaqBlock id="faq" title="Questions about generator rental" faqs={FAQS} withSchema />
 
-      {/* What's Included */}
-      <section className="py-16 bg-gradient-to-b from-gray-900 to-black">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              What's Included in Your Rental
-            </h2>
-          </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {rentalInclusions.map((inc, idx) => (
-              <div key={idx} className="bg-white/5 rounded-xl p-6 border border-white/10">
-                <div className="text-3xl mb-4">{inc.icon}</div>
-                <h3 className="text-lg font-bold text-white mb-4">{inc.title}</h3>
-                <ul className="space-y-2">
-                  {inc.included.map((item, itemIdx) => (
-                    <li key={itemIdx} className="flex items-start gap-2 text-white/70 text-sm">
-                      <span className="text-green-400 mt-1">✓</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-16 bg-gradient-to-b from-black to-gray-900">
-        <div className="max-w-4xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Frequently Asked Questions
-            </h2>
-          </div>
-          
-          <div className="space-y-4">
-            {rentalFAQs.map((faq, idx) => (
-              <div key={idx} className="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
-                <button
-                  onClick={() => setExpandedFAQ(expandedFAQ === idx ? null : idx)}
-                  className="w-full p-4 flex items-center justify-between hover:bg-white/5 transition-all"
-                >
-                  <span className="font-bold text-white text-left">{faq.question}</span>
-                  <span className={`text-xl text-white/60 transition-transform ${expandedFAQ === idx ? 'rotate-180' : ''}`}>
-                    ▼
-                  </span>
-                </button>
-                <AnimatePresence>
-                  {expandedFAQ === idx && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="border-t border-white/10"
-                    >
-                      <div className="p-4 text-white/70">{faq.answer}</div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <ServiceCTASection
-        title="Need a Generator? Get a Quote Now!"
-        subtitle="Tell us the load, site and dates; delivery time is confirmed when you book. We serve all 47 Kenya counties."
-        primaryService="Generator Rental"
-        primaryLabel="Check Rental Availability"
-        secondaryServices={[
-          { label: 'Long-Term Leasing', service: 'Long-Term Leasing' },
-          { label: 'Emergency Rental', service: 'Emergency Rental' },
-        ]}
-        backgroundColor="from-blue-900/50 to-purple-900/50"
-        icon="🚚"
-      />
-
-      {/* Footer Navigation */}
-      <section className="py-10 bg-black border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-wrap justify-center gap-6 text-sm">
-            <Link href="/generators" className="text-white/60 hover:text-blue-400 transition">Generators</Link>
-            <Link href="/generators/installation" className="text-white/60 hover:text-blue-400 transition">Installation</Link>
-            <Link href="/generators/maintenance" className="text-white/60 hover:text-blue-400 transition">Maintenance</Link>
-            <Link href="/generators/spare-parts" className="text-white/60 hover:text-blue-400 transition">Spare Parts</Link>
-            <Link href="/generators/used" className="text-white/60 hover:text-blue-400 transition">Used Generators</Link>
-            <Link href="/solar" className="text-white/60 hover:text-blue-400 transition">Solar Solutions</Link>
-            <Link href="/contact" className="text-white/60 hover:text-blue-400 transition">Contact Us</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Funnel into the Repair Centre — rental enquiries frequently come from
-          sites whose own set has failed, which is exactly the reader these
-          guides are written for. */}
-      <RepairCentreCallout
-        hub="generators"
-        heading="Renting because your own set has failed?"
-        body="Worth finding out what went wrong before it happens again. Our engineers have written up the diagnostic sequences they use on site, free to read."
-      />
+      <div id="quote">
+        <SalesCta
+          title="Tell us what must run, where and for how long"
+          text="We size the set and send a written rental quotation with delivery and collection."
+          message="Hello EmersonEIMS, I would like to rent a generator. Event or site, dates, location and what must run: "
+          quoteHref="/contact?type=generator-rental"
+        />
+      </div>
     </div>
   );
 }

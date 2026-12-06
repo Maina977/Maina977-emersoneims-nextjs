@@ -1,402 +1,213 @@
-'use client'
-
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+/*
+ * /generators/systems — how a diesel generator set works, system by system. Server-rendered 2026-12-06.
+ * The former client page (components/generators/retired-client-pages/GeneratorSystemsExplorer.tsx)
+ * rendered only the system a visitor clicked, so the HTML a crawler received held 105 words. Every
+ * system is now in the HTML; the data is unchanged and lives in lib/generators/generatorSystems.ts.
+ * Metadata stays in layout.tsx (title and canonical are pinned by the content-safety snapshot).
+ */
+import Image from 'next/image';
 import Link from 'next/link';
+import { GENERATOR_SYSTEMS, type GeneratorSystem } from '@/lib/generators/generatorSystems';
+import { CardGrid, FaqBlock, SalesCta, SalesSection, type Faq } from '@/components/generators/sales/SalesShared';
+import { GeneratorSystemsDiagram } from '@/components/generators/guides/GuideDiagrams';
 
-// Complete Generator Systems Data
-const GENERATOR_SYSTEMS = [
+const SEVERITY_STYLE: Record<string, string> = {
+  critical: 'bg-red-500/15 text-red-300 border-red-500/40',
+  high: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+  medium: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
+  low: 'bg-gray-500/10 text-gray-300 border-gray-500/30',
+};
+
+const FAQS: Faq[] = [
   {
-    id: 'engine-system',
-    name: 'Engine System',
-    icon: '🔥',
-    color: 'orange',
-    description: 'The heart of your generator - converts fuel into mechanical energy through combustion',
-    overview: 'The diesel engine is the primary power source, converting chemical energy in fuel to mechanical rotation that drives the alternator. Understanding engine operation is crucial for proper maintenance and troubleshooting.',
-    components: [
-      { name: 'Cylinder Block', desc: 'Main structure housing pistons and crankshaft' },
-      { name: 'Cylinder Head', desc: 'Contains valves, injectors, and combustion chambers' },
-      { name: 'Pistons', desc: 'Convert combustion pressure to rotational force' },
-      { name: 'Crankshaft', desc: 'Transforms piston motion to rotational output' },
-      { name: 'Camshaft', desc: 'Controls valve timing for intake and exhaust' },
-      { name: 'Valves', desc: 'Inlet and exhaust valves control gas flow' },
-      { name: 'Turbocharger', desc: 'Forces more air into cylinders for more power' },
-      { name: 'Oil System', desc: 'Lubricates and cools internal components' },
-    ],
-    commonIssues: [
-      { issue: 'Overheating', causes: 'Low coolant, blocked radiator, failed thermostat', severity: 'critical' },
-      { issue: 'Low Oil Pressure', causes: 'Oil leak, worn bearings, clogged filter', severity: 'critical' },
-      { issue: 'White Smoke', causes: 'Coolant leak into cylinders, head gasket failure', severity: 'high' },
-      { issue: 'Black Smoke', causes: 'Excess fuel, clogged air filter, injector issues', severity: 'medium' },
-      { issue: 'Hard Starting', causes: 'Weak batteries, glow plug failure, fuel issues', severity: 'medium' },
-      { issue: 'Knocking', causes: 'Injector timing, worn bearings, low oil', severity: 'high' },
-    ],
-    maintenanceSchedule: [
-      { interval: '250 Hours', tasks: 'Oil & filter change, visual inspection' },
-      { interval: '500 Hours', tasks: 'Air filter, fuel filter, valve clearance check' },
-      { interval: '1000 Hours', tasks: 'Injector service, turbo inspection' },
-      { interval: '2000 Hours', tasks: 'Major service, timing belt/chain check' },
-    ],
+    q: 'Which system causes most generator failures?',
+    a: 'Fuel and batteries. Dirty or wet diesel blocks filters and wears injectors, and a weak battery or a failed charger stops a standby set from starting at the moment it is needed. Both are cheap to check and expensive to ignore.',
   },
   {
-    id: 'fuel-system',
-    name: 'Fuel System',
-    icon: '⛽',
-    color: 'yellow',
-    description: 'Stores, filters, and delivers clean fuel to the engine for optimal combustion',
-    overview: 'The fuel system ensures a consistent supply of clean, properly pressurized fuel to the injectors. Contaminated or air-mixed fuel is the leading cause of generator failures.',
-    components: [
-      { name: 'Fuel Tank', desc: 'Stores diesel fuel with level sensor and drain' },
-      { name: 'Fuel Lines', desc: 'Supply and return lines connecting components' },
-      { name: 'Primary Filter', desc: 'First stage filtration, removes water and large particles' },
-      { name: 'Secondary Filter', desc: 'Fine filtration before injection pump' },
-      { name: 'Lift/Transfer Pump', desc: 'Draws fuel from tank to injection system' },
-      { name: 'Injection Pump', desc: 'High pressure pump for injector supply' },
-      { name: 'Fuel Injectors', desc: 'Atomize fuel into combustion chamber' },
-      { name: 'Return System', desc: 'Returns excess fuel to tank' },
-    ],
-    commonIssues: [
-      { issue: 'Contaminated Fuel', causes: 'Water, dirt, biological growth in tank', severity: 'high' },
-      { issue: 'Clogged Filters', causes: 'Normal wear, dirty fuel, water contamination', severity: 'medium' },
-      { issue: 'Air in Fuel Lines', causes: 'Loose connections, filter change without priming', severity: 'medium' },
-      { issue: 'Injector Failure', causes: 'Dirty fuel, high hours, poor atomization', severity: 'high' },
-      { issue: 'Fuel Pump Failure', causes: 'Contamination, wear, electrical issues', severity: 'critical' },
-    ],
-    maintenanceSchedule: [
-      { interval: '250 Hours', tasks: 'Drain water separator, check fuel level' },
-      { interval: '500 Hours', tasks: 'Replace fuel filters, inspect lines' },
-      { interval: '2000 Hours', tasks: 'Injector cleaning/testing, pump inspection' },
-      { interval: 'Annually', tasks: 'Tank cleaning, fuel quality test' },
-    ],
+    q: 'How often should a standby generator be serviced?',
+    a: 'By running hours or by time, whichever comes first. A standby set may run few hours but still needs its oil, filters, coolant and batteries checked on a calendar, because they age while it stands. The intervals on this page are typical; your engine maker’s manual governs.',
   },
   {
-    id: 'cooling-system',
-    name: 'Cooling System',
-    icon: '❄️',
-    color: 'cyan',
-    description: 'Maintains optimal engine temperature by removing excess heat from combustion',
-    overview: 'The cooling system removes approximately 30% of the heat energy produced during combustion. Proper cooling prevents overheating damage and maintains optimal operating temperature for efficiency.',
-    components: [
-      { name: 'Radiator', desc: 'Heat exchanger that dissipates heat to air' },
-      { name: 'Water Pump', desc: 'Circulates coolant through the system' },
-      { name: 'Thermostat', desc: 'Regulates coolant flow based on temperature' },
-      { name: 'Coolant Hoses', desc: 'Connect radiator, engine, and heater core' },
-      { name: 'Cooling Fan', desc: 'Draws air through radiator for heat removal' },
-      { name: 'Fan Belt', desc: 'Drives water pump and fan from engine' },
-      { name: 'Temperature Sensors', desc: 'Monitor coolant temperature for control/alarm' },
-      { name: 'Expansion Tank', desc: 'Accommodates coolant expansion when hot' },
-    ],
-    commonIssues: [
-      { issue: 'Coolant Leaks', causes: 'Failed hoses, radiator damage, pump seal', severity: 'high' },
-      { issue: 'Thermostat Stuck', causes: 'Age, corrosion, debris', severity: 'medium' },
-      { issue: 'Radiator Blockage', causes: 'External debris, internal scale/deposits', severity: 'medium' },
-      { issue: 'Fan Belt Failure', causes: 'Wear, tension issues, pulley misalignment', severity: 'critical' },
-      { issue: 'Water Pump Failure', causes: 'Bearing wear, seal failure, cavitation', severity: 'critical' },
-    ],
-    maintenanceSchedule: [
-      { interval: 'Daily', tasks: 'Check coolant level, visual inspection' },
-      { interval: '500 Hours', tasks: 'Inspect hoses, check belt tension' },
-      { interval: '1000 Hours', tasks: 'Test coolant condition, check thermostat' },
-      { interval: '2 Years', tasks: 'Flush and replace coolant' },
-    ],
+    q: 'Why does the AVR matter if the engine is healthy?',
+    a: 'The engine sets the speed, and the AVR sets the voltage. A failing AVR gives low, high or hunting voltage that damages electronics on the load even though the engine sounds normal.',
   },
   {
-    id: 'electrical-system',
-    name: 'Electrical System',
-    icon: '🔌',
-    color: 'blue',
-    description: 'Generates AC power and manages all electrical control functions',
-    overview: 'The electrical system includes both the power generation (alternator) and control systems. Understanding voltage regulation and protection systems is essential for reliable operation.',
-    components: [
-      { name: 'Alternator/Generator', desc: 'Converts mechanical rotation to AC electricity' },
-      { name: 'AVR (Automatic Voltage Regulator)', desc: 'Maintains stable output voltage' },
-      { name: 'Exciter', desc: 'Provides initial field current to alternator' },
-      { name: 'Batteries', desc: 'Provides starting power and control backup' },
-      { name: 'Starter Motor', desc: 'Cranks engine for starting' },
-      { name: 'Control Panel', desc: 'Monitoring, protection, and control interface' },
-      { name: 'Circuit Breakers', desc: 'Protects against overload and short circuit' },
-      { name: 'Wiring Harness', desc: 'Connects all electrical components' },
-    ],
-    commonIssues: [
-      { issue: 'Low Voltage Output', causes: 'AVR failure, loose connections, overload', severity: 'high' },
-      { issue: 'Voltage Fluctuation', causes: 'AVR adjustment, speed hunting, load changes', severity: 'medium' },
-      { issue: 'No Output', causes: 'Loss of residual magnetism, AVR failure, wiring', severity: 'critical' },
-      { issue: 'Battery Failure', causes: 'Age, charger failure, parasitic drain', severity: 'medium' },
-      { issue: 'Starter Problems', causes: 'Battery, solenoid, motor wear', severity: 'high' },
-    ],
-    maintenanceSchedule: [
-      { interval: 'Weekly', tasks: 'Check battery voltage, visual inspection' },
-      { interval: '250 Hours', tasks: 'Clean connections, check belt tension' },
-      { interval: '1000 Hours', tasks: 'Test AVR, inspect brushes, check bearings' },
-      { interval: 'Annually', tasks: 'Insulation resistance test, load bank test' },
-    ],
+    q: 'What does the transfer switch actually do?',
+    a: 'It decides which source feeds your building, mains or generator, and makes sure the two can never be connected together. An interlock failure that lets both connect is a serious hazard to the set, the grid and anyone working on the line.',
   },
   {
-    id: 'ats-system',
-    name: 'ATS (Auto Transfer Switch)',
-    icon: '🔀',
-    color: 'purple',
-    description: 'Automatically transfers load between mains power and generator',
-    overview: 'The ATS monitors mains power and automatically starts the generator and transfers load when mains fails. It ensures seamless power continuity for critical loads.',
-    components: [
-      { name: 'Mains Contactor', desc: 'Connects load to utility power' },
-      { name: 'Generator Contactor', desc: 'Connects load to generator power' },
-      { name: 'Control Module', desc: 'Logic controller for transfer sequencing' },
-      { name: 'Voltage Sensors', desc: 'Monitor mains and generator voltage' },
-      { name: 'Time Delay Relays', desc: 'Sequence transfer timing safely' },
-      { name: 'Neutral Switching', desc: 'Transfers neutral for isolated systems' },
-      { name: 'Manual Override', desc: 'Allows manual transfer when needed' },
-      { name: 'Status Indicators', desc: 'Shows current power source and status' },
-    ],
-    commonIssues: [
-      { issue: 'Delayed Transfer', causes: 'Time delay settings, sensor calibration', severity: 'medium' },
-      { issue: 'Contactor Stuck', causes: 'Mechanical wear, coil failure, debris', severity: 'critical' },
-      { issue: 'No Auto Start', causes: 'Control module, wiring, generator fault', severity: 'high' },
-      { issue: 'False Transfer', causes: 'Voltage settings, transient sensitivity', severity: 'medium' },
-      { issue: 'Parallel Operation', causes: 'Interlock failure - CRITICAL HAZARD', severity: 'critical' },
-    ],
-    maintenanceSchedule: [
-      { interval: 'Monthly', tasks: 'Test transfer operation, check indicators' },
-      { interval: 'Quarterly', tasks: 'Exercise full transfer sequence' },
-      { interval: 'Annually', tasks: 'Clean contacts, check all connections' },
-      { interval: '5 Years', tasks: 'Replace contactors if showing wear' },
-    ],
-  },
-  {
-    id: 'exhaust-system',
-    name: 'Exhaust System',
-    icon: '💨',
-    color: 'gray',
-    description: 'Safely expels combustion gases and reduces noise levels',
-    overview: 'The exhaust system removes combustion gases from the engine, reduces noise through silencers, and may include emission controls. Proper exhaust is critical for safety and environmental compliance.',
-    components: [
-      { name: 'Exhaust Manifold', desc: 'Collects exhaust from all cylinders' },
-      { name: 'Turbo Outlet', desc: 'Connection from turbocharger' },
-      { name: 'Flexible Connector', desc: 'Absorbs vibration and thermal expansion' },
-      { name: 'Silencer/Muffler', desc: 'Reduces exhaust noise levels' },
-      { name: 'Exhaust Piping', desc: 'Routes gases away from enclosure' },
-      { name: 'Rain Cap', desc: 'Prevents water entry when not running' },
-      { name: 'Lagging/Insulation', desc: 'Protects from burns, reduces radiated heat' },
-    ],
-    commonIssues: [
-      { issue: 'Exhaust Leak', causes: 'Gasket failure, crack, loose connections', severity: 'high' },
-      { issue: 'Excessive Backpressure', causes: 'Blocked silencer, restricted pipe', severity: 'medium' },
-      { issue: 'Excessive Noise', causes: 'Silencer failure, leaks, loose parts', severity: 'low' },
-      { issue: 'Corrosion', causes: 'Condensation, salt air, poor drainage', severity: 'medium' },
-      { issue: 'Heat Damage', causes: 'Missing insulation, blocked airflow', severity: 'high' },
-    ],
-    maintenanceSchedule: [
-      { interval: '250 Hours', tasks: 'Visual inspection for leaks and damage' },
-      { interval: '1000 Hours', tasks: 'Check hangers, inspect silencer internals' },
-      { interval: '2000 Hours', tasks: 'Replace flexible connector if worn' },
-      { interval: 'As Needed', tasks: 'Replace corroded sections' },
-    ],
-  },
-  {
-    id: 'canopy-enclosure',
-    name: 'Canopy & Enclosure',
-    icon: '🏠',
-    color: 'slate',
-    description: 'Protects generator from weather while reducing noise emissions',
-    overview: 'The enclosure provides weather protection, security, and noise attenuation. Proper ventilation is critical for cooling and must be maintained for reliable operation.',
-    components: [
-      { name: 'Sound Panels', desc: 'Absorb and block engine noise' },
-      { name: 'Ventilation Louvers', desc: 'Allow airflow for cooling' },
-      { name: 'Access Doors', desc: 'Provide maintenance access' },
-      { name: 'Door Seals', desc: 'Maintain sound and weather integrity' },
-      { name: 'Lifting Points', desc: 'Safe crane attachment locations' },
-      { name: 'Base Frame', desc: 'Structural support and vibration isolation' },
-      { name: 'Locks & Latches', desc: 'Secure doors and panels' },
-      { name: 'Emergency Stop', desc: 'External shutdown access' },
-    ],
-    commonIssues: [
-      { issue: 'Corrosion', causes: 'Coastal environment, paint damage, pooled water', severity: 'medium' },
-      { issue: 'Seal Deterioration', causes: 'Age, UV exposure, mechanical wear', severity: 'low' },
-      { issue: 'Blocked Ventilation', causes: 'Debris, bird nests, vegetation', severity: 'high' },
-      { issue: 'Door Misalignment', causes: 'Settlement, impact damage, hinge wear', severity: 'low' },
-      { issue: 'Panel Damage', causes: 'Impact, vandalism, corrosion', severity: 'medium' },
-    ],
-    maintenanceSchedule: [
-      { interval: 'Monthly', tasks: 'Clear debris from louvers, check locks' },
-      { interval: 'Quarterly', tasks: 'Inspect seals, lubricate hinges' },
-      { interval: 'Annually', tasks: 'Touch up paint, check structural integrity' },
-      { interval: 'As Needed', tasks: 'Replace damaged panels or seals' },
-    ],
-  },
-  {
-    id: 'fuel-tank-automation',
-    name: 'Fuel Tank Automation',
-    icon: '🤖',
-    color: 'emerald',
-    description: 'Automatic fuel level monitoring, alerts, and refill management',
-    overview: 'Automated fuel systems ensure continuous generator operation by monitoring fuel levels, triggering alerts, and managing automatic refilling from bulk storage or delivery scheduling.',
-    components: [
-      { name: 'Level Sensors', desc: 'Continuous fuel level monitoring' },
-      { name: 'Float Switches', desc: 'High/low level alarm triggers' },
-      { name: 'Auto-Fill Valve', desc: 'Solenoid-controlled fuel inlet' },
-      { name: 'Transfer Pump', desc: 'Moves fuel from bulk storage' },
-      { name: 'Remote Monitoring', desc: 'GSM/IP communication for alerts' },
-      { name: 'Leak Detection', desc: 'Monitors for fuel spills/leaks' },
-      { name: 'Overfill Prevention', desc: 'High-high cutoff protection' },
-      { name: 'Flow Meter', desc: 'Tracks fuel consumption' },
-    ],
-    commonIssues: [
-      { issue: 'Sensor Drift', causes: 'Calibration, contamination, damage', severity: 'medium' },
-      { issue: 'Pump Failure', causes: 'Motor failure, blockage, electrical', severity: 'high' },
-      { issue: 'Communication Loss', causes: 'Network, power, module failure', severity: 'medium' },
-      { issue: 'Overfill Event', causes: 'Sensor failure, valve stuck open', severity: 'critical' },
-      { issue: 'Low Fuel Alarm', causes: 'Delivery delay, consumption spike', severity: 'high' },
-    ],
-    maintenanceSchedule: [
-      { interval: 'Weekly', tasks: 'Verify readings against dipstick' },
-      { interval: 'Monthly', tasks: 'Test alarms, check communication' },
-      { interval: 'Quarterly', tasks: 'Calibrate sensors, test pumps' },
-      { interval: 'Annually', tasks: 'Full system test including overfill protection' },
-    ],
+    q: 'Can you service every system on a set, whatever the make?',
+    a: 'Yes. Our engineers work on the engine, fuel, cooling, electrical, control and transfer systems of all makes, on site or in the Embakasi workshop. Work on repairs and services carries a six-month warranty.',
   },
 ];
 
-export default function GeneratorSystemsPage() {
-  const [activeSystem, setActiveSystem] = useState<string | null>(null);
-
-  const selectedSystem = GENERATOR_SYSTEMS.find(s => s.id === activeSystem);
-
+function SystemBlock({ s }: { s: GeneratorSystem }) {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      {/* Hero */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <span className="inline-flex items-center gap-2 px-4 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-full text-cyan-400 text-sm mb-6">
-              📚 Educational Content
-            </span>
-            <h1 className="text-5xl md:text-7xl font-bold text-white mb-6">
+    <article id={s.id} aria-labelledby={`${s.id}-h`} className="scroll-mt-28 rounded-2xl border border-white/10 bg-gradient-to-br from-gray-900 to-gray-950 p-6 md:p-8">
+      <h3 id={`${s.id}-h`} className="mb-2 text-2xl font-bold text-white">
+        <span aria-hidden="true" className="mr-2">{s.icon}</span>
+        {s.name}
+      </h3>
+      <p className="mb-2 text-amber-300">{s.description}</p>
+      <p className="mb-6 leading-relaxed text-gray-300">{s.overview}</p>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div>
+          <h4 className="mb-3 text-sm font-semibold uppercase tracking-wider text-cyan-400">Components</h4>
+          <ul className="space-y-2 text-sm">
+            {s.components.map((c) => (
+              <li key={c.name}>
+                <strong className="text-white">{c.name}:</strong> <span className="text-gray-400">{c.desc}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h4 className="mb-3 text-sm font-semibold uppercase tracking-wider text-cyan-400">Common faults and causes</h4>
+          <ul className="space-y-2 text-sm">
+            {s.commonIssues.map((i) => (
+              <li key={i.issue} className="flex flex-wrap items-baseline gap-2">
+                <span className={`rounded border px-1.5 py-0.5 text-[11px] uppercase ${SEVERITY_STYLE[i.severity] ?? SEVERITY_STYLE.low}`}>{i.severity}</span>
+                <strong className="text-white">{i.issue}:</strong> <span className="text-gray-400">{i.causes}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h4 className="mb-3 text-sm font-semibold uppercase tracking-wider text-cyan-400">Typical maintenance</h4>
+          <table className="w-full text-left text-sm">
+            <tbody>
+              {s.maintenanceSchedule.map((m) => (
+                <tr key={m.interval} className="border-b border-white/5 align-top">
+                  <th scope="row" className="whitespace-nowrap py-2 pr-3 font-semibold text-white">{m.interval}</th>
+                  <td className="py-2 text-gray-400">{m.tasks}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function GeneratorSystemsPage() {
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-black via-slate-950 to-black">
+      <section className="relative overflow-hidden py-20">
+        <div className="container mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-2">
+          <div>
+            <p className="mb-4 inline-flex rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-1.5 text-sm text-cyan-300">
+              Engineering guide
+            </p>
+            <h1 className="mb-6 text-4xl font-bold text-white md:text-6xl">
               Generator <span className="text-cyan-400">Systems Guide</span>
             </h1>
-            <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-              Complete guide to every generator system. Learn components, common issues,
-              and maintenance schedules. Click any system to explore in detail.
+            <p className="mb-4 text-lg leading-relaxed text-gray-300">
+              A diesel generator set is eight systems working together: the engine and its fuel, air, cooling and
+              lubrication supply; the alternator and its voltage regulator; the controller that starts and protects
+              it; the transfer switch that connects it to your building; and the enclosure and fuel automation
+              around them. When one of them is neglected, the whole set fails.
             </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Systems Grid */}
-      <section className="py-12">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {GENERATOR_SYSTEMS.map((system, index) => (
-              <motion.button
-                key={system.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                onClick={() => setActiveSystem(activeSystem === system.id ? null : system.id)}
-                className={`text-left p-6 rounded-2xl border transition-all ${
-                  activeSystem === system.id
-                    ? 'bg-cyan-500/20 border-cyan-500'
-                    : 'bg-slate-900/50 border-slate-800 hover:border-cyan-500/50'
-                }`}
-              >
-                <span className="text-4xl block mb-3">{system.icon}</span>
-                <h3 className="text-xl font-semibold text-white mb-2">{system.name}</h3>
-                <p className="text-gray-400 text-sm">{system.description}</p>
-              </motion.button>
-            ))}
+            <p className="text-gray-400">
+              This guide covers each system: what its components do, the faults our engineers find most often and
+              their causes, and typical maintenance intervals. It is written for facility managers, technicians and
+              owners who want to understand the machine they depend on.
+            </p>
           </div>
+          <figure>
+            <Image
+              src="/images/desktop/overhaul/engine-bay-service.jpg"
+              alt="Inside the canopy of a Cummins-engined generator during a service: the engine block with a Fleetguard FS1280 fuel filter, air cleaner, radiator hoses and coolant tank"
+              width={960}
+              height={1280}
+              className="mx-auto max-h-[520px] w-auto rounded-2xl border border-white/10 object-cover"
+              priority
+              sizes="(min-width: 1024px) 40vw, 90vw"
+            />
+            <figcaption className="mt-2 text-center text-xs text-gray-500">An engine bay opened for service: fuel, air and cooling systems in one view.</figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* Selected System Detail */}
-      <AnimatePresence>
-        {selectedSystem && (
-          <motion.section
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="py-12 bg-slate-900/50"
-          >
-            <div className="max-w-7xl mx-auto px-6">
-              <div className="flex items-center gap-4 mb-8">
-                <span className="text-5xl">{selectedSystem.icon}</span>
-                <div>
-                  <h2 className="text-3xl font-bold text-white">{selectedSystem.name}</h2>
-                  <p className="text-gray-400">{selectedSystem.overview}</p>
-                </div>
-              </div>
+      <nav aria-label="Systems on this page" className="sticky top-16 z-20 border-y border-white/5 bg-black/85 backdrop-blur">
+        <ul className="container mx-auto flex max-w-6xl gap-4 overflow-x-auto px-4 py-3 text-sm">
+          {GENERATOR_SYSTEMS.map((s) => (
+            <li key={s.id} className="shrink-0">
+              <a href={`#${s.id}`} className="text-gray-300 hover:text-white">{s.name}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-              <div className="grid lg:grid-cols-3 gap-8">
-                {/* Components */}
-                <div className="bg-slate-800/50 rounded-2xl p-6 border border-slate-700">
-                  <h3 className="text-xl font-semibold text-white mb-4">Components</h3>
-                  <div className="space-y-3">
-                    {selectedSystem.components.map(comp => (
-                      <div key={comp.name} className="border-b border-slate-700 pb-2">
-                        <p className="text-cyan-400 font-medium">{comp.name}</p>
-                        <p className="text-gray-400 text-sm">{comp.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+      <SalesSection
+        id="how-it-fits"
+        eyebrow="The big picture"
+        title="How the systems fit together"
+        lead="Fuel becomes rotation in the engine, the alternator turns rotation into electricity, the AVR holds its voltage, and the transfer switch hands it to your load. Everything else exists to keep that chain running."
+      >
+        <div className="rounded-2xl border border-white/10 bg-gray-950/70 p-4 md:p-6">
+          <GeneratorSystemsDiagram />
+        </div>
+      </SalesSection>
 
-                {/* Common Issues */}
-                <div className="bg-slate-800/50 rounded-2xl p-6 border border-slate-700">
-                  <h3 className="text-xl font-semibold text-white mb-4">Common Issues</h3>
-                  <div className="space-y-3">
-                    {selectedSystem.commonIssues.map(issue => (
-                      <div key={issue.issue} className="border-b border-slate-700 pb-2">
-                        <div className="flex items-center justify-between">
-                          <p className="text-white font-medium">{issue.issue}</p>
-                          <span className={`px-2 py-0.5 rounded text-xs ${
-                            issue.severity === 'critical' ? 'bg-red-500/20 text-red-400' :
-                            issue.severity === 'high' ? 'bg-orange-500/20 text-orange-400' :
-                            issue.severity === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                            'bg-green-500/20 text-green-400'
-                          }`}>{issue.severity}</span>
-                        </div>
-                        <p className="text-gray-400 text-sm">Causes: {issue.causes}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+      <SalesSection id="systems" eyebrow="System by system" title="Components, common faults and maintenance" tone="raised">
+        <div className="space-y-8">
+          {GENERATOR_SYSTEMS.map((s) => (
+            <SystemBlock key={s.id} s={s} />
+          ))}
+        </div>
+        <p className="mt-6 text-sm text-gray-500">
+          Maintenance intervals are typical guidance for diesel sets. The engine and alternator makers’ manuals for your set govern.
+        </p>
+      </SalesSection>
 
-                {/* Maintenance Schedule */}
-                <div className="bg-slate-800/50 rounded-2xl p-6 border border-slate-700">
-                  <h3 className="text-xl font-semibold text-white mb-4">Maintenance Schedule</h3>
-                  <div className="space-y-3">
-                    {selectedSystem.maintenanceSchedule.map(item => (
-                      <div key={item.interval} className="border-b border-slate-700 pb-2">
-                        <p className="text-emerald-400 font-medium">{item.interval}</p>
-                        <p className="text-gray-400 text-sm">{item.tasks}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+      <SalesSection id="field" eyebrow="From our workshop and sites" title="What these systems look like in the field">
+        <div className="grid gap-6 md:grid-cols-2">
+          <figure>
+            <Image
+              src="/images/desktop/generators/cummins-speed-controller.jpg"
+              alt="Electronic speed controller (Cummins Power Technology S6700H) in a generator control panel, wired to the actuator, speed input and battery terminals, below a DC battery charger"
+              width={963}
+              height={1280}
+              className="h-80 w-full rounded-xl border border-white/10 object-cover"
+              sizes="(min-width: 768px) 45vw, 90vw"
+            />
+            <figcaption className="mt-2 text-sm text-gray-400">Control: the speed controller holds engine speed, and so frequency, as the load changes.</figcaption>
+          </figure>
+          <figure>
+            <Image
+              src="/images/workshop/starters-alternators/starters-alternators-1.webp"
+              alt="Starter motor and its red-capped battery cables mounted on a green Cummins diesel engine"
+              width={1400}
+              height={700}
+              className="h-80 w-full rounded-xl border border-white/10 object-cover"
+              sizes="(min-width: 768px) 45vw, 90vw"
+            />
+            <figcaption className="mt-2 text-sm text-gray-400">Starting: the starter motor, cables and battery are the first thing a standby set needs to work.</figcaption>
+          </figure>
+        </div>
+      </SalesSection>
 
-              {/* AI Diagnostic CTA */}
-              <div className="mt-8 text-center">
-                <a
-                  href="/generator-oracle"
-                  className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold rounded-xl"
-                >
-                  🔍 Diagnose {selectedSystem.name} Issues with AI
-                </a>
-              </div>
-            </div>
-          </motion.section>
-        )}
-      </AnimatePresence>
+      <SalesSection id="help" eyebrow="When something is wrong" title="Where to go next" tone="raised">
+        <CardGrid
+          items={[
+            { title: 'Diagnose a fault', text: <>Symptom-by-symptom guides in the <Link className="text-amber-300 underline" href="/repair-centre/generators">repair centre</Link> and the five faults that stop a set on <Link className="text-amber-300 underline" href="/generator-problems">generator problems</Link>.</> },
+            { title: 'Read a fault code', text: <>Controller and engine codes with causes and checks in the <Link className="text-amber-300 underline" href="/faults">fault code reference</Link>.</> },
+            { title: 'Book a repair or service', text: <>All makes, 24-hour line, six-month warranty on the work: <Link className="text-amber-300 underline" href="/services/generator-repairs">generator repair</Link> and <Link className="text-amber-300 underline" href="/generators/maintenance">maintenance and overhaul</Link>.</> },
+            { title: 'Find the part', text: <>Parts by engine model and part number in the <Link className="text-amber-300 underline" href="/generators/spare-parts">spare parts catalogue</Link>.</> },
+          ]}
+          cols={4}
+        />
+      </SalesSection>
 
-      {/* Back Link */}
-      <div className="py-12 text-center">
-        <Link href="/generators" className="text-amber-400 hover:text-amber-300 underline">
-          ← Back to Generators Bible
-        </Link>
-      </div>
+      <FaqBlock id="faq" title="Questions about generator systems" faqs={FAQS} withSchema />
+
+      <SalesCta
+        title="Want an engineer to check every system on your set?"
+        text="We inspect the engine, fuel, cooling, electrical, control and transfer systems and give you a written report and quotation."
+        message="Hello EmersonEIMS, I would like a full inspection of my generator. Make and kVA: "
+        quoteHref="/contact?type=generator-service"
+      />
     </div>
   );
 }

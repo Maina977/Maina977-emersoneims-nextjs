@@ -1,353 +1,172 @@
-'use client'
-
-import { useState } from 'react';
-import { formatKES } from '@/lib/format/currency';
-import { motion } from 'framer-motion';
+/*
+ * /generators/leasing — server page, 2026-12-06.
+ *
+ * Replaces the former 'use client' page (components/generators/retired-client-pages/LeasingPageClient.tsx,
+ * moved with git mv). That page showed "monthly from" KES figures and "available" unit counts per size band,
+ * plan discounts of 5–20% and a tax-benefit card, none owner-confirmed; see the README beside it. What stays
+ * is what the route's own metadata states: terms from 3 months up to lease-to-own, maintenance included.
+ * Lease payments are quoted per set and term. Installation timing follows lib/business/deliveryTime.ts.
+ * Metadata stays in layout.tsx (pinned by the content-safety snapshot).
+ */
+import Image from 'next/image';
 import Link from 'next/link';
-import ServiceCTASection from '@/components/cta/ServiceCTASection';
+import { INSTALL_SCHEDULE } from '@/lib/business/deliveryTime';
+import { AFTER_SALES_FACTS, CardGrid, FaqBlock, SalesCta, SalesSection, type Faq } from '@/components/generators/sales/SalesShared';
+import { RentLeaseBuyDiagram } from '@/components/generators/guides/GuideDiagrams';
 
-// Leasing plans data
-const LEASING_PLANS = [
-  {
-    id: 'short-term',
-    name: 'Short-Term Lease',
-    duration: '3-6 Months',
-    discount: '5%',
-    idealFor: ['Construction projects', 'Events', 'Emergency backup'],
-    features: ['Flexible terms', 'Quick deployment', 'Basic maintenance included'],
-    color: 'amber'
-  },
-  {
-    id: 'standard',
-    name: 'Standard Lease',
-    duration: '1 Year',
-    discount: '10%',
-    idealFor: ['Business expansion', 'Seasonal operations', 'Factory setup'],
-    features: ['Monthly payments', 'Full maintenance', 'Priority support'],
-    color: 'blue',
-    popular: true
-  },
-  {
-    id: 'long-term',
-    name: 'Long-Term Lease',
-    duration: '2 Years',
-    discount: '15%',
-    idealFor: ['Established operations', 'Manufacturing', 'Data centers'],
-    features: ['Lowest monthly cost', 'Comprehensive maintenance', 'Upgrade options'],
-    color: 'purple'
-  },
-  {
-    id: 'lease-to-own',
-    name: 'Lease-to-Own',
-    duration: '3+ Years',
-    discount: '20%',
-    idealFor: ['Long-term investment', 'Capital preservation', 'Asset building'],
-    features: ['Ownership at end', 'Tax benefits', 'Full service history'],
-    color: 'emerald'
-  }
+const FITS = [
+  { title: 'Businesses protecting cash flow', text: 'A factory, hotel, clinic or school that needs reliable standby power but would rather keep its capital for its own work.' },
+  { title: 'Fixed-term operations', text: 'A project, a seasonal operation or a leased building where the need for power has an end date.' },
+  { title: 'Growing sites', text: 'A site whose load will change. A lease can be reviewed as you grow, instead of buying a set you outgrow.' },
+  { title: 'Owners who want to own later', text: 'Lease-to-own spreads the cost of a set over the term and ends with the set being yours.' },
 ];
 
-// Available generators for leasing
-const LEASING_FLEET = [
-  { kva: '20-30', brand: 'Cummins/Voltka', monthlyFrom: 35000, available: 12 },
-  { kva: '50-100', brand: 'Cummins/Voltka', monthlyFrom: 65000, available: 8 },
-  { kva: '150-250', brand: 'Cummins/Perkins', monthlyFrom: 120000, available: 6 },
-  { kva: '300-500', brand: 'Cummins/CAT', monthlyFrom: 200000, available: 4 },
-  { kva: '600-1000', brand: 'Cummins/CAT', monthlyFrom: 350000, available: 3 },
-  { kva: '1000-2000', brand: 'Cummins/CAT', monthlyFrom: 550000, available: 2 },
+const TERMS = [
+  { tag: 'From 3 months', title: 'Short lease', text: 'For a project or a defined period, longer than a rental and with the set installed properly, not just parked on site.' },
+  { tag: 'Around a year', title: 'Standard lease', text: 'For standing power while you decide on a permanent solution, or for a fixed-term operation.' },
+  { tag: 'Longer terms', title: 'Long lease', text: 'For established sites that want predictable payments for standby power with maintenance included.' },
+  { tag: 'Ends in ownership', title: 'Lease-to-own', text: 'Payments over the term, with ownership of the set at the end. Terms and the end-of-lease transfer are written into the agreement.' },
 ];
 
-// Benefits of leasing
-const LEASING_BENEFITS = [
+const FAQS: Faq[] = [
   {
-    icon: '💰',
-    title: 'No Capital Outlay',
-    description: 'Preserve your cash flow for core business operations. No large upfront investment required.'
+    q: 'How much does it cost to lease a generator?',
+    a: 'It depends on the set’s size, whether it is new or used, the term and the site. We quote the monthly payment in writing for your set and term, with installation shown separately.',
   },
   {
-    icon: '🔧',
-    title: 'Maintenance Included',
-    description: 'All scheduled maintenance, repairs, and parts replacement covered in your lease.'
+    q: 'What is the shortest lease?',
+    a: 'Three months. For shorter needs, generator rental is the better fit.',
   },
   {
-    icon: '📈',
-    title: 'Tax Benefits',
-    description: 'Lease payments are often fully deductible as operating expenses. Consult your accountant.'
+    q: 'Is maintenance included?',
+    a: 'Yes. Scheduled maintenance by our engineers is part of the lease, and the agreement lists what is covered.',
   },
   {
-    icon: '🔄',
-    title: 'Flexible Upgrades',
-    description: 'Scale up or down as your power needs change. Upgrade to newer models during lease.'
+    q: 'What is the difference between leasing and renting?',
+    a: 'A rental is short and the set is usually connected temporarily. A lease runs for months or years, the set is installed properly with its changeover, and maintenance is part of the agreement. Lease-to-own can also end with you owning the set.',
   },
   {
-    icon: '📊',
-    title: 'Predictable Costs',
-    description: 'Fixed monthly payments make budgeting easier. No surprise repair bills.'
+    q: 'Can I lease a VOLTKA generator?',
+    a: 'Ask us. Lease terms depend on the set, so tell us the size you need and we tell you which new or used sets are available on a lease.',
   },
   {
-    icon: '🚀',
-    title: 'Fast Deployment',
-    description: 'The installation date is agreed in your lease, after the site survey. No separate procurement process on your side.'
-  }
+    q: 'What happens at the end of the lease?',
+    a: 'You return the set, extend the lease, or, on a lease-to-own agreement, the set becomes yours as the agreement sets out.',
+  },
 ];
 
 export default function GeneratorLeasingPage() {
-  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
-  const [selectedKva, setSelectedKva] = useState<string | null>(null);
-
   return (
-    <div className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      {/* Hero Section */}
-      <section className="relative py-24 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-blue-500/10" />
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center"
-          >
-            <span className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-sm mb-6">
-              💰 Flexible Power Solutions
-            </span>
-            <h1 className="text-5xl md:text-7xl font-bold text-white mb-6">
-              Generator <span className="text-emerald-400">Leasing</span>
-            </h1>
-            <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-8">
-              Power your business without the capital investment. Flexible leasing terms from
-              3 months to lease-to-own options. All maintenance included.
+    <div className="min-h-screen bg-gradient-to-b from-black via-slate-950 to-black">
+      <section className="relative overflow-hidden py-20">
+        <div className="container mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-2">
+          <div>
+            <p className="mb-4 inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-sm text-emerald-300">
+              From 3 months to lease-to-own · maintenance included
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <a href="#plans" className="cta-button-primary">
-                View Leasing Plans
-              </a>
-              <a href="/contact?subject=leasing" className="cta-button-secondary">
-                Get Custom Quote
-              </a>
+            <h1 className="mb-6 text-4xl font-bold text-white md:text-6xl">Generator leasing in Kenya</h1>
+            <p className="mb-4 text-lg leading-relaxed text-gray-300">
+              Standby power without buying the generator. You pay monthly for a set we install and maintain, for a term
+              that suits your operation, from three months up to lease-to-own.
+            </p>
+            <p className="mb-8 text-gray-400">
+              Leasing sits between renting and buying. It suits businesses that need reliable power now and would
+              rather keep their capital for their own work.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <a href="#terms" className="rounded-lg bg-emerald-500 px-6 py-3 font-bold text-black hover:bg-emerald-400">See lease terms</a>
+              <a href="#quote" className="rounded-lg border border-white/30 px-6 py-3 font-bold text-white hover:bg-white/10">Ask for a lease quotation</a>
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="py-16 bg-black/50">
-        <div className="max-w-7xl mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Why Lease a Generator?
-            </h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Leasing offers significant advantages over purchasing, especially for growing businesses.
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {LEASING_BENEFITS.map((benefit, index) => (
-              <motion.div
-                key={benefit.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-slate-900/50 rounded-2xl p-6 border border-slate-800 hover:border-emerald-500/30 transition-all"
-              >
-                <span className="text-4xl mb-4 block">{benefit.icon}</span>
-                <h3 className="text-xl font-semibold text-white mb-2">{benefit.title}</h3>
-                <p className="text-gray-400 text-sm">{benefit.description}</p>
-              </motion.div>
-            ))}
           </div>
+          <figure>
+            <Image
+              src="/images/desktop/installations/onsite-service-1.jpg"
+              alt="An EmersonEIMS technician in overalls servicing a canopied Perkins-engined generator on site, with the canopy door open and the engine exposed"
+              width={1280}
+              height={963}
+              className="w-full rounded-2xl border border-white/10 object-cover"
+              priority
+              sizes="(min-width: 1024px) 45vw, 90vw"
+            />
+            <figcaption className="mt-2 text-xs text-gray-500">Scheduled maintenance on site: on a lease, it is part of the agreement.</figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* Leasing Plans */}
-      <section id="plans" className="py-20">
-        <div className="max-w-7xl mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Leasing Plans
-            </h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Choose the plan that fits your business needs. All plans include maintenance and support.
-            </p>
-          </motion.div>
+      <SalesSection id="fit" eyebrow="Who leases" title="When leasing makes sense">
+        <CardGrid items={FITS} cols={4} />
+      </SalesSection>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {LEASING_PLANS.map((plan, index) => (
-              <motion.div
-                key={plan.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                onClick={() => setSelectedPlan(plan.id)}
-                className={`relative cursor-pointer rounded-2xl p-6 border transition-all ${
-                  selectedPlan === plan.id
-                    ? 'bg-emerald-500/20 border-emerald-500'
-                    : 'bg-slate-900/50 border-slate-800 hover:border-slate-600'
-                } ${plan.popular ? 'ring-2 ring-blue-500' : ''}`}
-              >
-                {plan.popular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-blue-500 text-white text-xs font-bold rounded-full">
-                    MOST POPULAR
-                  </span>
-                )}
-                <h3 className="text-xl font-bold text-white mb-2">{plan.name}</h3>
-                <div className="text-3xl font-bold text-emerald-400 mb-2">{plan.duration}</div>
-                <div className="text-lg text-amber-400 mb-4">{plan.discount} Discount</div>
-
-                <div className="mb-4">
-                  <p className="text-xs text-gray-500 uppercase mb-2">Ideal For</p>
-                  <ul className="space-y-1">
-                    {plan.idealFor.map(item => (
-                      <li key={item} className="text-sm text-gray-300">• {item}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <p className="text-xs text-gray-500 uppercase mb-2">Features</p>
-                  <ul className="space-y-1">
-                    {plan.features.map(feature => (
-                      <li key={feature} className="text-sm text-green-400">✓ {feature}</li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+      <SalesSection id="compare" eyebrow="Rent, lease or buy" title="How leasing compares" tone="raised">
+        <div className="mb-6 rounded-2xl border border-white/10 bg-gray-950/70 p-4 md:p-6">
+          <RentLeaseBuyDiagram />
         </div>
-      </section>
-
-      {/* Available Fleet */}
-      <section className="py-16 bg-black/50">
-        <div className="max-w-7xl mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Available Leasing Fleet
-            </h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Generators ready for immediate deployment across Kenya.
-            </p>
-          </motion.div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-white">
-              <thead>
-                <tr className="border-b border-gray-700">
-                  <th className="text-left p-4 text-gray-400">Capacity</th>
-                  <th className="text-left p-4 text-gray-400">Brand</th>
-                  <th className="text-left p-4 text-gray-400">Monthly From</th>
-                  <th className="text-left p-4 text-gray-400">Available Units</th>
-                  <th className="text-left p-4 text-gray-400">Action</th>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-white/20 text-gray-400">
+                <th scope="col" className="py-2 pr-4"> </th>
+                <th scope="col" className="py-2 pr-4">Rent</th>
+                <th scope="col" className="py-2 pr-4">Lease</th>
+                <th scope="col" className="py-2">Buy</th>
+              </tr>
+            </thead>
+            <tbody className="text-gray-300">
+              {[
+                ['Upfront cost', 'Hire charge for the period', 'Installation, then monthly payments', 'The set and its installation'],
+                ['Typical term', 'Days to months', 'From 3 months to lease-to-own', 'The life of the set'],
+                ['Installation', 'Temporary connection', 'Installed with its changeover', 'Installed with its changeover'],
+                ['Maintenance', 'Set out in the rental agreement', 'Included in the lease', 'Yours to arrange (free first service on new VOLTKA)'],
+                ['Ownership', 'No', 'No, or yes at the end of lease-to-own', 'Yes, with a two-year warranty'],
+              ].map(([k, ...v]) => (
+                <tr key={k} className="border-b border-white/10 align-top">
+                  <th scope="row" className="py-3 pr-4 font-semibold text-white">{k}</th>
+                  {v.map((x) => (
+                    <td key={x} className="py-3 pr-4">{x}</td>
+                  ))}
                 </tr>
-              </thead>
-              <tbody>
-                {LEASING_FLEET.map((gen) => (
-                  <motion.tr
-                    key={gen.kva}
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    className="border-b border-gray-800 hover:bg-slate-900/50"
-                  >
-                    <td className="p-4 font-semibold text-amber-400">{gen.kva} kVA</td>
-                    <td className="p-4">{gen.brand}</td>
-                    <td className="p-4 text-emerald-400">KES {formatKES(gen.monthlyFrom)}/mo</td>
-                    <td className="p-4">
-                      <span className={`px-2 py-1 rounded text-xs ${gen.available > 5 ? 'bg-green-500/20 text-green-400' : 'bg-amber-500/20 text-amber-400'}`}>
-                        {gen.available} units
-                      </span>
-                    </td>
-                    <td className="p-4">
-                      <a
-                        href={`/contact?subject=lease&kva=${gen.kva}`}
-                        className="px-4 py-2 bg-emerald-500 text-black font-semibold rounded-lg hover:bg-emerald-400 transition-all text-sm"
-                      >
-                        Get Quote
-                      </a>
-                    </td>
-                  </motion.tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </section>
+      </SalesSection>
 
-      {/* Process Section */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              How Leasing Works
-            </h2>
-          </motion.div>
+      <SalesSection id="terms" eyebrow="Terms" title="Lease terms">
+        <CardGrid items={TERMS} cols={4} />
+        <p className="mt-6 text-gray-400">Monthly payments are quoted for your set and term in a written quotation.</p>
+      </SalesSection>
 
-          <div className="grid md:grid-cols-4 gap-6">
-            {[
-              { step: '01', title: 'Consultation', desc: 'Discuss your power requirements with our team' },
-              { step: '02', title: 'Quote & Approval', desc: 'Receive customized quote and credit approval' },
-              { step: '03', title: 'Installation', desc: 'Installation on the date agreed in your lease' },
-              { step: '04', title: 'Ongoing Support', desc: 'Maintenance and 24/7 support included' },
-            ].map((item, index) => (
-              <motion.div
-                key={item.step}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.15 }}
-                className="text-center"
-              >
-                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-emerald-500 to-blue-500 flex items-center justify-center text-white font-bold text-xl">
-                  {item.step}
-                </div>
-                <h3 className="text-xl font-semibold text-white mb-2">{item.title}</h3>
-                <p className="text-gray-400 text-sm">{item.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <SalesSection id="process" eyebrow="How it works" title="From first call to standing power" tone="raised">
+        <CardGrid
+          items={[
+            { tag: 'Step 1', title: 'Your load and site', text: 'What must run, for how long, and where the set will stand. We size it.' },
+            { tag: 'Step 2', title: 'Site survey', text: 'Position, foundations, exhaust, cable route and the changeover point.' },
+            { tag: 'Step 3', title: 'Written quotation', text: 'The set, the term, the monthly payment, installation and what maintenance covers.' },
+            { tag: 'Step 4', title: 'Installation', text: INSTALL_SCHEDULE },
+            { tag: 'Step 5', title: 'Maintenance', text: 'Our engineers service the set on schedule for the whole term.' },
+            { tag: 'Any time', title: '24-hour support', text: AFTER_SALES_FACTS.response + '.' },
+          ]}
+        />
+      </SalesSection>
 
-      {/* CTA Section */}
-      <ServiceCTASection
-        title="Ready to Power Your Business?"
-        subtitle="Get a customized leasing quote today. Our team will help you find the perfect solution for your facility across all 47 Kenya counties."
-        primaryService="Generator Leasing"
-        primaryLabel="Request Leasing Quote"
-        secondaryServices={[
-          { label: 'Lease-to-Own', service: 'Lease-to-Own Option' },
-          { label: 'Short-Term Rental', service: 'Short-Term Rental' },
-        ]}
-        backgroundColor="from-emerald-500/10 via-blue-500/10 to-emerald-500/10"
-        icon="💰"
-      />
+      <SalesSection id="related" eyebrow="Other ways to get power" title="Not sure leasing is right?">
+        <p className="text-gray-300">
+          For days or weeks, see <Link href="/generators/rental" className="text-amber-300 underline">generator rental</Link>.
+          To buy, see <Link href="/voltka" className="text-amber-300 underline">new VOLTKA generators</Link> (published prices,
+          10–3000 kVA) and <Link href="/generators/used" className="text-amber-300 underline">used generators</Link>. To keep a
+          set you already own in shape, see <Link href="/maintenance-hub/generators" className="text-amber-300 underline">maintenance contracts</Link>.
+        </p>
+      </SalesSection>
 
-      {/* Back to Generators */}
-      <div className="py-8 text-center">
-        <Link href="/generators" className="text-amber-400 hover:text-amber-300 underline">
-          ← Back to Generators Bible
-        </Link>
+      <FaqBlock id="faq" title="Questions about generator leasing" faqs={FAQS} withSchema />
+
+      <div id="quote">
+        <SalesCta
+          title="Ask for a lease quotation"
+          text="Tell us the load, the site and the term you have in mind. We send a written quotation with the monthly payment."
+          message="Hello EmersonEIMS, I would like to lease a generator. Site, load and term: "
+          quoteHref="/contact?type=generator-leasing"
+        />
       </div>
     </div>
   );

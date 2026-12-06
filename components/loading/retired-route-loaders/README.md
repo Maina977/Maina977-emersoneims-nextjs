@@ -29,3 +29,10 @@ loaders. They are apps, and their loading screens are part of the app.
 
 The components are kept here unchanged so they can be reused, for example as an explicit `<Suspense>`
 fallback around a slow client-only widget. They are no longer route files.
+
+## Added 6 December 2026: maintenance-companion-loading.tsx
+
+This file was `app/generators/maintenance-companion/loading.tsx`. The r8 preview measured 0 words in
+`<main>` for /generators/maintenance-companion, because the route-level boundary sent only the skeleton.
+The page now opens with a server-rendered guide to the tool, which crawlers can read, and the tool itself
+follows.

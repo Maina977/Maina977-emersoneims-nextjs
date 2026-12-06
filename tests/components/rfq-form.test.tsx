@@ -73,7 +73,9 @@ describe('RfqForm', () => {
     expect(svc).toMatch(/'generator-repairs': 'service-request'/);
     expect(svc).toMatch(/'ups-systems': 'ups-sizing'/);
     expect(svc).not.toMatch(/held in stock|same working day/);
-    expect(readFileSync(join(root, 'app/generators/spare-parts/page.tsx'), 'utf8')).toMatch(/<RfqForm kind="spare-parts"/);
+    // 2026-12-06: the catalogue (with its form) moved to a component that the server route mounts.
+    expect(readFileSync(join(root, 'app/generators/spare-parts/page.tsx'), 'utf8')).toMatch(/<SparePartsCatalogClient \/>/);
+    expect(readFileSync(join(root, 'components/generators/spare-parts/SparePartsCatalogClient.tsx'), 'utf8')).toMatch(/<RfqForm kind="spare-parts"/);
     const bore = readFileSync(join(root, 'app/services/borehole-drilling/page.tsx'), 'utf8');
     expect(bore).toMatch(/<RfqForm kind="borehole-assessment"/);
     expect(bore).not.toMatch(/No dry holes|500\+ boreholes|predicts yield before drilling/);

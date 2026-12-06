@@ -28,6 +28,8 @@ import {
   SERVICE_REGIONS,
   countiesInRegion,
 } from '@/lib/business/serviceNetwork';
+import { FaqBlock, type Faq } from '@/components/generators/sales/SalesShared';
+import { DispatchFlowDiagram } from '@/components/generators/guides/GuideDiagrams';
 
 const SITE = 'https://www.emersoneims.com';
 const URL_PATH = '/service-network';
@@ -62,6 +64,47 @@ const SERVICES: Array<{ href: string; label: string }> = [
   { href: '/services/distribution-boards', label: 'Electrical and distribution boards' },
   { href: '/services/ac-installation', label: 'Air conditioning' },
   { href: '/services/hospital-incinerators', label: 'Incinerators' },
+  { href: '/services/ats-changeover', label: 'Changeover and transfer switches' },
+  { href: '/services/borehole-drilling', label: 'Borehole drilling' },
+  { href: '/solutions/high-voltage', label: 'High-voltage and transformer work' },
+  { href: '/generators/rental', label: 'Generator rental and breakdown cover' },
+  { href: '/generators/spare-parts', label: 'Generator spare parts' },
+  { href: '/maintenance-hub/generators', label: 'Generator maintenance contracts' },
+];
+
+/** What speeds up the first call: plain advice, no promises beyond the confirmed response times. */
+const HAVE_READY: Array<{ title: string; body: string }> = [
+  { title: 'Where you are', body: 'The town, the nearest landmark and a pin on WhatsApp if you can. Say if the road is rough or the site has a gate that must be opened.' },
+  { title: 'What the equipment is', body: 'The make and model, and the size: kVA for a generator, kW or HP for a pump or motor, the number of panels and the inverter for solar.' },
+  { title: 'What happened', body: 'What you saw, heard or smelt, any alarm or code on the controller, and what was running at the time. A short video helps.' },
+  { title: 'Whether it is safe', body: 'If there is smoke, a leak or a burning smell, switch the equipment off at the isolator first and keep people away.' },
+];
+
+const FAQS: Faq[] = [
+  {
+    q: 'Do you really cover remote counties?',
+    a: `Yes. Every county falls under one of our ${MOBILE_WORKSHOP_COUNT} regional mobile workshops, and we have partner workshops in every county for the first response. The time on site depends on distance and road access, from 3 to 12 hours.`,
+  },
+  {
+    q: 'Who comes to my site?',
+    a: 'For a full repair, the regional mobile workshop, crewed by an electrician and a mechanical engineer. For immediate help nearby, the partner workshop closest to you, coordinated by the command centre.',
+  },
+  {
+    q: 'Is the line open at night and at weekends?',
+    a: `Yes. ${COMMAND_CENTRE_DISPLAY} is answered 24 hours a day, every day. The same number works on WhatsApp.`,
+  },
+  {
+    q: 'Can I book scheduled servicing outside Nairobi?',
+    a: 'Yes. Planned servicing is booked through the same command centre and carried out by the regional mobile workshop on an agreed date. Maintenance contracts are available for generators, solar and pumps.',
+  },
+  {
+    q: 'How is the cost of a call-out worked out?',
+    a: 'It depends on the distance, the work and the parts. You are told before work starts, and larger repairs get a written quotation.',
+  },
+  {
+    q: 'What equipment can the crews handle?',
+    a: 'Generators of all makes, solar systems and inverters, UPS, borehole pumps, motors, changeovers and distribution boards, air conditioning and incinerators. Repair and service work carries a six-month warranty.',
+  },
 ];
 
 const STEPS: Array<{ title: string; body: string }> = [
@@ -189,6 +232,19 @@ export default function ServiceNetworkPage() {
           </ol>
         </section>
 
+        {/* The dispatch chain, drawn */}
+        <section className="mb-16" aria-labelledby="dispatch-chain">
+          <h2 id="dispatch-chain" className="text-2xl md:text-3xl font-bold mb-4">From your call to a crew on site</h2>
+          <p className="text-gray-300 mb-6 max-w-3xl">
+            The command centre stays with the job from the first call to the end of the repair: it alerts the
+            nearest partner workshop for immediate help, sends the regional mobile workshop for the full diagnosis
+            and repair, and keeps you updated in between.
+          </p>
+          <div className="rounded-2xl border border-white/10 bg-gray-950/70 p-4 md:p-6">
+            <DispatchFlowDiagram />
+          </div>
+        </section>
+
         {/* Mobile workshops */}
         <section className="mb-16" aria-labelledby="mobile-workshops">
           <h2 id="mobile-workshops" className="text-2xl md:text-3xl font-bold mb-4">Our mobile workshops</h2>
@@ -219,6 +275,48 @@ export default function ServiceNetworkPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </section>
+
+        {/* Before you call */}
+        <section className="mb-16" aria-labelledby="have-ready">
+          <h2 id="have-ready" className="text-2xl md:text-3xl font-bold mb-4">What to have ready when you call</h2>
+          <p className="text-gray-300 mb-6 max-w-3xl">
+            Four details let the command centre send the right crew with the right parts the first time.
+          </p>
+          <ul className="grid gap-4 md:grid-cols-2">
+            {HAVE_READY.map((h) => (
+              <li key={h.title} className="p-5 rounded-xl bg-white/5 border border-white/10">
+                <strong className="text-white">{h.title}.</strong> <span className="text-gray-300">{h.body}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Emergency vs scheduled */}
+        <section className="mb-16" aria-labelledby="emergency-or-planned">
+          <h2 id="emergency-or-planned" className="text-2xl md:text-3xl font-bold mb-6">Breakdowns and planned work</h2>
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="p-6 rounded-2xl bg-red-950/20 border border-red-500/30">
+              <h3 className="text-xl font-semibold text-white mb-3">When something has stopped</h3>
+              <p className="text-gray-300">
+                Call rather than email. The nearest partner workshop is alerted first so someone can make the site
+                safe and start checks, and the mobile workshop follows with the tools and parts for the repair. For
+                a generator, the <Link href="/generator-problems" className="text-amber-400 hover:underline">generator problems</Link>{' '}
+                guide and the <Link href="/faults" className="text-amber-400 hover:underline">fault code reference</Link>{' '}
+                help you describe the fault while you wait.
+              </p>
+            </div>
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
+              <h3 className="text-xl font-semibold text-white mb-3">When you are planning ahead</h3>
+              <p className="text-gray-300">
+                Servicing, inspections, installations and upgrades are booked for a date that suits your site, so a
+                hospital, school or factory can plan around the shutdown. Regular servicing is the cheapest way to
+                avoid the 2 a.m. call; see{' '}
+                <Link href="/maintenance-hub/generators" className="text-amber-400 hover:underline">maintenance contracts</Link>{' '}
+                and <Link href="/generators/maintenance" className="text-amber-400 hover:underline">overhauls</Link>.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -275,6 +373,10 @@ export default function ServiceNetworkPage() {
             <Link href="/kenya" className="text-amber-400 hover:underline">our Kenya page</Link>.
           </p>
         </section>
+
+        <div className="-mx-4 mb-16">
+          <FaqBlock id="faq" title="Questions about the service network" faqs={FAQS} />
+        </div>
 
         {/* CTA */}
         <div className="text-center bg-gradient-to-r from-amber-500/20 to-cyan-500/20 p-8 md:p-12 rounded-3xl border border-white/10">
