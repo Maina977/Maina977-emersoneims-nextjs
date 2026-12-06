@@ -104,8 +104,11 @@ export const DIESEL_CO2_KG_PER_L = 2.68;
  *  geothermal and hydro). One CO2 policy for every solar tool (2026-10-29 audit). */
 export const GRID_CO2_KG_PER_KWH = 0.213;
 /** Diesel pump price (KES/L) when the client gives none: an assumption, shown with every
- *  result, and one value for every solar tool (2026-10-27 audit: 175, 195 and 210 were used). */
-export const DEFAULT_DIESEL_KES_PER_LITRE = 175;
+ *  result, and one value for every solar tool (2026-10-27 audit: 175, 195 and 210 were used).
+ *  2026-12-06 truth audit: 175 had no source. Now the EPRA maximum pump price for diesel in
+ *  Nairobi, 15 Nov to 14 Dec 2026, KES 227.76/L (market reference row A19), rounded to
+ *  the shilling. EPRA revises it on the 14th of each month; clients should enter their own. */
+export const DEFAULT_DIESEL_KES_PER_LITRE = 228;
 /** LiFePO4 EQUIPMENT price per kWh (KES). Market reference row C4, typical
  *  (17,000 / 22,000 / 30,000 per kWh; market reference, owner-approved
  *  2026-11-29). Was 30,000 ("mid-2026 typical retail 25–32k", no source).

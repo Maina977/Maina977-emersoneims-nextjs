@@ -345,13 +345,18 @@ describe('site truth audit 2026-12-06', () => {
     const roi = art('generator-roi-analysis-kenya');
     expect(roi).not.toMatch(/6-18 months|4-8 outages|3-5% of purchase|2\.25 years|1\.7 years|Free consultation/);
     expect(0.273 * 12 + 0.033 * 16).toBeCloseTo(3.804, 3);
-    expect(3.804 * 100 * 170).toBeCloseTo(64668, 0);
+    expect(3.804 * 100 * 227.76).toBeCloseTo(86640, -1);
+    expect(roi).toMatch(/3\.804 x 100 x 227\.76 = \*\*about KES 86,600 a year\*\*/);
     expect(art('solar-installation-tips-kenya')).not.toMatch(/ERC license|5-10% discount|5-15% typically|30-40% deposit/);
     expect(art('generator-procurement-kenya')).not.toMatch(/KES 700-900K|10-20% potential|40-60% cost|45-50%|25% import duty|Authorized Local Dealers/);
     expect(art('generator-servicing-cost-kenya')).not.toMatch(/KES \d|match or beat|2-3x longer|15,000-20,000 Hours/);
     const kwh = art('true-cost-per-kwh-kenya');
     expect(kwh).not.toMatch(/8-15|40-55|40-70%|3-5 years|nearly twice/);
-    expect((0.273 * 60 + 0.033 * 80) * 170 / 60).toBeCloseTo(53.9, 1);
+    expect((0.273 * 60 + 0.033 * 80) * 227.76 / 60).toBeCloseTo(72.2, 1);
+    expect(0.405 * 227.76).toBeCloseTo(92.2, 1);
+    expect(0.361 * 227.76).toBeCloseTo(82.2, 1);
+    expect(kwh).toMatch(/KES 227\.76/);
+    expect(kwh).not.toMatch(/KES 170/);
     expect((0.273 * 20 + 0.033 * 80) / 20 / ((0.273 * 64 + 0.033 * 80) / 64)).toBeCloseTo(1.29, 2);
     expect(art('power-factor-correction-kenya')).not.toMatch(/within 12 months|within a year|0\.7-0\.8/);
     expect(200 * (Math.tan(Math.acos(0.75)) - Math.tan(Math.acos(0.95)))).toBeCloseTo(110.6, 0);
@@ -400,5 +405,20 @@ describe('site truth audit 2026-12-06', () => {
     expect(bh).not.toMatch(/drilling_cost: 'KES|Pump installation: KES|budget about KES 25,000/);
     expect(bh).toMatch(/county: 'Nairobi'[^\n]*fluoride: 'Often high'/);
     expect(bh).toMatch(/county: 'Nakuru'[^\n]*fluoride: 'High'/);
+  });
+
+  it('batch 13: diesel prices use the sourced EPRA Nairobi maximum (KES 227.76/L) everywhere; deep dive uses the HOMER curve', () => {
+    const dd = read('components/generators/GeneratorEngineeringDeepDive.tsx');
+    expect(dd).not.toMatch(/40–70%|≈ KSh 165|KSh&nbsp;47\/kWh|genuine 80&nbsp;kVA/);
+    expect(dd).toMatch(/y: 8\.1 \}[\s\S]*y: 13\.6 \}[\s\S]*y: 19\.0 \}[\s\S]*y: 24\.5 \}/);
+    expect(dd).toMatch(/19\.0&nbsp;L\/h × 227\.76 ÷ 60&nbsp;kW ≈ KSh&nbsp;72\/kWh/);
+    // HOMER linear fuel curve, 80 kW set: F = 0.273·P + 0.033·80.
+    expect([20, 40, 60, 80].map((p) => +(0.273 * p + 0.033 * 80).toFixed(1))).toEqual([8.1, 13.6, 19.0, 24.5]);
+    expect(19.02 * 227.76 / 60).toBeCloseTo(72.2, 1);
+    expect(read('lib/solar/sizing.ts')).toMatch(/DEFAULT_DIESEL_KES_PER_LITRE = 228;/);
+    expect(read('components/hub/VerifierClient.tsx')).toMatch(/FUEL_PRICE_KES_PER_LITRE\s+= 228;/);
+    expect(read('components/hub/LifecycleClient.tsx')).toMatch(/fuelPrice: 228,/);
+    expect(read('lib/hub/quoteExporters.ts')).not.toMatch(/KES 195\/L|KES 28\/kWh/);
+    expect(read('lib/data/blog-articles.ts')).not.toMatch(/KES 170 per litre|KES 170 a litre/);
   });
 });

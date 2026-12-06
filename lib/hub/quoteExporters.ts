@@ -365,7 +365,7 @@ export async function exportQuotePdf(payload: ExportPayload): Promise<void> {
     '• Catalogue benchmarks reference current Kenyan supplier RFQs (2024–2026), KEMSA tender pricing where applicable, and KPLC commercial tariff bands.',
     '• Scope-coverage rules follow the EmersonEIMS engineering checklist for combined diesel-genset, PV and UPS installations (ATS, BMS, combiner, racking, wiring, switchgear, labour, warranty are all required).',
     '• Vague-line and misleading-claim checks flag phrasing such as “as per site”, “lump sum”, “genuine” or “lifetime” that need supporting evidence.',
-    '• 10-year cost figures use diesel @ KES 195/L, KPLC commercial @ KES 28/kWh, 5 peak-equivalent sun hours, 80 % battery DoD, 92 % inverter efficiency, 85 % system derate. Update when local prices move.',
+    '• 10-year cost figures use diesel @ KES 228/L (EPRA Nairobi maximum, 15 Nov–14 Dec 2026), KPLC small commercial @ KES 29.73/kWh all-in (2023 schedule), 5 peak-equivalent sun hours, 80 % battery DoD, 92 % inverter efficiency, 85 % system derate. Update when local prices move.',
     '• Indicative quotation only — final pricing is confirmed in writing on EmersonEIMS letterhead after a site survey.',
   ];
   let my = 90;
@@ -637,7 +637,7 @@ export async function exportQuoteExcel(payload: ExportPayload): Promise<void> {
     'Catalogue benchmarks reference current Kenyan supplier RFQs (2024–2026), KEMSA tender pricing where applicable, and KPLC commercial tariff bands.',
     'Scope-coverage rules follow the EmersonEIMS engineering checklist for combined diesel-genset, PV and UPS installations.',
     'Vague-line and misleading-claim checks flag phrasing such as “as per site”, “lump sum”, “genuine” or “lifetime” that need supporting evidence.',
-    '10-year cost figures use diesel @ KES 195/L, KPLC commercial @ KES 28/kWh, 5 peak-equivalent sun hours, 80 % battery DoD, 92 % inverter efficiency, 85 % system derate. Update when local prices move.',
+    '10-year cost figures use diesel @ KES 228/L (EPRA Nairobi maximum, 15 Nov–14 Dec 2026), KPLC small commercial @ KES 29.73/kWh all-in (2023 schedule), 5 peak-equivalent sun hours, 80 % battery DoD, 92 % inverter efficiency, 85 % system derate. Update when local prices move.',
     'Indicative quotation only — final pricing is confirmed in writing on EmersonEIMS letterhead after a site survey.',
   ];
   for (const n of notes) {

@@ -10,8 +10,12 @@ import { KPICard, LockedChart, formatValue } from '@/components/charts/dataviz';
  * between three strategies: grid-only, grid + diesel, grid + solar/UPS hybrid.
  *
  * Sources for default assumptions:
- *  - KPLC small-commercial schedule (KSh/kWh)
- *  - NEMA / EPRA diesel retail (KSh/L) — 12-month average
+ *  - KPLC small-commercial (SC) 2023 schedule, top band 20.18 plus fuel cost charge
+ *    3.54, levies and 16% VAT = about KSh 29.73/kWh all-in (2026-12-06 truth audit;
+ *    was 27, unsourced)
+ *  - EPRA maximum diesel pump price, Nairobi, 15 Nov to 14 Dec 2026: KSh 227.76/L,
+ *    rounded to 228 (2026-12-06 truth audit; was 195, labelled a "12-month average"
+ *    with no source)
  *  - PV system cost from local 2024 quote sample (KSh/kWp installed)
  *  - Battery cost from Pylontech / BYD distributor quotes (KSh/kWh installed)
  *
@@ -43,9 +47,9 @@ const DEFAULT: Inputs = {
   capexGrid: 0,
   capexDiesel: 1_350_000,
   capexHybrid: 4_200_000,
-  tariff: 27,
+  tariff: 29.73,
   tariffEsc: 7,
-  fuelPrice: 195,
+  fuelPrice: 228,
   fuelEsc: 5,
   fuelKWhPerL: 3.2,
   dieselHrsPerDay: 4,

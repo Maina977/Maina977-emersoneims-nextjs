@@ -350,7 +350,7 @@ export default function SolarBibleEngine() {
       // The calculator's default effective tariff, so the comparison matches
       // the savings (2026-10-30 audit: a separate lifeline-tariff model).
       const monthlyGridCost = monthlyConsumption * DEFAULT_TARIFF_KES_PER_KWH;
-      // The calculator's diesel basis (lib/solar/sizing.ts): 0.35 L/kWh at KES 175/L.
+      // The calculator's diesel basis (lib/solar/sizing.ts): 0.35 L/kWh at the EPRA Nairobi pump price (DEFAULT_DIESEL_KES_PER_LITRE).
       const monthlyGeneratorCost = dailyConsumption * 30 * DIESEL_L_PER_KWH * DEFAULT_DIESEL_KES_PER_LITRE;
 
       const systemVoltage: 12 | 24 | 48 = bestSystem.systemSpecs.systemVoltage >= 48 ? 48 :

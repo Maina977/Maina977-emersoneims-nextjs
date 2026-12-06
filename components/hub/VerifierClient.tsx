@@ -144,8 +144,9 @@ const PRODUCT_LIBRARY: ProductOption[] = [
   { id: 'pv-canadian', brand: 'Canadian', model: 'HiKu7 600 W', category: 'panel', ratingValue: 0.6, ratingUnit: 'kW', priceKes: 21000, authenticityNote: 'Canadian Solar QR-code traceability' },
 ];
 
-const FUEL_PRICE_KES_PER_LITRE   = 195;   // KE diesel (sample)
-const GRID_TARIFF_KES_PER_KWH    = 28;    // KPLC commercial (sample)
+// 2026-12-06 truth audit: 195 and 28 had no source.
+const FUEL_PRICE_KES_PER_LITRE   = 228;   // EPRA max diesel pump price, Nairobi, 15 Nov-14 Dec 2026: 227.76
+const GRID_TARIFF_KES_PER_KWH    = 29.73; // KPLC 2023 small-commercial top band 20.18 + FCC 3.54 + levies + 16% VAT
 const SOLAR_DAYTIME_HOURS        = 5;     // peak-equivalent sun hours (KE avg)
 const BATTERY_DOD_PCT            = 80;    // safe depth-of-discharge for Li-ion
 const INVERTER_EFFICIENCY        = 0.92;
