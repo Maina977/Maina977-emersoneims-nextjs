@@ -91,7 +91,7 @@ const CORE_FEATURES = [
    * word in a tile sitting beside '10', '100%' and '7+'. A dash until the
    * fetch lands is honest; a word in a number slot is just broken.
    */
-  { icon: '🔍', stat: null, label: 'Controller Alarms', desc: 'Hand-written guides' },
+  { icon: '🔍', stat: null, label: 'OEM Controller Alarms', desc: 'Cited to maker documents' },
   { icon: '⚡', stat: '10', label: 'Controller Brands', desc: 'Wide compatibility' },
   { icon: '🔢', stat: 'J1939', label: 'Engine Codes', desc: 'SPN / FMI decoded' },
   /* "Offline Ready · 100% · No internet required" was removed (2026-10-18):
@@ -212,14 +212,15 @@ function GeneratorOracleShowcaseInner() {
   // are exact counts, so no "+" is appended; a dash shows until they load.
   const liveStats = health.status === 'connected' && health.totals
     ? [
-        { value: `${health.totals.controllerAlarms.toLocaleString('en-US')}`, label: 'Controller alarm guides', color: '#06b6d4' },
-        { value: `${health.totals.j1939Codes.toLocaleString('en-US')}`, label: 'J1939 engine codes', color: '#22c55e' },
+        // Independent audit 2026-12-06 (O2/D1): cited counts only; the hand-written alarm rows are not served as meanings.
+        { value: `${(health.totals.citedControllerAlarms ?? 0).toLocaleString('en-US')}`, label: 'OEM controller alarms (cited)', color: '#06b6d4' },
+        { value: `${(health.totals.citedSpns ?? 0).toLocaleString('en-US')}`, label: 'J1939 SPNs (cited)', color: '#22c55e' },
         { value: `${health.totals.models}`, label: 'Controller models', color: '#f59e0b' },
         { value: `${health.totals.brands}`, label: 'Controller brands', color: '#8b5cf6' },
       ]
     : [
-        { value: '—', label: 'Controller alarm guides', color: '#06b6d4' },
-        { value: '—', label: 'J1939 engine codes', color: '#22c55e' },
+        { value: '—', label: 'OEM controller alarms (cited)', color: '#06b6d4' },
+        { value: '—', label: 'J1939 SPNs (cited)', color: '#22c55e' },
         { value: '—', label: 'Controller models', color: '#f59e0b' },
         { value: '10', label: 'Controller brands', color: '#8b5cf6' },
       ];
@@ -470,7 +471,7 @@ function GeneratorOracleShowcaseInner() {
               <div className="text-xl font-black text-cyan-400">
                 {feature.stat ??
                   (health.status === 'connected' && health.totals
-                    ? `${health.totals.controllerAlarms.toLocaleString('en-US')}`
+                    ? `${(health.totals.citedControllerAlarms ?? 0).toLocaleString('en-US')}`
                     : '—')}
               </div>
               <div className="text-white text-sm font-medium">{feature.label}</div>

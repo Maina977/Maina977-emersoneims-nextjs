@@ -34,6 +34,8 @@ import { locationStatusText, waterCheckStatusText, photoGpsConflictText } from '
 import { waterQualityStatus } from './waterQualityStatus';
 import { costSourcing, costLineText, privateAssumptionRows } from './costSources';
 import { PRICE_STATE, TENDER_RATE_SOURCE, REFERENCE_QUOTATION_TEXT, fmtKES, PRICING_CATEGORY_LABEL } from './projectPricing';
+/** Independent audit 2026-12-06 (A4): the USD lifecycle-cost section is withdrawn (see where it is used). */
+const lifecycleCostSectionShown = (): boolean => false;
 import { governingSummary, last12Months, scoreOutOf100, SCORE_NOT_PROBABILITY } from './governingSummary';
 import { AuditBlockError, VerificationBlockError, runPrePublishAudit, setCustomerDetails, getCustomerDetails, computeCanonicalEconomics } from './reportShared';
 export { AuditBlockError, VerificationBlockError, runPrePublishAudit, setCustomerDetails, computeCanonicalEconomics };
@@ -7473,8 +7475,9 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
           ['Expected Yield', `${integrated.drillSpec.expectedYield_m3hr} m\u00B3/hr`],
           ['Projected Siting Confidence', `${integrated.drillSpec.successProbability_pct}/100 (hypothetical, post-survey, uncalibrated; governing modelled success score: ${successScore(result.probability)})`],
           ['Drilling Method', `${computeCanonicalEconomics(result).drillMethod} (as the cost table; final method selected by the contractor after the survey)`],
-          ['Estimated Drilling Cost', `$${(integrated.drillSpec.estimatedCost_usd ?? 0).toLocaleString()} (indicative; Section 5.1 governs)`],
-          ['Geophysics survey cost (optional; separate from the required survey in Section 5.1)', `$${(integrated.totalCost_usd ?? 0).toLocaleString()}`],
+          // Independent audit 2026-12-06 (A4): unsourced USD figures that bypassed the cost policy (costSources.ts).
+          ['Drilling cost', `${PRICE_STATE.REQUEST} (Section 5.1 governs)`],
+          ['Geophysics survey cost (optional; separate from the required survey in Section 5.1)', PRICE_STATE.REQUEST],
         ],
         headStyles: { fillColor: [16, 163, 74], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
         bodyStyles: { fontSize: 8 },
@@ -8760,7 +8763,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
         ['Total Depth', `${wd.boreholeSpecifications.totalDepth_m}m`, `Includes ${wd.boreholeSpecifications.ratHole_m}m rat hole`],
         ['Pilot Hole', wd.boreholeSpecifications.pilotHole ? 'YES - drill pilot first' : 'Not required', ''],
         ['Est. Drilling Duration', `${wd.boreholeSpecifications.estimatedDrillingDays[0]}-${wd.boreholeSpecifications.estimatedDrillingDays[1]} days`, 'Excludes mobilization'],
-        ['Cost per Meter', `$${wd.boreholeSpecifications.drillingCostPerMeter_usd[0]}-${wd.boreholeSpecifications.drillingCostPerMeter_usd[1]}`, 'Varies by contractor/access'],
+        ['Cost per Meter', PRICE_STATE.REQUEST, 'Sourced rates, where any exist, are in Section 5.1'],
       ],
       headStyles: { fillColor: [13, 17, 23], textColor: 255, fontStyle: 'bold', fontSize: 8 },
       bodyStyles: { fontSize: 8 }, alternateRowStyles: { fillColor: [245, 247, 250] },
@@ -8893,16 +8896,19 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       body: [
         ['Pump Type', pm.type],
         ['Suggested Make/Model', pm.make_model_suggestion],
-        ['Motor Rating', `${pm.motorRating_kW} kW (${pm.motorRating_hp} HP)`],
+        // Independent audit 2026-12-06 (A1): "Motor Rating" was the pump shaft power.
+        ['Pump Shaft Power', pm.shaftPower_kW > 0 ? `${pm.shaftPower_kW} kW` : 'Not sized'],
+        ['Motor (standard size)', pm.motorRating_kW > 0 ? `${pm.motorRating_kW} kW (${pm.motorRating_hp} HP), next IEC size with a 10% margin` : pm.motorSizingBasis],
+        ...(pm.motorInput_kW > 0 ? [['Electrical Input', `about ${pm.motorInput_kW} kW (motor efficiency 80% assumed; nameplate governs)`]] : []),
         ['Design Flow', `${pm.designFlow_m3hr} m3/hr`],
         ['Total Dynamic Head', `${pm.totalDynamicHead_m}m`],
         ['Installation Depth', `${pm.installationDepth_m}m bgl`],
         ['Pump Inlet Depth', `${pm.inletDepth_m}m bgl`],
         ['Power Source', pm.powerSource],
-        ...(pm.solarPanels_kW ? [['Solar Array Size', `${pm.solarPanels_kW} kWp`]] : []),
+        ...(pm.solarPanels_kW ? [['Solar Array Size', `${pm.solarPanels_kW} kWp (1.5 x electrical input, planning ratio)`]] : []),
         ['Riser Pipe', `${pm.riserPipe.material}, ${pm.riserPipe.diameter_mm}mm OD, ${pm.riserPipe.length_m}m`],
-        ['Estimated Cost', `$${pm.estimatedCost_usd[0].toLocaleString()}-$${pm.estimatedCost_usd[1].toLocaleString()}`],
-        ['Pump Efficiency', `${pm.pumpEfficiency_pct}% (from pump curve at operating point)`],
+        ['Pump Cost', `${PRICE_STATE.REQUEST} (Section 5.1)`],
+        ['Pump Efficiency', pm.dutyMet === false ? 'Not given: no catalogue pump meets this duty' : `${pm.pumpEfficiency_pct}% (from pump curve at operating point)`],
       ],
       headStyles: { fillColor: [168, 85, 247], textColor: 255, fontStyle: 'bold', fontSize: 8 },
       bodyStyles: { fontSize: 8 }, alternateRowStyles: { fillColor: [248, 240, 255] },
@@ -8970,7 +8976,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     y = lastY(6);
 
     doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(50, 50, 50);
-    doc.text(`Total core to recover: ${cs.totalCoreLengths_m}m | Estimated cost: $${cs.estimatedCost_usd[0].toLocaleString()}-$${cs.estimatedCost_usd[1].toLocaleString()}`, margin, y); y += 6;
+    doc.text(`Total core to recover: ${cs.totalCoreLengths_m}m | Cost: ${PRICE_STATE.REQUEST}`, margin, y); y += 6;
 
     // Laboratory analyses
     doc.setFontSize(10); doc.setFont('helvetica', 'bold');
@@ -9621,8 +9627,9 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       // Maintenance schedule table
       autoTable(doc, {
         startY: y, margin: { left: margin, right: margin },
-        head: [['Task', 'Frequency', 'Est. Cost (USD)']],
-        body: mp.maintenanceSchedule.map(m => [m.task, m.frequency, `$${m.estimatedCost_usd}`]),
+        // Independent audit 2026-12-06 (A4): the USD cost column was unsourced; tasks and frequencies stay.
+        head: [['Task', 'Frequency']],
+        body: mp.maintenanceSchedule.map(m => [m.task, m.frequency]),
         headStyles: { fillColor: [13, 17, 23], textColor: 255, fontSize: 7 },
         bodyStyles: { fontSize: 7 },
         columnStyles: { 0: { cellWidth: 70 }, 2: { halign: 'right', cellWidth: 25 } },
@@ -9631,7 +9638,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       y = lastY(4);
 
       doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(59, 130, 246);
-      doc.text(`Estimated Annual Monitoring Cost: $${mp.annualMonitoringCost_usd}`, margin, y); y += 6;
+      doc.text(`Monitoring and maintenance cost: ${PRICE_STATE.REQUEST}`, margin, y); y += 6;
 
       // Water quality monitoring
       checkSpace(30);
@@ -9673,7 +9680,10 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
     // ----------------------------------------------------------
     //  v3: LIFECYCLE COST ANALYSIS (20-YEAR NPV)
     // ----------------------------------------------------------
-    if (wd.lifecycleCost) {
+    // Independent audit 2026-12-06 (A4): the 20-year lifecycle cost section was built entirely on unsourced USD
+    // allowances (pump, drilling, monitoring, replacements). Withdrawn: it is no longer rendered. The engine still
+    // computes wd.lifecycleCost; nothing reads it here until those lines have sourced rates (costSources.ts policy).
+    if (lifecycleCostSectionShown() && wd.lifecycleCost) {
       const lc = wd.lifecycleCost;
       addPage();
       doc.setFontSize(14); doc.setFont('helvetica', 'bold'); doc.setTextColor(13, 17, 23);
@@ -9768,7 +9778,7 @@ export async function generatePDFReport(result: AnalysisResult, requestedTier: '
       y = lastY(4);
 
       doc.setFontSize(8); doc.setFont('helvetica', 'bold');
-      doc.text(`Estimated Abandonment Cost: $${ab.estimatedCost_usd[0].toLocaleString()} - $${ab.estimatedCost_usd[1].toLocaleString()}`, margin, y);
+      doc.text(`Abandonment cost: ${PRICE_STATE.REQUEST}`, margin, y);
       y += 8;
     }
   }

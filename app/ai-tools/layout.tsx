@@ -117,7 +117,8 @@ const TOOL_SOFTWARE_SCHEMAS = [
     url: `${SITE}/aquascan-pro-v3`,
     applicationCategory: 'BusinessApplication',
     description:
-      'Free desktop borehole pre-screen for Kenya: likely depth, yield and drilling-cost ranges from NASA POWER, ERA5-Land, ISRIC SoilGrids and mapped water points, with every source named. A survey confirms where to drill.',
+      // Independent audit 2026-12-06 (A5): no cost ranges without field evidence; depth/yield only where records exist.
+      'Free desktop borehole pre-screen for Kenya: recorded depth and yield ranges of nearby drilled boreholes where records exist, climate and soil data from NASA POWER, ERA5-Land and ISRIC SoilGrids, and mapped water points, with every source named. A survey decides where to drill.',
   },
   {
     name: 'Building Suite',

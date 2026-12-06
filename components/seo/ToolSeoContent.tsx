@@ -26,20 +26,28 @@ interface ToolCopy {
 
 const TOOLS: Record<string, ToolCopy> = {
   'aquascan-pro-v3': {
+    /*
+     * Independent audit 2026-12-06 (A5): this promised a "likelihood of success", a planning yield and depth
+     * "as a range" everywhere, "a drilling cost range at July 2026 Kenyan rates" and "works for any site in
+     * Kenya". The tool shows an uncalibrated score (not a probability), withholds cost without field evidence,
+     * and answers depth/yield "Unknown" where fewer than 10 drilled-borehole records lie nearby (e.g. Nairobi,
+     * Kitui). Rewritten to the wording the audit verified (section 3).
+     */
     h2: 'AquaScan Pro — Borehole & Groundwater Survey Intelligence for Kenya and East Africa',
     intro:
-      'AquaScan Pro is a free desktop pre-screen for anyone planning a borehole in Kenya. Add a site photo and coordinates and it combines public climate and soil data (NASA POWER, ERA5-Land, ISRIC SoilGrids), mapped water points (WPDx, OpenStreetMap, UNESCO IHP-WINS field records) and county drilling statistics into a first look at likely depth, yield and cost. It is a planning estimate, not a survey.',
+      'AquaScan Pro is a free desktop pre-screen for anyone planning a borehole in Kenya. Add coordinates and it shows the public climate and soil data for the site (NASA POWER, ERA5-Land, ISRIC SoilGrids), mapped water points (WPDx, OpenStreetMap, UNESCO IHP-WINS field records) and, where drilled-borehole records exist nearby, the recorded depth and yield range. It is a planning aid, not a survey: a survey and a licensed hydrogeologist decide where to drill.',
     capabilities: [
-      'Likelihood of success, a provisional depth and a planning yield, each given as a range with its data source',
+      'Where drilled-borehole records exist (strongest in Turkana, Marsabit, Wajir, Garissa, Isiolo), the recorded depth and yield range of boreholes near you, including how many were dry; "Unknown" where there are too few records',
       'Map and list of recorded boreholes and springs within 50 km, with names, depths and distances where the records have them',
-      'Rainfall and recharge estimate, the water-quality risks to test for (against WHO guideline values) and a drilling cost range at July 2026 Kenyan rates',
-      'Checklists for the next steps: the geophysical survey, the hydrogeologist’s report and the Water Resources Authority permit',
+      'Analyses your borehole’s pumping-test readings with the standard methods (Cooper-Jacob, Theis, Hantush; Kruseman & de Ridder 1994)',
+      'Water-quality screening against WHO guideline values, with measured and modelled values labelled',
+      'Checklists for the next steps: the geophysical survey, the hydrogeologist’s report, the Water Resources Authority permit and fee steps, and site checks for overhead power lines and contamination sources',
     ],
     coverage:
-      'Works for any site in Kenya. Depth checks against real drilled boreholes are strongest in the northern counties (Turkana, Wajir, Garissa, Isiolo, Marsabit), where field records exist. It never replaces the statutory hydrogeological survey and a licensed hydrogeologist’s sign-off.',
+      'Climate, soil and water-point data are shown for any site in Kenya. Recorded depth and yield ranges exist only where drilled-borehole records do, mainly in Turkana, Marsabit, Wajir, Garissa and Isiolo; elsewhere (for example Nairobi or Kitui) the tool says "Unknown". Drilling costs need a quotation for the site. It never replaces the statutory hydrogeological survey and a licensed hydrogeologist’s sign-off.',
     faqs: [
       { q: 'How much does a borehole survey cost in Kenya?', a: 'The cost of a hydrogeological survey depends on site access and terrain, how many ERT lines the site needs, travel to the site and the reporting the Water Resources Authority requires. Request a quotation for your site. AquaScan Pro produces the desktop pre-feasibility stage first, so the survey is spent on a site that already screens well.' },
-      { q: 'Can AquaScan Pro tell me exactly where and how deep to drill?', a: 'No desktop tool can — and any that claims to should worry you. AquaScan Pro gives a provisional investigation depth and target evidence, then requires field ERT/VES, a licensed hydrogeologist and WRA authorisation before any drilling instruction is issued.' },
+      { q: 'Can AquaScan Pro tell me exactly where and how deep to drill?', a: 'No desktop tool can — and any that claims to should worry you. AquaScan Pro shows the recorded depths of drilled boreholes near the site where such records exist, then requires field ERT/VES, a licensed hydrogeologist and WRA authorisation before any drilling instruction is issued.' },
       { q: 'What data does the report use?', a: 'NASA POWER and ERA5-Land climate data, ISRIC SoilGrids, SRTM terrain, mapped water points and compiled county drilling records. Every value carries its source and estimates are marked "(est.)". The full methodology is public at /aquascan-pro-v3/methodology.' },
     ],
   },
@@ -168,7 +176,8 @@ const TOOLS: Record<string, ToolCopy> = {
       'A suite of free engineering tools built for the Kenyan and East African market: AquaScan Pro for boreholes and groundwater, Generator Oracle for diagnostics, SolarGenius Pro for solar design, BuildingPro for construction services, plus calculators, diagnostics and maintenance planners.',
     capabilities: [
       'AquaScan Pro — desktop borehole pre-feasibility with audited, verifiable reports',
-      'Generator Oracle — brand-specific generator fault diagnosis and maintenance guidance',
+      // Independent audit 2026-12-06 (O4): "brand-specific" overstated it; the live surfaces are below.
+      'Generator Oracle — guided generator fault diagnosis with safety STOP checks first, and a cited J1939 engine-code lookup',
       'SolarGenius Pro — solar PV design, sizing and payback for homes to industry',
       'Engineering calculators, equipment diagnostics and maintenance planning — all free',
     ],
@@ -180,9 +189,10 @@ const TOOLS: Record<string, ToolCopy> = {
     ],
   },
   'generator-parts': {
-    h2: 'Generator Spare Parts Kenya — 2000+ Genuine Parts, M-Pesa Checkout, Countrywide Delivery',
+    // 2026-12-06 (audit O3, same claim): online M-Pesa checkout is not active (the parts page says so); orders are quoted.
+    h2: 'Generator Spare Parts Kenya — 2000+ Genuine Parts, Ordered Against a Quotation, Countrywide Delivery',
     intro:
-      'Buy genuine generator spare parts online in Kenya: filters, AVRs, controllers, sensors, gaskets, starters, alternators and consumables for Cummins, Perkins, CAT, FG Wilson, Lister Petter and more — with M-Pesa payment and delivery to all 47 counties.',
+      'Order genuine generator spare parts in Kenya: filters, AVRs, controllers, sensors, gaskets, starters, alternators and consumables for Cummins, Perkins, CAT, FG Wilson, Lister Petter and more — confirmed by phone, WhatsApp or email against a written quotation, with delivery to all 47 counties.',
     capabilities: [
       'Oil, fuel, air and water filters cross-referenced by engine model',
       'AVRs, controllers (DeepSea, ComAp, PowerWizard), sensors and solenoids',

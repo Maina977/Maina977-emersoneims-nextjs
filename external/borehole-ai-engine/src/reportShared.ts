@@ -116,13 +116,15 @@ export function computeCanonicalEconomics(result: AnalysisResult) {
   const pumpHead = _wdPump?.totalDynamicHead_m != null
     ? Math.round(_wdPump.totalDynamicHead_m)
     : Math.round(depthVal * 0.5 + 10);
-  const pumpKW = _wdPump?.motorRating_kW != null
+  // 2026-12-06 (audit A1/A2): motorRating_kW is now the IEC motor size, and 0 when not sized (hand pump, or no
+  // catalogue pump meets the duty); then the rough planning estimate below is used, never 0 kW.
+  const pumpKW = Number(_wdPump?.motorRating_kW) > 0
     ? _wdPump.motorRating_kW
     : Math.max(0.37, Math.round((yieldVal * pumpHead * 9.81 / 3600 / 0.55) * 100) / 100);
   // Submersible pump + motor + controller, scaled with motor size (2026-10-25
   // audit: a 1.9 kW and a 4.3 kW pump were both $3,500).
   const pumpCost = Math.round((900 + 600 * pumpKW) / 50) * 50;
-  const pumpNote = _wdPump?.make_model_suggestion
+  const pumpNote = _wdPump?.make_model_suggestion && _wdPump?.dutyMet !== false
     ? `${_wdPump.make_model_suggestion} — ~${pumpKW.toFixed(2)} kW, ${pumpHead}m TDH. Budgetary placeholder only; final pump model, duty point and motor rating are selected after the constant-rate pump test confirms sustainable yield, dynamic water level and TDH.`
     : `${yieldVal > 5 ? 'Submersible (high capacity)' : 'Submersible (standard)'}, ~${pumpKW.toFixed(2)} kW, ${pumpHead}m head`;
   const installCost = Math.round(pumpCost * 0.6);

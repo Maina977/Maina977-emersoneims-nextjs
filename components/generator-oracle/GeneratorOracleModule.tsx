@@ -1526,10 +1526,12 @@ export default function GeneratorOracleModule() {
                         variant="glow"
                       >
                         <div className="flex flex-col items-center text-center gap-4 py-6">
+                          {/* Independent audit 2026-12-06 (O3): said "live stock, M-Pesa checkout". The parts page
+                              states checkout is not active on the website and M-Pesa is parked; stock is not live. */}
                           <p className="text-slate-300 max-w-xl">
-                            The Generator Oracle parts lookup now opens directly in our
-                            full Spare Parts catalog — with live stock, M-Pesa checkout,
-                            cross-references and OEM part numbers.
+                            Browse the Spare Parts catalogue by engine, with the maker&apos;s part
+                            numbers. Order by phone or WhatsApp against a written quotation: we confirm
+                            price and availability before you pay. Online checkout is not active.
                           </p>
                           <div className="flex flex-col sm:flex-row gap-3">
                             <a

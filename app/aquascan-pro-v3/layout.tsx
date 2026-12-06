@@ -26,7 +26,10 @@ export const metadata: Metadata = {
     // make the answer credible.
     // "GLDAS" removed 2026-10-19: the module of that name fetches ERA5-Land and
     // NASA POWER data. Name the sources the tool really uses.
-    'Check any site in Kenya before you drill, free. A first look at likely depth, yield and drilling cost from NASA POWER, ERA5-Land, soil and water-point data — then a survey confirms it.',
+    // Independent audit 2026-12-06 (A5): it promised depth, yield and drilling COST for "any site". Cost is
+    // withheld without field evidence (quotation), and depth/yield are "Unknown" where drilled-borehole
+    // records are too few (e.g. Nairobi, Kitui). Now says what the tool shows.
+    'Free borehole pre-screen for Kenya: recorded depth and yield ranges of nearby drilled boreholes where records exist, plus climate, soil and water-point data — then a survey decides where to drill.',
   keywords: [
     'borehole analysis Kenya',
     'borehole intelligence',
@@ -36,7 +39,6 @@ export const metadata: Metadata = {
     'NASA POWER water',
     'AquaScan Pro',
     'EmersonEIMS borehole',
-    'pump sizing Kenya',
   ],
   /*
    * NO canonical here — layout metadata is INHERITED by every child page, so
@@ -48,7 +50,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'AquaScan Pro — Borehole & Water Intelligence',
     description:
-      'A free desktop pre-screen for a borehole site in Kenya: likely depth, yield and cost ranges, each with its data source. A survey confirms where to drill.',
+      'A free desktop pre-screen for a borehole site in Kenya: recorded depth and yield ranges of nearby drilled boreholes where records exist, each with its data source. A survey decides where to drill.',
     url: URL,
     type: 'website',
     siteName: 'EmersonEIMS',
@@ -58,7 +60,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'AquaScan Pro — Borehole & Water Intelligence',
-    description: 'Free borehole pre-screen for Kenya: depth, yield and cost ranges from public data.',
+    description: 'Free borehole pre-screen for Kenya: recorded depth and yield ranges where drilled-borehole records exist, from public data.',
     images: [`${SITE}/og-image.jpg`],
     site: '@EmersonEIMS',
   },
@@ -72,7 +74,7 @@ export default function AquaScanProV3Layout({ children }: { children: ReactNode 
       <FlagshipProductSchema
         name="AquaScan Pro"
         url={URL}
-        description="Free desktop borehole pre-screen for Kenya: likely depth, yield and drilling-cost ranges from NASA POWER, ERA5-Land, ISRIC SoilGrids and mapped water points, with the water-quality risks to test for."
+        description="Free desktop borehole pre-screen for Kenya: recorded depth and yield ranges of nearby drilled boreholes where records exist, climate and soil data from NASA POWER, ERA5-Land and ISRIC SoilGrids, mapped water points, and water-quality screening against WHO guideline values."
         category="Borehole Intelligence"
         applicationCategory="EngineeringApplication"
         keywords={['Borehole Analysis', 'Hydrogeology', 'Borehole Depth', 'Water Quality', 'NASA POWER']}

@@ -758,11 +758,13 @@ export const B2B_PROFILES = {
     eyebrow: 'Generator Oracle • Free Fault-Code Tool',
     headline: 'Generator fault diagnosis — with EmersonEIMS engineers behind every answer.',
     subtitle:
-      'Look up the alarm or engine code, follow the checks, and escalate to EmersonEIMS for on-site repair. The guidance is written by our engineers; it is rule-based, not generative AI.',
+      'Follow a guided symptom diagnosis with safety STOP checks first, look up J1939 engine codes with the source cited, and escalate to EmersonEIMS for on-site repair. The guidance is written by our engineers; it is rule-based, not generative AI.',
     whoFor: ['Facility managers', 'Hospitals & critical sites', 'Banks & ATM networks', 'Telecom & data centres', 'Manufacturing', 'Hotels & service buildings'],
     pso: [
-      { problem: 'Generator down and you do not know what the alarm means.', solution: 'Oracle explains the alarm and the likely causes; our engineers come out when it needs hands-on work.', outcome: 'Faster restoration, fewer wrong parts.' },
-      { problem: 'Engineers waste hours guessing fault codes.', solution: 'Structured fault-code path with brand-specific guidance.', outcome: 'Faster diagnosis, fewer parts swapped on guess.' },
+      // Independent audit 2026-12-06 (O4): said Oracle "explains the alarm and the likely causes" and gives "brand-specific guidance".
+      // The lookup serves cited J1939 SPN/FMI meanings and a handful of OEM-published alarms, and deliberately no causes.
+      { problem: 'Generator down and you do not know what the alarm means.', solution: 'Oracle walks you through the symptoms with safety STOP checks first, and gives J1939 engine-code meanings with the public source cited; our engineers come out when it needs hands-on work.', outcome: 'Faster restoration, fewer wrong parts.' },
+      { problem: 'Engineers waste hours guessing fault codes.', solution: 'A guided, rule-based symptom diagnosis and a cited J1939 code lookup that says plainly when a code is not covered; then escalation to our engineers.', outcome: 'Faster diagnosis, fewer parts swapped on guess.' },
       { problem: 'Recurring trips never properly closed out.', solution: 'Our engineers find the root cause on site and explain what they found.', outcome: 'Fault closed out, not reset and forgotten.' },
     ],
     trust: ['ISO 9001 & KEBS registered', 'Registered engineers', 'Under 4 h response in the Nairobi metro', '2-yr warranty on generators sold, 6 months on service'],
@@ -981,10 +983,11 @@ export const B2B_PROFILES = {
     eyebrow: 'Fault Library • Diagnostics',
     headline: 'Generator fault library — with EmersonEIMS engineers behind it.',
     subtitle:
-      'Searchable controller alarms and J1939 engine codes with likely causes and checks — and registered engineers to call when the fault needs hands-on work.',
+      // Independent audit 2026-12-06 (O4): this library holds a few dozen written guides to common codes, not every brand's alarms.
+      'Written guides to common generator engine and controller codes, with what to check first — and registered engineers to call when the fault needs hands-on work.',
     whoFor: ['Facility managers', 'Site engineers', 'Hospitals & critical sites', 'Banks & ATM networks', 'Telecom & data centres', 'Manufacturing'],
     pso: [
-      { problem: 'Fault code on screen, no time to read the manual.', solution: 'Quick-search fault library with brand-specific causes.', outcome: 'Faster diagnosis, fewer wrong parts.' },
+      { problem: 'Fault code on screen, no time to read the manual.', solution: 'Quick-search guides to common codes, with what to check first; the OEM manual stays the authority.', outcome: 'Faster diagnosis, fewer wrong parts.' },
       { problem: 'Recurring faults reset and forgotten.', solution: 'Library + engineer-led root-cause investigation.', outcome: 'Faults closed out, not papered over.' },
       { problem: 'Suppliers slow to respond when it matters.', solution: 'EmersonEIMS engineers: under 4 hours in the Nairobi metro; elsewhere by mobile workshop.', outcome: 'A clear response time you can plan around.' },
     ],
