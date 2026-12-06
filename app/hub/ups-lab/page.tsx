@@ -17,7 +17,7 @@ export const metadata = {
    */
   title: 'UPS Live Lab',
   description:
-    'Interactive UPS engineering cockpit. Pick a UPS, add real-world loads (servers, computers, fridges, motors), and watch input vs output, headroom, runtime and alarms update live.',
+    'Interactive UPS engineering cockpit. Enter your UPS from its data sheet or pick an example class, add loads (servers, computers, fridges, motors), and see input vs output, headroom, runtime and alarms recomputed.',
 };
 
 export default function UpsLabPage() {
@@ -25,7 +25,7 @@ export default function UpsLabPage() {
     <HubShell
       active="/hub/ups-lab"
       title="UPS Live Lab"
-      caption="Add UPS units and loads. The cockpit shows live input vs output, headroom, runtime, mismatch, overload and alarms in real time — same engineering family as the Smart Sizing simulator."
+      caption="Enter your UPS (VA and W from its data sheet) or pick example classes, then add loads. The cockpit simulates input vs output, headroom, runtime, mismatch, overload and alarms from your choices — nothing is measured."
     >
       <UpsLabClient />
       {/* Server-rendered guide (2026-12-06): what the Lab checks, its method and limits. */}

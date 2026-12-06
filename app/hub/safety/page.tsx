@@ -16,7 +16,7 @@ export const metadata = {
    */
   title: 'Safety & Fire Prevention',
   description:
-    'Battery-room safety: thermal-runaway risk by chemistry, ventilation calculation, clearance, smoke alarms, fire separation and the fire-class extinguisher matrix.',
+    'Battery-room safety screening: thermal-runaway risk by chemistry, ventilation estimate, clearance, smoke alarms, fire separation and the EN 2 fire classes with extinguisher guidance.',
 };
 
 export default function SafetyPage() {
@@ -24,7 +24,7 @@ export default function SafetyPage() {
     <HubShell
       active="/hub/safety"
       title="Safety & Fire Prevention"
-      caption="Score the battery room before commissioning. Pick chemistry and dimensions; the page returns a 0–100 fire-safety compliance score, the chemistry profile and the extinguisher matrix."
+      caption="Screen the battery room before commissioning. Pick chemistry and dimensions; the page returns a 0–100 screening score (not a compliance certificate), the chemistry profile and the fire classes."
     >
       <SafetyClient />
     </HubShell>
