@@ -225,12 +225,16 @@ function AccessibilityWidgetInner() {
         }
       `}</style>
 
-      {/* Floating Accessibility Button - ALWAYS VISIBLE - Positioned ABOVE stats counter */}
+      {/* Floating Accessibility Button - ALWAYS VISIBLE.
+          2026-12-06: icon-only in the bottom-left corner on every route. At 6rem up with its text label
+          (282 px wide on desktop) it sat on top of the first call-to-action of pages whose hero ends low in
+          the viewport: measured over "Call 0768 860 665" on /service-network (1366 px) and "Book your
+          rental" on /generators/rental (390 px). aria-label and title keep it fully described. */}
       <button
         id="accessibility-settings"
         onClick={() => setIsOpen(true)}
-        style={floatAboveConsentBar(compact ? '0.5rem' : '6rem')}
-        className={(compact ? 'fixed left-2 scale-75 origin-bottom-left opacity-90 ' : 'fixed left-4 ') + "z-[9999] bg-gradient-to-r from-blue-600 via-blue-700 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-2xl shadow-2xl shadow-blue-600/50 flex items-center gap-2 sm:gap-3 p-3 sm:px-5 sm:py-4 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-400 focus:ring-offset-2 group border-2 border-white/20"}
+        style={floatAboveConsentBar(compact ? '0.5rem' : '0.75rem')}
+        className={(compact ? 'fixed left-2 scale-75 origin-bottom-left opacity-90 ' : 'fixed left-3 ') + "z-[9999] bg-gradient-to-r from-blue-600 via-blue-700 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-2xl shadow-2xl shadow-blue-600/50 flex items-center gap-2 p-3 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-400 focus:ring-offset-2 group border-2 border-white/20"}
         aria-label="Open accessibility settings"
         title="♿ Accessibility Options - Click here for visually impaired support: high contrast, large text, line spacing, large cursor and link highlighting"
        
@@ -249,7 +253,7 @@ function AccessibilityWidgetInner() {
             button doesn't eat a third of the screen width (mobile UX audit
             2026-07-10: 282x76px button + cookie banner covered 54% of a
             390px viewport). aria-label keeps it screen-reader complete. */}
-        <div className={compact ? 'hidden' : 'hidden sm:flex flex-col items-start'}>
+        <div className="hidden">
           <span className="font-bold text-base whitespace-nowrap">
             Accessibility
           </span>
@@ -269,7 +273,8 @@ function AccessibilityWidgetInner() {
         )}
       </button>
 
-      {/* Accessibility Panel */}        {isOpen && (
+      {/* Accessibility Panel */}
+        {isOpen && (
           <>
             {/* Backdrop */}
             <div
@@ -457,7 +462,8 @@ function AccessibilityWidgetInner() {
               </div>
             </div>
           </>
-        )}    </>
+        )}
+    </>
   );
 }
 
