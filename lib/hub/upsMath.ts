@@ -1,5 +1,5 @@
 /**
- * UPS arithmetic shared by the Hub's UPS Live Lab and the Solar & UPS page
+ * UPS arithmetic shared by the Hub's UPS Lab and the Solar & UPS page
  * (audit 2026-11-26), so both show the same runtime for the same battery and
  * load.
  *

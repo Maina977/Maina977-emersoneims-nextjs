@@ -21,6 +21,15 @@ import EngineeringCalculators from '@/components/hub/EngineeringCalculators';
  * topology behaves.
  */
 
+/*
+ * Review of the hub fix (2026-12-06): the example gauges and bars carried colour bands (PR 65/75/80 %,
+ * isolation 5/10 MΩ, UPS efficiency 88/92/94 %, DC bus, autonomy, SoC, load, battery age, roof,
+ * loading ratio, self-consumption) with no source. They are removed, so those readings show
+ * neutral. The one sourced limit kept is the PV array insulation minimum of 1 MΩ (IEC 62446-1):
+ * below it the gauge shows a fault, at or above it OK.
+ */
+const ISOLATION_THRESHOLDS = { danger: 0.99, success: 1 } as const;
+
 type Tab = 'calc' | 'solar' | 'ups';
 
 const TAB_LABEL: Record<Tab, string> = { calc: 'Calculators', solar: 'Solar PV example', ups: 'UPS example' };
@@ -88,8 +97,8 @@ function SolarSection() {
       <ExampleNote what="A 120 kWp commercial array on one example day: how a monitoring dashboard should read, not your site. Use the Calculators tab for your own figures." />
       <div className="grid gap-3 md:grid-cols-4">
         <KPICard label="Array size (example)" value={arrayKwp} unit="kWp" />
-        <KPICard label="Generation, example day" value={dailyKwh} unit="kWh" thresholds={{ danger: 200, warning: 350, success: 500 }} />
-        <KPICard label="Performance ratio (example)" value={performanceRatio*100} unit="%" decimals={1} thresholds={{ danger: 65, warning: 75, success: 80 }} />
+        <KPICard label="Generation, example day" value={dailyKwh} unit="kWh" />
+        <KPICard label="Performance ratio (example)" value={performanceRatio*100} unit="%" decimals={1} />
         <KPICard label="Avoided CO₂, example day" value={dailyKwh * co2KgPerKwh / 1000} unit="t" decimals={2} caption={`Grid factor ${co2KgPerKwh} kg/kWh (Kenya grid, Climate Watch / KPLC 2023)`} />
       </div>
 
@@ -116,19 +125,19 @@ function SolarSection() {
           <SectionHeading eyebrow="String 1" title="String health" />
           <SampleBadge />
           <Gauge label="Isolation" value={12} min={0} max={20} unit="MΩ" decimals={1}
-            thresholds={{ danger: 1, warning: 5, success: 10 }} />
+            thresholds={ISOLATION_THRESHOLDS} />
         </Card>
         <Card>
           <SectionHeading eyebrow="String 2" title="String health" />
           <SampleBadge />
           <Gauge label="Isolation" value={0.62} min={0} max={20} unit="MΩ" decimals={2}
-            thresholds={{ danger: 1, warning: 5, success: 10 }} />
+            thresholds={ISOLATION_THRESHOLDS} />
         </Card>
         <Card>
           <SectionHeading eyebrow="Inverter" title="DC bus" />
           <SampleBadge />
           <Gauge label="DC voltage" value={538} min={400} max={600} unit="V DC" decimals={0}
-            thresholds={{ danger: 460, warning: 500, success: 530 }} />
+            />
         </Card>
       </div>
 
@@ -138,10 +147,10 @@ function SolarSection() {
           <SampleBadge />
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          <StatusBar label="Roof utilisation"       value={680} max={900} unit="m²" thresholds={{ success: 600, warning: 300, danger: 100 }} />
-          <StatusBar label="Inverter loading ratio" value={1.18} max={1.4} unit=""  thresholds={{ success: 1.1, warning: 1.25, danger: 1.35 }} />
-          <StatusBar label="Battery autonomy"       value={6}  max={12} unit="h"   thresholds={{ danger: 2, warning: 4, success: 8 }} />
-          <StatusBar label="Self-consumption"       value={72} max={100} unit="%"  thresholds={{ danger: 30, warning: 50, success: 70 }} />
+          <StatusBar label="Roof utilisation"       value={680} max={900} unit="m²" />
+          <StatusBar label="Inverter loading ratio" value={1.18} max={1.4} unit=""  />
+          <StatusBar label="Battery autonomy"       value={6}  max={12} unit="h"   />
+          <StatusBar label="Self-consumption"       value={72} max={100} unit="%"  />
         </div>
         <p className="mt-3 text-xs text-ink-muted">
           Solar values on this tab are a sample site, not a measurement.{' '}
@@ -162,20 +171,20 @@ function UpsSection() {
   const efficiency = 95.2;
   const batteryKwh = 1.4;
   const loadKw = loadKva * 0.9;
-  // Same runtime rule as the UPS Live Lab (audit 2026-11-26: a fixed 14 min
+  // Same runtime rule as the UPS Lab (audit 2026-11-26: a fixed 14 min
   // was shown for a 1.4 kWh battery that gives about 19.5 min at this load).
   const runtimeMin = upsRuntimeMinutes(batteryKwh * 1000, loadKw * 1000, efficiency / 100, UPS_RUNTIME_DOD);
 
   return (
     <>
-      <ExampleNote what="A 10 kVA online UPS on one example day. Use the runtime calculator on the Calculators tab, or the UPS Live Lab, for your own unit." />
+      <ExampleNote what="A 10 kVA online UPS on one example day. Use the runtime calculator on the Calculators tab, or the UPS Lab, for your own unit." />
       <div className="grid gap-3 md:grid-cols-4">
         <KPICard label="UPS rating (example)" value={ratedKva} unit="kVA" />
         <KPICard label="Load (example)" value={loadKva} unit="kVA" decimals={1} />
         <KPICard label="Load percentage"   value={loadPct}                  unit="%"   decimals={1}
-          thresholds={{ warning: 70, danger: 90, invert: true }} />
+          />
         <KPICard label="Efficiency (example)" value={efficiency}               unit="%"   decimals={1}
-          thresholds={{ danger: 88, warning: 92, success: 94 }} />
+          />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -199,11 +208,11 @@ function UpsSection() {
           <SampleBadge />
           <div className="space-y-4">
             <Gauge label="State of charge" value={84} min={0} max={100} unit="%" decimals={0}
-              thresholds={{ danger: 20, warning: 40, success: 80 }} />
+              />
             <StatusBar label="Autonomy at the example load" value={Math.round(runtimeMin)} max={30} unit="min"
-              thresholds={{ danger: 5, warning: 10, success: 15 }} />
+              />
             <StatusBar label="Battery age" value={2.8} max={5} unit="years"
-              thresholds={{ warning: 3, danger: 4.5, invert: true }} />
+              />
           </div>
         </Card>
       </div>
@@ -234,7 +243,7 @@ function UpsSection() {
         />
         <p className="mt-2 text-xs text-ink-muted">
           For a fully driveable schematic — add UPS units, change loads, drop the mains —
-          open the <Link href="/hub/ups-lab" className="text-ink-link">UPS Live Lab</Link>.
+          open the <Link href="/hub/ups-lab" className="text-ink-link">UPS Lab</Link>.
         </p>
       </Card>
 

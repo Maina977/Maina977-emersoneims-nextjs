@@ -15,7 +15,9 @@ export const metadata = {
    * template supplies ' | EmersonEIMS Kenya' instead, which at least
    * names the company. Visible Hub branding on the page is untouched.
    */
-  title: 'UPS Live Lab',
+  // 2026-12-06 (audit M7, review of the hub fix): "Live" dropped from the name. The lab calculates
+  // from the user's inputs; nothing is a live reading, so "UPS Live Lab" misdescribed it.
+  title: 'UPS Lab',
   description:
     'Interactive UPS engineering cockpit. Enter your UPS from its data sheet or pick an example class, add loads (servers, computers, fridges, motors), and see input vs output, headroom, runtime and alarms recomputed.',
 };
@@ -24,7 +26,7 @@ export default function UpsLabPage() {
   return (
     <HubShell
       active="/hub/ups-lab"
-      title="UPS Live Lab"
+      title="UPS Lab"
       caption="Enter your UPS (VA and W from its data sheet) or pick example classes, then add loads. The cockpit simulates input vs output, headroom, runtime, mismatch, overload and alarms from your choices — nothing is measured."
     >
       <UpsLabClient />

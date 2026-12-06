@@ -107,7 +107,7 @@ export function HubFeatureBlock() {
                   href="/hub/ups-lab"
                   className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:border-amber-400/40 hover:bg-white/10"
                 >
-                  UPS Live Lab
+                  UPS Lab
                 </Link>
               </div>
 
