@@ -3,8 +3,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Card, SectionHeading } from '@/components/hub/HubShell';
-import { NumField, TextField, Readout, MethodList } from '@/components/hub/HubForm';
-import { sizeDcBatteryCable, DEVICE_MARGIN, DEFAULT_INVERTER_EFFICIENCY } from '@/lib/hub/dcCable';
+import { NumField, TextField, SelectField, Readout, MethodList } from '@/components/hub/HubForm';
+import { sizeDcBatteryCable, DEVICE_MARGIN, DEFAULT_INVERTER_EFFICIENCY, CUTOFF_V, ARRANGEMENT_LABEL, type CableArrangement } from '@/lib/hub/dcCable';
 import { batteryBank, inverterSizing, batteryRuntime, hybridFuelSaving } from '@/lib/hub/calculators';
 import { DIESEL_CO2_KG_PER_L, PERFORMANCE_RATIO } from '@/lib/solar/sizing';
 import { parseNumber, show, kes } from '@/lib/hub/num';
@@ -36,36 +36,64 @@ function useRaw(initial: Raw) {
 
 /* ───────────────────────── DC battery cable ───────────────────────── */
 
-export interface DcCablePreset { inverterKw: string; batteryV: string; inverters: string; oneWayM?: string }
+export type DcBatteryType = 'lfp' | 'lead-acid' | 'other';
+export interface DcCablePreset { inverterKw: string; batteryType: DcBatteryType; inverters: string; oneWayM?: string }
+
+const BATTERY_TYPE_OPTIONS = [
+  ['lfp', 'LiFePO₄, 48 V class'],
+  ['lead-acid', 'Lead-acid, 48 V (24 cells)'],
+  ['other', 'Other: enter the cut-off voltage'],
+] as const;
 
 export function DcCableCalculator({ preset, title = 'Battery-to-inverter cable and fuse' }: { preset?: DcCablePreset; title?: string }) {
-  const { raw, field } = useRaw({
-    inverterKw: preset?.inverterKw ?? '5', batteryV: preset?.batteryV ?? '48', inverters: preset?.inverters ?? '1',
+  const type0: DcBatteryType = preset?.batteryType ?? 'lfp';
+  const { raw, setRaw, field } = useRaw({
+    inverterKw: preset?.inverterKw ?? '5', batteryType: type0, batteryV: type0 === 'other' ? '' : String(CUTOFF_V[type0].v48),
+    inverters: preset?.inverters ?? '1', pairs: '', arrangement: 'bunched',
     eff: String(DEFAULT_INVERTER_EFFICIENCY * 100), oneWayM: preset?.oneWayM ?? '3', drop: '1', surgeKw: '', ambient: '',
   });
+  const batteryType = raw.batteryType as DcBatteryType;
+  const arrangement = raw.arrangement as CableArrangement;
   const r = sizeDcBatteryCable({
     inverterKw: n(raw, 'inverterKw') ?? NaN, batteryV: n(raw, 'batteryV') ?? NaN, efficiency: pct(raw, 'eff'),
     oneWayM: n(raw, 'oneWayM') ?? NaN, maxDropPct: n(raw, 'drop') ?? NaN, surgeKw: n(raw, 'surgeKw') ?? undefined,
     inverters: n(raw, 'inverters') ?? NaN, ambientC: n(raw, 'ambient') ?? undefined,
+    circuits: n(raw, 'pairs') ?? undefined, arrangement,
   });
   return (
     <Card>
-      <SectionHeading eyebrow="DC cable" title={title} caption="Per inverter, each with its own cable pair to the battery. Use the inverter’s low-voltage cut-off as the battery voltage for the worst case; the nominal voltage gives a smaller, less safe answer." />
+      <SectionHeading eyebrow="DC cable" title={title} caption="Per inverter, each with its own cable pair to the battery. The current is worked out at the battery’s low-voltage cut-off (the worst case); the nominal voltage gives a smaller, less safe answer." />
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {field('inverterKw', 'Inverter continuous output', 'kW')}
-        {field('batteryV', 'Battery voltage', 'V', 'cut-off or nominal')}
+        <SelectField
+          label="Battery"
+          value={batteryType}
+          options={BATTERY_TYPE_OPTIONS}
+          onChange={(t) => setRaw((p) => ({ ...p, batteryType: t, batteryV: t === 'other' ? p.batteryV : String(CUTOFF_V[t].v48) }))}
+        />
+        {field('batteryV', 'Battery voltage at cut-off', 'V', 'inverter’s low-voltage cut-off')}
         {field('inverters', 'Number of inverters')}
+        {field('pairs', 'Cable pairs run together', '', `= inverters (${raw.inverters || '1'})`)}
+        <SelectField
+          label="How they run"
+          value={arrangement}
+          options={[['bunched', ARRANGEMENT_LABEL.bunched], ['wall', ARRANGEMENT_LABEL.wall]]}
+          onChange={(a) => setRaw((p) => ({ ...p, arrangement: a }))}
+        />
         {field('eff', 'Inverter efficiency', '%', 'data sheet')}
         {field('oneWayM', 'Cable length, one way', 'm')}
         {field('drop', 'Voltage-drop limit', '%')}
         {field('surgeKw', 'Inverter surge', 'kW', 'data sheet')}
         {field('ambient', 'Ambient temperature', '°C', '40 assumed')}
       </div>
+      <p className="mt-2 text-xs text-ink-muted">
+        {batteryType === 'other' ? 'Enter the battery voltage at your inverter’s low-voltage cut-off.' : `Pre-filled cut-off: ${CUTOFF_V[batteryType].text}.`}
+      </p>
       {r.ok ? (
         <div className="mt-3 grid gap-2 sm:grid-cols-4">
           <Readout label="Design current" value={show(r.designA, 1, 'A')} note={r.totalDesignA !== r.designA ? `${show(r.totalDesignA, 0, 'A')} all inverters` : undefined} />
-          <Readout label="Fuse / breaker" value={show(r.deviceA, 0, 'A')} note={`next rating ≥ ${DEVICE_MARGIN} × design current`} />
-          <Readout label="Copper cable" value={`${r.runs && r.runs > 1 ? `${r.runs} × ` : ''}${show(r.mm2, 0, 'mm²')}`} note={`per pole · ${show(r.dropPct, 2, '%')} drop`} />
+          <Readout label="Fuse / breaker" value={show(r.deviceA, 0, 'A')} note={`next rating ≥ ${DEVICE_MARGIN} × design current (design margin)`} />
+          <Readout label="Copper cable" value={`${r.runs && r.runs > 1 ? `${r.runs} × ` : ''}${show(r.mm2, 0, 'mm²')}`} note={`per pole · Cg ${show(r.cg, 2)} for ${r.groupedCircuits} pair${r.groupedCircuits === 1 ? '' : 's'} · ${show(r.dropPct, 2, '%')} drop`} />
           <Readout label="Surge current" value={r.surgeA === null ? '—' : show(r.surgeA, 0, 'A')} note="choose a device that rides through it" />
         </div>
       ) : <Errors errors={r.errors} />}
