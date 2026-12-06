@@ -1,0 +1,337 @@
+/*
+ * Server-rendered guides for the Solar & UPS hub (2026-12-06): /hub, /hub/ups-lab and /hub/solar-ups.
+ *
+ * Facts from components/hub/UpsLabClient.tsx (compute(), UPS_LIMITS_NOTE), lib/hub/upsMath.ts,
+ * components/hub/SolarUpsClient.tsx and, for the /hub tool list, a reading of every
+ * components/hub/*Client.tsx. The /hub list names only the sub-tools that take your inputs and
+ * compute from them (or, for Learning Mode and the Documentation Pack, do what they say). Tools that
+ * show sample data only, cannot take input yet, or have open logic faults are left out of this list
+ * (they stay in the hub's own navigation, unchanged): quote-audit, library, diagnostics,
+ * product-intelligence, verifier, installation, maintenance, abuse.
+ */
+import { SalesCta } from '@/components/generators/sales/SalesShared';
+import { UPS_RUNTIME_DOD } from '@/lib/hub/upsMath';
+import { GRID_CO2_KG_PER_KWH } from '@/lib/solar/sizing';
+import { GuideCards, GuideFaqs, GuideLinks, GuideList, GuideSection, GuideSteps, type GuideFaq } from './GuideBlocks';
+
+const pct = (x: number) => `${Math.round(x * 100)} %`;
+
+/** Owner-confirmed repair policy (2026-12-06). No number of days is promised. */
+const REPAIR_POLICY = 'We confirm the repair cost and turnaround time with you before work starts.';
+
+const UPS_SERVICE_LINKS = [
+  { href: '/services/ups-systems', label: 'UPS systems', text: 'Sizing, supply, installation and maintenance of UPS and battery backup.' },
+  { href: '/repair-centre/ups', label: 'UPS repair', text: `Battery, bypass and inverter faults diagnosed in our repair centre. ${REPAIR_POLICY}` },
+  { href: '/services/solar-energy', label: 'Solar installation', text: 'Solar and battery systems that keep critical loads running through long outages.' },
+  { href: '/services/solar-inverters', label: 'Solar inverters', text: 'Inverter selection, installation and repair.' },
+] as const;
+
+/* ───────────────────────────── /hub ───────────────────────────── */
+
+const HUB_FAQS: GuideFaq[] = [
+  {
+    q: 'What size UPS or inverter do I need?',
+    a: 'Add up the watts of everything it must run, allow for the start-up surge of fridges, pumps and motors, and keep the load well under the rating. The Smart Sizing simulator and the UPS Live Lab do this with your own loads and show how long the battery lasts.',
+  },
+  {
+    q: 'Are the hub tools free?',
+    a: 'Yes. They run in your browser with no sign-up. Some pages show sample data to explain what a reading means; those pages are labelled “Demo data” or “sample”.',
+  },
+  {
+    q: 'Can the tools replace a site survey?',
+    a: 'No. They help you ask the right questions and check a proposal. Earthing, cable routes, ventilation and the actual loads are confirmed on site.',
+  },
+  {
+    q: 'Do you repair UPS units and inverters?',
+    a: `Yes, in our repair centre and on site. ${REPAIR_POLICY}`,
+  },
+];
+
+export function HubLandingGuide() {
+  return (
+    <div className="mt-10 text-gray-300">
+      <GuideSection
+        id="about-hub"
+        eyebrow="About the hub"
+        title="Free tools for sizing a UPS, inverter, battery and generator"
+        lead={
+          <>
+            <p>
+              The Solar &amp; UPS Intelligence Hub is a set of free engineering tools from EmersonEIMS for anyone choosing,
+              checking or looking after backup power: homeowners, facility managers, procurement teams and installers. It
+              covers UPS and inverter sizing, battery runtime, generator sizing with derating, lifecycle cost, power
+              quality and battery-room safety.
+            </p>
+            <p className="mt-3">
+              The tools work from the numbers you enter. Where a page uses sample data to show how a reading looks, it is
+              labelled. Results are guidance for planning and checking quotations, not a design signed off for your site.
+            </p>
+          </>
+        }
+      >
+        <GuideLinks
+          items={[
+            { href: '/hub/simulator', label: 'Smart Sizing simulator', text: 'Enter altitude, temperature, loads and backup time to size a generator (with derating to ISO 8528-1 practice), its fuel use, the UPS and the battery, with warnings on a live diagram.' },
+            { href: '/hub/ups-lab', label: 'UPS Live Lab', text: 'Add UPS units and real loads, then see the kW, kVA and surge checks, headroom, battery runtime and alarms update as you go.' },
+            { href: '/hub/lifecycle', label: 'Lifecycle cost calculator', text: 'Compares the discounted cost (NPV) of grid-only, grid-plus-diesel and solar-battery supply from your own tariff, fuel, capital cost and discount rate.' },
+            { href: '/hub/power-quality', label: 'Power quality check', text: 'Enter meter readings for voltage, harmonic distortion, frequency, sags and flicker to see which are out of range and what usually fixes them.' },
+            { href: '/hub/safety', label: 'Battery-room safety', text: 'Enter the battery chemistry, size, room volume and protections for a fire-safety screening score, ventilation estimate and list of risks.' },
+            { href: '/hub/doc-pack', label: 'Documentation pack', text: 'Fill in project details to print an installation and commissioning pack: diagram notes, checklist, test record and sign-off.' },
+            { href: '/hub/authenticity', label: 'Authenticity checklist', text: 'A weighted checklist for checking that a battery, inverter, panel or UPS matches its paperwork, giving a confidence score.' },
+            { href: '/hub/learn', label: 'Learning mode', text: 'Short key-point lessons for buyers and engineers, each linked to the matching tool, with progress saved in your browser.' },
+            { href: '/hub/solar-ups', label: 'Solar PV and UPS explained', text: 'A sample site that shows how to read solar performance, insulation checks, UPS load and runtime, and how UPS types differ.' },
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection id="order" eyebrow="Where to start" title="Using the tools in order" tone="raised">
+        <GuideSteps
+          steps={[
+            ['Size first', 'List the loads that must keep running and for how long. Start with the simulator for a whole site, or the UPS Live Lab for an IT room or office.'],
+            ['Test the edge cases', 'Add the fridge, pump or air-conditioner that starts with a surge, and see whether the UPS or inverter still copes.'],
+            ['Compare the options over time', 'Use the lifecycle calculator with your real tariff and diesel price. The cheapest to buy is rarely the cheapest to own.'],
+            ['Check what you are offered', 'Run the authenticity checklist on delivered equipment, and use the safety screen before batteries go into a small room.'],
+            ['Keep a record', 'Print the documentation pack at commissioning so the next technician knows what was installed and how it tested.'],
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection id="method-hub" eyebrow="Method" title="What the sizing tools assume">
+        <GuideList
+          items={[
+            'Generator derating in the simulator: 3 % for every 300 m above 1,000 m and 2 % for every 5 °C above 25 °C, capped at 35 %. A set in Nairobi (about 1,700 m) loses capacity before any load is connected.',
+            `UPS runtime: battery watt-hours × ${pct(UPS_RUNTIME_DOD)} usable depth × UPS efficiency ÷ load watts. This ignores the faster drain at high load, so real runtime near full load is shorter.`,
+            'Lifecycle cost: each year’s cash flow discounted at the rate you enter, with tariff and fuel prices escalated each year, and maintenance as a percentage of capital cost. Battery replacements are not included.',
+            'Battery rooms: ventilation is a screening estimate only. The exact method for lead-acid and other vented batteries is IEC 62485-2.',
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection id="limits-hub" eyebrow="Limits" title="When to call an engineer" tone="raised">
+        <GuideList
+          warn
+          items={[
+            'A UPS or inverter that alarms, beeps continuously, runs on battery with mains present, or smells hot.',
+            'Swollen, leaking or hot batteries: switch off and keep clear.',
+            'Data rooms, hospitals and other loads where a few seconds without power costs money or puts people at risk.',
+            'Any connection to the KPLC supply, changeover switches or generator interlocks.',
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection id="services-hub" eyebrow="Where EmersonEIMS comes in" title="Installation, maintenance and repair">
+        <GuideLinks items={[...UPS_SERVICE_LINKS, { href: '/solar', label: 'Solar power', text: 'Grid-tied, hybrid and off-grid systems across Kenya.' }]} />
+      </GuideSection>
+
+      <GuideFaqs id="faq-hub" title="Questions about UPS and inverter sizing" faqs={HUB_FAQS} withSchema />
+    </div>
+  );
+}
+
+/* ───────────────────────────── /hub/ups-lab ───────────────────────────── */
+
+const LAB_FAQS: GuideFaq[] = [
+  {
+    q: 'How long will my UPS last on battery?',
+    a: `Roughly the battery watt-hours × ${pct(UPS_RUNTIME_DOD)} × the UPS efficiency, divided by the load in watts, times 60 for minutes. The Lab works it out for the units and loads you add. At high load the battery drains faster than this simple rule suggests.`,
+  },
+  {
+    q: 'Can I put a fridge or a pump on a UPS?',
+    a: 'A fridge can run on a suitably sized UPS, but its start-up surge is several times its running power. Pumps, air-conditioners, heaters, cookers and washing machines are better left off a UPS; the Lab flags them.',
+  },
+  {
+    q: 'Why does the Lab not say “all systems OK”?',
+    a: 'It checks the kW rating, the kVA rating and the starting surge only. The manufacturer’s overload curve and derating for heat and altitude are not in its catalogue, so a clear result reads “within the checked limits”.',
+  },
+  {
+    q: 'Are the UPS models real products?',
+    a: 'They are typical units of each type, with sample battery sizes, to show how ratings behave. Use your own UPS datasheet for a purchase decision.',
+  },
+];
+
+export function UpsLabGuide() {
+  return (
+    <div className="mt-10 text-gray-300">
+      <GuideSection
+        id="about-lab"
+        eyebrow="About the UPS Live Lab"
+        title="What the UPS Live Lab simulates"
+        lead={
+          <>
+            <p>
+              The UPS Live Lab is a free, hands-on way to see whether a UPS can carry a set of loads, and for how long.
+              Pick one or more UPS units, add the equipment you want to protect, and switch the mains off and on. Input,
+              output, headroom, battery runtime and alarms update as you change anything.
+            </p>
+            <p className="mt-3">
+              It suits IT managers sizing a server cabinet, offices protecting computers and network gear, and anyone
+              wondering why their UPS trips when the fridge starts. Switch between a simple view and an engineering view.
+            </p>
+          </>
+        }
+      >
+        <GuideCards
+          items={[
+            { title: 'UPS units', text: 'Eight typical units across three types: line-interactive, online double-conversion and modular online, from about 1.5 to 20 kVA. Each has a kVA rating, output power factor, efficiency, internal battery and transfer time.' },
+            { title: 'Loads', text: 'Twelve common loads: desktop computers, rack servers, network switches, monitors, LED lighting, TVs, fridges, cookers, washing machines, heaters, air-conditioners and borehole pumps. Each has its running watts, start-up surge and power factor.' },
+            { title: 'Alarms', text: 'Overload, high load above 85 %, an all-at-once start that would exceed the surge allowance, motor or heating loads on the UPS, runtime under 5 minutes, and mains down with no battery.' },
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection id="method-lab" eyebrow="Method" title="How the checks are worked out" tone="raised">
+        <GuideList
+          items={[
+            <><strong className="text-white">Capacity.</strong> Real-power rating = kVA × output power factor, summed over the units. Apparent-power rating = kVA summed.</>,
+            <><strong className="text-white">Load.</strong> Continuous watts summed. Apparent power = watts ÷ each load’s power factor, so motors with a poor power factor use up kVA faster than kW.</>,
+            <><strong className="text-white">Surge.</strong> Everything running, plus the extra inrush of the one load group with the largest surge as it starts.</>,
+            <><strong className="text-white">Overload.</strong> Faults if the continuous load is above the kW rating, the apparent power is above the kVA rating, or the surge is above 105 % of the kW rating. The 105 % is an assumed short-term allowance. Exactly 100 % passes.</>,
+            <><strong className="text-white">Runtime.</strong> Battery Wh × {pct(UPS_RUNTIME_DOD)} usable × average efficiency ÷ load W × 60 minutes. It is a first-order estimate that ignores the rate effect, so runtime near full load is shorter in practice.</>,
+            <><strong className="text-white">Input power.</strong> Output ÷ efficiency, so you can see the losses the UPS turns into heat. The readouts move slightly so the cockpit looks live. The calculation underneath does not change.</>,
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection id="how-lab" eyebrow="Step by step" title="How to use it">
+        <GuideSteps
+          steps={[
+            ['Start from what must stay on', 'Add only the equipment that must ride through an outage, with real quantities.'],
+            ['Add the awkward loads', 'If a fridge or pump really must be backed up, add it and watch the surge and kVA checks.'],
+            ['Pick or combine units', 'Try a larger unit or two in parallel until the overload clears and headroom is comfortable.'],
+            ['Pull the mains', 'Switch the mains off to see the runtime. If it is under the time you need, add capacity or an external battery.'],
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection id="limits-lab" eyebrow="Limits" title="When to call an engineer" tone="raised">
+        <GuideList
+          warn
+          items={[
+            'Before buying: check the overload-versus-time curve, temperature and altitude derating on the model’s datasheet. The Lab does not.',
+            'Server rooms and medical equipment: redundancy, bypass and generator compatibility need a proper design.',
+            'A UPS that beeps, runs on battery with mains present, or will not hold its rated runtime: usually ageing batteries.',
+            'Swollen, hot or leaking batteries: switch off and keep clear.',
+          ]}
+        />
+        <p className="mt-6 max-w-3xl text-sm text-gray-300">
+          UPS installation workmanship carries a one-year warranty, and repairs carry six months. {REPAIR_POLICY}
+        </p>
+      </GuideSection>
+
+      <GuideSection id="services-lab" eyebrow="Where EmersonEIMS comes in" title="UPS supply, installation and repair">
+        <GuideLinks items={[...UPS_SERVICE_LINKS, { href: '/hub/simulator', label: 'Smart Sizing simulator', text: 'Size the generator and battery behind the UPS for a whole site.' }, { href: '/hub', label: 'All hub tools', text: 'Sizing, lifecycle cost, power quality and battery-room safety.' }]} />
+      </GuideSection>
+
+      <GuideFaqs id="faq-lab" title="Questions about UPS runtime and loads" faqs={LAB_FAQS} withSchema />
+
+      <SalesCta
+        title="Need a UPS sized for your site?"
+        text="Tell us what must stay on and for how long. We will size it, quote it in writing and install it."
+        message="Hello EmersonEIMS, I need a UPS sized. Loads and backup time needed: "
+        quoteHref="/contact?type=ups"
+      />
+    </div>
+  );
+}
+
+/* ───────────────────────────── /hub/solar-ups ───────────────────────────── */
+
+const SOLAR_UPS_FAQS: GuideFaq[] = [
+  {
+    q: 'Are these readings from a real site?',
+    a: 'No. Both tabs show one sample site so the numbers can be explained. Use the Smart Sizing simulator or the UPS Live Lab to work from your own loads.',
+  },
+  {
+    q: 'Which type of UPS do I need?',
+    a: 'Standby units suit single computers. Line-interactive units add voltage correction and suit offices. Online double-conversion units supply the load from the inverter all the time, with no transfer gap, and suit servers and medical equipment.',
+  },
+  {
+    q: 'What does a low insulation reading on a solar string mean?',
+    a: 'Damaged cable, water in a connector or a faulty panel is letting current leak to earth. Many inverters refuse to start until it is found. It needs a technician with an insulation tester.',
+  },
+];
+
+export function SolarUpsGuide() {
+  return (
+    <div className="mt-10 text-gray-300">
+      <GuideSection
+        id="about-solar-ups"
+        eyebrow="About this page"
+        title="Solar PV and UPS on one sample site"
+        lead={
+          <>
+            <p>
+              This page explains the numbers you meet when you own or buy a solar system or a UPS. It has two tabs, Solar
+              PV and UPS systems, each set up as the monitoring screen of one sample site. Every value is sample data and
+              is labelled as such. Nothing here is measured from your equipment.
+            </p>
+            <p className="mt-3">
+              Use it to learn what a healthy reading looks like before you look at your own inverter or UPS display, or
+              before you compare two proposals.
+            </p>
+          </>
+        }
+      >
+        <GuideCards
+          cols={2}
+          items={[
+            { tag: 'Solar PV tab', title: 'What the solar figures mean', text: `A 120 kWp sample array, its day’s generation against site demand, and the performance ratio: the share of the sun’s energy on the panels that reaches the load after losses. Above about 80 % is good. Avoided CO₂ uses the Kenya grid factor of ${GRID_CO2_KG_PER_KWH} kg per kWh.` },
+            { tag: 'Solar PV tab', title: 'Insulation and DC bus', text: 'Two string insulation gauges, one healthy and one at 0.62 MΩ (below 1 MΩ is shown as a fault), and the inverter’s DC bus voltage. A low reading means current is leaking to earth somewhere on the string.' },
+            { tag: 'UPS systems tab', title: 'Load, efficiency and runtime', text: `A 10 kVA online UPS carrying 4.1 kVA. Battery runtime uses the same rule as the UPS Live Lab: battery Wh × ${pct(UPS_RUNTIME_DOD)} usable × efficiency ÷ load W. A one-line schematic shows mains, rectifier, battery, inverter, bypass and load.` },
+            { tag: 'UPS systems tab', title: 'Choosing a UPS type', text: 'Standby (up to about 1 kVA, a 4–10 ms transfer), line-interactive (about 1–5 kVA, with automatic voltage boost and buck) and online double-conversion (from about 6 kVA, no transfer gap) compared side by side.' },
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection id="read-solar-ups" eyebrow="Reading your own system" title="Four numbers worth checking" tone="raised">
+        <GuideList
+          items={[
+            'Load percentage on a UPS: keep it below about 80 % so there is room for start-up surges and the battery lasts longer.',
+            'Inverter loading ratio (array kWp ÷ inverter kW): around 1.1 to 1.25 is usual for grid-tied solar. Much higher and the inverter clips the midday peak.',
+            'Self-consumption: the share of solar used on site. Without a battery or export, energy you cannot use is lost, which lengthens the payback.',
+            'Battery autonomy: minutes or hours at the present load. It falls as batteries age, so test it once a year.',
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection
+        id="together-solar-ups"
+        eyebrow="Solar or UPS?"
+        title="How solar and a UPS fit together"
+        lead="They solve different problems, and many sites end up with both."
+      >
+        <GuideCards
+          items={[
+            { title: 'A UPS bridges the gap', text: 'A UPS keeps sensitive equipment running without a break while the mains fails and a generator starts, and cleans up the supply in between. Its battery is usually sized in minutes, not hours.' },
+            { title: 'Solar cuts the bill', text: 'A grid-tied solar system lowers what you buy from the grid during the day. Without a battery it switches off in a power cut, so on its own it is not backup.' },
+            { title: 'A hybrid does some of both', text: 'A hybrid solar system with a battery can carry chosen circuits through an outage. Whether its changeover is fast enough for computers or medical equipment depends on the inverter, so servers usually keep a UPS as well.' },
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection id="limits-solar-ups" eyebrow="Limits" title="When to call an engineer">
+        <GuideList
+          warn
+          items={[
+            'An insulation or earth-fault alarm on a solar inverter.',
+            'A UPS that has been running near 100 % load, or switches to bypass on its own.',
+            'Battery autonomy well below what was installed.',
+          ]}
+        />
+      </GuideSection>
+
+      <GuideSection id="services-solar-ups" eyebrow="Where EmersonEIMS comes in" title="Solar and UPS services" tone="raised">
+        <GuideLinks
+          items={[
+            { href: '/solar', label: 'Solar power', text: 'Grid-tied, hybrid and off-grid systems across Kenya.' },
+            ...UPS_SERVICE_LINKS,
+            { href: '/hub/ups-lab', label: 'UPS Live Lab', text: 'Try your own loads on a UPS and see the runtime.' },
+            { href: '/solar-genius-pro', label: 'SolarGenius Pro', text: 'Size a solar system from your monthly kWh.' },
+          ]}
+        />
+      </GuideSection>
+
+      <GuideFaqs id="faq-solar-ups" title="Questions about solar and UPS readings" faqs={SOLAR_UPS_FAQS} withSchema />
+    </div>
+  );
+}

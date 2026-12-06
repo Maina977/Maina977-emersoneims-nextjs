@@ -68,7 +68,7 @@ const TOOLS: Record<string, ToolCopy> = {
   'solar-genius-pro': {
     h2: 'SolarGenius Pro — Solar System Design & Sizing for Kenya',
     intro:
-      'SolarGenius Pro gives a first estimate of the solar system you need: enter your monthly kWh from your KPLC bill (or your appliances) and it sizes the panels, inverter and battery using NASA sun-hours for your town, with a typical Kenyan cost range and payback. It is an estimate, not a quotation.',
+      'SolarGenius Pro gives a first estimate of the solar system you need: enter your monthly kWh from your KPLC bill (or your appliances) and it sizes the panels, inverter and battery using NASA sun-hours for your town, with the saving at your own tariff and the payback on a quotation you enter. It is an estimate, not a quotation.',
     capabilities: [
       'Panel, inverter and battery sizing with NASA POWER sun-hours for your town',
       'Grid-tied, hybrid and off-grid modes; off-grid is sized on the cloudiest month and compared with diesel',
@@ -82,7 +82,9 @@ const TOOLS: Record<string, ToolCopy> = {
        * rates" and marks every estimate. Same standard here. When the price
        * table is refreshed, update this month with it.
        */
-      'Installed-cost range at mid-2026 typical Kenyan prices, with monthly saving and simple payback',
+      // 2026-12-06: the calculator shows "Request a quotation" for the installed cost (lib/solar/sizing.ts
+      // publicSizing, prices not verified), so no cost range is promised here.
+      'Monthly saving at your own tariff, and simple payback once you enter a quoted installed cost',
       'Send the design summary to us on WhatsApp for a quotation',
     ],
     coverage: 'Estimates use NASA sun data for Kenyan towns and your own tariff; EmersonEIMS designs, installs and maintains the systems.',

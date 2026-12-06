@@ -30,7 +30,7 @@ export const metadata: Metadata = {
    * children inherit.
    */
   title: {
-    default: 'UPS & Inverter Sizing Calculator — Free',
+    default: 'Solar, UPS & Inverter Sizing Tools — Free', // same as app/hub/page.tsx (2026-12-06)
     template: '%s | EmersonEIMS Kenya',
   },
   description:

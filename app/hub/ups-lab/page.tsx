@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { HubShell } from '@/components/hub/HubShell';
 import UpsLabClient from '@/components/hub/UpsLabClient';
+import { UpsLabGuide } from '@/components/tools/guides/HubGuides';
 
 export const metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -27,6 +28,8 @@ export default function UpsLabPage() {
       caption="Add UPS units and loads. The cockpit shows live input vs output, headroom, runtime, mismatch, overload and alarms in real time — same engineering family as the Smart Sizing simulator."
     >
       <UpsLabClient />
+      {/* Server-rendered guide (2026-12-06): what the Lab checks, its method and limits. */}
+      <UpsLabGuide />
     </HubShell>
   );
 }

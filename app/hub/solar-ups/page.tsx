@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { HubShell } from '@/components/hub/HubShell';
 import SolarUpsClient from '@/components/hub/SolarUpsClient';
+import { SolarUpsGuide } from '@/components/tools/guides/HubGuides';
 
 export const metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -14,9 +15,11 @@ export const metadata = {
    * template supplies ' | EmersonEIMS Kenya' instead, which at least
    * names the company. Visible Hub branding on the page is untouched.
    */
-  title: 'Solar & UPS System Comparison',
+  // 2026-12-06: was 'Solar & UPS System Comparison'. The page compares nothing: it explains the
+  // readings of one sample solar site and one sample UPS, and the UPS types.
+  title: 'Solar PV & UPS Readings Explained',
   description:
-    'Solar PV section and UPS section: sizing, instruments, topology guidance.',
+    'Solar PV and UPS on one sample site: performance ratio, insulation checks, UPS load, battery runtime and how to choose between UPS types.',
 };
 
 export default function SolarUpsPage() {
@@ -27,6 +30,8 @@ export default function SolarUpsPage() {
       caption="Two sections, one toolkit. Generation profile, isolation gauges, autonomy and topology guidance."
     >
       <SolarUpsClient />
+      {/* Server-rendered guide (2026-12-06): every value above is a sample site; this explains them. */}
+      <SolarUpsGuide />
     </HubShell>
   );
 }

@@ -3,6 +3,7 @@ import ProBuildingSuiteClient from '@/app/(building)/pro-building-suite/ProBuild
 import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
 import FlagshipProductSchema from '@/components/seo/FlagshipProductSchema';
+import BuildingSuiteGuide from '@/components/tools/guides/BuildingSuiteGuide';
 
 // /solutions/building IS the canonical Building Suite page. It mounts the
 // new HTML wizard (eims-building-suite-vYYYYMMDD.html) via a same-origin
@@ -56,6 +57,8 @@ export default function BuildingPage() {
       <ProBuildingSuiteClient />
       {/* Band below the tool (2026-10-20 audit: the calculator started ~1,745 px down on a phone). */}
       <B2BCommercialBand profile={B2B_PROFILES.buildingSuite} />
+      {/* Server-rendered guide (2026-12-06): the tool is an iframe, so crawlers got 161 words. */}
+      <BuildingSuiteGuide />
     </>
   );
 }

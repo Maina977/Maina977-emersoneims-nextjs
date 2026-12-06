@@ -424,7 +424,8 @@ export default function TakeoffWorkbench() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-4 p-4 text-slate-200">
-      <h1 className="text-2xl font-bold">Measured take-off and BOQ</h1>
+      {/* h2 since 2026-12-06: the route page owns the one h1. */}
+      <h2 className="text-2xl font-bold">Take-off workbench</h2>
       <p className="text-sm text-slate-400">Every quantity is measured on your drawing. Nothing is generated from a description. Calibrate each sheet with two known dimensions, one in each direction. They must agree within 1 %.</p>
       {/* What is kept, and where: an autosaved draft in this browser, and a project file the user downloads. No accounts, no server storage. */}
       <p role="note" className="rounded border border-amber-500/60 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">{SAVE_NOTICE}</p>

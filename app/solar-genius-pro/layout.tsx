@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   description:
     // Answers the searcher's actual question — how big a system do I need, and
     // what will it cost — instead of describing the product's feature list.
-    'Work out what size solar system you need, free. Panel, inverter and battery sizing from NASA sun-hours for your town, with a typical Kenyan cost range and payback.',
+    'Work out what size solar system you need, free. Panel, inverter and battery sizing from NASA sun-hours for your town, with savings and payback from your own tariff and quote.',
   keywords: [
     'commercial solar design Kenya',
     'solar sizing tool',
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Solar Genius Pro — Free Solar Sizing for Kenya',
     description:
-      'Grid-tied, hybrid and off-grid sizing from NASA sun-hours, with cost range, payback and a route to an engineer.',
+      'Grid-tied, hybrid and off-grid sizing from NASA sun-hours, with savings, payback from your quote and a route to an engineer.',
     url: URL,
     type: 'website',
     siteName: 'EmersonEIMS',
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Solar Genius Pro — Free Solar Sizing for Kenya',
-    description: 'Free solar sizing from NASA sun-hours, with cost and payback.',
+    description: 'Free solar sizing from NASA sun-hours, with savings and payback.',
     images: [`${SITE}/og-image.jpg`],
     site: '@EmersonEIMS',
   },
@@ -88,7 +88,7 @@ export default function SolarGeniusProLayout({ children }: { children: ReactNode
       <FlagshipProductSchema
         name="Solar Genius Pro"
         url={URL}
-        description="Free solar sizing estimate for Kenya: panels, inverter and battery from NASA sun-hours, with typical cost range and payback."
+        description="Free solar sizing estimate for Kenya: panels, inverter and battery from NASA sun-hours, with savings and payback from your own tariff and quotation."
         category="Solar Engineering"
         applicationCategory="EngineeringApplication"
         keywords={['Solar Sizing', 'Hybrid Solar', 'Off-grid Solar', 'Battery Sizing', 'Solar Payback']}
