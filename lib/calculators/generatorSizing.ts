@@ -6,7 +6,8 @@
  *  - O5: the minimum size already carried the safety margin; "Optimal" then added another 20 % and rounded UP to the
  *    next 10 kVA, so two 1 HP pumps and lights (1.6 kW running, 9 kVA minimum) were told to buy 20 kVA, about 10 %
  *    load (wet-stacking risk). The load gauge divided kW by kVA. Now: ONE margin, the next size in a ratings ladder,
- *    a light-load warning below 30 % of the rating, and kVA against kVA.
+ *    a light-load warning below 30 % of the rating, and kVA against kVA. Review of e1c68a4d: sets are rated in kVA
+ *    at 0.8 PF, so sizing uses min(PF, 0.8) and the engine load is kW against 0.8 × kVA.
  *  - O9: the derating table is not from a cited standard: it is kept as a labelled planning assumption and
  *    interpolated (it used to jump to the next row, so Nairobi at ~1,660 m got the 2,000 m figure). Fuel is estimated
  *    at the ACTUAL load on the recommended set, not a user-picked load. The diesel price is the dated EPRA row of the
@@ -32,6 +33,10 @@ export interface SizingSettings {
   runHoursPerDay: number;
   /** KES per litre of diesel; defaults to the dated EPRA Nairobi maximum pump price. */
   dieselPriceKesPerL?: number;
+  /** Litres per kWh from the chosen set's data sheet; default: the DIESEL_L_PER_KWH table at the actual load. */
+  fuelLPerKWh?: number;
+  /** For the price-validity check (tests); default now. */
+  now?: Date;
 }
 
 /**
@@ -56,20 +61,53 @@ export const GENSET_KVA_LADDER = [5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 10
 export const LIGHT_LOAD_PCT = 30;
 
 /**
- * Diesel specific fuel consumption, litres per kWh delivered, by load (planning assumption for a small diesel set;
- * the set's own fuel curve governs). Below 25 % load real consumption per kWh is higher than shown.
+ * Gensets are rated in kVA at 0.8 power factor (ISO 8528-1 rating basis): the engine can deliver 0.8 × kVA in kW.
+ * A load at a power factor above 0.8 is limited by the engine (kW), not the alternator (kVA), so sizing uses
+ * min(PF, 0.8) (independent review of e1c68a4d: 8 kW of heaters at PF 1.0 was told 10 kVA, an 8 kW engine at 100 %).
+ */
+export const RATED_PF = 0.8;
+
+/**
+ * Diesel fuel per kWh by engine load (% of the kW rating), from a published manufacturer data sheet:
+ * Cummins C22 D5 (X-Series), 50 Hz, generator set data sheet DS340-CPGK (8/18), prime rating 20 kVA (16 kW),
+ * fuel consumption 2.5 / 3.2 / 4.1 / 5.2 L/h at 1/4, 1/2, 3/4 and full load. Per kWh:
+ *   25 %: 2.5 / (0.25 × 16 = 4 kW)  = 0.625 L/kWh
+ *   50 %: 3.2 / (0.50 × 16 = 8 kW)  = 0.400 L/kWh
+ *   75 %: 4.1 / (0.75 × 16 = 12 kW) = 0.341667 L/kWh
+ *  100 %: 5.2 / 16 kW               = 0.325 L/kWh
+ * It replaces an unsourced 0.30/0.26/0.24/0.28 table that understated small sets (review of e1c68a4d). This is a
+ * small set: larger sets burn less per kWh, so for them the figure is on the high side; the chosen set's own data
+ * sheet governs, and a figure can be passed in `fuelLPerKWh`.
  */
 export const DIESEL_L_PER_KWH: ReadonlyArray<{ x: number; f: number }> = [
-  { x: 25, f: 0.30 }, { x: 50, f: 0.26 }, { x: 75, f: 0.24 }, { x: 100, f: 0.28 },
+  { x: 25, f: 2.5 / 4 }, { x: 50, f: 3.2 / 8 }, { x: 75, f: 4.1 / 12 }, { x: 100, f: 5.2 / 16 },
 ];
-export const FUEL_ASSUMPTION_LABEL = 'Specific fuel consumption is a planning assumption for a small diesel set; the set’s own fuel curve governs.';
+export const FUEL_SOURCE = 'Cummins C22 D5 (20 kVA prime) data sheet DS340-CPGK (8/18)';
+export const FUEL_ASSUMPTION_LABEL = `Fuel per kWh at this load is taken from a published small-set data sheet (${FUEL_SOURCE}): small sets burn more per kWh at part load, larger sets less. The chosen set’s own data sheet governs.`;
 
-/** Copied verbatim from market-reference row A19 (the test checks it against the JSON). */
+/** The A19 row is valid to the end of this date (Africa/Nairobi): after it, the price is labelled as the last one we hold. */
+export const DIESEL_PRICE_VALID_TO = '2026-12-14';
+/** True when the A19 price period has ended at `now` (end of 14 Dec 2026, Nairobi, UTC+3 = 14 Dec 21:00 UTC). */
+export function dieselPriceExpired(now: Date = new Date()): boolean {
+  return now.getTime() >= Date.parse(`${DIESEL_PRICE_VALID_TO}T21:00:00Z`);
+}
+const DIESEL_BASIS = 'EPRA monthly pump price review, 14 Nov 2026 (reported), VAT inclusive. Prices outside Nairobi are higher.';
+/** The basis text for the date it is shown on (the label already carries the validity period). */
+export function dieselPriceBasis(now: Date = new Date()): string {
+  return dieselPriceExpired(now)
+    ? `Last published EPRA price we hold (valid 15 Nov to 14 Dec 2026): check the current EPRA price. ${DIESEL_BASIS}`
+    : `Valid 15 Nov to 14 Dec 2026. ${DIESEL_BASIS}`;
+}
+
+/**
+ * Copied verbatim from market-reference row A19 (the test checks it against the JSON). `basis` is read when it is
+ * rendered, so after 14 Dec 2026 the screen says it is the last published price and to check the current one.
+ */
 export const DIESEL_PRICE_SOURCE = {
   id: 'A19',
   kesPerL: 227.76,
   label: 'Diesel, EPRA maximum pump price, Nairobi, 15 Nov to 14 Dec 2026',
-  basis: 'EPRA monthly pump price review, 14 Nov 2026 (reported), VAT inclusive. Prices outside Nairobi are higher.',
+  get basis(): string { return dieselPriceBasis(); },
 } as const;
 
 const fin = (v: unknown, dflt: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : dflt);
@@ -106,12 +144,14 @@ export interface SizingResult {
   altitudeFactor: number;
   temperatureFactor: number;
   derating: number;
-  /** Minimum rating (kVA) = peak start × (1 + margin) / (PF × derating), rounded up to 1 kVA. */
+  /** Minimum rating (kVA) = peak start kW × (1 + margin) / (min(PF, 0.8) × derating), rounded up to 1 kVA. */
   minimumKVA: number;
   /** Next ladder size ≥ minimum; null above 3,000 kVA (multiple sets, project quotation). */
   recommendedKVA: number | null;
-  /** Running kVA as % of the recommended rating (kVA/kVA). */
+  /** Engine load: running kW as % of the set's kW rating (0.8 × kVA). Drives fuel and the light-load warning. */
   loadPct: number | null;
+  /** Alternator load: running kVA as % of the kVA rating. */
+  alternatorPct: number | null;
   /** Peak starting kVA as % of the recommended rating. */
   startPct: number | null;
   lightLoad: boolean;
@@ -161,21 +201,38 @@ export function sizeGenerator(loads: ReadonlyArray<LoadItem>, s: SizingSettings)
   const altitudeFactor = interpolate(ALTITUDE_DERATING, alt);
   const temperatureFactor = interpolate(TEMPERATURE_DERATING, temp);
   const derating = altitudeFactor * temperatureFactor;
-  const minimumKVA = Math.ceil((peakStartKW * (1 + margin / 100)) / (pf * derating) - 1e-9);
+  // kVA is the alternator rating at 0.8 PF; the engine gives 0.8 × kVA in kW. Above PF 0.8 the kW limit governs.
+  const sizingPf = Math.min(pf, RATED_PF);
+  const minimumKVA = Math.ceil((peakStartKW * (1 + margin / 100)) / (sizingPf * derating) - 1e-9);
   const recommendedKVA = nextGensetSize(minimumKVA);
   if (recommendedKVA == null) warnings.push('Above 3,000 kVA: this needs several sets in parallel or a project design. Request a quotation.');
 
-  const loadPct = recommendedKVA ? (runningKVA / recommendedKVA) * 100 : null;
+  const loadPct = recommendedKVA ? (runningKW / (RATED_PF * recommendedKVA)) * 100 : null;
+  const alternatorPct = recommendedKVA ? (runningKVA / recommendedKVA) * 100 : null;
   const startPct = recommendedKVA ? (peakStartKVA / recommendedKVA) * 100 : null;
   const lightLoad = loadPct != null && loadPct < LIGHT_LOAD_PCT;
   if (lightLoad && loadPct != null) {
-    warnings.push(`Light load: the running load is about ${Math.round(loadPct)}% of a ${recommendedKVA} kVA set. A diesel set run below about ${LIGHT_LOAD_PCT}% of its rating for long periods suffers wet stacking (unburnt fuel and carbon in the exhaust). The size here is set by motor starting, not by the running load: a soft starter or variable-speed drive on the largest motor, or starting motors one at a time, can allow a smaller set. Plan regular runs at higher load, or ask our engineers.`);
+    const why = stepW > 0
+      ? 'The size here is set by motor starting, not by the running load: a soft starter or variable-speed drive on the largest motor, or starting motors one at a time, can allow a smaller set.'
+      : (recommendedKVA === GENSET_KVA_LADDER[0]
+        ? `${recommendedKVA} kVA is the smallest size on the ratings ladder; the load is smaller than that.`
+        : 'The size here includes the safety margin and the derating for your site; check the margin you entered.');
+    warnings.push(`Light load: the running load is about ${Math.round(loadPct)}% of a ${recommendedKVA} kVA set’s kW rating. A diesel set run below about ${LIGHT_LOAD_PCT}% of its rating for long periods suffers wet stacking (unburnt fuel and carbon in the exhaust). ${why} Plan regular runs at higher load, or ask our engineers.`);
   }
 
   let fuelLPerKWh: number | null = null;
+  const fuelIn = fin(s?.fuelLPerKWh, NaN);
   if (loadPct != null) {
-    fuelLPerKWh = interpolate(DIESEL_L_PER_KWH, loadPct);
-    if (loadPct < 25) notes.push('Below 25% load the fuel per kWh is higher than this planning figure; actual consumption will be higher.');
+    if (Number.isFinite(fuelIn) && fuelIn > 0 && fuelIn < 2) {
+      fuelLPerKWh = fuelIn;
+      notes.push(`Fuel: ${fuelIn} L/kWh from your figure.`);
+    } else {
+      fuelLPerKWh = interpolate(DIESEL_L_PER_KWH, loadPct);
+      if (loadPct < 25) notes.push('Below 25% load the fuel per kWh is higher than the 25% figure used here; actual consumption will be higher.');
+    }
+  }
+  if (price != null && priceIn === DIESEL_PRICE_SOURCE.kesPerL && dieselPriceExpired(s?.now ?? new Date())) {
+    notes.push(`The diesel price KES ${DIESEL_PRICE_SOURCE.kesPerL} is the last published EPRA price we hold (valid 15 Nov to 14 Dec 2026): check the current EPRA price and enter it.`);
   }
   const fuelLPerHour = fuelLPerKWh != null ? runningKW * fuelLPerKWh : null;
   const fuelLPerDay = fuelLPerHour != null ? fuelLPerHour * hours : null;
@@ -188,7 +245,7 @@ export function sizeGenerator(loads: ReadonlyArray<LoadItem>, s: SizingSettings)
     powerFactorUsed: pf, safetyMarginUsed: margin,
     runningKW, runningKVA, peakStartKW, peakStartKVA,
     altitudeFactor, temperatureFactor, derating,
-    minimumKVA, recommendedKVA, loadPct, startPct, lightLoad,
+    minimumKVA, recommendedKVA, loadPct, alternatorPct, startPct, lightLoad,
     fuelLPerKWh, fuelLPerHour, fuelLPerDay, fuelLPerMonth,
     costKesPerHour: cost(fuelLPerHour), costKesPerDay: cost(fuelLPerDay), costKesPerMonth: cost(fuelLPerMonth),
     priority: { critical: prio('critical'), essential: prio('essential'), nonEssential: prio('non-essential') },

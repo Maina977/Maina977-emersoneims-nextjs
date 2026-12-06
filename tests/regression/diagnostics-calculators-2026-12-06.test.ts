@@ -6,8 +6,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   sizeGenerator, interpolate, nextGensetSize, ALTITUDE_DERATING, DIESEL_L_PER_KWH, DIESEL_PRICE_SOURCE, type SizingResult,
+  FUEL_ASSUMPTION_LABEL, dieselPriceExpired, dieselPriceBasis,
 } from '@/lib/calculators/generatorSizing';
-import { sizeBoreholePump, hazenWilliams_m, type PumpDemand, type PumpBorehole, type PumpConfig, type PumpResult } from '@/lib/calculators/boreholePump';
+import {
+  sizeBoreholePump, hazenWilliams_m, atmosphericHead_m, surfaceSuctionLimit_m,
+  type PumpDemand, type PumpBorehole, type PumpConfig, type PumpResult,
+} from '@/lib/calculators/boreholePump';
+import { costLineText, marketLine } from '@/external/borehole-ai-engine/src/costSources';
+import { PRICE_STATE } from '@/external/borehole-ai-engine/src/projectPricing';
 import { marketRow } from '@/lib/pricing/marketReference';
 
 /** Every number in the result is finite (no NaN / Infinity can reach the UI); null is allowed. */
@@ -27,7 +33,9 @@ describe('O5/O9 generator sizing (lib/calculators/generatorSizing.ts)', () => {
     // derating: 1,500 m → 0.91 (table row), 30 °C → 0.98; 0.91 × 0.98 = 0.8918
     // minimum = ceil(4.6 × 1.25 / (0.8 × 0.8918)) = ceil(5.75 / 0.71344) = ceil(8.0596) = 9 kVA
     // recommended = next ladder size ≥ 9 = 10 kVA (the old code: ceil(9 × 1.2 / 10) × 10 = 20 kVA)
-    // load = 2.0 / 10 = 20 % (< 30 % → wet-stacking warning); peak start = 5.75 / 10 = 57.5 %
+    // (review of e1c68a4d: the divisor is min(PF, 0.8) × derating; PF 0.8 here, so unchanged: 8.06 → 9 → 10 kVA)
+    // engine load = 1.6 kW / (0.8 × 10 = 8 kW) = 20 % (< 30 % → wet-stacking warning); alternator 2.0 / 10 = 20 %
+    // peak start = 5.75 / 10 = 57.5 %
     const r = sizeGenerator([
       { watts: 750, quantity: 1, startingMultiplier: 5 }, { watts: 750, quantity: 1, startingMultiplier: 5 }, { watts: 100, quantity: 1, startingMultiplier: 1 },
     ], SET) as SizingResult;
@@ -38,31 +46,100 @@ describe('O5/O9 generator sizing (lib/calculators/generatorSizing.ts)', () => {
     expect(r.minimumKVA).toBe(9);
     expect(r.recommendedKVA).toBe(10);
     expect(r.loadPct).toBeCloseTo(20, 10);
+    expect(r.alternatorPct).toBeCloseTo(20, 10);
     expect(r.startPct).toBeCloseTo(57.5, 10);
     expect(r.lightLoad).toBe(true);
     expect(r.warnings.join(' ')).toMatch(/wet stacking/);
-    // Fuel at the ACTUAL load (20 % → below the 25 % row → 0.30 L/kWh, flagged as an underestimate):
-    // 1.6 kW × 0.30 = 0.48 L/h; × 8 h = 3.84 L/day; × 30 = 115.2 L/month; × KES 227.76 = KES 26,237.952
-    expect(r.fuelLPerKWh).toBeCloseTo(0.30, 10);
-    expect(r.fuelLPerHour).toBeCloseTo(0.48, 10);
-    expect(r.fuelLPerDay).toBeCloseTo(3.84, 10);
-    expect(r.fuelLPerMonth).toBeCloseTo(115.2, 10);
-    expect(r.costKesPerMonth).toBeCloseTo(26237.952, 6);
+    expect(r.warnings.join(' ')).toMatch(/set by motor starting/); // a motor step exists (3,000 W)
+    // Fuel at the ACTUAL load: 20 % is below the 25 % data-sheet point → 2.5 L/h / 4 kW = 0.625 L/kWh (flagged as low):
+    // 1.6 kW × 0.625 = 1.0 L/h; × 8 h = 8 L/day; × 30 = 240 L/month; × KES 227.76 = KES 54,662.40
+    expect(r.fuelLPerKWh).toBeCloseTo(0.625, 10);
+    expect(r.fuelLPerHour).toBeCloseTo(1.0, 10);
+    expect(r.fuelLPerDay).toBeCloseTo(8, 10);
+    expect(r.fuelLPerMonth).toBeCloseTo(240, 10);
+    expect(r.costKesPerMonth).toBeCloseTo(54662.4, 6);
     expect(r.notes.join(' ')).toMatch(/Below 25% load/);
     allFinite(r);
   });
 
-  it('a well-loaded set: 10 × 1.5 kW heaters → 24 kVA minimum, 25 kVA, 75 % load, no warning, 0.24 L/kWh', () => {
+  it('a well-loaded set: 10 × 1.5 kW heaters → 24 kVA minimum, 25 kVA, 75 % load, no warning, data-sheet fuel', () => {
     // running 15 kW, no motor so peak 15 kW; sea level, 25 °C → derating 1.0
-    // minimum = ceil(15 × 1.25 / 0.8) = ceil(23.4375) = 24 → ladder 25 kVA; load = (15 / 0.8) / 25 = 18.75 / 25 = 75 %
-    // fuel at 75 % = 0.24 L/kWh → 15 × 0.24 = 3.6 L/h
+    // minimum = ceil(15 × 1.25 / 0.8) = ceil(23.4375) = 24 → ladder 25 kVA; engine load = 15 / (0.8 × 25 = 20 kW) = 75 %
+    // fuel at 75 % = 4.1 L/h / 12 kW = 0.341667 L/kWh → 15 × 0.341667 = 5.125 L/h
     const r = sizeGenerator([{ watts: 1500, quantity: 10, startingMultiplier: 1 }], { ...SET, altitude_m: 0, ambientTemp_C: 25 }) as SizingResult;
     expect(r.minimumKVA).toBe(24);
     expect(r.recommendedKVA).toBe(25);
     expect(r.loadPct).toBeCloseTo(75, 10);
     expect(r.lightLoad).toBe(false);
     expect(r.warnings).toEqual([]);
-    expect(r.fuelLPerHour).toBeCloseTo(3.6, 10);
+    expect(r.fuelLPerHour).toBeCloseTo(5.125, 10);
+  });
+
+  it('review of e1c68a4d: 8 kW of heaters at PF 1.0 → 15 kVA (the kW limit is 0.8 × kVA), not 10', () => {
+    // sizing PF = min(1.0, 0.8) = 0.8; sea level, 25 °C → derating 1.0
+    // minimum = ceil(8 × 1.25 / (0.8 × 1.0)) = ceil(12.5) = 13 → ladder (…10, 15…) = 15 kVA
+    // (old: 8 × 1.25 / 1.0 = 10 → 10 kVA = an 8 kW engine at 100 % before any margin)
+    // engine load = 8 / (0.8 × 15 = 12 kW) = 66.667 %; alternator = (8 / 1.0) / 15 = 53.333 %
+    const r = sizeGenerator([{ watts: 2000, quantity: 4, startingMultiplier: 1 }], { ...SET, powerFactor: 1.0, altitude_m: 0, ambientTemp_C: 25 }) as SizingResult;
+    expect(r.powerFactorUsed).toBe(1.0);
+    expect(r.minimumKVA).toBe(13);
+    expect(r.recommendedKVA).toBe(15);
+    expect(r.loadPct).toBeCloseTo(66.6667, 3);
+    expect(r.alternatorPct).toBeCloseTo(53.3333, 3);
+    // fuel: between 50 % (0.4) and 75 % (0.341667): 0.4 − 0.058333 × 16.6667/25 = 0.4 − 0.038889 = 0.361111 L/kWh; × 8 = 2.888889 L/h
+    expect(r.fuelLPerKWh).toBeCloseTo(0.361111, 5);
+    expect(r.fuelLPerHour).toBeCloseTo(2.888889, 5);
+    // a PF below 0.8 is alternator-bound: 8 kW at PF 0.7 → ceil(8 × 1.25 / 0.7) = ceil(14.2857) = 15 → 15 kVA
+    const lag = sizeGenerator([{ watts: 2000, quantity: 4, startingMultiplier: 1 }], { ...SET, powerFactor: 0.7, altitude_m: 0, ambientTemp_C: 25 }) as SizingResult;
+    expect(lag.minimumKVA).toBe(15);
+  });
+
+  it('light-load wording: "set by motor starting" only when there is a motor step', () => {
+    // 1 kW resistive, PF 0.8, sea level: minimum = ceil(1 × 1.25 / 0.8) = ceil(1.5625) = 2 → smallest ladder size 5 kVA
+    // engine load = 1 / (0.8 × 5 = 4 kW) = 25 % < 30 % → light load
+    const small = sizeGenerator([{ watts: 1000, quantity: 1, startingMultiplier: 1 }], { ...SET, altitude_m: 0, ambientTemp_C: 25 }) as SizingResult;
+    expect(small.recommendedKVA).toBe(5);
+    expect(small.loadPct).toBeCloseTo(25, 10);
+    const w = small.warnings.join(' ');
+    expect(w).toMatch(/5 kVA is the smallest size on the ratings ladder/);
+    expect(w).not.toMatch(/motor starting/);
+    // 3 kW resistive, margin 100 %, 3,000 m (0.82) and 50 °C (0.88): derating = 0.7216
+    // minimum = ceil(3 × 2 / (0.8 × 0.7216)) = ceil(6 / 0.57728) = ceil(10.3936) = 11 → 15 kVA; load = 3 / 12 = 25 %
+    const margin = sizeGenerator([{ watts: 3000, quantity: 1, startingMultiplier: 1 }], { ...SET, safetyMargin: 100, altitude_m: 3000, ambientTemp_C: 50 }) as SizingResult;
+    expect(margin.minimumKVA).toBe(11);
+    expect(margin.recommendedKVA).toBe(15);
+    expect(margin.warnings.join(' ')).toMatch(/includes the safety margin and the derating/);
+    expect(margin.warnings.join(' ')).not.toMatch(/motor starting/);
+  });
+
+  it('the fuel table is the Cummins C22 D5 data sheet (DS340-CPGK 8/18, prime 16 kW: 2.5/3.2/4.1/5.2 L/h), and a set figure overrides it', () => {
+    // 2.5/4 = 0.625; 3.2/8 = 0.4; 4.1/12 = 0.341667; 5.2/16 = 0.325
+    expect(DIESEL_L_PER_KWH.map((p) => p.x)).toEqual([25, 50, 75, 100]);
+    expect(DIESEL_L_PER_KWH[0].f).toBeCloseTo(0.625, 10);
+    expect(DIESEL_L_PER_KWH[1].f).toBeCloseTo(0.4, 10);
+    expect(DIESEL_L_PER_KWH[2].f).toBeCloseTo(0.341667, 5);
+    expect(DIESEL_L_PER_KWH[3].f).toBeCloseTo(0.325, 10);
+    expect(FUEL_ASSUMPTION_LABEL).toMatch(/Cummins C22 D5 .*DS340-CPGK \(8\/18\)/);
+    expect(FUEL_ASSUMPTION_LABEL).toMatch(/small sets burn more per kWh at part load/);
+    // 15 kW heaters with the set's own 0.27 L/kWh: 15 × 0.27 = 4.05 L/h
+    const own = sizeGenerator([{ watts: 1500, quantity: 10, startingMultiplier: 1 }], { ...SET, altitude_m: 0, ambientTemp_C: 25, fuelLPerKWh: 0.27 }) as SizingResult;
+    expect(own.fuelLPerHour).toBeCloseTo(4.05, 10);
+    expect(own.notes.join(' ')).toMatch(/0\.27 L\/kWh from your figure/);
+  });
+
+  it('the A19 diesel price shows its validity, and after 14 Dec 2026 is labelled the last published price', () => {
+    // valid to the end of 14 Dec 2026 in Nairobi (UTC+3) = 14 Dec 21:00 UTC
+    expect(dieselPriceExpired(new Date('2026-12-14T20:59:59Z'))).toBe(false);
+    expect(dieselPriceExpired(new Date('2026-12-14T21:00:00Z'))).toBe(true);
+    expect(dieselPriceBasis(new Date('2026-12-06T12:00:00Z'))).toMatch(/^Valid 15 Nov to 14 Dec 2026\./);
+    expect(dieselPriceBasis(new Date('2026-12-20T12:00:00Z'))).toMatch(/^Last published EPRA price we hold .*check the current EPRA price/);
+    const load = [{ watts: 1500, quantity: 10, startingMultiplier: 1 }];
+    const later = sizeGenerator(load, { ...SET, now: new Date('2026-12-20T12:00:00Z') }) as SizingResult;
+    expect(later.notes.join(' ')).toMatch(/last published EPRA price we hold/);
+    const now = sizeGenerator(load, { ...SET, now: new Date('2026-12-06T12:00:00Z') }) as SizingResult;
+    expect(now.notes.join(' ')).not.toMatch(/last published/);
+    const own = sizeGenerator(load, { ...SET, dieselPriceKesPerL: 240, now: new Date('2026-12-20T12:00:00Z') }) as SizingResult;
+    expect(own.notes.join(' ')).not.toMatch(/last published/); // the user's own price is not flagged
   });
 
   it('derating is interpolated, not jumped to the next row (Nairobi ~1,661 m)', () => {
@@ -70,8 +147,8 @@ describe('O5/O9 generator sizing (lib/calculators/generatorSizing.ts)', () => {
     expect(interpolate(ALTITUDE_DERATING, 1661)).toBeCloseTo(0.90034, 10);
     expect(interpolate(ALTITUDE_DERATING, -50)).toBe(1.0);
     expect(interpolate(ALTITUDE_DERATING, 9000)).toBe(0.82);
-    // fuel at 62.5 %: 0.26 − 0.02 × 12.5/25 = 0.25
-    expect(interpolate(DIESEL_L_PER_KWH, 62.5)).toBeCloseTo(0.25, 10);
+    // fuel at 62.5 %: 0.4 + (0.341667 − 0.4) × 12.5/25 = 0.4 − 0.029167 = 0.370833
+    expect(interpolate(DIESEL_L_PER_KWH, 62.5)).toBeCloseTo(0.370833, 5);
   });
 
   it('ladder: next size up; above 3,000 kVA none', () => {
@@ -244,5 +321,53 @@ describe('the components use the tested modules (no inline arithmetic left live)
     expect(gen).toMatch(/sizeGenerator\(appliances,/);
     expect(gen).not.toMatch(/label="Efficiency"/);
     expect(gen).not.toMatch(/Optimal Size \(kVA\)/);
+  });
+});
+
+describe('review of e1c68a4d: a surface pump is never sized for a lift it cannot make', () => {
+  it('atmospheric head and the suction limit (ISA atmosphere; KSB approx. 8 m less a 1 m margin = 7 m at sea level)', () => {
+    // sea level: 101,325 / (1,000 × 9.80665) = 10.33225 m
+    expect(atmosphericHead_m(0)).toBeCloseTo(10.33225, 4);
+    // 1,700 m: (1 − 2.25577e-5 × 1,700 = 0.961652)^5.25588 = e^(5.25588 × −0.0391044 = −0.205528) = 0.814201
+    //          → 101,325 × 0.814201 = 82,498.9 Pa → / 9,806.65 = 8.41254 m
+    expect(atmosphericHead_m(1700)).toBeCloseTo(8.41254, 3);
+    // limit = 7 − (10.33225 − 8.41254 = 1.91971) = 5.0803 m
+    expect(surfaceSuctionLimit_m(0)).toBeCloseTo(7, 10);
+    expect(surfaceSuctionLimit_m(1700)).toBeCloseTo(5.0803, 3);
+    expect(Number.isFinite(surfaceSuctionLimit_m(NaN))).toBe(true);
+  });
+  it('pumping level 50 m with a surface jet pump → "use a submersible", no size, no price', () => {
+    const r = sizeBoreholePump(DEMAND, BH, { ...CFG, pumpType: 'Surface Jet Pump' });
+    expect(r.surfacePumpTooDeep).toBe(true);
+    expect(r.messages.join(' ')).toMatch(/A surface pump cannot lift from this depth: use a submersible pump/);
+    expect(r.motor_kW).toBeNull();
+    expect(r.shaft_kW).toBeNull();
+    expect(r.input_kW).toBeNull();
+    expect(r.prices).toEqual([]);
+    expect(r.pricedLowKes).toBe(0);
+    allFinite(r);
+  });
+  it('a 6 m pumping level: sized at sea level (limit 7 m), refused at 1,700 m (limit 5.08 m)', () => {
+    const shallow: PumpBorehole = { ...BH, staticLevel: 3, dynamicLevel: 6 };
+    const sea = sizeBoreholePump(DEMAND, { ...shallow, altitude_m: 0 }, { ...CFG, pumpType: 'Surface Jet Pump' });
+    expect(sea.surfacePumpTooDeep).toBe(false);
+    expect(sea.motor_kW).toBe(0.37);
+    const high = sizeBoreholePump(DEMAND, { ...shallow, altitude_m: 1700 }, { ...CFG, pumpType: 'Surface Jet Pump' });
+    expect(high.surfacePumpTooDeep).toBe(true);
+    expect(high.messages.join(' ')).toMatch(/about 5\.1 m at this altitude/);
+    // a submersible at the same 50 m is still sized (the limit applies to surface pumps only)
+    expect(sizeBoreholePump(DEMAND, BH, CFG).surfacePumpTooDeep).toBe(false);
+  });
+});
+
+describe('review of e1c68a4d: the AquaScan USD pump formula (reportShared.ts) never reaches a screen or PDF', () => {
+  it('the pump line is priced only from market row B13 (≤ 1.1 kW) or a quotation; otherwise it reads Request a quotation', () => {
+    // B13 covers a 1.5 HP (1.1 kW) 4-inch submersible only
+    expect(marketLine('pump', { pumpKW: 2.2 } as never)).toBeNull();
+    expect(marketLine('pump', { pumpKW: 1.1 } as never)?.refs).toEqual(['B13']);
+    // an unpriced line carries the formula's USD internally, but the text shown is the request wording, never "$"
+    const t = costLineText({ key: 'pump', item: 'Pump', usd: 2200, kes: null, state: 'request', priceText: PRICE_STATE.REQUEST, source: null } as never);
+    expect(t.usd).toBe(PRICE_STATE.REQUEST);
+    expect(JSON.stringify(t)).not.toMatch(/\$|2,?200/);
   });
 });

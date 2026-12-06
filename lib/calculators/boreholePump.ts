@@ -24,6 +24,27 @@ export const PUMP_TYPES = [
 ] as const;
 export const PUMP_EFFICIENCY_LABEL = 'Pump efficiency is a planning assumption for the pump type; the chosen pump’s curve governs.';
 
+/**
+ * Surface (jet / centrifugal) pumps lift by suction, and suction is limited by atmospheric pressure. KSB Centrifugal
+ * Pump Lexicon, "Geodetic suction lift": the theoretical maximum under ideal conditions is 10.33 m, depending on
+ * atmospheric pressure, water temperature and altitude, and "cavitation will occur earlier at a suction lift of
+ * approx. 8 m" (suction-line friction and vapour formation). We stop at 7 m at sea level (KSB's approx. 8 m less a 1 m
+ * margin for the pump's own NPSH requirement) and take off the fall in atmospheric head with altitude:
+ *   atmospheric head (m water) = 101,325 × (1 − 2.25577e-5 × z)^5.25588 / (1,000 × 9.80665)   (ISA standard atmosphere)
+ *   z = 0: 10.332 m; z = 1,700 m: 8.413 m
+ *   limit = 7 − (10.332 − head(z)); at 1,700 m: 7 − 1.919 = 5.08 m
+ * Review of e1c68a4d: the calculator sized and priced a surface pump for any lift.
+ */
+export const SURFACE_SUCTION_LIMIT_SEA_LEVEL_M = 7;
+export const SURFACE_PUMP_TYPES: ReadonlyArray<string> = ['Surface Jet Pump'];
+export function atmosphericHead_m(altitude_m: number): number {
+  const z = Number.isFinite(altitude_m) ? Math.min(5000, Math.max(0, altitude_m)) : 0;
+  return (101325 * Math.pow(1 - 2.25577e-5 * z, 5.25588)) / (1000 * 9.80665);
+}
+export function surfaceSuctionLimit_m(altitude_m: number): number {
+  return SURFACE_SUCTION_LIMIT_SEA_LEVEL_M - (atmosphericHead_m(0) - atmosphericHead_m(altitude_m));
+}
+
 /** Nominal pipe sizes and the internal diameter used (mm). */
 export const PIPE_SIZES = [
   { size: '1"', diameter: 25 }, { size: '1.25"', diameter: 32 }, { size: '1.5"', diameter: 40 }, { size: '2"', diameter: 50 },
@@ -57,6 +78,8 @@ export interface PumpBorehole {
   staticLevel: number; dynamicLevel: number; yield: number; pipeLength: number; pipeSize: string; tankElevation: number;
   /** Depth the pump is set at (m below ground); default pumping level + 5 m. The riser is this long. */
   pumpSettingDepth?: number;
+  /** Site altitude, m above sea level (lowers the suction limit of a surface pump); default 0 (sea level). */
+  altitude_m?: number;
 }
 export interface PumpConfig {
   pumpType: string; operatingHours: number;
@@ -89,6 +112,8 @@ export interface PumpResult {
   solar: { kWp: number; panels: number; basis: string } | null;
   requiredStorageL: number;
   prices: PriceLine[]; pricedLowKes: number; pricedHighKes: number; quotationItems: string[];
+  /** True when a surface pump was chosen and the pumping level is beyond its suction limit (nothing sized). */
+  surfacePumpTooDeep: boolean; suctionLimit_m: number;
   messages: string[]; notes: string[];
 }
 
@@ -165,8 +190,13 @@ export function sizeBoreholePump(d: PumpDemand, b: PumpBorehole, c: PumpConfig):
   const velocity_m_s = designFlow != null ? Qs / (Math.PI * (D / 2) ** 2) : null;
 
   const pt = PUMP_TYPES.find((p) => p.type === c?.pumpType) ?? PUMP_TYPES[0];
+  const suctionLimit_m = surfaceSuctionLimit_m(fin(b?.altitude_m, 0));
+  const surfaceTooDeep = SURFACE_PUMP_TYPES.includes(pt.type) && pumpingLevel > suctionLimit_m;
+  if (surfaceTooDeep) {
+    messages.push(`A surface pump cannot lift from this depth: use a submersible pump. The pumping water level is ${pumpingLevel} m below ground and a surface pump can draw water up only about ${suctionLimit_m.toFixed(1)} m at this altitude (atmospheric pressure limits suction). No surface pump size or price is given.`);
+  }
   let hydraulic_kW: number | null = null; let shaft_kW: number | null = null; let motor_kW: number | null = null; let input_kW: number | null = null;
-  if (designFlow != null && designFlow > 0 && totalDynamicHead_m > 0) {
+  if (!surfaceTooDeep && designFlow != null && designFlow > 0 && totalDynamicHead_m > 0) {
     hydraulic_kW = (1000 * 9.81 * Qs * totalDynamicHead_m) / 1000;
     shaft_kW = hydraulic_kW / pt.efficiency;
     motor_kW = MOTOR_SIZES_KW.find((m) => m >= shaft_kW! * MOTOR_SIZING_MARGIN - 1e-9) ?? null;
@@ -193,11 +223,13 @@ export function sizeBoreholePump(d: PumpDemand, b: PumpBorehole, c: PumpConfig):
 
   // Prices (O7): only items with a market-reference row; the rest is a quotation.
   const prices: PriceLine[] = [];
-  if (motor_kW === 1.1 && pt.type === 'Submersible (AC)') prices.push(priceFrom('Submersible AC pump 1.1 kW, 4-inch', aquaRow('B13')));
-  else prices.push(quote(`Pump${motor_kW != null ? ` (${motor_kW} kW ${pt.type})` : ''}`));
-  prices.push(priceFrom('Pump installation labour (excluding rising main)', aquaRow('B14')));
-  prices.push(quote(`Rising main and delivery pipe (${pipeTotal_m.toFixed(0)} m × ${pipe.size})`));
-  prices.push(quote('Storage tank'));
+  if (!surfaceTooDeep) {
+    if (motor_kW === 1.1 && pt.type === 'Submersible (AC)') prices.push(priceFrom('Submersible AC pump 1.1 kW, 4-inch', aquaRow('B13')));
+    else prices.push(quote(`Pump${motor_kW != null ? ` (${motor_kW} kW ${pt.type})` : ''}`));
+    prices.push(priceFrom('Pump installation labour (excluding rising main)', aquaRow('B14')));
+    prices.push(quote(`Rising main and delivery pipe (${pipeTotal_m.toFixed(0)} m × ${pipe.size})`));
+    prices.push(quote('Storage tank'));
+  }
   if (solar) {
     prices.push(priceFrom(`Solar modules (${solar.panels} × ${PANEL_W} W)`, solarRow('C1'), solar.panels * PANEL_W));
     prices.push(quote('Solar pump controller, mounting and wiring'));
@@ -210,6 +242,6 @@ export function sizeBoreholePump(d: PumpDemand, b: PumpBorehole, c: PumpConfig):
     baseDailyL, peakDailyL, peakFactorUsed, requiredFlow_m3h, yieldValid, demandMet, pumpingHours, maxDaily_m3: maxDaily, shortfall_m3: shortfall,
     designFlow_m3h: designFlow, pumpingLevel_m: pumpingLevel, deliveryHead_m: nn(b?.tankElevation), riserLength_m, pipeTotal_m, frictionLoss_m, minorLoss_m, totalDynamicHead_m, velocity_m_s,
     hydraulic_kW, shaft_kW, motor_kW, input_kW, dailyEnergy_kWh, monthlyRunningCostKes, solar, requiredStorageL,
-    prices, pricedLowKes, pricedHighKes, quotationItems, messages, notes,
+    prices, pricedLowKes, pricedHighKes, quotationItems, surfacePumpTooDeep: surfaceTooDeep, suctionLimit_m: suctionLimit_m, messages, notes,
   };
 }
