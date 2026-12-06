@@ -53,12 +53,15 @@ if (arrStart < 0) { fail('BSP_FEATURES not found in the registry'); process.exit
 const arrBody = registrySrc.slice(registrySrc.indexOf('[', arrStart), registrySrc.indexOf('] as const', arrStart));
 
 const expected = new Map(); // slug -> mode
+const hrefs = new Map(); // slug -> exact page (entries with href: open that page, not a wizard mode)
 for (const m of arrBody.matchAll(/\{\s*slug:\s*'([^']+)'\s*,\s*mode:\s*'([^']+)'[^}]*\}/g)) {
   const [, slug, mode] = m;
+  const href = /href:\s*'([^']+)'/.exec(m[0])?.[1];
   expected.set(slug, mode);
+  if (href) hrefs.set(slug, href);
   const aliasBlock = /aliases:\s*\[([^\]]*)\]/.exec(m[0]);
   if (aliasBlock) {
-    for (const a of aliasBlock[1].matchAll(/'([^']+)'/g)) expected.set(a[1], mode);
+    for (const a of aliasBlock[1].matchAll(/'([^']+)'/g)) { expected.set(a[1], mode); if (href) hrefs.set(a[1], href); }
   }
 }
 
@@ -80,6 +83,13 @@ for (const [slug, mode] of expected) {
     missing++;
     continue;
   }
+  if (hrefs.has(slug)) {
+    if (dest !== hrefs.get(slug)) {
+      fail(`/${slug} should redirect to ${hrefs.get(slug)} (its registry href) but redirects to ${dest}`);
+      wrongMode++;
+    }
+    continue;
+  }
   if (!dest.startsWith('/solutions/building')) {
     fail(`/${slug} redirects to ${dest}, which is not the Building Suite wizard`);
     wrongMode++;
@@ -96,5 +106,5 @@ const checked = expected.size - [...expected.keys()].filter((s) => EXEMPT.has(s)
 if (missing || wrongMode) {
   console.error(`check-bsp-routes: FAIL — ${missing} missing, ${wrongMode} wrong destination, of ${checked} registry slugs.`);
 } else {
-  console.log(`check-bsp-routes: PASS — all ${checked} Building Suite slugs redirect to the wizard with the right mode.`);
+  console.log(`check-bsp-routes: PASS — all ${checked} Building Suite slugs redirect to the wizard with the right mode (or to their registry page).`);
 }

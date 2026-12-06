@@ -145,37 +145,30 @@ describe('Works engine edge probes', () => {
 type Col = Record<string, unknown> & { checks: Array<{ check: string; pass: boolean }>; overall: string; not_checked: string[]; error?: string; missing?: string[] };
 const col = (b: Record<string, unknown>) => c.runCalc(c.rcColumn, b) as Col;
 
-describe('R-31 RC column, EN 1992-1-1:2004 (independent hand calc)', () => {
-  it('300 x 300, 4H16 = 804, C25/30, B500, N_Ed 800 kN, l0 3.0 m', () => {
-    // fcd = 0.85 x 25 / 1.5 = 14.167; sigma_s = min(434.8, 0.002 x 200000) = 400 (6.1(5)).
-    // N_Rd = 14.167 x 89,196 + 400 x 804 = 1,263,610 + 321,600 = 1,585.2 kN.
-    // (BS 8110-style 0.567 fck Ac + 0.87 fyk As = 1,625.5 kN: the code's strain-limited form is 2.5 % more conservative.)
-    // i = 300/sqrt12 = 86.60; lambda = 34.6; n = 800,000/(90,000 x 14.167) = 0.6275; lambda_lim = 20x0.7x1.1x0.7/sqrt(0.6275) = 13.6 -> slender.
-    // As,min = max(0.1 x 800,000/434.78 = 184.0, 0.002 x 90,000 = 180) = 184; As,max = 3,600.
-    const o = col({ b_mm: 300, h_mm: 300, As_mm2: 804, fck_MPa: 25, fyk_MPa: 500, NEd_kN: 800, l0_m: 3.0 });
-    expect([o.N_Rd_kN, o.fcd_MPa, o.sigma_s_MPa, o.lambda, o.lambda_lim, o.As_max_mm2]).toEqual([1585.2, 14.17, 400, 34.6, 13.6, 3600]);
-    expect(o.n).toBeCloseTo(0.627, 3);
+describe('R-31 RC column, EN 1992-1-1:2004 (independent hand calc; method superseded 2026-12-06, audit F3)', () => {
+  const base = { b_mm: 300, h_mm: 300, As_mm2: 804, d2_mm: 45, fck_MPa: 25, fyk_MPa: 500, NEd_kN: 800, l0_m: 3.0, M01_kNm: 0, M02_kNm: 0 };
+  it('300 x 300, 4H16 = 804, C25/30, B500, N_Ed 800 kN, l0 3.0 m: slender, so phi_ef is required (nominal curvature)', () => {
+    // fcd = 0.85 x 25 / 1.5 = 14.167; n = 800,000/(90,000 x 14.167) = 0.6275; omega = 804 x 434.78/1,275,000 = 0.2742;
+    // B = sqrt(1 + 2 x 0.2742) = 1.2443; rm = 1 (no end moments) -> C = 0.7; A = 0.7 (phi_ef not given).
+    // lambda = 3,000/86.60 = 34.6; lambda_lim = 20 x 0.7 x 1.2443 x 0.7/sqrt(0.6275) = 12.195/0.7921 = 15.4 -> slender.
+    expect(col(base).missing).toEqual(['phi_ef']);
+    const o = col({ ...base, phi_ef: 0 });
+    expect([o.fcd_MPa, o.n, o.As_max_mm2]).toEqual([14.17, 0.627, 3600]);
+    const p0 = (o.planes as Array<{ lambda: number; slender: boolean }>)[0];
+    expect([p0.lambda, p0.slender]).toEqual([34.6, true]);
+    // As,min = max(0.1 x 800,000/434.78 = 184.0, 0.002 x 90,000 = 180) = 184.
     expect([184, 185]).toContain(o.As_min_mm2);
-    expect(o.overall).toMatch(/^FAIL: 1 of 4/);
-    expect(o.not_checked.join(' ')).toMatch(/second-order/);
   });
-  it('fyk 400: sigma_s = fyd = 347.8 (yield governs, not the strain limit)', () => {
-    const o = col({ b_mm: 400, h_mm: 400, As_mm2: 1257, fck_MPa: 30, fyk_MPa: 400, NEd_kN: 600, l0_m: 2.4 });
-    expect(o.sigma_s_MPa).toBe(347.8);
-  });
-  it('a short, adequately reinforced column is PARTIAL, never PASS (e0 bending not checked)', () => {
-    const o = col({ b_mm: 400, h_mm: 400, As_mm2: 1257, fck_MPa: 30, fyk_MPa: 500, NEd_kN: 600, l0_m: 2.4 });
-    expect(o.overall).toMatch(/^PARTIAL/);
-    expect(o.all_checks_pass).toBe(false);
+  it('fyk 400: fyd = 347.8 MPa', () => {
+    expect(col({ ...base, b_mm: 400, h_mm: 400, As_mm2: 1257, fck_MPa: 30, fyk_MPa: 400, NEd_kN: 600, l0_m: 2.4 }).fyd_MPa).toBe(347.8);
   });
   it('As > 0.04 Ac fails 9.5.2(3); As below 0.002 Ac fails 9.5.2(2)', () => {
-    expect(col({ b_mm: 300, h_mm: 300, As_mm2: 3700, fck_MPa: 30, fyk_MPa: 500, NEd_kN: 500, l0_m: 1.5 }).checks.find((x) => /As,max/.test(x.check))!.pass).toBe(false);
-    expect(col({ b_mm: 300, h_mm: 300, As_mm2: 170, fck_MPa: 30, fyk_MPa: 500, NEd_kN: 200, l0_m: 1.5 }).checks.find((x) => /As,min/.test(x.check))!.pass).toBe(false);
+    expect(col({ ...base, As_mm2: 3700, fck_MPa: 30, NEd_kN: 500, l0_m: 1.5 }).checks.find((x) => /As,max/.test(x.check))!.pass).toBe(false);
+    expect(col({ ...base, As_mm2: 170, fck_MPa: 30, NEd_kN: 200, l0_m: 1.5 }).checks.find((x) => /As,min/.test(x.check))!.pass).toBe(false);
   });
   it('missing / zero / negative / non-numeric / out-of-range inputs refused, never a verdict', () => {
-    const base = { b_mm: 300, h_mm: 300, As_mm2: 804, fck_MPa: 25, fyk_MPa: 500, NEd_kN: 800, l0_m: 3.0 };
-    for (const [k, v] of [['NEd_kN', undefined], ['NEd_kN', 0], ['NEd_kN', -10], ['l0_m', 0], ['As_mm2', 0], ['As_mm2', 90000], ['fck_MPa', 55], ['b_mm', '300abc'], ['h_mm', ''], ['fyk_MPa', null], ['l0_m', 'NaN']] as const) {
-      const o = col({ ...base, [k]: v });
+    for (const [k, v] of [['NEd_kN', undefined], ['NEd_kN', 0], ['NEd_kN', -10], ['l0_m', 0], ['As_mm2', 0], ['As_mm2', 90000], ['fck_MPa', 55], ['b_mm', '300abc'], ['h_mm', ''], ['fyk_MPa', null], ['l0_m', 'NaN'], ['d2_mm', 0], ['M02_kNm', 'x']] as const) {
+      const o = col({ ...base, phi_ef: 0, [k]: v });
       expect(o.error, `${k}=${String(v)}`).toBeTruthy();
       expect(o.overall).toBeUndefined();
     }

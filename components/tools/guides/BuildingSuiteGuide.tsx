@@ -13,7 +13,9 @@ const STRUCTURAL = [
   { tag: 'Wind', title: 'Wind loads to ASCE 7-22', text: 'Velocity pressure from Eq. 26.10-1 (§26.10): basic wind speed, mean roof height, exposure B, C or D, enclosure class, the topographic factor Kzt and the ground elevation factor Ke (about 0.82 at Nairobi altitude).' },
   { tag: 'Wind', title: 'Wind to EN 1991-1-4', text: 'Peak velocity pressure qp(z) = [1 + 7·Iv(z)]·½·ρ·vm(z)² (§4.2 to 4.5) from the basic wind velocity, reference height, terrain category 0 to IV, air density (about 1.0 kg/m³ at Nairobi) and orography. Recommended values: check the National Annex.' },
   { tag: 'Seismic', title: 'Seismic base shear', text: 'ASCE 7-22 §12.8 equivalent lateral force: period Ta = Ct·hn^x, seismic coefficient Cs with its upper and lower limits, V = Cs·W. Also the EN 1998-1 §4.3.3.2 lateral force method, Fb = Sd(T1)·m·λ, with the §3.2.2.5 design spectrum.' },
-  { tag: 'Concrete', title: 'RC beam, shear and deflection', text: 'EN 1992-1-1: bending of a singly reinforced rectangular section (§6.1, rectangular stress block, αcc 0.85, γc 1.5, γs 1.15); shear VRd,c and, with links, VRd,s and VRd,max by the variable strut method (§6.2); span/depth deflection check (§7.4.2, Eq. 7.16). A column check is being completed and is not offered yet.' },
+  { tag: 'Concrete', title: 'RC beam, shear and deflection', text: 'EN 1992-1-1: bending of a singly reinforced rectangular section (§6.1, rectangular stress block, αcc 0.85, γc 1.5, γs 1.15); shear VRd,c and, with links, VRd,s and VRd,max by the variable strut method (§6.2); span/depth deflection check (§7.4.2, Eq. 7.16).' },
+  { tag: 'Concrete', title: 'RC column, axial force and bending', text: 'EN 1992-1-1 for a braced rectangular column with bars in two faces: imperfection l0/400 (§5.2(9)), minimum eccentricity e0 = max(h/30, 20 mm) (§6.1(4)), slenderness against λlim (§5.8.3.1), slender columns by the nominal curvature method (§5.8.8), M_Rd at N_Ed by strain compatibility with the parabola-rectangle diagram, both planes checked and the biaxial criterion of §5.8.9 applied where needed.' },
+  { tag: 'Analysis', title: '2D frame analysis', text: 'Plane frames by the direct stiffness method: nodes, members (E, A, I), supports, nodal loads and uniform member loads in; displacements, support reactions and member axial forces, shears and moments out, with a global equilibrium check. Linear elastic, first order, rigid joints: forces for a design check, not the check itself.' },
   { tag: 'Steel', title: 'Bolt capacity to EN 1993-1-8', text: 'Shear, bearing, tension and combined shear and tension for M12 to M30 bolts in grades 4.6 to 10.9 (Table 3.4, γM2 = 1.25), with edge and end distances, ply thickness and single-lap limits.' },
   { tag: 'Foundations', title: 'Bearing capacity and pad footings', text: 'The classical bearing equation (Terzaghi form and shape factors, Prandtl–Reissner Nc and Nq, Vesić Nγ); EN 1997-1 Annex D bearing resistance, drained or undrained, Design Approach 1, with groundwater and horizontal load; and a square pad footing sized on allowable pressure, then checked for bending, shear at d and punching at 2d (§6.4).' },
 ];
@@ -21,8 +23,9 @@ const STRUCTURAL = [
 const PHYSICS = [
   { title: 'Daylight', text: 'Average daylight factor by the BRE method (BRE Digest 310, BS 8206-2; not the newer BS EN 17037 assessment): ADF = T·Aw·θ·M / (A·(1 − R²)), from glass transmittance, window area, sky angle, room surface area, reflectance and frame and maintenance factors.' },
   { title: 'Room acoustics', text: 'Reverberation time by Sabine, T = 0.161·V / ΣSα, or Eyring for absorbent rooms.' },
+  { title: 'Sound insulation of a wall', text: 'Airborne sound reduction of a single, heavy wall by the EN 12354-1 Annex B mass law, Rw = 37.5·lg(m′) − 42 dB, valid from 150 kg/m². It is a laboratory-type estimate: flanking through the junctions is not included, so the on-site value is lower. Cavity and lightweight walls need tested values.' },
   { title: 'U-value', text: 'BS EN ISO 6946: U = 1 / (Rsi + Σ d/λ + Rse), layer by layer, with the surface resistances for horizontal, upward or downward heat flow.' },
-  { title: 'Sun position', text: 'Solar altitude and azimuth for any latitude, longitude and moment, from the NOAA general solar position equations (about ±0.5°), for checking shading and overhangs.' },
+  { title: 'Sun position and shadows', text: 'Solar altitude and azimuth for any latitude, longitude and moment, from the NOAA general solar position equations (about ±0.5°). The hourly shadow study gives, for one day, the length (H / tan altitude) and direction of the shadow of a vertical pole each hour and at solar noon; the solstice and equinox comparison gives the noon shadow and day length on those four days.' },
   { title: 'Egress and ventilation', text: 'Occupant load, number of exits and egress widths to IBC 2021 Chapter 10; outdoor air for one zone by the ASHRAE 62.1 Ventilation Rate Procedure, Vbz = Rp·Pz + Ra·Az.' },
   { title: 'Accessibility', text: 'Door widths, corridors, ramp gradients and reach heights checked against the 2010 ADA Standards and UK Approved Document M (2024), or the stricter of the two.' },
 ];
@@ -38,7 +41,7 @@ const FAQS: GuideFaq[] = [
   },
   {
     q: 'Which codes do the calculators follow?',
-    a: 'Each result names its clause: ASCE 7-22 and EN 1991-1-4 for wind, ASCE 7-22 and EN 1998-1 for seismic loads, EN 1992-1-1 for concrete, EN 1993-1-8 for bolts, EN 1997-1 Annex D for bearing, BS EN ISO 6946 for U-values, BRE Digest 310 for daylight, IBC 2021 for egress and ASHRAE 62.1 for ventilation.',
+    a: 'Each result names its clause: ASCE 7-22 and EN 1991-1-4 for wind, ASCE 7-22 and EN 1998-1 for seismic loads, EN 1992-1-1 for concrete, EN 1993-1-8 for bolts, EN 1997-1 for bearing and sliding, EN 12354-1 Annex B for sound insulation, BS EN ISO 6946 for U-values, BRE Digest 310 for daylight, IBC 2021 for egress and ASHRAE 62.1 for ventilation. The suite does not quote a Kenyan building code: check the code and approvals that apply to your project with the county.',
   },
   {
     q: 'Why does a calculator refuse to give an answer?',
@@ -50,7 +53,7 @@ const FAQS: GuideFaq[] = [
   },
   {
     q: 'Some tabs say “not online yet”. Why?',
-    a: 'Those parts (for example frame analysis, detention ponds, the hourly shadow study, villa design and most cost-planning tools) are not computed online yet. They say so and give our number rather than show an empty or invented result.',
+    a: 'Those parts (for example the site hazard lookup, villa design and most cost-planning tools such as rate build-ups and cash-flow curves) are not computed online yet. They say so and give our number rather than show an empty or invented result.',
   },
 ];
 
@@ -93,14 +96,26 @@ export default function BuildingSuiteGuide() {
           cols={2}
           items={[
             { title: 'Peak runoff and time of concentration', text: 'Peak flow by the rational method, Q = C·i·A / 360 (m³/s, with i in mm/h and A in hectares), time of concentration by Kirpich, Tc = 0.0195·L^0.77·S^−0.385 minutes, and a table of typical runoff coefficients by surface.' },
+            { title: 'Detention storage', text: 'Preliminary storage volume by the modified rational method, V = 60·[Qi·Td − Qo·(Td + Tc)/2], for one storm or several durations to find the critical one. The outlet still has to be checked by routing before construction.' },
           ]}
         />
       </GuideSection>
 
-      <GuideSection id="how" eyebrow="Getting a useful answer" title="How to use it" tone="raised">
+      <GuideSection id="quantities" eyebrow="QS+ tab and take-off" title="Quantities and bills of quantities" tone="raised">
+        <GuideCards
+          cols={2}
+          items={[
+            { title: 'Measured take-off and BOQ', text: 'The take-off workbench measures quantities on your drawings after you calibrate the scale, groups them by trade and prices them with rates you enter with their source. It builds the bill with preliminaries, contingency and VAT, and exports to PDF and Excel. Every export is marked DRAFT.' },
+            { title: 'QS+ calculators', text: 'The net concrete volume of a rectangular slab with every opening deducted (wastage, reinforcement and formwork are not included); earned value indicators (CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI); the amount due on an interim valuation after retention and VAT at the rates you enter; and exchange rates: ECB daily reference rates and, for the Kenya shilling, the European Commission monthly InforEuro rate, each with its date.' },
+          ]}
+        />
+        <GuideLinks items={[{ href: '/solutions/building/takeoff', label: 'Open the take-off workbench', text: 'Measured quantities and a draft bill of quantities from your drawings.' }]} />
+      </GuideSection>
+
+      <GuideSection id="how" eyebrow="Getting a useful answer" title="How to use it">
         <GuideSteps
           steps={[
-            ['Open the right tab', 'Physics for daylight, acoustics, U-values, sun, egress, ventilation and access. Engineering+ for wind, seismic, concrete, steel, foundations and drainage.'],
+            ['Open the right tab', 'Physics for daylight, acoustics, sound insulation, U-values, sun and shadows, egress, ventilation and access. Engineering+ for wind, seismic, concrete beams and columns, frame analysis, steel, foundations and drainage. QS+ for slab concrete, earned value, interim valuations and exchange rates, with a link to the take-off workbench.'],
             ['Enter values from your drawings and site', 'Dimensions, loads and material grades from the drawings; soil parameters from a ground investigation; wind and seismic values for the site, not national averages.'],
             ['Read the method with the result', 'Each answer states the clause, the formula and its assumptions, and gives one overall verdict, so a failed check cannot hide in a long table.'],
             ['Take it to the responsible engineer', 'Use the result to brief, question or cross-check the design. The design itself stays with the professional who signs it.'],
@@ -108,14 +123,14 @@ export default function BuildingSuiteGuide() {
         />
       </GuideSection>
 
-      <GuideSection id="limits" eyebrow="Limits" title="When to stop and call an engineer">
+      <GuideSection id="limits" eyebrow="Limits" title="When to stop and call an engineer" tone="raised">
         <GuideList
           warn
           items={[
             'Anything going to the county for approval: plans and structural calculations are prepared and signed by registered professionals.',
             'Foundations without a soil investigation: bearing results are only as good as the cohesion, friction angle and water level you enter.',
-            'Columns: a column check is not offered yet. Column design needs an engineer.',
-            'Frames, transfer structures, tall or unusual buildings: frame analysis is not online, and those need a full structural model.',
+            'Columns: the check covers braced rectangular columns with bars in two faces. Sway frames, circular sections and bars spread round all four sides need an engineer.',
+            'Frames, transfer structures, tall or unusual buildings: the frame tool is linear and first order with rigid joints. Those structures need a full structural model with second-order effects.',
             'Fire strategy: the egress check gives widths and exit numbers to IBC 2021; the fire officer’s requirements for your building still govern.',
             'Cracks, settlement or movement in an existing building: get it inspected on site.',
           ]}
@@ -126,7 +141,6 @@ export default function BuildingSuiteGuide() {
         id="services"
         eyebrow="Where EmersonEIMS comes in"
         title="Building services we install and maintain"
-        tone="raised"
         lead="EmersonEIMS is an electrical and mechanical engineering company, founded in 2011 and registered in Kenya as Emerson Industrial Maintenance Services Limited. Once the building is designed, these are the services we supply, install and maintain."
       >
         <GuideLinks

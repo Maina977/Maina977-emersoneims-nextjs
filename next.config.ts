@@ -697,9 +697,11 @@ const nextConfig: NextConfig = {
        * fragments at runtime.
        */
       { source: '/pro-building-suite', destination: '/solutions/building', permanent: true },
-      { source: '/qs', destination: '/solutions/building?mode=qsPro', permanent: true },
-      { source: '/quantity-surveying', destination: '/solutions/building?mode=qsPro', permanent: true },
-      { source: '/boq', destination: '/solutions/building?mode=qsPro', permanent: true },
+      // 2026-12-06 audit F4: the QS slugs open the working measured take-off and
+      // BOQ workbench (its noindex is unchanged), not the QS+ mode notice.
+      { source: '/qs', destination: '/solutions/building/takeoff', permanent: true },
+      { source: '/quantity-surveying', destination: '/solutions/building/takeoff', permanent: true },
+      { source: '/boq', destination: '/solutions/building/takeoff', permanent: true },
       { source: '/safety', destination: '/solutions/building?mode=safety', permanent: true },
       { source: '/curation', destination: '/solutions/building?mode=curation', permanent: true },
       { source: '/interior', destination: '/solutions/building?mode=interior', permanent: true },

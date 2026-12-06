@@ -71,7 +71,7 @@ describe('MF-5, SF-1..SF-3 and advisories', () => {
     expect(WORKS_CATALOGUES.drainage.notMeasured[0]).toMatch(/add as your own item.*Disposal off site/);
   });
   it('advisories: the 150 mm column limit is the tool’s range; reverberation() has its doc comment back', () => {
-    expect((c.rcColumn({ b_mm: 120, h_mm: 300, As_mm2: 400, fck_MPa: 25, fyk_MPa: 500, NEd_kN: 100, l0_m: 3 }) as { error: string }).error).toMatch(/this tool's range for a column section, not an EN 1992-1-1 clause/);
+    expect((c.rcColumn({ b_mm: 120, h_mm: 300, As_mm2: 400, d2_mm: 40, fck_MPa: 25, fyk_MPa: 500, NEd_kN: 100, l0_m: 3, M01_kNm: 0, M02_kNm: 0 }) as { error: string }).error).toMatch(/this tool's range for a column section, not an EN 1992-1-1 clause/);
     const src = readFileSync(join(root, 'lib', 'wizard-api', 'buildingCalcs.ts'), 'utf8');
     expect(src).toMatch(/\/\*\* Reverberation time: Sabine T = 0\.161 V \/ ΣSα; Eyring T = 0\.161 V \/ \(−S·ln\(1 − ᾱ\)\)\. \*\/\r?\nexport function reverberation\(/);
   });

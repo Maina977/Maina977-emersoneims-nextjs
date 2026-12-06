@@ -31,6 +31,8 @@ export type BspFeature = {
   readonly label: string;
   /** Optional aliases that should also redirect here (canonicalises `/all-tools` → `/alltools`). */
   readonly aliases?: readonly string[];
+  /** Optional page the slug opens instead of a wizard mode (exact redirect target). */
+  readonly href?: string;
 };
 
 export const BSP_HUB_PATH = '/solutions/building';
@@ -40,7 +42,10 @@ export const BSP_CONSOLE_PATH = '/console';
 export const BSP_CONSOLE_TARGET = '/eims-pro-console.html';
 
 export const BSP_FEATURES: readonly BspFeature[] = [
-  { slug: 'qs',          mode: 'qsPro',         label: 'QS+ — Quantity Surveying', aliases: ['quantity-surveying', 'boq'] },
+  // /qs, /boq and /quantity-surveying open the measured take-off and BOQ
+  // workbench (2026-12-06 audit F4: they landed on a "Not online yet" notice
+  // while the working workbench had no inbound link).
+  { slug: 'qs',          mode: 'qsPro',         label: 'QS+ — Quantity Surveying', aliases: ['quantity-surveying', 'boq'], href: '/solutions/building/takeoff' },
   { slug: 'safety',      mode: 'safety',        label: 'Safety — Risk Register & Method Statements' },
   { slug: 'curation',    mode: 'curation',      label: 'Curation — Materials & Finishes' },
   { slug: 'interior',    mode: 'interior',      label: 'Interior Design' },
@@ -73,5 +78,6 @@ export function findBspFeature(slug: string): BspFeature | undefined {
 export function bspFeatureHref(slug: string): string {
   const feature = findBspFeature(slug);
   if (!feature) return BSP_HUB_PATH;
+  if (feature.href) return feature.href;
   return `${BSP_HUB_PATH}?mode=${encodeURIComponent(feature.mode)}#${encodeURIComponent(feature.mode)}`;
 }
