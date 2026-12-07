@@ -56,9 +56,10 @@ const PartsCompatibilityPanel = resilient(() => import('../panels/PartsCompatibi
 const CertificationPanel = resilient(() => import('../panels/CertificationPanel'), { name: 'Technician Training', variant: 'panel' });
 const GeneratorSynchronizationGuide = resilient(() => import('@/components/generators/GeneratorSynchronizationGuide'), { name: 'Synchronisation Guide', variant: 'panel' });
 const SynchronizationVideo = resilient(() => import('@/components/generators/SynchronizationVideo'), { name: 'Synchronisation Animation', variant: 'panel' });
+const LiveControllerPanel = resilient(() => import('./LiveControllerPanel'), { name: 'Live Controller Connection', variant: 'panel' });
 const CommunityFaultCodesPanel = resilient(() => import('../panels/CommunityFaultCodesPanel'), { name: 'Community Fault Notes', variant: 'panel' });
 
-type Kind = 'simulator' | 'trainer' | 'reference';
+type Kind = 'simulator' | 'trainer' | 'reference' | 'live';
 
 /** STOP-first strip plus the simulator / trainer / figures notice. Shown above every restored panel. */
 export function WorkshopNotice({ kind }: { kind: Kind }) {
@@ -75,6 +76,12 @@ export function WorkshopNotice({ kind }: { kind: Kind }) {
           controller, and this screen is not connected to any equipment.
         </div>
       )}
+      {kind === 'live' && (
+        <div className="rounded-xl border border-emerald-500/60 bg-emerald-950/40 p-3 text-sm text-emerald-100" data-testid="workshop-live-label">
+          <strong>Live connection, read-only.</strong> Readings on this screen come from the controller you connect. Nothing is
+          written to the controller or the engine: no settings, no commands, no start or stop.
+        </div>
+      )}
       {kind === 'trainer' && (
         <div className="rounded-xl border border-amber-500/60 bg-amber-950/40 p-3 text-sm text-amber-100" data-testid="workshop-trainer-label">
           <strong>Procedure trainer.</strong> Nothing on this screen is sent to an ECM. Parameter changes and software
@@ -82,16 +89,19 @@ export function WorkshopNotice({ kind }: { kind: Kind }) {
           a verified backup.
         </div>
       )}
-      <p className="text-xs text-slate-400">
-        Figures on this screen are typical training values, not the limits for your engine or controller. Use the value in
-        the manufacturer&apos;s manual for your exact model and serial number.
-      </p>
+      {kind !== 'live' && (
+        <p className="text-xs text-slate-400">
+          Figures on this screen are typical training values, not the limits for your engine or controller. Use the value in
+          the manufacturer&apos;s manual for your exact model and serial number.
+        </p>
+      )}
     </div>
   );
 }
 
-type Group = 'controllers' | 'sync' | 'ecm' | 'systems' | 'monitoring' | 'protools' | 'learning';
+type Group = 'live' | 'controllers' | 'sync' | 'ecm' | 'systems' | 'monitoring' | 'protools' | 'learning';
 const GROUPS: { id: Group; label: string; icon: string }[] = [
+  { id: 'live', label: 'Live Connection', icon: '🔌' },
   { id: 'controllers', label: 'Controller Simulators', icon: '🎛️' },
   { id: 'sync', label: 'Synchronisation', icon: '🔄' },
   { id: 'ecm', label: 'ECM Centre', icon: '🧠' },
@@ -113,10 +123,13 @@ export default function ProWorkshopScreen({
   const [group, setGroup] = useState<Group>('controllers');
   const [controller, setController] = useState<ControllerType>(Object.keys(CONTROLLER_TYPES)[0] as ControllerType);
   const [itemId, setItemId] = useState<Record<Group, string>>({
-    controllers: 'sim', sync: 'syncguide', ecm: 'ecmdiag', systems: 'engine', monitoring: 'realtime', protools: 'protools', learning: 'training',
+    live: 'livectl', controllers: 'sim', sync: 'syncguide', ecm: 'ecmdiag', systems: 'engine', monitoring: 'realtime', protools: 'protools', learning: 'training',
   });
 
   const items: Record<Group, Item[]> = {
+    live: [
+      { id: 'livectl', label: 'DSE Controller (RS485 Modbus)', kind: 'live', render: () => <LiveControllerPanel /> },
+    ],
     controllers: [
       {
         id: 'sim', label: 'Controller Simulator', kind: 'simulator', render: () => (
