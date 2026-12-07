@@ -9,6 +9,7 @@
  */
 import { useState } from 'react';
 import { cylinderReport, type TestKind } from '@/lib/generator-oracle/live/analysis';
+import GaugeReader from './GaugeReader';
 
 const KINDS: Record<TestKind, { label: string; units: string[]; limits: string; note: string }> = {
   compression: {
@@ -48,9 +49,10 @@ export default function CylinderTestRecorder() {
     <div className="space-y-4 text-slate-200 text-sm" data-testid="cylinder-tests">
       <h3 className="text-xl font-bold text-white">Engine Test Recorder: Compression, Injectors, Injection Pump</h3>
       <p className="text-slate-300">
-        These tests are measured with a gauge or on a test bench (or run by the engine maker&apos;s own service tool); they are not
-        sent over the engine or controller data link. Enter the readings and the maker&apos;s limits: the recorder compares every
-        cylinder and shows the weakest one. Nothing is assumed.
+        These tests are measured with a gauge or on a test bench; they are not sent over the engine or controller data link.
+        Connect a digital pressure gauge through the USB-RS485 cable to capture each cylinder&apos;s or injector&apos;s peak
+        pressure, or type the readings. Enter the maker&apos;s limits: the recorder compares every cylinder and shows the weakest
+        one. Nothing is assumed.
       </p>
       <div className="flex flex-wrap gap-3 items-end">
         <label>Test
@@ -83,6 +85,12 @@ export default function CylinderTestRecorder() {
           </label>
         ))}
       </div>
+      {kind !== 'pump-delivery' && (
+        <GaugeReader
+          unit={unit} slots={n} slotLabel={kind === 'compression' ? 'Cylinder' : 'Injector'}
+          onCapture={(i, v) => setVals((vs) => vs.map((x, j) => (j === i ? String(v) : x)))}
+        />
+      )}
       {rep.results.length > 0 && (
         <div className="rounded-lg bg-slate-900/60 p-3 space-y-1">
           {rep.results.map((r) => (
