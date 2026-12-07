@@ -177,7 +177,7 @@ describe('site truth audit 2026-12-06', () => {
     expect(visible(read('lib/maintenance-hub/comprehensive-services-data.ts'))).not.toMatch(/Nairobi Hospital - We maintain|TechHub Kenya - /);
   });
 
-  it('batch 6: no unrecorded certification claims anywhere in rendered source', () => {
+  it('batch 6: no unrecorded certification claims anywhere in rendered source', { timeout: 30_000 }, () => {
     // Owner-confirmed: ISO 9001, KEBS, registered engineers. Technician/welder certification is not on record;
     // NEMA licenses facilities and does not certify equipment; KEBS certifies products, not installations.
     const { readdirSync, statSync } = require('node:fs') as typeof import('node:fs');

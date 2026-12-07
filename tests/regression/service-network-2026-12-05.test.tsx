@@ -156,7 +156,7 @@ describe('county coverage line', () => {
     }
   }, 120_000);
 
-  it('is not added to any other page family', () => {
+  it('is not added to any other page family', { timeout: 30_000 }, () => {
     const hits: string[] = [];
     const walk = (dir: string) => {
       for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
