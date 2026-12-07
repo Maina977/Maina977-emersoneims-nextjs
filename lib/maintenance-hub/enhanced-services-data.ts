@@ -1,3 +1,4 @@
+// 2026-12-06 truth audit: KES cost bands had no source; quoted before work starts (owner policy).
 /**
  * Enhanced Maintenance Hub Services Data
  * Comprehensive, detailed content for all 9 service categories
@@ -204,7 +205,7 @@ Control system faults can prevent starting even when all mechanical systems are 
           'Maintain fuel tank at least 50% full to reduce condensation'
         ],
         estimatedTime: '1-4 hours depending on cause',
-        estimatedCost: 'KES 3,000 - 25,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Digital multimeter', 'Battery load tester', 'Fuel pressure gauge', 'Diagnostic laptop', 'Hand tools']
       },
@@ -252,7 +253,7 @@ If sensor and oil condition are verified as good, internal engine issues must be
           'Keep oil storage containers clean and sealed'
         ],
         estimatedTime: '1-8 hours depending on cause',
-        estimatedCost: 'KES 2,500 - 50,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Dipstick', 'Mechanical pressure gauge', 'Multimeter', 'Oil sample kit', 'Hand tools']
       },
@@ -303,7 +304,7 @@ Coolant condition affects heat transfer efficiency. Old coolant loses its corros
           'Consider coolant analysis program for critical applications'
         ],
         estimatedTime: '2-8 hours depending on cause',
-        estimatedCost: 'KES 5,000 - 45,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Cooling system pressure tester', 'Refractometer', 'Infrared thermometer', 'Combustion leak tester', 'Hand tools']
       },
@@ -354,13 +355,13 @@ Load characteristics significantly impact voltage stability. Highly reactive loa
           'Consider UPS for most sensitive loads regardless of generator quality'
         ],
         estimatedTime: '2-6 hours depending on cause',
-        estimatedCost: 'KES 8,000 - 50,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Advanced',
         toolsRequired: ['True-RMS multimeter', 'Power analyzer', 'Oscilloscope', 'Digital tachometer', 'Insulation tester', 'AVR tester']
       }
     ],
     turnaroundTime: 'Same day for diagnostics, 1-3 days for major repairs',
-    priceRange: 'KES 3,000 - 500,000',
+    priceRange: 'On quotation',
     requiredTools: [
       { name: 'Digital Multimeter', purpose: 'Measure voltage, current, resistance in electrical circuits', importance: 'Essential' },
       { name: 'Clamp Meter', purpose: 'Measure current without breaking circuits', importance: 'Essential' },

@@ -446,4 +446,62 @@ describe('site truth audit 2026-12-06', () => {
     expect(hc).toMatch(/VOLTKA 100 kVA from KES 2,100,000 \(list of 5 Nov 2026; open frame, generator only, ex-warehouse, excl\. VAT\)/);
     expect(hc).not.toMatch(/Typical Cost:/);
   });
+
+  it('batch 14: /services/* price bands, tiers and ROI tables carry no unsourced KES; VOLTKA figures match the confirmed list', async () => {
+    const { ALL_SERVICES: allServices } = await import('@/lib/services/allServices');
+    const { VOLTKA_CONFIRMED_PRICES } = await import('@/lib/pricing/voltkaConfirmedPrices');
+    const confirmed = new Set<number>();
+    for (const r of VOLTKA_CONFIRMED_PRICES) for (const v of [r.openKes, r.silentKes]) if (typeof v === 'number') confirmed.add(v);
+    for (const s of allServices) {
+      const texts = [s.priceRange, s.startingPrice, s.metaDescription ?? '', ...(s.pricingTiers ?? []).map((t) => t.price)];
+      for (const t of texts) {
+        for (const m of t.matchAll(/KES ([\d,]+)/g)) {
+          const n = Number(m[1].replace(/,/g, ''));
+          expect(confirmed.has(n), `${s.slug}: ${t}`).toBe(true);
+        }
+      }
+    }
+    const ac = allServices.find((s) => s.slug === 'ac-installation')!;
+    expect(ac.priceRange).toBe('Quoted after a site survey');
+    expect(ac.metaDescription).not.toMatch(/KES/);
+    const bibles = read('lib/services/serviceBibles.ts');
+    const roiRows = bibles.split('\n').filter((l) => /\{ scenario: /.test(l));
+    expect(roiRows.length).toBeGreaterThanOrEqual(40);
+    for (const r of roiRows.filter((l) => !/VOLTKA/.test(l))) expect(r, r.slice(0, 80)).not.toMatch(/KES|KSh|~70%|10–15%|year 5/);
+    expect(read('components/services/ServiceBiblePanel.tsx')).not.toMatch(/typical\s+ranges for the Kenyan market/);
+  });
+
+  it('batch 14b: /solutions/incinerators carries no unsourced prices; FAQ schema attributes the 850 °C / 2 s rule to EU IED', () => {
+    const p = read('app/solutions/incinerators/page.tsx');
+    expect(p).not.toMatch(/'KES [\d,]+ - [\d,]+'/);
+    expect(p).toMatch(/price: 'On quotation', installation: 'Quoted per site'/);
+    const l = read('app/solutions/incinerators/layout.tsx');
+    expect(l).not.toMatch(/KES|Add 20-30%|<50mg\/Nm³/);
+    expect(l).toMatch(/2010\/75\/EU, Article 50/);
+    const v = visible(p);
+    expect(v).not.toMatch(/WHO Guideline|EU WID compliant|minimum 50 meters|<50 mg\/Nm³|NEMA-accredited laboratories/);
+    expect(p).toMatch(/Fourteenth Schedule/);
+    expect(p).toMatch(/whoLimit: '0\.1 ng I-TEQ\/Nm³/);
+  });
+
+  it('batch 14d: high-voltage and fabrication pages carry no unsourced prices; unconfirmed portfolio values withdrawn', () => {
+    for (const f of ['app/solutions/high-voltage/page.tsx', 'app/solutions/fabrication/page.tsx']) {
+      const v = visible(read(f));
+      expect(v, f).not.toMatch(/KES \d/);
+      expect(v, f).toMatch(/priceRange: "On quotation",\s*leadTime: "Confirmed with the quote"/);
+    }
+    const fab = visible(read('app/solutions/fabrication/page.tsx'));
+    expect(fab).not.toMatch(/Project Portfolio|Major Cement Manufacturer|\{project\.value\}|\{project\.client\}/);
+    // Owner 2026-12-07: the six portfolio projects were not real; removed entirely.
+    expect(fab).not.toMatch(/Cement Factory Expansion|Oil Terminal Storage Tanks|Geothermal Power Plant"|Beverage Processing Plant|Mining Crushing Plant|Airport Terminal Expansion|\{project\.title\}/);
+    expect(fab).not.toMatch(/Indicative pricing for fabrication services/);
+  });
+
+  it('batch 14e: maintenance hubs (general, motors, HVAC) and enhanced-services data carry no unsourced cost bands', () => {
+    for (const f of ['app/maintenance-hub/general/page.tsx', 'app/maintenance-hub/motors/page.tsx', 'app/maintenance-hub/hvac/page.tsx',
+      'lib/maintenance-hub/enhanced-services-data.ts', 'lib/maintenance-hub/enhanced-services-part2.ts',
+      'lib/maintenance-hub/enhanced-services-part3.ts', 'lib/maintenance-hub/enhanced-services-part4.ts']) {
+      expect(visible(read(f)), f).not.toMatch(/KES \d/);
+    }
+  });
 });

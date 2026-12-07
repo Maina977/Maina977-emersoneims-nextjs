@@ -66,11 +66,11 @@ const INCINERATOR_OVERVIEW = [
   },
   {
     title: "Regulatory Compliance in Kenya",
-    content: `Operating an incinerator in Kenya requires compliance with multiple regulations. NEMA (National Environment Management Authority) requires an Environmental Impact Assessment (EIA) for new installations and annual environmental audits for operating facilities. Emission limits follow guidelines similar to WHO recommendations and include particulates (<50 mg/Nm³), carbon monoxide (<100 mg/Nm³), and various other parameters. Stack emission testing must be conducted annually by NEMA-accredited laboratories. Ash disposal must follow hazardous waste protocols if the waste stream included hazardous materials. Healthcare facilities must also comply with Ministry of Health guidelines for healthcare waste management. We assist clients with all regulatory requirements, from EIA preparation to emission testing coordination.`
+    content: `Operating an incinerator in Kenya requires compliance with multiple regulations. NEMA (National Environment Management Authority) requires an Environmental Impact Assessment licence before a new installation, and environmental audits once it operates. Incinerators are controlled facilities under the Air Quality Regulations 2024 (Fourteenth Schedule), so they need an air emission licence, and emissions must stay within the Third Schedule limits and the licence conditions. Stack testing is done by a NEMA-designated laboratory at the frequency the licence sets. Ash disposal must follow hazardous waste protocols if the waste stream included hazardous materials. Healthcare facilities must also comply with Ministry of Health guidelines for healthcare waste management. We assist clients with all regulatory requirements, from EIA preparation to emission testing coordination.`
   },
   {
     title: "Installation and Site Requirements",
-    content: `Proper installation is critical for incinerator safety and performance. The site must be located minimum 50 meters from residential areas, hospitals, and food handling facilities. A concrete foundation with appropriate drainage prevents contamination of soil and groundwater. The incinerator room (if enclosed) requires fire-rated construction, adequate ventilation for combustion air, and sufficient space for loading and ash removal. Electrical supply must include 3-phase power for controls and blowers, with backup power for emission control equipment. Fuel storage requires secondary containment to prevent spills. Stack height must comply with NEMA guidelines, typically calculated based on incinerator capacity and surrounding building heights. Professional installation includes commissioning, operator training, and documentation.`
+    content: `Proper installation is critical for incinerator safety and performance. Siting, including the distance to homes, wards and food handling areas, is settled in the EIA and the county planning approval. A concrete foundation with appropriate drainage prevents contamination of soil and groundwater. The incinerator room (if enclosed) requires fire-rated construction, adequate ventilation for combustion air, and sufficient space for loading and ash removal. Electrical supply must include 3-phase power for controls and blowers, with backup power for emission control equipment. Fuel storage requires secondary containment to prevent spills. Stack height must comply with NEMA guidelines, typically calculated based on incinerator capacity and surrounding building heights. Professional installation includes commissioning, operator training, and documentation.`
   },
   {
     title: "Operator Training and Safety",
@@ -93,8 +93,8 @@ const INCINERATOR_TYPES = [
     applications: ['Hospitals', 'Clinics', 'Laboratories', 'Veterinary facilities', 'Pharmaceutical companies'],
     features: ['Auto ignition system', 'Continuous temperature monitoring', 'Negative pressure operation', 'Automatic ash removal', 'Air pollution control ready'],
     wasteTypes: ['Infectious waste', 'Sharps', 'Pathological waste', 'Pharmaceutical waste', 'Cytotoxic waste'],
-    standards: 'WHO Guidelines, NEMA Kenya, EU WID compliant',
-    priceRange: 'KES 800,000 - 15,000,000'
+    standards: 'Designed to the limits on the NEMA emission licence',
+    priceRange: 'On quotation'
   },
   {
     type: 'General/Municipal Waste Incinerator',
@@ -106,7 +106,7 @@ const INCINERATOR_TYPES = [
     features: ['Continuous feed option', 'Heat recovery boiler', 'Large loading door', 'Automated controls', 'Ash conveyor system'],
     wasteTypes: ['Domestic waste', 'Commercial waste', 'Non-hazardous industrial waste', 'Paper and cardboard', 'Food waste'],
     standards: 'NEMA Kenya guidelines',
-    priceRange: 'KES 3,000,000 - 50,000,000'
+    priceRange: 'On quotation'
   },
   {
     type: 'Animal/Pet Cremator',
@@ -118,7 +118,7 @@ const INCINERATOR_TYPES = [
     features: ['Batch operation', 'Clean ash production', 'Low smoke design', 'Optional afterburner', 'Easy ash collection'],
     wasteTypes: ['Deceased pets', 'Farm animals', 'Abattoir waste', 'Animal carcasses'],
     standards: 'Animal welfare regulations',
-    priceRange: 'KES 500,000 - 8,000,000'
+    priceRange: 'On quotation'
   },
   {
     type: 'Industrial Hazardous Waste Incinerator',
@@ -129,8 +129,8 @@ const INCINERATOR_TYPES = [
     applications: ['Chemical plants', 'Oil refineries', 'Paint manufacturers', 'Pesticide plants'],
     features: ['Rotary kiln design', 'High temperature capability', 'Advanced emission controls', 'Continuous emission monitoring', 'PLC automation'],
     wasteTypes: ['Chemical waste', 'Solvent waste', 'Oil sludge', 'Contaminated materials', 'Pesticides'],
-    standards: 'Basel Convention, NEMA Special License',
-    priceRange: 'KES 20,000,000 - 200,000,000'
+    standards: 'NEMA licence for hazardous waste treatment; Basel Convention for cross-border waste',
+    priceRange: 'On quotation'
   },
   {
     type: 'Mobile Incinerator',
@@ -142,7 +142,7 @@ const INCINERATOR_TYPES = [
     features: ['Trailer mounted', 'Quick setup', 'Generator powered option', 'Self-contained', 'Easy transport'],
     wasteTypes: ['Medical waste', 'Camp waste', 'Emergency waste'],
     standards: 'WHO emergency guidelines',
-    priceRange: 'KES 2,000,000 - 10,000,000'
+    priceRange: 'On quotation'
   }
 ];
 
@@ -375,15 +375,22 @@ const MAINTENANCE_SCHEDULE = [
 ];
 
 // Emission Standards
+// 2026-12-06 truth audit: the old table gave "NEMA" limits (PM 50, CO 100, SO2 200, NOx 400,
+// HCl 100 mg/Nm3, opacity 20%) that do not match the incinerator row of the Third Schedule of the
+// Environmental Management and Co-ordination (Air Quality) Regulations 2024 (LN 180), which sets
+// particulate as a mass rate by plant size (4 g/kg below 10 t, 10 g/kg for 10-30 t), and a "WHO"
+// column although WHO sets no stack-emission limits. The Kenyan column now points to the
+// regulation and the licence; the reference column is EU Directive 2010/75/EU (IED) Annex VI
+// Part 3 daily averages at 11% O2, labelled as an international reference.
+const K = 'Third Schedule, Air Quality Regulations 2024, and your licence';
 const EMISSION_STANDARDS = [
-  { parameter: 'Particulate Matter (PM)', limit: '<50 mg/Nm³', nemaLimit: '50 mg/Nm³', whoLimit: '30 mg/Nm³', testMethod: 'Gravimetric (stack test)', frequency: 'Annual' },
-  { parameter: 'Carbon Monoxide (CO)', limit: '<100 mg/Nm³', nemaLimit: '100 mg/Nm³', whoLimit: '50 mg/Nm³', testMethod: 'NDIR analyzer', frequency: 'Continuous or annual' },
-  { parameter: 'Sulfur Dioxide (SO₂)', limit: '<200 mg/Nm³', nemaLimit: '200 mg/Nm³', whoLimit: '50 mg/Nm³', testMethod: 'UV fluorescence', frequency: 'Annual' },
-  { parameter: 'Nitrogen Oxides (NOx)', limit: '<400 mg/Nm³', nemaLimit: '400 mg/Nm³', whoLimit: '200 mg/Nm³', testMethod: 'Chemiluminescence', frequency: 'Annual' },
-  { parameter: 'Hydrogen Chloride (HCl)', limit: '<100 mg/Nm³', nemaLimit: '100 mg/Nm³', whoLimit: '10 mg/Nm³', testMethod: 'Titration/IC', frequency: 'When burning PVC' },
-  { parameter: 'Dioxins/Furans (PCDD/F)', limit: '<0.1 ng TEQ/Nm³', nemaLimit: 'Not specified', whoLimit: '0.1 ng TEQ/Nm³', testMethod: 'HRGC/HRMS', frequency: 'Annual (if required)' },
-  { parameter: 'Opacity (Smoke)', limit: '<20% (Ringelmann 1)', nemaLimit: '20%', whoLimit: '10%', testMethod: 'Visual/Opacity meter', frequency: 'Continuous' },
-  { parameter: 'Temperature (Secondary)', limit: '>850°C', nemaLimit: '850°C min', whoLimit: '850°C min', testMethod: 'Thermocouple', frequency: 'Continuous' },
+  { parameter: 'Particulate Matter (dust)', nemaLimit: 'Mass rate by plant size (4 g/kg below 10 t; 10 g/kg for 10-30 t); licence conditions', whoLimit: '10 mg/Nm³', testMethod: 'Gravimetric (stack test)', frequency: 'As the licence requires' },
+  { parameter: 'Carbon Monoxide (CO)', nemaLimit: K, whoLimit: '50 mg/Nm³', testMethod: 'NDIR analyser', frequency: 'As the licence requires' },
+  { parameter: 'Sulphur Dioxide (SO₂)', nemaLimit: K, whoLimit: '50 mg/Nm³', testMethod: 'UV fluorescence / NDIR', frequency: 'As the licence requires' },
+  { parameter: 'Nitrogen Oxides (NOx as NO₂)', nemaLimit: K, whoLimit: '200 mg/Nm³ (400 for existing plants up to 6 t/h)', testMethod: 'Chemiluminescence', frequency: 'As the licence requires' },
+  { parameter: 'Hydrogen Chloride (HCl)', nemaLimit: K, whoLimit: '10 mg/Nm³', testMethod: 'Ion chromatography', frequency: 'As the licence requires' },
+  { parameter: 'Dioxins/Furans (PCDD/F)', nemaLimit: K, whoLimit: '0.1 ng I-TEQ/Nm³ (6-8 h sample)', testMethod: 'HRGC/HRMS', frequency: 'As the licence requires' },
+  { parameter: 'Combustion gas temperature', nemaLimit: 'Licence conditions', whoLimit: '≥ 850°C for ≥ 2 s (1100°C if > 1% halogenated organics)', testMethod: 'Thermocouple', frequency: 'Continuous' },
 ];
 
 // Fault Database
@@ -400,31 +407,33 @@ const FAULT_DATABASE = [
 
 // Pricing
 const INCINERATOR_PRICING = [
-  { capacity: '10-20 kg/hr', type: 'Medical', chambers: 'Dual', price: 'KES 800,000 - 1,500,000', installation: 'KES 200,000 - 400,000', application: 'Small clinic, vet clinic' },
-  { capacity: '30-50 kg/hr', type: 'Medical', chambers: 'Dual', price: 'KES 1,500,000 - 2,500,000', installation: 'KES 400,000 - 700,000', application: 'Medium clinic, laboratory' },
-  { capacity: '50-100 kg/hr', type: 'Medical', chambers: 'Dual', price: 'KES 2,500,000 - 4,500,000', installation: 'KES 600,000 - 1,000,000', application: 'District hospital' },
-  { capacity: '100-200 kg/hr', type: 'Medical', chambers: 'Dual', price: 'KES 4,500,000 - 8,000,000', installation: 'KES 1,000,000 - 1,500,000', application: 'Regional hospital' },
-  { capacity: '200-500 kg/hr', type: 'Medical', chambers: 'Dual', price: 'KES 8,000,000 - 15,000,000', installation: 'KES 1,500,000 - 3,000,000', application: 'Teaching hospital, waste company' },
-  { capacity: '50-100 kg/load', type: 'Pet Cremator', chambers: 'Dual', price: 'KES 500,000 - 1,200,000', installation: 'KES 150,000 - 300,000', application: 'Vet clinic' },
-  { capacity: '100-200 kg/load', type: 'Pet Cremator', chambers: 'Dual', price: 'KES 1,200,000 - 2,500,000', installation: 'KES 300,000 - 500,000', application: 'Pet crematorium, farm' },
-  { capacity: '200-500 kg/hr', type: 'General Waste', chambers: 'Single/Dual', price: 'KES 3,000,000 - 8,000,000', installation: 'KES 800,000 - 1,500,000', application: 'Hotel, factory, camp' },
-  { capacity: '500-1000 kg/hr', type: 'General Waste', chambers: 'Dual', price: 'KES 8,000,000 - 20,000,000', installation: 'KES 2,000,000 - 4,000,000', application: 'Municipality, large factory' },
-  { capacity: '1000-2000 kg/hr', type: 'Industrial', chambers: 'Multi', price: 'KES 20,000,000 - 50,000,000', installation: 'KES 5,000,000 - 10,000,000', application: 'Industrial complex' },
+  // 2026-12-06 truth audit: every price, installation and delivery figure on this page had no
+  // source; quoted per site and per delivery (owner policy: cost and timing confirmed before work).
+  { capacity: '10-20 kg/hr', type: 'Medical', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Small clinic, vet clinic' },
+  { capacity: '30-50 kg/hr', type: 'Medical', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Medium clinic, laboratory' },
+  { capacity: '50-100 kg/hr', type: 'Medical', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'District hospital' },
+  { capacity: '100-200 kg/hr', type: 'Medical', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Regional hospital' },
+  { capacity: '200-500 kg/hr', type: 'Medical', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Teaching hospital, waste company' },
+  { capacity: '50-100 kg/load', type: 'Pet Cremator', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Vet clinic' },
+  { capacity: '100-200 kg/load', type: 'Pet Cremator', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Pet crematorium, farm' },
+  { capacity: '200-500 kg/hr', type: 'General Waste', chambers: 'Single/Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Hotel, factory, camp' },
+  { capacity: '500-1000 kg/hr', type: 'General Waste', chambers: 'Dual', price: 'On quotation', installation: 'Quoted per site', application: 'Municipality, large factory' },
+  { capacity: '1000-2000 kg/hr', type: 'Industrial', chambers: 'Multi', price: 'On quotation', installation: 'Quoted per site', application: 'Industrial complex' },
 ];
 
 // Shipping Info
 const SHIPPING_INFO = {
   nairobi: { cost: 'Included in installation', note: 'Installation includes delivery within Nairobi', time: '1-2 days' },
-  centralKenya: { regions: ['Kiambu', 'Muranga', 'Nyeri', 'Thika'], cost: 'KES 30,000 - 80,000', time: '1-2 days' },
-  riftValley: { regions: ['Nakuru', 'Eldoret', 'Naivasha', 'Kericho'], cost: 'KES 50,000 - 120,000', time: '2-3 days' },
-  western: { regions: ['Kisumu', 'Kakamega', 'Bungoma'], cost: 'KES 80,000 - 150,000', time: '2-4 days' },
-  coast: { regions: ['Mombasa', 'Malindi', 'Lamu'], cost: 'KES 100,000 - 200,000', time: '3-5 days' },
+  centralKenya: { regions: ['Kiambu', 'Muranga', 'Nyeri', 'Thika'], cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+  riftValley: { regions: ['Nakuru', 'Eldoret', 'Naivasha', 'Kericho'], cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+  western: { regions: ['Kisumu', 'Kakamega', 'Bungoma'], cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+  coast: { regions: ['Mombasa', 'Malindi', 'Lamu'], cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
   eastAfrica: {
     countries: [
-      { country: 'Uganda', cities: 'Kampala, Jinja', cost: 'KES 150,000 - 300,000', time: '5-7 days' },
-      { country: 'Tanzania', cities: 'Arusha, Dar es Salaam', cost: 'KES 200,000 - 400,000', time: '5-10 days' },
-      { country: 'Rwanda', cities: 'Kigali', cost: 'KES 180,000 - 350,000', time: '5-8 days' },
-      { country: 'South Sudan', cities: 'Juba', cost: 'KES 300,000 - 600,000', time: '7-14 days' },
+      { country: 'Uganda', cities: 'Kampala, Jinja', cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+      { country: 'Tanzania', cities: 'Arusha, Dar es Salaam', cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+      { country: 'Rwanda', cities: 'Kigali', cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
+      { country: 'South Sudan', cities: 'Juba', cost: 'Quoted per delivery', time: 'Confirmed with the quote' },
     ]
   }
 };
@@ -667,15 +676,15 @@ export default function IncineratorsPage() {
             <motion.div key="emissions" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8">
               <div className="text-center mb-12">
                 <h2 className="text-3xl font-bold text-white mb-4">Emission Standards & Compliance</h2>
-                <p className="text-gray-400 max-w-3xl mx-auto">NEMA Kenya and WHO emission limits for incinerators.</p>
+                <p className="text-gray-400 max-w-3xl mx-auto">Kenyan limits come from the Third Schedule of the Air Quality Regulations 2024 and the conditions on each plant&apos;s emission licence. The right-hand column is the EU Industrial Emissions Directive (2010/75/EU, Annex VI), shown as an international reference.</p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left bg-gray-800/50">
                       <th className="py-4 px-4 text-gray-400 rounded-tl-lg">Parameter</th>
-                      <th className="py-4 px-4 text-gray-400">NEMA Limit</th>
-                      <th className="py-4 px-4 text-gray-400">WHO Guideline</th>
+                      <th className="py-4 px-4 text-gray-400">Kenya</th>
+                      <th className="py-4 px-4 text-gray-400">EU IED reference (daily average, 11% O₂)</th>
                       <th className="py-4 px-4 text-gray-400">Test Method</th>
                       <th className="py-4 px-4 text-gray-400 rounded-tr-lg">Frequency</th>
                     </tr>

@@ -741,156 +741,158 @@ const FAULTS: Fault[] = [
   }
 ]
 
+// 2026-12-06 truth audit: every price range, lead time, maintenance-plan price and delivery
+// charge on this page had no source; quoted per job (owner policy: cost confirmed before work).
 const PRICING: PricingItem[] = [
   {
     item: "11kV/415V Distribution Transformer",
     specification: "100kVA, ONAN Cooling, Dyn11",
-    priceRange: "KES 450,000 - 600,000",
-    leadTime: "3-4 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "11kV/415V Distribution Transformer",
     specification: "315kVA, ONAN Cooling, Dyn11",
-    priceRange: "KES 850,000 - 1,100,000",
-    leadTime: "4-5 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "11kV/415V Distribution Transformer",
     specification: "500kVA, ONAN Cooling, Dyn11",
-    priceRange: "KES 1,200,000 - 1,500,000",
-    leadTime: "4-6 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "11kV/415V Distribution Transformer",
     specification: "1000kVA, ONAN Cooling, Dyn11",
-    priceRange: "KES 2,000,000 - 2,500,000",
-    leadTime: "6-8 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "33kV/11kV Power Transformer",
     specification: "2.5MVA, ONAN/ONAF, with OLTC",
-    priceRange: "KES 8,000,000 - 12,000,000",
-    leadTime: "10-12 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "33kV/11kV Power Transformer",
     specification: "5MVA, ONAN/ONAF, with OLTC",
-    priceRange: "KES 15,000,000 - 20,000,000",
-    leadTime: "12-16 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "11kV Vacuum Circuit Breaker",
     specification: "630A, 25kA, Draw-out type",
-    priceRange: "KES 350,000 - 500,000",
-    leadTime: "4-6 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "11kV Ring Main Unit",
     specification: "3-way, 630A, SF6 insulated",
-    priceRange: "KES 800,000 - 1,200,000",
-    leadTime: "6-8 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "33kV SF6 Circuit Breaker",
     specification: "1250A, 25kA, Outdoor",
-    priceRange: "KES 1,500,000 - 2,000,000",
-    leadTime: "8-10 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "11kV Switchgear Panel",
     specification: "4-panel lineup, VCB type",
-    priceRange: "KES 4,000,000 - 6,000,000",
-    leadTime: "10-12 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "33kV Outdoor Isolator",
     specification: "1250A, Double break, with earth switch",
-    priceRange: "KES 300,000 - 450,000",
-    leadTime: "4-6 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "11kV Current Transformer",
     specification: "400/5A, 5P20, Epoxy cast",
-    priceRange: "KES 25,000 - 40,000",
-    leadTime: "1-2 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "11kV Potential Transformer",
     specification: "11kV/110V, 0.5 class",
-    priceRange: "KES 45,000 - 70,000",
-    leadTime: "1-2 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "11kV Lightning Arrester",
     specification: "10kA, Polymer housed",
-    priceRange: "KES 15,000 - 25,000",
-    leadTime: "1 week"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "33kV Lightning Arrester",
     specification: "10kA, Polymer housed",
-    priceRange: "KES 35,000 - 50,000",
-    leadTime: "1-2 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Protection Relay - Overcurrent",
     specification: "Numerical, 50/51, IEC 61850",
-    priceRange: "KES 150,000 - 250,000",
-    leadTime: "2-4 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Protection Relay - Differential",
     specification: "Transformer differential, 87T",
-    priceRange: "KES 350,000 - 500,000",
-    leadTime: "3-4 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "11kV XLPE Cable",
     specification: "3x95mm², armoured, per meter",
-    priceRange: "KES 2,500 - 3,500/m",
-    leadTime: "1-2 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "33kV XLPE Cable",
     specification: "3x150mm², armoured, per meter",
-    priceRange: "KES 5,000 - 7,000/m",
-    leadTime: "2-3 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Complete 11kV Substation",
     specification: "500kVA, RMU + Transformer + LV Panel",
-    priceRange: "KES 4,500,000 - 6,500,000",
-    leadTime: "8-12 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Complete 33kV/11kV Substation",
     specification: "5MVA, Full protection & control",
-    priceRange: "KES 35,000,000 - 50,000,000",
-    leadTime: "16-24 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Substation Civil Works",
     specification: "Control room, transformer plinth, fencing",
-    priceRange: "KES 2,000,000 - 5,000,000",
-    leadTime: "6-8 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Transformer Oil Testing",
     specification: "DGA, moisture, BDV, acidity",
-    priceRange: "KES 25,000 - 40,000",
-    leadTime: "3-5 days"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Transformer Oil Regeneration",
     specification: "Per 1000 liters, on-site",
-    priceRange: "KES 150,000 - 250,000",
-    leadTime: "1-2 days"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "HV Cable Fault Location",
     specification: "TDR and thumper method",
-    priceRange: "KES 50,000 - 100,000",
-    leadTime: "1-2 days"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   }
 ]
 
@@ -1780,7 +1782,7 @@ const HighVoltagePage = () => {
                     {
                       title: "Basic Maintenance",
                       frequency: "Annual",
-                      price: "From KES 150,000",
+                      price: "Quoted after a site survey",
                       features: [
                         "Visual inspection",
                         "Insulation resistance tests",
@@ -1794,7 +1796,7 @@ const HighVoltagePage = () => {
                     {
                       title: "Comprehensive Maintenance",
                       frequency: "Annual",
-                      price: "From KES 350,000",
+                      price: "Quoted after a site survey",
                       features: [
                         "All Basic items",
                         "Oil sampling & testing",
@@ -1809,7 +1811,7 @@ const HighVoltagePage = () => {
                     {
                       title: "Premium Maintenance",
                       frequency: "Bi-annual + Emergency",
-                      price: "From KES 600,000/year",
+                      price: "Quoted after a site survey",
                       features: [
                         "All Comprehensive items",
                         "Bi-annual inspections",
@@ -2137,12 +2139,12 @@ const HighVoltagePage = () => {
                       <div className="border-b border-white/10 pb-4">
                         <h4 className="font-medium text-white">Standard Delivery</h4>
                         <p className="text-gray-300 text-sm">Ex-works collection or delivery within Nairobi</p>
-                        <p className="text-yellow-400 font-medium">Included in price</p>
+                        <p className="text-yellow-400 font-medium">Stated on the quote</p>
                       </div>
                       <div className="border-b border-white/10 pb-4">
                         <h4 className="font-medium text-white">Up-country Delivery (Kenya)</h4>
                         <p className="text-gray-300 text-sm">Mombasa, Kisumu, Nakuru, Eldoret, etc.</p>
-                        <p className="text-yellow-400 font-medium">KES 15,000 - 50,000</p>
+                        <p className="text-yellow-400 font-medium">Quoted per delivery</p>
                       </div>
                       <div className="border-b border-white/10 pb-4">
                         <h4 className="font-medium text-white">Heavy Equipment</h4>

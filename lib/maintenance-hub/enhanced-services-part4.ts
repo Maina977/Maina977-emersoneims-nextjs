@@ -1,3 +1,4 @@
+// 2026-12-06 truth audit: KES cost bands had no source; quoted before work starts (owner policy).
 /**
  * Enhanced Maintenance Hub Services Data - Part 4
  * Welding & Fabrication, Solar Systems, Industrial Controls
@@ -150,7 +151,7 @@ Corrosion-related cracking occurs when corrosive attack weakens the weld area an
           'Don\'t overload welded structures beyond design capacity'
         ],
         estimatedTime: '2-8 hours depending on extent',
-        estimatedCost: 'KES 5,000 - 50,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Advanced',
         toolsRequired: ['Grinding equipment', 'Welding machine', 'Dye penetrant kit', 'Preheat torch', 'Temperature indicators']
       },
@@ -202,13 +203,13 @@ Surface preparation is the most important factor in coating performance. Poor pr
           'Inspect regularly and address problems early'
         ],
         estimatedTime: '1-3 days',
-        estimatedCost: 'KES 10,000 - 100,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Blast equipment or power tools', 'Thickness gauge', 'Spray equipment', 'Surface prep tools', 'Inspection equipment']
       }
     ],
     turnaroundTime: '1-7 days depending on scope',
-    priceRange: 'KES 5,000 - 500,000',
+    priceRange: 'On quotation',
     requiredTools: [
       { name: 'Welding Machine', purpose: 'Generate welding current for joining metals', importance: 'Essential' },
       { name: 'Angle Grinder', purpose: 'Cut, grind, and finish metal work', importance: 'Essential' },
@@ -439,7 +440,7 @@ System monitoring provides data for performance analysis. Compare actual product
           'Understand expected production to recognize shortfalls'
         ],
         estimatedTime: '2-4 hours for diagnosis',
-        estimatedCost: 'KES 5,000 - 50,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Solar irradiance meter', 'Multimeter', 'Clamp meter', 'Thermal camera', 'Monitoring system access']
       },
@@ -491,13 +492,13 @@ Manufacturer technical support can assist with fault diagnosis. Document the fau
           'Address small issues before they become major faults'
         ],
         estimatedTime: '2-6 hours',
-        estimatedCost: 'KES 8,000 - 80,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Advanced',
         toolsRequired: ['Multimeter', 'Insulation tester', 'Clamp meter', 'Manufacturer software', 'Thermal camera']
       }
     ],
     turnaroundTime: '1-7 days for installations, same day for diagnostics',
-    priceRange: 'KES 10,000 - 5,000,000',
+    priceRange: 'On quotation',
     requiredTools: [
       { name: 'Solar Irradiance Meter', purpose: 'Measure available solar resource', importance: 'Recommended' },
       { name: 'Multimeter', purpose: 'Measure voltage, current, continuity', importance: 'Essential' },
@@ -728,7 +729,7 @@ Equipment failures in network infrastructure require replacement. Switch ports c
           'Test communication periodically'
         ],
         estimatedTime: '2-8 hours',
-        estimatedCost: 'KES 10,000 - 50,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Advanced',
         toolsRequired: ['Laptop with diagnostic software', 'Network cable tester', 'Ethernet analyzer', 'Multimeter', 'Spare cables/components']
       },
@@ -780,13 +781,13 @@ Communication faults affect drives with network connections. Loss of communicati
           'Schedule preventive maintenance including fan and filter service'
         ],
         estimatedTime: '2-6 hours',
-        estimatedCost: 'KES 8,000 - 60,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Advanced',
         toolsRequired: ['Multimeter', 'Insulation tester', 'Clamp meter', 'Drive programming software', 'Thermal camera']
       }
     ],
     turnaroundTime: '1-14 days depending on project scope',
-    priceRange: 'KES 20,000 - 2,000,000',
+    priceRange: 'On quotation',
     requiredTools: [
       { name: 'Programming Laptop', purpose: 'Program and configure PLCs, HMIs, and drives', importance: 'Essential' },
       { name: 'PLC Software', purpose: 'Platform-specific programming environments', importance: 'Essential' },

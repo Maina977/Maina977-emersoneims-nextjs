@@ -1,3 +1,4 @@
+// 2026-12-06 truth audit: KES cost bands had no source; quoted before work starts (owner policy).
 /**
  * Enhanced Maintenance Hub Services Data - Part 3
  * UPS Power, AC & Refrigeration, Electrical Services
@@ -149,7 +150,7 @@ Load may have increased beyond original UPS sizing. As facilities add equipment,
           'Keep battery terminals clean and tight'
         ],
         estimatedTime: '2-6 hours',
-        estimatedCost: 'KES 15,000 - 150,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Battery conductance tester', 'Multimeter', 'Load bank', 'Infrared thermometer', 'Insulated tools']
       },
@@ -201,13 +202,13 @@ Communication alarms indicate loss of monitoring connectivity. While not affecti
           'Train facility staff on basic alarm response'
         ],
         estimatedTime: '1-4 hours',
-        estimatedCost: 'KES 3,000 - 30,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Basic',
         toolsRequired: ['Multimeter', 'UPS manual', 'Laptop for monitoring software', 'Basic hand tools']
       }
     ],
     turnaroundTime: 'Same day for battery replacement, 1-3 days for repairs',
-    priceRange: 'KES 5,000 - 500,000',
+    priceRange: 'On quotation',
     requiredTools: [
       { name: 'Battery Conductance Tester', purpose: 'Accurately assess battery health and remaining life', importance: 'Essential' },
       { name: 'Load Bank', purpose: 'Apply controlled load for testing UPS capacity and runtime', importance: 'Essential' },
@@ -438,7 +439,7 @@ Control problems can prevent proper operation even when all mechanical component
           'Operate at reasonable temperature setpoints'
         ],
         estimatedTime: '1-4 hours',
-        estimatedCost: 'KES 5,000 - 45,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Manifold gauge set', 'Electronic leak detector', 'Thermometer', 'Clamp meter', 'Vacuum pump']
       },
@@ -490,13 +491,13 @@ Ice melting can cause sudden large water releases that overwhelm drainage capaci
           'Consider drain line clean-out for easier maintenance'
         ],
         estimatedTime: '1-2 hours',
-        estimatedCost: 'KES 2,000 - 12,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Basic',
         toolsRequired: ['Wet/dry vacuum', 'Compressed air', 'Drain line brush', 'Algaecide tablets', 'Float switch tester']
       }
     ],
     turnaroundTime: 'Same day service for most issues',
-    priceRange: 'KES 3,000 - 150,000',
+    priceRange: 'On quotation',
     requiredTools: [
       { name: 'Manifold Gauge Set', purpose: 'Measure refrigerant pressures for diagnosis and charging', importance: 'Essential' },
       { name: 'Vacuum Pump', purpose: 'Evacuate systems before charging', importance: 'Essential' },
@@ -691,13 +692,13 @@ Breaker failure can cause trips even without actual circuit problems. Breakers c
           'Consider AFCI breakers for added protection'
         ],
         estimatedTime: '2-4 hours',
-        estimatedCost: 'KES 5,000 - 35,000',
+        estimatedCost: 'Quoted before work starts',
         difficultyLevel: 'Intermediate',
         toolsRequired: ['Clamp meter', 'Multimeter', 'Insulation tester', 'Circuit tracer', 'Thermal camera']
       }
     ],
     turnaroundTime: '1-5 days depending on scope',
-    priceRange: 'KES 5,000 - 500,000',
+    priceRange: 'On quotation',
     requiredTools: [
       { name: 'Insulation Tester (Megger)', purpose: 'Test cable and winding insulation resistance', importance: 'Essential' },
       { name: 'Earth Tester', purpose: 'Measure grounding system resistance', importance: 'Essential' },

@@ -666,126 +666,128 @@ const QUALITY_STANDARDS: QualityStandard[] = [
   }
 ]
 
+// 2026-12-06 truth audit: every per-kg / per-metre price, lead time and transport charge on this
+// page had no source; quoted per job (owner policy: cost confirmed before work).
 const PRICING: PricingItem[] = [
   {
     item: "Structural Steel Fabrication",
     specification: "Standard complexity, painted",
-    priceRange: "KES 250 - 350 per kg",
-    leadTime: "2-4 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Structural Steel Fabrication",
     specification: "Complex, hot-dip galvanized",
-    priceRange: "KES 400 - 550 per kg",
-    leadTime: "3-5 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Pressure Vessel (Carbon Steel)",
     specification: "ASME U-Stamp, up to 10 bar",
-    priceRange: "KES 450 - 600 per kg",
-    leadTime: "4-8 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Pressure Vessel (Stainless)",
     specification: "304/316SS, polished finish",
-    priceRange: "KES 1,200 - 1,800 per kg",
-    leadTime: "6-10 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Storage Tank (Mild Steel)",
     specification: "API 650, up to 500m³",
-    priceRange: "KES 200 - 300 per kg",
-    leadTime: "4-8 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Storage Tank (Stainless)",
     specification: "304SS, food grade finish",
-    priceRange: "KES 900 - 1,400 per kg",
-    leadTime: "6-10 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Pipe Spool Fabrication",
     specification: "Carbon steel, painted",
-    priceRange: "KES 300 - 450 per kg",
-    leadTime: "2-4 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Pipe Spool Fabrication",
     specification: "Stainless steel, pickled",
-    priceRange: "KES 900 - 1,300 per kg",
-    leadTime: "3-5 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Sheet Metal Enclosure",
     specification: "Mild steel, powder coated",
-    priceRange: "KES 400 - 600 per kg",
-    leadTime: "1-2 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Sheet Metal Enclosure",
     specification: "Stainless steel 304, #4 finish",
-    priceRange: "KES 1,100 - 1,600 per kg",
-    leadTime: "2-3 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Heavy Plate Work",
     specification: "Mining/earthmoving components",
-    priceRange: "KES 280 - 400 per kg",
-    leadTime: "2-4 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Aluminum Fabrication",
     specification: "Marine grade, anodized",
-    priceRange: "KES 1,500 - 2,200 per kg",
-    leadTime: "3-5 weeks"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "CNC Plasma Cutting",
     specification: "Up to 25mm mild steel",
-    priceRange: "KES 150 - 250 per meter",
-    leadTime: "1-3 days"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "CNC Laser Cutting",
     specification: "Up to 12mm mild steel",
-    priceRange: "KES 200 - 350 per meter",
-    leadTime: "1-3 days"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Shot Blasting",
     specification: "SA 2.5 finish",
-    priceRange: "KES 80 - 150 per m²",
-    leadTime: "1-2 days"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Painting (Industrial)",
     specification: "200-250 microns DFT",
-    priceRange: "KES 150 - 300 per m²",
-    leadTime: "2-4 days"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Hot Dip Galvanizing",
     specification: "ISO 1461 standard",
-    priceRange: "KES 180 - 280 per kg",
-    leadTime: "3-5 days"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Engineering/Drawings",
     specification: "Shop drawings, per sheet",
-    priceRange: "KES 15,000 - 35,000",
-    leadTime: "3-7 days"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Site Installation",
     specification: "Structural steel erection",
-    priceRange: "KES 80 - 150 per kg",
-    leadTime: "As per schedule"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   },
   {
     item: "Transport (Nairobi)",
     specification: "Per trip, standard truck",
-    priceRange: "KES 25,000 - 45,000",
-    leadTime: "1-2 days"
+    priceRange: "On quotation",
+    leadTime: "Confirmed with the quote"
   }
 ]
 
@@ -838,7 +840,7 @@ const FabricationPage = () => {
     { id: 'materials', label: 'Materials', icon: Layers },
     { id: 'quality', label: 'Quality', icon: Award },
     { id: 'equipment', label: 'Equipment', icon: Settings },
-    { id: 'projects', label: 'Projects', icon: Building },
+    { id: 'projects', label: 'Industries', icon: Building },
     { id: 'pricing', label: 'Pricing', icon: DollarSign },
     { id: 'shipping', label: 'Delivery', icon: Truck },
     { id: 'warranty', label: 'Warranty', icon: Shield }
@@ -1623,80 +1625,9 @@ const FabricationPage = () => {
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
               >
-                <h2 className="text-3xl font-bold text-white mb-8">Project Portfolio</h2>
-
-                <div className="grid md:grid-cols-2 gap-6 mb-8">
-                  {[
-                    {
-                      title: "Cement Factory Expansion",
-                      client: "Major Cement Manufacturer",
-                      scope: "500 tons structural steel, conveyors, hoppers",
-                      duration: "8 months",
-                      value: "KES 180M"
-                    },
-                    {
-                      title: "Oil Terminal Storage Tanks",
-                      client: "Oil Marketing Company",
-                      scope: "4 x 5000m³ API 650 storage tanks",
-                      duration: "12 months",
-                      value: "KES 320M"
-                    },
-                    {
-                      title: "Geothermal Power Plant",
-                      client: "Power Generation Company",
-                      scope: "Pipe spools, pressure vessels, structural steel",
-                      duration: "18 months",
-                      value: "KES 450M"
-                    },
-                    {
-                      title: "Beverage Processing Plant",
-                      client: "International Beverage Company",
-                      scope: "Stainless steel tanks, piping, platforms",
-                      duration: "10 months",
-                      value: "KES 220M"
-                    },
-                    {
-                      title: "Mining Crushing Plant",
-                      client: "Mining Company",
-                      scope: "Structural steel, hoppers, chutes, wear plates",
-                      duration: "6 months",
-                      value: "KES 95M"
-                    },
-                    {
-                      title: "Airport Terminal Expansion",
-                      client: "Airport Authority",
-                      scope: "Architectural steelwork, canopies, facades",
-                      duration: "14 months",
-                      value: "KES 280M"
-                    }
-                  ].map((project, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      className="bg-white/5 rounded-xl shadow-sm border border-white/10 p-6"
-                    >
-                      <h3 className="text-lg font-semibold text-white mb-2">{project.title}</h3>
-                      <p className="text-orange-300 font-medium mb-4">{project.client}</p>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span className="text-gray-400">Scope:</span>
-                          <span className="text-white text-right max-w-[60%]">{project.scope}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-400">Duration:</span>
-                          <span className="text-white">{project.duration}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-gray-400">Value:</span>
-                          <span className="text-orange-300 font-medium">{project.value}</span>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-
+                {/* 2026-12-07: the six "Project Portfolio" cards (cement factory, oil terminal tanks,
+                    geothermal plant, beverage plant, mining crusher, airport terminal; anonymous clients,
+                    KES 95M-450M values) were not real projects. Removed on the owner's instruction. */}
                 <div className="bg-orange-500/10 rounded-xl p-6 border border-orange-500/30">
                   <h3 className="text-xl font-semibold text-white mb-4">Industries Served</h3>
                   <div className="grid md:grid-cols-4 gap-4">
@@ -1735,7 +1666,7 @@ const FabricationPage = () => {
               >
                 <h2 className="text-3xl font-bold text-white mb-4">Fabrication Pricing</h2>
                 <p className="text-gray-300 mb-8">
-                  Indicative pricing for fabrication services. Final quotations depend on specific requirements.
+                  Every item is quoted to your drawings, material grade, finish and quantity. Send the drawings for a written quote.
                 </p>
 
                 <div className="bg-white/5 rounded-xl shadow-sm border border-white/10 overflow-hidden">
@@ -1841,12 +1772,12 @@ const FabricationPage = () => {
                       <div className="border-b border-white/10 pb-4">
                         <h4 className="font-medium text-white">Standard Truck</h4>
                         <p className="text-gray-300 text-sm">Up to 25 tons, 12m length</p>
-                        <p className="text-orange-300 font-medium">KES 25,000 - 45,000 (Nairobi)</p>
+                        <p className="text-orange-300 font-medium">Quoted per delivery</p>
                       </div>
                       <div className="border-b border-white/10 pb-4">
                         <h4 className="font-medium text-white">Low-bed Trailer</h4>
                         <p className="text-gray-300 text-sm">Up to 50 tons, oversized loads</p>
-                        <p className="text-orange-300 font-medium">KES 80,000 - 150,000</p>
+                        <p className="text-orange-300 font-medium">Quoted per delivery</p>
                       </div>
                       <div className="border-b border-white/10 pb-4">
                         <h4 className="font-medium text-white">Abnormal Load</h4>

@@ -251,12 +251,14 @@ Why a Cummins engine? Cummins engines are widely used in Kenya, so parts and tra
       'Critical facility backup'
     ],
 
-    priceRange: 'New VOLTKA from KES 500,000; used sets priced per unit',
-    startingPrice: 'New VOLTKA from KES 500,000',
+    // 2026-12-06 truth audit: 'from KES 500,000' was never on the owner-confirmed VOLTKA list
+    // (lib/pricing/voltkaConfirmedPrices.ts: 100-750 kVA, from KES 2.1M open frame).
+    priceRange: 'New VOLTKA 100-750 kVA from KES 2,100,000 (open frame, prime, ex-warehouse, excl. VAT); smaller and used sets priced on request',
+    startingPrice: 'Other sizes: request current price',
     pricingTiers: [
       {
         name: 'Small Business',
-        price: 'KES 350,000 - 800,000',
+        price: 'Request current price',
         description: '10kVA - 30kVA generators',
         features: [
           'Perfect for small offices & shops',
@@ -268,7 +270,7 @@ Why a Cummins engine? Cummins engines are widely used in Kenya, so parts and tra
       },
       {
         name: 'Medium Enterprise',
-        price: 'KES 800,000 - 3,500,000',
+        price: '100-200 kVA: KES 2,100,000 - 3,000,000 (VOLTKA list, excl. VAT); 50-80 kVA on request',
         description: '50kVA - 200kVA generators',
         features: [
           'Ideal for factories & hotels',
@@ -282,7 +284,7 @@ Why a Cummins engine? Cummins engines are widely used in Kenya, so parts and tra
       },
       {
         name: 'Industrial/Critical',
-        price: 'KES 3,500,000 - 25,000,000',
+        price: '250-750 kVA: KES 3,100,000 - 9,100,000 (VOLTKA list, excl. VAT); larger sets on request',
         description: '250kVA - 3000kVA generators',
         features: [
           'For hospitals, data centers, large industries',
@@ -460,12 +462,13 @@ MAINTENANCE CONTRACTS: Prevention is better than cure. Our Annual Maintenance Co
       'Scheduled preventive maintenance'
     ],
 
-    priceRange: 'KES 5,000 - KES 500,000+',
-    startingPrice: 'From KES 5,000',
+    // 2026-12-06 truth audit: the KES band here had no source (owner policy: written quote first).
+    priceRange: 'Quoted in writing after inspection',
+    startingPrice: 'Cost and turnaround confirmed before work starts',
     pricingTiers: [
       {
         name: 'Basic Service',
-        price: 'KES 5,000 - 15,000',
+        price: 'Quoted in writing after inspection',
         description: 'Minor repairs and routine service',
         features: [
           'Oil and filter change',
@@ -477,7 +480,7 @@ MAINTENANCE CONTRACTS: Prevention is better than cure. Our Annual Maintenance Co
       },
       {
         name: 'Major Service',
-        price: 'KES 25,000 - 80,000',
+        price: 'Quoted in writing after inspection',
         description: 'Comprehensive service and repairs',
         features: [
           'All fluids and filters replaced',
@@ -491,7 +494,7 @@ MAINTENANCE CONTRACTS: Prevention is better than cure. Our Annual Maintenance Co
       },
       {
         name: 'Engine Overhaul',
-        price: 'KES 150,000 - 500,000+',
+        price: 'Quoted in writing after inspection',
         description: 'Complete engine rebuild',
         features: [
           'Full engine teardown',
@@ -505,7 +508,7 @@ MAINTENANCE CONTRACTS: Prevention is better than cure. Our Annual Maintenance Co
       },
       {
         name: 'Annual Maintenance Contract',
-        price: 'From KES 120,000/year',
+        price: 'Quoted in writing after inspection',
         description: 'Comprehensive annual coverage',
         features: [
           '4 scheduled service visits',
@@ -680,12 +683,13 @@ MANUAL CHANGEOVER: Cost-effective solution for applications where brief manual i
       'Temporary power setups'
     ],
 
-    priceRange: 'KES 15,000 - KES 1,500,000',
-    startingPrice: 'From KES 15,000',
+    // 2026-12-06 truth audit: the KES band here had no source (owner policy: written quote first).
+    priceRange: 'Quoted after a site survey',
+    startingPrice: 'Request a written quote',
     pricingTiers: [
       {
         name: 'Manual Changeover',
-        price: 'KES 15,000 - 45,000',
+        price: 'Quoted after a site survey',
         description: 'Cost-effective manual switching',
         features: [
           '40A to 400A options',
@@ -697,7 +701,7 @@ MANUAL CHANGEOVER: Cost-effective solution for applications where brief manual i
       },
       {
         name: 'Standard ATS',
-        price: 'KES 65,000 - 250,000',
+        price: 'Quoted after a site survey',
         description: 'Automatic transfer for most applications',
         features: [
           '63A to 630A ratings',
@@ -711,7 +715,7 @@ MANUAL CHANGEOVER: Cost-effective solution for applications where brief manual i
       },
       {
         name: 'Premium ATS',
-        price: 'KES 300,000 - 1,500,000',
+        price: 'Quoted after a site survey',
         description: 'Advanced systems for critical loads',
         features: [
           '800A to 4000A ratings',
@@ -890,12 +894,13 @@ SERVICES INCLUDE:
       'Metering panels'
     ],
 
-    priceRange: 'KES 25,000 - KES 2,000,000+',
-    startingPrice: 'From KES 25,000',
+    // 2026-12-06 truth audit: the KES band here had no source (owner policy: written quote first).
+    priceRange: 'Quoted after a site survey',
+    startingPrice: 'Request a written quote',
     pricingTiers: [
       {
         name: 'Residential Boards',
-        price: 'KES 25,000 - 80,000',
+        price: 'Quoted after a site survey',
         description: 'Home distribution boards',
         features: [
           '4 to 24 ways',
@@ -907,7 +912,7 @@ SERVICES INCLUDE:
       },
       {
         name: 'Commercial Boards',
-        price: 'KES 100,000 - 500,000',
+        price: 'Quoted after a site survey',
         description: 'Office and retail panels',
         features: [
           'Main and sub distribution',
@@ -921,7 +926,7 @@ SERVICES INCLUDE:
       },
       {
         name: 'Industrial MCC',
-        price: 'KES 500,000 - 2,000,000+',
+        price: 'Quoted after a site survey',
         description: 'Motor control centers',
         features: [
           'Custom engineered',
@@ -1099,12 +1104,13 @@ SITE SURVEY: Our solar experts will analyze your energy consumption, roof space,
       'Agricultural irrigation'
     ],
 
-    priceRange: 'KES 120,000 - KES 15,000,000+',
-    startingPrice: 'From KES 120,000',
+    // 2026-12-06 truth audit: the KES band here had no source (owner policy: written quote first).
+    priceRange: 'Quoted after a site survey',
+    startingPrice: 'Request a written quote',
     pricingTiers: [
       {
         name: 'Home Starter',
-        price: 'KES 120,000 - 350,000',
+        price: 'Quoted after a site survey',
         description: '1.5kW - 3kW residential system',
         features: [
           'Lights, TV, fridge, small appliances',
@@ -1116,7 +1122,7 @@ SITE SURVEY: Our solar experts will analyze your energy consumption, roof space,
       },
       {
         name: 'Home Premium',
-        price: 'KES 400,000 - 1,200,000',
+        price: 'Quoted after a site survey',
         description: '5kW - 10kW residential system',
         features: [
           'Full home power including AC',
@@ -1129,7 +1135,7 @@ SITE SURVEY: Our solar experts will analyze your energy consumption, roof space,
       },
       {
         name: 'Commercial',
-        price: 'KES 1,500,000 - 15,000,000+',
+        price: 'Quoted after a site survey',
         description: '20kW - 500kW+ systems',
         features: [
           'Large-scale installations',
@@ -1313,12 +1319,13 @@ QUALITY ASSURANCE: Every rewound motor undergoes comprehensive testing including
       'Preventive reconditioning'
     ],
 
-    priceRange: 'KES 3,000 - KES 300,000+',
-    startingPrice: 'From KES 3,000',
+    // 2026-12-06 truth audit: the KES band here had no source (owner policy: written quote first).
+    priceRange: 'Quoted in writing after inspection',
+    startingPrice: 'Cost and turnaround confirmed before work starts',
     pricingTiers: [
       {
         name: 'Small Motors',
-        price: 'KES 3,000 - 15,000',
+        price: 'Quoted in writing after inspection',
         description: '0.5HP - 5HP motors',
         features: [
           'Single-phase or three-phase',
@@ -1330,7 +1337,7 @@ QUALITY ASSURANCE: Every rewound motor undergoes comprehensive testing including
       },
       {
         name: 'Medium Motors',
-        price: 'KES 15,000 - 60,000',
+        price: 'Quoted in writing after inspection',
         description: '7.5HP - 50HP motors',
         features: [
           'Industrial quality materials',
@@ -1343,7 +1350,7 @@ QUALITY ASSURANCE: Every rewound motor undergoes comprehensive testing including
       },
       {
         name: 'Large Motors',
-        price: 'KES 60,000 - 300,000+',
+        price: 'Quoted in writing after inspection',
         description: '75HP - 500HP motors',
         features: [
           'Class H insulation',
@@ -1456,9 +1463,9 @@ We work with all major brands including Daikin, LG, Samsung, Mitsubishi, Carrier
 
     metaTitle: 'Air Conditioning Installation & Repair | EmersonEIMS',
     // 2026-10-16: was 164 chars (cut off in results) and omitted what the page
-    // offers and people search for — gas refill, VRF, the KES 3,500 starting
-    // price, the Nairobi base (StructuredData addressLocality). 151 chars.
-    metaDescription: 'AC installation, repair and gas refill in Nairobi and across Kenya: split, cassette, ducted and VRF, all brands. From KES 3,500. Call +254 768 860 665.',
+    // offers and people search for — gas refill, VRF, the Nairobi base. 2026-12-06 truth audit:
+    // the unsourced 'From KES 3,500' was replaced by the written-quote policy; the Nairobi base (StructuredData addressLocality). 151 chars.
+    metaDescription: 'AC installation, repair and gas refill in Nairobi and across Kenya: split, cassette, ducted and VRF, all brands. Written quote after a site survey. Call +254 768 860 665.',
     keywords: [
       'AC installation Kenya',
       'air conditioning Kenya',
@@ -1535,12 +1542,13 @@ We work with all major brands including Daikin, LG, Samsung, Mitsubishi, Carrier
       'Commercial HVAC projects'
     ],
 
-    priceRange: 'KES 3,500 - KES 500,000+',
-    startingPrice: 'From KES 3,500',
+    // 2026-12-06 truth audit: the KES band here had no source (owner policy: written quote first).
+    priceRange: 'Quoted after a site survey',
+    startingPrice: 'Request a written quote',
     pricingTiers: [
       {
         name: 'AC Service',
-        price: 'KES 3,500 - 8,000',
+        price: 'Quoted after a site survey',
         description: 'Regular maintenance',
         features: [
           'Filter cleaning',
@@ -1552,7 +1560,7 @@ We work with all major brands including Daikin, LG, Samsung, Mitsubishi, Carrier
       },
       {
         name: 'AC Installation',
-        price: 'KES 8,000 - 25,000',
+        price: 'Quoted after a site survey',
         description: 'Per unit installation',
         features: [
           'Professional mounting',
@@ -1565,7 +1573,7 @@ We work with all major brands including Daikin, LG, Samsung, Mitsubishi, Carrier
       },
       {
         name: 'AC Repair',
-        price: 'KES 5,000 - 35,000',
+        price: 'Quoted after a site survey',
         description: 'Fault diagnosis and repair',
         features: [
           'Diagnosis fee waived if repaired',
@@ -1759,12 +1767,13 @@ WE PROVIDE:
       'Emergency lighting'
     ],
 
-    priceRange: 'KES 8,000 - KES 5,000,000+',
-    startingPrice: 'From KES 8,000',
+    // 2026-12-06 truth audit: the KES band here had no source (owner policy: written quote first).
+    priceRange: 'Quoted after a site survey',
+    startingPrice: 'Request a written quote',
     pricingTiers: [
       {
         name: 'Desktop UPS',
-        price: 'KES 8,000 - 35,000',
+        price: 'Quoted after a site survey',
         description: '600VA - 3kVA',
         features: [
           'Single computer or small workstation',
@@ -1776,7 +1785,7 @@ WE PROVIDE:
       },
       {
         name: 'Office/Server UPS',
-        price: 'KES 50,000 - 350,000',
+        price: 'Quoted after a site survey',
         description: '3kVA - 20kVA',
         features: [
           'Server rooms and network equipment',
@@ -1789,7 +1798,7 @@ WE PROVIDE:
       },
       {
         name: 'Data Center UPS',
-        price: 'KES 500,000 - 5,000,000+',
+        price: 'Quoted after a site survey',
         description: '30kVA - 500kVA',
         features: [
           'Critical facility grade',
@@ -1965,12 +1974,13 @@ We work with leading pump brands including Grundfos, Pedrollo, DAB, Calpeda, and
       'Energy cost reduction'
     ],
 
-    priceRange: 'KES 35,000 - KES 1,500,000+',
-    startingPrice: 'From KES 35,000',
+    // 2026-12-06 truth audit: the KES band here had no source (owner policy: written quote first).
+    priceRange: 'Quoted after a site survey',
+    startingPrice: 'Request a written quote',
     pricingTiers: [
       {
         name: 'Pump Repair',
-        price: 'KES 15,000 - 50,000',
+        price: 'Quoted after a site survey',
         description: 'Repair existing pump',
         features: [
           'Pump pull-out and inspection',
@@ -1982,7 +1992,7 @@ We work with leading pump brands including Grundfos, Pedrollo, DAB, Calpeda, and
       },
       {
         name: 'New Pump Installation',
-        price: 'KES 85,000 - 350,000',
+        price: 'Quoted after a site survey',
         description: 'New electric pump system',
         features: [
           'Quality submersible pump',
@@ -1996,7 +2006,7 @@ We work with leading pump brands including Grundfos, Pedrollo, DAB, Calpeda, and
       },
       {
         name: 'Solar Pump System',
-        price: 'KES 250,000 - 1,500,000+',
+        price: 'Quoted after a site survey',
         description: 'Complete solar pumping',
         features: [
           'Solar panels',
@@ -2325,12 +2335,13 @@ WE PROVIDE:
       'Animal carcass disposal'
     ],
 
-    priceRange: 'KES 800,000 - KES 8,000,000+',
-    startingPrice: 'From KES 800,000',
+    // 2026-12-06 truth audit: the KES band here had no source (owner policy: written quote first).
+    priceRange: 'Quoted after a site survey',
+    startingPrice: 'Request a written quote',
     pricingTiers: [
       {
         name: 'Small Capacity',
-        price: 'KES 800,000 - 1,500,000',
+        price: 'Quoted after a site survey',
         description: '20-50 kg/hour',
         features: [
           'Clinics and small hospitals',
@@ -2342,7 +2353,7 @@ WE PROVIDE:
       },
       {
         name: 'Medium Capacity',
-        price: 'KES 1,500,000 - 3,500,000',
+        price: 'Quoted after a site survey',
         description: '50-100 kg/hour',
         features: [
           'Medium hospitals',
@@ -2355,7 +2366,7 @@ WE PROVIDE:
       },
       {
         name: 'Large Capacity',
-        price: 'KES 3,500,000 - 8,000,000+',
+        price: 'Quoted after a site survey',
         description: '100-300+ kg/hour',
         features: [
           'Large hospitals, waste management',
