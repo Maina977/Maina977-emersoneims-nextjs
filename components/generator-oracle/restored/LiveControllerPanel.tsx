@@ -7,6 +7,7 @@
  * (lib/generator-oracle/modbus/gencomm.ts). Nothing is ever written to the controller or the engine.
  */
 import { useEffect, useRef, useState } from 'react';
+import LiveDiagnosis from './LiveDiagnosis';
 import { buildReadRequest, parseReadReply, expectedReplyLength } from '@/lib/generator-oracle/modbus/rtu';
 import {
   gencommAddress, decode, decodeStatus, decodeTroubleCodes, PAGE4, PAGE4_COUNT, PAGE3_COUNT, PAGE7_RUN_TIME_OFFSET, PAGE17_COUNT,
@@ -205,6 +206,7 @@ export default function LiveControllerPanel() {
               <p className="text-xs text-slate-400">Lamps: red stop {snap.dtc.lamps.redStop}, amber warning {snap.dtc.lamps.amberWarning}, malfunction {snap.dtc.lamps.malfunction}, protect {snap.dtc.lamps.protect}</p>
               <ul className="list-disc pl-6 mt-1 space-y-1">{snap.dtc.codes.map((c, i) => <li key={i}>{c.text}{c.oc != null ? ` (occurred ${c.oc}×)` : ''}</li>)}</ul>
               {snap.dtc.more && <p className="text-xs text-slate-400">More than 10 codes are active; the first 10 are shown.</p>}
+              <LiveDiagnosis codes={snap.dtc.codes.filter((x) => x.spn !== undefined && x.fmi !== undefined).map((x) => ({ spn: x.spn!, fmi: x.fmi! }))} shutdown={snap.dtc.lamps.redStop === 'On' || !!snap.status?.flags.includes('Shutdown alarm active')} source="DSE controller (live)" />
               <p className="text-xs text-slate-400 mt-1">Look up each SPN/FMI in the Fault Centre and the engine maker&apos;s service manual before acting.</p>
             </div>
           )}

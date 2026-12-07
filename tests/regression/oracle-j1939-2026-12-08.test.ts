@@ -7,6 +7,8 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { parseId, PARAMS, decodeDm1, BamAssembler } from '@/lib/generator-oracle/j1939/decode';
 import { parseSlcan, listenOnlyCommands } from '@/lib/generator-oracle/j1939/slcan';
+import { liveQuery, LIVE_DIAGNOSE_MAX } from '@/components/generator-oracle/restored/LiveDiagnosis';
+import { lookupCited, parseJ1939All } from '@/lib/generator-oracle/safety/citedCodes';
 
 const read = (spn: number, data: number[]) => PARAMS.find((p) => p.spn === spn)!.read(data);
 const src = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
@@ -70,6 +72,29 @@ describe('DM1 and transport protocol', () => {
     const bam = new BamAssembler();
     bam.push({ id: 0x1cecff00, data: [32, 10, 0, 2, 0xff, 0xca, 0xfe, 0x00] });
     expect(bam.push({ id: 0x1cebff00, data: [2, 0, 1, 1, 0xff, 0xff, 0xff, 0xff] })).toBeNull();
+  });
+});
+
+describe('live diagnosis goes through the reviewed lookup', () => {
+  it('six live codes fit the route (120 characters) and all parse as J1939 pairs', () => {
+    const codes = [[520192, 31], [110, 0], [100, 1], [175, 0], [190, 2], [168, 4], [94, 1]].map(([spn, fmi]) => ({ spn, fmi }));
+    const q = liveQuery(codes);
+    expect(q.length).toBeLessThanOrEqual(120);
+    expect(parseJ1939All(q).map((p) => [p.spn, p.fmi])).toEqual(codes.slice(0, LIVE_DIAGNOSE_MAX).map((c) => [c.spn, c.fmi]));
+    expect(parseJ1939All(q).some((p) => p.assumed)).toBe(false);
+  });
+  it('high oil temperature read live gives a STOP first, with no running checks', () => {
+    const r = lookupCited(liveQuery([{ spn: 175, fmi: 0 }]));
+    expect(r.answer.stopActive).toBe(true);
+    expect(r.answer.stops.map((s) => s.message).join(' ')).toMatch(/STOP: the engine reports high oil temperature/);
+    expect(r.answer.checks).toEqual([]);
+  });
+  it('a red stop lamp is passed as a shutdown', () => {
+    expect(lookupCited(liveQuery([{ spn: 110, fmi: 0 }]), { shutdown: true }).answer.stopActive).toBe(true);
+  });
+  it('both live panels use the Diagnose block', () => {
+    expect(src('components/generator-oracle/restored/EngineEcuPanel.tsx')).toMatch(/<LiveDiagnosis codes=\{faults\.dtcs\} shutdown=\{faults\.lamps\.redStop === 'On'\}/);
+    expect(src('components/generator-oracle/restored/LiveControllerPanel.tsx')).toMatch(/<LiveDiagnosis codes=.*Shutdown alarm active/);
   });
 });
 

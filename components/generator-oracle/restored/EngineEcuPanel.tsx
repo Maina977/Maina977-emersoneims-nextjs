@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { listenOnlyCommands, CLOSE_COMMAND, parseSlcan, BITRATE_CODES } from '@/lib/generator-oracle/j1939/slcan';
+import LiveDiagnosis from './LiveDiagnosis';
 import { parseId, PARAMS, decodeDm1, BamAssembler, PGN_DM1, SOURCE_NAMES, type Value, type Dm1 } from '@/lib/generator-oracle/j1939/decode';
 
 type SerialPortLike = {
@@ -174,6 +175,7 @@ export default function EngineEcuPanel() {
             <p className="font-semibold">Active fault codes (DM1) from source {sa}: {faults ? faults.dtcs.length : 'no DM1 received yet'}</p>
             {faults && <p className="text-xs text-slate-400">Lamps: red stop {faults.lamps.redStop}, amber warning {faults.lamps.amberWarning}, malfunction {faults.lamps.malfunction}, protect {faults.lamps.protect}</p>}
             {faults && <ul className="list-disc pl-6 mt-1 space-y-1">{faults.dtcs.map((d) => <li key={`${d.spn}-${d.fmi}`}>{d.text} (occurred {d.oc}×)</li>)}</ul>}
+            {faults && <LiveDiagnosis codes={faults.dtcs} shutdown={faults.lamps.redStop === 'On'} source="Engine ECU (live)" />}
             <p className="text-xs text-slate-400 mt-1">Look up each SPN/FMI in the Fault Centre and the engine maker&apos;s service manual before acting. Some makers also use their own SPNs (above 520192) defined only in their documents.</p>
           </div>
         </>
