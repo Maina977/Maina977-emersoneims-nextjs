@@ -56,6 +56,7 @@ const PartsCompatibilityPanel = resilient(() => import('../panels/PartsCompatibi
 const CertificationPanel = resilient(() => import('../panels/CertificationPanel'), { name: 'Technician Training', variant: 'panel' });
 const GeneratorSynchronizationGuide = resilient(() => import('@/components/generators/GeneratorSynchronizationGuide'), { name: 'Synchronisation Guide', variant: 'panel' });
 const SynchronizationVideo = resilient(() => import('@/components/generators/SynchronizationVideo'), { name: 'Synchronisation Animation', variant: 'panel' });
+const EngineEcuPanel = resilient(() => import('./EngineEcuPanel'), { name: 'Engine ECU Reader', variant: 'panel' });
 const LiveControllerPanel = resilient(() => import('./LiveControllerPanel'), { name: 'Live Controller Connection', variant: 'panel' });
 const CommunityFaultCodesPanel = resilient(() => import('../panels/CommunityFaultCodesPanel'), { name: 'Community Fault Notes', variant: 'panel' });
 
@@ -123,11 +124,12 @@ export default function ProWorkshopScreen({
   const [group, setGroup] = useState<Group>('controllers');
   const [controller, setController] = useState<ControllerType>(Object.keys(CONTROLLER_TYPES)[0] as ControllerType);
   const [itemId, setItemId] = useState<Record<Group, string>>({
-    live: 'livectl', controllers: 'sim', sync: 'syncguide', ecm: 'ecmdiag', systems: 'engine', monitoring: 'realtime', protools: 'protools', learning: 'training',
+    live: 'liveecu', controllers: 'sim', sync: 'syncguide', ecm: 'ecmdiag', systems: 'engine', monitoring: 'realtime', protools: 'protools', learning: 'training',
   });
 
   const items: Record<Group, Item[]> = {
     live: [
+      { id: 'liveecu', label: 'Engine ECU (J1939 CAN)', kind: 'live', render: () => <EngineEcuPanel /> },
       { id: 'livectl', label: 'DSE Controller (RS485 Modbus)', kind: 'live', render: () => <LiveControllerPanel /> },
     ],
     controllers: [
