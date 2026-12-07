@@ -2765,7 +2765,7 @@ export default function ControllerSimulator({
           'Fan not operating - check fan clutch or motor'
         ];
         recommendedActions = [
-          '1. STOP ENGINE IMMEDIATELY if temp above 105°C',
+          '1. Shut the set down on the controller high-temperature alarm (its setpoint is in the controller configuration) and do not restart until the cause is found',
           '2. Allow engine to cool before removing radiator cap',
           '3. Check coolant level and top up if low',
           '4. Inspect radiator fins for debris/blockage',
@@ -2987,7 +2987,7 @@ export default function ControllerSimulator({
         ],
         verificationSteps: [
           { step: 1, check: 'Verify oil level on dipstick', expectedResult: 'Between MIN-MAX', passIndicator: 'Oil visible at correct level' },
-          { step: 2, check: 'Start engine, observe pressure rise', expectedResult: '25-65 PSI within 10 sec', passIndicator: 'Warning light goes out' },
+          { step: 2, check: 'Only after the repair and the STOP checks: start engine, observe pressure rise', expectedResult: 'Within the OEM oil-pressure range for this engine, in the OEM time', passIndicator: 'Warning light goes out' },
           { step: 3, check: 'Monitor at operating temp', expectedResult: '35-55 PSI stable', passIndicator: 'Pressure stable when warm' },
           { step: 4, check: 'Check for leaks', expectedResult: 'No drips or weeping', passIndicator: 'Clean cardboard under engine' },
           { step: 5, check: 'Controller shows no alarms', expectedResult: '0 active alarms', passIndicator: 'No warning icons' }

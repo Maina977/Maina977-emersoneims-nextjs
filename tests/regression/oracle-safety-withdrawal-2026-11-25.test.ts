@@ -42,31 +42,14 @@ const WITHDRAWN = [
   'components/maintenance-companion/PredictiveAnalyzer',
   'components/maintenance-companion/shared/PredictionCard',
   'lib/generator-oracle/controller-repair-manuals-withdrawn-data', // R3 Common Faults / Procedures data
-  // Fourth pass (2026-11-25, review S23): hidden Oracle screens and never-rendered panels
-  'components/generator-oracle/ControllerSimulator',
-  'components/generator-oracle/panels/EnginePanel',
-  'components/generator-oracle/panels/ElectricalPanel',
-  'components/generator-oracle/panels/RealTimeMonitoringPanel',
-  'components/generator-oracle/panels/OBDProtocolPanel',
-  'components/generator-oracle/panels/RemoteConnectivityPanel',
-  'components/generator-oracle/panels/PredictiveMaintenancePanel',
-  'components/generator-oracle/panels/DataRecordingPanel',
-  'components/generator-oracle/panels/SensorDiagnosticsPanel',
-  'components/generator-oracle/panels/ECMDiagnosticsPanel',
-  'components/generator-oracle/panels/UnifiedDiagnosticsPanel',
-  'components/generator-oracle/panels/ECMProgrammingPanel',
-  'components/generator-oracle/panels/CANbusMonitorPanel',
-  'components/generator-oracle/panels/FleetDashboardPanel',
-  'components/generator-oracle/panels/CompleteDiagnosticPanel',
-  'components/generator-oracle/panels/ECMReprogrammingGuidePanel',
-  'components/generator-oracle/panels/UniversalDiagnosticPanel',
-  'components/generator-oracle/panels/ODIDashboardPanel',
-  'components/generator-oracle/panels/ProfessionalDiagnosticInterface',
-  'components/generator-oracle/panels/ECMDiagnosticSuite',
-  'components/generator-oracle/panels/ECMHardwarePanel',
+  // Fourth pass (2026-11-25, review S23): hidden Oracle screens and never-rendered panels.
+  // RESTORED 2026-12-07 (owner instruction) inside restored/ProWorkshopScreen.tsx with the S23 corrections:
+  // ControllerSimulator, Engine/Electrical, RealTime, OBD/protocols, Remote, Predictive, DataRecording,
+  // SensorDiagnostics, ECM diagnostics/suite/programming/reprogramming guide, Unified, CANbus, Fleet, Complete,
+  // Universal, ODI, ProfessionalDiagnosticInterface/Tools. They are pinned by RESTORED_1207 below instead.
+  'components/generator-oracle/panels/ECMHardwarePanel', // pretended to connect; Phase B replaces it
   'components/generator-oracle/ReportBuilder',
   'components/generator-oracle/PossibleCausesPanel',
-  'components/generator-oracle/panels/ProfessionalDiagnosticTools',
   // Not withdrawn by this change but must stay out of the build (unsourced 80-95 °C figures)
   'lib/generator-oracle/data/spare-parts-database',
   'lib/maintenance-hub/enhanced-services-data',
@@ -141,6 +124,24 @@ describe('Oracle safety withdrawal 2026-11-25: withdrawn modules are not in the 
       expect(hit).toEqual([]);
     }, 60_000); // CA-41: walks the source tree; explicit 60 s (the 5 s default is too short when suites run in parallel)
   }
+  it('2026-12-07 restore: the S23 panels are reachable only through the Pro Workshop, which carries the notices', () => {
+    const RESTORED_1207 = ['ControllerSimulator', 'panels/ECMProgrammingPanel', 'panels/CANbusMonitorPanel', 'panels/RealTimeMonitoringPanel'];
+    for (const r of RESTORED_1207) {
+      const hit = [...graph.entries()].filter(([f]) => noExt(f) === `components/generator-oracle/${r}`);
+      expect(hit.length, r).toBe(1);
+    }
+    const ws = fs.readFileSync('components/generator-oracle/restored/ProWorkshopScreen.tsx', 'utf8');
+    expect(ws).toMatch(/<WorkshopNotice kind=\{current\.kind\} \/>/);
+    expect(ws).toMatch(/Training simulator\.<\/strong> The readings on this screen are simulated/);
+    expect(ws).toMatch(/Procedure trainer\.<\/strong> Nothing on this screen is sent to an ECM/);
+    expect(ws).toMatch(/<strong>STOP first\.<\/strong>/);
+    for (const sim of ['RealTimeMonitoringPanel', 'CANbusMonitorPanel', 'ODIDashboardPanel', 'ECMDiagnosticSuite', 'ProfessionalDiagnosticTools']) {
+      expect(ws).toMatch(new RegExp(`kind: 'simulator', render: \\(\\) => <${sim}`));
+    }
+    for (const tr of ['ECMProgrammingPanel', 'ECMProgrammingSystemPanel', 'ECMReprogrammingGuidePanel']) {
+      expect(ws).toMatch(new RegExp(`kind: 'trainer', render: \\(\\) => <${tr}`));
+    }
+  }, 60_000);
   it('no shipped (reachable) source file names a withdrawn module in an import', () => {
     const offenders: string[] = [];
     for (const f of graph.keys()) {
@@ -209,7 +210,7 @@ describe('Oracle safety withdrawal 2026-11-25: screens', () => {
   const mod = fs.readFileSync('components/generator-oracle/GeneratorOracleModule.tsx', 'utf8');
   it('the default Fault Center sub-tab is Guided Diagnosis, and Fault Center is the default screen', () => {
     expect(mod).toMatch(/useState<'guided' \| 'lookup' \| 'analysis' \| 'troubleshoot'>\('guided'\)/);
-    expect(mod).toMatch(/'command' \| 'ai' \| 'faults' \| 'systems' \| 'controllers' \| 'wiring' \| 'monitoring' \| 'tools' \| 'service'\s*>\('faults'\)/);
+    expect(mod).toMatch(/'command' \| 'ai' \| 'faults' \| 'systems' \| 'controllers' \| 'wiring' \| 'monitoring' \| 'tools' \| 'service' \| 'workshop'\s*>\('faults'\)/);
     expect(mod).toMatch(/faultsSubTab === 'guided' && <GuidedDiagnosisPanel \/>/);
   });
   it('every withdrawn tab renders the shared notice', () => {
@@ -345,14 +346,14 @@ describe('R1: a job card with an unresolved STOP completes and signs off without
 
 describe('Oracle safety withdrawal 2026-11-25, pass 4: no navigation points at a removed screen', () => {
   const mod = fs.readFileSync('components/generator-oracle/GeneratorOracleModule.tsx', 'utf8');
-  it('only the five reachable screens are rendered or offered', () => {
+  it('only the six reachable screens are rendered or offered (Pro Workshop restored 2026-12-07)', () => {
     const rendered = [...mod.matchAll(/\{activeScreen === '(\w+)' && \(/g)].map((m) => m[1]).sort();
-    expect(rendered).toEqual(['ai', 'faults', 'service', 'tools', 'wiring']);
+    expect(rendered).toEqual(['ai', 'faults', 'service', 'tools', 'wiring', 'workshop']);
     const navTargets = [...mod.matchAll(/setActiveScreen\('(\w+)'\)/g)].map((m) => m[1]);
     expect(navTargets.length).toBeGreaterThan(0);
     for (const t of navTargets) expect(rendered).toContain(t);
     const options = [...mod.matchAll(/<option value="(\w+)">/g)].map((m) => m[1]).sort();
-    expect(options).toEqual(['ai', 'faults', 'service', 'tools', 'wiring']);
+    expect(options).toEqual(['ai', 'faults', 'service', 'tools', 'wiring', 'workshop']);
     expect(mod).toMatch(/>\('faults'\)/);
   });
 });

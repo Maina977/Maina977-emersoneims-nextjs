@@ -95,6 +95,7 @@ import OracleSafetyWithdrawnNotice from './OracleSafetyWithdrawnNotice';
 // nothing after a STOP, no running steps, no uncited figures, unknown codes said plainly. The legacy
 // modules above stay unimported. Kill switch ORACLE_RESTORED_SURFACES=off shows the notice again.
 import { useRestoredSurfaces } from './restored/useRestoredSurfaces';
+const ProWorkshopScreen = resilient(() => import('./restored/ProWorkshopScreen'), { name: 'Pro Workshop', variant: 'panel' });
 const DiagnosticAssistantPanel = resilient(() => import('./restored/DiagnosticAssistantPanel'), { name: 'Diagnostic Assistant', variant: 'panel' });
 const CitedFaultLookupPanel = resilient(() => import('./restored/CitedFaultLookupPanel'), { name: 'Fault Code Lookup', variant: 'panel' });
 const WorkedExamplePanel = resilient(() => import('./restored/WorkedExamplePanel'), { name: 'Worked Example', variant: 'panel' });
@@ -921,7 +922,7 @@ export default function GeneratorOracleModule() {
   // Opens on the Fault Center: the lookup is the part that answers a real
   // customer's question. The 'command' dashboard is a training simulator.
   const [activeScreen, setActiveScreen] = useState<
-    'command' | 'ai' | 'faults' | 'systems' | 'controllers' | 'wiring' | 'monitoring' | 'tools' | 'service'
+    'command' | 'ai' | 'faults' | 'systems' | 'controllers' | 'wiring' | 'monitoring' | 'tools' | 'service' | 'workshop'
   >('faults');
 
   // Sub-tab states for each super-tab
@@ -1269,6 +1270,9 @@ export default function GeneratorOracleModule() {
                     <PremiumNavTab icon="📐" label="Wiring & Manuals" active={activeScreen === 'wiring'} onClick={() => setActiveScreen('wiring')} />
                     <PremiumNavTab icon="🛠️" label="Tools & Reports" active={activeScreen === 'tools'} onClick={() => setActiveScreen('tools')} />
                     <PremiumNavTab icon="📋" label="Service & Job Cards" active={activeScreen === 'service'} onClick={() => setActiveScreen('service')} />
+                    {/* Restored 2026-12-07 (owner): systems, controllers/ECM and monitoring screens, corrected per the
+                        2026-11-25 review (S23). See restored/ProWorkshopScreen.tsx. */}
+                    <PremiumNavTab icon="🧰" label="Pro Workshop" active={activeScreen === 'workshop'} onClick={() => setActiveScreen('workshop')} />
                   </div>
                 </nav>
 
@@ -1287,6 +1291,7 @@ export default function GeneratorOracleModule() {
                     <option value="wiring">📐 Wiring & Manuals</option>
                     <option value="tools">🛠️ Tools & Reports</option>
                     <option value="service">📋 Service & Job Cards</option>
+                    <option value="workshop">🧰 Pro Workshop</option>
                   </select>
                 </div>
 
@@ -1595,6 +1600,22 @@ export default function GeneratorOracleModule() {
                       </HolographicGlassPanel>
                     )}
                     {toolsSubTab === 'alerts' && <NotificationSettings />}
+                  </motion.div>
+                )}
+
+                {activeScreen === 'workshop' && (
+                  <motion.div
+                    key="workshop"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    className="space-y-4"
+                  >
+                    <BackToCommand onBack={() => setActiveScreen('faults')} currentPanel="workshop" />
+                    <ProWorkshopScreen
+                      parameters={parameters}
+                      onParameterChange={(key, value) => setParameters((prev) => ({ ...prev, [key]: value }))}
+                    />
                   </motion.div>
                 )}
 

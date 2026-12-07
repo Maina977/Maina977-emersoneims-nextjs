@@ -96,7 +96,7 @@ const SENSOR_DATABASE: SensorData[] = [
 
       `Torque the sensor to manufacturer specifications (typically 20-25 Nm for M14 sensors) to ensure proper thermal contact without damaging the threads. Over-tightening can crack the ceramic sensing element or strip the threads in aluminum heads. The sensor's electrical connector should face away from heat sources and vibration-prone areas. Use shielded cable for runs exceeding 2 meters to prevent electromagnetic interference from affecting readings.`,
 
-      `After installation, bleed the cooling system completely to eliminate air pockets around the sensor. Air trapped near the sensor will cause intermittent high-temperature readings and erratic behavior. Start the engine and allow it to reach operating temperature while monitoring the sensor reading. Verify the reading matches an infrared thermometer measurement at the thermostat housing within ±3°C.`
+      `After installation, bleed the cooling system completely to eliminate air pockets around the sensor. Air trapped near the sensor will cause intermittent high-temperature readings and erratic behavior. Once the repair is complete and the STOP checks pass, start the engine and allow it to reach operating temperature while monitoring the sensor reading. Verify the reading matches an infrared thermometer measurement at the thermostat housing within ±3°C.`
     ],
     troubleshooting: [
       {
@@ -1456,7 +1456,7 @@ const SENSOR_DATABASE: SensorData[] = [
     installation: [
       'The boost pressure sensor should be installed in the intake manifold or plenum at a location representative of average manifold pressure. Avoid positions directly in the path of intake airflow, which can cause dynamic pressure errors. A short tube or boss mounted perpendicular to the airflow works best. The sensor should be mounted above the manifold to prevent condensation and oil accumulation in the pressure port, or use a drain loop if mounting below.',
       'Connect the sensor using the manufacturer-specified connector—most automotive-style MAP sensors use a 3-pin Metri-Pack or AMP Junior Timer connector. Apply dielectric grease to the connector pins to prevent moisture intrusion. Route the wiring harness away from exhaust components and high-voltage ignition sources. For installations in harsh environments, consider adding a protective boot over the connector.',
-      'After installation, verify the sensor output at atmospheric pressure (engine off)—it should read approximately 1.0V for a standard 0-4 bar absolute sensor at sea level. Start the engine and verify readings at idle (typically 0.9-1.1 bar absolute) and under load (varies with turbo size, typically 1.5-3.5 bar absolute). Program the controller alarm setpoints based on engine manufacturer specifications for maximum permissible boost pressure.'
+      'After installation, verify the sensor output at atmospheric pressure (engine off)—it should read approximately 1.0V for a standard 0-4 bar absolute sensor at sea level. Once the repair is complete and the STOP checks pass, start the engine and verify readings at idle (typically 0.9-1.1 bar absolute) and under load (varies with turbo size, typically 1.5-3.5 bar absolute). Program the controller alarm setpoints based on engine manufacturer specifications for maximum permissible boost pressure.'
     ],
     troubleshooting: [
       {
