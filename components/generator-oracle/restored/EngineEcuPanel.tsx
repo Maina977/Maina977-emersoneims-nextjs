@@ -9,7 +9,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { listenOnlyCommands, CLOSE_COMMAND, parseSlcan, BITRATE_CODES } from '@/lib/generator-oracle/j1939/slcan';
 import LiveDiagnosis from './LiveDiagnosis';
-import { parseId, PARAMS, decodeDm1, BamAssembler, PGN_DM1, SOURCE_NAMES, type Value, type Dm1 } from '@/lib/generator-oracle/j1939/decode';
+import { parseId, PARAMS, PARAM_GROUPS, decodeDm1, BamAssembler, PGN_DM1, SOURCE_NAMES, type Value, type Dm1 } from '@/lib/generator-oracle/j1939/decode';
+import { mpuFindings, sensorFindings } from '@/lib/generator-oracle/live/analysis';
+import EngineFindings from './EngineFindings';
+
+const num = (v: Value | undefined) => (v && 'value' in v ? v.value : null);
+const statusOf = (v: Value | undefined) => (v && 'status' in v ? v.status : null);
 
 type SerialPortLike = {
   open(o: { baudRate: number }): Promise<void>;
@@ -39,6 +44,9 @@ export default function EngineEcuPanel() {
   const port = useRef<SerialPortLike | null>(null);
   const reader = useRef<ReadableStreamDefaultReader<Uint8Array> | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const speedHist = useRef<number[]>([]);
+  // Rated speed for the steady-state band: the set's nameplate speed (1500 rpm for a 4-pole 50 Hz set). Editable.
+  const [ratedRpm, setRatedRpm] = useState(1500);
 
   useEffect(() => { setSupported(!!serialApi()); return () => { void disconnect(); }; }, []);
 
@@ -83,6 +91,8 @@ export default function EngineEcuPanel() {
       let last = 0;
       timer.current = setInterval(() => {
         rate.current = Math.round((frames.current - last) / 2); last = frames.current;
+        const rpm = values.current.get(`${saRef.current}:190`);
+        if (rpm && 'value' in rpm) speedHist.current = [...speedHist.current.slice(-29), rpm.value];
         const row = [new Date().toISOString(), ...PARAMS.map((prm) => { const v = values.current.get(`${saRef.current}:${prm.spn}`); return !v ? '' : 'status' in v ? v.status : String(v.value); })];
         if (frames.current) log.current = [...log.current.slice(-3599), row];
         setTick((t) => t + 1);
@@ -166,11 +176,28 @@ export default function EngineEcuPanel() {
             Bus traffic: {rate.current} frames/s. Sources heard: {srcList.length ? srcList.map(([s, n]) => `${s} (${n})`).join(', ') : 'none yet'}.
             {connected && frames.current === 0 && ' No frames yet: check the wiring, the bit rate and that the engine ECU is powered (ignition on).'}
           </p>
-          <dl className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
-            {PARAMS.map((p) => (
-              <div key={p.spn} className="rounded-lg bg-slate-900/60 p-2"><dt className="text-slate-400 text-xs">{p.label} <span className="opacity-60">SPN {p.spn}</span></dt><dd className="font-semibold">{show(values.current.get(`${sa}:${p.spn}`), p.unit)}</dd></div>
-            ))}
-          </dl>
+          {PARAM_GROUPS.map((g) => {
+            const ps = PARAMS.filter((p) => p.group === g && values.current.has(`${sa}:${p.spn}`));
+            if (!ps.length) return null;
+            return (
+              <div key={g}>
+                <p className="text-sm font-semibold text-sky-200 mb-1">{g}</p>
+                <dl className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
+                  {ps.map((p) => (
+                    <div key={p.spn} className="rounded-lg bg-slate-900/60 p-2"><dt className="text-slate-400 text-xs">{p.label} <span className="opacity-60">SPN {p.spn}</span></dt><dd className="font-semibold">{show(values.current.get(`${sa}:${p.spn}`), p.unit)}</dd></div>
+                  ))}
+                </dl>
+              </div>
+            );
+          })}
+          <p className="text-xs text-slate-400">Only the values this engine broadcasts are shown; engines differ in what they send. {PARAMS.filter((p) => !values.current.has(`${sa}:${p.spn}`)).length} of the {PARAMS.length} parameters the reader knows have not been received from this source.</p>
+          <EngineFindings
+            rated={ratedRpm} setRated={setRatedRpm}
+            speeds={speedHist.current}
+            actual={num(values.current.get(`${sa}:190`))} desired={num(values.current.get(`${sa}:515`))}
+            mpu={mpuFindings({ activeAlarmNames: [], dtcSpns: (faults?.dtcs ?? []).map((d) => d.spn), speedStatus: statusOf(values.current.get(`${sa}:190`)) })}
+            sensors={sensorFindings({ activeAlarmNames: [], erroredParams: PARAMS.filter((p) => statusOf(values.current.get(`${sa}:${p.spn}`)) === 'error').map((p) => `${p.label} (SPN ${p.spn})`) })}
+          />
           <div className="rounded-lg bg-slate-900/60 p-3 text-sm">
             <p className="font-semibold">Active fault codes (DM1) from source {sa}: {faults ? faults.dtcs.length : 'no DM1 received yet'}</p>
             {faults && <p className="text-xs text-slate-400">Lamps: red stop {faults.lamps.redStop}, amber warning {faults.lamps.amberWarning}, malfunction {faults.lamps.malfunction}, protect {faults.lamps.protect}</p>}

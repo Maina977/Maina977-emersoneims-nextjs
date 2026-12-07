@@ -45,25 +45,43 @@ function scale4(raw: number, res: number, off: number): Value {
   return { value: Math.round((raw * res + off) * 1000) / 1000 };
 }
 
-export interface Param { spn: number; label: string; unit: string; pgn: number; read: (d: number[]) => Value }
-/** Byte positions below are 0-based (J1939-71 numbers bytes from 1). */
+export interface Param { spn: number; label: string; unit: string; pgn: number; group: string; read: (d: number[]) => Value }
+/**
+ * Byte positions are 0-based (J1939-71 numbers bytes from 1). Every position and scaling was checked on 2026-12-08
+ * against the public J1939 DBC shipped with the dbcc crate (examples/j1939.dbc, v2.2.1): EEC1, EEC2, EEC3, ET1,
+ * EFL_P1, EFL_P2, IC1, AMB, VEP1, LFE, HOURS, TC (PGN 65245).
+ */
 export const PARAMS: Param[] = [
-  { spn: 190, label: 'Engine speed', unit: 'rpm', pgn: 61444, read: (d) => scale2(u16(d, 3), 0.125, 0) },
-  { spn: 513, label: 'Actual engine torque', unit: '%', pgn: 61444, read: (d) => scale1(u8(d, 2), 1, -125) },
-  { spn: 110, label: 'Coolant temperature', unit: '°C', pgn: 65262, read: (d) => scale1(u8(d, 0), 1, -40) },
-  { spn: 174, label: 'Fuel temperature', unit: '°C', pgn: 65262, read: (d) => scale1(u8(d, 1), 1, -40) },
-  { spn: 175, label: 'Oil temperature', unit: '°C', pgn: 65262, read: (d) => scale2(u16(d, 2), 0.03125, -273) },
-  { spn: 94, label: 'Fuel delivery pressure', unit: 'kPa', pgn: 65263, read: (d) => scale1(u8(d, 0), 4, 0) },
-  { spn: 100, label: 'Oil pressure', unit: 'kPa', pgn: 65263, read: (d) => scale1(u8(d, 3), 4, 0) },
-  { spn: 109, label: 'Coolant pressure', unit: 'kPa', pgn: 65263, read: (d) => scale1(u8(d, 6), 2, 0) },
-  { spn: 111, label: 'Coolant level', unit: '%', pgn: 65263, read: (d) => scale1(u8(d, 7), 0.4, 0) },
-  { spn: 102, label: 'Boost pressure (intake manifold 1)', unit: 'kPa', pgn: 65270, read: (d) => scale1(u8(d, 1), 2, 0) },
-  { spn: 105, label: 'Intake manifold 1 temperature', unit: '°C', pgn: 65270, read: (d) => scale1(u8(d, 2), 1, -40) },
-  { spn: 167, label: 'Charging system potential', unit: 'V', pgn: 65271, read: (d) => scale2(u16(d, 2), 0.05, 0) },
-  { spn: 168, label: 'Battery potential', unit: 'V', pgn: 65271, read: (d) => scale2(u16(d, 4), 0.05, 0) },
-  { spn: 183, label: 'Fuel rate', unit: 'L/h', pgn: 65266, read: (d) => scale2(u16(d, 0), 0.05, 0) },
-  { spn: 247, label: 'Engine total hours of operation', unit: 'h', pgn: 65253, read: (d) => scale4(u32(d, 0), 0.05, 0) },
+  { spn: 190, label: 'Engine speed (from the speed sensor / MPU)', unit: 'rpm', pgn: 61444, group: 'Engine operation', read: (d) => scale2(u16(d, 3), 0.125, 0) },
+  { spn: 513, label: 'Actual engine torque', unit: '%', pgn: 61444, group: 'Engine operation', read: (d) => scale1(u8(d, 2), 1, -125) },
+  { spn: 92, label: 'Engine load at current speed', unit: '%', pgn: 61443, group: 'Engine operation', read: (d) => scale1(u8(d, 2), 1, 0) },
+  { spn: 247, label: 'Engine total hours of operation', unit: 'h', pgn: 65253, group: 'Engine operation', read: (d) => scale4(u32(d, 0), 0.05, 0) },
+  { spn: 515, label: 'Governor desired speed', unit: 'rpm', pgn: 65247, group: 'Governor and speed control', read: (d) => scale2(u16(d, 1), 0.125, 0) },
+  { spn: 91, label: 'Accelerator / throttle demand', unit: '%', pgn: 61443, group: 'Governor and speed control', read: (d) => scale1(u8(d, 1), 0.4, 0) },
+  { spn: 110, label: 'Coolant temperature', unit: '°C', pgn: 65262, group: 'Cooling', read: (d) => scale1(u8(d, 0), 1, -40) },
+  { spn: 109, label: 'Coolant pressure', unit: 'kPa', pgn: 65263, group: 'Cooling', read: (d) => scale1(u8(d, 6), 2, 0) },
+  { spn: 111, label: 'Coolant level', unit: '%', pgn: 65263, group: 'Cooling', read: (d) => scale1(u8(d, 7), 0.4, 0) },
+  { spn: 100, label: 'Oil pressure', unit: 'kPa', pgn: 65263, group: 'Lubrication', read: (d) => scale1(u8(d, 3), 4, 0) },
+  { spn: 175, label: 'Oil temperature', unit: '°C', pgn: 65262, group: 'Lubrication', read: (d) => scale2(u16(d, 2), 0.03125, -273) },
+  { spn: 94, label: 'Fuel delivery pressure (lift / supply pump)', unit: 'kPa', pgn: 65263, group: 'Fuel system (pump and injection)', read: (d) => scale1(u8(d, 0), 4, 0) },
+  { spn: 157, label: 'Injector metering rail 1 pressure (common rail)', unit: 'MPa', pgn: 65243, group: 'Fuel system (pump and injection)', read: (d) => scale2(u16(d, 2), 0.00390625, 0) },
+  { spn: 164, label: 'Injection control pressure', unit: 'MPa', pgn: 65243, group: 'Fuel system (pump and injection)', read: (d) => scale2(u16(d, 0), 0.00390625, 0) },
+  { spn: 174, label: 'Fuel temperature', unit: '°C', pgn: 65262, group: 'Fuel system (pump and injection)', read: (d) => scale1(u8(d, 1), 1, -40) },
+  { spn: 183, label: 'Fuel rate', unit: 'L/h', pgn: 65266, group: 'Fuel system (pump and injection)', read: (d) => scale2(u16(d, 0), 0.05, 0) },
+  { spn: 102, label: 'Boost pressure (intake manifold 1)', unit: 'kPa', pgn: 65270, group: 'Air intake and turbo', read: (d) => scale1(u8(d, 1), 2, 0) },
+  { spn: 105, label: 'Intake manifold 1 temperature', unit: '°C', pgn: 65270, group: 'Air intake and turbo', read: (d) => scale1(u8(d, 2), 1, -40) },
+  { spn: 106, label: 'Air inlet pressure', unit: 'kPa', pgn: 65270, group: 'Air intake and turbo', read: (d) => scale1(u8(d, 3), 2, 0) },
+  { spn: 107, label: 'Air filter 1 differential pressure', unit: 'kPa', pgn: 65270, group: 'Air intake and turbo', read: (d) => scale1(u8(d, 4), 0.05, 0) },
+  { spn: 103, label: 'Turbocharger 1 speed', unit: 'rpm', pgn: 65245, group: 'Air intake and turbo', read: (d) => scale2(u16(d, 1), 4, 0) },
+  { spn: 104, label: 'Turbocharger 1 lube oil pressure', unit: 'kPa', pgn: 65245, group: 'Air intake and turbo', read: (d) => scale1(u8(d, 0), 4, 0) },
+  { spn: 173, label: 'Exhaust gas temperature', unit: '°C', pgn: 65270, group: 'Exhaust', read: (d) => scale2(u16(d, 5), 0.03125, -273) },
+  { spn: 108, label: 'Barometric pressure', unit: 'kPa', pgn: 65269, group: 'Ambient', read: (d) => scale1(u8(d, 0), 0.5, 0) },
+  { spn: 171, label: 'Ambient air temperature', unit: '°C', pgn: 65269, group: 'Ambient', read: (d) => scale2(u16(d, 3), 0.03125, -273) },
+  { spn: 172, label: 'Air inlet temperature', unit: '°C', pgn: 65269, group: 'Ambient', read: (d) => scale1(u8(d, 5), 1, -40) },
+  { spn: 167, label: 'Charging system potential', unit: 'V', pgn: 65271, group: 'Electrical (engine)', read: (d) => scale2(u16(d, 2), 0.05, 0) },
+  { spn: 168, label: 'Battery potential', unit: 'V', pgn: 65271, group: 'Electrical (engine)', read: (d) => scale2(u16(d, 4), 0.05, 0) },
 ];
+export const PARAM_GROUPS = [...new Set(PARAMS.map((p) => p.group))];
 
 const LAMP = ['Off', 'On', 'Undefined (10)', 'Not available'];
 export interface Dtc { spn: number; fmi: number; oc: number; text: string }

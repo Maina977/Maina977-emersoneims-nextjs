@@ -155,3 +155,99 @@ export function decodeTroubleCodes(regs: number[]) {
   }
   return { active, lamps, codes, more: active > PAGE17_CODES_READ };
 }
+
+/**
+ * Page 154 named alarm conditions, 72xx/73xx/61xx/74xx MKII family (SP-228 Rev A section 8.45; page 154 replaces
+ * the old page 8 from the 72xx/73xx onwards). Rows: [register offset, nibble (3 = bits 13-16 ... 0 = bits 1-4), name],
+ * generated from the specification text, unimplemented/reserved rows removed. Other families have other lists.
+ */
+export const PAGE154_7X: [number, number, string][] = [
+  [1, 3, "Emergency stop"],
+  [1, 2, "Low oil pressure"],
+  [1, 1, "High coolant temperature"],
+  [1, 0, "Low coolant temperature"],
+  [2, 3, "Under speed"],
+  [2, 2, "Over speed"],
+  [2, 1, "Generator Under frequency"],
+  [2, 0, "Generator Over frequency"],
+  [3, 3, "Generator low voltage"],
+  [3, 2, "Generator high voltage"],
+  [3, 1, "Battery low voltage"],
+  [3, 0, "Battery high voltage"],
+  [4, 3, "Charge alternator failure"],
+  [4, 2, "Fail to start"],
+  [4, 1, "Fail to stop"],
+  [4, 0, "Generator fail to close"],
+  [5, 3, "Mains fail to close"],
+  [5, 2, "Oil pressure sender fault"],
+  [5, 1, "Loss of magnetic pick up"],
+  [5, 0, "Magnetic pick up open circuit"],
+  [6, 3, "Generator high current"],
+  [6, 2, "Calibration lost"],
+  [6, 1, "Low fuel level"],
+  [6, 0, "CAN ECU Warning"],
+  [7, 3, "CAN ECU Shutdown"],
+  [7, 2, "CAN ECU Data fail"],
+  [7, 1, "Low oil level switch"],
+  [7, 0, "High temperature switch"],
+  [8, 3, "Low fuel level switch"],
+  [8, 2, "Expansion unit watchdog alarm"],
+  [8, 1, "kW overload alarm"],
+  [8, 0, "Negative phase sequence current alarm"],
+  [9, 3, "Earth fault trip alarm"],
+  [9, 2, "Generator phase rotation alarm"],
+  [9, 1, "Auto Voltage Sense Fail"],
+  [9, 0, "Maintenance alarm"],
+  [10, 3, "Loading frequency alarm"],
+  [10, 2, "Loading voltage alarm"],
+  [10, 1, "Fuel usage running"],
+  [10, 0, "Fuel usage stopped"],
+  [11, 3, "Protections disabled"],
+  [11, 2, "Protections blocked"],
+  [11, 1, "Generator Short Circuit"],
+  [11, 0, "Mains High Current"],
+  [12, 3, "Mains Earth Fault"],
+  [12, 2, "Mains Short Circuit"],
+  [12, 1, "ECU protect"],
+  [12, 0, "ECU Malfunction"],
+  [13, 3, "ECU Information"],
+  [13, 2, "ECU Shutdown"],
+  [13, 1, "ECU Warning"],
+  [13, 0, "ECU Electrical Trip"],
+  [14, 3, "ECU After treatment"],
+  [14, 2, "ECU Water In Fuel"],
+  [14, 1, "Generator Reverse Power"],
+  [14, 0, "Generator Positive VAr"],
+  [15, 3, "Generator Negative VAr"],
+  [15, 2, "LCD Heater Low Voltage"],
+  [15, 1, "LCD Heater High Voltage"],
+  [15, 0, "DEF Level Low"],
+  [16, 3, "SCR Inducement"],
+  [16, 2, "MSC Old version"],
+  [16, 1, "MSC ID alarm"],
+  [16, 0, "MSC failure"],
+  [17, 3, "MSC priority Error"],
+  [17, 2, "Fuel Sender open circuit"],
+  [17, 1, "Over speed runaway"],
+  [17, 0, "Over frequency run away"],
+  [18, 3, "Coolant sensor open circuit"],
+];
+
+export const PAGE154_COUNT = 19; // offsets 0-18
+/** Alarm condition codes (SP-228 Rev A, "Alarm condition codes"). */
+export const ALARM_CONDITIONS: Record<number, string> = {
+  0: 'Disabled', 1: 'Not active', 2: 'Warning', 3: 'Shutdown', 4: 'Electrical trip',
+  8: 'Inactive indication', 9: 'Inactive indication', 10: 'Active indication', 15: 'Unimplemented',
+};
+export interface AlarmState { name: string; code: number; condition: string; active: boolean }
+/** Every implemented named alarm with its condition; active = warning, shutdown, electrical trip or active indication. */
+export function decodeAlarms154(regs: number[]): AlarmState[] {
+  const out: AlarmState[] = [];
+  for (const [reg, nib, name] of PAGE154_7X) {
+    if (reg >= regs.length) continue;
+    const code = (regs[reg] >> (nib * 4)) & 0xf;
+    if (code === 15) continue;
+    out.push({ name, code, condition: ALARM_CONDITIONS[code] ?? `Reserved code ${code}`, active: code >= 2 && code <= 4 || code === 10 });
+  }
+  return out;
+}

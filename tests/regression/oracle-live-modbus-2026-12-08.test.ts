@@ -100,6 +100,6 @@ describe('Pro Workshop wiring', () => {
     const w = src('components/generator-oracle/restored/ProWorkshopScreen.tsx');
     expect(w).toMatch(/kind: 'live', render: \(\) => <LiveControllerPanel \/>/);
     expect(w).toMatch(/Live connection, read-only\./);
-    expect(w).toMatch(/kind !== 'live' && \(/);
+    expect(w).toMatch(/kind !== 'live' && kind !== 'test' && \(/);
   });
 });

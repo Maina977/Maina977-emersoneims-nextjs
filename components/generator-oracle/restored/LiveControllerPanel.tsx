@@ -8,10 +8,11 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import LiveDiagnosis from './LiveDiagnosis';
+import ControllerFindings from './ControllerFindings';
 import { buildReadRequest, parseReadReply, expectedReplyLength } from '@/lib/generator-oracle/modbus/rtu';
 import {
-  gencommAddress, decode, decodeStatus, decodeTroubleCodes, PAGE4, PAGE4_COUNT, PAGE3_COUNT, PAGE7_RUN_TIME_OFFSET, PAGE17_COUNT,
-  type Reading,
+  gencommAddress, decode, decodeStatus, decodeTroubleCodes, PAGE4, PAGE4_COUNT, PAGE3_COUNT, PAGE7_RUN_TIME_OFFSET, PAGE17_COUNT, PAGE154_COUNT, decodeAlarms154,
+  type Reading, type AlarmState,
 } from '@/lib/generator-oracle/modbus/gencomm';
 
 /* Minimal Web Serial types (not in every TS lib). */
@@ -27,12 +28,13 @@ const serialApi = (): SerialLike | null => (typeof navigator !== 'undefined' && 
 const BAUDS = [9600, 19200, 38400, 57600, 115200];
 const fmt = (r: Reading | undefined, unit: string) => (!r ? '—' : 'sentinel' in r ? r.sentinel : `${r.value.toLocaleString('en-KE')} ${unit}`);
 
-type Snapshot = {
+export type Snapshot = {
   at: string;
   status?: ReturnType<typeof decodeStatus>;
   values: Record<string, Reading>;
   runHours?: Reading;
   dtc?: ReturnType<typeof decodeTroubleCodes>;
+  alarms?: AlarmState[];
   errors: string[];
 };
 
@@ -86,6 +88,8 @@ export default function LiveControllerPanel() {
     } catch (e) { s.errors.push(`Run time (page 7): ${(e as Error).message}`); }
     try { s.dtc = decodeTroubleCodes(await transact(gencommAddress(17, 0), PAGE17_COUNT)); } catch (e) { s.errors.push(`Engine fault codes (page 17): ${(e as Error).message}`); }
     setSnap(s);
+    // Page 154 is the alarm page of the 72xx/73xx/61xx/74xx MKII family; older units answer with an exception.
+    try { s.alarms = decodeAlarms154(await transact(gencommAddress(154, 0), PAGE154_COUNT)); } catch (e) { s.errors.push(`Named alarms (page 154, 72xx/73xx/61xx/74xx MKII family): ${(e as Error).message}`); }
     setLog((l) => [...l.slice(-3599), s]);
     busy.current = false;
   }
@@ -200,6 +204,7 @@ export default function LiveControllerPanel() {
             ))}
             <div className="rounded-lg bg-slate-900/60 p-2"><dt className="text-slate-400 text-xs">Engine run time</dt><dd className="font-semibold">{fmt(snap.runHours, 'h')}</dd></div>
           </dl>
+          <ControllerFindings snap={snap} history={log} />
           {snap.dtc && (
             <div className="rounded-lg bg-slate-900/60 p-3 text-sm">
               <p className="font-semibold">Engine fault codes (J1939, via the controller): {snap.dtc.active} active</p>
