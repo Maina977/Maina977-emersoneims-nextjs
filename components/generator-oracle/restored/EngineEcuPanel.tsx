@@ -12,6 +12,9 @@ import LiveDiagnosis from './LiveDiagnosis';
 import { parseId, PARAMS, PARAM_GROUPS, decodeDm1, BamAssembler, PGN_DM1, SOURCE_NAMES, type Value, type Dm1 } from '@/lib/generator-oracle/j1939/decode';
 import { mpuFindings, sensorFindings } from '@/lib/generator-oracle/live/analysis';
 import EngineFindings from './EngineFindings';
+import { SimBanner, SimControls, SystemDiagram, Trend } from './LiveVisuals';
+import { simState, simJ1939Frames, type Scenario } from '@/lib/generator-oracle/live/simulator';
+import { partForSpn, type PartId } from '@/lib/generator-oracle/live/parts';
 
 const num = (v: Value | undefined) => (v && 'value' in v ? v.value : null);
 const statusOf = (v: Value | undefined) => (v && 'status' in v ? v.status : null);
@@ -47,8 +50,50 @@ export default function EngineEcuPanel() {
   const speedHist = useRef<number[]>([]);
   // Rated speed for the steady-state band: the set's nameplate speed (1500 rpm for a 4-pole 50 Hz set). Editable.
   const [ratedRpm, setRatedRpm] = useState(1500);
+  const [scenario, setScenario] = useState<Scenario>('normal');
+  const [simOn, setSimOn] = useState<Scenario | null>(null);
+  const simTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => { setSupported(!!serialApi()); return () => { void disconnect(); }; }, []);
+  useEffect(() => { setSupported(!!serialApi()); return () => { stopSim(); void disconnect(); }; }, []);
+
+  function resetData() {
+    values.current = new Map(); dm1.current = new Map(); sources.current = new Map();
+    frames.current = 0; rate.current = 0; log.current = []; speedHist.current = [];
+  }
+
+  /** Every 2 s: bus rate, speed history for the governor band, CSV row. Shared by the cable and the simulator. */
+  function startTicker() {
+    let last = 0;
+    timer.current = setInterval(() => {
+      rate.current = Math.round((frames.current - last) / 2); last = frames.current;
+      const rpm = values.current.get(`${saRef.current}:190`);
+      if (rpm && 'value' in rpm) speedHist.current = [...speedHist.current.slice(-29), rpm.value];
+      const row = [new Date().toISOString(), ...PARAMS.map((prm) => { const v = values.current.get(`${saRef.current}:${prm.spn}`); return !v ? '' : 'status' in v ? v.status : String(v.value); })];
+      if (frames.current) log.current = [...log.current.slice(-3599), row];
+      setTick((t) => t + 1);
+    }, 2000);
+  }
+
+  function startSim(s: Scenario = scenario) {
+    stopSim();
+    resetData(); setSa(0);
+    const bam = new BamAssembler();
+    const t0 = Date.now();
+    const feed = () => { for (const f of simJ1939Frames(simState(s, (Date.now() - t0) / 1000))) handle(f.id, f.data, bam); };
+    feed();
+    simTimer.current = setInterval(feed, 500);
+    startTicker();
+    setSimOn(s);
+    setMsg('');
+  }
+
+  function stopSim() {
+    if (simTimer.current) clearInterval(simTimer.current);
+    simTimer.current = null;
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+    setSimOn(null);
+  }
 
   function handle(id: number, data: number[], bam: BamAssembler) {
     frames.current++;
@@ -66,6 +111,7 @@ export default function EngineEcuPanel() {
     if (!api) return;
     try {
       const p = await api.requestPort();
+      stopSim(); resetData();
       await p.open({ baudRate: 115200 }); // USB virtual serial port; the CAN bit rate is set by the S command
       port.current = p;
       const w = p.writable!.getWriter();
@@ -88,15 +134,7 @@ export default function EngineEcuPanel() {
           }
         } catch { /* closed or unplugged */ }
       })();
-      let last = 0;
-      timer.current = setInterval(() => {
-        rate.current = Math.round((frames.current - last) / 2); last = frames.current;
-        const rpm = values.current.get(`${saRef.current}:190`);
-        if (rpm && 'value' in rpm) speedHist.current = [...speedHist.current.slice(-29), rpm.value];
-        const row = [new Date().toISOString(), ...PARAMS.map((prm) => { const v = values.current.get(`${saRef.current}:${prm.spn}`); return !v ? '' : 'status' in v ? v.status : String(v.value); })];
-        if (frames.current) log.current = [...log.current.slice(-3599), row];
-        setTick((t) => t + 1);
-      }, 2000);
+      startTicker();
       setConnected(true);
       setMsg(`Listening at ${bitrate / 1000} kbit/s in listen-only mode. Nothing is transmitted on the engine bus.`);
     } catch (e) {
@@ -129,6 +167,17 @@ export default function EngineEcuPanel() {
 
   const srcList = [...sources.current.entries()].sort((a, b) => b[1] - a[1]);
   const faults = dm1.current.get(sa);
+  const active = connected || simOn !== null;
+  const rd = (spn: number, unit: string, label = '') => { const v = values.current.get(`${sa}:${spn}`); return v ? `${label}${show(v, unit)}` : undefined; };
+  const readings: Partial<Record<PartId, string>> = {
+    fuel: rd(94, 'kPa', 'supply '), injection: rd(157, 'MPa', 'rail '), governor: rd(515, 'rpm', 'set '), air: rd(107, 'kPa', 'filter Δp '),
+    turbo: rd(103, 'rpm'), exhaust: rd(173, '°C'), cooling: rd(110, '°C'), lube: rd(100, 'kPa'), mpu: rd(190, 'rpm'), battery: rd(168, 'V'),
+    alternator: 'read on the controller', avr: 'read on the controller',
+  };
+  const faulted: Partial<Record<PartId, string[]>> = {};
+  const flag = (p: PartId | null, why: string) => { if (p) (faulted[p] ??= []).push(why); };
+  for (const d of faults?.dtcs ?? []) flag(partForSpn(d.spn), d.text);
+  for (const p of PARAMS) if (statusOf(values.current.get(`${sa}:${p.spn}`)) === 'error') flag(partForSpn(p.spn), `${p.label}: the ECU reports an error for this reading`);
 
   return (
     <div className="space-y-4 text-slate-200" data-testid="engine-ecu">
@@ -168,10 +217,12 @@ export default function EngineEcuPanel() {
           : <button type="button" onClick={disconnect} className="rounded-lg bg-slate-700 px-5 py-2 font-semibold hover:bg-slate-600">Disconnect</button>}
         {log.current.length > 0 && <button type="button" onClick={downloadCsv} className="rounded-lg border border-slate-500 px-4 py-2 hover:bg-slate-800">Download log (CSV)</button>}
       </div>
+      <SimControls running={simOn !== null} disabled={connected} scenario={scenario} setScenario={(s) => { setScenario(s); if (simOn) startSim(s); }} onStart={() => startSim()} onStop={stopSim} />
       {msg && <p className="text-sm text-sky-200" role="status">{msg}</p>}
 
-      {connected && (
+      {active && (
         <>
+          {simOn && <SimBanner scenario={simOn} />}
           <p className="text-xs text-slate-400">
             Bus traffic: {rate.current} frames/s. Sources heard: {srcList.length ? srcList.map(([s, n]) => `${s} (${n})`).join(', ') : 'none yet'}.
             {connected && frames.current === 0 && ' No frames yet: check the wiring, the bit rate and that the engine ECU is powered (ignition on).'}
@@ -191,6 +242,11 @@ export default function EngineEcuPanel() {
             );
           })}
           <p className="text-xs text-slate-400">Only the values this engine broadcasts are shown; engines differ in what they send. {PARAMS.filter((p) => !values.current.has(`${sa}:${p.spn}`)).length} of the {PARAMS.length} parameters the reader knows have not been received from this source.</p>
+          <SystemDiagram title={simOn ? 'Engine system (SIMULATED)' : 'Engine system (live)'} readings={readings} faulted={faulted} />
+          <div className="grid md:grid-cols-2 gap-3">
+            <Trend values={speedHist.current} label="Engine speed" unit="rpm" rated={ratedRpm} />
+            <Trend values={log.current.map((r) => r[1 + PARAMS.findIndex((p) => p.spn === 110)]).filter((x) => x !== '' && Number.isFinite(Number(x))).map(Number).slice(-30)} label="Coolant temperature" unit="°C" />
+          </div>
           <EngineFindings
             rated={ratedRpm} setRated={setRatedRpm}
             speeds={speedHist.current}

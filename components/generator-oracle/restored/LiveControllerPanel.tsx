@@ -9,6 +9,9 @@
 import { useEffect, useRef, useState } from 'react';
 import LiveDiagnosis from './LiveDiagnosis';
 import ControllerFindings from './ControllerFindings';
+import { SimBanner, SimControls, SystemDiagram, Trend } from './LiveVisuals';
+import { simState, simGencomm, simModbusReply, type Scenario } from '@/lib/generator-oracle/live/simulator';
+import { partForAlarm, partForSpn, type PartId } from '@/lib/generator-oracle/live/parts';
 import { buildReadRequest, parseReadReply, expectedReplyLength } from '@/lib/generator-oracle/modbus/rtu';
 import {
   gencommAddress, decode, decodeStatus, decodeTroubleCodes, PAGE4, PAGE4_COUNT, PAGE3_COUNT, PAGE7_RUN_TIME_OFFSET, PAGE17_COUNT, PAGE154_COUNT, decodeAlarms154,
@@ -26,6 +29,8 @@ type SerialLike = { requestPort(): Promise<SerialPortLike> };
 const serialApi = (): SerialLike | null => (typeof navigator !== 'undefined' && 'serial' in navigator ? (navigator as unknown as { serial: SerialLike }).serial : null);
 
 const BAUDS = [9600, 19200, 38400, 57600, 115200];
+/** Page 4 readings and the diagram part their sender belongs to. */
+const KEY_PART: Record<string, PartId> = { oilP: 'lube', oilT: 'lube', coolT: 'cooling', fuel: 'fuel', chgV: 'battery', batV: 'battery', rpm: 'mpu' };
 const fmt = (r: Reading | undefined, unit: string) => (!r ? '—' : 'sentinel' in r ? r.sentinel : `${r.value.toLocaleString('en-KE')} ${unit}`);
 
 export type Snapshot = {
@@ -53,10 +58,20 @@ export default function LiveControllerPanel() {
   const reader = useRef<ReadableStreamDefaultReader<Uint8Array> | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const pending = useRef<number[]>([]);
+  const [scenario, setScenario] = useState<Scenario>('normal');
+  const [simOn, setSimOn] = useState<Scenario | null>(null);
+  const sim = useRef<{ s: Scenario; t0: number; map: Map<number, number> | null } | null>(null);
 
-  useEffect(() => { setSupported(!!serialApi()); return () => { void disconnect(); }; }, []);
+  useEffect(() => { setSupported(!!serialApi()); return () => { stopSim(); void disconnect(); }; }, []);
 
   async function transact(address: number, count: number): Promise<number[]> {
+    if (sim.current?.map) {
+      // Simulator: a complete simulated reply frame goes through the same frame parser as a real one.
+      pending.current = simModbusReply(sim.current.map, slave, address, count);
+      const r = parseReadReply(pending.current, slave, count);
+      if (!r.ok) throw new Error(r.incomplete ? 'Simulated reply incomplete' : r.error);
+      return r.registers;
+    }
     const w = port.current?.writable?.getWriter();
     if (!w || !reader.current) throw new Error('Not connected');
     pending.current = [];
@@ -77,6 +92,7 @@ export default function LiveControllerPanel() {
     if (busy.current) return;
     busy.current = true;
     const s: Snapshot = { at: new Date().toLocaleTimeString('en-KE'), values: {}, errors: [] };
+    if (sim.current) sim.current.map = simGencomm(simState(sim.current.s, (Date.now() - sim.current.t0) / 1000));
     try {
       const p4 = await transact(gencommAddress(4, 0), PAGE4_COUNT);
       for (const f of PAGE4) s.values[f.key] = decode(p4, f.offset, f.kind, f.scale);
@@ -94,12 +110,27 @@ export default function LiveControllerPanel() {
     busy.current = false;
   }
 
+  function startSim(sc: Scenario = scenario) {
+    stopSim();
+    sim.current = { s: sc, t0: Date.now(), map: null };
+    setSnap(null); setLog([]); setMsg(''); setSimOn(sc);
+    timer.current = setInterval(() => { void poll(); }, 2000);
+    void poll();
+  }
+
+  function stopSim() {
+    if (sim.current && timer.current) { clearInterval(timer.current); timer.current = null; }
+    sim.current = null; busy.current = false;
+    setSimOn(null);
+  }
+
   async function connect() {
     setMsg('');
     const api = serialApi();
     if (!api) return;
     try {
       const p = await api.requestPort();
+      stopSim(); setSnap(null); setLog([]);
       await p.open({ baudRate: baud, dataBits: 8, stopBits, parity: 'none' });
       port.current = p;
       const rd = p.readable!.getReader();
@@ -145,6 +176,20 @@ export default function LiveControllerPanel() {
     URL.revokeObjectURL(a.href);
   }
 
+  const v = snap?.values ?? {};
+  const val = (k: string, unit: string, label = '') => (v[k] ? `${label}${fmt(v[k], unit)}` : undefined);
+  const readings: Partial<Record<PartId, string>> = {
+    fuel: val('fuel', '%', 'tank '), cooling: val('coolT', '°C'), lube: val('oilP', 'kPa'), mpu: val('rpm', 'RPM'), governor: val('genHz', 'Hz'),
+    battery: val('batV', 'V'), alternator: val('i1', 'A', 'L1 '), avr: val('v1n', 'V', 'L1-N '),
+    injection: 'read on the engine ECU', air: 'read on the engine ECU', turbo: 'read on the engine ECU', exhaust: 'read on the engine ECU',
+  };
+  const faulted: Partial<Record<PartId, string[]>> = {};
+  const flag = (p: PartId | null, why: string) => { if (p) (faulted[p] ??= []).push(why); };
+  for (const a of snap?.alarms ?? []) if (a.active) flag(partForAlarm(a.name), `${a.name}: ${a.condition}`);
+  for (const c of snap?.dtc?.codes ?? []) if (c.spn !== undefined) flag(partForSpn(c.spn), c.text);
+  for (const f of PAGE4) { const r = v[f.key]; if (r && 'sentinel' in r && r.sentinel === 'Transducer fault' && KEY_PART[f.key]) flag(KEY_PART[f.key], `${f.label}: transducer fault`); }
+  const series = (k: string) => log.map((x) => x.values[k]).filter((r): r is { value: number } => !!r && 'value' in r).map((r) => r.value).slice(-30);
+
   return (
     <div className="space-y-4 text-slate-200" data-testid="live-controller">
       <h3 className="text-xl font-bold text-white">Live Controller Connection (read-only)</h3>
@@ -185,10 +230,17 @@ export default function LiveControllerPanel() {
           : <button type="button" onClick={disconnect} className="rounded-lg bg-slate-700 px-5 py-2 font-semibold hover:bg-slate-600">Disconnect</button>}
         {log.length > 0 && <button type="button" onClick={downloadCsv} className="rounded-lg border border-slate-500 px-4 py-2 hover:bg-slate-800">Download log (CSV, {log.length} readings)</button>}
       </div>
+      <SimControls running={simOn !== null} disabled={connected} scenario={scenario} setScenario={(sc) => { setScenario(sc); if (simOn) startSim(sc); }} onStart={() => startSim()} onStop={stopSim} />
       {msg && <p className="text-sm text-sky-200" role="status">{msg}</p>}
 
       {snap && (
         <div className="space-y-4">
+          {simOn && <SimBanner scenario={simOn} />}
+          <SystemDiagram title={simOn ? 'Generator set (SIMULATED controller readings)' : 'Generator set (live controller readings)'} readings={readings} faulted={faulted} />
+          <div className="grid md:grid-cols-2 gap-3">
+            <Trend values={series('rpm')} label="Engine speed" unit="RPM" />
+            <Trend values={series('genHz')} label="Generator frequency" unit="Hz" />
+          </div>
           <p className="text-xs text-slate-400">Last reading {snap.at}</p>
           {snap.errors.map((e) => <p key={e} role="alert" className="rounded-lg border border-red-500/60 bg-red-950/40 p-2 text-sm text-red-100">{e}</p>)}
           {snap.status && (

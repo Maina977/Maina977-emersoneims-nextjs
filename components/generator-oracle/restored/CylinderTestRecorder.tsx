@@ -10,6 +10,8 @@
 import { useState } from 'react';
 import { cylinderReport, type TestKind } from '@/lib/generator-oracle/live/analysis';
 import GaugeReader from './GaugeReader';
+import { CylinderBars } from './LiveVisuals';
+import { simTestValue, simToUnit } from '@/lib/generator-oracle/live/simulator';
 
 const KINDS: Record<TestKind, { label: string; units: string[]; limits: string; note: string }> = {
   compression: {
@@ -41,6 +43,15 @@ export default function CylinderTestRecorder() {
   const [max, setMax] = useState('');
   const [spread, setSpread] = useState('');
   const k = KINDS[kind];
+  // Simulator: which item reads low, and which entries came from simulated data (labelled on screen).
+  const [simWeak, setSimWeak] = useState(3);
+  const [simSlots, setSimSlots] = useState<boolean[]>(Array(16).fill(false));
+  const simPeak = (slot: number) => simToUnit(simTestValue(kind, slot + 1, simWeak), unit);
+  function fillSimulated() {
+    setVals((vs) => vs.map((x, i) => (i < n ? String(simPeak(i)) : x)));
+    setSimSlots((ss) => ss.map((x, i) => (i < n ? true : x)));
+  }
+  const anySim = simSlots.slice(0, n).some(Boolean);
   const toNum = (s: string) => (s.trim() === '' ? null : Number(s));
   const rep = cylinderReport(vals.slice(0, n).map(toNum), { min: toNum(min), max: toNum(max), maxSpreadPct: toNum(spread) });
   const colour = (v: string) => (v === 'fail' ? 'text-red-300' : v === 'pass' ? 'text-emerald-300' : 'text-slate-400');
@@ -81,16 +92,28 @@ export default function CylinderTestRecorder() {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
         {Array.from({ length: n }, (_, i) => (
           <label key={i} className="text-xs text-slate-400">Cylinder {i + 1}
-            <input inputMode="decimal" value={vals[i]} onChange={(e) => setVals((v) => v.map((x, j) => (j === i ? e.target.value : x)))} className="block mt-1 w-full rounded bg-slate-950 border border-slate-600 px-2 py-1 text-white" />
+            <input inputMode="decimal" value={vals[i]} onChange={(e) => { setVals((v) => v.map((x, j) => (j === i ? e.target.value : x))); setSimSlots((ss) => ss.map((x, j) => (j === i ? false : x))); }} className="block mt-1 w-full rounded bg-slate-950 border border-slate-600 px-2 py-1 text-white" />
           </label>
         ))}
       </div>
       {kind !== 'pump-delivery' && (
         <GaugeReader
           unit={unit} slots={n} slotLabel={kind === 'compression' ? 'Cylinder' : 'Injector'}
-          onCapture={(i, v) => setVals((vs) => vs.map((x, j) => (j === i ? String(v) : x)))}
+          onCapture={(i, v, simulated) => { setVals((vs) => vs.map((x, j) => (j === i ? String(v) : x))); setSimSlots((ss) => ss.map((x, j) => (j === i ? simulated : x))); }}
+          simPeak={simPeak}
         />
       )}
+      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-fuchsia-500/50 bg-slate-900/60 p-3">
+        <label>Simulator: low {kind === 'compression' ? 'cylinder' : kind === 'injector-opening' ? 'injector' : 'element'}
+          <select value={simWeak} onChange={(e) => setSimWeak(Number(e.target.value))} className="block mt-1 rounded-lg bg-slate-900 border border-slate-600 px-3 py-2">
+            {Array.from({ length: n }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+          </select>
+        </label>
+        <button type="button" onClick={fillSimulated} className="rounded-lg bg-fuchsia-500 px-4 py-2 font-semibold text-slate-950 hover:bg-fuchsia-400">Fill with simulated readings</button>
+        <span className="text-xs text-slate-400">Practice without an engine: fills every {kind === 'compression' ? 'cylinder' : 'item'} with training values, one of them low. Use the Simulated gauge below to practise a capture. Enter your own limits to see the pass/fail.</span>
+      </div>
+      {anySim && <p role="status" className="rounded-lg border-2 border-fuchsia-400 bg-fuchsia-950/60 p-3 text-center font-bold text-fuchsia-100" data-testid="sim-banner">SIMULATED readings in this table (cylinders {simSlots.slice(0, n).map((x, i) => (x ? i + 1 : null)).filter(Boolean).join(', ')}): training data, not a real engine.</p>}
+      <CylinderBars values={vals.slice(0, n).map(toNum)} unit={unit} min={toNum(min)} max={toNum(max)} label={k.label} />
       {rep.results.length > 0 && (
         <div className="rounded-lg bg-slate-900/60 p-3 space-y-1">
           {rep.results.map((r) => (

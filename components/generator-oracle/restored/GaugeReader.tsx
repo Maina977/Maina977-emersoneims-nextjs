@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { buildReadRequest, parseReadReply, expectedReplyLength } from '@/lib/generator-oracle/modbus/rtu';
 import { gaugeValue, registersFor, PeakCapture, type GaugeConfig, type GaugeType, type WordOrder } from '@/lib/generator-oracle/live/gauge';
+import { simGaugeTrace, simModbusReply } from '@/lib/generator-oracle/live/simulator';
 
 type SerialPortLike = {
   open(o: { baudRate: number; dataBits: number; stopBits: number; parity: 'none' | 'even' | 'odd' }): Promise<void>;
@@ -19,7 +20,18 @@ type SerialLike = { requestPort(): Promise<SerialPortLike> };
 const serialApi = (): SerialLike | null => (typeof navigator !== 'undefined' && 'serial' in navigator ? (navigator as unknown as { serial: SerialLike }).serial : null);
 const BAUDS = [9600, 19200, 38400, 57600, 115200];
 
-export default function GaugeReader({ unit, slots, slotLabel, onCapture }: { unit: string; slots: number; slotLabel: string; onCapture: (index: number, value: number) => void }) {
+/** Simulated transmitter: one 16-bit register holding pressure × 10 at this address (scale 0.1). */
+const SIM_REGISTER = 0;
+const SIM_CFG: GaugeConfig = { slave: 1, fn: 3, register: SIM_REGISTER, type: 'u16', order: 'ABCD', scale: 0.1, offset: 0, unit: '' };
+
+export default function GaugeReader({ unit, slots, slotLabel, onCapture, simPeak }: {
+  unit: string; slots: number; slotLabel: string; onCapture: (index: number, value: number, simulated: boolean) => void;
+  /** Peak the simulated gauge rises to for a slot, in `unit`. */ simPeak?: (slot: number) => number;
+}) {
+  const [simOn, setSimOn] = useState(false);
+  const simRef = useRef(false);
+  const capT0 = useRef(0);
+  const slotRef = useRef(0);
   const [cfg, setCfg] = useState<GaugeConfig>({ slave: 1, fn: 3, register: 0, type: 'u16', order: 'ABCD', scale: 1, offset: 0, unit });
   const [baud, setBaud] = useState(9600);
   const [parity, setParity] = useState<'none' | 'even' | 'odd'>('none');
@@ -40,8 +52,19 @@ export default function GaugeReader({ unit, slots, slotLabel, onCapture }: { uni
   const cfgRef = useRef(cfg);
   useEffect(() => { cfgRef.current = { ...cfg, unit }; }, [cfg, unit]);
   useEffect(() => { setSupported(!!serialApi()); return () => { void disconnect(); }; }, []);
+  useEffect(() => { slotRef.current = slot; }, [slot]);
+
+  function startSimGauge() { simRef.current = true; setSimOn(true); running.current = true; setConnected(true); setMsg(''); void loop(); }
 
   async function readOnce(): Promise<number> {
+    if (simRef.current) {
+      // Simulated transmitter: the reply frame goes through the same frame parser and decoder as a real gauge.
+      const p = capRef.current && simPeak ? simGaugeTrace(simPeak(slotRef.current), (Date.now() - capT0.current) / 1000) : 0;
+      const frame = simModbusReply(new Map([[SIM_REGISTER, Math.round(p * 10)]]), SIM_CFG.slave, SIM_REGISTER, 1, 3);
+      const r = parseReadReply(frame, SIM_CFG.slave, 1, 3);
+      if (!r.ok) throw new Error('Simulated reply could not be read');
+      return gaugeValue(r.registers, SIM_CFG);
+    }
     const c = cfgRef.current, count = registersFor(c.type);
     const w = port.current?.writable?.getWriter();
     if (!w) throw new Error('Not connected');
@@ -86,19 +109,19 @@ export default function GaugeReader({ unit, slots, slotLabel, onCapture }: { uni
   }
 
   async function disconnect() {
-    running.current = false;
+    running.current = false; simRef.current = false; setSimOn(false);
     try { await reader.current?.cancel(); reader.current?.releaseLock(); } catch { /* closed */ }
     try { await port.current?.close(); } catch { /* closed */ }
     reader.current = null; port.current = null; setConnected(false);
   }
 
-  function start() { peak.current.reset(); setPeakShown(null); capRef.current = true; setCapturing(true); }
+  function start() { peak.current.reset(); setPeakShown(null); capT0.current = Date.now(); capRef.current = true; setCapturing(true); }
   function save() {
     capRef.current = false; setCapturing(false);
     const v = peak.current.value;
     if (v == null) { setMsg('No reading was captured: check the gauge connection.'); return; }
-    onCapture(slot, v);
-    setMsg(`Saved ${v} ${unit} for ${slotLabel} ${slot + 1} (highest of ${peak.current.samples} readings).`);
+    onCapture(slot, v, simRef.current);
+    setMsg(`Saved ${simRef.current ? 'SIMULATED ' : ''}${v} ${unit} for ${slotLabel} ${slot + 1} (highest of ${peak.current.samples} readings).`);
     if (slot + 1 < slots) setSlot(slot + 1);
   }
 
@@ -130,8 +153,10 @@ export default function GaugeReader({ unit, slots, slotLabel, onCapture }: { uni
         <label>Offset<input inputMode="decimal" value={cfg.offset} onChange={num('offset')} className={`${sel} w-20`} /></label>
         {!connected
           ? <button type="button" disabled={!supported} onClick={connect} className="rounded bg-emerald-500 px-3 py-1.5 font-semibold text-slate-950 disabled:opacity-50">Connect gauge</button>
-          : <button type="button" onClick={disconnect} className="rounded bg-slate-700 px-3 py-1.5">Disconnect</button>}
+          : <button type="button" onClick={disconnect} className="rounded bg-slate-700 px-3 py-1.5">{simOn ? 'Stop simulated gauge' : 'Disconnect'}</button>}
+        {!connected && simPeak && <button type="button" onClick={startSimGauge} className="rounded bg-fuchsia-500 px-3 py-1.5 font-semibold text-slate-950">Simulated gauge</button>}
       </div>
+      {simOn && <p role="status" className="rounded border-2 border-fuchsia-400 bg-fuchsia-950/60 p-2 text-center text-xs font-bold text-fuchsia-100">SIMULATED GAUGE: training readings, not a real measurement. Press Start capture, wait for the reading to settle, then Save peak.</p>}
       {connected && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className="text-lg font-bold">{live == null ? '—' : `${live} ${unit}`}</span>
