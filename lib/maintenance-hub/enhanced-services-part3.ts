@@ -546,7 +546,9 @@ High-temperature decomposition of certain refrigerants produces toxic gases incl
         emergencyProtocol: 'For frostbite: Don\'t rub affected area. Warm gradually with body heat or lukewarm water. Seek medical attention. For asphyxiation: Move victim to fresh air. Call emergency services. Begin CPR if not breathing. For eye contact: Flush with water for 15+ minutes. Seek immediate medical attention.'
       }
     ],
-    certifications: ['F-Gas Certified', 'Daikin Proshop Partner', 'Carrier Qualified Technicians'],
+    // Site truth audit 2026-12-07 (r14): 'F-Gas Certified', 'Daikin Proshop Partner' and 'Carrier Qualified Technicians'
+    // were never evidenced. Removed.
+    certifications: [],
     warranty: '6 months on repairs, manufacturer warranty on parts'
   },
   {

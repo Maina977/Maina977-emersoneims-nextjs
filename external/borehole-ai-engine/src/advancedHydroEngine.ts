@@ -1277,6 +1277,10 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
 // ═══════════════════════════════════════════════════════
 
 export interface DEMHydrology {
+  /** The measured 5×5 elevation grid (rows south→north, columns west→east), metres. */
+  elevationGrid?: number[][];
+  /** Grid spacing in degrees. */
+  gridSpacingDeg?: number;
   elevation_m: number;
   slope_degrees: number;
   aspect_degrees: number;
@@ -1415,6 +1419,9 @@ export async function computeDEMHydrology(lat: number, lon: number): Promise<DEM
       drainageDensity,
       relativePosition,
       groundwaterFavorability: favorability,
+      // r14 (2026-12-07): the measured 5×5 grid is returned so lineament analysis runs on real elevations.
+      elevationGrid: grid.map((row) => row.slice()),
+      gridSpacingDeg: spacing,
       methodology: `${lookup.source}, 5×5 grid (500m spacing). Slope/aspect: Horn's method. TWI: ln(upslope_area/tan(slope)). Position: relative elevation percentile.`,
     };
   } catch {

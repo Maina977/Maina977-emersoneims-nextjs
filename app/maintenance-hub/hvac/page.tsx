@@ -440,10 +440,12 @@ export default function HVACBible() {
             >
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'System Types', value: '8+', icon: '❄️' },
-                  { label: 'Brands Covered', value: '14+', icon: '🏭' },
-                  { label: 'Fault Codes', value: '28K+', icon: '🔧' },
-                  { label: 'Refrigerants', value: '9+', icon: '🧊' },
+                  // Site truth audit 2026-12-07 (r14): '28K+' fault codes was not what this page holds. Every figure is now
+                  // counted from the data shown below.
+                  { label: 'System Types', value: String(HVAC_SYSTEMS.length), icon: '❄️' },
+                  { label: 'Brands Covered', value: String(HVAC_BRANDS.length), icon: '🏭' },
+                  { label: 'Fault Codes', value: String(ALL_FAULT_CODES.length), icon: '🔧' },
+                  { label: 'Refrigerants', value: String(REFRIGERANTS.length), icon: '🧊' },
                 ].map((stat, i) => (
                   <div key={i} className="bg-white/5 rounded-xl p-4 text-center border border-white/10">
                     <div className="text-3xl mb-2">{stat.icon}</div>
@@ -451,6 +453,24 @@ export default function HVACBible() {
                     <div className="text-sm text-gray-400">{stat.label}</div>
                   </div>
                 ))}
+              </div>
+
+              {/* Before you call (r14, 2026-12-07): practical, verifiable guidance. */}
+              <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
+                <h2 className="text-2xl font-bold mb-4">📞 Before You Call About an AC Unit</h2>
+                <p className="text-gray-300 mb-3">
+                  An air-conditioning fault is diagnosed faster when the engineer knows the unit and the symptom. Have these ready:
+                </p>
+                <ul className="list-disc pl-6 space-y-1 text-gray-300">
+                  <li>Make and model from the indoor and outdoor nameplates, the cooling capacity (BTU/h or kW) and the refrigerant type printed there.</li>
+                  <li>The system type: wall split, cassette, ducted, VRF or chiller.</li>
+                  <li>Any error code on the display or remote, and whether the outdoor unit runs.</li>
+                  <li>The symptom: no cooling, water leaking, ice on pipes, noise, bad smell or the breaker tripping.</li>
+                </ul>
+                <p className="text-gray-400 text-sm mt-3">
+                  Refrigerant work is done by trained technicians only. The cost and turnaround are confirmed with you before any
+                  work starts, and repairs carry a 6-month workmanship warranty.
+                </p>
               </div>
 
               <div className="bg-white/5 rounded-2xl p-6 border border-white/10">

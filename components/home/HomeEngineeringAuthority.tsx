@@ -22,7 +22,7 @@ const DISCIPLINES: { href: string; title: string; blurb: string }[] = [
   { href: '/services/ac-installation', title: 'HVAC & Cooling', blurb: 'Calculated cooling loads, efficient inverter and VRF systems.' },
   { href: '/services/borehole-pumps', title: 'Borehole Pumps', blurb: 'Pumps matched to the well at the correct duty point, solar-ready.' },
   { href: '/solutions/incinerators', title: 'Incinerators', blurb: 'Dual-chamber, NEMA-compliant medical-waste incineration.' },
-  { href: '/solutions/fabrication', title: 'Steel Fabrication', blurb: 'Certified steel, qualified welds, coastal-grade corrosion protection.' },
+  { href: '/solutions/fabrication', title: 'Steel Fabrication', blurb: 'Structural steel, welds to written procedures, coastal-grade corrosion protection.' },
 ];
 
 export default function HomeEngineeringAuthority() {

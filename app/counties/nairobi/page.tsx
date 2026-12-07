@@ -324,7 +324,7 @@ export default function NairobiCountyPage() {
             </p>
 
             <p>
-              With 24/7 emergency service and registered engineers, we guarantee reliable power solutions 
+              With 24/7 emergency service and registered engineers, we provide power solutions 
               for all {COUNTY_DATA.population.toLocaleString()}+ residents of {COUNTY_DATA.name} County.
             </p>
           </div>

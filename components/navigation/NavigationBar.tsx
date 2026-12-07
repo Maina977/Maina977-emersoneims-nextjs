@@ -111,7 +111,7 @@ export default function NavigationBar({
         { label: 'Universal Maintenance Hub', href: '/maintenance-hub', description: 'Complete maintenance center for all equipment', icon: '🔧', badge: 'NEW' },
         { label: 'Generator Maintenance Hub', href: '/maintenance-hub/generators', description: 'Engine Room Command Center', icon: '🛠️' },
         { label: 'New Generators', href: '/generators#new-generators', description: 'Cummins & Voltka lineup', icon: '⚡' },
-        { label: 'Used Generators', href: '/generators/used', description: 'Certified pre-owned', icon: '🔄' },
+        { label: 'Used Generators', href: '/generators/used', description: 'Pre-owned, 2-year warranty', icon: '🔄' },
         { label: 'Leasing Programs', href: '/generators/leasing', description: 'Flexible lease options', icon: '💰', badge: 'NEW' },
         { label: 'Rental', href: '/generators/rental', description: 'Short & long term rental', icon: '📅' },
         { label: 'Spare Parts', href: '/generators/spare-parts', description: '2,000+ OEM & aftermarket', icon: '🔧' },

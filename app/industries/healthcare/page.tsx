@@ -167,7 +167,7 @@ export default function HealthcareIndustriesPage() {
                 IEC 61000, ISO 13485, NEMA 1/3R, EN 50082. We build to standards, not wishes.
               </p>
               <p className="text-sm text-gray-400">
-                Equipment certified. Installation inspected. Documentation complete for audits and accreditation reviews.
+                Equipment tested. Installation inspected. Documentation complete for audits and accreditation reviews.
               </p>
             </div>
           </div>

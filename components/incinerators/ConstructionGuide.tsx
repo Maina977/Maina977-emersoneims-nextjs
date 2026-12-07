@@ -41,7 +41,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   { id: 'g-training',     label: 'Operator Training & SOPs',           group: 'Handover' },
   { id: 'g-maintenance',  label: 'Maintenance Schedule',               group: 'Operate' },
   { id: 'g-safety',       label: 'Safety, PPE & Emergency Response',   group: 'Operate' },
-  { id: 'g-cost',         label: 'Cost Breakdown (KES)',               group: 'Economics' },
+  { id: 'g-cost',         label: 'What a Quotation Covers',               group: 'Economics' },
   { id: 'g-checklists',   label: 'Engineering Checklists',             group: 'Reference' },
 ];
 
@@ -108,15 +108,15 @@ const SAFETY_RULES = [
 ];
 
 const COST_BREAKDOWN = [
-  { item: 'Site survey, EIA & NEMA licensing',          small: '120,000 – 250,000',   medium: '250,000 – 450,000',   large: '450,000 – 900,000' },
-  { item: 'Excavation, hardcore, RC slab (M25)',        small: '180,000 – 320,000',   medium: '320,000 – 600,000',   large: '600,000 – 1,200,000' },
-  { item: 'Incinerator shed (steel + roofing)',         small: '220,000 – 400,000',   medium: '400,000 – 750,000',   large: '750,000 – 1,400,000' },
-  { item: 'Incinerator shell & secondary chamber',      small: '650,000 – 1,200,000', medium: '1,800,000 – 3,500,000', large: '5,000,000 – 9,000,000' },
-  { item: 'Refractory system (5-layer)',                small: '180,000 – 320,000',   medium: '450,000 – 850,000',   large: '1,200,000 – 2,400,000' },
-  { item: 'Burners, fuel skid & piping',                small: '220,000 – 380,000',   medium: '480,000 – 850,000',   large: '1,100,000 – 1,900,000' },
-  { item: 'Stack, scrubber & emission control',         small: '140,000 – 260,000',   medium: '380,000 – 700,000',   large: '1,400,000 – 2,800,000' },
-  { item: 'Electrical, PLC/HMI & instrumentation',      small: '180,000 – 320,000',   medium: '420,000 – 780,000',   large: '950,000 – 1,800,000' },
-  { item: 'Commissioning, testing & training',          small: '90,000 – 180,000',    medium: '180,000 – 350,000',   large: '350,000 – 700,000' },
+  { item: 'Site survey, EIA & NEMA licensing' },
+  { item: 'Excavation, hardcore, RC slab (M25)' },
+  { item: 'Incinerator shed (steel + roofing)' },
+  { item: 'Incinerator shell & secondary chamber' },
+  { item: 'Refractory system (5-layer)' },
+  { item: 'Burners, fuel skid & piping' },
+  { item: 'Stack, scrubber & emission control' },
+  { item: 'Electrical, PLC/HMI & instrumentation' },
+  { item: 'Commissioning, testing & training' },
 ];
 
 const CHECKLISTS = [
@@ -353,7 +353,6 @@ function Accordion({ items, color = 'orange' }: { items: { id: string; title: st
    ────────────────────────────────────────────────────────────────────────── */
 
 export default function ConstructionGuide() {
-  const [costSize, setCostSize] = useState<'small' | 'medium' | 'large'>('medium');
 
   const grouped = useMemo(() => {
     const map = new Map<string, GuideSection[]>();
@@ -370,21 +369,6 @@ export default function ConstructionGuide() {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
-
-  const totals = useMemo(() => {
-    const parseRange = (r: string) => {
-      const nums = r.replace(/,/g, '').match(/\d+/g)?.map(Number) ?? [];
-      if (nums.length < 2) return [0, 0];
-      return [nums[0], nums[1]];
-    };
-    let lo = 0, hi = 0;
-    for (const row of COST_BREAKDOWN) {
-      const [a, b] = parseRange(row[costSize]);
-      lo += a; hi += b;
-    }
-    const fmt = (n: number) => n.toLocaleString('en-KE');
-    return { lo: fmt(lo), hi: fmt(hi) };
-  }, [costSize]);
 
   return (
     <section
@@ -945,53 +929,36 @@ export default function ConstructionGuide() {
 
             {/* Cost */}
             <div>
+              {/* Site truth audit 2026-12-07 (r14): the per-line KES ranges and the "indicative project total" were
+                  removed. They were described as "compiled from recent Kenyan project tenders", but no tender record
+                  behind them exists. Owner policy: cost and timing are confirmed in a written quotation before work. */}
               <SectionHeader
                 id="g-cost"
                 kicker="19 · Economics"
-                title="Cost Breakdown (KES)"
-                blurb="Indicative ranges for turn-key delivery in Nairobi. Add 8–18 % for upcountry sites depending on logistics."
+                title="What a Project Quotation Covers"
+                blurb="Every incinerator project is priced per site after a survey. These are the line items a complete quotation should itemise."
               />
-              <div className="flex flex-wrap gap-2 mb-4">
-                {(['small', 'medium', 'large'] as const).map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setCostSize(s)}
-                    className={`px-4 py-2 rounded-full text-sm font-semibold border transition ${
-                      costSize === s
-                        ? 'bg-orange-500 text-black border-orange-500'
-                        : 'bg-transparent text-gray-300 border-white/15 hover:border-orange-500/50'
-                    }`}
-                  >
-                    {s === 'small' ? 'Small (≤ 25 kg/hr)' : s === 'medium' ? 'Medium (50–100 kg/hr)' : 'Large (≥ 200 kg/hr)'}
-                  </button>
-                ))}
-              </div>
               <div className="overflow-x-auto rounded-xl border border-white/10">
                 <table className="w-full text-sm">
                   <thead className="bg-gray-800/60 text-gray-400">
                     <tr>
                       <th className="text-left py-3 px-4">Line item</th>
-                      <th className="text-left py-3 px-4">KES range</th>
+                      <th className="text-left py-3 px-4">Price</th>
                     </tr>
                   </thead>
                   <tbody>
                     {COST_BREAKDOWN.map((row, i) => (
                       <tr key={row.item} className={i % 2 ? 'bg-gray-900/40' : 'bg-gray-900/20'}>
                         <td className="py-3 px-4 text-white">{row.item}</td>
-                        <td className="py-3 px-4 text-emerald-300 font-mono">KES {row[costSize]}</td>
+                        <td className="py-3 px-4 text-emerald-300">Quoted per site</td>
                       </tr>
                     ))}
-                    <tr className="bg-orange-500/10 border-t border-orange-500/30">
-                      <td className="py-3 px-4 text-orange-300 font-bold">Indicative project total</td>
-                      <td className="py-3 px-4 text-orange-300 font-mono font-bold">KES {totals.lo} – {totals.hi}</td>
-                    </tr>
                   </tbody>
                 </table>
               </div>
               <p className="mt-3 text-xs text-gray-500">
-                Ranges are indicative engineering estimates compiled from recent Kenyan project tenders;
-                final pricing depends on site survey, currency movements and specification choices. Not a quotation.
+                Cost depends on capacity (kg/hr), waste category, site access, civil works and the emission controls
+                the NEMA licence requires. Ask for a written quotation that itemises each line above.
               </p>
             </div>
 

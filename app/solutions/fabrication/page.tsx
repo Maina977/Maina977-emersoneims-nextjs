@@ -102,7 +102,7 @@ const FABRICATION_TYPES: FabricationType[] = [
   },
   {
     name: "Pressure Vessels & Tanks",
-    description: "ASME and API certified pressure vessels, storage tanks, and process equipment",
+    description: "Pressure vessels, storage tanks and process equipment designed to ASME Section VIII and API 650",
     applications: [
       "Oil & gas storage",
       "Chemical processing",
@@ -122,7 +122,7 @@ const FABRICATION_TYPES: FabricationType[] = [
       "Wall Thickness": "3mm - 60mm",
       "Design Pressure": "Up to 100 bar",
       "Temperature Range": "-40°C to +400°C",
-      "Certification": "ASME U-Stamp, API 650"
+      "Design code": "ASME Section VIII, API 650"
     }
   },
   {
@@ -147,7 +147,7 @@ const FABRICATION_TYPES: FabricationType[] = [
       "Pressure Classes": "150# - 2500#",
       "Welding": "TIG, MIG, SMAW, SAW",
       "NDE": "RT, UT, MT, PT",
-      "Certification": "ASME B31.3"
+      "Design code": "ASME B31.3"
     }
   },
   {
@@ -218,10 +218,10 @@ const FABRICATION_TYPES: FabricationType[] = [
     ],
     capabilities: {
       "Plate Thickness": "1mm - 100mm",
-      "Welding": "TIG, MIG (certified)",
+      "Welding": "TIG, MIG",
       "Forming": "Press brake, rolling",
       "Finish": "Anodizing, powder coating",
-      "Certification": "AWS D1.2",
+      "Design code": "AWS D1.2",
       "Testing": "Weld procedure qualified"
     }
   }
@@ -332,7 +332,7 @@ const PROCESSES: Process[] = [
     │   │   │  WELD       │  │   │FLUX │LAYER  │                 │
     │   │   └─────────────┘  └─────────────────┘                 │
     │                                                             │
-    │   ALL WELDERS: AWS/ASME CERTIFIED | WPS QUALIFIED          │
+    │   WELDING TO WRITTEN PROCEDURES (WPS), RECORDS PER JOB     │
     └─────────────────────────────────────────────────────────────┘
     `
   },
@@ -609,11 +609,11 @@ const QUALITY_STANDARDS: QualityStandard[] = [
     code: "ASME Section VIII",
     description: "Unfired pressure vessel fabrication",
     requirements: [
-      "ASME U-Stamp authorization",
+      "Code stamp only where a certificate holder is engaged (confirmed at quotation)",
       "Material certification (MTR)",
       "Full radiography (RT) for welds",
       "Hydrostatic test to 1.5x design pressure",
-      "ASME Data Report (U-1)"
+      "Design calculations and test records"
     ]
   },
   {
@@ -633,7 +633,7 @@ const QUALITY_STANDARDS: QualityStandard[] = [
     code: "API 650 / API 620",
     description: "Welded storage tanks",
     requirements: [
-      "API certified procedures",
+      "Procedures per API 650 / 620",
       "Shell plate inspection",
       "Floor and roof weld examination",
       "Vacuum box test for floor",
@@ -683,7 +683,7 @@ const PRICING: PricingItem[] = [
   },
   {
     item: "Pressure Vessel (Carbon Steel)",
-    specification: "ASME U-Stamp, up to 10 bar",
+    specification: "Designed to ASME Section VIII, up to 10 bar",
     priceRange: "On quotation",
     leadTime: "Confirmed with the quote"
   },
@@ -917,7 +917,7 @@ const FabricationPage = () => {
               {[
                 { value: "3,000", label: "Tons Annual Capacity" },
                 { value: "50+", label: "Qualified Welders" },
-                { value: "ASME", label: "U-Stamp Certified" },
+                { value: "ASME", label: "Section VIII design code" },
                 { value: "2011", label: "Operating in Kenya since" }
               ].map((stat, index) => (
                 <motion.div
@@ -1003,8 +1003,8 @@ const FabricationPage = () => {
                       </p>
 
                       <p>
-                        Our ASME U-Stamp certification demonstrates our capability to fabricate
-                        pressure vessels meeting the most stringent international standards. Whether
+                        We design pressure vessels to ASME Section VIII. Where a vessel must carry the ASME code
+                        stamp, the quotation says so and names the certificate holder. Whether
                         it's process vessels, heat exchangers, or storage tanks, we deliver equipment
                         that meets design specifications and safety requirements.
                       </p>
@@ -1045,8 +1045,8 @@ const FabricationPage = () => {
 
                       <p>
                         Quality is embedded in every process. From material certification to final
-                        inspection, each stage is documented and verified. Our welders are certified
-                        to AWS and ASME standards, and our QC inspectors are NDT qualified level II.
+                        inspection, each stage is documented and verified. Ask for the welding procedure
+                        (WPS) and the welder and NDT inspector qualification records for your job at quotation.
                       </p>
                     </div>
                   </div>
@@ -1458,7 +1458,7 @@ const FabricationPage = () => {
                         { method: "Ultrasonic Testing (UT)", scope: "Thickness & flaw detection" },
                         { method: "Magnetic Particle (MT)", scope: "Surface crack detection" },
                         { method: "Dye Penetrant (PT)", scope: "Surface defect inspection" },
-                        { method: "Visual Inspection (VT)", scope: "AWS/ASME certified inspectors" },
+                        { method: "Visual Inspection (VT)", scope: "Inspector qualification confirmed per job" },
                         { method: "PMI Testing", scope: "Positive material identification" }
                       ].map((ndt, idx) => (
                         <li key={idx} className="flex justify-between">

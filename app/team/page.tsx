@@ -42,9 +42,9 @@ export default function TeamPage() {
         'System testing & commissioning',
       ],
       certifications: [
-        'Electrical installation certification',
+        'Electrical installation',
         'Safety compliance training',
-        'High-voltage work qualified',
+        'High-voltage work',
         'Equipment-specific training',
       ],
       availability: 'Installation: Monday-Saturday, 7am-6pm. Emergency: 24/7',
@@ -61,10 +61,10 @@ export default function TeamPage() {
         'Emergency response',
       ],
       certifications: [
-        'Generator mechanics certification',
+        'Generator mechanics',
         'Diesel engine specialist',
         'Electrical systems troubleshooting',
-        'First aid & safety certified',
+        'First aid & safety',
       ],
       availability: 'Maintenance: Scheduled service. Emergency: 24/7 response',
     },
@@ -80,7 +80,7 @@ export default function TeamPage() {
         'Weather optimization',
       ],
       certifications: [
-        'Solar installer certification',
+        'Solar installation',
         'Renewable energy specialist',
         'Battery system technician',
       ],
@@ -98,9 +98,9 @@ export default function TeamPage() {
         'Water quality analysis',
       ],
       certifications: [
-        'Pump technician certification',
+        'Pump servicing',
         'Water systems specialist',
-        'Electrical submersible pump qualified',
+        'Electrical submersible pumps',
       ],
       availability: 'Water assessments: Monday-Friday, 8am-4pm',
     },
@@ -116,9 +116,9 @@ export default function TeamPage() {
         'Emergency climate control',
       ],
       certifications: [
-        'AC technician certification',
+        'AC servicing',
         'HVAC systems specialist',
-        'Energy audit qualified',
+        'Energy audits',
       ],
       availability: 'AC service: Monday-Saturday, 7am-6pm',
     },
@@ -202,7 +202,7 @@ export default function TeamPage() {
 
                   {/* Right: Certifications */}
                   <div>
-                    <h4 className="text-amber-400 font-bold mb-4">Certifications</h4>
+                    <h4 className="text-amber-400 font-bold mb-4">Skills</h4>
                     <ul className="space-y-2">
                       {member.certifications.map((cert, certIdx) => (
                         <li key={certIdx} className="text-gray-300 flex gap-2">

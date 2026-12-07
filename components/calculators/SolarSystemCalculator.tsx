@@ -760,7 +760,7 @@ export default function SolarSystemCalculator() {
                   </a>
                 </div>
                 <div className="mt-6 text-center text-gray-400 text-sm">
-                  <p>💚 Financing available from 20% deposit | 🛡️ 25-year performance warranty | ⚡ Professional installation by registered engineers</p>
+                  <p>🛡️ Panel output warranty is the manufacturer's (commonly 25 years) | 📄 Price and payment terms in your written quotation | ⚡ Installation by registered engineers</p>
                 </div>
               </GlassmorphicCard>
 

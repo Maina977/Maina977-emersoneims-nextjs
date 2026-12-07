@@ -294,8 +294,10 @@ Burns to welders result from contact with hot metal, spatter penetrating clothin
         emergencyProtocol: 'For fire: Alert others, call fire services if significant. Use extinguisher only if fire is small and you have clear escape route. Evacuate if fire cannot be quickly controlled. For burns: Cool immediately with running water for at least 10 minutes. Cover with clean dressing. Seek medical attention for any significant burn.'
       }
     ],
-    certifications: ['AWS Qualified Welders', 'Kenya Bureau of Standards Certified Workshop'],
-    warranty: '12 months on structural work, 90 days on general fabrication'
+    // Site truth audit 2026-12-07 (r14): 'AWS Qualified Welders' and 'Kenya Bureau of Standards Certified Workshop' were never
+    // evidenced. The warranty line contradicted the owner's terms (6 months on repairs and services, 2026-11-06).
+    certifications: [],
+    warranty: '6 months workmanship warranty'
   },
   {
     id: 'solar',

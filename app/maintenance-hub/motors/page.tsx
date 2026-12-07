@@ -514,10 +514,12 @@ export default function MotorsBible() {
               {/* Stats Grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'Motor Types', value: '8+', icon: '⚡' },
-                  { label: 'Brands Covered', value: '14+', icon: '🏭' },
-                  { label: 'Fault Codes', value: '35K+', icon: '🔧' },
-                  { label: 'Repair Steps', value: '850+', icon: '📋' },
+                  // Site truth audit 2026-12-07 (r14): '35K+' fault codes and '850+' repair steps were not what this page
+                  // holds. Every figure is now counted from the data shown below.
+                  { label: 'Motor Types', value: String(MOTOR_TYPES.length), icon: '⚡' },
+                  { label: 'Brands Covered', value: String(MOTOR_BRANDS.length), icon: '🏭' },
+                  { label: 'Fault Codes', value: String(ALL_FAULT_CODES.length), icon: '🔧' },
+                  { label: 'Repair Steps', value: String(MOTOR_REPAIR_MANUALS.reduce((n, m) => n + m.steps.length, 0)), icon: '📋' },
                 ].map((stat, i) => (
                   <div key={i} className="bg-white/5 rounded-xl p-4 text-center border border-white/10">
                     <div className="text-3xl mb-2">{stat.icon}</div>
@@ -525,6 +527,25 @@ export default function MotorsBible() {
                     <div className="text-sm text-gray-400">{stat.label}</div>
                   </div>
                 ))}
+              </div>
+
+              {/* Before you call (r14, 2026-12-07): practical, verifiable guidance. */}
+              <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
+                <h2 className="text-2xl font-bold mb-4">📞 Before You Call About a Motor</h2>
+                <p className="text-gray-300 mb-3">
+                  A motor fault is diagnosed faster when the engineer knows what is on the nameplate and how the fault started.
+                  Have these ready:
+                </p>
+                <ul className="list-disc pl-6 space-y-1 text-gray-300">
+                  <li>Nameplate data: rated power (kW), voltage, full-load current, speed (rpm), frame size and IP rating.</li>
+                  <li>What the motor drives (pump, fan, compressor, conveyor) and how it is started (direct-on-line, star-delta, soft starter or drive).</li>
+                  <li>The symptom: will not start, trips, overheats, vibrates, smells of burning, or draws high current.</li>
+                  <li>When it started, and any recent change such as a power cut, a new load or work on the supply.</li>
+                </ul>
+                <p className="text-gray-400 text-sm mt-3">
+                  Rewind or replace is decided after insulation and winding tests. The cost and turnaround are confirmed with you
+                  before any work starts, and rewinds carry a 6-month workmanship warranty.
+                </p>
               </div>
 
               {/* Motor Brands */}

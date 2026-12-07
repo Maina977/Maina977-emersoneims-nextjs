@@ -752,21 +752,21 @@ export class BoreholeAnalyzer {
       }
     }
     if (remoteSensing && !remoteSensing.climate) {
-      fallbacksUsed.push(`Climate data unavailable (ERA5, NASA POWER and the stored baseline all failed) — Kenya's national mean rainfall (${KENYA_NATIONAL_RAIN_MM} mm/yr) used; rainfall for this site is NOT known`);
-      const lat = effectiveLat ?? 0;
+      // r14 truth audit (2026-12-07): the temperature here used to come from a latitude band with a ±6 °C
+      // mid-latitude seasonal sine, which does not describe an equatorial site and was not disclosed. It is
+      // now one flat assumed value, and the notice says temperature is not known either.
+      const ASSUMED_TEMP_C = 22;
+      fallbacksUsed.push(`Climate data unavailable (ERA5, NASA POWER and the stored baseline all failed) — Kenya's national mean rainfall (${KENYA_NATIONAL_RAIN_MM} mm/yr) and an assumed ${ASSUMED_TEMP_C} °C are used; rainfall and temperature for this site are NOT known`);
       const annualP = KENYA_NATIONAL_RAIN_MM;
       const rechargePct = annualP > 1000 ? 0.15 : annualP > 500 ? 0.10 : 0.05;
       remoteSensing.climate = {
         annualPrecipitation: annualP,
         monthlyPrecipitation: kenyaMonthlyRain(annualP),
-        meanTemperature: Math.abs(lat) > 40 ? 10 : Math.abs(lat) > 20 ? 20 : 26,
-        monthlyTemperature: Array.from({ length: 12 }, (_, i) => {
-          const base = Math.abs(lat) > 40 ? 10 : Math.abs(lat) > 20 ? 20 : 26;
-          return Math.round((base + 6 * Math.sin((i - 3) * Math.PI / 6)) * 10) / 10;
-        }),
+        meanTemperature: ASSUMED_TEMP_C,
+        monthlyTemperature: Array.from({ length: 12 }, () => ASSUMED_TEMP_C),
         aridity: annualP > 1000 ? 'Humid' : annualP > 500 ? 'Sub-humid' : annualP > 200 ? 'Semi-arid' : 'Arid',
         rechargeEstimate: Math.round(annualP * rechargePct),
-        source: 'Latitude-based climate model (API fallback)',
+        source: 'API fallback, not measured: Kenya national mean rainfall and an assumed temperature',
       };
     }
     if (remoteSensing && !remoteSensing.elevation && effectiveLat != null && effectiveLon != null) {
@@ -827,8 +827,10 @@ export class BoreholeAnalyzer {
       }
     }
     if (!remoteSensing) {
-      fallbacksUsed.push(`All remote sensing failed (SoilGrids, climate and elevation) — Kenya's national mean rainfall (${KENYA_NATIONAL_RAIN_MM} mm/yr) used and elevation left unknown; site values are NOT known`);
-      const lat = effectiveLat ?? 0;
+      // r14 (2026-12-07): temperature is one flat assumed value (it was a latitude band with a mid-latitude
+      // seasonal sine), and the notice says so.
+      const ASSUMED_TEMP_C_ALL = 22;
+      fallbacksUsed.push(`All remote sensing failed (SoilGrids, climate and elevation) — Kenya's national mean rainfall (${KENYA_NATIONAL_RAIN_MM} mm/yr) and an assumed ${ASSUMED_TEMP_C_ALL} °C used and elevation left unknown; site values are NOT known`);
       const annualP = KENYA_NATIONAL_RAIN_MM;
       const rechargePct = annualP > 1000 ? 0.15 : annualP > 500 ? 0.10 : 0.05;
       remoteSensing = {
@@ -837,11 +839,8 @@ export class BoreholeAnalyzer {
         climate: {
           annualPrecipitation: annualP,
           monthlyPrecipitation: kenyaMonthlyRain(annualP),
-          meanTemperature: Math.abs(lat) > 40 ? 10 : Math.abs(lat) > 20 ? 20 : 26,
-          monthlyTemperature: Array.from({ length: 12 }, (_, i) => {
-            const base = Math.abs(lat) > 40 ? 10 : Math.abs(lat) > 20 ? 20 : 26;
-            return Math.round((base + 6 * Math.sin((i - 3) * Math.PI / 6)) * 10) / 10;
-          }),
+          meanTemperature: ASSUMED_TEMP_C_ALL,
+          monthlyTemperature: Array.from({ length: 12 }, () => ASSUMED_TEMP_C_ALL),
           aridity: annualP > 1000 ? 'Humid' : annualP > 500 ? 'Sub-humid' : annualP > 200 ? 'Semi-arid' : 'Arid',
           rechargeEstimate: Math.round(annualP * rechargePct),
           source: `Kenya national mean rainfall (${KENYA_NATIONAL_RAIN_MM} mm/yr) with a two-season monthly shape — no climate source answered; not measured for this site`,
@@ -900,7 +899,7 @@ export class BoreholeAnalyzer {
     // drainage was dropped silently and the terrain and geological confidence fell 30 and 10 points
     // with no notice (Garissa, two runs: Terrain 53% vs 83%). The run now says so, like every other source.
     if (!demHydrology) {
-      fallbacksUsed.push('Terrain drainage (slope, flow and wetness from a 5×5 Copernicus DEM elevation grid): not available (the elevation service did not answer), so terrain and geological confidence are lower for this run');
+      fallbacksUsed.push('Terrain drainage (slope, flow and wetness from a 5×5 Copernicus DEM elevation grid): not available (the elevation service did not answer), so terrain and geological confidence are lower for this run, no lineament analysis was made, and the rock, fracture, aquifer and recharge models used an ASSUMED 5° slope, not a measured one');
     }
 
     // Extract SoilGrids data for downstream modules
@@ -1246,31 +1245,15 @@ export class BoreholeAnalyzer {
 
     // Lineament analysis from DEM grid (if DEM hydrology was computed)
     let lineamentAnalysis: any = undefined;
-    if (demHydrology && hasCoords) {
+    // r14 truth audit (2026-12-07): this used to build a SYNTHETIC 5×5 grid (planar slope/aspect plus deterministic
+    // noise) and count the result as terrain and geological evidence. It now runs only on the measured Copernicus
+    // DEM grid returned by computeDEMHydrology. With no measured grid there is no lineament analysis and no credit.
+    const measuredGrid = demHydrology?.elevationGrid;
+    if (demHydrology && hasCoords && Array.isArray(measuredGrid) && measuredGrid.length === 5
+        && measuredGrid.every((r) => Array.isArray(r) && r.length === 5 && r.every((v) => Number.isFinite(v)))) {
       try {
-        // Build a small DEM grid for lineament analysis using the DEM elevation data
-        const spacing = 0.005;
-        const grid: number[][] = [];
-        // Use the DEM hydrology elevation as center and estimate a simple grid
-        const centerElev = demHydrology.elevation_m;
-        const slope = demHydrology.slope_degrees;
-        // Build synthetic 5×5 grid from slope/aspect for lineament analysis
-        // Use deterministic noise based on lat/lon to ensure reproducible results
-        const seedVal = Math.abs(Math.sin(effectiveLat! * 12.9898 + effectiveLon! * 78.233) * 43758.5453) % 1;
-        for (let i = 0; i < 5; i++) {
-          const row: number[] = [];
-          for (let j = 0; j < 5; j++) {
-            const dx = (j - 2) * spacing * 111320 * Math.cos(effectiveLat! * Math.PI / 180);
-            const dy = (i - 2) * spacing * 111320;
-            const aspectRad = (demHydrology.aspect_degrees ?? 0) * Math.PI / 180;
-            const slopeRad = slope * Math.PI / 180;
-            const elevOffset = -Math.tan(slopeRad) * (dx * Math.cos(aspectRad) + dy * Math.sin(aspectRad));
-            // Deterministic ±5m noise from grid position + coordinate seed (no Math.random)
-            const deterministicNoise = (Math.sin((i * 5 + j) * 127.1 + seedVal * 311.7) * 43758.5453 % 1 - 0.5) * 5;
-            row.push(centerElev + elevOffset + deterministicNoise);
-          }
-          grid.push(row);
-        }
+        const spacing = demHydrology.gridSpacingDeg ?? 0.005;
+        const grid: number[][] = measuredGrid.map((r) => r.slice());
         const cellSize = spacing * 111320 * Math.cos(effectiveLat! * Math.PI / 180);
         lineamentAnalysis = analyzeLineaments(grid, cellSize, effectiveLat!);
       } catch (e) {
