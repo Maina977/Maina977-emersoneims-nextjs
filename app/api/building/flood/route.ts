@@ -234,27 +234,29 @@ function getFloodZone(riskLevel: string, _waterBodyDistance: number | null): str
 function getMitigations(riskLevel: string, waterBodyDistance: number | null): string[] {
   const mitigations: string[] = [];
 
+  // 2026-12-08 truth audit: the fixed heights (1.0 m / 0.6 m) had no source. The floor height
+  // comes from the local flood level found by survey and records, so no number is given here.
   if (riskLevel === 'critical' || riskLevel === 'high') {
-    mitigations.push('Elevate building foundation minimum 1.0m above ground level');
-    mitigations.push('Install French drains around building perimeter');
-    mitigations.push('Use flood-resistant building materials for ground floor');
-    mitigations.push('Install sump pump with battery backup');
-    mitigations.push('Create retention/detention pond on property');
+    mitigations.push('Set the ground-floor level above the highest flood level known locally (county records, neighbours, flood marks); a site survey fixes the height');
+    mitigations.push('Lead surface water away from the building with perimeter drains');
+    mitigations.push('Use water-resistant materials and finishes on the ground floor');
+    mitigations.push('Provide a sump and pump if any part of the building is below ground');
+    mitigations.push('Keep storm runoff on site where possible (soakaways or a detention area sized by an engineer)');
   }
 
   if (riskLevel === 'medium') {
-    mitigations.push('Elevate foundation 0.6m above ground level');
-    mitigations.push('Install proper surface drainage');
-    mitigations.push('Grade land away from building');
+    mitigations.push('Raise the floor level above the surrounding ground');
+    mitigations.push('Provide surface drainage sized for the site');
+    mitigations.push('Grade the land to fall away from the building');
   }
 
   if (waterBodyDistance && waterBodyDistance < 500) {
-    mitigations.push('Construct retaining wall or berm facing water body');
-    mitigations.push('Plant vegetation buffer zone');
+    mitigations.push('Keep clear of the riparian reserve; any bank or berm works near the water need WRA approval');
+    mitigations.push('Keep or plant a vegetation buffer along the water');
   }
 
-  mitigations.push('Ensure proper roof drainage and guttering');
-  mitigations.push('Install backflow prevention on sewage connection');
+  mitigations.push('Provide proper roof drainage and gutters');
+  mitigations.push('Fit backflow prevention on the sewer connection');
 
   return mitigations;
 }
@@ -262,19 +264,20 @@ function getMitigations(riskLevel: string, waterBodyDistance: number | null): st
 function getBuildingRecommendations(riskLevel: string): string[] {
   const recommendations: string[] = [];
 
+  // 2026-12-08 truth audit: foundation type was chosen from this rainfall/elevation score
+  // ("Pile foundation recommended", "Standard foundation acceptable"). Foundation type follows
+  // a soil investigation and structural design, so the screening no longer prescribes one.
   if (riskLevel === 'critical' || riskLevel === 'high') {
-    recommendations.push('Pile foundation recommended');
-    recommendations.push('No basement or underground parking');
-    recommendations.push('Ground floor should not contain bedrooms');
-    recommendations.push('Electrical panels must be elevated');
-    recommendations.push('Consider stilt construction');
+    recommendations.push('Ask a structural engineer whether a raised floor or a raised (stilt) structure is needed; the foundation type follows a soil investigation');
+    recommendations.push('Avoid basements and underground parking');
+    recommendations.push('Keep bedrooms above the likely flood level');
+    recommendations.push('Mount electrical boards, sockets and meters above the likely flood level');
   } else if (riskLevel === 'medium') {
-    recommendations.push('Raft foundation with waterproofing');
-    recommendations.push('Basement requires tanking and pumps');
-    recommendations.push('Elevate HVAC equipment');
+    recommendations.push('Any basement needs waterproofing (tanking) and a pump');
+    recommendations.push('Mount electrical boards and mechanical plant above the likely flood level');
   } else {
-    recommendations.push('Standard foundation acceptable');
-    recommendations.push('Basement possible with proper waterproofing');
+    recommendations.push('No flood-specific measures indicated by this screening; the foundation still follows the soil investigation');
+    recommendations.push('Any basement needs waterproofing');
   }
 
   return recommendations;

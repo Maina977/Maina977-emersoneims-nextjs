@@ -4,6 +4,8 @@ import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
 import FlagshipProductSchema from '@/components/seo/FlagshipProductSchema';
 import BuildingSuiteGuide from '@/components/tools/guides/BuildingSuiteGuide';
+import FloodRiparianCheck from '@/components/building-suite/FloodRiparianCheck';
+import BuildingUploadEntry from '@/components/building-suite/BuildingUploadEntry';
 
 // /solutions/building IS the canonical Building Suite page. It mounts the
 // new HTML wizard (eims-building-suite-vYYYYMMDD.html) via a same-origin
@@ -55,6 +57,9 @@ export default function BuildingPage() {
         Building Suite — Free Building Design Calculators (Wind, Structural, Geotechnical, Daylight &amp; Acoustics)
       </h1>
       <ProBuildingSuiteClient />
+      {/* 2026-12-08 owner request: upload a drawing or photo, and a flood check for a plot, farm or property. */}
+      <BuildingUploadEntry />
+      <FloodRiparianCheck />
       {/* Band below the tool (2026-10-20 audit: the calculator started ~1,745 px down on a phone). */}
       <B2BCommercialBand profile={B2B_PROFILES.buildingSuite} />
       {/* Server-rendered guide (2026-12-06): the tool is an iframe, so crawlers got 161 words. */}

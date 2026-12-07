@@ -10,11 +10,14 @@ import SolarGeniusGlobalBand from '@/components/solar-modules/SolarGeniusGlobalB
 // download itself, so a second on-demand chunk no longer delays it.
 import SolarGeniusProV2 from '@/components/solar-modules/SolarGeniusProV2';
 import SolarGeniusGuide from '@/components/tools/guides/SolarGeniusGuide';
+import SolarUploadQuote from '@/components/solar-modules/SolarUploadQuote';
 
 export default function SolarGeniusProPage() {
   return (
     <ToolAppShell label="solar-genius-pro">
       <SolarGeniusProV2 />
+      {/* 2026-12-08 owner request: upload a bill, drawing or photo for a design and quotation. */}
+      <SolarUploadQuote />
 
       {/* Bands moved below the tool (2026-10-19 re-audit): above it they pushed
           the calculator ~2,700 px down on a phone. */}
