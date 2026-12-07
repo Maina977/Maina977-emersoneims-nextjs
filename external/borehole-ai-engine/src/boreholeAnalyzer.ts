@@ -774,6 +774,12 @@ export class BoreholeAnalyzer {
       const again = await fetchElevation(effectiveLat, effectiveLon).catch(() => null);
       if (again && Number.isFinite(again.elevation)) remoteSensing.elevation = again;
     }
+    if (!demHydrology && effectiveLat != null && effectiveLon != null) {
+      // r12 gate 2026-12-07: the same one retry for the 25-point terrain-drainage grid. In the failed
+      // Garissa run the single-point elevation answered but the grid did not within its 20 s limit; a
+      // second request reads the DEM tiles the first one has already loaded.
+      demHydrology = (await computeDEMHydrology(effectiveLat, effectiveLon).catch(() => null)) ?? undefined;
+    }
     if (remoteSensing && !remoteSensing.elevation) {
       // NO-GUESSWORK: inside Kenya, use the measured SRTM baseline elevation.
       const kbElev = await nearestKenyaBaseline(effectiveLat ?? 0, effectiveLon ?? 0, 300);
@@ -889,6 +895,12 @@ export class BoreholeAnalyzer {
     }
     if (!nasaPowerMoisture) {
       fallbacksUsed.push('NASA POWER soil moisture: not available (the service did not answer) — left out of the success score and shown as "not available"');
+    }
+    // r12 gate 2026-12-07: when the 25-point elevation grid did not come back (20 s limit), terrain
+    // drainage was dropped silently and the terrain and geological confidence fell 30 and 10 points
+    // with no notice (Garissa, two runs: Terrain 53% vs 83%). The run now says so, like every other source.
+    if (!demHydrology) {
+      fallbacksUsed.push('Terrain drainage (slope, flow and wetness from a 5×5 Copernicus DEM elevation grid): not available (the elevation service did not answer), so terrain and geological confidence are lower for this run');
     }
 
     // Extract SoilGrids data for downstream modules
