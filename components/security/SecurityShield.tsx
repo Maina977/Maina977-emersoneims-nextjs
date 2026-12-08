@@ -228,14 +228,17 @@ export const AntiScrapingMeta: React.FC = () => {
         block listed. Only copyrightYear was unique, and copyright year is not
         something Google consumes from Organization markup.
 
-        The noarchive directive below is deliberate anti-scraping policy and is
-        untouched.
+        2026-12-08 (r18, owner approved "yes r18"): the site-wide
+        <meta name="robots" content="noarchive"> and googlebot noarchive that
+        stood here since 2026-01-02 were removed. Google retired cached pages in
+        2024 and no longer uses noarchive in Search, so it protected nothing
+        there; scrapers never obeyed it. Bing, however, treats noarchive as
+        "do not use in Copilot / grounding results", and Bing Webmaster Tools
+        (2026-12-08) listed 134 important pages excluded from Copilot for that
+        reason. Real protection (Vercel firewall, rate limits, security
+        headers, admin auth) is unaffected.
       */}
-      
-      {/* No-archive directives */}
-      <meta name="robots" content="noarchive" />
-      <meta name="googlebot" content="noarchive" />
-      
+
       {/* Copyright meta */}
       <meta name="copyright" content={`© ${currentYear} EmersonEIMS`} />
       <meta name="author" content="EmersonEIMS" />
@@ -265,9 +268,8 @@ export const AntiScrapingMeta: React.FC = () => {
         clients we WANT to cache — real customers' browsers and the CDN.
 
         The copyright, author and owner metas above are kept: they cost
-        nothing. `noarchive` is also kept — that one is a deliberate
-        content-protection choice about Google showing a cached copy, and it is
-        the owner's call rather than a performance defect.
+        nothing. (`noarchive` was removed on 2026-12-08 with the owner's
+        approval: see the note above.)
       */}
     </>
   );
