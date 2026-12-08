@@ -7,6 +7,7 @@ import { getHubCoverage } from '@/lib/repair-centre/hubCoverage';
 import HubScopeDiagram from '@/components/repair-centre/HubScopeDiagram';
 import HubRepairService from '@/components/repair-centre/HubRepairService';
 import { getHubService } from '@/lib/repair-centre/hubService';
+import PowerReference, { hasPowerReference } from '@/components/repair-centre/reference/PowerReference';
 
 interface Props { params: Promise<{ hub: string }> }
 
@@ -272,6 +273,9 @@ export default async function RepairHubPage({ params }: Props) {
               </ul>
             </>
           )}
+
+          {/* UPS and inverters only (2026-12-08): installation and design reference with illustrations. */}
+          {hasPowerReference(hub.slug) && <PowerReference hub={hub.slug} />}
 
           {/* A reader who wants it done rather than explained needs a route out. */}
           {coverage?.servicePath && (

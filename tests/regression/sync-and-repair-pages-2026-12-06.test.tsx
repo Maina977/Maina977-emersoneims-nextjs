@@ -95,14 +95,18 @@ describe('/services/generator-synchronisation', () => {
 
 describe('inverter and UPS repair hubs', () => {
   for (const slug of ['inverters', 'ups']) {
-    it(`${slug}: repair service section is server-rendered, 700-1,100 words, one h1`, async () => {
+    // 2026-12-08 (r17): the owner asked for these two hubs to become full engineering references (installation,
+    // sizing, schematics, cables, materials, illustrations), so the 1,100-word cap set for the r10 repair-service
+    // version no longer applies. The reference adds about 2,500-3,000 words and 8-9 figures.
+    it(`${slug}: repair service section and engineering reference are server-rendered, 3,000-5,000 words, one h1`, async () => {
       const html = await renderHub(slug);
       const text = textOf(html);
       expect(html.match(/<h1[\s>]/g)?.length).toBe(1);
       expect(html).toContain('id="hub-repair-service"');
       const n = words(text);
-      expect(n, `${slug} words`).toBeGreaterThanOrEqual(700);
-      expect(n, `${slug} words`).toBeLessThanOrEqual(1100);
+      expect(n, `${slug} words`).toBeGreaterThanOrEqual(3000);
+      expect(n, `${slug} words`).toBeLessThanOrEqual(5000);
+      expect((html.match(/<figure/g) ?? []).length, `${slug} figures`).toBeGreaterThanOrEqual(8);
       expect(text).toContain('+254 768 860 665');
       expect(text).toMatch(/6-month warranty/);
       expect(text).toContain('We confirm the repair cost and turnaround time with you before any work starts');
