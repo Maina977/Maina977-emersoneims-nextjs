@@ -45,6 +45,12 @@ const LINKS: [PartId, PartId][] = [
   ['fuel', 'injection'], ['governor', 'injection'], ['air', 'turbo'], ['turbo', 'exhaust'], ['mpu', 'governor'],
   ['cooling', 'alternator'], ['avr', 'alternator'], ['injection', 'turbo'], ['lube', 'mpu'],
 ];
+/** Box titles short enough to fit their box; the full names are in PART_NAMES (list and screen-reader text). */
+const SHORT: Record<PartId, string> = {
+  fuel: 'Fuel supply', injection: 'Injection / rail', governor: 'Governor', air: 'Air filter / intake', turbo: 'Turbocharger',
+  exhaust: 'Exhaust', cooling: 'Cooling', lube: 'Lubrication', mpu: 'Speed sensor (MPU)', battery: 'Battery / charging',
+  alternator: 'Alternator', avr: 'AVR / excitation',
+};
 const centre = (p: PartId) => { const [x, y, w, h] = BOX[p]; return [x + w / 2, y + h / 2]; };
 
 export function SystemDiagram({ readings, faulted, title }: { readings: Partial<Record<PartId, string>>; faulted: Partial<Record<PartId, string[]>>; title: string }) {
@@ -60,7 +66,7 @@ export function SystemDiagram({ readings, faulted, title }: { readings: Partial<
           return (
             <g key={p} data-part={p} data-faulted={f ? 'yes' : 'no'}>
               <rect x={x} y={y} width={w} height={h} rx={8} fill={f ? '#7f1d1d' : '#0f172a'} stroke={f ? '#f87171' : '#64748b'} strokeWidth={f ? 3 : 1.5} />
-              <text x={x + 8} y={y + 20} fill="#cbd5e1" fontSize={12} fontWeight={600}>{PART_NAMES[p].split(' (')[0].slice(0, 26)}</text>
+              <text x={x + 8} y={y + 20} fill="#cbd5e1" fontSize={12} fontWeight={600}>{SHORT[p]}</text>
               <text x={x + 8} y={y + 42} fill={f ? '#fecaca' : '#f8fafc'} fontSize={13}>{readings[p] ?? 'no reading'}</text>
             </g>
           );
