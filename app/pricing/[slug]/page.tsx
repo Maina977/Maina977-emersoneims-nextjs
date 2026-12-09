@@ -26,6 +26,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import QuickInquiryForm from '@/components/forms/QuickInquiryForm';
 import { AtsPricingVisuals } from '@/components/repair-centre/reference/SwitchingReference';
+import PageVisuals, { SERVICE_TOPIC, PRICING_TOPIC, MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
 import { MARKET_PRICE_LABEL, marketRow, vatText, citation } from '@/lib/pricing/marketReference';
 import {
   PRICE_GUIDES,
@@ -291,6 +292,7 @@ export default async function PricingGuidePage({ params }: Props) {
 
         {/* ATS sizing drawings (2026-12-09): the rating drives the price, so show it. */}
         {guide.slug === 'ats-changeover-price-kenya' && <AtsPricingVisuals />}
+        <PageVisuals topic={PRICING_TOPIC[guide.slug]} />
 
         {/* The form. Every price page has one — the audit found four money pages
             with none at all, which is a searcher arriving and leaving. */}

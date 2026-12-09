@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import PageVisuals, { SERVICE_TOPIC, PRICING_TOPIC, MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
 import {
   PLUMBING_REPAIR_MANUALS,
   PLUMBING_MATERIALS,
@@ -317,6 +318,7 @@ export default function PlumbingBiblePage() {
           </div>
         </section>
       </div>
+      <PageVisuals topic={MAINTENANCE_TOPIC['plumbing']} />
     </>
   );
 }

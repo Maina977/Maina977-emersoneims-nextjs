@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import PageVisuals, { SERVICE_TOPIC, PRICING_TOPIC, MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
 import Link from 'next/link';
 import RfqForm from '@/components/forms/RfqForm';
 
@@ -163,6 +164,7 @@ export default function BoreholeDrillingPage() {
           </div>
         </section>
       </div>
+      <PageVisuals topic={SERVICE_TOPIC['borehole-drilling']} />
     </div>
   );
 }

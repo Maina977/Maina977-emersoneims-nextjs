@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import PageVisuals, { SERVICE_TOPIC, PRICING_TOPIC, MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
 import Link from 'next/link';
 import { SolarInverterSchematic } from '@/components/visualizations/ServiceSchematics';
 import { SolarInverterTemperatureDerating } from '@/components/visualizations/PerformanceGraphs';
@@ -280,6 +281,7 @@ export default function SolarInvertersPage() {
           </div>
         </section>
       </div>
+      <PageVisuals topic={SERVICE_TOPIC['solar-inverters']} />
     </div>
   );
 }

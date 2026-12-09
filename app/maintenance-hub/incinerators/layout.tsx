@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageVisuals, { SERVICE_TOPIC, PRICING_TOPIC, MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
 
 /*
  * Metadata for /maintenance-hub/incinerators.
@@ -25,5 +26,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <>{children}<PageVisuals topic={MAINTENANCE_TOPIC['incinerators']} /></>;
 }

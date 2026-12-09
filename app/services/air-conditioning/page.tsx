@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import PageVisuals, { SERVICE_TOPIC, PRICING_TOPIC, MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -157,6 +158,7 @@ export default function AirConditioningPage() {
           </div>
         </section>
       </div>
+      <PageVisuals topic={SERVICE_TOPIC['air-conditioning']} />
     </div>
   );
 }
