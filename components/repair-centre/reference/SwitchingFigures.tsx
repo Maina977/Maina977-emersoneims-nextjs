@@ -35,7 +35,7 @@ export function ChangeoverTypes() {
         <B x={252} y={100} w={80} h={60} t="K1" s="mains" c={AC} />
         <B x={348} y={100} w={80} h={60} t="K2" s="gen" c={DC} />
         <line x1={332} y1={124} x2={348} y2={124} stroke={WARN} strokeWidth={3} />
-        <T x={340} y={184} t="mechanical + electrical interlock" fs={10} a="middle" c={WARN} />
+        <T x={340} y={93} t="mechanical + electrical interlock" fs={10} a="middle" c={WARN} />
         <B x={270} y={210} w={140} h={46} t="AMF controller" s="senses, starts, transfers" fs={12} />
         <L id={id} p={[[340, 210], [340, 160]]} k="sg" dash="4 3" />
         <T x={340} y={290} t="Common up to a few hundred amps" fs={11} a="middle" />
@@ -154,19 +154,19 @@ export function TransferSequence() {
     <Fig id={id} w={900} h={300} title="What an AMF controller does when the mains fails and returns"
       caption="Each delay is a setting in the controller, and the right value depends on the site: the fail delay stops the generator starting on a brief dip, the warm-up lets voltage and frequency stabilise before load is applied, the return delay proves the mains is stable before the load is moved back, and the cool-down runs the engine off-load before it stops, so turbocharged engines are not shut down hot. Settings and their factory defaults are listed in the controller manufacturer's manual for the model fitted.">
       {steps.map(([t, s], i) => {
-        const x = 10 + i * 98, y = i < 5 ? 60 : 170;
+        const col = i < 5 ? i : i - 5, x = 10 + col * 178, y = i < 5 ? 40 : 170;
         return (
           <g key={t}>
-            <rect x={x} y={y} width={90} height={74} rx={8} fill={BOX} stroke={i === 4 || i === 7 ? TXT : i < 6 && i > 0 ? DC : AC} strokeWidth={1.8} />
-            <T x={x + 45} y={y + 22} t={`${i + 1}`} c={SUB} fs={11} a="middle" />
-            <T x={x + 45} y={y + 42} t={t} c={TXT} fs={12} a="middle" b />
-            <T x={x + 45} y={y + 60} t={s.length > 16 ? s.slice(0, 16) : s} fs={9.5} a="middle" />
-            {s.length > 16 && <T x={x + 45} y={y + 71} t={s.slice(16).trim()} fs={9.5} a="middle" />}
-            {i < 8 && <L id={id} p={[[x + 90, y + 37], [x + 98, y + 37]]} k="sg" />}
+            <rect x={x} y={y} width={156} height={74} rx={8} fill={BOX} stroke={i === 4 || i === 7 ? TXT : i < 6 && i > 0 ? DC : AC} strokeWidth={1.8} />
+            <T x={x + 78} y={y + 22} t={`${i + 1}`} c={SUB} fs={11} a="middle" />
+            <T x={x + 78} y={y + 42} t={t} c={TXT} fs={13} a="middle" b />
+            <T x={x + 78} y={y + 62} t={s} fs={11} a="middle" />
+            {i !== 4 && i < 8 && <L id={id} p={[[x + 156, y + 37], [x + 176, y + 37]]} k="sg" />}
           </g>
         );
       })}
-      <T x={450} y={280} t="Timeline runs left to right; boxes 2 – 6 are generator-side events, 7 – 9 return to mains." fs={12} a="middle" />
+      <L id={id} p={[[798, 114], [798, 142], [88, 142], [88, 168]]} k="sg" />
+      <T x={450} y={280} t="Read left to right, then the second row; steps 2 – 6 are the generator side, 7 – 9 the return to mains." fs={12} a="middle" />
     </Fig>
   );
 }
@@ -282,7 +282,7 @@ export function AtsPanelLayout() {
       <T x={450} y={86} t="control fuses, selector wiring" fs={11} a="middle" />
       <B x={290} y={130} w={140} h={120} t="K1" s="mains contactor" c={AC} />
       <B x={470} y={130} w={140} h={120} t="K2" s="gen contactor" c={DC} />
-      <rect x={430} y={180} width={40} height={16} fill={WARN} /><T x={450} y={214} t="interlock" fs={10} a="middle" c={WARN} />
+      <rect x={430} y={180} width={40} height={16} fill={WARN} /><T x={450} y={268} t="interlock" fs={10} a="middle" c={WARN} />
       <rect x={290} y={280} width={320} height={30} rx={4} fill="none" stroke={BYP} strokeWidth={2} /><T x={450} y={300} t="load (outgoing) terminals" fs={11} a="middle" />
       <rect x={290} y={330} width={140} height={30} rx={4} fill="none" stroke={AC} strokeWidth={2} /><T x={360} y={350} t="mains in" fs={11} a="middle" />
       <rect x={470} y={330} width={140} height={30} rx={4} fill="none" stroke={DC} strokeWidth={2} /><T x={540} y={350} t="gen in" fs={11} a="middle" />
@@ -313,9 +313,9 @@ export function AtsSizes({ rows }: { rows: { kva: number; amps: number; frame: n
           <g key={r.kva}>
             <T x={20} y={y + 22} t={`${r.kva}`} c={TXT} fs={14} b />
             <T x={110} y={y + 22} t={r.amps.toFixed(1)} fs={13} />
-            <rect x={240} y={y + 6} width={(620 * r.frame) / max} height={24} rx={4} fill={BYP} opacity={0.35} />
-            <rect x={240} y={y + 6} width={(620 * r.amps) / max} height={24} rx={4} fill={DC} opacity={0.75} />
-            <T x={248 + (620 * r.frame) / max} y={y + 24} t={`${r.frame} A`} c={TXT} fs={12} b />
+            <rect x={240} y={y + 6} width={(560 * r.frame) / max} height={24} rx={4} fill={BYP} opacity={0.35} />
+            <rect x={240} y={y + 6} width={(560 * r.amps) / max} height={24} rx={4} fill={DC} opacity={0.75} />
+            <T x={248 + (560 * r.frame) / max} y={y + 24} t={`${r.frame} A`} c={TXT} fs={12} b />
           </g>
         );
       })}
@@ -402,8 +402,8 @@ export function EarthingSystems() {
       {!pen && !localRod && <line x1={x + 60} y1={106} x2={x + 270} y2={106} stroke={PE} strokeWidth={2.4} />}
       {!pen && !localRod && <line x1={x + 60} y1={100} x2={x + 60} y2={106} stroke={PE} strokeWidth={2.4} />}
       <rect x={x + 200} y={150} width={80} height={60} rx={6} fill={BOX} stroke={BYP} strokeWidth={1.8} /><T x={x + 240} y={185} t="installation" fs={10} a="middle" />
-      <line x1={x + 240} y1={106} x2={x + 240} y2={150} stroke={localRod ? SUB : PE} strokeWidth={2} />
-      {localRod && <><line x1={x + 240} y1={210} x2={x + 240} y2={240} stroke={PE} strokeWidth={2} /><path d={`M${x + 226} 240 h28 M${x + 231} 246 h18 M${x + 236} 252 h8`} stroke={PE} strokeWidth={2} /><T x={x + 258} y={238} t="local rod" fs={10} c={PE} /></>}
+      <line x1={x + 240} y1={localRod ? 84 : 106} x2={x + 240} y2={150} stroke={localRod ? SUB : PE} strokeWidth={2} />
+      {localRod && <><line x1={x + 240} y1={210} x2={x + 240} y2={240} stroke={PE} strokeWidth={2} /><path d={`M${x + 226} 240 h28 M${x + 231} 246 h18 M${x + 236} 252 h8`} stroke={PE} strokeWidth={2} /><T x={x + 222} y={250} t="local rod" fs={10} c={PE} a="end" /></>}
       <T x={x + 140} y={290} t={note} fs={11} a="middle" />
     </g>
   );
