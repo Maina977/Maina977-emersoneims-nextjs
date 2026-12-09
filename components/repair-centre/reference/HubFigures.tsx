@@ -104,7 +104,7 @@ export function PumpCurve() {
       <circle cx={X(qop)} cy={Y(hop)} r={7} fill={TXT} />
       <T x={X(qop) + 12} y={Y(hop) - 10} t="operating point" c={TXT} fs={12} b />
       <T x={X(10)} y={Y(72)} t="pump curve" c={AC} fs={12} b />
-      <T x={X(70)} y={Y(42)} t="system curve" c={DC} fs={12} b />
+      <T x={X(52)} y={Y(22)} t="system curve" c={DC} fs={12} b />
       <line x1={90} y1={Y(20)} x2={X(8)} y2={Y(20)} stroke={DC} strokeDasharray="4 3" /><T x={96} y={Y(20) + 16} t="static lift" fs={11} />
     </Fig>
   );
@@ -297,7 +297,7 @@ export function PcbZones() {
   const z: [string, string, number, number, number, number, string][] = [
     ['Power input', 'fuse, MOV, bridge, bulk caps', 30, 40, 220, 110, WARN], ['Switching stage', 'MOSFETs / IGBTs, drivers, transformer', 270, 40, 260, 110, DC],
     ['Regulators', '5 V / 3.3 V rails', 550, 40, 160, 110, AC], ['Controller', 'MCU / DSP, clock, memory', 270, 170, 260, 100, BYP],
-    ['I/O and comms', 'relays, opto-isolators, RS485, CAN', 550, 170, 160, 100, SUB], ['Sensing', 'current shunts, voltage dividers', 30, 170, 220, 100, PE],
+    ['I/O and comms', 'relays, opto, RS485, CAN', 550, 170, 160, 100, SUB], ['Sensing', 'current shunts, voltage dividers', 30, 170, 220, 100, PE],
   ];
   return (
     <Fig id={id} w={740} h={300} title="Where faults are found on a power-electronics board"
