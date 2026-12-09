@@ -8,6 +8,7 @@ import HubScopeDiagram from '@/components/repair-centre/HubScopeDiagram';
 import HubRepairService from '@/components/repair-centre/HubRepairService';
 import { getHubService } from '@/lib/repair-centre/hubService';
 import PowerReference, { hasPowerReference } from '@/components/repair-centre/reference/PowerReference';
+import { AtsReference } from '@/components/repair-centre/reference/SwitchingReference';
 
 interface Props { params: Promise<{ hub: string }> }
 
@@ -276,6 +277,8 @@ export default async function RepairHubPage({ params }: Props) {
 
           {/* UPS and inverters only (2026-12-08): installation and design reference with illustrations. */}
           {hasPowerReference(hub.slug) && <PowerReference hub={hub.slug} />}
+          {/* ATS / changeover reference with illustrations (2026-12-09). */}
+          {hub.slug === 'ats-changeover' && <AtsReference />}
 
           {/* A reader who wants it done rather than explained needs a route out. */}
           {coverage?.servicePath && (

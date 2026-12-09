@@ -22,6 +22,7 @@ import ServiceRepairLinks from '@/components/repair-centre/ServiceRepairLinks';
 import RepairFieldPhotos from '@/components/services/RepairFieldPhotos';
 import ServiceDeepDive from '@/components/services/ServiceDeepDive';
 import UPSVisualPack from '@/components/services/UPSVisualPack';
+import { AtsServiceVisuals, DbReference } from '@/components/repair-centre/reference/SwitchingReference';
 import SecurityCalculators from '@/components/security/SecurityCalculators';
 
 // Import client components
@@ -264,6 +265,10 @@ export default async function ServiceDetailPage({ params }: Props) {
           shadowing this dynamic route and suppressing the bible, deep-dive,
           diagnostics, pricing, FAQs and structured data for this slug. */}
       {service.slug === 'ups-systems' && <UPSVisualPack />}
+
+      {/* Illustrated engineering sections (2026-12-09, owner: every page modern with drawings and guidance). */}
+      {service.slug === 'ats-changeover' && <AtsServiceVisuals />}
+      {service.slug === 'distribution-boards' && <DbReference />}
 
       {/* Electronic Security division (2026-12-05): planning calculators and the
           link back to the division hub. The calculators are client-side and

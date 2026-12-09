@@ -52,3 +52,13 @@ export const lineCurrent = (va: number, volts: number, phases: 1 | 3) => (phases
 export const bank = (cellV: number, cellAh: number, series: number, strings: number) => ({ volts: cellV * series, ah: cellAh * strings, kwh: r((cellV * series * cellAh * strings) / 1000, 2) });
 
 export const round = r;
+
+/* ATS / changeover sizing (2026-12-09). Typical rated currents in makers' transfer-switch ranges (amps). The page tells
+ * the reader to confirm against the actual maker's range, utilisation category and short-circuit rating. */
+export const ATS_RATINGS = [40, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200];
+export const nextAtsRating = (amps: number) => ATS_RATINGS.find((r) => r >= amps) ?? null;
+/** Three-phase ATS row for a generator of `kva` at `volts` line-to-line. */
+export const atsRow = (kva: number, volts = 400) => {
+  const amps = lineCurrent(kva * 1000, volts, 3);
+  return { kva, amps, frame: nextAtsRating(amps) as number };
+};

@@ -483,3 +483,6 @@ export function InverterRepairBlocks() {
     </Fig>
   );
 }
+
+/* Shared drawing helpers, reused by SwitchingFigures.tsx (2026-12-09). */
+export { Fig, B, L, T, Legend, AC, DC, BYP, PE, TXT, SUB, BOX, EDGE, WARN };
