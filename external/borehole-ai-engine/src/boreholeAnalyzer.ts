@@ -674,8 +674,12 @@ export class BoreholeAnalyzer {
       } catch { /* keep the source values */ }
 
       // Look up regional borehole statistics
-      const cc = clientGeo?.countryCode || features.resolvedLocation?.countryCode || '';
-      const cn = clientGeo?.country || features.resolvedLocation?.country || '';
+      // 2026-12-09: the reverse geocoder (OpenStreetMap, external) sometimes answers without a country. The county
+      // records are shipped with the site, so they must not be dropped for that: a point inside a Kenyan county
+      // boundary box is in Kenya (gate rc-821d03b8: Nairobi run 1 lost BoreholeDB this way).
+      const inKenyaByCoords = !!(effectiveLat && effectiveLon && getKenyaCountyFromCoords(effectiveLat, effectiveLon));
+      const cc = clientGeo?.countryCode || features.resolvedLocation?.countryCode || (inKenyaByCoords ? 'KE' : '');
+      const cn = clientGeo?.country || features.resolvedLocation?.country || (inKenyaByCoords ? 'Kenya' : '');
       const rg = clientGeo?.state || clientLocation?.region || features.resolvedLocation?.state || '';
       if (cc || cn) {
         boreholeRecords = getRegionalBoreholeStats(cc, cn, rg);
