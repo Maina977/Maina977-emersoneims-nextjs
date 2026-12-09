@@ -9,6 +9,7 @@ import HubRepairService from '@/components/repair-centre/HubRepairService';
 import { getHubService } from '@/lib/repair-centre/hubService';
 import PowerReference, { hasPowerReference } from '@/components/repair-centre/reference/PowerReference';
 import { AtsReference } from '@/components/repair-centre/reference/SwitchingReference';
+import HubReference, { hasHubReference } from '@/components/repair-centre/reference/HubReference';
 
 interface Props { params: Promise<{ hub: string }> }
 
@@ -279,6 +280,8 @@ export default async function RepairHubPage({ params }: Props) {
           {hasPowerReference(hub.slug) && <PowerReference hub={hub.slug} />}
           {/* ATS / changeover reference with illustrations (2026-12-09). */}
           {hub.slug === 'ats-changeover' && <AtsReference />}
+          {/* The other twelve hubs (2026-12-09 batch 2): system diagram, drawings, fault-finding order, checks. */}
+          {hasHubReference(hub.slug) && <HubReference hub={hub.slug} />}
 
           {/* A reader who wants it done rather than explained needs a route out. */}
           {coverage?.servicePath && (

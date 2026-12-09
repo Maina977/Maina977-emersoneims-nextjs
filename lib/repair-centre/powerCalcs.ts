@@ -62,3 +62,16 @@ export const atsRow = (kva: number, volts = 400) => {
   const amps = lineCurrent(kva * 1000, volts, 3);
   return { kva, amps, frame: nextAtsRating(amps) as number };
 };
+
+/* Repair-hub references (2026-12-09 batch 2). */
+/** Synchronous speed (rpm) n = 120 f / p, p = number of poles. */
+export const syncSpeed = (hz: number, poles: number) => (120 * hz) / poles;
+/** Hydraulic power (W) P = rho g Q H, Q in m3/h, H in m, water rho = 1000 kg/m3, g = 9.81 m/s2. */
+export const hydraulicPowerW = (qM3h: number, headM: number) => 1000 * 9.81 * (qM3h / 3600) * headM;
+/** Pump affinity laws for a speed change N1 -> N2: flow x r, head x r^2, power x r^3. */
+export const affinity = (q: number, h: number, p: number, n1: number, n2: number) => {
+  const r = n2 / n1;
+  return { q: q * r, h: h * r * r, p: p * r * r * r };
+};
+/** Module open-circuit voltage at the coldest cell temperature: Voc x [1 + beta (Tmin - 25)], beta in %/degC (negative). */
+export const vocAtTemp = (vocStc: number, betaPctPerC: number, tC: number) => vocStc * (1 + (betaPctPerC / 100) * (tC - 25));
