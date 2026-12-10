@@ -12,7 +12,7 @@
 // before the fix. Pages cached by v12 still carry the old pre-consent Google loader and were served
 // whenever a navigation fetch failed (offline, network change); if the connection returned within
 // 2.5 s they could contact Google before consent. Media is re-downloaded once; no media file changed.
-const CACHE_VERSION = 'v13-20261128-privacy';
+const CACHE_VERSION = 'v14-20261210-google-bypass'; // v14: activate deletes v13 caches, which may hold Google Ads audience pixels (see fetch bypass)
 const OFFLINE_URL = '/offline.html';
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const IMAGES_CACHE = `images-${CACHE_VERSION}`;
@@ -147,7 +147,10 @@ self.addEventListener('fetch', (event) => {
   // googletagmanager.com, so the library load was aborted (net::ERR_ABORTED) and nothing was measured after
   // Accept. These requests only exist after the visitor accepts (GoogleTags.tsx); the browser handles them
   // directly, never the cache. No other request changes.
-  if (/(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|googleadservices\.com|googlesyndication\.com|doubleclick\.net)$/i.test(url.hostname)) {
+  // Extended 2026-12-10 (r21 prod verify): once the CSP allowed www.google.com and www.google.co.ke, the
+  // Google Ads tag's audience pixel (/pagead/1p-user-list/...) went through this worker as an image and was
+  // cached by cacheFirst in IMAGES_CACHE. Every google.<tld> host (google.com, google.co.ke, ...) now bypasses too.
+  if (/(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|googleadservices\.com|googlesyndication\.com|doubleclick\.net|google\.com|google\.co\.[a-z]{2}|google\.[a-z]{2})$/i.test(url.hostname)) {
     return;
   }
 
