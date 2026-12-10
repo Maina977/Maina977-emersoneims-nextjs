@@ -52,12 +52,14 @@ export default function PrivacyPage() {
               Essential cookies and similar storage keep the site working and remember your cookie choice. They are always on.
             </p>
             <p className="mt-3">
-              Only if you choose &ldquo;Accept All&rdquo;, we also use Google Analytics, to measure how the site is used, and
-              Google Ads, to measure our advertising and the enquiries it produces. Google then receives data such as your IP
+              We use Google Analytics, to measure how the site is used, and Google Ads, to measure our advertising and the
+              enquiries it produces. If you choose &ldquo;Accept All&rdquo;, they also use cookies, and Google receives data such as your IP
               address, device and browser information, the pages you visit and how you arrived, and may process it outside Kenya
-              under its own terms. Before you choose, and if you choose &ldquo;Essential Only&rdquo; or &ldquo;Reject All&rdquo;,
-              these Google services are not loaded and nothing is sent to Google. Closing the notice without choosing counts as
-              no consent.
+              under its own terms. Before you choose, Google Analytics and Google Ads run without cookies: Google sets no
+              cookies and receives only cookieless measurement signals (such as the page, the time, your browser and device
+              type, and your IP address as part of the connection), which it uses to measure visits and advertising results in
+              aggregate. If you choose &ldquo;Essential Only&rdquo; or &ldquo;Reject All&rdquo;, these Google services are stopped
+              and nothing further is sent to Google.
             </p>
             <p className="mt-3">
               Google Ads may also set cookies on Google&rsquo;s own domains (for example the IDE cookie on doubleclick.net).

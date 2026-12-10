@@ -37,6 +37,11 @@
  * first interaction, browser idle, or a 2.5 s ceiling, whichever comes first.
  * The queue is what makes that safe; see the note beside the loader below.
  *
+ * SUPERSEDED IN PART 2026-12-10 (owner decision, Google Ads measured no leads):
+ * a visitor who has made NO choice now gets the library with every consent
+ * state denied (Consent Mode advanced: no cookies, cookieless pings). An
+ * explicit refusal still loads nothing, as described below.
+ *
  * NO LIBRARY WITHOUT CONSENT (privacy correction 2026-11-27). Until that date
  * the library was requested for every visitor and Google received cookieless
  * pings (IP address, user agent) before any choice: 11 requests in 8 s,
@@ -157,7 +162,7 @@ export default function GoogleTags() {
     'document.head.appendChild(s);}',
     "var evs=['pointerdown','keydown','scroll','touchstart'];",
     'function go(){evs.forEach(function(e){removeEventListener(e,go)});load();}',
-    // Called ONLY with consent: here for a returning accepted visitor (deferred,
+    // Called for a returning accepted visitor or an undecided one (deferred,
     // as before), or by applyConsentChoice('accepted') with now=true (the
     // visitor has just interacted, so there is nothing left to defer for).
     'window.__eimsLoadGtag=function(now){if(done||window.__eimsGtagBlocked)return;',
@@ -167,7 +172,18 @@ export default function GoogleTags() {
     'if(window.requestIdleCallback){requestIdleCallback(load,{timeout:2500});}',
     'else{setTimeout(load,2500);}',
     'setTimeout(load,2500);};',
-    'if(eimsOk){config();window.__eimsLoadGtag(false);}',
+    /*
+     * CONSENT MODE ADVANCED FOR UNDECIDED VISITORS (owner decision 2026-12-10).
+     * Most visitors never press a cookie button, so Google Ads saw almost none
+     * of the enquiries it paid for. A visitor with NO stored choice now gets
+     * the library with all four states DENIED: Google sets no cookies and
+     * receives only cookieless measurement pings, from which it models
+     * conversions. An explicit Essential Only, Reject All or withdrawal is
+     * still honoured in full: nothing loads (the stored value is not null),
+     * and a choice made after loading halts it (haltGoogleTransmission).
+     */
+    "var eimsUndecided=eimsC===null;",
+    'if(eimsOk||eimsUndecided){config();window.__eimsLoadGtag(false);}',
     '})();',
     /*
      * CA-53 (28 Nov 2026): EARLY cross-tab stop. If the visitor withdraws,

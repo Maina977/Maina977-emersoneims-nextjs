@@ -13,8 +13,9 @@
  * received cookieless pings before any choice.
  *
  * WHAT IT MUST KEEP SAYING TRUE (checked against the code on 27 Nov 2026):
- *   - nothing is sent to Google unless the visitor accepts
- *     (components/analytics/GoogleTags.tsx loads the library only then);
+ *   - (changed 2026-12-10, owner decision) before a choice Google runs
+ *     cookieless (all consent denied, no cookies); Essential Only, Reject All
+ *     and withdrawal stop it entirely (components/analytics/GoogleTags.tsx);
  *   - withdrawal stops future collection at once, in the same page
  *     (haltGoogleTransmission in lib/compliance/googleConsent.ts), and it does
  *     NOT undo or delete what Google already received.
@@ -32,7 +33,7 @@
  * (scratchpad privacy-lcp-oldnew.cjs method). Full detail: /privacy#cookies.
  */
 // PENDING management/legal approval (privacy correction 2026-11-27)
-export const COOKIE_NOTICE_SHORT = 'Essential cookies only. Google Analytics & Ads if you accept. ';
+export const COOKIE_NOTICE_SHORT = 'Essential cookies only. Google cookies only if you accept. ';
 
 /**
  * Wide screens (xl and up), as SHORT PHRASES. CookieConsent renders each one
@@ -45,7 +46,7 @@ export const COOKIE_NOTICE_FULL_PHRASES: readonly string[] = [
   'We use essential cookies',
   'to run this site',
   'and remember your choice.',
-  'If you accept, we also use',
+  'If you accept, we use cookies for',
   'Google Analytics',
   'to measure how the site is used',
   'and Google Ads',
@@ -62,8 +63,10 @@ export const COOKIE_NOTICE_FULL_PHRASES: readonly string[] = [
   "on Google's own domains",
   '(such as IDE),',
   'which we cannot delete.',
-  'Nothing is sent to Google',
-  'unless you accept.',
+  'Before you choose, Google gets',
+  'only cookieless signals',
+  'and sets no cookies;',
+  'Reject All stops even those.',
   'You can withdraw at any time',
   'in Cookie settings',
   'at the foot of every page:',
