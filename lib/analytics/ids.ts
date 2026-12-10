@@ -55,9 +55,15 @@ export const GOOGLE_ADS_ID: string = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || 'A
  * send_to: "AW-123456789/AbC-D_efGh".
  *
  * The conversion ID alone sends nothing; this is the half people miss.
+ *
+ * DnPECLeF3skdEPWI0dI9 is the label of the conversion action
+ * "Website enquiry (form, WhatsApp, call, email)" created in the Ads account
+ * on 2026-12-10 (category Contacts, Primary, count One, enhanced conversions
+ * OFF). Until this default existed the label was empty, so Google Ads had
+ * never counted a single lead from the site.
  */
 export const GOOGLE_ADS_CONTACT_LABEL: string =
-  process.env.NEXT_PUBLIC_GOOGLE_ADS_CONTACT_LABEL || '';
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_CONTACT_LABEL || 'DnPECLeF3skdEPWI0dI9';
 
 /** True when at least one Google tag should load. */
 export const HAS_GOOGLE_TAGS = GA4_IDS.length > 0 || GOOGLE_ADS_ID !== '';
