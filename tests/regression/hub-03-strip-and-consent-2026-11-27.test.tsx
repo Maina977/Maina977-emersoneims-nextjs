@@ -162,6 +162,7 @@ describe('Google tags: consent defaults are denied before anything is configured
     const grants = html.match(/'granted'/g) || [];
     expect(grants).toHaveLength(4);
     expect(html).toMatch(/if\(eimsOk\)\{gtag\('consent','update',\{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'\}\);\}/);
-    expect(html).toMatch(/if\(eimsOk\)\{config\(\);window\.__eimsLoadGtag\(false\);\}/);
+    // 2026-12-10: also loads (all denied, cookieless) for an undecided visitor, never for a refusal.
+    expect(html).toMatch(/var eimsUndecided=eimsC===null;if\(eimsOk\|\|eimsUndecided\)\{config\(\);window\.__eimsLoadGtag\(false\);\}/);
   });
 });

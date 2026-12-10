@@ -111,7 +111,8 @@ describe('first load: one page_view per GA4 property, from config', () => {
 
   it('first-time visitor who presses Accept: still one config per GA4 ID', async () => {
     await runInline();
-    expect(configs()).toHaveLength(0);
+    // 2026-12-10: an undecided visitor is configured cookieless at load (all denied).
+    expect(configs().filter((a) => GA4_IDS.includes(a[1] as string)).map((a) => a[1])).toEqual(GA4_IDS);
     applyConsentChoice('accepted');
     expect(configs().filter((a) => GA4_IDS.includes(a[1] as string)).map((a) => a[1])).toEqual(GA4_IDS);
     expect(pageViewEvents()).toHaveLength(0);
@@ -364,6 +365,9 @@ describe('review S1: withdrawal while a hash-route page_view is pending', () => 
  */
 describe('review N1: a tab where only another tab accepted queues nothing', () => {
   it('hash-route change after another tab accepts: no page_view queued, no library; Accept in this tab then sends', async () => {
+    // 2026-12-10: an undecided tab now runs cookieless, so this case starts from a tab whose
+    // visitor chose Essential Only (no tags), which an Accept elsewhere must still not start.
+    window.localStorage.setItem('cookie-consent', 'essential');
     await runInline();
     installCrossTabConsentSync();
     window.localStorage.setItem('cookie-consent', 'accepted');

@@ -81,25 +81,29 @@ describe('privacy correction 2026-11-27: no Google request without consent', () 
   beforeEach(() => { resetWindow(); vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); resetWindow(); });
 
-  it('before any choice: no Google script, even after 30 s, interaction and idle; the denied default stays queued locally', async () => {
+  // Owner decision 2026-12-10 (Consent Mode advanced for undecided visitors): before any
+  // choice the library loads with all four states DENIED (no cookies, cookieless pings).
+  // Nothing is ever granted without Accept, and explicit refusals still load nothing (below).
+  it('before any choice: one Google script, cookieless (all four denied, never granted)', async () => {
     await bootPage();
     window.dispatchEvent(new Event('pointerdown'));
     window.dispatchEvent(new Event('scroll'));
     act(() => { vi.advanceTimersByTime(30000); });
-    expect(googleScripts()).toHaveLength(0);
+    expect(googleScripts()).toHaveLength(1);
     expect(consentCalls()[0]).toEqual(['default', expect.objectContaining({ ...ALL_DENIED })]);
+    expect(consentCalls().every(([, s]) => !Object.values(s).includes('granted'))).toBe(true);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   // Management, 27 Nov 2026: Close is not a choice. It keeps what was stored,
-  // so a first-time visitor who closes stays at no consent (and nothing loads).
-  it('after Close on a first visit: nothing stored, no Google script, no grant', async () => {
+  // so a first-time visitor who closes stays undecided: cookieless, never granted.
+  it('after Close on a first visit: nothing stored, cookieless script only, no grant', async () => {
     await bootPage();
     press(/close cookie notice/i);
     expect(screen.queryByRole('dialog')).toBeNull();
     window.dispatchEvent(new Event('pointerdown'));
     act(() => { vi.advanceTimersByTime(30000); });
-    expect(googleScripts()).toHaveLength(0);
+    expect(googleScripts()).toHaveLength(1);
     expect(window.localStorage.getItem('cookie-consent')).toBeNull();
     expect(consentCalls().every(([, s]) => !Object.values(s).includes('granted'))).toBe(true);
   });
@@ -120,9 +124,18 @@ describe('privacy correction 2026-11-27: no Google request without consent', () 
     for (const k of FOUR) expect(last[1][k]).toBe('denied');
   });
 
-  it('after Accept All: all four granted, then exactly one library script; config queued after the grant', async () => {
+  it('undecided visitor whose cookieless tag is already running, then presses Reject All: stopped, all denied', async () => {
     await bootPage();
-    expect(googleScripts()).toHaveLength(0);
+    act(() => { vi.advanceTimersByTime(30000); });
+    expect(googleScripts()).toHaveLength(1);
+    press(/reject all/i);
+    expect((w as unknown as { __eimsGtagBlocked?: boolean }).__eimsGtagBlocked).toBe(true);
+    expect(consentCalls().at(-1)).toEqual(['update', { ...ALL_DENIED }]);
+    expect(consentCalls().every(([, s]) => !Object.values(s).includes('granted'))).toBe(true);
+  });
+
+  it('after Accept All: all four granted, exactly one library script, config once per ID', async () => {
+    await bootPage();
     press(/accept all/i);
     const scripts = googleScripts();
     expect(scripts).toHaveLength(1);
@@ -130,9 +143,8 @@ describe('privacy correction 2026-11-27: no Google request without consent', () 
     const last = consentCalls().at(-1)!;
     expect(last).toEqual(['update', { ...ALL_GRANTED }]);
     const items = (w.dataLayer || []).map((a) => Array.from(a as ArrayLike<unknown>));
-    const grantAt = items.findIndex((a) => a[0] === 'consent' && a[1] === 'update');
-    const firstConfig = items.findIndex((a) => a[0] === 'config');
-    expect(firstConfig).toBeGreaterThan(grantAt);
+    const ids = items.filter((a) => a[0] === 'config').map((a) => a[1]);
+    expect(new Set(ids).size).toBe(ids.length); // no duplicate config (one landing page_view per property)
     act(() => { vi.advanceTimersByTime(30000); });
     expect(googleScripts()).toHaveLength(1);
   });

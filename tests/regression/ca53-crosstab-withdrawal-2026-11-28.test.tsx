@@ -184,6 +184,8 @@ describe('CA-53: storage event from another tab', () => {
   });
 
   it('another tab records accepted: this tab does NOT start tags (applies on next load)', async () => {
+    // 2026-12-10: undecided tabs run cookieless; the guarantee is for a tab that refused.
+    window.localStorage.setItem('cookie-consent', 'essential');
     await runInline();
     render(<CookieConsent />);
     otherTabStores('accepted');
