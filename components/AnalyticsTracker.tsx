@@ -157,7 +157,28 @@ export default function AnalyticsTracker() {
     if (w.__eimsLeadHook) return;
     w.__eimsLeadHook = true;
     const orig = w.fetch.bind(window);
+    // Paid-click attribution (2026-12-10): the owner could not tell whether any
+    // enquiry came from a Google ad. Google adds gclid / gbraid / wbraid to an
+    // ad click's landing URL. Only a yes/no flag is kept, for this tab only
+    // (sessionStorage), never the click id itself.
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.has('gclid') || q.has('gbraid') || q.has('wbraid') || (q.get('utm_source') === 'google' && q.get('utm_medium') === 'cpc')) {
+        sessionStorage.setItem('eims-ad-click', 'google_ads');
+      }
+    } catch { /* storage blocked: no attribution, nothing breaks */ }
     w.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      try {
+        const u = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        if ((init?.method || 'GET').toUpperCase() === 'POST' && typeof init?.body === 'string' &&
+            /\/api\/contact\/?$/.test(new URL(u, location.href).pathname) && sessionStorage.getItem('eims-ad-click')) {
+          const b = JSON.parse(init.body);
+          if (b && typeof b === 'object' && !String(b.source || '').includes('google_ads')) {
+            b.source = `${String(b.source || 'contact_form').slice(0, 80)} + google_ads`;
+            init = { ...init, body: JSON.stringify(b) };
+          }
+        }
+      } catch { /* not JSON: send unchanged */ }
       const res = await orig(input, init);
       try {
         const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
