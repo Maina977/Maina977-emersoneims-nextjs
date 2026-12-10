@@ -26,7 +26,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import QuickInquiryForm from '@/components/forms/QuickInquiryForm';
 import { AtsPricingVisuals } from '@/components/repair-centre/reference/SwitchingReference';
-import PageVisuals, { SERVICE_TOPIC, PRICING_TOPIC, MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
+import PageVisuals, { PRICING_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
 import { MARKET_PRICE_LABEL, marketRow, vatText, citation } from '@/lib/pricing/marketReference';
 import {
   PRICE_GUIDES,

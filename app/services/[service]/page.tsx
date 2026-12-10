@@ -23,7 +23,7 @@ import RepairFieldPhotos from '@/components/services/RepairFieldPhotos';
 import ServiceDeepDive from '@/components/services/ServiceDeepDive';
 import UPSVisualPack from '@/components/services/UPSVisualPack';
 import { AtsServiceVisuals, DbReference } from '@/components/repair-centre/reference/SwitchingReference';
-import PageVisuals, { SERVICE_TOPIC, PRICING_TOPIC, MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
+import PageVisuals, { SERVICE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
 import SecurityCalculators from '@/components/security/SecurityCalculators';
 
 // Import client components

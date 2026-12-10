@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import PageVisuals, { SERVICE_TOPIC, PRICING_TOPIC, MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
+import PageVisuals, { MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
 
 /*
  * Metadata for /maintenance-hub/electrical.

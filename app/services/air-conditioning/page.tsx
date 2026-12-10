@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import PageVisuals, { SERVICE_TOPIC, PRICING_TOPIC, MAINTENANCE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
+import PageVisuals, { SERVICE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
