@@ -206,19 +206,28 @@ const nextConfig: NextConfig = {
     // fonts.gstatic.com (font-src) removed. Every font is self-hosted now
     // (app/fonts via next/font/local), so the policy also stops any future
     // code from loading Google Fonts in a visitor's browser.
+    // Google tag fix 2026-12-10: Google Tag Assistant reported "Content security
+    // policy blocking Google scripts" and found 0 tags, so Google Ads could never
+    // verify the conversion tag. Only www.googletagmanager.com and
+    // www.google-analytics.com were allowed; gtag also uses regional GA4
+    // endpoints (region1.google-analytics.com, *.analytics.google.com) and the
+    // Ads endpoints below. GOOGLE_TAG_HOSTS follows Google's CSP guide for GA4 +
+    // Google Ads (developers.google.com/tag-platform/security/guides/csp). The
+    // tag itself still loads only after cookie consent (GoogleTags.tsx).
+    const GOOGLE_TAG_HOSTS = 'https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://*.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.co.ke';
     const ContentSecurityPolicy = `
       default-src 'self';
-      script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://vercel.live https://*.vercel.app https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com;
+      script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com ${GOOGLE_TAG_HOSTS} https://vercel.live https://*.vercel.app https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com;
       style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net;
       img-src 'self' blob: data: https: http:;
       font-src 'self' data: https://cdnjs.cloudflare.com;
-      connect-src 'self' https://www.google-analytics.com https://vitals.vercel-insights.com https://*.vercel.app wss://*.vercel.app https://image.pollinations.ai https://tfhub.dev https://www.kaggle.com https://storage.googleapis.com https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems https://api.bigdatacloud.net https://api.open-meteo.com https://archive-api.open-meteo.com https://climate-api.open-meteo.com https://flood-api.open-meteo.com https://power.larc.nasa.gov https://rest.isric.org https://graphql.isric.org https://maps.isric.org https://modis.ornl.gov https://waterservices.usgs.gov https://data.waterpointdata.org https://api.mwater.co https://macrostrat.org https://gibs.earthdata.nasa.gov https://tile.openstreetmap.org https://tile.opentopomap.org https://global-surface-water.appspot.com https://ggis.un-igrac.org https://gws-access.jasmin.ac.uk https://api.daac.asf.alaska.edu https://mrdata.usgs.gov https://map.bgs.ac.uk https://ogc.bgs.ac.uk https://gemstat.bafg.de https://egms.land.copernicus.eu https://onegeology-geonetwork.brgm.fr https://www.dws.gov.za;
+      connect-src 'self' https://www.google-analytics.com ${GOOGLE_TAG_HOSTS} https://vitals.vercel-insights.com https://*.vercel.app wss://*.vercel.app https://image.pollinations.ai https://tfhub.dev https://www.kaggle.com https://storage.googleapis.com https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems https://api.bigdatacloud.net https://api.open-meteo.com https://archive-api.open-meteo.com https://climate-api.open-meteo.com https://flood-api.open-meteo.com https://power.larc.nasa.gov https://rest.isric.org https://graphql.isric.org https://maps.isric.org https://modis.ornl.gov https://waterservices.usgs.gov https://data.waterpointdata.org https://api.mwater.co https://macrostrat.org https://gibs.earthdata.nasa.gov https://tile.openstreetmap.org https://tile.opentopomap.org https://global-surface-water.appspot.com https://ggis.un-igrac.org https://gws-access.jasmin.ac.uk https://api.daac.asf.alaska.edu https://mrdata.usgs.gov https://map.bgs.ac.uk https://ogc.bgs.ac.uk https://gemstat.bafg.de https://egms.land.copernicus.eu https://onegeology-geonetwork.brgm.fr https://www.dws.gov.za;
       media-src 'self' blob: https:;
       object-src 'none';
       base-uri 'self';
       form-action 'self';
       frame-ancestors 'self';
-      frame-src 'self' https://www.google.com https://maps.google.com https://*.google.com https://www.openstreetmap.org https://*.openstreetmap.org https://www.youtube.com https://player.vimeo.com https://emersoneims.com https://www.emersoneims.com https://*.emersoneims.com;
+      frame-src 'self' https://www.googletagmanager.com https://td.doubleclick.net https://bid.g.doubleclick.net https://www.google.com https://maps.google.com https://*.google.com https://www.openstreetmap.org https://*.openstreetmap.org https://www.youtube.com https://player.vimeo.com https://emersoneims.com https://www.emersoneims.com https://*.emersoneims.com;
     `.replace(/\s{2,}/g, ' ').trim();
 
     return [
