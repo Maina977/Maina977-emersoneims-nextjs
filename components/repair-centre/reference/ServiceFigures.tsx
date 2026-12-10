@@ -16,8 +16,8 @@ export function RefrigerationCycle() {
       <B x={630} y={70} w={200} h={70} t="Condenser" s="rejects heat outdoors" c={WARN} />
       <B x={630} y={230} w={200} h={70} t="Compressor" s="raises pressure" c={DC} />
       <B x={380} y={60} w={140} h={60} t="Expansion device" s="pressure drop" fs={12} />
-      <L id={id} p={[[630, 105], [520, 90]]} k="dc" /><T x={560} y={78} t="high-pressure liquid" fs={11} a="middle" />
-      <L id={id} p={[[380, 90], [270, 150]]} k="ac" /><T x={300} y={110} t="cold, low-pressure liquid" fs={11} />
+      <L id={id} p={[[630, 105], [520, 90]]} k="dc" /><T x={575} y={122} t="high-pressure liquid" fs={11} a="middle" />
+      <L id={id} p={[[380, 90], [270, 150]]} k="ac" /><T x={340} y={150} t="cold, low-pressure liquid" fs={11} a="middle" />
       <L id={id} p={[[270, 200], [630, 265]]} k="ac" /><T x={450} y={252} t="low-pressure gas (suction line)" fs={11} a="middle" />
       <L id={id} p={[[730, 230], [730, 140]]} k="dc" /><T x={740} y={190} t="hot high-pressure gas" fs={11} />
     </Fig>
@@ -132,7 +132,7 @@ export function FenceLayout() {
       <T x={840} y={74} t="live" c={WARN} fs={11} /><T x={840} y={114} t="earth" c={PE} fs={11} /><T x={840} y={154} t="live" c={WARN} fs={11} /><T x={840} y={194} t="earth" c={PE} fs={11} />
       <B x={10} y={90} w={110} h={70} t="Energiser" s="IEC 60335-2-76" c={WARN} fs={12} />
       <L id={id} p={[[120, 110], [146, 70]]} k="dc" end={false} />
-      <L id={id} p={[[65, 160], [65, 270]]} k="pe" end={false} />
+      <L id={id} p={[[65, 160], [65, 270]]} k="pe" end={false} /><polyline points="146,110 132,110 132,240 65,240" fill="none" stroke={PE} strokeWidth={2.6} /><line x1={132} y1={190} x2={146} y2={190} stroke={PE} strokeWidth={2.6} /><L id={id} p={[[120, 140], [146, 150]]} k="dc" end={false} />
       {[0, 1, 2].map((i) => <g key={i}><line x1={40 + i * 25} y1={270} x2={40 + i * 25} y2={305} stroke={PE} strokeWidth={4} /></g>)}
       <line x1={40} y1={270} x2={90} y2={270} stroke={PE} strokeWidth={2} /><T x={100} y={296} t="earth spikes" c={PE} fs={11} />
       <rect x={450} y={210} width={90} height={30} rx={4} fill={BOX} stroke={WARN} /><T x={495} y={230} t="WARNING sign" c={WARN} fs={10} a="middle" b />
