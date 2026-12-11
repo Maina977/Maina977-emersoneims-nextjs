@@ -11,6 +11,7 @@ import {
   buildFaultHowTo,
   faultMetaDescription,
 } from '@/lib/faults/faultPageSchema';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 /**
  * Individual Fault Code Page
@@ -395,6 +396,10 @@ export default async function FaultCodePage({ params }: Props) {
               the 50+ guides that diagnose these exact faults. */}
           <div className="max-w-7xl mx-auto">
             <FaultCodeRepairLinks category={fault.category} code={fault.code} />
+          </div>
+          {/* Page depth (2026-12-11): the reviewed drawings for reading an engine code or finding a controller alarm. */}
+          <div className="max-w-7xl mx-auto">
+            <PageVisuals panel topic={/^(SPN|CUMMINS|PERKINS)-/i.test(fault.code) ? 'plantcodes' : 'diagnosis'} />
           </div>
         </div>
       </section>

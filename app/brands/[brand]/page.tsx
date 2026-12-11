@@ -13,6 +13,7 @@ import {
 // the engine families listed on a brand page are read from the parts
 // catalogue rather than typed out beside it.
 import { getEngineIndex } from '@/lib/parts/engineIndex';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 type Props = {
   params: Promise<{ brand: string }>;
@@ -311,6 +312,9 @@ export default async function BrandPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {/* Page depth (2026-12-11): what a service on this make checks. */}
+      <PageVisuals topic="maintenance" />
 
       {/* Other Brands */}
       <section className="py-16 border-t border-white/5">

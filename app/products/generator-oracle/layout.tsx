@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 /*
  * Metadata for /products/generator-oracle.
@@ -24,5 +25,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <>{children}<PageVisuals topic="diagnosis" /></>;
 }

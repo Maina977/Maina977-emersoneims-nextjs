@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -17,5 +18,6 @@ export default function GeneratorProblemsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  // Page depth (2026-12-11): the problem pages are a client wizard; the fault-finding drawings are server-rendered here.
+  return <>{children}<PageVisuals topic="diagnosis" /></>;
 }

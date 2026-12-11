@@ -415,6 +415,8 @@ export default function FAQPage() {
                   >
                     <button
                       onClick={() => toggleExpanded(faq.id)}
+                      aria-expanded={expandedIds.includes(faq.id)}
+                      aria-controls={`faq-answer-${faq.id}`}
                       className="w-full px-6 py-5 flex items-start justify-between text-left"
                     >
                       <div className="flex-1 pr-4">
@@ -433,33 +435,26 @@ export default function FAQPage() {
                       </motion.span>
                     </button>
                     
-                    <AnimatePresence>
-                      {expandedIds.includes(faq.id) && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3 }}
-                        >
-                          <div className="px-6 pb-5 border-t border-white/10">
-                            <p className="text-gray-300 leading-relaxed pt-4">
-                              {faq.answer}
-                            </p>
-                            <div className="flex flex-wrap gap-2 mt-4">
-                              {faq.tags.map(tag => (
-                                <button
-                                  key={tag}
-                                  onClick={() => setSearchQuery(tag)}
-                                  className="px-3 py-1 text-xs bg-white/10 text-gray-400 rounded-full hover:bg-white/20 hover:text-white transition-colors"
-                                >
-                                  #{tag}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    {/* Always in the HTML (2026-12-11): answers rendered only when opened were invisible to search engines
+                        and to in-page find. Closed answers use the hidden attribute. */}
+                    <div id={`faq-answer-${faq.id}`} hidden={!expandedIds.includes(faq.id)}>
+                      <div className="px-6 pb-5 border-t border-white/10">
+                        <p className="text-gray-300 leading-relaxed pt-4">
+                          {faq.answer}
+                        </p>
+                        <div className="flex flex-wrap gap-2 mt-4">
+                          {faq.tags.map(tag => (
+                            <button
+                              key={tag}
+                              onClick={() => setSearchQuery(tag)}
+                              className="px-3 py-1 text-xs bg-white/10 text-gray-400 rounded-full hover:bg-white/20 hover:text-white transition-colors"
+                            >
+                              #{tag}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   </motion.div>
                 ))}
               </AnimatePresence>

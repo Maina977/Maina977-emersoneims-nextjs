@@ -2,6 +2,7 @@ import * as React from 'react';
 import { HubShell } from '@/components/hub/HubShell';
 import LibraryClient, { type LibraryItem } from '@/components/hub/LibraryClient';
 import { repairGuideLinks, SOLAR_UPS_REPAIR_HUBS } from '@/lib/hub/repairGuides';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 export const metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -40,6 +41,7 @@ export default function LibraryPage() {
       caption="Our published guides for UPS, inverters, solar PV, safe isolation and test instruments. Search or filter, then open the guide."
     >
       <LibraryClient items={items} />
+      <PageVisuals panel topic="ups" />
     </HubShell>
   );
 }

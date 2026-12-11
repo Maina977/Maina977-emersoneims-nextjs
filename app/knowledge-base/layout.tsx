@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.emersoneims.com';
 
@@ -20,5 +21,5 @@ export const metadata: Metadata = {
 };
 
 export default function KnowledgeBaseLayout({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+  return <>{children}<PageVisuals topic="generators" /></>;
 }

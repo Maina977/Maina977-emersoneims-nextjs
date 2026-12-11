@@ -7,6 +7,7 @@ import GeneratorOracleSEO from '@/components/seo/GeneratorOracleSEO';
 import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
 import LiveBackendStatus from '@/components/generator-oracle/LiveBackendStatus';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 // React.lazy + Suspense, as in production: the module is SERVER-RENDERED, so the
 // page's H1 and tool content are in the HTML (Phase 2 gate, 2026-11-22: a
@@ -133,6 +134,7 @@ function LoadingFallback() {
           </div>
         </div>
       </div>
+      <PageVisuals topic="diagnosis" />
     </div>
   );
 }

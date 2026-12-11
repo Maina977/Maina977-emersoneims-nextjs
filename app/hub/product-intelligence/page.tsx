@@ -1,6 +1,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { HubShell } from '@/components/hub/HubShell';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 /*
  * CONTENT WITHDRAWAL 2026-12-06 (release r10).
@@ -76,6 +77,7 @@ export default function ProductIntelligencePage() {
           </p>
         </section>
       </div>
+      <PageVisuals panel topic="ups" />
     </HubShell>
   );
 }

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { HubShell } from '@/components/hub/HubShell';
 import DocPackClient from '@/components/hub/DocPackClient';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 export const metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -27,6 +28,7 @@ export default function DocPackPage() {
       caption="A field-ready installer / commissioning bundle. Fill the header, print, and hand over with the as-built drawings."
     >
       <DocPackClient />
+      <PageVisuals panel topic="solar" />
     </HubShell>
   );
 }
