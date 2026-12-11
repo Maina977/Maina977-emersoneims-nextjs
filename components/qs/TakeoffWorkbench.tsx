@@ -29,6 +29,9 @@ import { SCHEDULE_READER_VERSION } from '@/lib/qs/schedule';
 import BuildUpEditor from './BuildUpEditor';
 import TenderComparison from './TenderComparison';
 import ContractPanel from './ContractPanel';
+import PricingRegisterPanel from './PricingRegisterPanel';
+import ProcurementPanel from './ProcurementPanel';
+import { emptyProcurement, PROCUREMENT_ENGINE_VERSION, type ProcurementDraft } from '@/lib/qs/procurement';
 import { REBAR_ENGINE_VERSION } from '@/lib/qs/rebar';
 import { MATERIALS_ENGINE_VERSION } from '@/lib/qs/materials';
 import { emptyContract, CONTRACT_ENGINE_VERSION, type ContractDraft } from '@/lib/qs/contract';
@@ -48,7 +51,7 @@ import {
 type Mode = 'calibrate' | MeasureKind | 'hole';
 const fmt = (x: number | null, d = 2) => (x === null ? '—' : x.toLocaleString('en-KE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RENDER_WIDTH_PX = 2400; // render width; zoom changes display only, never stored points
-const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION, SHEET_REGISTER_VERSION, CONTRACT_ENGINE_VERSION, REBAR_ENGINE_VERSION, MATERIALS_ENGINE_VERSION];
+const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION, SHEET_REGISTER_VERSION, CONTRACT_ENGINE_VERSION, REBAR_ENGINE_VERSION, MATERIALS_ENGINE_VERSION, PROCUREMENT_ENGINE_VERSION];
 const EMPTY_ADJ: AdjustmentDraft = { prelims: '', contingency: '', ohp: '', vat: '', vatFrom: '' };
 const when = (iso: string) => new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
@@ -100,6 +103,8 @@ export default function TakeoffWorkbench() {
   const [register, setRegister] = useState<RegisterEntry[]>([]);
   /** Contract administration drafts (lib/qs/contract), saved with the project (schema 4). */
   const [contract, setContract] = useState<ContractDraft>(emptyContract);
+  /** Procurement drafts (lib/qs/procurement), saved with the project (schema 4). */
+  const [procurement, setProcurement] = useState<ProcurementDraft>(emptyProcurement);
   const [proposals, setProposals] = useState<Record<string, SheetProposal>>({});
   const [pdf, setPdf] = useState<{ doc: PdfDoc; name: string; sha: string; pages: number } | null>(null);
   const [pageNo, setPageNo] = useState(1);
@@ -206,7 +211,7 @@ export default function TakeoffWorkbench() {
     setPts([]);
   }
 
-  const snapshot = (): WorkbenchSnapshot | null => (drawing ? { drawing, page: pageNo, stated, refs, cals, measurements: ms, items, adj, revision, register, contract } : null);
+  const snapshot = (): WorkbenchSnapshot | null => (drawing ? { drawing, page: pageNo, stated, refs, cals, measurements: ms, items, adj, revision, register, contract, procurement } : null);
 
   /** Writes the draft now; reports full/blocked storage instead of failing. */
   const autosaveNow = (s: WorkbenchSnapshot | null = snapshot()) => {
@@ -219,7 +224,7 @@ export default function TakeoffWorkbench() {
     if (!drawing || draftOffer || pendingProject) return;
     const t = setTimeout(() => autosaveNow(), 600);
     return () => clearTimeout(t);
-  }, [drawing, draftOffer, pendingProject, refs, cals, ms, items, adj, revision, stated, pageNo, register, contract]);
+  }, [drawing, draftOffer, pendingProject, refs, cals, ms, items, adj, revision, stated, pageNo, register, contract, procurement]);
   // A recovery "Reload page" (lib/loading) writes the draft at once instead of losing the last 600 ms.
   const flushRef = useRef<() => void>(() => {});
   flushRef.current = () => { if (drawing && !draftOffer && !pendingProject) autosaveNow(); };
@@ -229,7 +234,7 @@ export default function TakeoffWorkbench() {
     setRefs(r.refs); setCals(r.cals); setMs(r.measurements); setItems(r.items); setAdj(r.adj);
     setRevision(r.revision); setRevInput(r.revision); setRevErr(''); setStated(r.stated);
     if (r.register.length) setRegister(r.register);
-    setContract(r.contract);
+    setContract(r.contract); setProcurement(r.procurement);
     setDifferences(r.differences); setOpenBuildUp(null);
     setMode(sheetId && r.cals[sheetId] ? 'linear' : 'calibrate'); setPts([]); setPtSnaps([]);
   };
@@ -252,7 +257,7 @@ export default function TakeoffWorkbench() {
     setRefs({}); setCals({}); setMs([]); setItems([]); setAdj(EMPTY_ADJ); setRevision('A'); setRevInput('A'); setRevErr(''); setMode('calibrate');
     drawingFile.current = f; setDrawing(id);
     let sheetId: string | null = null;
-    setImportFile(null); setTiff(null); setRegister([]); setProposals({}); setContract(emptyContract());
+    setImportFile(null); setTiff(null); setRegister([]); setProposals({}); setContract(emptyContract()); setProcurement(emptyProcurement());
     if (isTiff(bytes)) {
       setBusy('Decoding the scan…');
       try {
@@ -733,6 +738,7 @@ export default function TakeoffWorkbench() {
             }} className="rounded bg-amber-800 px-2 py-1 text-white">Use indicative rates (PPRA June 2026)</button>
             <span role="status" className="text-slate-300">{ratesMsg || 'No rates loaded. Without a sourced price an item stays “rate required” (quotation required).'}</span>
           </div>
+          <PricingRegisterPanel rates={rates} items={items} onChange={(r) => { setRates(r); setRatesMsg(r ? `Pricing register: ${r.records.length} record(s) in ${r.dataset}.` : 'Register emptied.'); }} />
           {/* relative: keeps the position:absolute sr-only cells of nested tables (build-up editor) inside this scroll box, so the page never scrolls sideways (2026-11-25). */}
           <div className="relative overflow-x-auto" role="region" aria-label="Bill of quantities table, scrolls sideways" tabIndex={0}><table className="w-full min-w-[62rem] text-xs">
             <caption className="sr-only">Bill of quantities items</caption>
@@ -850,6 +856,7 @@ export default function TakeoffWorkbench() {
       )}
       {boq && boq.boq.lines.length > 0 && <TenderComparison lines={boq.boq.lines} />}
       {drawing && <ContractPanel boq={boq?.boq ?? null} adj={boq?.adj ?? null} value={contract} onChange={setContract} />}
+      {drawing && <ProcurementPanel boq={boq?.boq ?? null} items={items} quantities={quantities} measurements={ms} sheetLabels={new Map(register.map((e) => [e.sheetId, [e.drawingNumber, e.label].filter(Boolean).join(' ')]))} value={procurement} onChange={setProcurement} />}
       <p className="text-[11px] text-slate-500">{TAKEOFF_ENGINE_VERSION} · {PDF_SHEET_VERSION} · {BOQ_ENGINE_VERSION} · {BUILDUP_ENGINE_VERSION}. Reinforcement is not measured here: it comes from the bar bending schedule (enter it as a scheduled quantity). Formwork is measured from contact areas in the Formwork trade. Rates come only from your dated rate library, supplier quotes, or build-ups of sourced, dated prices.</p>
     </div>
   );

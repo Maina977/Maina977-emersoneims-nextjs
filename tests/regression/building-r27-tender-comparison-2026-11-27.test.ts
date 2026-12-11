@@ -46,7 +46,8 @@ describe('R-27 tender comparison', () => {
     const upload = async (name: string, csv: string) => {
       fireEvent.change(screen.getByLabelText('Tenderer name'), { target: { value: name } });
       fireEvent.change(screen.getByLabelText('Tenderer priced bill CSV'), { target: { files: [new File([csv], `${name}.csv`, { type: 'text/csv' })] } });
-      await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(new RegExp(`for ${name}`)));
+      // The file is read asynchronously; under a full parallel run the default 1 s wait was too short once (2026-12-11).
+      await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(new RegExp(`for ${name}`)), { timeout: 5000 });
     };
     await upload('TEST A', 'code,rate\n1,1250\n2,15000');
     await upload('TEST B', 'code,rate\n1,1180\n2,16200');

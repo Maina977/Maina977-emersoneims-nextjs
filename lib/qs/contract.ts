@@ -34,6 +34,7 @@
  */
 import type { Boq, Adjustments } from './boq';
 import { roundMoney } from './rateBuildUp';
+import { checkShape } from './shapeCheck';
 
 export const CONTRACT_ENGINE_VERSION = 'qs-contract 1.0.0 (2026-12-11)';
 const money = roundMoney;
@@ -341,32 +342,8 @@ const TEMPLATE = {
   closing: { remeasure: [emptyRemeasure()], sumsActual: [emptySumActual()] },
 };
 const CHOICES: Record<string, readonly string[]> = { kind: ['', 'provisional', 'prime-cost'], basis: ['', ...RATE_BASES] };
-export class ContractFileError extends Error {}
-function check(v: unknown, t: unknown, path: string): unknown {
-  const fail = (what: string): never => { throw new ContractFileError(`${path} ${what}`); };
-  if (Array.isArray(t)) {
-    if (!Array.isArray(v)) return fail('is not a list');
-    if (v.length > 2000) return fail('is too long');
-    return v.map((x, i) => check(x, t[0], `${path}[${i}]`));
-  }
-  if (typeof t === 'string') {
-    if (typeof v !== 'string') return fail('is not text');
-    if (v.length > 2000) return fail('is too long');
-    return v;
-  }
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) return fail('is not an object');
-  const o = v as Record<string, unknown>, tt = t as Record<string, unknown>;
-  const extra = Object.keys(o).filter((k) => !(k in tt));
-  if (extra.length) return fail(`has fields this format does not have (${extra.join(', ')})`);
-  const out: Record<string, unknown> = {};
-  for (const k of Object.keys(tt)) {
-    if (!(k in o)) return fail(`is missing ${k}`);
-    out[k] = check(o[k], tt[k], `${path}.${k}`);
-    if (k in CHOICES && typeof tt[k] === 'string' && !CHOICES[k].includes(out[k] as string)) return fail(`.${k} is not an allowed value`);
-  }
-  return out;
-}
+export { ShapeError as ContractFileError } from './shapeCheck';
 /** Validates a saved contract section: exactly the fields above, text values only, allowed choices only. */
-export function contractFromJson(v: unknown): ContractDraft { return check(v, TEMPLATE, 'contract') as ContractDraft; }
+export function contractFromJson(v: unknown): ContractDraft { return checkShape(v, TEMPLATE, 'contract', CHOICES) as ContractDraft; }
 /** True when the user has entered anything (an untouched section is not saved). */
 export function contractHasWork(d: ContractDraft): boolean { return JSON.stringify(d) !== JSON.stringify(emptyContract()); }

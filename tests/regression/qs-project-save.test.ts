@@ -18,6 +18,7 @@ import {
 } from '@/lib/qs/project';
 import TakeoffWorkbench from '@/components/qs/TakeoffWorkbench';
 import { emptyContract } from '@/lib/qs/contract';
+import { emptyProcurement, emptyProcRow } from '@/lib/qs/procurement';
 
 const SHA = 'ab'.repeat(32);
 const SHEET = `${SHA.slice(0, 16)}#p1`;
@@ -302,6 +303,14 @@ describe('contract section in the project file (schema 4)', () => {
     expect(refusal(JSON.stringify(o)).kind).toBe('certification');
     const o2 = JSON.parse(text); o2.contract.sums[0].amount = 1000;
     expect(refusal(JSON.stringify(o2)).kind).toBe('corrupt');
+  });
+  it('the procurement section saves and reopens unchanged; a bad order status is refused', () => {
+    const s = fixture();
+    s.procurement = { ...emptyProcurement(), rows: [{ ...emptyProcRow('1', 'TEST cement'), packSize: '1', packLabel: 'TEST bag' }], orders: [{ no: 'PO-1', supplier: 'TEST', date: '2026-12-11', status: 'draft', lines: [{ itemCode: '1', packs: '5', pricePerPack: '800' }] }] };
+    const text = JSON.stringify(saved(s));
+    expect(restoreProject(parseProject(text)).procurement).toEqual(s.procurement);
+    const o = JSON.parse(text); o.procurement.orders[0].status = 'paid';
+    expect(refusal(JSON.stringify(o)).kind).toBe('corrupt');
   });
   it('an untouched contract section is not written, and a schema-3 file may not carry one', () => {
     expect(JSON.stringify(saved())).not.toContain('"contract"');
