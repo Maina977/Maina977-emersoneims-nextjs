@@ -684,7 +684,7 @@ export const SmartHomeDesignUI: React.FC = () => {
               <ul>
                 <li>System Voltage: 48V DC (Low voltage - Safer than 400V systems)</li>
                 <li>Main DC Breaker: 150A with arc-fault detection</li>
-                <li>Grounding: 2× ground rods @ 2.4m depth (Resistance &lt; 5Ω)</li>
+                <li>Grounding: 2× ground rods @ 2.4m depth (target ≤ 10 Ω, BS EN 62305-3 cl. 5.4.1)</li>
                 <li>DC Disconnect Switch: Between panels and battery</li>
                 <li>AC Disconnect Switch: Between inverter and distribution</li>
                 <li>All wiring in conduit protection (UV-resistant)</li>
@@ -710,11 +710,11 @@ export const SmartHomeDesignUI: React.FC = () => {
               {`\n`}• Distribution Panel: 200A main switch
 
               {`\n\n`}Grounding System (Safety):
-              {`\n`}• Type: TN-S (Separate neutral & ground)
+              {`\n`}• Type: TN-S, TN-C-S or TT, as confirmed with the utility
               {`\n`}• Electrode: 2× copper rods (14mm dia)
               {`\n`}• Depth: 2.4 meters each
-              {`\n`}• Resistance: Target {'<'} 5 ohms
-              {`\n`}• Test: Measure with clamp meter
+              {`\n`}• Resistance: target ≤ 10 Ω (BS EN 62305-3 cl. 5.4.1); on TT also RA × IΔn ≤ 50 V
+              {`\n`}• Test: earth tester (fall-of-potential or stakeless clamp tester)
             </SummaryBox>
           </Card>
 

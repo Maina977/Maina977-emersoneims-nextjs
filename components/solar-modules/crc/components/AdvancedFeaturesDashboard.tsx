@@ -215,7 +215,7 @@ const FEATURES: FeatureCfg[] = [
   { id: 'string-mppt',       icon: '🧮', title: 'String / MPPT Validator', tier: 'design', desc: 'Cold-Voc & hot-Vmpp string check vs inverter MPPT window (IEC 62548, NEC 690.7)', status: 'Run live', open: { kind: 'drawer', runner: 'string-mppt' } },
   { id: 'voltage-drop',      icon: '🔌', title: 'Cable & Voltage Drop', tier: 'design', desc: 'IEC 60364-5-52 conductor sizing with copper/Al ampacity & 3 % drop (NEC 690.8)', status: 'Run live', open: { kind: 'drawer', runner: 'voltage-drop' } },
   { id: 'ocpd-fuse',         icon: '🧯', title: 'Fuse / OCPD Sizing', tier: 'design', desc: 'String fuse + AC breaker per NEC 690.9 / IEC 60269-6 (gPV) / IEC 60898', status: 'Run live', open: { kind: 'drawer', runner: 'ocpd-fuse' } },
-  { id: 'lightning-iec62305',icon: '⚡', title: 'Lightning Protection (IEC 62305)', tier: 'design', desc: 'Risk class + rolling sphere per IEC 62305; SPD selection per IEC 61643-32; earthing per KS 503-2:1990 (clauses to be confirmed against the purchased standards)', status: 'Run live', open: { kind: 'drawer', runner: 'lightning' } },
+  { id: 'lightning-iec62305',icon: '⚡', title: 'Lightning Protection (IEC 62305)', tier: 'design', desc: 'Risk class + rolling sphere per IEC 62305; SPD selection per IEC 61643-32; earthing per IEC 62305-3 (target below 10 Ω), IEC 60364-5-54 and the Kenyan earthing code KS 503-2:1990 (its clauses not yet seen)', status: 'Run live', open: { kind: 'drawer', runner: 'lightning' } },
   { id: 'battery-sizing',    icon: '🔋', title: 'Battery Sizing Wizard', tier: 'financial', desc: 'IEEE 1561 sizing: autonomy × critical loads × DoD × derating', status: 'Run live', open: { kind: 'drawer', runner: 'battery-sizing' } },
   { id: 'priced-boq',        icon: '📄', title: 'Equipment BOQ (market prices)', tier: 'financial', desc: 'Sourced equipment lines (panels, hybrid inverter, battery) with market ranges; installed price by quotation', status: 'Run live', open: { kind: 'drawer', runner: 'priced-boq' } },
   { id: 'om-schedule',       icon: '📅', title: 'O&M Schedule Generator', tier: 'iot', desc: 'IEC 62446-1 annual maintenance calendar + labour hours', status: 'Run live', open: { kind: 'drawer', runner: 'om-schedule' } },
@@ -1760,7 +1760,7 @@ const EarthElectrodeRunner: React.FC = () => {
   const [target, setTarget] = useState(10);
   return (
     <>
-      <Hint>Dwight equation R = ρ/(2πL)·[ln(8L/d)−1] with multi-rod correction. Screening targets ≤10 Ω LV; ≤1 Ω medical/telecom (Kenyan earthing code KS 503-2:1990, clause to be confirmed against the purchased standard).</Hint>
+      <Hint>Dwight equation R = ρ/(2πL)·[ln(8L/d)−1] with multi-rod correction. Screening target ≤10 Ω (BS EN 62305-3 cl. 5.4.1 recommends below 10 Ω for lightning-protection earthing). On a TT supply the electrode must also meet RA × IΔn ≤ 50 V (IEC 60364-4-41 411.5.3): ≤1,667 Ω with a 30 mA RCD, though above 200 Ω an electrode may not be stable (BS 7671 Table 41.5 note). Telecom and medical sites follow their operator or facility specification. Kenyan earthing code: KS 503-2:1990 (clauses not yet seen; the 10 Ω figure is not attributed to it).</Hint>
       <Field><span className="l">Soil type</span>
         <select value={soil} onChange={e=>setSoil(e.target.value as any)}>
           <option value="clay">Clay (50 Ω·m)</option><option value="loam">Loam (150 Ω·m)</option>

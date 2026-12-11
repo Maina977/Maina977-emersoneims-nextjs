@@ -1340,7 +1340,7 @@ INSTALLATION STEPS:
 
 TESTING REQUIRED:
 • Continuity testing on all DC circuits
-• Ground resistance (< 10 ohms required)
+• Earth electrode resistance ≤ 10 Ω (BS EN 62305-3 cl. 5.4.1 recommendation; on a TT supply also RA × IΔn ≤ 50 V, IEC 60364-4-41 411.5.3), measured with an earth tester
 • Polarity verification before first startup
 • No-load voltage test
 • Full-load capacity test
@@ -1358,7 +1358,7 @@ SYSTEM DESIGN:
 ELECTRICAL DESIGN:
 • DC Wiring: 50A main breaker, AWG 6 (65A ampacity, ${safety.dcWiring.voltageDrop.toFixed(1)}% drop)
 • AC Wiring: 32A breaker, AWG 4 (85A ampacity, ${safety.acWiring.voltageDrop.toFixed(1)}% drop)
-• Grounding: TN-S system, 2× rods, <5Ω resistance
+• Earthing: arrangement (TN-S, TN-C-S or TT) confirmed with the utility; electrode ≤ 10 Ω (BS EN 62305-3 cl. 5.4.1 recommendation; on a TT supply also RA × IΔn ≤ 50 V, IEC 60364-4-41 411.5.3)
 • Protection: DC disconnect, AC disconnect, Surge protection, Arc fault detection
 
 PERFORMANCE CALCULATIONS:
@@ -1370,7 +1370,7 @@ PERFORMANCE CALCULATIONS:
 
 SAFETY ANALYSIS:
 • Fault Current: ${(safety.systemCurrent * 1.5).toFixed(1)}A max
-• Grounding Resistance: 5Ω (IEC 60364 compliant)
+• Earth electrode target: ≤ 10 Ω (BS EN 62305-3 cl. 5.4.1 recommendation; on a TT supply also RA × IΔn ≤ 50 V, IEC 60364-4-41 411.5.3)
 • Arc Flash Category: CAT III 600V
 • Voltage Drop: DC ${safety.dcWiring.voltageDrop.toFixed(1)}%, AC ${safety.acWiring.voltageDrop.toFixed(1)}%
       `,
