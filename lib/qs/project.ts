@@ -26,8 +26,8 @@ import { buildUpFromDraft, RESOURCE_LABELS, type BuildUpDraft, type PriceTier, t
 import { sha256Hex } from './pdfSheet';
 
 export const PROJECT_FORMAT = 'building-suite-pro/qs-takeoff-project';
-/** 2 (2026-11-25): items may carry a rate build-up; electrical and plumbing trade forms. Schema 1 files are read unchanged. */
-export const PROJECT_SCHEMA_VERSION = 2;
+/** 2 (2026-11-25): items may carry a rate build-up; electrical and plumbing trade forms. 3 (2026-12-11): items may carry an imported quantity; DXF sheets. Older files are read unchanged. */
+export const PROJECT_SCHEMA_VERSION = 3;
 /** Drawings up to this size are embedded in the project file (base64); larger ones are stored by identity only. */
 export const EMBED_LIMIT_BYTES = 15 * 1024 * 1024;
 /** Longest project file text accepted (an embedded 15 MB drawing is about 20 MB as base64). */
@@ -54,6 +54,11 @@ export interface ItemDraft {
   buildUp?: BuildUpDraft;
   /** Price status of the single rate (verified / indicative). Missing or '' → treated as indicative, never verified. */
   rateTier?: PriceTier | '';
+  /**
+   * Schema 3 (2026-12-11): a quantity imported from a model or schedule file (IFC base quantities, a CSV, Excel or
+   * Word schedule), with the file, its SHA-256 and the row or element it came from. Not a measurement link.
+   */
+  imported?: { unit: BoqItem['unit']; value: number; source: string };
 }
 export interface AdjustmentDraft { prelims: string; contingency: string; ohp: string; vat: string; vatFrom: string }
 export interface RefDim { a: Pt; b: Pt; knownM: number }
@@ -136,6 +141,9 @@ export function draftBoqItems(items: ItemDraft[], quantities: Map<string, Quanti
       const live = liveTradeQuantity(d.trade, quantities);
       return { code: d.code, section: d.section || 'General', trade: d.trade.name, description: d.description, unit: d.trade.unit, links: [], scheduledQuantity: live.scheduled, ...(live.error ? { quantityError: live.error } : {}), rate, ...bu };
     }
+    if (d.imported) {
+      return { code: d.code, section: d.section || 'General', trade: '', description: d.description, unit: d.imported.unit, links: [], scheduledQuantity: { value: d.imported.value, source: d.imported.source }, rate, ...bu };
+    }
     const q = quantities.get(d.measurementId);
     return { code: d.code, section: d.section || 'General', trade: '', description: d.description, unit: q ? UNIT[q.kind] : 'item', links: [{ measurementId: d.measurementId, factor: Number(d.factor || '1') }], rate, ...bu };
   });
@@ -177,6 +185,7 @@ export function base64ToBytes(b64: string): Uint8Array {
 export function sheetIdBelongs(sheetId: string, d: DrawingIdentity): boolean {
   const m = /^([0-9a-f]{16})#p([1-9]\d{0,4})$/.exec(sheetId);
   if (m) return m[1] === d.sha256.slice(0, 16);
+  if (sheetId.startsWith('dxf:')) return sheetId === `dxf:${d.sha256.slice(0, 16)}`;
   return sheetId === `img:${d.name}:${d.size}`;
 }
 
@@ -209,6 +218,7 @@ export function buildProject(s: WorkbenchSnapshot, opts: { savedAt: string; embe
     ...(d.trade ? { trade: { name: d.trade.name, unit: d.trade.unit, scheduled: { value: d.trade.scheduled.value, source: d.trade.scheduled.source }, lineCode: d.trade.lineCode, form: JSON.parse(JSON.stringify(d.trade.form)) as TradeForm } } : {}),
     ...(d.buildUp ? { buildUp: JSON.parse(JSON.stringify(d.buildUp)) as BuildUpDraft } : {}),
     ...(d.rateTier ? { rateTier: d.rateTier } : {}),
+    ...(d.imported ? { imported: { unit: d.imported.unit, value: d.imported.value, source: d.imported.source } } : {}),
   }));
   const b = draftBoq(s.items, quantities, s.adj, s.revision);
   return {
@@ -400,7 +410,7 @@ export function parseProject(text: string): ProjectFile {
   const ITEM_TEXT = ['code', 'section', 'description', 'measurementId', 'factor', 'rate', 'source', 'date', 'location'] as const;
   const items: ItemDraft[] = arr(o.items, 'items', 5000).map((v, i) => {
     const p = `items[${i}]`;
-    const it = obj(v, p, [...ITEM_TEXT, 'rateKind'], ver >= 2 ? ['trade', 'buildUp', 'rateTier'] : ['trade']);
+    const it = obj(v, p, [...ITEM_TEXT, 'rateKind'], ver >= 3 ? ['trade', 'buildUp', 'rateTier', 'imported'] : ver >= 2 ? ['trade', 'buildUp', 'rateTier'] : ['trade']);
     const out = { rateKind: oneOf(it.rateKind, `${p}.rateKind`, ['', ...(Object.keys(RATE_KIND_LABELS) as RateKind[])]) } as ItemDraft;
     for (const k of ITEM_TEXT) out[k] = str(it[k], `${p}.${k}`, k === 'description' || k === 'source' ? 2000 : 200);
     if (it.trade !== undefined) {
@@ -429,6 +439,12 @@ export function parseProject(text: string): ProjectFile {
       };
     }
     if (it.rateTier !== undefined) out.rateTier = oneOf(it.rateTier, `${p}.rateTier`, ['', 'verified', 'indicative'] as const);
+    if (it.imported !== undefined) {
+      const im = obj(it.imported, `${p}.imported`, ['unit', 'value', 'source']);
+      out.imported = { unit: oneOf(im.unit, `${p}.imported.unit`, BOQ_UNITS), value: num(im.value, `${p}.imported.value`), source: str(im.source, `${p}.imported.source`, 2000) };
+      if (!(out.imported.value >= 0)) bad(`${p}.imported.value`, 'must be zero or more');
+      if (!out.imported.source.trim()) bad(`${p}.imported.source`, 'must name the file and row it came from');
+    }
     return out;
   });
 

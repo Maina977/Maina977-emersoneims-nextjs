@@ -21,6 +21,9 @@ import { BOQ_ENGINE_VERSION, PRELIMINARY_NOTICE, RATE_KIND_LABELS, type RateKind
 import { TRADES_ENGINE_VERSION } from '@/lib/qs/trades';
 import { extractGeometry, SnapIndex, snap, type SnapKind } from '@/lib/qs/snap';
 import TradesPanel from './TradesPanel';
+import ImportPanel from './ImportPanel';
+import { IFC_READER_VERSION } from '@/lib/qs/ifc';
+import { SCHEDULE_READER_VERSION } from '@/lib/qs/schedule';
 import BuildUpEditor from './BuildUpEditor';
 import TenderComparison from './TenderComparison';
 import { BUILDUP_ENGINE_VERSION, emptyBuildUp, parseRatesFile, RatesFileError, TIER_SHORT, type RatesFile } from '@/lib/qs/rateBuildUp';
@@ -38,14 +41,16 @@ import {
 type Mode = 'calibrate' | MeasureKind | 'hole';
 const fmt = (x: number | null, d = 2) => (x === null ? '—' : x.toLocaleString('en-KE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RENDER_WIDTH_PX = 2400; // render width; zoom changes display only, never stored points
-const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION];
+const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION];
 const EMPTY_ADJ: AdjustmentDraft = { prelims: '', contingency: '', ohp: '', vat: '', vatFrom: '' };
 const when = (iso: string) => new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 const isDxf = (f: File) => /\.dxf$/i.test(f.name) || f.type === 'image/vnd.dxf' || f.type === 'application/dxf';
 const isDwg = (f: File) => /\.dwg$/i.test(f.name);
+/** A model or schedule opened as the project file: no sheet to measure; its quantities are imported. */
+const isModelOrSchedule = (f: File) => /\.(ifc|csv|xlsx|xlsm|xls|docx)$/i.test(f.name);
 /** File types the drawing inputs accept. WebP is decoded by the browser like PNG and JPG. */
-const DRAWING_ACCEPT = 'application/pdf,image/png,image/jpeg,image/webp,.dxf,.dwg';
+const DRAWING_ACCEPT = 'application/pdf,image/png,image/jpeg,image/webp,.dxf,.dwg,.ifc,.csv,.xlsx,.xlsm,.xls,.docx';
 
 interface Sheet {
   id: string; // file hash + page, or image name
@@ -82,6 +87,8 @@ function download(bytes: BlobPart, type: string, name: string) {
 
 export default function TakeoffWorkbench() {
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  /** A model or schedule opened as the project file: handed to the import panel. */
+  const [importFile, setImportFile] = useState<File | null>(null);
   const [pdf, setPdf] = useState<{ doc: PdfDoc; name: string; sha: string; pages: number } | null>(null);
   const [pageNo, setPageNo] = useState(1);
   const [viewRot, setViewRot] = useState(0);
@@ -196,7 +203,10 @@ export default function TakeoffWorkbench() {
     setRefs({}); setCals({}); setMs([]); setItems([]); setAdj(EMPTY_ADJ); setRevision('A'); setRevInput('A'); setRevErr(''); setMode('calibrate');
     drawingFile.current = f; setDrawing(id);
     let sheetId: string | null = null;
-    if (isDxf(f)) {
+    setImportFile(null);
+    if (isModelOrSchedule(f)) {
+      setPdf(null); setPageNo(1); setSheet(null); snapIndex.current = null; setImportFile(f); setBusy('');
+    } else if (isDxf(f)) {
       setBusy('Reading the DXF…');
       try {
         const d = parseDxf(decodeDxf(bytes));
@@ -505,7 +515,7 @@ export default function TakeoffWorkbench() {
       </section>
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="min-w-0 max-w-full text-sm">Drawing (PDF, DXF, PNG, JPG or WebP): <input type="file" accept={DRAWING_ACCEPT} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) load(f); }} className="max-w-full text-sm" /></label>
+        <label className="min-w-0 max-w-full text-sm">Drawing (PDF, DXF, PNG, JPG or WebP), or a model or schedule (IFC, CSV, Excel, Word): <input type="file" accept={DRAWING_ACCEPT} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) load(f); }} className="max-w-full text-sm" /></label>
         <label className="text-xs">Stated scale 1:<input value={stated.ratio} onChange={(e) => setStated({ ...stated, ratio: e.target.value })} className={`${input} w-16 ml-1`} /></label>
         {sheet?.kind === 'image' && <label className="text-xs">Image DPI <input value={stated.dpi} onChange={(e) => setStated({ ...stated, dpi: e.target.value })} className={`${input} w-16 ml-1`} /></label>}
         {pdf && (
@@ -617,6 +627,10 @@ export default function TakeoffWorkbench() {
         </div>
       )}
 
+      {(sheet || importFile) && (
+        <ImportPanel key={drawing?.sha256 ?? 'none'} initialFile={importFile} existingCodes={items.map((d) => d.code)} onAdd={(added) => setItems((cur) => [...cur, ...added])} />
+      )}
+
       {sheet && (
         <TradesPanel quantities={quantities} measurements={ms} existingCodes={items.map((d) => d.code)}
           onAdd={(added, form) => setItems((cur) => [...cur, ...added.map((b): ItemDraft => ({
@@ -669,6 +683,8 @@ export default function TakeoffWorkbench() {
                       {(['code', 'section', 'description'] as const).map((k) => <td key={k}><input aria-label={name(k)} value={d[k]} onChange={(e) => up(k, e.target.value)} className={`${input} w-full`} /></td>)}
                       {d.trade ? (
                         <td colSpan={2} className="max-w-xs truncate text-slate-400" title={line?.quantitySource ?? d.trade.scheduled.source}>{d.trade.name}: {line?.quantitySource ?? d.trade.scheduled.source}</td>
+                      ) : d.imported ? (
+                        <td colSpan={2} className="max-w-xs truncate text-slate-400" title={d.imported.source}>Imported: {d.imported.source}</td>
                       ) : (
                         <>
                           <td><select aria-label={name('measurement')} value={d.measurementId} onChange={(e) => up('measurementId', e.target.value)} className={input}>{ms.map((m) => <option key={m.id} value={m.id}>{m.id} {m.label}</option>)}</select></td>
@@ -686,7 +702,7 @@ export default function TakeoffWorkbench() {
                     </tr>
                     {openBuildUp === i && (
                       <tr><td colSpan={13}>
-                        <BuildUpEditor item={`Item ${i + 1} (${d.code})`} unit={line?.unit ?? d.trade?.unit ?? ''} draft={d.buildUp} result={line?.buildUp} rates={rates} onChange={(b) => setItem({ ...d, buildUp: b })} />
+                        <BuildUpEditor item={`Item ${i + 1} (${d.code})`} unit={line?.unit ?? d.trade?.unit ?? d.imported?.unit ?? ''} draft={d.buildUp} result={line?.buildUp} rates={rates} onChange={(b) => setItem({ ...d, buildUp: b })} />
                       </td></tr>
                     )}
                   </Fragment>
@@ -696,6 +712,8 @@ export default function TakeoffWorkbench() {
                     {(['code', 'section', 'description'] as const).map((k) => <td key={k}><input aria-label={name(k)} value={d[k]} onChange={(e) => up(k, e.target.value)} className={`${input} w-full`} /></td>)}
                     {d.trade ? (
                       <td colSpan={2} className="max-w-xs truncate text-slate-400" title={line?.quantitySource ?? d.trade.scheduled.source}>{d.trade.name}: {line?.quantitySource ?? d.trade.scheduled.source}</td>
+                    ) : d.imported ? (
+                      <td colSpan={2} className="max-w-xs truncate text-slate-400" title={d.imported.source}>Imported: {d.imported.source}</td>
                     ) : (
                       <>
                         <td><select aria-label={name('measurement')} value={d.measurementId} onChange={(e) => up('measurementId', e.target.value)} className={input}>{ms.map((m) => <option key={m.id} value={m.id}>{m.id} {m.label}</option>)}</select></td>
