@@ -55,7 +55,8 @@ describe('security material drawings as static SVG files', () => {
   it.each(KEYS)('%s.svg is byte-identical to its component', (k) => {
     const f = `${DIR}/${k}.svg`;
     expect(existsSync(f)).toBe(true);
-    expect(readFileSync(f, 'utf8')).toBe(rendered[k].svg);
+    // Line endings aside: a Windows checkout (core.autocrlf) may write CRLF.
+    expect(readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).toBe(rendered[k].svg);
     expect(rendered[k].svg).toMatch(/<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   });
 
