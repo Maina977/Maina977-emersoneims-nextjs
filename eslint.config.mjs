@@ -20,6 +20,12 @@ export default defineConfig([
       // Third-party / vendored bundles. Linting these triggers Babel
       // OOM on >500KB generated sources and is not our code to police.
       "external/**",
+      // Vendored Tesseract OCR engine (tesseract.js-core, Apache-2.0; see
+      // public/ocr/README-LICENCES.txt), served as-is to the browser for the
+      // Building Suite drawing reader. Its two generated .wasm.js loaders
+      // tripped 4 no-this-alias errors in the r25 gate (2026-12-11). They are
+      // upstream build output, not our code, and must not be edited.
+      "public/ocr/**",
       /*
        * The vendored SolarGenius SPA, for the same reason, and to match
        * tsconfig.json which has always excluded it.
