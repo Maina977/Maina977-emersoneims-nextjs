@@ -52,7 +52,7 @@ import { importWithRetry, onBeforeRecoveryReload } from '@/lib/loading/resilient
 import { analysePage, sha256Hex, viewportToPdf, pdfToViewport, resolutionLimitM, PDF_SHEET_VERSION, type SheetInfo, type PdfPageLike, type ViewportLike } from '@/lib/qs/pdfSheet';
 import {
   extractEmbeddedDrawing, buildProject, bytesToBase64, checkDrawingHash, draftBoq, guardedStorage, hasWork, parseProject, readAutosave, restoreProject, revisionProblem, writeAutosave, autosaveKey,
-  ProjectError, EMBED_LIMIT_BYTES, MAX_PROJECT_CHARS, SAVE_NOTICE,
+  ProjectError, EMBED_LIMIT_BYTES, MAX_PROJECT_CHARS, SAVE_NOTICE, drawingTooLarge,
   type AdjustmentDraft, type RegisterEntry, type Difference, type DrawingIdentity, type ItemDraft, type ProjectFile, type RefDim, type RestoredProject, type WorkbenchSnapshot,
 } from '@/lib/qs/project';
 
@@ -318,6 +318,8 @@ export default function TakeoffWorkbench() {
     setErr(''); setCalErr(''); setPts([]); setPtSnaps([]); setProjectErr(''); setDraftOffer(null);
     if (!restore) { setProjectMsg(''); setDifferences([]); }
     if (isDwg(f)) { setErr(DWG_HELP); return; }
+    const big = drawingTooLarge(f.size);
+    if (big) { setErr(big); return; }
     setBusy('Reading the drawing…');
     let bytes: Uint8Array, sha: string;
     try { bytes = await readBytes(f); sha = await sha256Hex(bytes); }
@@ -608,7 +610,7 @@ export default function TakeoffWorkbench() {
     return {
       segments: t.segments.map((g) => ({ a: S(g.a), b: S(g.b) })),
       bands: t.bands.map((g) => ({ a: S(g.a), b: S(g.b), thickness: g.thickness / sheet.pxPerUnit })),
-      texts: words, metresPerUnit: mpu,
+      texts: words, metresPerUnit: mpu, traced: true,
     };
   };
   /** Adds a measurement made from a confirmed element; returns an error message, or null. */
@@ -737,6 +739,8 @@ export default function TakeoffWorkbench() {
         {tiff && <span className="text-xs text-slate-400">TIFF scan{tiff.pages[pageNo - 1]?.dpi ? ` at ${Math.round(tiff.pages[pageNo - 1].dpi!)} dpi (from the file)` : ', resolution not stated in the file'}</span>}
         {busy && <span className="text-xs text-amber-300" role="status">{busy}</span>}
       </div>
+      {/* Before a sheet is open the sheet panel (and its error line) is not drawn: show load errors here (Stage 8, 2026-12-11). */}
+      {!sheet && <p className="break-words text-xs text-red-300" role="alert">{err}</p>}
       {sheet?.info && (
         <div className="break-words rounded border border-slate-700 p-2 text-xs text-slate-300">
           <strong>{sheet.label}</strong> · sheet {sheet.info.widthMm} × {sheet.info.heightMm} mm · {sheet.info.kind === 'vector' ? 'vector drawing' : sheet.info.kind === 'raster' ? `scanned at ${sheet.info.rasterDpi} dpi` : sheet.info.kind}

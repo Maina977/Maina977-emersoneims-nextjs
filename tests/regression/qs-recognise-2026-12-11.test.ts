@@ -144,9 +144,10 @@ describe('walls traced from a scan (10 mm per pixel)', () => {
     fill(r, 50, 100, 350, 102); fill(r, 50, 120, 350, 122);
     const t = traceLines(r, opts);
     expect(t.segments).toHaveLength(2);
-    const w = walls(recognise({ segments: t.segments, bands: t.bands, texts: [], metresPerUnit: PX }));
+    const w = walls(recognise({ segments: t.segments, bands: t.bands, texts: [], metresPerUnit: PX, traced: true }));
     expect(w).toHaveLength(1);
     expect(w[0].lengthM).toBe(3); expect(w[0].thicknessM).toBe(0.2);
+    expect(w[0].status).toBe('check'); // traced from a scan: always checked
   });
   it('text-sized marks and short ticks are ignored', () => {
     const r = blank(200, 200);

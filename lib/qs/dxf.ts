@@ -210,9 +210,14 @@ export function parseDxf(text: string): DxfDrawing {
   };
   const chain = (pts: Pt[], layer: string, t: Tf) => { for (let k = 1; k < pts.length; k++) push(ap(t, pts[k - 1]), ap(t, pts[k]), layer); };
 
+  // Heights (Z) of the drawn geometry: the workbench measures in plan, so 3D geometry is reported (a real Leica DISTO
+  // S910 survey export, 2026-12-11, had Z from −1.08 to +0.29 and its lines were far shorter in plan than in 3D).
+  let zMin = Infinity, zMax = -Infinity;
+  const Z_TYPES = new Set(['LINE', 'LWPOLYLINE', 'POLYLINE', 'VERTEX', 'ARC', 'CIRCLE', 'ELLIPSE', 'SPLINE', 'POINT', '3DFACE']);
   const walk = (list: Ent[], t: Tf, depth: number, parentLayer: string | null) => {
     for (let i = 0; i < list.length; i++) {
       const e = list[i];
+      if (Z_TYPES.has(e.type)) for (const [c, v] of e.g) if (c === 30 || c === 31 || c === 38) { const z = Number(v); if (Number.isFinite(z)) { if (z < zMin) zMin = z; if (z > zMax) zMax = z; } }
       let layer = str(e, 8, '0');
       if (layer === '0' && parentLayer) layer = parentLayer; // entities on layer 0 inside a block take the insert's layer
       out.counts[e.type] = (out.counts[e.type] ?? 0) + 1;
@@ -332,6 +337,7 @@ export function parseDxf(text: string): DxfDrawing {
     for (const s of out.segments) for (const p of [s.a, s.b]) { if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y; if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y; }
     out.extents = { min: { x: minX, y: minY }, max: { x: maxX, y: maxY } };
   }
+  if (zMax - zMin > 1e-9) out.warnings.push(`This DXF holds 3D geometry: heights (Z) run from ${round(zMin)} to ${round(zMax)} drawing units. The workbench measures in plan (X and Y only), so sloping or vertical lines measure shorter here than they are. Export a flat plan view for take-off, or measure heights from sections.`);
   if (!u.m) out.warnings.push('The file does not declare its drawing units ($INSUNITS). Calibrate on two known dimensions before measuring.');
   if (out.truncated) out.warnings.push(`Only the first ${MAX_SEGMENTS.toLocaleString('en')} line segments were read; split the drawing or export fewer layers.`);
   if (skipped.size) out.warnings.push(`Not drawn: ${[...skipped].sort().join(', ')}.`);

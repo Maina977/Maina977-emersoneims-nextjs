@@ -12,7 +12,7 @@ import path from 'node:path';
 import { decode } from 'fast-png';
 import { describe, expect, it } from 'vitest';
 import {
-  applyH, applyOps, autoCropBox, crop, decodeOps, encodeOps, estimateSkew, homography, perspective, rotate, splitSheetId, type Raster,
+  applyH, applyOps, autoCropBox, crop, decodeOps, encodeOps, enhance, estimateSkew, homography, otsu, perspective, rotate, splitSheetId, type Raster,
 } from '@/lib/qs/scanFix';
 
 function blank(w: number, h: number): Raster { return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4).fill(255) }; }
@@ -140,5 +140,49 @@ describe('op records in the sheet id', () => {
   it('applyOps replays rotate then crop', () => {
     const r = applyOps(lines(), [{ op: 'rotate', deg: 90 }, { op: 'crop', x: 0, y: 0, w: 50, h: 60 }]);
     expect([r.width, r.height]).toEqual([50, 60]);
+  });
+});
+
+describe('enhance: lighting-corrected black and white (2026-12-11)', () => {
+  it('Otsu, hand-checked: 60 pixels at 40 and 40 at 200 → threshold 40 (between-class variance 0.6·0.4·160² = 6,144 per pixel is the maximum)', () => {
+    const h = new Array(256).fill(0); h[40] = 60; h[200] = 40;
+    expect(otsu(h)).toBe(40);
+    // Three levels 20/100/220 in equal parts: t = 20 gives (1/3)(2/3)(140)² = 4,355.6; t = 100 gives (2/3)(1/3)(160)² = 5,688.9 → 100.
+    const g = new Array(256).fill(0); g[20] = 10; g[100] = 10; g[220] = 10;
+    expect(otsu(g)).toBe(100);
+  });
+  it('a sheet with a strong shadow: every line pixel becomes black and all paper white, in light and shadow alike', () => {
+    // Paper falls from 240 (left) to 90 (right); lines are 40 % of the local paper value. A global threshold fails here:
+    // ink on the bright side (96) is lighter than paper on the dark side (90).
+    const w = 600, h = 200, r: Raster = { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) };
+    const isLine = (x: number, y: number) => (y % 40 >= 18 && y % 40 < 21) || (x % 100 >= 48 && x % 100 < 51);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const paper = 240 - (150 * x) / (w - 1), v = Math.round(isLine(x, y) ? 0.4 * paper : paper), i = (y * w + x) * 4;
+      r.data[i] = r.data[i + 1] = r.data[i + 2] = v; r.data[i + 3] = 255;
+    }
+    const e = enhance(r);
+    expect([e.width, e.height]).toEqual([w, h]); // pixel positions do not move
+    let wrong = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if ((e.data[(y * w + x) * 4] === 0) !== isLine(x, y)) wrong++;
+    expect(wrong).toBe(0);
+  });
+  it('is recorded as e=1, replays, and is refused in any other form', () => {
+    const ops = [{ op: 'rotate', deg: 1.5 }, { op: 'enhance' }] as const;
+    expect(encodeOps(ops as any)).toBe('r=1.5;e=1');
+    expect(decodeOps('r=1.5;e=1')).toEqual(ops);
+    for (const bad of ['e=2', 'e=', 'e=1,1']) expect(() => decodeOps(bad), bad).toThrow();
+    const out = applyOps(lines(), [{ op: 'enhance' }]);
+    expect(darkRows(out)).toEqual(darkRows(lines()));
+  });
+  it('real scan (HABS, public domain): output is pure black and white and the ink share stays plausible', () => {
+    const p = decode(readFileSync(path.join(process.cwd(), 'tests/fixtures/scan/habs-dc-geo-33-6-first-floor-half.png')));
+    const n = p.width * p.height, ch = p.channels, d = new Uint8ClampedArray(n * 4);
+    for (let i = 0; i < n; i++) { const g = p.data[i * ch]; d[i * 4] = g; d[i * 4 + 1] = ch >= 3 ? p.data[i * ch + 1] : g; d[i * 4 + 2] = ch >= 3 ? p.data[i * ch + 2] : g; d[i * 4 + 3] = 255; }
+    const e = enhance({ width: p.width, height: p.height, data: d });
+    let ink = 0, other = 0;
+    for (let i = 0; i < n; i++) { const v = e.data[i * 4]; if (v === 0) ink++; else if (v !== 255) other++; }
+    expect(other).toBe(0);
+    expect(ink / n).toBeGreaterThan(0.01);
+    expect(ink / n).toBeLessThan(0.3);
   });
 });

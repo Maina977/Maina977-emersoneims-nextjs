@@ -36,6 +36,12 @@ export const PROJECT_SCHEMA_VERSION = 4;
 export const EMBED_LIMIT_BYTES = 15 * 1024 * 1024;
 /** Longest project file text accepted (an embedded 15 MB drawing is about 20 MB as base64). */
 export const MAX_PROJECT_CHARS = 24 * 1024 * 1024;
+/** Largest drawing file opened (Stage 8 acceptance N, 2026-12-11). The whole file is read into browser memory, then
+ *  hashed and decoded, so a phone tab would run out of memory well before this; larger sets must be split. */
+export const MAX_DRAWING_BYTES = 200 * 1024 * 1024;
+export const drawingTooLarge = (bytes: number) => bytes > MAX_DRAWING_BYTES
+  ? `This drawing is ${(bytes / 1048576).toFixed(0)} MB, over the ${MAX_DRAWING_BYTES / 1048576} MB a browser tab can safely open. Nothing was opened and your work is unchanged: split the set into smaller files (for example one PDF per discipline) or export fewer layers.`
+  : null;
 export const AUTOSAVE_KEY_PREFIX = 'bsp.qs.autosave.v1:';
 export const SAVE_NOTICE = 'Saved in this browser only (autosave) — use Save project to keep a file. Accounts and shared storage are not available yet.';
 

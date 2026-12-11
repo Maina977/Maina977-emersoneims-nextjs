@@ -18,7 +18,19 @@ interface Inst { id: number; type: string; args: V[] }
 export type QtyKind = 'length' | 'area' | 'volume' | 'count' | 'weight';
 export interface IfcQuantity { set: string; name: string; kind: QtyKind; value: number; unit: 'm' | 'm²' | 'm³' | 'No' | 'kg' }
 export interface IfcElement { id: number; ifcClass: string; name: string; tag: string; storey: string; material: string; quantities: IfcQuantity[] }
-export interface IfcGroupRow { ifcClass: string; storey: string; material: string; count: number; totals: Array<{ set: string; name: string; unit: IfcQuantity['unit']; value: number; elements: number }> }
+/** `sum`: added over the elements (lengths of runs, areas, volumes, weights, counts) and billable.
+ *  `each`: a size of each element (width, depth, height, thickness, cross-section, perimeter; a slab's length and
+ *  width), never added: `value` is the common size, or `min`/`max` when the elements differ. Not billable. */
+export interface IfcTotal { set: string; name: string; unit: IfcQuantity['unit']; value: number; elements: number; mode: 'sum' | 'each'; min: number; max: number }
+export interface IfcGroupRow { ifcClass: string; storey: string; material: string; count: number; totals: IfcTotal[] }
+
+const EACH_NAMES = /^(Width|Depth|Height|Thickness|CrossSectionArea|Perimeter|Radius|Diameter|NominalWidth|NominalHeight|NominalDepth|NominalLength)$/;
+const SHEET_CLASSES = /^Ifc(Slab|Plate|Covering|Roof)(StandardCase)?$/;
+/** True for a quantity that is a size of one element, which must never be added across elements (found on real
+ *  buildingSMART sample models 2026-12-11, where three 0.2 m walls summed to "Width 0.6 m"). */
+export function isEachSize(ifcClass: string, name: string): boolean {
+  return EACH_NAMES.test(name) || (SHEET_CLASSES.test(ifcClass) && name === 'Length');
+}
 export interface IfcModel {
   schema: string;
   project: string;
@@ -256,7 +268,7 @@ function materialName(insts: Map<number, Inst>, id: number, depth = 0): string {
   }
 }
 
-/** Group elements by class, storey and material, summing each named quantity. Totals only add like with like. */
+/** Group elements by class, storey and material. Totals only add like with like, and sizes of single elements are never added. */
 export function groupIfc(elements: IfcElement[]): IfcGroupRow[] {
   const rows = new Map<string, IfcGroupRow>();
   for (const e of elements) {
@@ -271,8 +283,9 @@ export function groupIfc(elements: IfcElement[]): IfcGroupRow[] {
       if (seen.has(qk)) continue;
       seen.add(qk);
       let t = row.totals.find((x) => x.set === q.set && x.name === q.name && x.unit === q.unit);
-      if (!t) { t = { set: q.set, name: q.name, unit: q.unit, value: 0, elements: 0 }; row.totals.push(t); }
-      t.value += q.value; t.elements++;
+      if (!t) { t = { set: q.set, name: q.name, unit: q.unit, value: 0, elements: 0, mode: isEachSize(e.ifcClass, q.name) ? 'each' : 'sum', min: Infinity, max: -Infinity }; row.totals.push(t); }
+      t.elements++; t.min = Math.min(t.min, q.value); t.max = Math.max(t.max, q.value);
+      t.value = t.mode === 'sum' ? t.value + q.value : t.min;
     }
   }
   return [...rows.values()];

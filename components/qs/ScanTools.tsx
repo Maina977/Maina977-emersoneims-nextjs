@@ -4,12 +4,13 @@
  * Building Suite Pro Stage 2: tools for scanned or photographed sheets (2026-12-11).
  * - Read text (OCR): tesseract.js in the browser with the self-hosted English model.
  *   The words fill the sheet register's proposals; each word shows a status label.
- * - Straighten (deskew), Trim margins (auto-crop), Fix perspective (four corners).
+ * - Straighten (deskew), Trim margins (auto-crop), Fix perspective (four corners),
+ *   Improve contrast (lighting-corrected black and white).
  * Corrections change pixel positions, so they are offered only before the sheet has
  * references or measurements. They are recorded with the sheet and re-applied on open.
  */
 import { useState } from 'react';
-import { applyOps, autoCropBox, estimateSkew, type FixOp, type Pt, type Raster } from '@/lib/qs/scanFix';
+import { applyOps, autoCropBox, estimateSkew, enhance, type FixOp, type Pt, type Raster } from '@/lib/qs/scanFix';
 import type { OcrResult } from '@/lib/qs/ocr';
 
 /** Pixel limit for in-browser correction (about a 600 dpi A1 scan is 140 MP; this keeps memory near 200 MB). */
@@ -58,7 +59,7 @@ const btn = 'rounded border border-slate-600 px-2 py-1 text-xs disabled:opacity-
 const STATUS_CLASS = { 'read clearly': 'text-emerald-300', check: 'text-amber-300', unclear: 'text-red-300' } as const;
 
 export function describeOps(ops: FixOp[]): string {
-  return ops.map((o) => (o.op === 'rotate' ? `straightened ${o.deg > 0 ? '−' : '+'}${Math.abs(o.deg)}°` : o.op === 'crop' ? 'margins trimmed' : 'perspective corrected')).join(', ');
+  return ops.map((o) => (o.op === 'rotate' ? `straightened ${o.deg > 0 ? '−' : '+'}${Math.abs(o.deg)}°` : o.op === 'crop' ? 'margins trimmed' : o.op === 'enhance' ? 'contrast improved' : 'perspective corrected')).join(', ');
 }
 
 export default function ScanTools({ url, baseUrl, ops, locked, corners, onPickCorners, onApply, onUndo, onRead }: {
@@ -102,6 +103,13 @@ export default function ScanTools({ url, baseUrl, ops, locked, corners, onPickCo
     await onApply([...ops, { op: 'crop', ...b }]);
     return `Margins trimmed to ${b.w} × ${b.h} pixels.`;
   });
+  const clean = () => run('Improving the contrast…', async () => {
+    if (ops.some((o) => o.op === 'enhance')) return 'The contrast is already improved.';
+    const r = enhance(applyOps(await urlToRaster(baseUrl), ops));
+    let ink = 0; for (let i = 0; i < r.data.length; i += 4) if (r.data[i] === 0) ink++;
+    await onApply([...ops, { op: 'enhance' }]);
+    return `Contrast improved: shadows evened out and the sheet turned to black and white (${((100 * ink) / (r.width * r.height)).toFixed(1)} % ink). If fine lines have broken up, use Undo corrections.`;
+  });
   const read = () => run('Reading the text…', async () => {
     const { ocrImage } = await import('@/lib/qs/ocr');
     const r = await ocrImage(await urlToPng(url), { onProgress: (f, stage) => setBusy(`Reading the text: ${stage} ${Math.round(f * 100)} %`) });
@@ -116,6 +124,7 @@ export default function ScanTools({ url, baseUrl, ops, locked, corners, onPickCo
         <button type="button" className={btn} disabled={!!busy} onClick={read}>Read text (OCR)</button>
         <button type="button" className={btn} disabled={!!busy || locked} onClick={straighten}>Straighten</button>
         <button type="button" className={btn} disabled={!!busy || locked} onClick={trim}>Trim margins</button>
+        <button type="button" className={btn} disabled={!!busy || locked} onClick={clean}>Improve contrast</button>
         <button type="button" className={btn} disabled={!!busy || locked} onClick={() => onPickCorners(corners === null)}>{corners === null ? 'Fix perspective' : 'Cancel corners'}</button>
         {ops.length > 0 && <button type="button" className={btn} disabled={!!busy || locked} onClick={() => { onUndo(); setMsg('Back to the sheet as opened.'); }}>Undo corrections</button>}
       </div>

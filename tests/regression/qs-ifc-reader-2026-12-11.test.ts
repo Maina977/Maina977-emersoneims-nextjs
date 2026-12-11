@@ -76,6 +76,22 @@ describe('IFC reader', () => {
     expect(slab.material).toBe('Concrete C25/30');
     expect(slab.totals.find((x) => x.name === 'NetVolume')!.value).toBe(6);
   });
+  it('sizes of single elements are never added (real-model finding 2026-12-11: three 0.2 m walls showed "Width 0.6 m")', () => {
+    const E = (id: number, cls: string, q: Array<[string, number, 'm' | 'm²']>) => ({ id, ifcClass: cls, name: '', tag: '', storey: 'S', material: 'M', quantities: q.map(([name, value, unit]) => ({ set: 'Qto', name, kind: (unit === 'm' ? 'length' : 'area') as 'length' | 'area', value, unit })) });
+    const rows = groupIfc([
+      E(1, 'IfcWall', [['Length', 5, 'm'], ['Width', 0.2, 'm'], ['Height', 3, 'm']]),
+      E(2, 'IfcWall', [['Length', 3, 'm'], ['Width', 0.2, 'm'], ['Height', 2.7, 'm']]),
+      E(3, 'IfcSlab', [['Length', 6, 'm'], ['Width', 4, 'm'], ['NetArea', 24, 'm²']]),
+      E(4, 'IfcSlab', [['Length', 5, 'm'], ['Width', 4, 'm'], ['NetArea', 20, 'm²']]),
+    ]);
+    const w = rows.find((r) => r.ifcClass === 'IfcWall')!.totals, sl = rows.find((r) => r.ifcClass === 'IfcSlab')!.totals;
+    const g = (ts: typeof w, n: string) => ts.find((x) => x.name === n)!;
+    expect(g(w, 'Length')).toMatchObject({ mode: 'sum', value: 8 }); // wall runs add: 5 + 3
+    expect(g(w, 'Width')).toMatchObject({ mode: 'each', value: 0.2, min: 0.2, max: 0.2 }); // each 0.2 m, not 0.4
+    expect(g(w, 'Height')).toMatchObject({ mode: 'each', min: 2.7, max: 3 });
+    expect(g(sl, 'Length')).toMatchObject({ mode: 'each', min: 5, max: 6 }); // a slab's length is a size
+    expect(g(sl, 'NetArea')).toMatchObject({ mode: 'sum', value: 44 });
+  });
   it('converts feet through a conversion-based unit: 10 ft = 3.048 m', () => {
     const ft = IFC
       .replace('#21=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);', "#21=IFCCONVERSIONBASEDUNIT(#24,.LENGTHUNIT.,'FOOT',#25);\n#24=IFCDIMENSIONALEXPONENTS(1,0,0,0,0,0,0);\n#25=IFCMEASUREWITHUNIT(IFCLENGTHMEASURE(0.3048),#26);\n#26=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);")

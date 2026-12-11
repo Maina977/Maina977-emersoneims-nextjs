@@ -4,7 +4,7 @@
  * the name BEDROOM 1 inside the closed inner outline (12.00 m²), and two sockets as named blocks.
  * jsdom has no 2D canvas, so a no-op context is stubbed for the DXF preview image.
  */
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import { createElement } from 'react';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import axe from 'axe-core';
@@ -80,6 +80,66 @@ describe('recognised elements in the workbench', { timeout: 30_000 }, () => {
     expect(within(walls).getAllByRole('button', { name: 'Confirm' })).toHaveLength(3);
     fireEvent.click(within(walls).getAllByRole('button', { name: 'Confirm' })[0]);
     await waitFor(() => expect(screen.getByText('External wall W1 (recognised)')).toBeInTheDocument());
+  });
+  it('O: opening a drawing, finding and confirming elements makes no network request', async () => {
+    const f = vi.fn(), x = vi.spyOn(XMLHttpRequest.prototype, 'open'), b = vi.fn();
+    vi.stubGlobal('fetch', f);
+    Object.defineProperty(navigator, 'sendBeacon', { value: b, configurable: true });
+    try {
+      await openRoom();
+      fireEvent.click(within(screen.getByRole('region', { name: 'Walls list' })).getAllByRole('button', { name: 'Confirm' })[0]);
+      await waitFor(() => expect(screen.getByText('4.200 m')).toBeInTheDocument());
+      expect(f).not.toHaveBeenCalled(); expect(x).not.toHaveBeenCalled(); expect(b).not.toHaveBeenCalled();
+    } finally { vi.unstubAllGlobals(); x.mockRestore(); }
+  });
+  it('M: full customer journey: drawing → elements → bill with VAT → export → save → reopen gives the same total', async () => {
+    const blobs: Blob[] = [];
+    const origCreate = URL.createObjectURL, origRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = ((b: Blob) => { blobs.push(b); return `blob:TEST-${blobs.length}`; }) as typeof URL.createObjectURL;
+    URL.revokeObjectURL = () => undefined;
+    try {
+      const view = await openRoom();
+      fireEvent.click(within(screen.getByRole('region', { name: 'Walls list' })).getAllByRole('button', { name: 'Confirm' })[0]);
+      await waitFor(() => expect(screen.getByText('4.200 m')).toBeInTheDocument());
+      fireEvent.click(within(screen.getByRole('region', { name: 'Rooms list' })).getByRole('button', { name: 'Confirm' }));
+      await waitFor(() => expect(screen.getByText('12.000 m²')).toBeInTheDocument());
+      // Two bill items: the wall (4.2 m × KES 1,500) and the room floor (12 m² × KES 2,000), each with a dated, sourced rate.
+      fireEvent.click(screen.getByRole('button', { name: 'Add item' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Add item' }));
+      const room = [...(screen.getByLabelText('Item 2 measurement') as HTMLSelectElement).options].find((o) => /BEDROOM 1/.test(o.text))!;
+      fireEvent.change(screen.getByLabelText('Item 2 measurement'), { target: { value: room.value } });
+      for (const [i, rate] of [[1, '1500'], [2, '2000']] as const) {
+        fireEvent.change(screen.getByLabelText(`Item ${i} description`), { target: { value: i === 1 ? 'TEST walling' : 'TEST floor finish' } });
+        fireEvent.change(screen.getByLabelText(`Item ${i} rate (KES)`), { target: { value: rate } });
+        fireEvent.change(screen.getByLabelText(`Item ${i} rate from`), { target: { value: 'rate-library' } });
+        fireEvent.change(screen.getByLabelText(`Item ${i} rate source`), { target: { value: 'TEST rate library' } });
+        fireEvent.change(screen.getByLabelText(`Item ${i} rate date`), { target: { value: '2026-11-01' } });
+        fireEvent.change(screen.getByLabelText(`Item ${i} rate location`), { target: { value: 'TEST town' } });
+      }
+      for (const [l, v] of [['Preliminaries %', '0'], ['Contingency %', '0'], ['Bill-level overheads & profit %', '0'], ['VAT %', '16'], ['VAT rate effective from', '2026-01-01']]) fireEvent.change(screen.getByLabelText(l), { target: { value: v } });
+      // Hand check: 4.2 × 1,500 = 6,300; 12 × 2,000 = 24,000; measured works 30,300; VAT 16 % = 4,848; total 35,148.
+      const totals = () => screen.getByText('TOTAL').closest('table')!.textContent!.replace(/\s+/g, ' ');
+      await waitFor(() => expect(totals()).toMatch(/Measured works ?KES 30,300\.00/));
+      expect(totals()).toMatch(/VAT ?KES 4,848\.00/);
+      expect(totals()).toMatch(/TOTAL ?KES 35,148\.00/);
+      // Export Excel (a file is produced in the browser).
+      const before = blobs.length;
+      fireEvent.click(screen.getByRole('button', { name: 'Export Excel (with formulas)' }));
+      await waitFor(() => expect(blobs.length).toBe(before + 1), { timeout: 10_000 });
+      expect(blobs[blobs.length - 1].size).toBeGreaterThan(1000);
+      // Save the project, then reopen it in a fresh workbench.
+      fireEvent.click(screen.getByRole('button', { name: 'Save project (.json)' }));
+      await waitFor(() => expect(screen.getByText(/Project saved, with the drawing inside the file\./)).toBeInTheDocument());
+      const saved = blobs[blobs.length - 1];
+      const text = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsText(saved); });
+      expect(JSON.parse(text).format).toBe('building-suite-pro/qs-takeoff-project');
+      view.unmount(); localStorage.clear();
+      render(createElement(TakeoffWorkbench));
+      fireEvent.change(screen.getByLabelText('Open project (.json)'), { target: { files: [new File([text], 'TEST-room-rev-A-takeoff-project.json', { type: 'application/json' })] } });
+      await waitFor(() => expect(screen.getByText(/Every quantity was recomputed/)).toBeInTheDocument(), { timeout: 10_000 });
+      await waitFor(() => expect(totals()).toMatch(/TOTAL ?KES 35,148\.00/));
+      expect(screen.getByText('Wall 200 mm (recognised)')).toBeInTheDocument();
+    } finally { URL.createObjectURL = origCreate; URL.revokeObjectURL = origRevoke; }
   });
   it('the elements panel passes the workbench accessibility rules (axe)', async () => {
     await openRoom();

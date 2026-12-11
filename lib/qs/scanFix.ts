@@ -9,6 +9,10 @@
  * - autoCropBox / crop: trims the white border around the drawing.
  * - perspective: maps four picked corners of the sheet to a rectangle
  *   (planar homography, bilinear sampling).
+ * - enhance: evens out uneven lighting (each pixel divided by its local
+ *   background, from smoothed block means), then Otsu's threshold
+ *   (N. Otsu, IEEE Trans. SMC-9, 1979) gives clean black lines on white.
+ *   Pixel positions do not move.
  *
  * A correction changes pixel coordinates, so it is applied BEFORE calibration.
  * The workbench refuses to correct a sheet that already has references or
@@ -16,11 +20,11 @@
  * ("…~fix:r=-2.5;c=10,10,900,600"), so a saved project re-creates exactly the
  * same image on open.
  */
-export const SCAN_FIX_VERSION = 'qs-scan-fix 1.0.0 (2026-12-11)';
+export const SCAN_FIX_VERSION = 'qs-scan-fix 1.1.0 (2026-12-11)';
 
 export interface Raster { width: number; height: number; data: Uint8ClampedArray }
 export type Pt = { x: number; y: number };
-export type FixOp = { op: 'rotate'; deg: number } | { op: 'crop'; x: number; y: number; w: number; h: number } | { op: 'perspective'; corners: [Pt, Pt, Pt, Pt] };
+export type FixOp = { op: 'rotate'; deg: number } | { op: 'crop'; x: number; y: number; w: number; h: number } | { op: 'perspective'; corners: [Pt, Pt, Pt, Pt] } | { op: 'enhance' };
 
 const luma = (d: Uint8ClampedArray, i: number) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
 
@@ -128,22 +132,70 @@ export function perspective(img: Raster, corners: [Pt, Pt, Pt, Pt]): Raster {
   return { width: W, height: H, data: out };
 }
 
+/** Otsu's threshold on a 256-bin histogram: the t maximising the between-class variance (values <= t are ink). */
+export function otsu(hist: ArrayLike<number>): number {
+  let total = 0, sum = 0;
+  for (let i = 0; i < 256; i++) { total += hist[i]; sum += i * hist[i]; }
+  let wB = 0, sumB = 0, best = 0, bestV = -1;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t]; if (wB === 0) continue;
+    const wF = total - wB; if (wF === 0) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB, mF = (sum - sumB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+    if (v > bestV) { bestV = v; best = t; }
+  }
+  return best;
+}
+
+/** Lighting-corrected black and white. The local background is the mean grey of blocks about 1/20 of the short side,
+ *  smoothed over each 3 × 3 block neighbourhood and interpolated bilinearly (memory: one small grid, not a full-size
+ *  float image). Each pixel is divided by its background, then Otsu's threshold splits ink from paper. */
+export function enhance(img: Raster): Raster {
+  const { width: w, height: h, data } = img, n = w * h;
+  const B = Math.max(8, Math.round(Math.min(w, h) / 20));
+  const gw = Math.ceil(w / B), gh = Math.ceil(h / B);
+  const sum = new Float64Array(gw * gh), cnt = new Float64Array(gw * gh);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = Math.floor(y / B) * gw + Math.floor(x / B); sum[k] += luma(data, (y * w + x) * 4); cnt[k]++; }
+  const blk = new Float64Array(gw * gh);
+  for (let by = 0; by < gh; by++) for (let bx = 0; bx < gw; bx++) {
+    let s = 0, c = 0;
+    for (let j = Math.max(0, by - 1); j <= Math.min(gh - 1, by + 1); j++) for (let i = Math.max(0, bx - 1); i <= Math.min(gw - 1, bx + 1); i++) { s += sum[j * gw + i]; c += cnt[j * gw + i]; }
+    blk[by * gw + bx] = s / c;
+  }
+  const bg = (x: number, y: number) => {
+    // Block centres sit at (i + 0.5)·B; clamp at the edges.
+    const fx = Math.min(Math.max((x + 0.5) / B - 0.5, 0), gw - 1), fy = Math.min(Math.max((y + 0.5) / B - 0.5, 0), gh - 1);
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(x0 + 1, gw - 1), y1 = Math.min(y0 + 1, gh - 1), ax = fx - x0, ay = fy - y0;
+    return (blk[y0 * gw + x0] * (1 - ax) + blk[y0 * gw + x1] * ax) * (1 - ay) + (blk[y1 * gw + x0] * (1 - ax) + blk[y1 * gw + x1] * ax) * ay;
+  };
+  const norm = new Uint8Array(n), hist = new Float64Array(256);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, v = Math.min(255, Math.round((255 * luma(data, i * 4)) / Math.max(bg(x, y), 1)));
+    norm[i] = v; hist[v]++;
+  }
+  const t = otsu(hist);
+  const out = new Uint8ClampedArray(n * 4);
+  for (let i = 0; i < n; i++) { const v = norm[i] <= t ? 0 : 255; out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = v; out[i * 4 + 3] = 255; }
+  return { width: w, height: h, data: out };
+}
+
 export function applyOps(img: Raster, ops: FixOp[]): Raster {
-  return ops.reduce((r, o) => (o.op === 'rotate' ? rotate(r, o.deg) : o.op === 'crop' ? crop(r, o) : perspective(r, o.corners)), img);
+  return ops.reduce((r, o) => (o.op === 'rotate' ? rotate(r, o.deg) : o.op === 'crop' ? crop(r, o) : o.op === 'enhance' ? enhance(r) : perspective(r, o.corners)), img);
 }
 
 // ---------------------------------------------------------------- ops ↔ sheet id suffix
 const N = '-?\\d{1,6}(?:\\.\\d{1,3})?';
-const OP_RE = new RegExp(`^(?:r=${N}|c=${N},${N},${N},${N}|p=${N}(?:,${N}){7})$`);
+const OP_RE = new RegExp(`^(?:r=${N}|c=${N},${N},${N},${N}|p=${N}(?:,${N}){7}|e=1)$`);
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 export function encodeOps(ops: FixOp[]): string {
-  return ops.map((o) => (o.op === 'rotate' ? `r=${r3(o.deg)}` : o.op === 'crop' ? `c=${[o.x, o.y, o.w, o.h].map(r3).join(',')}` : `p=${o.corners.flatMap((p) => [r3(p.x), r3(p.y)]).join(',')}`)).join(';');
+  return ops.map((o) => (o.op === 'enhance' ? 'e=1' : o.op === 'rotate' ? `r=${r3(o.deg)}` : o.op === 'crop' ? `c=${[o.x, o.y, o.w, o.h].map(r3).join(',')}` : `p=${o.corners.flatMap((p) => [r3(p.x), r3(p.y)]).join(',')}`)).join(';');
 }
-/** Parses "r=…;c=…;p=…" strictly; throws on anything else. At most 8 operations. */
+/** Parses "r=…;c=…;p=…;e=1" strictly; throws on anything else. At most 8 operations. */
 export function decodeOps(s: string): FixOp[] {
   const parts = s.split(';');
   if (!s || parts.length > 8 || !parts.every((p) => OP_RE.test(p))) throw new Error('Not a scan-correction record');
-  return parts.map((p) => {
+  return parts.map((p): FixOp => {
+    if (p[0] === 'e') return { op: 'enhance' };
     const v = p.slice(2).split(',').map(Number);
     if (p[0] === 'r') { if (Math.abs(v[0]) > 45) throw new Error('Rotation above 45°'); return { op: 'rotate', deg: v[0] }; }
     if (p[0] === 'c') return { op: 'crop', x: v[0], y: v[1], w: v[2], h: v[3] };

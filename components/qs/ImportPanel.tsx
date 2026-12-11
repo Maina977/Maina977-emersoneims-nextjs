@@ -75,7 +75,7 @@ export default function ImportPanel({ existingCodes, onAdd, initialFile }: { exi
   const addIfc = () => {
     if (!ifc || !file) return;
     const sel: Array<{ r: IfcGroupRow; t: IfcGroupRow['totals'][number] }> = [];
-    for (const r of ifc.rows) r.totals.forEach((t, k) => { if (picked[ifcKey(r, k)]) sel.push({ r, t }); });
+    for (const r of ifc.rows) r.totals.forEach((t, k) => { if (picked[ifcKey(r, k)] && t.mode === 'sum') sel.push({ r, t }); });
     if (!sel.length) { setErr('Tick at least one quantity to add'); return; }
     if (!section.trim()) { setErr('Enter the bill section for the imported items'); return; }
     const codes = nextCodes(sel.length, 'M');
@@ -127,17 +127,17 @@ export default function ImportPanel({ existingCodes, onAdd, initialFile }: { exi
               <tbody>
                 {ifc.rows.flatMap((r) => (r.totals.length ? r.totals : [null]).map((t, k) => (
                   <tr key={`${ifcKey(r, k)}`} className="border-t border-slate-800">
-                    <td>{t && <input type="checkbox" aria-label={`Add ${r.ifcClass} ${t.name}`} checked={!!picked[ifcKey(r, k)]} onChange={(e) => setPicked({ ...picked, [ifcKey(r, k)]: e.target.checked })} />}</td>
+                    <td>{t && t.mode === 'sum' && <input type="checkbox" aria-label={`Add ${r.ifcClass} ${t.name}`} checked={!!picked[ifcKey(r, k)]} onChange={(e) => setPicked({ ...picked, [ifcKey(r, k)]: e.target.checked })} />}</td>
                     <td>{r.ifcClass}</td><td>{r.storey || '—'}</td><td>{r.material || '—'}</td>
                     <td>{t ? `${t.elements} of ${r.count}` : r.count}</td>
                     <td>{t ? `${t.set}.${t.name}` : <span className="text-amber-300">no exported quantities</span>}</td>
-                    <td className="text-right">{t ? `${fmt(t.value)} ${t.unit}` : ''}</td>
+                    <td className="text-right">{!t ? '' : t.mode === 'sum' ? `${fmt(t.value)} ${t.unit}` : <span className="text-slate-400" title="A size of each element: not added up, not billable">{t.min === t.max ? `each ${fmt(t.min)} ${t.unit}` : `${fmt(t.min)}–${fmt(t.max)} ${t.unit}`}</span>}</td>
                   </tr>
                 )))}
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-slate-400">A total covers only the elements that carry that quantity (shown as “n of m”). Quantities are those the authoring program exported; check a sample against the drawings.</p>
+          <p className="text-xs text-slate-400">A total covers only the elements that carry that quantity (shown as “n of m”). Sizes of single elements (width, depth, height, cross-section, perimeter) are shown as “each” or a range and are never added up. Quantities are those the authoring program exported; check a sample against the drawings.</p>
           <button type="button" onClick={addIfc} className="rounded bg-amber-600 px-3 py-1 text-xs text-white">Add ticked quantities to the bill</button>
         </div>
       )}

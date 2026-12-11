@@ -33,7 +33,7 @@ const FAQS: GuideFaq[] = [
   },
   {
     q: 'Can it read quantities from a scanned drawing?',
-    a: 'It measures on scanned PDFs and images as well as vector PDFs, once you calibrate the sheet. A crooked or photographed scan can be straightened, trimmed or corrected for perspective first. Read text proposes the title block fields (drawing number, scale, revision) for you to check; it never reads dimensions or quantities, which always come from points you measure.',
+    a: 'It measures on scanned PDFs and images as well as vector PDFs, once you calibrate the sheet. A crooked or photographed scan can be straightened, trimmed, corrected for perspective or cleaned up (uneven lighting evened out, then black and white) first. Read text proposes the title block fields (drawing number, scale, revision) for you to check; it never reads dimensions or quantities, which always come from points you measure.',
   },
   {
     q: 'Which measurement rules does it follow?',
@@ -101,6 +101,7 @@ export default function TakeoffGuide() {
             'Reinforcement is not derived from the concrete volume: it is scheduled from the bar marks on the structural drawings, because it depends on the structural design.',
             'Element recognition only proposes. It finds walls drawn as two parallel lines or as filled bands (on scans, only horizontal and vertical ones), room areas only where a closed outline surrounds the room name (as in many DXF files), and counts only what is marked or drawn as a named block. Anything it misses, you measure by hand.',
             'Read text proposes title block fields only. It is never used as a measurement, and every proposal is checked and confirmed by you.',
+            'Everything runs in your browser, so very large files are refused rather than risk crashing the tab: drawings over 200 MB, TIFF scans over 120 million pixels, and scan corrections on sheets over 50 megapixels. A DXF is read up to its first 400,000 line segments, with a warning. Drawings over 15 MB are saved in the project by their fingerprint, not embedded, so keep the drawing file.',
           ]}
         />
         <p className="mt-6 text-sm text-gray-300">

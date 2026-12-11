@@ -43,6 +43,9 @@ export interface RecogniseInput {
   inserts?: Array<{ name: string; at: Pt; layer?: string }>;
   /** Thick filled strokes from a scan: centreline and thickness in sheet units. */
   bands?: Array<{ a: Pt; b: Pt; thickness: number }>;
+  /** True when the line work was traced from a scan: every wall is then "check", never "clear match"
+   *  (on a real 1968 scan, the two stringers of entrance steps were otherwise proposed as a clear wall). */
+  traced?: boolean;
   metresPerUnit: number;
 }
 export interface RecogniseOptions {
@@ -279,6 +282,7 @@ export function recognise(input: RecogniseInput, opts: Partial<RecogniseOptions>
     if (tM < 0.09 || tM > 0.3) reasons.push(`thickness ${Math.round(tM * 1000)} mm is outside the usual 90–300 mm`);
     if ((w.skew * 180) / Math.PI > 0.3) reasons.push('its two faces are not quite parallel');
     if (w.band) reasons.push('traced from a filled band on a scan');
+    else if (input.traced) reasons.push('traced from a scan: check it is a wall and not, say, stair strings or a fitting');
     const status: RecognitionStatus = reasons.length ? 'check' : 'clear match';
     out.push({
       id, kind: 'wall', label: `Wall ${Math.round(tM * 1000)} mm`, status, line: [a, b], thicknessM: tM, lengthM,
