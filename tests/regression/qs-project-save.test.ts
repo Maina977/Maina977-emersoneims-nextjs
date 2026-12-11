@@ -8,7 +8,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import { calibrate, quantify, type Measurement } from '@/lib/qs/takeoff';
 import { DRAFT_NOTICE } from '@/lib/qs/boq';
-import { calculateTrade, emptyForm, tradeBoqItems, type MasonryForm } from '@/lib/qs/tradeForms';
+import { calculateTrade, emptyForm, emptyBarRow, tradeBoqItems, type MasonryForm, type RebarForm } from '@/lib/qs/tradeForms';
 import { sha256Hex } from '@/lib/qs/pdfSheet';
 import {
   buildProject, parseProject, restoreProject, draftBoq, checkDrawingHash, extractEmbeddedDrawing, bytesToBase64,
@@ -63,6 +63,26 @@ function refusal(text: string): ProjectError {
 }
 
 describe('project file round trip', () => {
+  it('a file saved before the mortar group existed (2026-12-11) still opens, with mortar switched off', () => {
+    const old = edit((o) => { for (const it of o.items) if (it.trade) delete it.trade.form.mortar; });
+    expect(old).not.toContain('"mortar"');
+    const r = restoreProject(parseProject(old));
+    const f = r.items.find((x) => x.trade)!.trade!.form as MasonryForm;
+    expect(f.mortar?.enabled).toBe(false);
+  });
+  it('a reinforcement trade (bar rows with size and shape choices) saves and reloads with the same kg (2026-12-11)', () => {
+    const s = fixture();
+    const form = { ...(emptyForm('rebar') as RebarForm), code: 'R', description: 'TEST links', bars: [{ ...emptyBarRow(), mark: '01', size: '8', shape: 'link' as const, a: { value: '400', source: 'TEST S-1' }, b: { value: '250', source: 'TEST S-1' }, c: { value: '75', source: 'TEST S-1' }, members: { value: '10', source: 'TEST S-1' }, perMember: { value: '20', source: 'TEST S-1' } }] };
+    const [b] = tradeBoqItems(calculateTrade(form, new Map()), 'TEST Reinforcement', s.items.map((i) => i.code));
+    s.items.push({ code: b.code, section: b.section, description: b.description, measurementId: '', factor: '', rate: '150', rateKind: 'rate-library', source: 'TEST rate library', date: '2026-11-01', location: 'TEST town', trade: { name: b.trade, unit: b.unit, scheduled: b.scheduledQuantity!, lineCode: b.code, form } });
+    const r = restoreProject(parseProject(JSON.stringify(saved(s))));
+    const back = r.items.find((x) => x.code === 'R.1')!;
+    expect(back.trade!.unit).toBe('kg');
+    expect(back.trade!.scheduled.value).toBe(114.11);
+    const bad = JSON.parse(JSON.stringify(saved(s)));
+    bad.items.find((x: { code: string }) => x.code === 'R.1').trade.form.bars[0].size = '9';
+    expect(() => restoreProject(parseProject(JSON.stringify(bad)))).toThrow(ProjectError);
+  });
   it('measurements, trades and BOQ come back with identical recomputed quantities and totals', () => {
     const s = fixture();
     const file = saved(s);

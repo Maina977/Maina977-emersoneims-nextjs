@@ -20,11 +20,13 @@ import {
 import type { BoqItem } from './boq';
 import { electrical, plumbing, FIXTURE_LABELS, POINT_LABELS, SERVICE_LABELS, type FixtureKind, type PipeService, type PointKind } from './mep';
 import { measuredWorks, WORKS_CATALOGUES, type WorksTrade } from './works';
+import { rebarSchedule, BAR_SIZES, SHAPE_LABELS, SHAPE_DIMS, type BarRow, type BarShape, type BarSize } from './rebar';
+import { mortar, screed, tiling, lintels, type MixInput } from './materials';
 
 export interface ParamForm { value: string; source: string }
 export interface OpeningForm { mark: string; type: Opening['type']; width: ParamForm; height: ParamForm; count: string }
 
-export type TradeKind = 'masonry' | 'plaster' | 'roofing' | 'rooms' | 'strip' | 'openings' | 'electrical' | 'plumbing' | WorksTrade;
+export type TradeKind = 'masonry' | 'plaster' | 'roofing' | 'rooms' | 'strip' | 'openings' | 'electrical' | 'plumbing' | 'rebar' | 'screed' | 'tiling' | 'lintels' | WorksTrade;
 export const TRADE_LABELS: Record<TradeKind, string> = {
   masonry: 'Masonry walling',
   plaster: 'Plaster / render',
@@ -41,6 +43,10 @@ export const TRADE_LABELS: Record<TradeKind, string> = {
   concrete: 'Concrete (slabs, beams, columns, walls)',
   formwork: 'Formwork (contact areas)',
   earthworks: 'Earthworks (strip, excavation, fill, disposal)',
+  rebar: 'Reinforcement (bar schedule, kg)',
+  screed: 'Floor screed',
+  tiling: 'Tiling (tiles, adhesive, grout)',
+  lintels: 'Lintels',
 };
 
 // ---- MEP rows (lib/qs/mep). Measurement ids are take-off ids; '' = none chosen.
@@ -60,7 +66,28 @@ export interface MasonryForm {
   wallLengthId: string; height: ParamForm; thickness: ParamForm; minDeducted: ParamForm;
   openings: OpeningForm[];
   block: { enabled: boolean; length: ParamForm; height: ParamForm; joint: ParamForm; wastage: ParamForm };
+  /** Mortar and its materials; needs the block group (added 2026-12-11; older saved files get it switched off). */
+  mortar?: { enabled: boolean } & MortarMixForm;
 }
+/** Mix materials (lib/qs/materials): sand parts per part cement, dry-volume factor, cement bulk density, bag mass, wastage. */
+export interface MortarMixForm { sand: ParamForm; dryFactor: ParamForm; cementDensity: ParamForm; bag: ParamForm; wastage: ParamForm }
+export interface ConcreteMixForm extends MortarMixForm { aggregate: ParamForm }
+export const emptyMortarMix = (): MortarMixForm => ({ sand: P(), dryFactor: P(), cementDensity: P(), bag: P(), wastage: P() });
+export const emptyConcreteMix = (): ConcreteMixForm => ({ ...emptyMortarMix(), aggregate: P() });
+/** Bar schedule row (lib/qs/rebar): dimensions in mm; size and shape '' until chosen. */
+export interface BarRowForm { mark: string; member: string; size: string; shape: BarShape | ''; a: ParamForm; b: ParamForm; c: ParamForm; members: ParamForm; perMember: ParamForm; radius: ParamForm }
+export const emptyBarRow = (): BarRowForm => ({ mark: '', member: '', size: '', shape: '', a: P(), b: P(), c: P(), members: P(), perMember: P(), radius: P() });
+export interface RebarForm { trade: 'rebar'; code: string; description: string; bars: BarRowForm[]; lap: { enabled: boolean; stock: ParamForm; lapDiameters: ParamForm }; wastage: ParamForm }
+export interface ScreedForm { trade: 'screed'; code: string; description: string; areaId: string; thickness: ParamForm; mix: { enabled: boolean } & MortarMixForm }
+export interface TilingForm {
+  trade: 'tiling'; code: string; description: string; areaId: string;
+  length: ParamForm; width: ParamForm; joint: ParamForm; thickness: ParamForm; wastage: ParamForm;
+  adhesive: { enabled: boolean; coverage: ParamForm; bag: ParamForm };
+  grout: { enabled: boolean; density: ParamForm };
+}
+export interface SpanRowForm { mark: string; span: ParamForm; count: string }
+export const emptySpanRow = (): SpanRowForm => ({ mark: '', span: P(), count: '' });
+export interface LintelsForm { trade: 'lintels'; code: string; description: string; spans: SpanRowForm[]; bearing: ParamForm; width: ParamForm; depth: ParamForm; concrete: { enabled: boolean } & ConcreteMixForm }
 export interface PlasterForm {
   trade: 'plaster'; code: string; description: string;
   wallLengthId: string; height: ParamForm; faces: '' | '1' | '2'; minDeducted: ParamForm;
@@ -86,7 +113,7 @@ export interface PlumbingForm { trade: 'plumbing'; code: string; description: st
 export interface WorksRowForm { item: string; spec: string; measurementId: string; d1: ParamForm; d2: ParamForm; d3: ParamForm }
 export const emptyWorksRow = (): WorksRowForm => ({ item: '', spec: '', measurementId: '', d1: P(), d2: P(), d3: P() });
 export interface WorksForm { trade: WorksTrade; code: string; description: string; works: WorksRowForm[]; /** Voids not deducted up to (each, m²), with the rule as source. */ voidRule: ParamForm }
-export type TradeForm = MasonryForm | PlasterForm | RoofingForm | RoomsForm | StripForm | OpeningsForm | ElectricalForm | PlumbingForm | WorksForm;
+export type TradeForm = MasonryForm | PlasterForm | RoofingForm | RoomsForm | StripForm | OpeningsForm | ElectricalForm | PlumbingForm | RebarForm | ScreedForm | TilingForm | LintelsForm | WorksForm;
 
 function P(): ParamForm { return { value: '', source: '' }; }
 export const emptyOpening = (): OpeningForm => ({ mark: '', type: 'door', width: P(), height: P(), count: '' });
@@ -99,6 +126,7 @@ export const emptyRoom = (): RoomForm => ({ name: '', areaId: '', perimeterId: '
 export const FORM_LIST_ELEMENTS: Record<string, () => object> = {
   openings: emptyOpening, rooms: emptyRoom, doorWidths: P,
   points: emptyPointRow, runs: emptyCircuitRun, enumerated: emptyEnumeratedRow, fixtures: emptyFixtureRow, pipes: emptyPipeRun, works: emptyWorksRow,
+  bars: emptyBarRow, spans: emptySpanRow,
 };
 export const FORM_LIST_CHOICES: Record<string, Record<string, readonly string[]>> = {
   openings: { type: ['door', 'window', 'other'] },
@@ -106,12 +134,13 @@ export const FORM_LIST_CHOICES: Record<string, Record<string, readonly string[]>
   fixtures: { kind: ['', ...Object.keys(FIXTURE_LABELS)] },
   pipes: { service: ['', ...Object.keys(SERVICE_LABELS)] },
   works: { item: ['', ...new Set(Object.values(WORKS_CATALOGUES).flatMap((c) => Object.keys(c.items)))] },
+  bars: { size: ['', ...BAR_SIZES.map(String)], shape: ['', ...Object.keys(SHAPE_LABELS)] },
 };
 
 /** A blank form for a trade: every value and source empty, every option off. */
 export function emptyForm(trade: TradeKind): TradeForm {
   switch (trade) {
-    case 'masonry': return { trade, code: '', description: '', wallLengthId: '', height: P(), thickness: P(), minDeducted: P(), openings: [], block: { enabled: false, length: P(), height: P(), joint: P(), wastage: P() } };
+    case 'masonry': return { trade, code: '', description: '', wallLengthId: '', height: P(), thickness: P(), minDeducted: P(), openings: [], block: { enabled: false, length: P(), height: P(), joint: P(), wastage: P() }, mortar: { enabled: false, ...emptyMortarMix() } };
     case 'plaster': return { trade, code: '', description: '', wallLengthId: '', height: P(), faces: '', minDeducted: P(), openings: [], reveal: { enabled: false, depth: P() } };
     case 'roofing': return { trade, code: '', description: '', planAreaId: '', pitch: P(), ridgeId: '', sheet: { enabled: false, coverWidth: P(), length: P(), endLap: P(), wastage: P() } };
     case 'rooms': return { trade, code: '', rooms: [emptyRoom()], skirting: false, ceiling: false };
@@ -119,6 +148,10 @@ export function emptyForm(trade: TradeKind): TradeForm {
     case 'openings': return { trade, code: '', openings: [emptyOpening()] };
     case 'electrical': return { trade, code: '', description: '', points: [], runs: [], enumerated: [] };
     case 'plumbing': return { trade, code: '', description: '', fixtures: [], pipes: [] };
+    case 'rebar': return { trade, code: '', description: '', bars: [emptyBarRow()], lap: { enabled: false, stock: P(), lapDiameters: P() }, wastage: P() };
+    case 'screed': return { trade, code: '', description: '', areaId: '', thickness: P(), mix: { enabled: false, ...emptyMortarMix() } };
+    case 'tiling': return { trade, code: '', description: '', areaId: '', length: P(), width: P(), joint: P(), thickness: P(), wastage: P(), adhesive: { enabled: false, coverage: P(), bag: P() }, grout: { enabled: false, density: P() } };
+    case 'lintels': return { trade, code: '', description: '', spans: [emptySpanRow()], bearing: P(), width: P(), depth: P(), concrete: { enabled: false, ...emptyConcreteMix() } };
     default: return { trade, code: '', description: '', works: [], voidRule: P() };
   }
 }
@@ -126,7 +159,7 @@ export function emptyForm(trade: TradeKind): TradeForm {
 /** Which take-off measurement kind each measurement slot accepts. */
 export const SLOT_KIND = {
   wallLength: 'linear', planArea: 'area', ridge: 'linear', roomArea: 'area', roomPerimeter: 'linear', trenchLength: 'linear',
-  pointCount: 'count', runLength: 'linear', fixtureCount: 'count',
+  pointCount: 'count', runLength: 'linear', fixtureCount: 'count', screedArea: 'area', tiledArea: 'area',
 } as const satisfies Record<string, MeasureKind>;
 
 /** Measurements of one kind, for a picker. */
@@ -188,7 +221,57 @@ export function calculateTrade(f: TradeForm, quantities: Map<string, Quantity>):
       const block = f.block.enabled
         ? { lengthM: param('Block length', f.block.length), heightM: param('Block height', f.block.height), jointM: param('Joint', f.block.joint), wastagePct: wastage('Block wastage', f.block.wastage) }
         : undefined;
-      return masonry({ code, description, wallLength, heightM: param('Wall height', f.height), thicknessM: param('Wall thickness', f.thickness), openings: openings(f.openings), minDeductedOpeningM2: param('Openings not deducted up to', f.minDeducted), block });
+      const lines = masonry({ code, description, wallLength, heightM: param('Wall height', f.height), thicknessM: param('Wall thickness', f.thickness), openings: openings(f.openings), minDeductedOpeningM2: param('Openings not deducted up to', f.minDeducted), block });
+      if (!f.mortar?.enabled) return lines;
+      if (!block) throw new TradeError('Mortar: switch on the block group (block size and joint set the mortar volume)');
+      const net = lines[0];
+      return [...lines, ...mortar({ code, description, netWallM2: net.quantity, wallSource: `masonry line ${net.code}`, thicknessM: param('Wall thickness', f.thickness), block: { lengthM: block.lengthM, heightM: block.heightM, jointM: block.jointM }, mix: mix('Mortar', f.mortar) })];
+    }
+    case 'rebar': {
+      const description = text('Description', f.description);
+      const rows: BarRow[] = f.bars.map((b, i) => {
+        const tag = `Bar row ${i + 1}`;
+        const size = Number(b.size);
+        if (!(BAR_SIZES as readonly number[]).includes(size)) throw new TradeError(`${tag}: choose a bar size`);
+        if (!b.shape) throw new TradeError(`${tag}: choose a shape`);
+        const dims = SHAPE_DIMS[b.shape];
+        const pick3 = (k: 'A' | 'B' | 'C', p: ParamForm) => (dims.includes(k) ? param(`${tag} ${k}`, p) : undefined);
+        return {
+          mark: b.mark.trim(), member: b.member.trim(), size: size as BarSize, shape: b.shape,
+          A: pick3('A', b.a), B: pick3('B', b.b), C: pick3('C', b.c),
+          members: param(`${tag} number of members`, b.members), perMember: param(`${tag} bars per member`, b.perMember),
+          radius: optional(`${tag} bend radius`, b.radius),
+        };
+      });
+      return rebarSchedule({
+        code, description, rows,
+        lap: f.lap.enabled ? { stockM: param('Stock bar length', f.lap.stock), lapDiameters: param('Lap length', f.lap.lapDiameters) } : undefined,
+        wastagePct: optional('Wastage', f.wastage),
+      }).lines;
+    }
+    case 'screed': {
+      const description = text('Description', f.description);
+      const area = pickKind('Screed area', f.areaId, quantities, SLOT_KIND.screedArea);
+      return screed({ code, description, area, thicknessM: param('Screed thickness', f.thickness), mix: f.mix.enabled ? mix('Screed', f.mix) : undefined });
+    }
+    case 'tiling': {
+      const description = text('Description', f.description);
+      const area = pickKind('Tiled area', f.areaId, quantities, SLOT_KIND.tiledArea);
+      return tiling({
+        code, description, area,
+        tile: { lengthM: param('Tile length', f.length), widthM: param('Tile width', f.width), jointM: param('Joint width', f.joint), thicknessM: param('Tile thickness', f.thickness), wastagePct: optional('Tile wastage', f.wastage) },
+        adhesive: f.adhesive.enabled ? { kgPerM2: param('Adhesive coverage', f.adhesive.coverage), bagKg: param('Adhesive bag mass', f.adhesive.bag) } : undefined,
+        grout: f.grout.enabled ? { kgPerM3: param('Grout density', f.grout.density) } : undefined,
+      });
+    }
+    case 'lintels': {
+      const description = text('Description', f.description);
+      return lintels({
+        code, description,
+        rows: f.spans.map((s, i) => { const mark = text(`Lintel ${i + 1}: mark`, s.mark); return { mark, clearSpanM: param(`${mark} clear span`, s.span), count: num(`${mark} count`, s.count) }; }),
+        bearingM: param('Bearing each end', f.bearing), widthM: param('Lintel width', f.width), depthM: param('Lintel depth', f.depth),
+        mix: f.concrete.enabled ? { ...mix('Lintel concrete', f.concrete), aggregateParts: param('Lintel concrete: aggregate parts', f.concrete.aggregate) } : undefined,
+      });
     }
     case 'plaster': {
       const description = text('Description', f.description);
@@ -274,6 +357,14 @@ export function calculateTrade(f: TradeForm, quantities: Map<string, Quantity>):
       });
     }
   }
+}
+
+function mix(label: string, f: MortarMixForm): MixInput {
+  return {
+    sandParts: param(`${label}: sand parts (1 : s)`, f.sand), dryFactor: param(`${label}: dry-volume factor`, f.dryFactor),
+    cementDensity: param(`${label}: cement bulk density`, f.cementDensity), bagKg: param(`${label}: cement bag mass`, f.bag),
+    wastagePct: optional(`${label}: wastage`, f.wastage),
+  };
 }
 
 /** An optional parameter: value and source both blank → not used; half-filled → the engine refuses it. */

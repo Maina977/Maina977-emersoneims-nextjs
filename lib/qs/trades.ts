@@ -25,7 +25,7 @@ export const TRADES_ENGINE_VERSION = 'qs-trades 1.0.0 (2026-11-20)';
 export interface Param { value: number; source: string }
 export interface TradeLine {
   code: string; trade: string; description: string;
-  unit: 'm' | 'm²' | 'm³' | 'No';
+  unit: 'm' | 'm²' | 'm³' | 'No' | 'kg' | 't';
   quantity: number;
   formula: string;
   inputs: string[];

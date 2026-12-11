@@ -20,7 +20,7 @@
  */
 import { calibrate, quantify, TakeoffError, type Calibration, type Measurement, type MeasureKind, type Pt, type Quantity } from './takeoff';
 import { buildBoq, rateFromInput, DRAFT_NOTICE, RATE_KIND_LABELS, type Adjustments, type Boq, type BoqItem, type RateKind } from './boq';
-import { calculateTrade, emptyForm, FORM_LIST_CHOICES, FORM_LIST_ELEMENTS, TRADE_LABELS, type TradeForm, type TradeKind } from './tradeForms';
+import { calculateTrade, emptyForm, FORM_LIST_CHOICES, FORM_LIST_ELEMENTS, TRADE_LABELS, type MasonryForm, type TradeForm, type TradeKind } from './tradeForms';
 import { toBoqItems, TradeError } from './trades';
 import { buildUpFromDraft, RESOURCE_LABELS, type BuildUpDraft, type PriceTier, type ResourceKind } from './rateBuildUp';
 import { sha256Hex } from './pdfSheet';
@@ -331,6 +331,8 @@ function sameShape(v: unknown, template: unknown, path: string): void {
 function tradeForm(v: unknown, path: string): TradeForm {
   if (typeof v !== 'object' || v === null) return bad(path, 'is not an object');
   const kind = oneOf((v as Obj).trade, `${path}.trade`, Object.keys(TRADE_LABELS) as TradeKind[]);
+  // Masonry forms saved before 2026-12-11 have no mortar group: add it switched off, then check strictly.
+  if (kind === 'masonry' && !Object.prototype.hasOwnProperty.call(v, 'mortar')) v = { ...(v as Obj), mortar: (emptyForm('masonry') as MasonryForm).mortar };
   sameShape(v, emptyForm(kind), path);
   if (kind === 'plaster') oneOf((v as Obj).faces, `${path}.faces`, ['', '1', '2'] as const);
   return JSON.parse(JSON.stringify(v)) as TradeForm;

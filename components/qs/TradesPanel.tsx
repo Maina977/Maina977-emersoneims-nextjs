@@ -14,9 +14,12 @@ import type { BoqItem } from '@/lib/qs/boq';
 import { TradeError, TRADES_ENGINE_VERSION, type TradeLine } from '@/lib/qs/trades';
 import {
   calculateTrade, emptyForm, emptyOpening, emptyRoom, measurementOptions, tradeBoqItems, TRADE_LABELS,
-  emptyPointRow, emptyCircuitRun, emptyEnumeratedRow, emptyFixtureRow, emptyPipeRun, emptyWorksRow,
+  emptyPointRow, emptyCircuitRun, emptyEnumeratedRow, emptyFixtureRow, emptyPipeRun, emptyWorksRow, emptyBarRow, emptySpanRow,
   type OpeningForm, type ParamForm, type TradeForm, type TradeKind, type ElectricalForm, type PlumbingForm, type WorksForm,
+  type MortarMixForm, type RebarForm, type LintelsForm, type MasonryForm,
 } from '@/lib/qs/tradeForms';
+import { BAR_SIZES, SHAPE_LABELS, SHAPE_DIMS, REBAR_ENGINE_VERSION, minRadius } from '@/lib/qs/rebar';
+import { MATERIALS_ENGINE_VERSION } from '@/lib/qs/materials';
 import { FIXTURE_LABELS, MEP_ENGINE_VERSION, MEP_NOT_MEASURED, POINT_LABELS, SERVICE_LABELS } from '@/lib/qs/mep';
 import { WORKS_CATALOGUES, WORKS_ENGINE_VERSION } from '@/lib/qs/works';
 
@@ -172,6 +175,79 @@ function PlumbingFields({ f, edit, pick }: { f: PlumbingForm; edit: (f: Plumbing
 }
 
 /** Measured-item trades (lib/qs/works): item type from the trade's catalogue, its measurement and dimensions. */
+/** Mix proportions and yields (lib/qs/materials). Every value needs its source: nothing is defaulted. */
+function MixFields<T extends MortarMixForm>({ label, m, onChange, concrete }: { label: string; m: T; onChange: (m: T) => void; concrete?: boolean }) {
+  const c = m as T & { aggregate?: ParamForm };
+  return (
+    <div className="space-y-2 pl-4">
+      <ParamField label={`${label}: sand parts (1 : s)`} unit="parts" value={m.sand} onChange={(v) => onChange({ ...m, sand: v })} />
+      {concrete && c.aggregate && <ParamField label={`${label}: aggregate parts (1 : s : a)`} unit="parts" value={c.aggregate} onChange={(v) => onChange({ ...m, aggregate: v })} />}
+      <ParamField label={`${label}: dry-volume factor`} unit="×" value={m.dryFactor} onChange={(v) => onChange({ ...m, dryFactor: v })} />
+      <ParamField label={`${label}: cement bulk density`} unit="kg/m³" value={m.cementDensity} onChange={(v) => onChange({ ...m, cementDensity: v })} />
+      <ParamField label={`${label}: cement bag`} unit="kg" value={m.bag} onChange={(v) => onChange({ ...m, bag: v })} />
+      <ParamField label={`${label}: wastage (optional)`} unit="%" value={m.wastage} onChange={(v) => onChange({ ...m, wastage: v })} />
+      <p className="text-[11px] text-slate-500">Give each value with its source (specification, textbook or supplier datasheet). Published dry-volume factors range from about 1.25 to 1.57, so the tool does not pick one for you.</p>
+    </div>
+  );
+}
+
+function RebarFields({ f, edit }: { f: RebarForm; edit: (f: RebarForm) => void }) {
+  const sizes = Object.fromEntries(BAR_SIZES.map((d) => [String(d), `${d} mm`]));
+  return (
+    <>
+      <RowList title="Bars" rows={f.bars} add={emptyBarRow} onChange={(bars) => edit({ ...f, bars })} row={(r, i, up) => {
+        const dims = r.shape ? SHAPE_DIMS[r.shape] : [];
+        return (
+          <>
+            <TextField label={`Bar ${i + 1} mark`} value={r.mark} onChange={(v) => up({ ...r, mark: v })} placeholder="e.g. 01" />
+            <TextField label={`Bar ${i + 1} member`} value={r.member} onChange={(v) => up({ ...r, member: v })} placeholder="e.g. Beam B1, bottom" />
+            <ChoiceField label={`Bar ${i + 1} size`} value={r.size} options={sizes} onChange={(v) => up({ ...r, size: v })} />
+            <ChoiceField label={`Bar ${i + 1} shape`} value={r.shape} options={SHAPE_LABELS} onChange={(v) => up({ ...r, shape: v as typeof r.shape })} />
+            {dims.includes('A') && <ParamField label={`Bar ${i + 1} A`} unit="mm" value={r.a} onChange={(v) => up({ ...r, a: v })} />}
+            {dims.includes('B') && <ParamField label={`Bar ${i + 1} B`} unit="mm" value={r.b} onChange={(v) => up({ ...r, b: v })} />}
+            {dims.includes('C') && <ParamField label={`Bar ${i + 1} ${r.shape === 'link' ? 'C (hook tail)' : 'C'}`} unit="mm" value={r.c} onChange={(v) => up({ ...r, c: v })} />}
+            <ParamField label={`Bar ${i + 1} number of members`} unit="No" value={r.members} onChange={(v) => up({ ...r, members: v })} />
+            <ParamField label={`Bar ${i + 1} bars per member`} unit="No" value={r.perMember} onChange={(v) => up({ ...r, perMember: v })} />
+            {r.shape && r.shape !== 'straight' && <ParamField label={`Bar ${i + 1} bend radius (optional${r.size ? `; minimum ${minRadius(Number(r.size))}` : ''})`} unit="mm" value={r.radius} onChange={(v) => up({ ...r, radius: v })} />}
+          </>
+        );
+      }} />
+      <label className="block text-xs"><input type="checkbox" checked={f.lap.enabled} onChange={(e) => edit({ ...f, lap: { ...f.lap, enabled: e.target.checked } })} /> Add laps where a bar is longer than the stock length</label>
+      {f.lap.enabled && (
+        <div className="space-y-2 pl-4">
+          <ParamField label="Stock bar length" unit="m" value={f.lap.stock} onChange={(v) => edit({ ...f, lap: { ...f.lap, stock: v } })} />
+          <ParamField label="Lap length" unit="× bar size" value={f.lap.lapDiameters} onChange={(v) => edit({ ...f, lap: { ...f.lap, lapDiameters: v } })} />
+        </div>
+      )}
+      <ParamField label="Wastage (optional)" unit="%" value={f.wastage} onChange={(v) => edit({ ...f, wastage: v })} />
+      <div className="rounded border border-amber-500/40 p-2 text-[11px] text-amber-200 space-y-1">
+        <p>Enter the outside dimensions from the bar schedule or detail. Cut lengths are the developed centreline (straights plus bend arcs). The fabricator’s BS 8666 schedule governs the cut list. Mass uses the BS 4449 nominal mass (7850 kg/m³); d²/162 is shown beside it for checking.</p>
+        <p>Bend radius defaults to the EN 1992-1-1 Table 8.1N minimum (mandrel 4φ up to 16 mm, 7φ above). Lap lengths are a design value: take them from the drawings or the engineer’s notes.</p>
+      </div>
+    </>
+  );
+}
+
+function LintelFields({ f, edit }: { f: LintelsForm; edit: (f: LintelsForm) => void }) {
+  return (
+    <>
+      <RowList title="Spans" rows={f.spans} add={emptySpanRow} onChange={(spans) => edit({ ...f, spans })} row={(r, i, up) => (
+        <>
+          <TextField label={`Lintel ${i + 1} mark`} value={r.mark} onChange={(v) => up({ ...r, mark: v })} placeholder="e.g. D1 / W2" />
+          <ParamField label={`Lintel ${i + 1} clear span`} unit="m" value={r.span} onChange={(v) => up({ ...r, span: v })} />
+          <TextField label={`Lintel ${i + 1} count`} value={r.count} onChange={(v) => up({ ...r, count: v })} />
+        </>
+      )} />
+      <ParamField label="Bearing each end" unit="m" value={f.bearing} onChange={(v) => edit({ ...f, bearing: v })} />
+      <ParamField label="Lintel width" unit="m" value={f.width} onChange={(v) => edit({ ...f, width: v })} />
+      <ParamField label="Lintel depth" unit="m" value={f.depth} onChange={(v) => edit({ ...f, depth: v })} />
+      <label className="block text-xs"><input type="checkbox" checked={f.concrete.enabled} onChange={(e) => edit({ ...f, concrete: { ...f.concrete, enabled: e.target.checked } })} /> Concrete materials (cement, sand, aggregate)</label>
+      {f.concrete.enabled && <MixFields label="Concrete" m={f.concrete} concrete onChange={(m) => edit({ ...f, concrete: m })} />}
+      <p className="text-[11px] text-slate-500">Lintel reinforcement goes in the Reinforcement trade (bar schedule).</p>
+    </>
+  );
+}
+
 function WorksFields({ f, edit, pick }: { f: WorksForm; edit: (f: WorksForm) => void; pick: PickProps }) {
   const cat = WORKS_CATALOGUES[f.trade];
   const options = Object.fromEntries(Object.entries(cat.items).map(([k, c]) => [k, `${c.label} (${c.unit})`]));
@@ -260,6 +336,8 @@ export default function TradesPanel({ quantities, measurements, existingCodes, o
                 <ParamField label="Block height" unit="m" value={f.block.height} onChange={(v) => edit({ ...f, block: { ...f.block, height: v } })} />
                 <ParamField label="Joint" unit="m" value={f.block.joint} onChange={(v) => edit({ ...f, block: { ...f.block, joint: v } })} />
                 <ParamField label="Wastage (optional)" unit="%" value={f.block.wastage} onChange={(v) => edit({ ...f, block: { ...f.block, wastage: v } })} />
+                <label className="block text-xs"><input type="checkbox" checked={!!f.mortar?.enabled} onChange={(e) => edit({ ...f, mortar: { ...(f.mortar ?? (emptyForm('masonry') as MasonryForm).mortar!), enabled: e.target.checked } } as TradeForm)} /> Mortar (cement and sand)</label>
+                {f.mortar?.enabled && <MixFields label="Mortar" m={f.mortar} onChange={(m) => edit({ ...f, mortar: m })} />}
               </div>
             )}
           </>
@@ -341,6 +419,35 @@ export default function TradesPanel({ quantities, measurements, existingCodes, o
             )}
           </>
         )}
+        {f.trade === 'rebar' && <RebarFields f={f} edit={edit} />}
+        {f.trade === 'screed' && (
+          <>
+            <MeasurementPick label="Screed area" kind="area" value={f.areaId} onChange={(id) => edit({ ...f, areaId: id })} {...pickProps} />
+            <ParamField label="Screed thickness" unit="m" value={f.thickness} onChange={(v) => edit({ ...f, thickness: v })} />
+            <label className="block text-xs"><input type="checkbox" checked={f.mix.enabled} onChange={(e) => edit({ ...f, mix: { ...f.mix, enabled: e.target.checked } })} /> Screed materials (cement and sand)</label>
+            {f.mix.enabled && <MixFields label="Screed" m={f.mix} onChange={(m) => edit({ ...f, mix: m })} />}
+          </>
+        )}
+        {f.trade === 'tiling' && (
+          <>
+            <MeasurementPick label="Tiled area" kind="area" value={f.areaId} onChange={(id) => edit({ ...f, areaId: id })} {...pickProps} />
+            <ParamField label="Tile length" unit="m" value={f.length} onChange={(v) => edit({ ...f, length: v })} />
+            <ParamField label="Tile width" unit="m" value={f.width} onChange={(v) => edit({ ...f, width: v })} />
+            <ParamField label="Joint width" unit="m" value={f.joint} onChange={(v) => edit({ ...f, joint: v })} />
+            <ParamField label="Tile thickness" unit="m" value={f.thickness} onChange={(v) => edit({ ...f, thickness: v })} />
+            <ParamField label="Tile wastage (optional)" unit="%" value={f.wastage} onChange={(v) => edit({ ...f, wastage: v })} />
+            <label className="block text-xs"><input type="checkbox" checked={f.adhesive.enabled} onChange={(e) => edit({ ...f, adhesive: { ...f.adhesive, enabled: e.target.checked } })} /> Adhesive (coverage from the datasheet)</label>
+            {f.adhesive.enabled && (
+              <div className="space-y-2 pl-4">
+                <ParamField label="Adhesive coverage" unit="kg/m²" value={f.adhesive.coverage} onChange={(v) => edit({ ...f, adhesive: { ...f.adhesive, coverage: v } })} />
+                <ParamField label="Adhesive bag" unit="kg" value={f.adhesive.bag} onChange={(v) => edit({ ...f, adhesive: { ...f.adhesive, bag: v } })} />
+              </div>
+            )}
+            <label className="block text-xs"><input type="checkbox" checked={f.grout.enabled} onChange={(e) => edit({ ...f, grout: { ...f.grout, enabled: e.target.checked } })} /> Grout (density from the datasheet)</label>
+            {f.grout.enabled && <div className="pl-4"><ParamField label="Grout density" unit="kg/m³" value={f.grout.density} onChange={(v) => edit({ ...f, grout: { ...f.grout, density: v } })} /></div>}
+          </>
+        )}
+        {f.trade === 'lintels' && <LintelFields f={f} edit={edit} />}
         {f.trade === 'openings' && <OpeningsTable rows={f.openings} onChange={(rows) => edit({ ...f, openings: rows })} />}
         {f.trade === 'electrical' && <ElectricalFields f={f} edit={edit} pick={pickProps} />}
         {f.trade === 'plumbing' && <PlumbingFields f={f} edit={edit} pick={pickProps} />}
@@ -378,7 +485,7 @@ export default function TradesPanel({ quantities, measurements, existingCodes, o
           </tbody>
         </table></div>
       )}
-      <p className="text-[11px] text-slate-500">{TRADES_ENGINE_VERSION} · {MEP_ENGINE_VERSION} · {WORKS_ENGINE_VERSION}</p>
+      <p className="text-[11px] text-slate-500">{TRADES_ENGINE_VERSION} · {MEP_ENGINE_VERSION} · {WORKS_ENGINE_VERSION} · {REBAR_ENGINE_VERSION} · {MATERIALS_ENGINE_VERSION}</p>
     </div>
   );
 }
