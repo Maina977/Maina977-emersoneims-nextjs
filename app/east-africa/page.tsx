@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import SiteEngineeringNotes from '@/components/repair-centre/reference/SiteEngineeringNotes';
 
 export const metadata: Metadata = {
   title: 'East Africa Power Solutions',
@@ -294,6 +295,7 @@ export default function EastAfricaPage() {
           </Link>
         </div>
       </section>
+      <SiteEngineeringNotes region="eastafrica" />
     </div>
   );
 }

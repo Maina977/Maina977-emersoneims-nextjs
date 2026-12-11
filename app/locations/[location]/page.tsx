@@ -27,6 +27,7 @@ import { notFound } from 'next/navigation';
 import ConstituencySiteConditions from '@/components/seo/ConstituencySiteConditions';
 import { countyForConstituency } from '@/lib/data/kenya-constituency-conditions';
 import { getCountyBySlug as getCountyRecord } from '@/lib/seo/kenyaLocations';
+import SiteEngineeringNotes from '@/components/repair-centre/reference/SiteEngineeringNotes';
 
 interface Props {
   params: Promise<{ location: string }>;
@@ -496,6 +497,7 @@ export default async function LocationPage({ params }: Props) {
           )}
         </div>
       </section>
+      <SiteEngineeringNotes region="kenya" />
     </div>
   );
 }

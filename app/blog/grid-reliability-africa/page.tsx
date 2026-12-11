@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. The earlier text cited a "World Bank 2024 Infrastructure
@@ -107,6 +108,7 @@ export default function GridReliabilityPost() {
           </Link>
         </div>
       </section>
+      <PageVisuals topic="backup" />
       <ArticleServiceLinks keys={['generators', 'ups-systems', 'solar-installation']} />
     </article>
   );

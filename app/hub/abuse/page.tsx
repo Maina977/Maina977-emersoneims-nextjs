@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import AbuseClient from '@/components/hub/AbuseClient';
 
@@ -27,6 +28,7 @@ export default function AbusePage() {
       caption="Pick a scenario to see what actually breaks, the early warnings to watch for and the habit that prevents it. Guidance only: how fast equipment wears depends on the product and site."
     >
       <AbuseClient />
+      <HubMethodNotes tool="abuse" />
     </HubShell>
   );
 }

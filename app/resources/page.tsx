@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -213,6 +214,7 @@ export default function ResourcesPage() {
           </div>
         </section>
       </div>
+      <PageVisuals topic="diagnosis" />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. The earlier text told every reader that "Kenya Power charges
@@ -118,6 +119,7 @@ export default function ElectricalLoadManagementBlogPage() {
             </Link>
           </div>
         </div>
+        <PageVisuals topic="loadmgmt" />
         <ArticleServiceLinks keys={['electrical-installation', 'generator-sizing']} />
     </article>
     </div>

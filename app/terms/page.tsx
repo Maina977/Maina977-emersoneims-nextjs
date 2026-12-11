@@ -41,6 +41,43 @@ export default function TermsPage() {
             </p>
           </section>
 
+          {/* Page-depth batch 4 (2026-12-11): owner-confirmed policies only (warranty 2026-11-06, repair cost and
+              turnaround 2026-12-06); no new legal terms were added. */}
+          <section>
+            <h2 className="text-xl font-semibold text-white">Quotations, repairs and turnaround</h2>
+            <p className="mt-3">
+              Prices on this website are indicative unless a written quotation says otherwise. For every repair, the cost and
+              the turnaround are confirmed with you before work starts; nothing is charged for work you have not agreed.
+              Supply and installation are priced on a written quotation for the specific site.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-white">Warranty</h2>
+            <p className="mt-3">
+              Every generator we sell, new or used, carries a 2-year warranty. Motor rewinding and all other repairs and
+              services carry a 6-month warranty. The conditions are on the{' '}
+              <a className="text-white underline underline-offset-4" href="/warranty">warranty page</a>.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-white">Online tools and calculators</h2>
+            <p className="mt-3">
+              The calculators and engineering tools on this website give guidance from the figures you enter. Their results
+              are not a design certificate or an approval: designs that need sign-off are checked and signed by a qualified,
+              licensed person, and government and utility processes are followed where they apply.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-white">Your data</h2>
+            <p className="mt-3">
+              How we handle enquiries, cookies and analytics is set out in our{' '}
+              <a className="text-white underline underline-offset-4" href="/privacy">privacy policy</a>.
+            </p>
+          </section>
+
           <section>
             <h2 className="text-xl font-semibold text-white">Contact</h2>
             <p className="mt-3">

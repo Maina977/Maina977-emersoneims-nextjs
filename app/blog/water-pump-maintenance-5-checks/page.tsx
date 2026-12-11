@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. The earlier text described surface-pump checks (listen for noise,
@@ -101,6 +102,7 @@ export default function WaterPumpMaintenanceBlogPage() {
             </Link>
           </div>
         </div>
+        <PageVisuals topic="pumps" />
         <ArticleServiceLinks keys={['borehole-pumps']} />
     </article>
     </div>

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import QuoteAuditClient from '@/components/hub/QuoteAuditClient';
 
@@ -27,6 +28,7 @@ export default function QuoteAuditPage() {
       caption="Enter the quote you were given and check every line against engineering rules: ratings, cable and breaker sizes, voltages, missing items and wording."
     >
       <QuoteAuditClient />
+      <HubMethodNotes tool="quote-audit" />
     </HubShell>
   );
 }

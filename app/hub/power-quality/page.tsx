@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import PowerQualityClient from '@/components/hub/PowerQualityClient';
 
@@ -27,6 +28,7 @@ export default function PowerQualityPage() {
       caption="Enter your meter or analyser readings; each one is compared with the EN 50160 or IEEE 519-2022 limit. A spot check, not a week-long compliance recording."
     >
       <PowerQualityClient />
+      <HubMethodNotes tool="power-quality" />
     </HubShell>
   );
 }

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. The earlier "Real Numbers" were invented and inconsistent (a
@@ -128,6 +129,7 @@ export default function MaintenanceContractsROIBlogPage() {
             </Link>
           </div>
         </div>
+        <PageVisuals topic="maintenance" />
         <ArticleServiceLinks keys={['generator-maintenance', 'generator-repairs']} />
     </article>
     </div>

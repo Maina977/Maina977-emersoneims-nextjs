@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import DiagnosticsClient, { type AssetType, type GuideRef } from '@/components/hub/DiagnosticsClient';
 import { repairGuideLinks } from '@/lib/hub/repairGuides';
@@ -40,6 +41,7 @@ export default function DiagnosticsPage() {
       caption="Enter your assets, their last service and the service interval (days and/or run hours). The tracker shows what is due or overdue as of today and links the matching fault-finding guides."
     >
       <DiagnosticsClient guides={guides} />
+      <HubMethodNotes tool="diagnostics" />
     </HubShell>
   );
 }

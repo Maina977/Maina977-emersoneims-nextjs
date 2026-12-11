@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import ToolSeoContent from '@/components/seo/ToolSeoContent';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import type { ReactNode } from 'react';
 import FlagshipProductSchema from '@/components/seo/FlagshipProductSchema';
 
@@ -34,6 +35,7 @@ export default function DiagnosticsLayout({ children }: { children: ReactNode })
       />
       {children}
       <ToolSeoContent tool="diagnostics" />
+      <div className="bg-black text-white"><PageVisuals topic="diagnosis" /></div>
     </>
   );
 }

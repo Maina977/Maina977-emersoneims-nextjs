@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
 export const metadata: Metadata = {
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/emergency-response-plan' },
   title: 'Emergency Response Plan: Before Power Fails',
-  description: 'Power outage emergency plan. Procedures, communication, recovery steps. Minimize downtime and losses.',
+  description: 'A power outage plan for a site with a generator and UPS: the automatic sequence, first checks, fuel runtime, load shedding, safety, return to mains and the yearly drill.',
 };
 
 export default function EmergencyPlanBlogPage() {
@@ -20,85 +21,94 @@ export default function EmergencyPlanBlogPage() {
             ← Back to Blog
           </Link>
           <h1 className="text-5xl font-bold mb-4">Emergency Response Plan: Before Power Fails</h1>
-          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Read time: 6 minutes</p>
+          <p className="text-gray-400 text-sm">Published: July 24, 2026 | Updated: December 11, 2026 | Read time: 7 minutes</p>
         </header>
 
+        {/* 2026-12-11 page-depth batch 4: rewritten. Removed the unsourced "wait 2-5 minutes for the grid to
+            stabilise" and "voltage surge" advice (retransfer timing is a controller setting, proved by the drill),
+            added the automatic sequence, fuel runtime, load-shedding order and carbon-monoxide safety. */}
         <div className="prose prose-invert max-w-none space-y-6 text-gray-300">
           <p className="text-lg leading-relaxed">
-            Power dies at 2 PM. You're not prepared. Confusion. No communication. Customers frustrated. Some systems fail. Recovery is chaotic. That's a crisis.
+            On a well-prepared site, most of what happens in the first minute of a power cut is automatic: the UPS
+            carries the critical loads, the generator starts and the transfer switch changes over. The plan covers
+            everything around that sequence: who checks it worked, what to switch off if the generator is too small,
+            how long the fuel lasts, how to come back to mains, and how you prove all of it before the real outage.
           </p>
 
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">1. Know What Happens Automatically</h2>
           <p>
-            An emergency plan prevents chaos. When power dies, you execute the plan. Controlled, organized, minimal losses.
+            Write down, for your own site, which loads are on the UPS, which are on the generator only, and which are
+            on neither. Then record the settings that decide the timing: the generator controller&apos;s start delay
+            (so a flicker does not start the engine), the transfer switch&apos;s delay before moving the load, its
+            retransfer delay when the mains returns, and the engine cool-down time. These are adjustable on the
+            controller and the transfer switch; the plan should state the values set, not guesses.
+          </p>
+          <p>
+            The UPS must last longer than the generator takes to start and take the load, with a margin for a failed
+            first start. Our <Link href="/blog/ups-vs-generator-which-is-right" className="text-red-400 underline">UPS
+            versus generator guide</Link> shows the runtime calculation.
           </p>
 
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Components of a Good Plan</h2>
-
-          <h3 className="text-xl font-bold text-red-400 mt-6 mb-3">1. Emergency Contacts (Always Updated)</h3>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">2. Contacts</h2>
           <ul className="list-disc list-inside space-y-2 mt-3 ml-2 text-sm">
-            <li>Generator service provider (we provide 24/7)</li>
-            <li>Kenya Power outage reporting line</li>
-            <li>Building electrician</li>
-            <li>Key personnel contact list</li>
-            <li>Customer notification channels (email, SMS, phone)</li>
+            <li>Your generator service provider (we answer 24/7)</li>
+            <li>Kenya Power&apos;s fault-reporting channels, as printed on your bill and on its website, with your account or meter number ready</li>
+            <li>Your electrician, and the person allowed to operate the switchgear</li>
+            <li>The people who must decide on shutting down processes or informing customers</li>
+            <li>Keep a printed copy by the generator and switchroom: phones and networks may be down too</li>
           </ul>
 
-          <h3 className="text-xl font-bold text-red-400 mt-6 mb-3">2. Immediate Actions (First 30 Seconds)</h3>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">3. First Checks After the Changeover</h2>
           <div className="bg-slate-800/50 border border-red-500/20 rounded-lg p-4 my-4 text-sm space-y-2">
-            <p>□ Announce to staff: "Grid power is down. Backup power activating."</p>
-            <p>□ Check if generator is running (should auto-start)</p>
-            <p>□ Alert manager/operations lead</p>
-            <p>□ Begin customer communication (if applicable)</p>
+            <p>□ The generator is running with no warning or shutdown alarm on the controller</p>
+            <p>□ The transfer switch shows the generator side closed, and the essential board is live</p>
+            <p>□ The UPS shows it is on mains input again (fed by the generator) and recharging</p>
+            <p>□ The generator load (kW or %) on the controller is within its rating</p>
+            <p>□ Fuel level noted, with the time, so the consumption rate can be worked out</p>
           </div>
 
-          <h3 className="text-xl font-bold text-red-400 mt-6 mb-3">3. Load Management (If Generator Is Undersized)</h3>
-          <p>
-            If your backup power can't handle full load:
-          </p>
-          <ul className="list-disc list-inside space-y-2 mt-3 ml-2 text-sm">
-            <li>Shut down non-critical loads first (water heating, ice machines)</li>
-            <li>Reduce HVAC to minimum (just maintain)</li>
-            <li>Keep critical systems (servers, production, refrigeration)</li>
-          </ul>
-
-          <h3 className="text-xl font-bold text-red-400 mt-6 mb-3">4. Customer Communication</h3>
-          <p>
-            What to communicate (via email, SMS, social media):
-          </p>
-          <ul className="list-disc list-inside space-y-2 mt-3 ml-2 text-sm">
-            <li>"Power is out. We're operating on backup generator."</li>
-            <li>"Services limited but operational."</li>
-            <li>"Estimated restoration time: [realistic estimate]"</li>
-            <li>Updates every 15-30 minutes</li>
-          </ul>
-
-          <h3 className="text-xl font-bold text-red-400 mt-6 mb-3">5. Safety Checks</h3>
-          <ul className="list-disc list-inside space-y-2 mt-3 ml-2 text-sm">
-            <li>Ensure ATS (automatic transfer switch) transferred power smoothly</li>
-            <li>Verify generator is running normally (no alarms)</li>
-            <li>Check fuel level (running long outage = monitor fuel)</li>
-            <li>Ensure no one is near generator (noise/exhaust hazard)</li>
-          </ul>
-
-          <h3 className="text-xl font-bold text-red-400 mt-6 mb-3">6. Documentation</h3>
-          <ul className="list-disc list-inside space-y-2 mt-3 ml-2 text-sm">
-            <li>Record outage start time</li>
-            <li>Note generator start time</li>
-            <li>Track any issues or alarms</li>
-            <li>Record when power returns</li>
-          </ul>
-
-          <h2 className="text-3xl font-bold text-white mt-8 mb-4">Recovery Phase (Power Returns)</h2>
-
-          <div className="bg-slate-800/50 border border-red-500/20 rounded-lg p-4 my-4 text-sm space-y-2">
-            <p>1. Don't immediately turn everything back on (voltage surge risk)</p>
-            <p>2. Wait 2-5 minutes for grid to stabilize</p>
-            <p>3. ATS should automatically transfer back to grid</p>
-            <p>4. Generator shuts down automatically (if properly configured)</p>
-            <p>5. Gradually turn on non-critical systems (don't spike load)</p>
-            <p>6. Run data integrity checks (if using systems)</p>
-            <p>7. Notify customers: "Power restored. All systems normal."</p>
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">4. How Long the Fuel Lasts</h2>
+          <p>Runtime (h) = usable fuel in the tank (L) ÷ consumption at the actual load (L/h)</p>
+          <div className="bg-slate-800/50 border border-red-500/20 rounded-lg p-4 my-4 text-sm space-y-1">
+            <p className="font-bold text-red-400 mb-2">Worked example (inputs are examples)</p>
+            <div className="flex justify-between"><span>Usable fuel above the pick-up pipe</span><span>400 L</span></div>
+            <div className="flex justify-between"><span>Consumption at the present load, from the set&apos;s data sheet</span><span>20 L/h</span></div>
+            <div className="flex justify-between"><span>Runtime: 400 ÷ 20</span><span>20 hours</span></div>
           </div>
+          <p>
+            Use the data-sheet consumption at the load the controller shows (data sheets give it at 25%, 50%, 75% and
+            100% load), not at full load. Decide in advance at what level you order fuel, and who orders it, so a long
+            outage does not end with a dry tank and air in the fuel system.
+          </p>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">5. If the Generator Is Too Small</h2>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2 text-sm">
+            <li>Keep a written shedding order: water heaters, non-essential air conditioning, then other comfort loads, before anything critical</li>
+            <li>Better: wire non-essential loads to a board on the mains side of the transfer switch, so they never reach the generator</li>
+            <li>When adding loads back, start the largest motor first while the set is lightly loaded, then the smaller ones one at a time: each motor start dips the generator voltage</li>
+            <li>A set that is often overloaded needs a load survey and resizing, not a longer list</li>
+          </ul>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">6. Safety</h2>
+          <ul className="list-disc list-inside space-y-2 mt-3 ml-2 text-sm">
+            <li>Never run a portable generator indoors, in a garage or near open windows: its exhaust contains carbon monoxide, which cannot be seen or smelled and kills</li>
+            <li>Never back-feed a building through a socket: without a transfer switch the generator can energise the utility line and endanger people working on it</li>
+            <li>Keep people away from the exhaust and the radiator air outlet; do not refuel a hot, running set</li>
+            <li>A standby set can start by itself: lock it off before anyone works on it</li>
+          </ul>
+
+          <h2 className="text-3xl font-bold text-white mt-8 mb-4">7. When the Mains Returns</h2>
+          <div className="bg-slate-800/50 border border-red-500/20 rounded-lg p-4 my-4 text-sm space-y-2">
+            <p>1. The transfer switch waits for its retransfer delay, checking the mains voltage and frequency stay within limits, then moves the load back</p>
+            <p>2. The generator runs its cool-down off load and stops; check it returns to Auto, ready for the next outage</p>
+            <p>3. Bring back any loads you shed, largest first, in steps</p>
+            <p>4. Check systems that may not restart by themselves: pumps on manual starters, process equipment, IT services</p>
+            <p>5. Record the outage start and end, the generator start, alarms and fuel used, then tell customers service is normal</p>
+          </div>
+          <p>
+            If the mains is unstable (repeated drops or low voltage), extending the retransfer delay keeps the load on
+            the generator until the supply settles; agree the setting with the person who maintains the switch.
+          </p>
 
           <h2 className="text-3xl font-bold text-white mt-8 mb-4">Scenario Training</h2>
 
@@ -151,6 +161,7 @@ export default function EmergencyPlanBlogPage() {
             </Link>
           </div>
         </div>
+        <PageVisuals topic="outage" />
         <ArticleServiceLinks keys={['generator-repairs', 'generator-maintenance']} />
     </article>
     </div>

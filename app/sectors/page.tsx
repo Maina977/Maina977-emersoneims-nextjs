@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TARGET_SECTORS, getSectorCategories } from '@/lib/data/target-sectors';
+import SiteEngineeringNotes from '@/components/repair-centre/reference/SiteEngineeringNotes';
 
 /**
  * /sectors index.
@@ -134,6 +135,7 @@ export default function SectorsIndexPage() {
             </Link>
           </section>
         </div>
+        <SiteEngineeringNotes region="kenya" />
       </div>
     </>
   );

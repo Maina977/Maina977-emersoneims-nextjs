@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. Corrected: "single-phase = one power wire" (phase and neutral),
@@ -89,6 +90,7 @@ export default function ThreePhasePowerBlogPage() {
             </Link>
           </div>
         </div>
+        <PageVisuals topic="threephase" />
         <ArticleServiceLinks keys={['electrical-installation', 'generators']} />
     </article>
     </div>

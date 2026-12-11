@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import LifecycleClient from '@/components/hub/LifecycleClient';
 
@@ -27,6 +28,7 @@ export default function LifecyclePage() {
       caption="Capital cost, tariff, diesel, O&M and battery/inverter replacements, escalated and discounted over your chosen horizon. Enter your own tariff and prices."
     >
       <LifecycleClient />
+      <HubMethodNotes tool="lifecycle" />
     </HubShell>
   );
 }

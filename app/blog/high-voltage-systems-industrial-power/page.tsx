@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
 // Site truth audit 2026-12-06 (batch 10): prices (transformer KES 2-5M, switchgear KES 1.5-3M, relays KES 0.5-1.5M,
@@ -146,6 +147,7 @@ export default function HighVoltageBlogPage() {
             </Link>
           </div>
         </div>
+        <PageVisuals topic="hv" />
         <ArticleServiceLinks keys={['high-voltage', 'electrical-installation']} />
     </article>
     </div>

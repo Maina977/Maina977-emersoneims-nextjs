@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import LearnClient from '@/components/hub/LearnClient';
 
@@ -27,6 +28,7 @@ export default function LearnPage() {
       caption="Audience-aware lessons. The header Client/Pro toggle switches the entire track. Progress is stored in your browser only."
     >
       <LearnClient />
+      <HubMethodNotes tool="learn" />
     </HubShell>
   );
 }

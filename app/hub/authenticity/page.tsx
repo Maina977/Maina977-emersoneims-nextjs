@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import AuthenticityClient from '@/components/hub/AuthenticityClient';
 
@@ -27,6 +28,7 @@ export default function AuthenticityPage() {
       caption="Pick the equipment type and record each check as passed, failed or not checked. The result follows only what you record; use the manufacturer's official website for serial lookups."
     >
       <AuthenticityClient />
+      <HubMethodNotes tool="authenticity" />
     </HubShell>
   );
 }

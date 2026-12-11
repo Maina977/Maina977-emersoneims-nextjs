@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. Removed: unsourced cost bands (UPS KES 100K-500K, generator
@@ -125,6 +126,7 @@ export default function UPSVsGeneratorBlogPage() {
             </Link>
           </div>
         </div>
+        <PageVisuals topic="backup" />
         <ArticleServiceLinks keys={['ups-systems', 'generators']} />
     </article>
     </div>

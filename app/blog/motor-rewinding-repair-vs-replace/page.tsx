@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. Removed: invented price bands (rewind KES 200-400K, new
@@ -108,6 +109,7 @@ export default function MotorRewindingBlogPage() {
             </Link>
           </div>
         </div>
+        <PageVisuals topic="motors" />
         <ArticleServiceLinks keys={['motor-rewinding']} />
     </article>
     </div>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { KENYA_LOCATIONS } from '@/lib/data/kenya-locations';
 import { SEO_SERVICES } from '@/lib/data/seo-services';
 import { SERVICE_REGIONS, countiesInRegion } from '@/lib/business/serviceNetwork';
+import SiteEngineeringNotes from '@/components/repair-centre/reference/SiteEngineeringNotes';
 
 export const metadata: Metadata = {
   title: 'Generator Services Across Kenya',
@@ -241,6 +242,7 @@ export default function KenyaPage() {
           </div>
         </div>
       </div>
+      <SiteEngineeringNotes region="kenya" />
     </div>
   );
 }

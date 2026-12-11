@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import MaintenanceClient from '@/components/hub/MaintenanceClient';
 
@@ -27,6 +28,7 @@ export default function MaintenancePage() {
       caption="Enter the interval and the date each task was last done (generators: engine hours from the maker's manual). The planner shows what is due or overdue as of today. The rows start as an example schedule."
     >
       <MaintenanceClient />
+      <HubMethodNotes tool="maintenance" />
     </HubShell>
   );
 }

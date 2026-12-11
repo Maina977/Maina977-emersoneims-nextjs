@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import SafetyClient from '@/components/hub/SafetyClient';
 
@@ -27,6 +28,7 @@ export default function SafetyPage() {
       caption="Screen the battery room before commissioning. Pick chemistry and dimensions; the page returns a 0–100 screening score (not a compliance certificate), the chemistry profile and the fire classes."
     >
       <SafetyClient />
+      <HubMethodNotes tool="safety" />
     </HubShell>
   );
 }

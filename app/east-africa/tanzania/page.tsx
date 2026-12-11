@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import SiteEngineeringNotes from '@/components/repair-centre/reference/SiteEngineeringNotes';
 
 export const metadata: Metadata = {
   title: 'Power Solutions Tanzania',
@@ -213,6 +214,7 @@ export default function TanzaniaPage() {
       </section>
 
       {/* City-link grid (EastAfricaCityLinks) removed 2026-12-04: /<country>/<city> answers 410 Gone (middleware guard 0-T, SEO recovery plan step 2). */}
+      <SiteEngineeringNotes region="eastafrica" />
     </div>
   );
 }

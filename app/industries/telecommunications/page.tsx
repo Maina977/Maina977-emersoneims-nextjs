@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import SiteEngineeringNotes from '@/components/repair-centre/reference/SiteEngineeringNotes';
 
 /*
  * Site truth audit 2026-12-06. The version added on 2026-07-24 (0b13e3c3) carried:
@@ -217,6 +218,7 @@ export default function TelecomIndustriesPage() {
           </div>
         </div>
       </section>
+      <SiteEngineeringNotes region="kenya" />
     </div>
   );
 }

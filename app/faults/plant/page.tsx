@@ -9,6 +9,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BRAND_GROUPS, totalCodesCovered } from '@/lib/plant-oracle/brandGroups';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 export const metadata: Metadata = {
   // 36 characters, leaving room for the 20-character template suffix.
@@ -75,6 +76,7 @@ export default function PlantFaultsIndex() {
           </div>
         </section>
       </div>
+      <PageVisuals topic="plantcodes" />
     </div>
   );
 }
