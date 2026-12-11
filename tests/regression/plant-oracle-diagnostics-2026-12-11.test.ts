@@ -77,7 +77,7 @@ describe('measurement tests', () => {
 describe('guided procedures', () => {
   it('every option leads to a real node or a conclusion, and every test referenced exists', () => {
     expect(treeProblems()).toEqual([]);
-    expect(TREES.length).toBe(6);
+    expect(TREES.length).toBe(8); // 6 in 1.0.0; smoke and low-power added in 1.1.0 (2026-12-11)
     for (const t of TREES) expect(t.safety.length).toBeGreaterThan(40);
   });
   it('the overheating procedure states the heat formula with a worked example: 300 bar × 100 L/min ÷ 600 = 50 kW', () => {

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import PlantOracleSearch from '@/components/plant-oracle/PlantOracleSearch';
 import PlantDiagnosticMachine from '@/components/plant-oracle/PlantDiagnosticMachine';
+import HydraulicSimulator from '@/components/plant-oracle/HydraulicSimulator';
+import HydraulicIllustrations from '@/components/plant-oracle/HydraulicIllustrations';
 import { TESTS, TREES, SOURCES } from '@/lib/plant-oracle/diagnostics';
 import { getCoverage, getStats, DECLARED_GAPS } from '@/lib/plant-oracle/coverage';
 import { getJ1939Stats } from '@/lib/plant-oracle/j1939';
@@ -74,7 +76,9 @@ export default function PlantEquipmentOraclePage() {
             Below the code search is the <a href="#diagnostic-console" className="text-amber-300 underline">diagnostic console</a>:
             record hydraulic, engine and battery readings against the machine&apos;s
             own manual values, follow a guided procedure from the symptom, and
-            download the diagnosis as a report.
+            download the diagnosis as a report. Then the <a href="#hydraulic-simulator" className="text-amber-300 underline">hydraulic simulator</a> works
+            out the force, speed, cycle time, power and heat a cylinder should give, and the <a href="#illustrations" className="text-amber-300 underline">illustrations</a> show
+            the circuits, pumps and tests.
           </p>
         </div>
 
@@ -84,6 +88,14 @@ export default function PlantEquipmentOraclePage() {
 
         <div className="mb-16" id="diagnostic-console">
           <PlantDiagnosticMachine />
+        </div>
+
+        <div className="mb-16" id="hydraulic-simulator">
+          <HydraulicSimulator />
+        </div>
+
+        <div className="mb-16" id="illustrations">
+          <HydraulicIllustrations />
         </div>
 
         {/* ---------- how the diagnostic machine works (server-rendered) ---------- */}
@@ -219,8 +231,9 @@ export default function PlantEquipmentOraclePage() {
               Two honest limits. Manufacturer-proprietary SPNs sit outside the
               standard ranges, differ between makers, and are not included — the
               decoder says so rather than offering a near match. And many of
-              these machines run engines we cover outright (Perkins, Cummins,
-              Deutz, Weichai), so check the engine plate first. If you have the
+              these machines run electronically controlled engines (Perkins, Cummins,
+              Deutz, Weichai) that report engine faults as standard SPN/FMI pairs,
+              so read the engine plate and decode the engine code above. If you have the
               workshop manual for anything on this list, send it and we will add
               it properly.
             </p>

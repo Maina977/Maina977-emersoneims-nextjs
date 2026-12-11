@@ -13,7 +13,7 @@
  *   status is "check" and the finding says what to look up. Nothing is guessed.
  * - Status labels, never percentages of confidence.
  */
-export const PLANT_DIAG_VERSION = 'plant-diag 1.0.0 (2026-12-11)';
+export const PLANT_DIAG_VERSION = 'plant-diag 1.1.0 (2026-12-11)';
 
 export type Status = 'normal' | 'watch' | 'fault' | 'check' | 'invalid';
 
@@ -133,6 +133,44 @@ export const TESTS: TestDef[] = [
       { key: 'alarmC', label: "Manual's high-temperature alarm", unit: '°C', required: true },
     ],
   },
+  {
+    id: 'boost', title: 'Turbo boost pressure', system: 'Engine',
+    principle: 'The turbocharger packs air into the cylinders so more fuel can burn cleanly. Low boost means less air: power falls and the engine smokes black. Boost only builds under load, so it is measured at full load, never at no-load high idle.',
+    how: 'Gauge or service-tool reading at the intake manifold, engine hot, at rated speed under full load (for example a stall or a loaded lift, as the manual describes).',
+    fields: [
+      { key: 'measuredBar', label: 'Measured boost (gauge)', unit: 'bar', required: true },
+      { key: 'minBar', label: "Manual's minimum boost at that condition", unit: 'bar', required: true },
+      { key: 'maxBar', label: "Manual's maximum boost (if given)", unit: 'bar', required: false },
+    ],
+  },
+  {
+    id: 'fuel-supply', title: 'Fuel supply (low-pressure) pressure', system: 'Engine',
+    principle: 'The lift or transfer pump must keep the high-pressure pump full. Blocked filters, air leaks or a weak lift pump lower the supply pressure, and the engine loses power under load or stalls.',
+    how: 'Gauge in the low-pressure line after the filters (the test port the manual gives), engine at the speed and load the manual states.',
+    fields: [
+      { key: 'measuredBar', label: 'Measured supply pressure', unit: 'bar', required: true },
+      { key: 'minBar', label: "Manual's minimum supply pressure", unit: 'bar', required: true },
+    ],
+  },
+  {
+    id: 'blow-by', title: 'Crankcase blow-by', system: 'Engine',
+    principle: 'Some combustion gas always leaks past the piston rings into the crankcase. As rings, pistons and liners wear, the leak grows. Blow-by measured the same way on the same engine over time is one of the best wear trends.',
+    how: 'Blow-by meter on the breather outlet (or crankcase pressure at the dipstick tube), engine hot, at the speed and load the manual gives.',
+    fields: [
+      { key: 'measured', label: 'Measured blow-by', unit: 'L/min', required: true },
+      { key: 'maxAllowed', label: "Manual's maximum (or the engine's new value × the manual's wear factor)", unit: 'L/min', required: true },
+    ],
+  },
+  {
+    id: 'compression', title: 'Cylinder compression', system: 'Engine',
+    principle: 'Each cylinder must hold pressure on the compression stroke. One low cylinder points to a valve, ring or head-gasket fault in that cylinder; all low together points to general wear or the wrong cranking speed.',
+    how: 'Remove the injectors (or glow plugs) as the manual describes, disable fuel, crank at full battery and read each cylinder on a diesel compression gauge. Enter the readings separated by commas.',
+    fields: [
+      { key: 'readings', label: 'Readings, cylinder 1 first (bar, comma separated)', unit: '', required: true, hint: 'e.g. 28, 29, 27.5, 28' },
+      { key: 'minBar', label: "Manual's minimum", unit: 'bar', required: true },
+      { key: 'maxSpreadBar', label: "Manual's largest allowed difference between cylinders (if given)", unit: 'bar', required: false },
+    ],
+  },
 ];
 
 /** BCI load-test minimum voltage by battery temperature, rows as published in °F with their usual °C pairs
@@ -242,6 +280,53 @@ export function evaluate(testId: string, input: Record<string, unknown>): Findin
       if (tC < a) return { ...base, status: 'normal', result, basis: 'Below the alarm limit.', sources: ['manual'], causes: [], next: 'No action.' };
       return { ...base, status: 'fault', result, basis: 'At or above the alarm limit.', sources: ['manual'],
         causes: ['Radiator core blocked (dust is common on site machines)', 'Fan belt slack or fan drive fault', 'Low coolant or a leak; head gasket leaking gas into coolant', 'Thermostat stuck closed, water pump worn'], next: 'Let it cool before opening anything. Clean the core, check belt, coolant level and thermostat.' };
+    }
+    case 'boost': {
+      const m = f('measuredBar') as number, min = f('minBar') as number, max = f('maxBar');
+      if (m < 0 || min <= 0) return bad('Boost readings must be positive (gauge pressure).');
+      if (ok(max) && max <= min) return bad('The maximum must be above the minimum.');
+      const result = `${r(m, 2)} bar against a minimum of ${r(min, 2)} bar${ok(max) ? ` and a maximum of ${r(max, 2)} bar` : ''}.`;
+      if (ok(max) && m > max + EPS) return { ...base, status: 'fault', result, basis: "Above the manual's maximum (overboost).", sources: ['manual'],
+        causes: ['Wastegate stuck closed or its actuator line blocked', 'Variable-geometry turbo stuck (check codes)', 'Wrong gauge point or a faulty sensor'], next: 'Check the wastegate or VGT actuator as the manual describes; compare the gauge with the ECM value.' };
+      if (m >= min - EPS) return { ...base, status: 'normal', result, basis: "Within the manual's range at that condition.", sources: ['manual'], causes: [], next: 'If power is still low, test the fuel supply and compression.' };
+      return { ...base, status: 'fault', result, basis: "Below the manual's minimum: the engine is short of air.", sources: ['manual'],
+        causes: ['Blocked air filter or intake (check the restriction indicator)', 'Boost leak: split hose, loose clamp, cracked charge-air cooler', 'Wastegate stuck open', 'Turbo damaged (shaft play, damaged wheels), or an exhaust leak before the turbo', 'Low fuel delivery (less exhaust energy)'],
+        next: 'Check the intake first, then pressure-test the charge-air system for leaks, then inspect the turbo.' };
+    }
+    case 'fuel-supply': {
+      const m = f('measuredBar') as number, min = f('minBar') as number;
+      if (m < 0 || min <= 0) return bad('Pressures must be positive.');
+      const result = `${r(m, 2)} bar against a minimum of ${r(min, 2)} bar.`;
+      if (m >= min - EPS) return { ...base, status: 'normal', result, basis: "At or above the manual's minimum.", sources: ['manual'], causes: [], next: 'Supply is fine; if the fault remains, the high-pressure side or injectors need a specialist test.' };
+      return { ...base, status: 'fault', result, basis: "Below the manual's minimum: the high-pressure pump is being starved.", sources: ['manual'],
+        causes: ['Blocked fuel filters or tank pickup screen', 'Air drawn in at a loose fitting, cracked line or filter seal', 'Weak lift or transfer pump', 'Collapsed suction hose, tank vent blocked'], next: 'Change the filters, check for air (clear line or bubbles at the bleed screw), then test the lift pump.' };
+    }
+    case 'blow-by': {
+      const m = f('measured') as number, max = f('maxAllowed') as number;
+      if (m < 0 || max <= 0) return bad('Blow-by must be positive.');
+      const pct = (m / max) * 100;
+      const result = `${r(m, 1)} L/min, ${r(pct, 0)} % of the ${r(max, 1)} L/min limit.`;
+      if (m <= max + EPS) return { ...base, status: 'normal', result, basis: "Within the manual's limit. Record it: the trend over time matters more than one reading.", sources: ['manual'], causes: [], next: 'Repeat at the next service under the same conditions and compare.' };
+      return { ...base, status: 'fault', result, basis: "Above the manual's limit: worn rings, pistons or liners.", sources: ['manual'],
+        causes: ['Worn or stuck piston rings (dust ingestion is the usual cause on site machines)', 'Glazed or worn liners', 'Turbo seal or compressor leaking into the crankcase', 'Air compressor (if fitted) passing'], next: 'Check the air intake for dust entry, take an oil sample (silicon and wear metals), then a compression test.' };
+    }
+    case 'compression': {
+      const raw = String(input.readings ?? '');
+      const vals = raw.split(/[,;\s]+/).filter(Boolean).map((x) => (/^\d+(\.\d+)?$/.test(x) ? Number(x) : NaN));
+      if (vals.length < 1 || vals.length > 20 || vals.some((v) => !Number.isFinite(v) || v < 0)) return bad('Enter one reading per cylinder, separated by commas (up to 20).');
+      const min = f('minBar') as number, spread = f('maxSpreadBar');
+      if (min <= 0) return bad("Enter the manual's minimum.");
+      const lo = Math.min(...vals), hi = Math.max(...vals), d = hi - lo;
+      const low = vals.map((v, i) => ({ v, c: i + 1 })).filter((x) => x.v < min - EPS);
+      const result = `Cylinders ${vals.map((v, i) => `${i + 1}: ${r(v, 1)}`).join(', ')} bar. Lowest ${r(lo, 1)}, highest ${r(hi, 1)}, difference ${r(d, 1)} bar; minimum ${r(min, 1)} bar.`;
+      if (low.length === vals.length && vals.length > 1) return { ...base, status: 'fault', result, basis: "Every cylinder is below the manual's minimum.", sources: ['manual'],
+        causes: ['Cranking speed too low (weak battery or starter) — check before blaming the engine', 'General ring and liner wear', 'Wrong gauge adapter or a leaking gauge'], next: 'Confirm the cranking speed the manual asks for, then repeat; if still low, measure blow-by.' };
+      if (low.length) return { ...base, status: 'fault', result, basis: `Cylinder${low.length > 1 ? 's' : ''} ${low.map((x) => x.c).join(', ')} below the manual's minimum.`, sources: ['manual'],
+        causes: ['Burnt or sticking valve, or valve clearance too tight', 'Broken or stuck rings in that cylinder', 'Head gasket leaking (check between two adjacent low cylinders)'], next: 'Add a little engine oil to the low cylinder and re-test: if it rises, rings; if not, valves or gasket. A leak-down test confirms.' };
+      if (ok(spread) && d > spread + EPS) return { ...base, status: 'fault', result, basis: `The difference between cylinders (${r(d, 1)} bar) is more than the manual's ${r(spread, 1)} bar.`, sources: ['manual'],
+        causes: ['A valve or ring fault starting in the lowest cylinder'], next: 'Re-test the lowest cylinder with a little oil added; check its valve clearance.' };
+      if (!ok(spread)) return { ...base, status: 'check', result, basis: "Every cylinder meets the minimum. Without the manual's allowed difference the evenness cannot be judged here.", sources: ['manual'], causes: [], next: "Enter the manual's allowed difference between cylinders to finish the check." };
+      return { ...base, status: 'normal', result, basis: "Every cylinder meets the minimum and the difference is within the manual's limit.", sources: ['manual'], causes: [], next: 'No action.' };
     }
   }
   return bad('Unknown test.');
@@ -359,6 +444,38 @@ export const TREES: Tree[] = [
         { label: 'Normal', conclusion: { finding: 'Remaining causes on that side.', causes: ['Travel relief / crossover relief for that motor', 'Centre swivel joint seals leaking', 'Final drive bearing or gear failure', 'Parking brake dragging'], action: 'Swap the travel reliefs between sides where allowed; check final drive oil and brake release pressure.' } }] },
     ],
   },
+  {
+    id: 'smoke', title: 'Diesel exhaust smoke', symptom: 'The exhaust shows black, white or blue smoke once the engine is warm.', safety: SAFE_ENG,
+    nodes: [
+      { id: 'colour', ask: 'What colour is the smoke, with the engine warm and working?', how: 'Look at the exhaust in daylight against a plain background. A little white vapour from a cold engine, or on a cold morning, is normal and clears as it warms.', options: [
+        { label: 'Black or dark grey (worse under load)', next: 'black' },
+        { label: 'White, staying after warm-up', next: 'white' },
+        { label: 'Blue or blue-grey', conclusion: { finding: 'Engine oil is burning.', causes: ['Worn rings or liners (glazed bores)', 'Worn valve guides or stem seals (smoke after idling, then clears)', 'Turbo oil seals leaking (oil in the intake or exhaust side of the turbo)', 'Sump overfilled, or a blocked breather'], action: 'Check the oil level and consumption; look for oil in the intake after the turbo; then blow-by and compression tests.' } }] },
+      { id: 'black', ask: 'Is the boost pressure at or above the manual\'s minimum under full load?', how: 'Run the "Turbo boost pressure" test. Check the air filter restriction indicator first.', testId: 'boost', options: [
+        { label: 'Low boost', conclusion: { finding: 'Short of air.', causes: ['Air filter or intake blocked', 'Boost leak (hose, clamp, charge-air cooler)', 'Turbo damaged or wastegate stuck open'], action: 'Clear the intake, pressure-test the charge-air system, inspect the turbo.' } },
+        { label: 'Boost is right', conclusion: { finding: 'Too much fuel for the air, or poor spray.', causes: ['Injector dribbling or poor spray pattern', 'Injection timing (mechanical pumps)', 'Engine being overloaded or lugged below its working speed', 'Exhaust restriction (blocked DPF on newer engines — check codes)'], action: 'Read codes; injectors and timing need a specialist test.' } }] },
+      { id: 'white', ask: 'Does the exhaust smell sweet, and is coolant being lost?', how: 'Check the coolant level when cold over several days; look for bubbles in the radiator or expansion tank with the engine running.', options: [
+        { label: 'Yes, coolant is being lost', conclusion: { finding: 'Coolant is entering the cylinders.', causes: ['Head gasket failure', 'Cracked head or liner', 'Leaking EGR cooler (on engines that have one)'], action: 'Stop using the machine; pressure-test the cooling system and check the oil for coolant (oil sample). Running it can hydraulic-lock the engine.' } },
+        { label: 'No, it smells of diesel', conclusion: { finding: 'Fuel is not burning completely.', causes: ['Low compression in one or more cylinders', 'Injector fault or wrong timing', 'Water in the fuel', 'Cold-start aid not working (white smoke at start)'], action: 'Drain the water separator; run the compression test; then injector checks.' } }] },
+    ],
+  },
+  {
+    id: 'low-power', title: 'Engine low on power', symptom: 'The engine labours and the machine is slow under load, though the hydraulics test normal.', safety: SAFE_ENG,
+    nodes: [
+      { id: 'codes', ask: 'Are there active fault codes or a derate warning?', how: 'Read the display or service tool, then search or decode each code above. Many engines reduce power on purpose to protect themselves.', options: [
+        { label: 'Yes', conclusion: { finding: 'Follow the code first.', causes: ['A protection derate (high temperature, low oil pressure, DPF or DEF fault) or a sensor fault'], action: 'Fix what the code names; the power will return once the cause is cleared.' } },
+        { label: 'No', next: 'air' }] },
+      { id: 'air', ask: 'Is the boost pressure right under full load?', how: 'Check the air filter indicator, then run the "Turbo boost pressure" test.', testId: 'boost', options: [
+        { label: 'Low', conclusion: { finding: 'Air supply.', causes: ['Air filter or intake restriction', 'Boost leak', 'Turbo or wastegate'], action: 'Clear the intake, find the leak, inspect the turbo.' } },
+        { label: 'Right', next: 'fuel' }] },
+      { id: 'fuel', ask: 'Is the low-pressure fuel supply right?', how: 'Run the "Fuel supply pressure" test after the filters.', testId: 'fuel-supply', options: [
+        { label: 'Low', conclusion: { finding: 'Fuel supply.', causes: ['Blocked filters', 'Air leak in the suction side', 'Weak lift pump'], action: 'Change filters, find the air leak, test the lift pump.' } },
+        { label: 'Right', next: 'wear' }] },
+      { id: 'wear', ask: 'Is blow-by within the manual\'s limit?', how: 'Run the "Crankcase blow-by" test.', testId: 'blow-by', options: [
+        { label: 'High', conclusion: { finding: 'Engine wear.', causes: ['Worn rings and liners'], action: 'Compression test to find the worst cylinders; plan an overhaul.' } },
+        { label: 'Within limit', conclusion: { finding: 'High-pressure fuel side or the load.', causes: ['High-pressure pump or injectors (specialist test)', 'Exhaust restriction', 'The hydraulic pump asking more power than the engine has (pump power setting or a stuck relief)'], action: 'Have the injection system tested; check the pump power setting against the manual.' } }] },
+    ],
+  },
 ];
 
 /** Checks the trees reference only real nodes and tests (used by tests and at start-up of the console). */
@@ -401,7 +518,7 @@ export function parseSession(raw: unknown): SessionInput {
     const inp = (e.input ?? {}) as Record<string, unknown>;
     if (typeof inp !== 'object' || Array.isArray(inp) || Object.keys(inp).length > 10) throw new Error('Bad test input');
     const input: Record<string, string> = {};
-    for (const [k, v] of Object.entries(inp)) input[s(k, 20)] = typeof v === 'number' ? String(v) : s(v, 40);
+    for (const [k, v] of Object.entries(inp)) input[s(k, 20)] = typeof v === 'number' ? String(v) : s(v, 160);
     return { testId: e.testId as string, input };
   });
   return { machine, results };
