@@ -58,9 +58,12 @@ const SunWeatherPage: React.FC = () => {
   const [nasa, setNasa] = useState<any>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  // False until /api/weather has answered (data or error), so the card says
+  // "Loading…" instead of showing a dash that looks like missing data.
+  const [weatherDone, setWeatherDone] = useState(false);
 
   const load = async () => {
-    setBusy(true); setErrors({});
+    setBusy(true); setErrors({}); setWeatherDone(false);
     const grab = async (url: string, key: string) => {
       try {
         const r = await fetch(url);
@@ -80,24 +83,22 @@ const SunWeatherPage: React.FC = () => {
         return null;
       }
     };
-    const [s1, s2, s3, w, n] = await Promise.all([
-      grab(`/api/solar/sun-position?lat=${lat}&lon=${lon}`, 'sun'),
-      grab(`/api/solar/sun-path/${date}?lat=${lat}&lon=${lon}`, 'path'),
-      grab(`/api/solar/seasonal?lat=${lat}&lon=${lon}`, 'seasonal'),
-      grab(`/api/weather/${lat}/${lon}`, 'weather'),
-      grab(`/api/nasa/solar/${lat}/${lon}`, 'nasa')
+    // Each result is shown as soon as it arrives (2026-12-11). Waiting for all
+    // five with Promise.all left the "Now" card on bare dashes until the
+    // slowest source (NASA POWER, often 10 s+) answered, even when the weather
+    // had already come back.
+    await Promise.all([
+      grab(`/api/solar/sun-position?lat=${lat}&lon=${lon}`, 'sun').then((s1) => setSunNow(s1)),
+      grab(`/api/solar/sun-path/${date}?lat=${lat}&lon=${lon}`, 'path').then((s2) => setSunPath((Array.isArray(s2?.samples) ? s2.samples : Array.isArray(s2) ? s2 : []).map((p: any) => ({
+        hour: p.hourUTC != null ? `${String(p.hourUTC).padStart(2, '0')}:00` : (p.hour ?? p.timeUTC?.slice(11, 16)),
+        altitude: p.elevation ?? p.altitudeDeg ?? p.altitude,
+        azimuth:  p.azimuth  ?? p.azimuthDeg
+      })))),
+      grab(`/api/solar/seasonal?lat=${lat}&lon=${lon}`, 'seasonal').then((s3) => setSeasonal(s3)),
+      // The route answers { current: { temperature, cloudCover, windSpeed, humidity } }.
+      grab(`/api/weather/${lat}/${lon}`, 'weather').then((w) => { setWeather(w?.current ?? null); setWeatherSource(w?.source ?? ''); setWeatherDone(true); }),
+      grab(`/api/nasa/solar/${lat}/${lon}`, 'nasa').then((n) => setNasa(n))
     ]);
-    setSunNow(s1);
-    setSunPath((s2?.samples || s2 || []).map((p: any) => ({
-      hour: p.hourUTC != null ? `${String(p.hourUTC).padStart(2, '0')}:00` : (p.hour ?? p.timeUTC?.slice(11, 16)),
-      altitude: p.elevation ?? p.altitudeDeg ?? p.altitude,
-      azimuth:  p.azimuth  ?? p.azimuthDeg
-    })));
-    setSeasonal(s3);
-    // The route answers { current: { temperature, cloudCover, windSpeed, humidity } }.
-    setWeather(w?.current ?? null);
-    setWeatherSource(w?.source ?? '');
-    setNasa(n);
     setBusy(false);
   };
 
@@ -169,7 +170,7 @@ const SunWeatherPage: React.FC = () => {
           </Stat>
           <Stat>
             <div className="label">Air temperature</div>
-            <div className="value">{weather?.temperature != null ? `${weather.temperature}°C` : '—'}</div>
+            <div className="value">{weather?.temperature != null ? `${weather.temperature}°C` : weatherDone ? '—' : 'Loading…'}</div>
             <div className="sub">{weatherSource || 'current'}</div>
           </Stat>
           <Stat>

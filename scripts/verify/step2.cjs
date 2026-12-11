@@ -96,8 +96,16 @@ async function functional(browser) {
   }
   // Sun & Weather UTC note
   {
-    const { ctx, text } = await visit(browser, '/solar-genius-pro#/sun-weather', 1366);
+    const v = await visit(browser, '/solar-genius-pro#/sun-weather', 1366);
+    const { ctx } = v;
+    let { text } = v;
     /Hours are in UTC/.test(text) ? pass('sun-weather', 'UTC label present') : fail('sun-weather', 'UTC label missing');
+    // 2026-12-11: wait up to 25 s for the weather answer (a temperature or a visible
+    // error) instead of judging at a fixed 6 s; the upstream can take ~10 s.
+    for (let i = 0; i < 25 && !/Air temperature\s*-?\d+(\.\d+)?°C/i.test(text) && !/weather:/.test(text); i++) {
+      await v.page.waitForTimeout(1000);
+      text = await v.page.evaluate(() => document.body.innerText);
+    }
     // "Now" card: a real temperature, or a visible weather error — never silent dashes.
     // The label is CSS-uppercased, and innerText reports it that way.
     /Air temperature\s*-?\d+(\.\d+)?°C/i.test(text) ? pass('sun-weather', `current temperature shown (${(text.match(/Air temperature\s*(-?\d+(\.\d+)?°C)/i) || [])[1]})`)
