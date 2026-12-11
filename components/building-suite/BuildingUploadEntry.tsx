@@ -1,7 +1,9 @@
 /**
  * Building Suite upload entry (owner request 2026-12-07): two honest routes for a drawing, sketch or photo.
- * 1. Measure it yourself in the take-off workbench (/solutions/building/takeoff): PDF, PNG or JPG, calibrated
- *    with two known dimensions, quantities linked to a priced BOQ and exported to Excel.
+ * 1. Measure it yourself in the take-off workbench (/solutions/building/takeoff): PDF (vector, scanned,
+ *    multi-page), DXF, PNG, JPG, WebP or TIFF, or quantities imported from IFC and CSV/Excel/Word schedules;
+ *    calibrated with two known dimensions, quantities linked to a priced BOQ and exported to Excel (format list
+ *    updated 2026-12-11 to match DRAWING_ACCEPT in components/qs/TakeoffWorkbench.tsx).
  * 2. Send any file (DWG, PDF, photos of the house or plot, sketches, BOQs) to an engineer for a quotation or
  *    design notes. Files go by WhatsApp or email; nothing is uploaded to this website's servers.
  */
@@ -19,9 +21,11 @@ export default function BuildingUploadEntry() {
         <div className="rounded-xl border border-sky-500/50 bg-slate-900/60 p-5">
           <h3 className="text-lg font-semibold text-sky-200 mb-2">Measure it yourself: take-off and BOQ</h3>
           <p className="text-sm text-slate-300 mb-3">
-            Open a PDF drawing (vector or scanned) or a PNG/JPG image. Set the scale from two known dimensions,
-            measure lengths, areas and counts on the drawing, link them to bill items, price them with dated rates
-            and export the BOQ to Excel. The file stays in your browser.
+            Open a PDF drawing (vector, scanned or multi-page), a DXF, or a PNG, JPG, WebP or TIFF image, or import
+            quantities from an IFC model or a CSV, Excel or Word schedule. Scanned sheets can be straightened and their
+            title block read. Set the scale from two known dimensions, measure lengths, areas and counts on the
+            drawing, link them to bill items, price them with dated rates and export the BOQ to Excel. DWG files
+            need saving as DXF or PDF first. The file stays in your browser.
           </p>
           <Link href="/solutions/building/takeoff" className="inline-block rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">
             Open the take-off workbench

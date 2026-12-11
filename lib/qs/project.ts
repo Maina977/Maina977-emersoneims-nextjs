@@ -27,6 +27,7 @@ import { sha256Hex } from './pdfSheet';
 import { contractFromJson, contractHasWork, emptyContract, ContractFileError, type ContractDraft } from './contract';
 import { procurementFromJson, procurementHasWork, emptyProcurement, type ProcurementDraft } from './procurement';
 import { ShapeError } from './shapeCheck';
+import { sheetBase } from './scanFix';
 
 export const PROJECT_FORMAT = 'building-suite-pro/qs-takeoff-project';
 /** 2 (2026-11-25): items may carry a rate build-up; electrical and plumbing trade forms. 3 (2026-12-11): items may carry an imported quantity; DXF sheets. 4 (2026-12-11): contract section (sums, variations, valuations, closing statement) and procurement section. Older files are read unchanged. */
@@ -203,7 +204,11 @@ export function base64ToBytes(b64: string): Uint8Array {
 
 // ------------------------------------------------------------------ save
 
-export function sheetIdBelongs(sheetId: string, d: DrawingIdentity): boolean {
+export function sheetIdBelongs(id: string, d: DrawingIdentity): boolean {
+  // A scan-corrected sheet is "<base>~fix:<ops>"; the base must belong and the record must parse.
+  const s = sheetBase(id);
+  if (s.ops.length && id.startsWith('dxf:')) return false; // vector sheets are never pixel-corrected
+  const sheetId = s.base;
   const m = /^([0-9a-f]{16})#p([1-9]\d{0,4})$/.exec(sheetId);
   if (m) return m[1] === d.sha256.slice(0, 16);
   if (sheetId.startsWith('dxf:')) return sheetId === `dxf:${d.sha256.slice(0, 16)}`;

@@ -33,7 +33,7 @@ const FAQS: GuideFaq[] = [
   },
   {
     q: 'Can it read quantities from a scanned drawing?',
-    a: 'It measures on scanned PDFs and images as well as vector PDFs, once you calibrate the sheet. It does not read dimensions or text off the drawing for you.',
+    a: 'It measures on scanned PDFs and images as well as vector PDFs, once you calibrate the sheet. A crooked or photographed scan can be straightened, trimmed or corrected for perspective first. Read text proposes the title block fields (drawing number, scale, revision) for you to check; it never reads dimensions or quantities, which always come from points you measure.',
   },
   {
     q: 'Which measurement rules does it follow?',
@@ -52,12 +52,14 @@ export default function TakeoffGuide() {
       >
         <GuideCards
           items={[
-            { title: 'Drawings', text: 'Vector or scanned PDFs, and images. Points are stored in the drawing’s own coordinates, so zooming or rotating the view never changes a measurement, and each one records the file’s fingerprint (SHA-256) and page.' },
+            { title: 'Drawings', text: 'Vector, scanned and multi-page PDFs, DXF files, and PNG, JPG, WebP and TIFF images; quantities can also be imported from IFC models and CSV, Excel or Word schedules. DWG files need saving as DXF or PDF first. Points are stored in the drawing’s own coordinates, so zooming or rotating the view never changes a measurement, and each one records the file’s fingerprint (SHA-256) and page.' },
             { title: 'Calibration', text: 'Each sheet is calibrated from two known dimensions, ideally one horizontal and one vertical. If they disagree by more than 1 %, the sheet is refused, because the drawing may be distorted or a dimension wrong.' },
             { title: 'Measurement', text: 'Lengths, areas, counts and volumes, with holes deducted from areas. On vector PDFs, clicks snap to the drawing’s own endpoints, intersections and lines. Each measurement keeps its label, sheet and points.' },
-            { title: 'Trades', text: 'Walling, plaster and render with reveals, roofing (slope area, sheets, ridge), floor and ceiling finishes and skirting, strip-foundation excavation and concrete, and door and window schedules. Each line shows its formula and inputs.' },
+            { title: 'Trades', text: 'Walling and mortar, plaster and render with reveals, roofing (slope area, sheets, ridge), floor and ceiling finishes and skirting, screed, tiling, strip foundations, earthworks, concrete and formwork, lintels, reinforcement bar schedules in kg, painting, drainage, external works, and door and window schedules. Each line shows its formula and inputs.' },
             { title: 'Electrical and plumbing', text: 'Points, accessories, fixtures and boards are counted; cable, conduit and pipe runs are measured along the run, with drops and allowances entered separately. Rows with nothing measured are flagged, not guessed.' },
             { title: 'Rates and tenders', text: 'Unit-rate build-ups from materials (with waste), labour, plant, transport and overheads and profit. Each price is marked verified, indicative or unverified. Tenderers’ rates can be compared item by item, with arithmetic errors flagged.' },
+            { title: 'Pricing register', text: 'Your own price records, each with its source, date and location. Each record shows the bill items that use it, and records older than an age you set are flagged.' },
+            { title: 'Contract and procurement', text: 'Provisional and prime cost sums, VAT, variations, interim valuations with retention, and a draft closing statement. Material lists with pack sizes and lead times, purchase orders, deliveries, stock and reorders, planned against actual cost, cash flow, and what a drawing revision changes.' },
           ]}
         />
       </GuideSection>
@@ -95,7 +97,8 @@ export default function TakeoffGuide() {
             'It does not certify anything: no reviewer is signed in, so exports are drafts.',
             'It does not invent quantities from a description or a floor area. If something is not measured, it is not in the bill.',
             'It does not supply EmersonEIMS prices. For a firm price on electrical, plumbing, solar or generator work, ask us for a quotation after a site visit.',
-            'Reinforcement and formwork are not derived automatically: they depend on the structural design.',
+            'Reinforcement is not derived from the concrete volume: it is scheduled from the bar marks on the structural drawings, because it depends on the structural design.',
+            'Read text proposes title block fields only. It is never used as a measurement, and every proposal is checked and confirmed by you.',
           ]}
         />
         <p className="mt-6 text-sm text-gray-300">

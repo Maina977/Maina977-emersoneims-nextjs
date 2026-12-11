@@ -31,6 +31,9 @@ import TenderComparison from './TenderComparison';
 import ContractPanel from './ContractPanel';
 import PricingRegisterPanel from './PricingRegisterPanel';
 import ProcurementPanel from './ProcurementPanel';
+import ScanTools, { rasterToUrl, urlToRaster } from './ScanTools';
+import { applyOps, encodeOps, FIX_MARK, sheetBase, SCAN_FIX_VERSION, type FixOp } from '@/lib/qs/scanFix';
+import { OCR_VERSION, type OcrResult } from '@/lib/qs/ocr';
 import { emptyProcurement, PROCUREMENT_ENGINE_VERSION, type ProcurementDraft } from '@/lib/qs/procurement';
 import { REBAR_ENGINE_VERSION } from '@/lib/qs/rebar';
 import { MATERIALS_ENGINE_VERSION } from '@/lib/qs/materials';
@@ -51,7 +54,7 @@ import {
 type Mode = 'calibrate' | MeasureKind | 'hole';
 const fmt = (x: number | null, d = 2) => (x === null ? '—' : x.toLocaleString('en-KE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RENDER_WIDTH_PX = 2400; // render width; zoom changes display only, never stored points
-const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION, SHEET_REGISTER_VERSION, CONTRACT_ENGINE_VERSION, REBAR_ENGINE_VERSION, MATERIALS_ENGINE_VERSION, PROCUREMENT_ENGINE_VERSION];
+const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION, SHEET_REGISTER_VERSION, CONTRACT_ENGINE_VERSION, REBAR_ENGINE_VERSION, MATERIALS_ENGINE_VERSION, PROCUREMENT_ENGINE_VERSION, SCAN_FIX_VERSION, OCR_VERSION];
 const EMPTY_ADJ: AdjustmentDraft = { prelims: '', contingency: '', ohp: '', vat: '', vatFrom: '' };
 const when = (iso: string) => new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
@@ -154,6 +157,60 @@ export default function TakeoffWorkbench() {
   const cal = sheet ? cals[sheet.id] ?? null : null;
   const sheetRefs = sheet ? refs[sheet.id] ?? [] : [];
 
+  // ---- Scan correction (Stage 2): the sheet as opened (`baseSheet`), its operations by base id, and the corner pick.
+  const [baseSheet, setBaseSheet] = useState<{ sheet: Sheet; snaps: SnapIndex | null } | null>(null);
+  const [fixes, setFixes] = useState<Record<string, FixOp[]>>({});
+  const [corners, setCorners] = useState<Pt[] | null>(null);
+  const fixToken = useRef(0);
+  useEffect(() => {
+    if (sheet && !sheetBase(sheet.id).ops.length) { setBaseSheet({ sheet, snaps: snapIndex.current }); setCorners(null); }
+  }, [sheet]);
+  useEffect(() => {
+    if (!baseSheet || !sheet || sheetBase(sheet.id).base !== baseSheet.sheet.id) return; // another sheet is opening
+    const b = baseSheet.sheet, ops = fixes[b.id] ?? [];
+    const want = ops.length ? `${b.id}${FIX_MARK}${encodeOps(ops)}` : b.id;
+    if (sheet.id === want) return;
+    const token = ++fixToken.current;
+    if (!ops.length) { snapIndex.current = baseSheet.snaps; setVb({ x: 0, y: 0, w: b.w, h: b.h }); setSheet(b); return; }
+    setBusy('Correcting the sheet…');
+    void (async () => {
+      try {
+        const r = applyOps(await urlToRaster(b.url), ops);
+        const url = await rasterToUrl(r);
+        if (token !== fixToken.current) { URL.revokeObjectURL(url); return; }
+        snapIndex.current = null; // the drawing's vector lines no longer sit under the corrected pixels
+        setVb({ x: 0, y: 0, w: r.width, h: r.height });
+        setSheet({ id: want, label: b.label, kind: 'image', url, w: r.width, h: r.height, toSheet: (x, y) => ({ x, y }), toDisplay: (q) => q, pxPerUnit: 1, statedUnit: 'px' });
+        // Rotation and trimming keep the pixel size; a PDF page was drawn at pxPerUnit px per point (72 points per inch).
+        // A perspective fix changes it, so the DPI cross-check is cleared until the user states one.
+        const persp = ops.some((o) => o.op === 'perspective');
+        setStated((st) => ({ ...st, dpi: persp ? '' : b.kind === 'pdf' ? String(Math.round(b.pxPerUnit * 72 * 100) / 100) : st.dpi }));
+        setPts([]); setPtSnaps([]);
+      } catch (e) {
+        if (token !== fixToken.current) return;
+        setErr(`Could not correct the sheet: ${(e as Error).message}`);
+        setFixes((f) => { const n = { ...f }; delete n[b.id]; return n; });
+      } finally { if (token === fixToken.current) setBusy(''); }
+    })();
+  }, [baseSheet, sheet, fixes]);
+  /** Corrections recorded in restored work, by base sheet id. */
+  const fixesFrom = (ids: string[]): Record<string, FixOp[]> => {
+    const out: Record<string, FixOp[]> = {};
+    for (const id of ids) { const s = sheetBase(id); if (s.ops.length) out[s.base] = s.ops; }
+    return out;
+  };
+  const sheetHasWork = (id: string) => (refs[id]?.length ?? 0) > 0 || !!cals[id] || ms.some((m) => m.sheetId === id);
+  const applyOcr = (baseId: string, r: OcrResult) => {
+    const prop = proposeSheet(r.lines);
+    setProposals((p) => ({ ...p, [baseId]: prop }));
+    // Fill only the fields the user has not filled; a confirmed row is left alone.
+    setRegister((rows) => rows.map((e) => {
+      if (e.sheetId !== baseId || e.confirmed) return e;
+      const fresh = entryFromProposal(baseId, e.label, prop);
+      return { ...e, discipline: e.discipline || fresh.discipline, type: e.type || fresh.type, drawingNumber: e.drawingNumber || fresh.drawingNumber, revisionOnSheet: e.revisionOnSheet || fresh.revisionOnSheet, dateOnSheet: e.dateOnSheet || fresh.dateOnSheet, printedStatus: e.printedStatus || fresh.printedStatus, scale: e.scale ?? fresh.scale };
+    }));
+  };
+
   async function renderPdfPage(p: { doc: PdfDoc; name: string; sha: string; pages: number }, n: number, rot: number) {
     setBusy(`Rendering page ${n}…`);
     try {
@@ -236,7 +293,11 @@ export default function TakeoffWorkbench() {
     if (r.register.length) setRegister(r.register);
     setContract(r.contract); setProcurement(r.procurement);
     setDifferences(r.differences); setOpenBuildUp(null);
-    setMode(sheetId && r.cals[sheetId] ? 'linear' : 'calibrate'); setPts([]); setPtSnaps([]);
+    // Scan corrections are recorded in the sheet ids: re-apply them (the effect above redraws the corrected sheet).
+    const fx = fixesFrom([...Object.keys(r.refs), ...Object.keys(r.cals), ...r.measurements.map((m) => m.sheetId)]);
+    setFixes(fx);
+    const live = sheetId && fx[sheetId] ? `${sheetId}${FIX_MARK}${encodeOps(fx[sheetId])}` : sheetId;
+    setMode(live && r.cals[live] ? 'linear' : 'calibrate'); setPts([]); setPtSnaps([]);
   };
 
   /** Opens a drawing. With `restore`, the workbench is replaced by the restored project; otherwise a matching autosaved draft is offered. */
@@ -258,6 +319,7 @@ export default function TakeoffWorkbench() {
     drawingFile.current = f; setDrawing(id);
     let sheetId: string | null = null;
     setImportFile(null); setTiff(null); setRegister([]); setProposals({}); setContract(emptyContract()); setProcurement(emptyProcurement());
+    setFixes({}); setCorners(null);
     if (isTiff(bytes)) {
       setBusy('Decoding the scan…');
       try {
@@ -408,6 +470,15 @@ export default function TakeoffWorkbench() {
     drag.current = null;
     const hit = locate(e.clientX, e.clientY);
     if (!hit) return;
+    if (corners !== null && sheet) {
+      // Perspective corners are in the displayed pixels, which is what the correction works on.
+      const next = [...corners, sheet.toDisplay(hit.p)];
+      if (next.length < 4) { setCorners(next); return; }
+      const base = sheetBase(sheet.id).base;
+      setCorners(null);
+      setFixes((f) => ({ ...f, [base]: [...(f[base] ?? []), { op: 'perspective', corners: next as [Pt, Pt, Pt, Pt] }] }));
+      return;
+    }
     if (mode === 'calibrate') { setPts((x) => (x.length >= 2 ? [hit.p] : [...x, hit.p])); return; }
     if (!cal) { setErr('Calibrate this sheet first'); return; }
     // A new point means the user is measuring again: a message about an earlier, refused measurement is stale (2026-11-25).
@@ -614,7 +685,17 @@ export default function TakeoffWorkbench() {
           {sheet.dxf.warnings.map((n) => <div key={n} className="text-amber-300">{n}</div>)}
         </div>
       )}
-      <SheetRegisterPanel entries={register} proposals={proposals} currentSheetId={sheet?.id ?? null} onChange={setRegister}
+      {sheet && baseSheet && (sheet.kind === 'image' || (sheet.kind === 'pdf' && sheet.info?.kind !== 'vector')) && (() => {
+        const baseId = sheetBase(sheet.id).base;
+        return (
+          <ScanTools url={sheet.url} baseUrl={baseSheet.sheet.url} ops={fixes[baseId] ?? []} locked={sheetHasWork(sheet.id)}
+            corners={corners} onPickCorners={(on) => setCorners(on ? [] : null)}
+            onApply={async (ops) => { setErr(''); setFixes((f) => ({ ...f, [baseId]: ops })); }}
+            onUndo={() => setFixes((f) => { const n = { ...f }; delete n[baseId]; return n; })}
+            onRead={(r) => applyOcr(baseId, r)} />
+        );
+      })()}
+      <SheetRegisterPanel entries={register} proposals={proposals} currentSheetId={sheet ? sheetBase(sheet.id).base : null} onChange={setRegister}
         onUseScale={(n) => setStated((st) => ({ ...st, ratio: String(n) }))} />
       {sheet && (
         <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
@@ -649,6 +730,7 @@ export default function TakeoffWorkbench() {
                   </g>
                 ))}
                 {sheetRefs.map((r, i) => <polyline key={i} points={poly([r.a, r.b])} stroke="#16a34a" strokeWidth={sw * 1.5} fill="none" />)}
+                {corners?.map((p, i) => <circle key={`c${i}`} cx={p.x} cy={p.y} r={sw * 3} fill="none" stroke="#0284c7" strokeWidth={sw} />)}
                 {pts.length > 0 && <polyline points={poly(pts)} fill="none" stroke="#f59e0b" strokeWidth={sw * 1.2} />}
                 {pts.map((p, i) => { const d = D(p); return <circle key={i} cx={d.x} cy={d.y} r={sw * 2} fill="#f59e0b" />; })}
                 {hover && (() => { const d = D(hover.p); const s = sw * 4; return (
@@ -695,7 +777,7 @@ export default function TakeoffWorkbench() {
                   <thead><tr className="text-left text-slate-400"><th scope="col">Id</th><th scope="col">Label</th><th scope="col">Page</th><th scope="col" className="text-right">Net</th><th scope="col" className="text-right">Deducted</th></tr></thead>
                   <tbody>
                   {ms.map((m) => { const q = quantities.get(m.id)!; return (
-                    <tr key={m.id} className="border-t border-slate-800" title={`sheet ${m.sheetId}, ${m.at}`}><td className="py-1">{m.id}</td><td>{m.label}</td><td className="text-slate-500">{m.sheetId.split('#')[1] ?? ''}</td><td className="text-right">{fmt(q.net, 3)} {q.unit}</td><td className="text-right text-slate-500">{q.deductions ? `−${fmt(q.deductions, 3)}` : ''}</td></tr>
+                    <tr key={m.id} className="border-t border-slate-800" title={`sheet ${m.sheetId}, ${m.at}`}><td className="py-1">{m.id}</td><td>{m.label}</td><td className="text-slate-500">{sheetBase(m.sheetId).base.split('#')[1] ?? ''}{sheetBase(m.sheetId).ops.length ? ' (corrected)' : ''}</td><td className="text-right">{fmt(q.net, 3)} {q.unit}</td><td className="text-right text-slate-500">{q.deductions ? `−${fmt(q.deductions, 3)}` : ''}</td></tr>
                   ); })}
                 </tbody></table></div>
               )}

@@ -335,3 +335,21 @@ describe('sheet register in the project file (schema 3)', () => {
     expect(refusal(text).message).toMatch(/register\[0\]\.confirmed/);
   });
 });
+
+describe('scan-corrected sheets in the project file (Stage 2, 2026-12-11)', () => {
+  // The corrections are recorded in the sheet id, so references and measurements stay on the corrected pixels.
+  const FIXED = `${SHEET}~fix:r=-2.75;c=10,12,900,600`;
+  const asFixed = (id: string) => JSON.stringify(saved()).split(`"${SHEET}"`).join(`"${id}"`);
+  it('references, calibration and measurements on a corrected sheet come back on the same corrected id', () => {
+    const back = restoreProject(parseProject(asFixed(FIXED)));
+    expect(Object.keys(back.cals)).toEqual([FIXED]);
+    expect(back.measurements.every((m) => m.sheetId === FIXED)).toBe(true);
+    expect(back.differences).toEqual([]);
+  });
+  it('a damaged correction record, or a correction on a vector DXF sheet, is refused', () => {
+    expect(() => parseProject(asFixed(`${SHEET}~fix:r=99`))).toThrow(ProjectError);
+    expect(() => parseProject(asFixed(`${SHEET}~fix:<x>`))).toThrow(ProjectError);
+    expect(() => parseProject(asFixed(`dxf:${SHA.slice(0, 16)}~fix:r=1`))).toThrow(ProjectError);
+    expect(() => parseProject(asFixed(`${'cd'.repeat(8)}#p1~fix:r=1`))).toThrow(ProjectError);
+  });
+});
