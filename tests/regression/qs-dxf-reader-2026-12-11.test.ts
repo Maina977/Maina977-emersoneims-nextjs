@@ -66,6 +66,8 @@ describe('DXF reader', () => {
     expect(s.a.x).toBeCloseTo(5000, 9); expect(s.a.y).toBeCloseTo(5000, 9);
     expect(s.b.x).toBeCloseTo(5000, 9); expect(s.b.y).toBeCloseTo(7000, 9);
     expect(s.layer).toBe('A-DOOR'); // layer-0 entities take the insert's layer
+    // Stage 3 (2026-12-11): the insertion itself is kept by name, at its insertion point, for symbol counts.
+    expect(d.inserts).toEqual([{ name: 'DOOR', at: { x: 5000, y: 5000 }, layer: 'A-DOOR' }]);
   });
 
   it('reads text, cleaning DXF control codes', () => {

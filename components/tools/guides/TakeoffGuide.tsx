@@ -58,6 +58,7 @@ export default function TakeoffGuide() {
             { title: 'Trades', text: 'Walling and mortar, plaster and render with reveals, roofing (slope area, sheets, ridge), floor and ceiling finishes and skirting, screed, tiling, strip foundations, earthworks, concrete and formwork, lintels, reinforcement bar schedules in kg, painting, drainage, external works, and door and window schedules. Each line shows its formula and inputs.' },
             { title: 'Electrical and plumbing', text: 'Points, accessories, fixtures and boards are counted; cable, conduit and pipe runs are measured along the run, with drops and allowances entered separately. Rows with nothing measured are flagged, not guessed.' },
             { title: 'Rates and tenders', text: 'Unit-rate build-ups from materials (with waste), labour, plant, transport and overheads and profit. Each price is marked verified, indicative or unverified. Tenderers’ rates can be compared item by item, with arithmetic errors flagged.' },
+            { title: 'Element recognition', text: 'Find elements proposes walls (two parallel faces, or a filled band on a scan), openings in them, rooms, columns, door and window marks and named symbols, each with a status: clear match, check or unclear. You correct, exclude or confirm each one on the drawing; only confirmed elements become measurements.' },
             { title: 'Pricing register', text: 'Your own price records, each with its source, date and location. Each record shows the bill items that use it, and records older than an age you set are flagged.' },
             { title: 'Contract and procurement', text: 'Provisional and prime cost sums, VAT, variations, interim valuations with retention, and a draft closing statement. Material lists with pack sizes and lead times, purchase orders, deliveries, stock and reorders, planned against actual cost, cash flow, and what a drawing revision changes.' },
           ]}
@@ -98,6 +99,7 @@ export default function TakeoffGuide() {
             'It does not invent quantities from a description or a floor area. If something is not measured, it is not in the bill.',
             'It does not supply EmersonEIMS prices. For a firm price on electrical, plumbing, solar or generator work, ask us for a quotation after a site visit.',
             'Reinforcement is not derived from the concrete volume: it is scheduled from the bar marks on the structural drawings, because it depends on the structural design.',
+            'Element recognition only proposes. It finds walls drawn as two parallel lines or as filled bands (on scans, only horizontal and vertical ones), room areas only where a closed outline surrounds the room name (as in many DXF files), and counts only what is marked or drawn as a named block. Anything it misses, you measure by hand.',
             'Read text proposes title block fields only. It is never used as a measurement, and every proposal is checked and confirmed by you.',
           ]}
         />

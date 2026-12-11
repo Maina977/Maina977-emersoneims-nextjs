@@ -33,7 +33,10 @@ import PricingRegisterPanel from './PricingRegisterPanel';
 import ProcurementPanel from './ProcurementPanel';
 import ScanTools, { rasterToUrl, urlToRaster } from './ScanTools';
 import { applyOps, encodeOps, FIX_MARK, sheetBase, SCAN_FIX_VERSION, type FixOp } from '@/lib/qs/scanFix';
-import { OCR_VERSION, type OcrResult } from '@/lib/qs/ocr';
+import { OCR_VERSION, type OcrResult, type OcrWord } from '@/lib/qs/ocr';
+import ElementsPanel, { STATUS_COLOUR, type ElementRow } from './ElementsPanel';
+import { RECOGNISE_VERSION, type RecogniseInput } from '@/lib/qs/recognise';
+import { RASTER_LINES_VERSION, traceLines } from '@/lib/qs/rasterLines';
 import { emptyProcurement, PROCUREMENT_ENGINE_VERSION, type ProcurementDraft } from '@/lib/qs/procurement';
 import { REBAR_ENGINE_VERSION } from '@/lib/qs/rebar';
 import { MATERIALS_ENGINE_VERSION } from '@/lib/qs/materials';
@@ -54,7 +57,7 @@ import {
 type Mode = 'calibrate' | MeasureKind | 'hole';
 const fmt = (x: number | null, d = 2) => (x === null ? '—' : x.toLocaleString('en-KE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RENDER_WIDTH_PX = 2400; // render width; zoom changes display only, never stored points
-const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION, SHEET_REGISTER_VERSION, CONTRACT_ENGINE_VERSION, REBAR_ENGINE_VERSION, MATERIALS_ENGINE_VERSION, PROCUREMENT_ENGINE_VERSION, SCAN_FIX_VERSION, OCR_VERSION];
+const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION, SHEET_REGISTER_VERSION, CONTRACT_ENGINE_VERSION, REBAR_ENGINE_VERSION, MATERIALS_ENGINE_VERSION, PROCUREMENT_ENGINE_VERSION, SCAN_FIX_VERSION, OCR_VERSION, RECOGNISE_VERSION, RASTER_LINES_VERSION];
 const EMPTY_ADJ: AdjustmentDraft = { prelims: '', contingency: '', ohp: '', vat: '', vatFrom: '' };
 const when = (iso: string) => new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
@@ -162,6 +165,13 @@ export default function TakeoffWorkbench() {
   const [fixes, setFixes] = useState<Record<string, FixOp[]>>({});
   const [corners, setCorners] = useState<Pt[] | null>(null);
   const fixToken = useRef(0);
+  // ---- Element recognition (Stage 3): proposals for the current sheet, the selection, OCR words by sheet, PDF line work.
+  const [elRows, setElRows] = useState<ElementRow[]>([]);
+  const [elSel, setElSel] = useState<string | null>(null);
+  const [elPick, setElPick] = useState(true);
+  const [ocrWords, setOcrWords] = useState<Record<string, OcrWord[]>>({});
+  const pdfGeo = useRef<{ segments: Array<{ a: Pt; b: Pt }>; userUnit: number } | null>(null);
+  useEffect(() => { setElRows([]); setElSel(null); }, [sheet?.id]);
   useEffect(() => {
     if (sheet && !sheetBase(sheet.id).ops.length) { setBaseSheet({ sheet, snaps: snapIndex.current }); setCorners(null); }
   }, [sheet]);
@@ -225,6 +235,7 @@ export default function TakeoffWorkbench() {
       const info = await analysePage(pdfjs, page as unknown as PdfPageLike, { name: p.name, sha256: p.sha, pageCount: p.pages });
       const geo = extractGeometry(pdfjs.OPS, await page.getOperatorList(), page.userUnit ?? 1);
       snapIndex.current = geo.segments.length ? new SnapIndex(geo.segments) : null;
+      pdfGeo.current = { segments: geo.segments, userUnit: page.userUnit ?? 1 };
       setVb({ x: 0, y: 0, w: canvas.width, h: canvas.height });
       setSheet({
         id: `${p.sha.slice(0, 16)}#p${n}`, label: `${p.name}, page ${n} of ${p.pages}`, kind: 'pdf', url: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height,
@@ -570,6 +581,58 @@ export default function TakeoffWorkbench() {
     try { quantify(m); setMs([...ms, m]); setPts([]); setPtSnaps([]); setLabel(''); } catch (e) { setErr(e instanceof TakeoffError ? e.message : String(e)); }
   };
 
+  /** The current sheet's lines, text, outlines and blocks, in sheet units, for element recognition (Stage 3). */
+  const gatherElements = async (o: { minWallM: number; maxWallM: number }): Promise<RecogniseInput> => {
+    if (!sheet || !cal) throw new Error('Calibrate this sheet first');
+    const mpu = cal.metresPerUnit;
+    if (sheet.dxf) {
+      const d = sheet.dxf;
+      return { segments: d.segments, texts: d.texts.map((t) => ({ at: t.at, text: t.text })), closed: d.closed, circles: d.circles, inserts: d.inserts, metresPerUnit: mpu };
+    }
+    if (sheet.kind === 'pdf' && pdf && pdfGeo.current?.segments.length && sheet.info?.kind !== 'raster') {
+      const page = await pdf.doc.getPage(pageNo);
+      const tc = await page.getTextContent();
+      const uu = pdfGeo.current.userUnit; // the line work is scaled by the page's UserUnit, so the text is too
+      const texts = (tc.items as Array<{ str?: string; transform?: number[] }>).filter((it) => it.str?.trim() && it.transform)
+        .map((it) => ({ at: { x: it.transform![4] * uu, y: it.transform![5] * uu }, text: it.str!.trim() }));
+      return { segments: pdfGeo.current.segments, texts, metresPerUnit: mpu };
+    }
+    // A scan (image, TIFF, scanned PDF page, or a corrected sheet): trace its strokes in displayed pixels, then map
+    // them to sheet units. Words come from Read text (OCR), if it was run on this sheet.
+    const mPerPx = mpu / sheet.pxPerUnit;
+    const t = traceLines(await urlToRaster(sheet.url), { minRunPx: 0.3 / mPerPx, minBandPx: o.minWallM / mPerPx, maxBandPx: o.maxWallM / mPerPx });
+    const S = (p: Pt) => sheet.toSheet(p.x, p.y);
+    const words = (ocrWords[sheet.id] ?? []).map((w) => ({ at: S({ x: (w.bbox.x0 + w.bbox.x1) / 2, y: (w.bbox.y0 + w.bbox.y1) / 2 }), text: w.text, status: w.status }));
+    return {
+      segments: t.segments.map((g) => ({ a: S(g.a), b: S(g.b) })),
+      bands: t.bands.map((g) => ({ a: S(g.a), b: S(g.b), thickness: g.thickness / sheet.pxPerUnit })),
+      texts: words, metresPerUnit: mpu,
+    };
+  };
+  /** Adds a measurement made from a confirmed element; returns an error message, or null. */
+  const addMeasurement = (kind: 'linear' | 'area' | 'count', lbl: string, points: Pt[]): string | null => {
+    if (!cal || !sheet) return 'Calibrate this sheet first';
+    const m: Measurement = { id: '', kind, sheetId: sheet.id, label: lbl.slice(0, 120), points, metresPerUnit: cal.metresPerUnit, user: 'this browser', at: new Date().toISOString(), revision, snaps: points.map((): SnapKind => 'none') };
+    try { quantify(m); } catch (e) { return e instanceof TakeoffError ? e.message : String(e); }
+    setMs((cur) => {
+      const used = new Set(cur.map((x) => x.id));
+      let n = cur.length + 1;
+      while (used.has(`M${n}`)) n++;
+      return [...cur, { ...m, id: `M${n}` }];
+    });
+    return null;
+  };
+  const showElement = (id: string | null) => {
+    setElSel(id);
+    const r = elRows.find((x) => x.id === id);
+    if (!r || !vb || !sheet) return;
+    const pts = r.line ?? r.poly ?? (r.at ? [r.at] : []);
+    if (!pts.length) return;
+    const d = pts.map((p) => sheet.toDisplay(p));
+    const cx = d.reduce((s2, p) => s2 + p.x, 0) / d.length, cy = d.reduce((s2, p) => s2 + p.y, 0) / d.length;
+    setVb({ ...vb, x: Math.min(Math.max(0, cx - vb.w / 2), Math.max(0, sheet.w - vb.w)), y: Math.min(Math.max(0, cy - vb.h / 2), Math.max(0, sheet.h - vb.h)) });
+  };
+
   const quantities = useMemo(() => new Map(ms.map((m) => [m.id, quantify(m)])), [ms]);
   // Click precision is one pixel of the drawing as DISPLAYED (the rendered image is scaled to the panel width).
   const shownScale = sheet && vb && svgRef.current?.clientWidth ? svgRef.current.clientWidth / vb.w : 1;
@@ -692,7 +755,7 @@ export default function TakeoffWorkbench() {
             corners={corners} onPickCorners={(on) => setCorners(on ? [] : null)}
             onApply={async (ops) => { setErr(''); setFixes((f) => ({ ...f, [baseId]: ops })); }}
             onUndo={() => setFixes((f) => { const n = { ...f }; delete n[baseId]; return n; })}
-            onRead={(r) => applyOcr(baseId, r)} />
+            onRead={(r) => { applyOcr(baseId, r); setOcrWords((w) => ({ ...w, [sheet.id]: r.words })); }} />
         );
       })()}
       <SheetRegisterPanel entries={register} proposals={proposals} currentSheetId={sheet ? sheetBase(sheet.id).base : null} onChange={setRegister}
@@ -716,6 +779,7 @@ export default function TakeoffWorkbench() {
               {snapIndex.current && (
                 <label className="ml-2"><input type="checkbox" checked={snapOn} onChange={(e) => setSnapOn(e.target.checked)} /> Snap to drawing lines</label>
               )}
+              {elRows.length > 0 && <label className="ml-2"><input type="checkbox" checked={elPick} onChange={(e) => setElPick(e.target.checked)} /> Select elements by clicking them (untick to measure over them)</label>}
               <span className="text-slate-500">Wheel to zoom, drag to pan.</span>
             </div>
             <div className="overflow-hidden rounded border border-slate-700 bg-white">
@@ -729,6 +793,16 @@ export default function TakeoffWorkbench() {
                     {(m.holes ?? []).map((h, i) => <polygon key={i} points={poly(h)} fill="rgba(239,68,68,0.25)" stroke="#dc2626" strokeWidth={sw * 0.8} />)}
                   </g>
                 ))}
+                {elRows.filter((r) => r.decision !== 'excluded').map((r) => {
+                  const col = r.decision === 'confirmed' ? '#0284c7' : STATUS_COLOUR[r.status];
+                  const on = elSel === r.id;
+                  const pick = (e: React.MouseEvent) => { e.stopPropagation(); setElSel(r.id); };
+                  const pe = elPick ? 'auto' : 'none';
+                  if (r.line) { const a = D(r.line[0]), b = D(r.line[1]); return <line key={r.id} data-el={r.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={col} strokeOpacity={on ? 0.9 : 0.45} strokeWidth={on ? sw * 6 : sw * 3.5} onClick={pick} pointerEvents={pe} />; }
+                  if (r.poly) return <polygon key={r.id} data-el={r.id} points={poly(r.poly)} fill={col} fillOpacity={on ? 0.3 : 0.1} stroke={col} strokeWidth={on ? sw * 2 : sw} onClick={pick} pointerEvents={pe} />;
+                  if (r.at) { const d = D(r.at); return <circle key={r.id} data-el={r.id} cx={d.x} cy={d.y} r={on ? sw * 6 : sw * 4} fill="none" stroke={col} strokeWidth={on ? sw * 2 : sw * 1.2} onClick={pick} pointerEvents={pe} />; }
+                  return null;
+                })}
                 {sheetRefs.map((r, i) => <polyline key={i} points={poly([r.a, r.b])} stroke="#16a34a" strokeWidth={sw * 1.5} fill="none" />)}
                 {corners?.map((p, i) => <circle key={`c${i}`} cx={p.x} cy={p.y} r={sw * 3} fill="none" stroke="#0284c7" strokeWidth={sw} />)}
                 {pts.length > 0 && <polyline points={poly(pts)} fill="none" stroke="#f59e0b" strokeWidth={sw * 1.2} />}
@@ -742,6 +816,8 @@ export default function TakeoffWorkbench() {
                 ); })()}
               </svg>
             </div>
+            <ElementsPanel rows={elRows} onRows={(r) => { setElRows(r); if (r.length && !elRows.length) setElPick(true); }} selected={elSel} onSelect={showElement}
+              canFind={!!cal} gather={gatherElements} onMeasure={addMeasurement} />
           </div>
           <div className="min-w-0 space-y-3">
             <div className="rounded border border-slate-700 p-3 space-y-2">

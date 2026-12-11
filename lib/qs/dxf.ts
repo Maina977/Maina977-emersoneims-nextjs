@@ -24,6 +24,9 @@ export interface DxfDrawing {
   circles: DxfCircle[];
   /** Closed polylines (outlines of rooms, slabs, openings), as vertex lists in drawing units. */
   closed: Array<{ pts: Pt[]; layer: string }>;
+  /** Every block insertion (named symbols: doors, sockets, lights, columns), at its insertion point in drawing units.
+   *  Anonymous blocks (names starting "*", e.g. dimensions and hatches) are left out. Up to 20 000 are kept. */
+  inserts: Array<{ name: string; at: Pt; layer: string }>;
   layers: string[];
   /** $INSUNITS code and its meaning; metresPerUnit null when the file declares no unit. */
   units: { code: number; name: string; metresPerUnit: number | null };
@@ -194,7 +197,7 @@ export function parseDxf(text: string): DxfDrawing {
   }
 
   const out: DxfDrawing = {
-    segments: [], texts: [], circles: [], closed: [], layers: [], units: { code: unitsCode, name: u.name, metresPerUnit: u.m },
+    segments: [], texts: [], circles: [], closed: [], inserts: [], layers: [], units: { code: unitsCode, name: u.name, metresPerUnit: u.m },
     extents: null, counts: {}, curvesApproximated: 0, truncated: false, warnings: [],
   };
   const layers = new Set<string>();
@@ -308,6 +311,8 @@ export function parseDxf(text: string): DxfDrawing {
             const local: Tf = { a: cos * sx, b: -sin * sy, c: sin * sx, d: cos * sy, e: 0, f: 0, s: Math.sqrt(Math.abs(sx * sy)) };
             local.e = ox - (local.a * blk.base.x + local.b * blk.base.y);
             local.f = oy - (local.c * blk.base.x + local.d * blk.base.y);
+            const name = str(e, 2);
+            if (!name.startsWith('*') && out.inserts.length < 20_000) out.inserts.push({ name, at: ap(t, { x: ox, y: oy }), layer });
             walk(blk.ents, compose(t, local), depth + 1, layer);
           }
           break;
