@@ -17,6 +17,7 @@ import {
   type ItemDraft, type WorkbenchSnapshot, type ProjectFile,
 } from '@/lib/qs/project';
 import TakeoffWorkbench from '@/components/qs/TakeoffWorkbench';
+import { emptyContract } from '@/lib/qs/contract';
 
 const SHA = 'ab'.repeat(32);
 const SHEET = `${SHA.slice(0, 16)}#p1`;
@@ -287,6 +288,25 @@ describe('workbench project controls', { timeout: 30_000 }, () => {
     render(createElement(TakeoffWorkbench));
     fireEvent.change(screen.getByLabelText('Revision'), { target: { value: 'Approved' } });
     expect(screen.getAllByRole('alert').some((a) => /cannot claim approval/.test(a.textContent ?? '') && /Revision A is still used/.test(a.textContent ?? ''))).toBe(true);
+  });
+});
+
+describe('contract section in the project file (schema 4)', () => {
+  it('saves, reopens unchanged, and is refused when edited into a claim', () => {
+    const s = fixture();
+    s.contract = { ...emptyContract(), terms: { retentionPct: '10', retentionLimitPct: '5', source: 'TEST cl. 34' }, sums: [{ code: 'PS1', kind: 'provisional', description: 'TEST', amount: '1000', source: 'TEST', profitPct: '', attendance: '' }] };
+    const text = JSON.stringify(saved(s));
+    const r = restoreProject(parseProject(text));
+    expect(r.contract).toEqual(s.contract);
+    const o = JSON.parse(text); o.contract.sums[0].approvedBy = 'TEST';
+    expect(refusal(JSON.stringify(o)).kind).toBe('certification');
+    const o2 = JSON.parse(text); o2.contract.sums[0].amount = 1000;
+    expect(refusal(JSON.stringify(o2)).kind).toBe('corrupt');
+  });
+  it('an untouched contract section is not written, and a schema-3 file may not carry one', () => {
+    expect(JSON.stringify(saved())).not.toContain('"contract"');
+    const o = JSON.parse(JSON.stringify(saved())); o.schemaVersion = 3; o.contract = emptyContract();
+    expect(refusal(JSON.stringify(o)).kind).toBe('corrupt');
   });
 });
 

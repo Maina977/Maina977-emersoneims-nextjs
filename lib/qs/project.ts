@@ -24,10 +24,11 @@ import { calculateTrade, emptyForm, FORM_LIST_CHOICES, FORM_LIST_ELEMENTS, TRADE
 import { toBoqItems, TradeError } from './trades';
 import { buildUpFromDraft, RESOURCE_LABELS, type BuildUpDraft, type PriceTier, type ResourceKind } from './rateBuildUp';
 import { sha256Hex } from './pdfSheet';
+import { contractFromJson, contractHasWork, emptyContract, ContractFileError, type ContractDraft } from './contract';
 
 export const PROJECT_FORMAT = 'building-suite-pro/qs-takeoff-project';
-/** 2 (2026-11-25): items may carry a rate build-up; electrical and plumbing trade forms. 3 (2026-12-11): items may carry an imported quantity; DXF sheets. Older files are read unchanged. */
-export const PROJECT_SCHEMA_VERSION = 3;
+/** 2 (2026-11-25): items may carry a rate build-up; electrical and plumbing trade forms. 3 (2026-12-11): items may carry an imported quantity; DXF sheets. 4 (2026-12-11): contract section (sums, variations, valuations, closing statement). Older files are read unchanged. */
+export const PROJECT_SCHEMA_VERSION = 4;
 /** Drawings up to this size are embedded in the project file (base64); larger ones are stored by identity only. */
 export const EMBED_LIMIT_BYTES = 15 * 1024 * 1024;
 /** Longest project file text accepted (an embedded 15 MB drawing is about 20 MB as base64). */
@@ -86,6 +87,8 @@ export interface WorkbenchSnapshot {
   adj: AdjustmentDraft;
   revision: string;
   register?: RegisterEntry[];
+  /** Schema 4: contract administration drafts (lib/qs/contract). */
+  contract?: ContractDraft;
 }
 
 type StatedScale = { ratio: number; unit: 'pt' | 'px'; dpi?: number };
@@ -110,6 +113,7 @@ export interface ProjectFile {
   adjustments: AdjustmentDraft;
   revision: string;
   register?: RegisterEntry[];
+  contract?: ContractDraft;
   /** As computed when saved. Informational only: never used, compared on open. */
   computed?: { lines: Array<{ code: string; quantity: number; amount: number | null }>; grandTotal: number | null };
 }
@@ -247,6 +251,7 @@ export function buildProject(s: WorkbenchSnapshot, opts: { savedAt: string; embe
     adjustments: { ...s.adj },
     revision: s.revision,
     ...(s.register?.length ? { register: s.register.map((e) => ({ ...e })) } : {}),
+    ...(s.contract && contractHasWork(s.contract) ? { contract: JSON.parse(JSON.stringify(s.contract)) as ContractDraft } : {}),
     computed: b ? { lines: b.boq.lines.map((l) => ({ code: l.code, quantity: l.quantity, amount: l.amount })), grandTotal: b.boq.grandTotal } : undefined,
   };
 }
@@ -357,7 +362,7 @@ export function parseProject(text: string): ProjectFile {
   if (ver > PROJECT_SCHEMA_VERSION) throw new ProjectError('newer-version', `This project was saved by a newer version of the workbench (project schema ${ver}); this page reads schema ${PROJECT_SCHEMA_VERSION}. Reload the page to get the latest version, then open it again. Nothing was changed.`);
   if (ver < 1) throw new ProjectError('unsupported-version', `Project schema ${ver} is not supported.`);
   if (findClaimKey(r, 'project')) throw new ProjectError('certification', CERT_REFUSED);
-  const o = obj(r, 'project', ['format', 'schemaVersion', 'savedAt', 'notice', 'engines', 'drawing', 'view', 'sheets', 'measurements', 'items', 'adjustments', 'revision'], ver >= 3 ? ['computed', 'register'] : ['computed']);
+  const o = obj(r, 'project', ['format', 'schemaVersion', 'savedAt', 'notice', 'engines', 'drawing', 'view', 'sheets', 'measurements', 'items', 'adjustments', 'revision'], ver >= 4 ? ['computed', 'register', 'contract'] : ver >= 3 ? ['computed', 'register'] : ['computed']);
   const notice = str(o.notice, 'notice');
   if (!notice.startsWith('DRAFT — not certified')) throw new ProjectError('certification', CERT_REFUSED);
   const savedAt = str(o.savedAt, 'savedAt', 40);
@@ -496,7 +501,11 @@ export function parseProject(text: string): ProjectFile {
       return out;
     });
   }
-  return { format: PROJECT_FORMAT, schemaVersion: ver, savedAt, notice, engines, drawing, view, sheets, measurements, items, adjustments, revision, ...(register ? { register } : {}), ...(computed ? { computed } : {}) };
+  let contract: ContractDraft | undefined;
+  if (o.contract !== undefined) {
+    try { contract = contractFromJson(o.contract); } catch (e) { if (e instanceof ContractFileError) throw new ProjectError('corrupt', `The project file is damaged or was edited: ${e.message}.`); throw e; }
+  }
+  return { format: PROJECT_FORMAT, schemaVersion: ver, savedAt, notice, engines, drawing, view, sheets, measurements, items, adjustments, revision, ...(register ? { register } : {}), ...(contract ? { contract } : {}), ...(computed ? { computed } : {}) };
 }
 
 // ------------------------------------------------------------------ open: re-derive everything
@@ -513,6 +522,7 @@ export interface RestoredProject {
   adj: AdjustmentDraft;
   revision: string;
   register: RegisterEntry[];
+  contract: ContractDraft;
   savedAt: string;
   /** Where the numbers stored in the file differ from the ones recomputed here (the recomputed ones are used). */
   differences: Difference[];
@@ -574,7 +584,7 @@ export function restoreProject(p: ProjectFile): RestoredProject {
     });
     if (!same(p.computed.grandTotal, boq?.boq.grandTotal ?? null)) differences.push({ what: 'BOQ total (KES)', stored: p.computed.grandTotal, recomputed: boq?.boq.grandTotal ?? null });
   }
-  return { page: p.view.page, stated: { ...p.view.stated }, refs, cals, measurements, quantities, items, adj: { ...p.adjustments }, revision: p.revision, register: (p.register ?? []).map((e) => ({ ...e })), savedAt: p.savedAt, differences, boq };
+  return { page: p.view.page, stated: { ...p.view.stated }, refs, cals, measurements, quantities, items, adj: { ...p.adjustments }, revision: p.revision, register: (p.register ?? []).map((e) => ({ ...e })), contract: p.contract ? (JSON.parse(JSON.stringify(p.contract)) as ContractDraft) : emptyContract(), savedAt: p.savedAt, differences, boq };
 }
 
 /** Refuses a drawing whose SHA-256 differs from the project's. */
