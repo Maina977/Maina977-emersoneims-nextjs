@@ -35,6 +35,8 @@ import ScanTools, { rasterToUrl, urlToRaster } from './ScanTools';
 import { applyOps, encodeOps, FIX_MARK, sheetBase, SCAN_FIX_VERSION, type FixOp } from '@/lib/qs/scanFix';
 import { OCR_VERSION, type OcrResult, type OcrWord } from '@/lib/qs/ocr';
 import ElementsPanel, { STATUS_COLOUR, type ElementRow } from './ElementsPanel';
+import ReviewPanel from './ReviewPanel';
+import { REVIEW_VERSION } from '@/lib/qs/review';
 import { RECOGNISE_VERSION, type RecogniseInput } from '@/lib/qs/recognise';
 import { RASTER_LINES_VERSION, traceLines } from '@/lib/qs/rasterLines';
 import { emptyProcurement, PROCUREMENT_ENGINE_VERSION, type ProcurementDraft } from '@/lib/qs/procurement';
@@ -57,7 +59,7 @@ import {
 type Mode = 'calibrate' | MeasureKind | 'hole';
 const fmt = (x: number | null, d = 2) => (x === null ? '—' : x.toLocaleString('en-KE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RENDER_WIDTH_PX = 2400; // render width; zoom changes display only, never stored points
-const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION, SHEET_REGISTER_VERSION, CONTRACT_ENGINE_VERSION, REBAR_ENGINE_VERSION, MATERIALS_ENGINE_VERSION, PROCUREMENT_ENGINE_VERSION, SCAN_FIX_VERSION, OCR_VERSION, RECOGNISE_VERSION, RASTER_LINES_VERSION];
+const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION, SHEET_REGISTER_VERSION, CONTRACT_ENGINE_VERSION, REBAR_ENGINE_VERSION, MATERIALS_ENGINE_VERSION, PROCUREMENT_ENGINE_VERSION, SCAN_FIX_VERSION, OCR_VERSION, RECOGNISE_VERSION, RASTER_LINES_VERSION, REVIEW_VERSION];
 const EMPTY_ADJ: AdjustmentDraft = { prelims: '', contingency: '', ohp: '', vat: '', vatFrom: '' };
 const when = (iso: string) => new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
@@ -1013,6 +1015,7 @@ export default function TakeoffWorkbench() {
         </div>
       )}
       {boq && boq.boq.lines.length > 0 && <TenderComparison lines={boq.boq.lines} />}
+      {drawing && <ReviewPanel current={() => { const s = snapshot(); return s ? buildProject(s, { savedAt: new Date().toISOString(), engines: ENGINES }) : null; }} />}
       {drawing && <ContractPanel boq={boq?.boq ?? null} adj={boq?.adj ?? null} value={contract} onChange={setContract} />}
       {drawing && <ProcurementPanel boq={boq?.boq ?? null} items={items} quantities={quantities} measurements={ms} sheetLabels={new Map(register.map((e) => [e.sheetId, [e.drawingNumber, e.label].filter(Boolean).join(' ')]))} value={procurement} onChange={setProcurement} />}
       <p className="text-[11px] text-slate-500">{TAKEOFF_ENGINE_VERSION} · {PDF_SHEET_VERSION} · {BOQ_ENGINE_VERSION} · {BUILDUP_ENGINE_VERSION}. Reinforcement is not measured here: it comes from the bar bending schedule (enter it as a scheduled quantity). Formwork is measured from contact areas in the Formwork trade. Rates come only from your dated rate library, supplier quotes, or build-ups of sourced, dated prices.</p>
