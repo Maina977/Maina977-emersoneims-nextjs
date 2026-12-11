@@ -30,6 +30,7 @@ import { BUILDUP_ENGINE_VERSION, emptyBuildUp, parseRatesFile, RatesFileError, T
 import { MEP_ENGINE_VERSION } from '@/lib/qs/mep';
 import { parseDxf, decodeDxf, DXF_READER_VERSION, DWG_HELP, type DxfDrawing } from '@/lib/qs/dxf';
 import { dxfView, renderDxf, unitsCalibration } from '@/lib/qs/dxfSheet';
+import { decodeTiff, isTiff, TIFF_READER_VERSION, type TiffPage } from '@/lib/qs/tiff';
 import { importWithRetry, onBeforeRecoveryReload } from '@/lib/loading/resilientImport';
 import { analysePage, sha256Hex, viewportToPdf, pdfToViewport, resolutionLimitM, PDF_SHEET_VERSION, type SheetInfo, type PdfPageLike, type ViewportLike } from '@/lib/qs/pdfSheet';
 import {
@@ -41,7 +42,7 @@ import {
 type Mode = 'calibrate' | MeasureKind | 'hole';
 const fmt = (x: number | null, d = 2) => (x === null ? '—' : x.toLocaleString('en-KE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RENDER_WIDTH_PX = 2400; // render width; zoom changes display only, never stored points
-const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION];
+const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION];
 const EMPTY_ADJ: AdjustmentDraft = { prelims: '', contingency: '', ohp: '', vat: '', vatFrom: '' };
 const when = (iso: string) => new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
@@ -50,7 +51,7 @@ const isDwg = (f: File) => /\.dwg$/i.test(f.name);
 /** A model or schedule opened as the project file: no sheet to measure; its quantities are imported. */
 const isModelOrSchedule = (f: File) => /\.(ifc|csv|xlsx|xlsm|xls|docx)$/i.test(f.name);
 /** File types the drawing inputs accept. WebP is decoded by the browser like PNG and JPG. */
-const DRAWING_ACCEPT = 'application/pdf,image/png,image/jpeg,image/webp,.dxf,.dwg,.ifc,.csv,.xlsx,.xlsm,.xls,.docx';
+const DRAWING_ACCEPT = 'application/pdf,image/png,image/jpeg,image/webp,image/tiff,.tif,.tiff,.dxf,.dwg,.ifc,.csv,.xlsx,.xlsm,.xls,.docx';
 
 interface Sheet {
   id: string; // file hash + page, or image name
@@ -91,6 +92,8 @@ export default function TakeoffWorkbench() {
   const [importFile, setImportFile] = useState<File | null>(null);
   const [pdf, setPdf] = useState<{ doc: PdfDoc; name: string; sha: string; pages: number } | null>(null);
   const [pageNo, setPageNo] = useState(1);
+  /** A TIFF scan's decoded pages (multi-page scans choose a page like a PDF). */
+  const [tiff, setTiff] = useState<{ pages: TiffPage[]; name: string; sha: string } | null>(null);
   const [viewRot, setViewRot] = useState(0);
   const [busy, setBusy] = useState('');
   const [mode, setMode] = useState<Mode>('calibrate');
@@ -159,6 +162,21 @@ export default function TakeoffWorkbench() {
     setBusy('');
   }
 
+  /** Shows one decoded TIFF page as a pixel sheet; the scan DPI from the file pre-fills the stated-scale cross-check. */
+  function showTiffPage(t: { pages: TiffPage[]; name: string; sha: string }, n: number) {
+    const pg = t.pages[n - 1];
+    const c = document.createElement('canvas');
+    c.width = pg.width; c.height = pg.height;
+    const g = c.getContext('2d');
+    if (!g) { setErr('This browser cannot draw the scan'); return; }
+    g.putImageData(new ImageData(new Uint8ClampedArray(pg.rgba), pg.width, pg.height), 0, 0);
+    snapIndex.current = null;
+    setVb({ x: 0, y: 0, w: pg.width, h: pg.height });
+    setSheet({ id: `tif:${t.sha.slice(0, 16)}#p${n}`, label: `${t.name}${t.pages.length > 1 ? `, page ${n} of ${t.pages.length}` : ''}`, kind: 'image', url: c.toDataURL('image/png'), w: pg.width, h: pg.height, toSheet: (x, y) => ({ x, y }), toDisplay: (q) => q, pxPerUnit: 1, statedUnit: 'px' });
+    if (pg.dpi) setStated((st) => ({ ...st, dpi: String(Math.round(pg.dpi! * 100) / 100) }));
+    setPts([]);
+  }
+
   const snapshot = (): WorkbenchSnapshot | null => (drawing ? { drawing, page: pageNo, stated, refs, cals, measurements: ms, items, adj, revision } : null);
 
   /** Writes the draft now; reports full/blocked storage instead of failing. */
@@ -203,8 +221,19 @@ export default function TakeoffWorkbench() {
     setRefs({}); setCals({}); setMs([]); setItems([]); setAdj(EMPTY_ADJ); setRevision('A'); setRevInput('A'); setRevErr(''); setMode('calibrate');
     drawingFile.current = f; setDrawing(id);
     let sheetId: string | null = null;
-    setImportFile(null);
-    if (isModelOrSchedule(f)) {
+    setImportFile(null); setTiff(null);
+    if (isTiff(bytes)) {
+      setBusy('Decoding the scan…');
+      try {
+        const pages = await decodeTiff(bytes);
+        const t = { pages, name: f.name, sha };
+        const n = restore && restore.page <= pages.length ? restore.page : 1;
+        setPdf(null); setTiff(t); setPageNo(n);
+        showTiffPage(t, n);
+        sheetId = `tif:${sha.slice(0, 16)}#p${n}`;
+      } catch (e) { setErr(`Could not open the TIFF: ${(e as Error).message}`); setBusy(''); return; }
+      setBusy('');
+    } else if (isModelOrSchedule(f)) {
       setPdf(null); setPageNo(1); setSheet(null); snapIndex.current = null; setImportFile(f); setBusy('');
     } else if (isDxf(f)) {
       setBusy('Reading the DXF…');
@@ -262,7 +291,8 @@ export default function TakeoffWorkbench() {
     try {
       const r = restoreProject(draftOffer);
       if (pdf && r.page !== pageNo && r.page <= pdf.pages) { setPageNo(r.page); await renderPdfPage(pdf, r.page, viewRot); }
-      const sid = pdf ? `${pdf.sha.slice(0, 16)}#p${r.page <= pdf.pages ? r.page : pageNo}` : sheet?.id ?? null;
+      if (tiff && r.page !== pageNo && r.page <= tiff.pages.length) { setPageNo(r.page); showTiffPage(tiff, r.page); }
+      const sid = pdf ? `${pdf.sha.slice(0, 16)}#p${r.page <= pdf.pages ? r.page : pageNo}` : tiff ? `tif:${tiff.sha.slice(0, 16)}#p${r.page <= tiff.pages.length ? r.page : pageNo}` : sheet?.id ?? null;
       applyRestored(r, sid);
       setProjectMsg(`Unsaved work from ${when(draftOffer.savedAt)} restored. Quantities were recomputed from the saved points.`);
       setDraftOffer(null);
@@ -515,7 +545,7 @@ export default function TakeoffWorkbench() {
       </section>
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="min-w-0 max-w-full text-sm">Drawing (PDF, DXF, PNG, JPG or WebP), or a model or schedule (IFC, CSV, Excel, Word): <input type="file" accept={DRAWING_ACCEPT} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) load(f); }} className="max-w-full text-sm" /></label>
+        <label className="min-w-0 max-w-full text-sm">Drawing (PDF, DXF, PNG, JPG, WebP or TIFF), or a model or schedule (IFC, CSV, Excel, Word): <input type="file" accept={DRAWING_ACCEPT} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) load(f); }} className="max-w-full text-sm" /></label>
         <label className="text-xs">Stated scale 1:<input value={stated.ratio} onChange={(e) => setStated({ ...stated, ratio: e.target.value })} className={`${input} w-16 ml-1`} /></label>
         {sheet?.kind === 'image' && <label className="text-xs">Image DPI <input value={stated.dpi} onChange={(e) => setStated({ ...stated, dpi: e.target.value })} className={`${input} w-16 ml-1`} /></label>}
         {pdf && (
@@ -524,6 +554,10 @@ export default function TakeoffWorkbench() {
             <button type="button" onClick={() => { const r = (viewRot + 90) % 360; setViewRot(r); renderPdfPage(pdf, pageNo, r); }} className="rounded border border-slate-600 px-2 py-1 text-xs">Rotate view 90°</button>
           </>
         )}
+        {tiff && tiff.pages.length > 1 && (
+          <label className="text-xs">Page <select value={pageNo} onChange={(e) => { const n = Number(e.target.value); setPageNo(n); showTiffPage(tiff, n); }} className={input}>{tiff.pages.map((_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select> of {tiff.pages.length}</label>
+        )}
+        {tiff && <span className="text-xs text-slate-400">TIFF scan{tiff.pages[pageNo - 1]?.dpi ? ` at ${Math.round(tiff.pages[pageNo - 1].dpi!)} dpi (from the file)` : ', resolution not stated in the file'}</span>}
         {busy && <span className="text-xs text-amber-300" role="status">{busy}</span>}
       </div>
       {sheet?.info && (

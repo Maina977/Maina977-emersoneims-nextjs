@@ -186,6 +186,8 @@ export function sheetIdBelongs(sheetId: string, d: DrawingIdentity): boolean {
   const m = /^([0-9a-f]{16})#p([1-9]\d{0,4})$/.exec(sheetId);
   if (m) return m[1] === d.sha256.slice(0, 16);
   if (sheetId.startsWith('dxf:')) return sheetId === `dxf:${d.sha256.slice(0, 16)}`;
+  const t = /^tif:([0-9a-f]{16})#p([1-9]\d{0,2})$/.exec(sheetId);
+  if (t) return t[1] === d.sha256.slice(0, 16);
   return sheetId === `img:${d.name}:${d.size}`;
 }
 

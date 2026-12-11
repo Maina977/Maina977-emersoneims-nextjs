@@ -1,0 +1,119 @@
+{
+ "bilevel-group4.tif": [
+  {
+   "w": 203,
+   "h": 97,
+   "sha": "4a64ab71b05b79f5b1d2cbba48254f29e60f4644962a6810eb934d44fac93394"
+  }
+ ],
+ "bilevel-group3.tif": [
+  {
+   "w": 203,
+   "h": 97,
+   "sha": "4a64ab71b05b79f5b1d2cbba48254f29e60f4644962a6810eb934d44fac93394"
+  }
+ ],
+ "bilevel-tiff_ccitt.tif": [
+  {
+   "w": 203,
+   "h": 97,
+   "sha": "4a64ab71b05b79f5b1d2cbba48254f29e60f4644962a6810eb934d44fac93394"
+  }
+ ],
+ "bilevel-tiff_lzw.tif": [
+  {
+   "w": 203,
+   "h": 97,
+   "sha": "4a64ab71b05b79f5b1d2cbba48254f29e60f4644962a6810eb934d44fac93394"
+  }
+ ],
+ "bilevel-tiff_deflate.tif": [
+  {
+   "w": 203,
+   "h": 97,
+   "sha": "4a64ab71b05b79f5b1d2cbba48254f29e60f4644962a6810eb934d44fac93394"
+  }
+ ],
+ "bilevel-packbits.tif": [
+  {
+   "w": 203,
+   "h": 97,
+   "sha": "4a64ab71b05b79f5b1d2cbba48254f29e60f4644962a6810eb934d44fac93394"
+  }
+ ],
+ "bilevel-raw.tif": [
+  {
+   "w": 203,
+   "h": 97,
+   "sha": "4a64ab71b05b79f5b1d2cbba48254f29e60f4644962a6810eb934d44fac93394"
+  }
+ ],
+ "wide-group4.tif": [
+  {
+   "w": 2700,
+   "h": 12,
+   "sha": "2bc6afc4ef095e632a19cc8bd579b08cb97241019bf1888dafaffc863068673b"
+  }
+ ],
+ "gray-lzw.tif": [
+  {
+   "w": 64,
+   "h": 48,
+   "sha": "35e6680d4a809507226a7664346083b05ae151c634b3a613ff58049b9c511e6f"
+  }
+ ],
+ "gray-deflate.tif": [
+  {
+   "w": 64,
+   "h": 48,
+   "sha": "35e6680d4a809507226a7664346083b05ae151c634b3a613ff58049b9c511e6f"
+  }
+ ],
+ "rgb-lzw.tif": [
+  {
+   "w": 64,
+   "h": 48,
+   "sha": "74407495bb825c537bbe6a851467e3c6fdfd27eb3497fd2e86c39b73348c7402"
+  }
+ ],
+ "rgb-packbits.tif": [
+  {
+   "w": 64,
+   "h": 48,
+   "sha": "74407495bb825c537bbe6a851467e3c6fdfd27eb3497fd2e86c39b73348c7402"
+  }
+ ],
+ "rgb-lzw-pred.tif": [
+  {
+   "w": 64,
+   "h": 48,
+   "sha": "74407495bb825c537bbe6a851467e3c6fdfd27eb3497fd2e86c39b73348c7402"
+  }
+ ],
+ "palette-raw.tif": [
+  {
+   "w": 64,
+   "h": 48,
+   "sha": "13a814e2ed680337765899be5ac02bd2c4d338750873618068fdb06cff9effda"
+  }
+ ],
+ "multipage-group4.tif": [
+  {
+   "w": 203,
+   "h": 97,
+   "sha": "4a64ab71b05b79f5b1d2cbba48254f29e60f4644962a6810eb934d44fac93394"
+  },
+  {
+   "w": 120,
+   "h": 60,
+   "sha": "bd91c15fdb3bb0c11e27cef89719bd87ebf1a41137fe3c16c4549626af748435"
+  }
+ ],
+ "scan-miniswhite-group4.tif": [
+  {
+   "w": 150,
+   "h": 70,
+   "sha": "734e830c19d19d8e1324bb6e010a3d50bf0fda55df369d874b69edbed2468ff2"
+  }
+ ]
+}
