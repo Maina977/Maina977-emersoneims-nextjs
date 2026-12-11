@@ -39,6 +39,11 @@ export const SOURCE_CREDITS = {
   g3p: { text: 'G3P v1.12, GFZ Data Services (Güntner et al. 2024)', licence: 'CC BY 4.0', url: 'https://doi.org/10.5880/g3p.2024.001' },
   ornlModis: { text: 'ORNL DAAC MODIS/VIIRS Land Product Subsets (doi:10.3334/ORNLDAAC/1600)', licence: 'NASA open data', url: 'https://modis.ornl.gov/' },
   pvgis: { text: 'PVGIS © European Union, 2001-2026', licence: 'CC BY 4.0 (Commission reuse policy)', url: 'https://re.jrc.ec.europa.eu/pvg_tools/' },
+  // Flood and riparian (Building Suite Pro stage 6, 2026-12-11); licences read from the providers' own files that day.
+  glofas: { text: 'Global river flood hazard maps v2.1.2, Copernicus Emergency Management Service / JRC (Baugh et al. 2024), © European Union, 1995-2026; point values read by EmersonEIMS', licence: 'CC BY 4.0 (copyright.txt; README also lists ODbL 1.0)', url: 'https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/' },
+  gsw: { text: 'Global Surface Water v1.5, EC JRC/Google (Pekel, Cottam, Gorelick and Belward, Nature 540, 418-422, 2016)', licence: 'Copernicus Programme, free of charge without restriction of use; acknowledgement required', url: 'https://global-surface-water.appspot.com/' },
+  krcsFlood: { text: 'Kenya Red Cross Society, Kenya - Flood extent for Kilifi, Garissa and Tana River (HDX); simplified by EmersonEIMS', licence: 'CC BY (as listed on HDX)', url: 'https://data.humdata.org/dataset/43a7c291-1df5-43c9-afe0-ef99b5beac33' },
+  unosatFlood: { text: 'UNOSAT satellite-detected flood water FL20231124KEN and FL20240426KEN (HDX); simplified by EmersonEIMS', licence: 'CC BY-SA (as listed on HDX)', url: 'https://data.humdata.org/dataset/cumulative-satellite-detected-waters-and-impact-in-kenya-between-24-to-28-april-2024' },
 } as const satisfies Record<string, SourceCredit>;
 
 export type SourceKey = keyof typeof SOURCE_CREDITS;

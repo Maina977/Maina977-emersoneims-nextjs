@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { extractBillFigures, monthlyKwhFromTable, effectiveTariff } from '@/lib/solar/billExtract';
-import { riparianAdvice, RIPARIAN_CONFIRM_WITHIN_M } from '@/components/building-suite/FloodRiparianCheck';
+import { riparianFor, CONFIRM_WITHIN_M } from '@/lib/flood/riparianLaw';
 
 const root = process.cwd();
 const src = (p: string) => readFileSync(join(root, p), 'utf8');
@@ -37,15 +37,17 @@ describe('bill figures', () => {
 });
 
 describe('riparian advice', () => {
-  it('asks for WRA and county confirmation when water is close, and names no unconfirmed width', () => {
-    const near = riparianAdvice(40);
-    expect(near).toMatch(/40 m/);
-    expect(near).toMatch(/Water Resources Authority/);
-    expect(near).not.toMatch(/\b(6|30) ?m\b/);
-    expect(RIPARIAN_CONFIRM_WITHIN_M).toBe(100);
-    expect(riparianAdvice(100)).toMatch(/riparian reserve, where building is restricted/);
-    expect(riparianAdvice(101)).toMatch(/nearest mapped river or lake is about 101 m/);
-    expect(riparianAdvice(null)).toMatch(/not mapped/);
+  // 2026-12-11: riparianAdvice() (one 100 m rule, no width because the 2021 text could not be confirmed) was
+  // replaced by lib/flood/riparianLaw.ts, which quotes the Water (Resources) Regulations, 2025 (L.N. 58/2025,
+  // reg. 91: 10-30 m per bank from the top edge) read from the Gazette. Full tests: flood-riparian-stage6-2026-12-11.
+  it('asks for WRA and survey confirmation when water is close; 100 m screening distance for rivers is kept', () => {
+    const near = riparianFor({ status: 'ok', water: [{ kind: 'watercourse', distanceM: 40, name: null, osmTag: 'waterway=stream' }] }, true);
+    expect(near.headline).toMatch(/about 40 m/);
+    expect(near.steps.join(' ')).toMatch(/Water Resources Authority/);
+    expect(CONFIRM_WITHIN_M.watercourse).toBe(100);
+    expect(riparianFor({ status: 'ok', water: [{ kind: 'watercourse', distanceM: 100, name: null, osmTag: 'x' }] }, true).status).toBe('confirm on site');
+    expect(riparianFor({ status: 'ok', water: [{ kind: 'watercourse', distanceM: 101, name: null, osmTag: 'x' }] }, true).status).toBe('outside screening distance');
+    expect(riparianFor({ status: 'ok', water: [] }, true).headline).toMatch(/not mapped/);
   });
 });
 

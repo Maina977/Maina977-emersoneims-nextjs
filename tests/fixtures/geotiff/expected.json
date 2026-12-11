@@ -1,0 +1,60 @@
+{
+ "writer": "tifffile 2026.11.26",
+ "cases": [
+  {
+   "file": "a-tiled-deflate-f32.tif",
+   "originX": 39.981251,
+   "originY": 0.0079,
+   "scale": 0.0008333333333333334,
+   "pixelIsPoint": false,
+   "nodata": -9999,
+   "rule": "value = row*0.01 + col*0.001 (float32) where (row+col)%7==0, else nodata",
+   "w": 520,
+   "h": 600
+  },
+  {
+   "file": "b-bigtiff-strips-lzw-u8.tif",
+   "originX": 30.0,
+   "originY": 0.0,
+   "scale": 0.00025,
+   "pixelIsPoint": false,
+   "nodata": null,
+   "rule": "value = (row*3 + col) % 101, rows divisible by 50 are 255",
+   "w": 400,
+   "h": 300
+  },
+  {
+   "file": "c-bigendian-i16-point.tif",
+   "originX": 10.0,
+   "originY": 20.5,
+   "scale": 0.5,
+   "pixelIsPoint": true,
+   "nodata": null,
+   "rule": "value = row*100 - col (int16); PixelIsPoint, so the corner origin is (10.0, 20.5)",
+   "w": 30,
+   "h": 40
+  },
+  {
+   "file": "d-bigtiff-lzw-pred2-u8.tif",
+   "originX": 30.0,
+   "originY": 0.0,
+   "scale": 0.00025,
+   "pixelIsPoint": false,
+   "nodata": null,
+   "rule": "value = (row*7 + col*13) % 256 (uint8), predictor 2",
+   "w": 400,
+   "h": 300
+  },
+  {
+   "file": "e-tiled-deflate-pred2-u16-be.tif",
+   "originX": 39.981251,
+   "originY": 0.0079,
+   "scale": 0.0008333333333333334,
+   "pixelIsPoint": false,
+   "nodata": null,
+   "rule": "value = (row*37 + col*1009) % 65536 (uint16, big-endian), predictor 2",
+   "w": 520,
+   "h": 600
+  }
+ ]
+}

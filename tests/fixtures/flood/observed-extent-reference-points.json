@@ -1,0 +1,662 @@
+[
+{
+"lon": 36.309726,
+"lat": 0.444353,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 36.094699,
+"lat": 0.166524,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 40.638112,
+"lat": -2.690126,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 40.776168,
+"lat": -0.835852,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 34.33167,
+"lat": 4.402678,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 37.885748,
+"lat": -2.836839,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 34.884918,
+"lat": 1.573835,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 34.649822,
+"lat": 0.970846,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 40.950545,
+"lat": 2.388958,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 41.169047,
+"lat": -1.32857,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 34.032734,
+"lat": -2.294087,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 38.969457,
+"lat": 0.707417,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 36.626201,
+"lat": -3.546983,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 41.267632,
+"lat": -3.80281,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 37.155073,
+"lat": -1.487709,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 40.263589,
+"lat": -4.609281,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 39.694419,
+"lat": 1.356959,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 38.524997,
+"lat": -0.951405,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 37.680483,
+"lat": -3.579894,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 39.649518,
+"lat": -4.363015,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 35.74238,
+"lat": -1.920642,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 37.259807,
+"lat": -3.531066,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 34.343164,
+"lat": 2.236618,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 35.067463,
+"lat": -1.763418,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 38.267288,
+"lat": -4.508901,
+"inside": false,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 37.51966,
+"lat": 2.862577,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 35.885184,
+"lat": 4.682483,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 36.081468,
+"lat": 0.506122,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 40.369379,
+"lat": -2.482869,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 37.591028,
+"lat": 2.872527,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 35.894346,
+"lat": 4.574606,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 35.889782,
+"lat": 4.673489,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 36.35088,
+"lat": -0.704739,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 39.974231,
+"lat": -3.170413,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 37.557807,
+"lat": 2.911486,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 36.942783,
+"lat": 3.264241,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 35.904082,
+"lat": 4.577614,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 35.916406,
+"lat": 4.670526,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 36.297746,
+"lat": 3.756524,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 35.910297,
+"lat": 4.677842,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 34.962442,
+"lat": 4.774513,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 36.050597,
+"lat": 0.542666,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 36.347257,
+"lat": 1.631235,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 35.868406,
+"lat": 4.491459,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 40.068113,
+"lat": -3.156657,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 35.705076,
+"lat": 3.066419,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 37.506272,
+"lat": 2.812731,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 37.575996,
+"lat": 2.887618,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 34.917859,
+"lat": 4.572129,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 34.951608,
+"lat": 4.715595,
+"inside": true,
+"layer": "UNOSAT VIIRS 24-28 Apr 2024"
+},
+{
+"lon": 40.3296,
+"lat": -1.92475,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.430812,
+"lat": -2.408669,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 39.424074,
+"lat": -2.449812,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 39.978903,
+"lat": -2.26081,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 39.650496,
+"lat": -1.985102,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 39.48289,
+"lat": -2.099688,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.539092,
+"lat": -2.467795,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 39.896788,
+"lat": -1.977235,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.132824,
+"lat": -2.94813,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 39.277526,
+"lat": -3.06654,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 39.508421,
+"lat": -2.39884,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.197667,
+"lat": -2.577659,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 39.733501,
+"lat": -2.66951,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.667884,
+"lat": -1.928404,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.571476,
+"lat": -2.098554,
+"inside": false,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.183215,
+"lat": -2.264384,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.151657,
+"lat": -1.942375,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.303498,
+"lat": -2.472476,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.160485,
+"lat": -2.260387,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.15238,
+"lat": -2.199384,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.159451,
+"lat": -2.120467,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.149516,
+"lat": -2.16175,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.373717,
+"lat": -2.470631,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.399498,
+"lat": -2.5075,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.154329,
+"lat": -2.091175,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.303519,
+"lat": -2.435269,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.147923,
+"lat": -2.053749,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.260954,
+"lat": -2.46116,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.339215,
+"lat": -2.500441,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 40.385715,
+"lat": -2.520533,
+"inside": true,
+"layer": "KRCS FL20180508KEN Garsen"
+},
+{
+"lon": 38.511011,
+"lat": -1.703247,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 38.9047,
+"lat": -0.579063,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.140962,
+"lat": -2.194373,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.375846,
+"lat": -0.437108,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 38.883912,
+"lat": -0.70485,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.425052,
+"lat": -1.128605,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.953256,
+"lat": -0.680414,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.844108,
+"lat": -0.610816,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 38.310025,
+"lat": -1.195945,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.379583,
+"lat": -1.124523,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.002444,
+"lat": -0.707355,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.667223,
+"lat": -3.516942,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.278944,
+"lat": -0.425156,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.342788,
+"lat": -1.780958,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.213331,
+"lat": -0.622381,
+"inside": false,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.366307,
+"lat": -2.47694,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.723888,
+"lat": -0.578209,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.455551,
+"lat": -2.537298,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.079686,
+"lat": -1.56213,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.105293,
+"lat": -1.754694,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.732909,
+"lat": -0.606299,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.294235,
+"lat": -2.442899,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.628519,
+"lat": -0.425578,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.402054,
+"lat": -2.423604,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.219601,
+"lat": -2.335115,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.102639,
+"lat": -1.590662,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.345133,
+"lat": -3.071069,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.733892,
+"lat": -0.594892,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 40.501372,
+"lat": -2.521712,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+},
+{
+"lon": 39.613755,
+"lat": -0.426974,
+"inside": true,
+"layer": "UNOSAT S2 29 Apr 2024"
+}
+]

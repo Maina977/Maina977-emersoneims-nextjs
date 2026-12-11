@@ -114,14 +114,19 @@ describe('routes without an Open-Meteo licence', () => {
     expect(j.source).toMatch(/MET Norway/);
     expect(String((spy.mock.calls[0] as unknown[])[0])).toMatch(/^https:\/\/api\.met\.no\//);
   });
-  it('building flood: no rainfall data → INSUFFICIENT EVIDENCE (no 900 mm / 80 mm stand-ins)', async () => {
+  it('building flood: no rainfall data → no 900 mm / 80 mm stand-ins; every source down → UNKNOWN, never a rating', async () => {
+    // 2026-12-11 (directive v2 section 6): rainfall is context only; the rating comes from separate evidence
+    // and a missing source gives UNKNOWN with HTTP 200 (the former 503 "INSUFFICIENT EVIDENCE").
     vi.stubEnv('OPEN_METEO_API_KEY', '');
     vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
     const { POST } = await import('@/app/api/building/flood/route');
     const { NextRequest } = await import('next/server');
     const r = await POST(new NextRequest('http://x/api/building/flood', { method: 'POST', body: JSON.stringify({ latitude: -1.29, longitude: 36.82 }) }));
-    expect(r.status).toBe(503);
-    expect((await r.json()).error).toMatch(/INSUFFICIENT EVIDENCE/);
+    expect(r.status).toBe(200);
+    const j = await r.json();
+    expect(j.data.rating).toBe('UNKNOWN');
+    expect(j.data.rainfall).toBeNull();
+    expect(JSON.stringify(j.data)).not.toMatch(/\b(900|80) ?mm/);
   });
   it('GLDAS route: NASA POWER + FAO-56 only; soil moisture null, nothing invented', async () => {
     vi.stubEnv('OPEN_METEO_API_KEY', '');

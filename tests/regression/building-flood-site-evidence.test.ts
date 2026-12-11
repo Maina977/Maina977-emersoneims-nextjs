@@ -4,7 +4,6 @@ import { _resetCopernicusDemForTests } from '@/lib/data-sources/copernicusDem';
 import { buildSyntheticCog, cogFetch } from '@/tests/utils/syntheticCog';
 
 // Copernicus DEM tiles (2026-11-29): synthetic COGs served with range semantics, no network.
-const MOMBASA_TILE = 'Copernicus_DSM_COG_10_S05_00_E039_00_DEM';
 const NAIROBI_TILE = 'Copernicus_DSM_COG_10_S02_00_E036_00_DEM';
 const flatTile = (latFloor: number, lonFloor: number, h: number) => buildSyntheticCog({ latFloor, lonFloor, value: () => h });
 
@@ -12,40 +11,6 @@ const flatTile = (latFloor: number, lonFloor: number, h: number) => buildSynthet
 // score-derived "10/50/100-yr depths", FEMA zone names and insurance bands.
 // Site analysis filled every missing source with stand-ins (1500 m, loam,
 // 100 kPa bearing, low flood risk). Missing evidence must now stay missing.
-
-const rain: Record<string, number> = {};
-for (let d = 0; d < 3653; d++) rain[`d${d}`] = d % 50 === 0 ? 60 : 2.5; // ~10 years
-
-type Mode = { elevation: 'ok' | 'fail' | 'void'; water: 'found' | 'none' | 'fail'; rain: 'ok' | 'fail' };
-function stubFetch(m: Mode, elevationM = 12) {
-  _resetCopernicusDemForTests();
-  const spy = vi.fn(async (u: string | URL | Request, init?: RequestInit) => {
-    const url = String(u);
-    if (url.includes('power.larc.nasa.gov')) {
-      return m.rain === 'ok' ? new Response(JSON.stringify({ properties: { parameter: { PRECTOTCORR: rain } } })) : new Response('', { status: 503 });
-    }
-    if (url.includes('copernicus-dem-30m')) {
-      if (m.elevation === 'fail') return new Response('', { status: 502 });
-      return cogFetch({ [MOMBASA_TILE]: flatTile(-5, 39, m.elevation === 'void' ? -32767 : elevationM) })(url, init);
-    }
-    if (url.includes('overpass')) {
-      if (m.water === 'fail') return new Response('', { status: 504 });
-      const elements = m.water === 'found' ? [{ center: { lat: -4.0405, lon: 39.6682 }, tags: { name: 'Tudor Creek', natural: 'water' } }] : [];
-      return new Response(JSON.stringify({ elements }));
-    }
-    return new Response('', { status: 451 });
-  });
-  vi.stubGlobal('fetch', spy);
-  return spy;
-}
-
-async function flood(lat = -4.04, lng = 39.67) {
-  vi.resetModules();
-  const { POST } = await import('@/app/api/building/flood/route');
-  const { NextRequest } = await import('next/server');
-  const r = await POST(new NextRequest('http://x/api/building/flood', { method: 'POST', body: JSON.stringify({ latitude: lat, longitude: lng }) }));
-  return { status: r.status, j: await r.json() };
-}
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
@@ -69,60 +34,11 @@ describe('point elevation (Copernicus DEM GLO-30)', () => {
   });
 });
 
-describe('building flood screening', () => {
-  it('uses the measured elevation, not a regional guess, and invents no depths or insurance band', async () => {
-    vi.stubEnv('OPEN_METEO_API_KEY', '');
-    stubFetch({ elevation: 'ok', water: 'found', rain: 'ok' }, 12);
-    const { status, j } = await flood();
-    expect(status).toBe(200);
-    expect(j.data.factors.elevation).toBe(12); // the old box guess gave 50 for the coast
-    expect(j.data.factors.elevationSource).toMatch(/Copernicus DEM/);
-    expect(j.data.projectedDepth).toBeNull();
-    expect(j.data.insuranceCategory).toBeNull();
-    expect(j.data.factors.drainageCapacity).toBeNull();
-    expect(j.data.factors.urbanization).toBeNull();
-    expect(j.data.floodZone).not.toMatch(/Zone (AE|A|B|C|X)/);
-    expect(j.data.floodZone).toMatch(/not a mapped flood zone/);
-    expect(j.data.source).toMatch(/NASA POWER/);
-    expect(j.data.source).toMatch(/Copernicus DEM/);
-    expect(j.data.dataSourcesCredit).toMatch(/^Data sources: Data from the NASA POWER Project.*Copernicus WorldDEM-30.*© OpenStreetMap contributors\.$/);
-    expect(j.data.limitations.length).toBeGreaterThan(0);
-  });
-  it('same rainfall and water, different measured elevation → different score (elevation is really used)', async () => {
-    vi.stubEnv('OPEN_METEO_API_KEY', '');
-    stubFetch({ elevation: 'ok', water: 'found', rain: 'ok' }, 5);
-    const low = (await flood()).j.data.riskScore;
-    stubFetch({ elevation: 'ok', water: 'found', rain: 'ok' }, 400);
-    const high = (await flood()).j.data.riskScore;
-    expect(low - high).toBe(35); // <10 m = 40 points, ≥200 m = 5
-  });
-  it('no elevation (service down or SRTM void) → INSUFFICIENT EVIDENCE, no rating', async () => {
-    vi.stubEnv('OPEN_METEO_API_KEY', '');
-    for (const e of ['fail', 'void'] as const) {
-      stubFetch({ elevation: e, water: 'found', rain: 'ok' });
-      const { status, j } = await flood();
-      expect(status).toBe(503);
-      expect(j.error).toMatch(/INSUFFICIENT EVIDENCE: ground elevation/);
-      expect(j.data).toBeUndefined();
-    }
-  });
-  it('water-body lookup failure → INSUFFICIENT EVIDENCE (it used to score like a dry site)', async () => {
-    vi.stubEnv('OPEN_METEO_API_KEY', '');
-    stubFetch({ elevation: 'ok', water: 'fail', rain: 'ok' });
-    const { status, j } = await flood();
-    expect(status).toBe(503);
-    expect(j.error).toMatch(/water-body lookup/);
-  });
-  it('no water mapped within 2 km scores like the farthest band, never lower', async () => {
-    vi.stubEnv('OPEN_METEO_API_KEY', '');
-    stubFetch({ elevation: 'ok', water: 'none', rain: 'ok' }, 400);
-    const { status, j } = await flood();
-    expect(status).toBe(200);
-    expect(j.data.factors.nearestWaterBody).toBeNull();
-    // elevation ≥ 200 m: 5; no water within 2 km: 5; annual ≈ 1,333 mm (> 1,000): 10; wettest day 60 mm (> 50): 5
-    expect(j.data.riskScore).toBe(5 + 5 + 10 + 5);
-  });
-});
+// The building flood screening tests that lived here (score from elevation above sea level, distance to the
+// centre of the nearest water way and rainfall; 503 when any input was missing) were replaced on 2026-12-11 by
+// tests/regression/flood-riparian-stage6-2026-12-11.test.ts: directive v2 section 6 replaced that score with
+// HIGH / MODERATE / LOW MAPPED / UNKNOWN from separate evidence, and a missing source now gives UNKNOWN (200),
+// never a rating. Elevation is still measured (Copernicus DEM, tested above) and decides the coastal check.
 
 describe('building soil', () => {
   const layer = (name: string, mean: number | null) => ({ name, depths: [{ label: '30-60cm', values: { mean } }] });
@@ -202,7 +118,7 @@ describe('building site analysis', () => {
   it('a null bearing capacity or slope is not treated as "low" (JS null < 75 is true)', async () => {
     const soilOk = { soilType: 'Clay', bearingCapacity: null, expansive: false, source: 'ISRIC SoilGrids 2.0 (250 m, CC BY 4.0)' };
     const terrain = { elevation: 1650, slope: null, source: 'SRTM' };
-    const floodOk = { riskLevel: 'low', riskScore: 20, floodZone: 'Screening: low', mitigations: [], source: 'NASA POWER' };
+    const floodOk = { rating: 'LOW MAPPED', basis: ['TEST'], missing: [], riparian: { status: 'none mapped', nearest: [] }, advice: [], source: 'GloFAS v2.1.2 (TEST)', rainfall: { source: 'NASA POWER (TEST)' } };
     vi.stubGlobal('fetch', vi.fn(async (u: string | URL | Request) => {
       const url = String(u);
       const data = url.includes('/api/building/soil') ? soilOk : url.includes('/api/building/elevation') ? terrain : url.includes('/api/building/flood') ? floodOk : null;
@@ -215,7 +131,8 @@ describe('building site analysis', () => {
     const d = (await r.json()).data;
     expect(d.risks.map((x: { description: string }) => x.description).join(' ')).not.toMatch(/Low bearing capacity/);
     expect(d.terrain.accessibility).toBeNull();
-    expect(d.overallScore).toBe(50 + 10); // base 50 + low flood 10; no slope or bearing points from nulls
+    expect(d.overallScore).toBe(50 + 10); // base 50 + LOW MAPPED flood 10; no slope or bearing points from nulls
+    expect(d.flood).toMatchObject({ rating: 'LOW MAPPED', riparianStatus: 'none mapped', nearestWater: null });
   });
   it('infrastructure and amenities: real nearest distances; a shop is only a shop', async () => {
     // ~111 m per 0.001° of latitude at the equator

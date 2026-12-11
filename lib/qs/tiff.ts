@@ -77,7 +77,8 @@ function packBits(src: Uint8Array, expected: number): Uint8Array {
   return out;
 }
 
-function lzw(src: Uint8Array, expected: number): Uint8Array {
+/** TIFF LZW (MSB-first, early change). Also used by lib/data-sources/geotiffPoint for GeoTIFF rows. */
+export function lzw(src: Uint8Array, expected: number): Uint8Array {
   const out = new Uint8Array(expected);
   let o = 0, bitPos = 0, bits = 9;
   const prefix = new Int32Array(4096), suffix = new Uint8Array(4096), lens = new Uint16Array(4096), first = new Uint8Array(4096);

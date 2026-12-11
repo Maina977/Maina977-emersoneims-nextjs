@@ -68,12 +68,13 @@ interface CompleteSiteAnalysis {
     solar: { irradiance: number; sunHours: null };
     buildingCode: string;
   } | null;
+  // Flood rating from /api/building/flood (stage 6, 2026-12-11): HIGH / MODERATE / LOW MAPPED / UNKNOWN.
   flood: {
-    riskLevel: string;
-    riskScore: number;
-    floodZone: string;
-    nearestWaterBody: { name: string; distance: number } | null;
-    mitigations: string[];
+    rating: 'HIGH' | 'MODERATE' | 'LOW MAPPED' | 'UNKNOWN';
+    basis: string[];
+    riparianStatus: string | null;
+    nearestWater: { name: string | null; kind: string; distanceM: number } | null;
+    advice: string[];
   } | null;
   seismic: ReturnType<typeof getSeismicData>;
   // null when OpenStreetMap did not answer; "available" = mapped within the radius.
@@ -310,10 +311,9 @@ function calculateOverallScore(
 
   if (soil?.expansive) score -= 10;
 
-  // Flood risk
-  if (flood?.riskLevel === 'low') score += 10;
-  else if (flood?.riskLevel === 'high') score -= 15;
-  else if (flood?.riskLevel === 'critical') score -= 25;
+  // Flood rating (UNKNOWN never reaches here: it makes the score null)
+  if (flood?.rating === 'LOW MAPPED') score += 10;
+  else if (flood?.rating === 'HIGH') score -= 15;
 
   // Infrastructure
   if (infrastructure?.roadAccess?.available) score += 5;
@@ -343,10 +343,10 @@ function generateRecommendations(
     recommendations.push('Site requires cut and fill earthworks - budget for retaining walls');
   }
 
-  // Flood
-  if (flood?.riskLevel === 'high' || flood?.riskLevel === 'critical') {
-    recommendations.push('Elevate ground floor minimum 0.6m above natural ground level');
-    recommendations.push('Install comprehensive drainage system');
+  // Flood: no fixed floor height (the 0.6 m had no source); the level follows local flood records and a survey.
+  if (flood?.rating === 'HIGH' || flood?.rating === 'MODERATE') {
+    recommendations.push('Set the ground-floor level above the highest flood level known locally (county records, neighbours, flood marks); a site survey fixes the height');
+    recommendations.push('Provide site drainage sized by an engineer');
   }
 
   // Seismic
@@ -395,11 +395,11 @@ function identifyRisks(
     });
   }
 
-  if (flood?.riskLevel === 'high' || flood?.riskLevel === 'critical') {
+  if (flood?.rating === 'HIGH' || flood?.rating === 'MODERATE') {
     risks.push({
       type: 'Flood',
-      level: flood.riskLevel,
-      description: `Site in ${flood.floodZone} - flood mitigation required`,
+      level: flood.rating === 'HIGH' ? 'high' : 'medium',
+      description: `Flood rating ${flood.rating}: ${flood.basis?.[0] ?? ''}`.trim(),
     });
   }
 
@@ -473,7 +473,8 @@ export async function POST(request: NextRequest) {
     if (geocode.address || infrastructure || amenities || flood) creditKeys.push('osm');
     if (elevation || flood) creditKeys.push('copernicusDem');
     if (soil) creditKeys.push('soilGrids');
-    if (climate || flood) creditKeys.push('nasaPower');
+    if (climate || /NASA/i.test(flood?.rainfall?.source ?? '')) creditKeys.push('nasaPower');
+    if (flood) creditKeys.push('glofas', 'gsw');
 
     // Get seismic and zoning data
     const seismic = getSeismicData();
@@ -489,10 +490,11 @@ export async function POST(request: NextRequest) {
     if (!elevation) insufficientEvidence.push('terrain: SERVICE UNAVAILABLE (elevation service did not answer)');
     if (!soil) insufficientEvidence.push('soil: no soil description (service unavailable or no mapped soil)');
     if (!climate) insufficientEvidence.push('climate: SERVICE UNAVAILABLE (climate service did not answer)');
-    if (!flood) insufficientEvidence.push('flood: no flood screening (rainfall, elevation or water-body data unavailable)');
+    if (!flood) insufficientEvidence.push('flood: SERVICE UNAVAILABLE (flood screening did not answer)');
+    else if (flood.rating === 'UNKNOWN') insufficientEvidence.push(`flood: UNKNOWN (${(flood.missing ?? []).join('; ') || 'a source did not answer'})`);
     if (!infrastructure) insufficientEvidence.push('infrastructure: SERVICE UNAVAILABLE (OpenStreetMap lookup did not answer)');
     if (!amenities) insufficientEvidence.push('amenities: SERVICE UNAVAILABLE (OpenStreetMap lookup did not answer)');
-    const scorable = Boolean(elevation && soil && flood);
+    const scorable = Boolean(elevation && soil && flood && flood.rating !== 'UNKNOWN');
     const overallScore = scorable ? calculateOverallScore(elevation, soil, flood, infrastructure) : null;
     const buildingSuitability = overallScore === null ? 'INSUFFICIENT EVIDENCE' :
       overallScore >= 70 ? 'Excellent' :
@@ -546,11 +548,11 @@ export async function POST(request: NextRequest) {
           buildingCode: climate.buildingDesignCode ?? null,
         } : null,
         flood: flood ? {
-          riskLevel: flood.riskLevel,
-          riskScore: flood.riskScore,
-          floodZone: flood.floodZone,
-          nearestWaterBody: flood.factors?.nearestWaterBody ?? null,
-          mitigations: flood.mitigations ?? [],
+          rating: flood.rating,
+          basis: flood.basis ?? [],
+          riparianStatus: flood.riparian?.status ?? null,
+          nearestWater: flood.riparian?.nearest?.[0] ? { name: flood.riparian.nearest[0].name, kind: flood.riparian.nearest[0].kind, distanceM: flood.riparian.nearest[0].distanceM } : null,
+          advice: flood.advice ?? [],
         } : null,
         insufficientEvidence,
         seismic,
