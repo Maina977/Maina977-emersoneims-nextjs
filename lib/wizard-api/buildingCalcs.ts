@@ -127,8 +127,10 @@ const DEG = Math.PI / 180;
 
 // ───────────────────────────── Architecture ─────────────────────────────
 
-/** Average daylight factor, BRE / BS 8206-2 (as used with BS EN 17037):
- *  ADF % = T · Aw · θ · M / (A · (1 − R²)), Aw = window area × frame factor. */
+/** Average daylight factor, BRE 310 / BS 8206-2 (Littlefair):
+ *  ADF % = T · Aw · θ · M / (A · (1 − R²)), Aw = window area × frame factor.
+ *  Not a BS EN 17037 criterion: EN 17037 uses a target daylight factor over 50 % / 95 % of the area
+ *  (2026-12-06 audit F7). */
 /**
  * Means of egress, IBC 2021 Chapter 10 (2026-11-05: was "not available").
  * Occupant load from Table 1004.5 (area per occupant), number of exits from
