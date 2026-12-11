@@ -6,6 +6,7 @@ import FlagshipProductSchema from '@/components/seo/FlagshipProductSchema';
 import BuildingSuiteGuide from '@/components/tools/guides/BuildingSuiteGuide';
 import FloodRiparianCheck from '@/components/building-suite/FloodRiparianCheck';
 import BuildingUploadEntry from '@/components/building-suite/BuildingUploadEntry';
+import RegulationRegister from '@/components/building-suite/RegulationRegister';
 
 // /solutions/building IS the canonical Building Suite page. It mounts the
 // new HTML wizard (eims-building-suite-vYYYYMMDD.html) via a same-origin
@@ -64,6 +65,7 @@ export default function BuildingPage() {
       <B2BCommercialBand profile={B2B_PROFILES.buildingSuite} />
       {/* Server-rendered guide (2026-12-06): the tool is an iframe, so crawlers got 161 words. */}
       <BuildingSuiteGuide />
+      <RegulationRegister />
     </>
   );
 }

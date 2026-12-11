@@ -14,14 +14,15 @@ import type { BoqItem } from '@/lib/qs/boq';
 import { TradeError, TRADES_ENGINE_VERSION, type TradeLine } from '@/lib/qs/trades';
 import {
   calculateTrade, emptyForm, emptyOpening, emptyRoom, measurementOptions, tradeBoqItems, TRADE_LABELS,
-  emptyPointRow, emptyCircuitRun, emptyEnumeratedRow, emptyFixtureRow, emptyPipeRun, emptyWorksRow, emptyBarRow, emptySpanRow,
+  emptyPointRow, emptyCircuitRun, emptyEnumeratedRow, emptyFixtureRow, emptyPipeRun, emptyWorksRow, emptyBarRow, emptySpanRow, emptyManholeRow, emptyDrainRunRow,
   type OpeningForm, type ParamForm, type TradeForm, type TradeKind, type ElectricalForm, type PlumbingForm, type WorksForm,
-  type MortarMixForm, type RebarForm, type LintelsForm, type MasonryForm,
+  type MortarMixForm, type RebarForm, type LintelsForm, type MasonryForm, type DrainLevelsForm,
 } from '@/lib/qs/tradeForms';
 import { BAR_SIZES, SHAPE_LABELS, SHAPE_DIMS, REBAR_ENGINE_VERSION, minRadius } from '@/lib/qs/rebar';
 import { MATERIALS_ENGINE_VERSION } from '@/lib/qs/materials';
 import { FIXTURE_LABELS, MEP_ENGINE_VERSION, MEP_NOT_MEASURED, POINT_LABELS, SERVICE_LABELS } from '@/lib/qs/mep';
 import { WORKS_CATALOGUES, WORKS_ENGINE_VERSION } from '@/lib/qs/works';
+import { referralBrief, REFERRAL_VERSION } from '@/lib/qs/referral';
 
 const input = 'rounded bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-white';
 
@@ -248,6 +249,31 @@ function LintelFields({ f, edit }: { f: LintelsForm; edit: (f: LintelsForm) => v
   );
 }
 
+function DrainLevelFields({ f, edit, pick }: { f: DrainLevelsForm; edit: (f: DrainLevelsForm) => void; pick: PickProps }) {
+  return (
+    <>
+      <RowList title="Manholes (levels from the drainage drawing)" rows={f.manholes} add={emptyManholeRow} onChange={(manholes) => edit({ ...f, manholes })} row={(r, i, up) => (
+        <>
+          <TextField label={`Manhole ${i + 1} mark`} value={r.mark} onChange={(v) => up({ ...r, mark: v })} placeholder="e.g. MH1" />
+          <ParamField label={`Manhole ${i + 1} cover level`} unit="m" value={r.cover} onChange={(v) => up({ ...r, cover: v })} />
+          <ParamField label={`Manhole ${i + 1} outgoing invert level`} unit="m" value={r.invert} onChange={(v) => up({ ...r, invert: v })} />
+        </>
+      )} />
+      <RowList title="Pipe runs between manholes" rows={f.runs} add={emptyDrainRunRow} onChange={(runs) => edit({ ...f, runs })} row={(r, i, up) => (
+        <>
+          <TextField label={`Run ${i + 1} from (upstream manhole)`} value={r.from} onChange={(v) => up({ ...r, from: v })} placeholder="e.g. MH1" />
+          <TextField label={`Run ${i + 1} to (downstream manhole)`} value={r.to} onChange={(v) => up({ ...r, to: v })} placeholder="e.g. MH2" />
+          <MeasurementPick label={`Run ${i + 1} length`} kind="linear" value={r.lengthId} onChange={(id) => up({ ...r, lengthId: id })} {...pick} />
+          <ParamField label={`Run ${i + 1} pipe diameter`} unit="mm" value={r.diameter} onChange={(v) => up({ ...r, diameter: v })} />
+          <ParamField label={`Run ${i + 1} inlet invert at the downstream manhole (only for a backdrop)`} unit="m" value={r.inlet} onChange={(v) => up({ ...r, inlet: v })} />
+        </>
+      )} />
+      <ParamField label="Minimum gradient, X of “1 in X” (optional, from the design or the regulation)" unit="" value={f.minOneIn} onChange={(v) => edit({ ...f, minOneIn: v })} />
+      <p className="text-[11px] text-slate-500">Manhole depth = cover level − invert level. Each run gives its fall, its gradient (1 in X) and its average invert depth, the basis for the trench depth band in the Below-ground drainage trade. No minimum gradient is assumed: enter the design&apos;s or the regulation&apos;s with its source, and flatter runs are flagged.</p>
+    </>
+  );
+}
+
 function WorksFields({ f, edit, pick }: { f: WorksForm; edit: (f: WorksForm) => void; pick: PickProps }) {
   const cat = WORKS_CATALOGUES[f.trade];
   const options = Object.fromEntries(Object.entries(cat.items).map(([k, c]) => [k, `${c.label} (${c.unit})`]));
@@ -268,7 +294,7 @@ function WorksFields({ f, edit, pick }: { f: WorksForm; edit: (f: WorksForm) => 
         );
       }} />
       <div className="rounded border border-amber-500/40 p-2 text-[11px] text-amber-200 space-y-1">
-        <p>Measure each item on the drawing (area, length or count tool), then pick it here. A row with no measurement is refused, not guessed. One measurement feeds one item only.</p>
+        <p>Measure each item on the drawing (area, length or count tool), then pick it here. A row with no measurement is refused, not guessed. A length, area or volume feeds one item only; a count may feed different items (for example pad concrete and its blinding), never the same item twice.</p>
         {cat.note && <p>{cat.note}</p>}
         <p>Not measured here (price separately or add as your own items): {cat.notMeasured.join('; ')}.</p>
       </div>
@@ -388,6 +414,12 @@ export default function TradesPanel({ quantities, measurements, existingCodes, o
                   </div>
                   <MeasurementPick label="Floor area" kind="area" value={r.areaId} onChange={(id) => upRoom({ ...r, areaId: id })} {...pickProps} />
                   <MeasurementPick label="Perimeter" kind="linear" value={r.perimeterId} onChange={(id) => upRoom({ ...r, perimeterId: id })} {...pickProps} />
+                  {f.ceiling && (
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="w-40">Ceiling type (optional)</span>
+                      <input aria-label={`room ${i + 1} ceiling type`} maxLength={80} placeholder="e.g. gypsum board on metal grid" value={r.ceilingType ?? ''} onChange={(e) => upRoom({ ...r, ceilingType: e.target.value })} className={`${input} min-w-0 flex-1`} />
+                    </div>
+                  )}
                   {f.skirting && (
                     <div className="space-y-1 pl-4">
                       {r.doorWidths.map((d, j) => (
@@ -448,6 +480,7 @@ export default function TradesPanel({ quantities, measurements, existingCodes, o
           </>
         )}
         {f.trade === 'lintels' && <LintelFields f={f} edit={edit} />}
+        {f.trade === 'drainLevels' && <DrainLevelFields f={f} edit={edit} pick={pickProps} />}
         {f.trade === 'openings' && <OpeningsTable rows={f.openings} onChange={(rows) => edit({ ...f, openings: rows })} />}
         {f.trade === 'electrical' && <ElectricalFields f={f} edit={edit} pick={pickProps} />}
         {f.trade === 'plumbing' && <PlumbingFields f={f} edit={edit} pick={pickProps} />}
@@ -469,6 +502,18 @@ export default function TradesPanel({ quantities, measurements, existingCodes, o
       {/* Always in the DOM, so screen readers announce the message when it changes. */}
       <p className="text-xs text-red-300" role="alert">{error}</p>
       <p className="text-xs text-emerald-300" role="status">{added}</p>
+      {(form.trade === 'hvac' || form.trade === 'drainage') && (
+        <div className="rounded border border-sky-500/40 p-2 text-[11px] text-sky-200">
+          <p>This trade needs a specialist&apos;s design before it can be priced in full. Download a referral brief listing what has been measured{lines ? ' (the quantities calculated above)' : ''}, what the specialist must provide, and what is excluded, and send it to them.</p>
+          <button type="button" className="mt-1 rounded bg-sky-800 px-2 py-0.5 text-xs text-white" onClick={() => {
+            const ids = [...new Set(measurements.map((m) => m.sheetId))];
+            const text = referralBrief(form.trade as 'hvac' | 'drainage', lines, { project: 'Project', date: new Date().toISOString().slice(0, 10), drawings: ids });
+            const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+            const a = document.createElement('a'); a.href = url; a.download = `referral-${form.trade}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}>Specialist referral brief (.txt)</button>
+          <span className="ml-2 text-slate-500">{REFERRAL_VERSION}</span>
+        </div>
+      )}
       {lines && (
         <div className="relative overflow-x-auto" role="region" aria-label="Calculated trade quantities table, scrolls sideways" tabIndex={0}><table className="w-full min-w-[40rem] text-xs">
           <caption className="sr-only">Calculated trade quantities</caption>

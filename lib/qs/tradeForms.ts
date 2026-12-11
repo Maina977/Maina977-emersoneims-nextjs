@@ -22,11 +22,12 @@ import { electrical, plumbing, FIXTURE_LABELS, POINT_LABELS, SERVICE_LABELS, typ
 import { measuredWorks, WORKS_CATALOGUES, type WorksTrade } from './works';
 import { rebarSchedule, BAR_SIZES, SHAPE_LABELS, SHAPE_DIMS, type BarRow, type BarShape, type BarSize } from './rebar';
 import { mortar, screed, tiling, lintels, type MixInput } from './materials';
+import { drainLevels } from './drainLevels';
 
 export interface ParamForm { value: string; source: string }
 export interface OpeningForm { mark: string; type: Opening['type']; width: ParamForm; height: ParamForm; count: string }
 
-export type TradeKind = 'masonry' | 'plaster' | 'roofing' | 'rooms' | 'strip' | 'openings' | 'electrical' | 'plumbing' | 'rebar' | 'screed' | 'tiling' | 'lintels' | WorksTrade;
+export type TradeKind = 'masonry' | 'plaster' | 'roofing' | 'rooms' | 'strip' | 'openings' | 'electrical' | 'plumbing' | 'rebar' | 'screed' | 'tiling' | 'lintels' | 'drainLevels' | WorksTrade;
 export const TRADE_LABELS: Record<TradeKind, string> = {
   masonry: 'Masonry walling',
   plaster: 'Plaster / render',
@@ -47,6 +48,7 @@ export const TRADE_LABELS: Record<TradeKind, string> = {
   screed: 'Floor screed',
   tiling: 'Tiling (tiles, adhesive, grout)',
   lintels: 'Lintels',
+  drainLevels: 'Drainage levels (manholes and pipe falls)',
 };
 
 // ---- MEP rows (lib/qs/mep). Measurement ids are take-off ids; '' = none chosen.
@@ -99,7 +101,8 @@ export interface RoofingForm {
   planAreaId: string; pitch: ParamForm; ridgeId: string;
   sheet: { enabled: boolean; coverWidth: ParamForm; length: ParamForm; endLap: ParamForm; wastage: ParamForm };
 }
-export interface RoomForm { name: string; areaId: string; perimeterId: string; doorWidths: ParamForm[] }
+/** ceilingType: optional (older saved files have none). */
+export interface RoomForm { name: string; areaId: string; perimeterId: string; doorWidths: ParamForm[]; ceilingType?: string }
 export interface RoomsForm { trade: 'rooms'; code: string; rooms: RoomForm[]; skirting: boolean; ceiling: boolean }
 export interface StripForm {
   trade: 'strip'; code: string; description: string;
@@ -113,7 +116,12 @@ export interface PlumbingForm { trade: 'plumbing'; code: string; description: st
 export interface WorksRowForm { item: string; spec: string; measurementId: string; d1: ParamForm; d2: ParamForm; d3: ParamForm }
 export const emptyWorksRow = (): WorksRowForm => ({ item: '', spec: '', measurementId: '', d1: P(), d2: P(), d3: P() });
 export interface WorksForm { trade: WorksTrade; code: string; description: string; works: WorksRowForm[]; /** Voids not deducted up to (each, m²), with the rule as source. */ voidRule: ParamForm }
-export type TradeForm = MasonryForm | PlasterForm | RoofingForm | RoomsForm | StripForm | OpeningsForm | ElectricalForm | PlumbingForm | RebarForm | ScreedForm | TilingForm | LintelsForm | WorksForm;
+export interface ManholeRowForm { mark: string; cover: ParamForm; invert: ParamForm }
+export interface DrainRunRowForm { from: string; to: string; lengthId: string; diameter: ParamForm; inlet: ParamForm }
+export const emptyManholeRow = (): ManholeRowForm => ({ mark: '', cover: P(), invert: P() });
+export const emptyDrainRunRow = (): DrainRunRowForm => ({ from: '', to: '', lengthId: '', diameter: P(), inlet: P() });
+export interface DrainLevelsForm { trade: 'drainLevels'; code: string; description: string; manholes: ManholeRowForm[]; runs: DrainRunRowForm[]; minOneIn: ParamForm }
+export type TradeForm = MasonryForm | PlasterForm | RoofingForm | RoomsForm | StripForm | OpeningsForm | ElectricalForm | PlumbingForm | RebarForm | ScreedForm | TilingForm | LintelsForm | DrainLevelsForm | WorksForm;
 
 function P(): ParamForm { return { value: '', source: '' }; }
 export const emptyOpening = (): OpeningForm => ({ mark: '', type: 'door', width: P(), height: P(), count: '' });
@@ -152,6 +160,7 @@ export function emptyForm(trade: TradeKind): TradeForm {
     case 'screed': return { trade, code: '', description: '', areaId: '', thickness: P(), mix: { enabled: false, ...emptyMortarMix() } };
     case 'tiling': return { trade, code: '', description: '', areaId: '', length: P(), width: P(), joint: P(), thickness: P(), wastage: P(), adhesive: { enabled: false, coverage: P(), bag: P() }, grout: { enabled: false, density: P() } };
     case 'lintels': return { trade, code: '', description: '', spans: [emptySpanRow()], bearing: P(), width: P(), depth: P(), concrete: { enabled: false, ...emptyConcreteMix() } };
+    case 'drainLevels': return { trade, code: '', description: '', manholes: [emptyManholeRow()], runs: [], minOneIn: P() };
     default: return { trade, code: '', description: '', works: [], voidRule: P() };
   }
 }
@@ -264,6 +273,15 @@ export function calculateTrade(f: TradeForm, quantities: Map<string, Quantity>):
         grout: f.grout.enabled ? { kgPerM3: param('Grout density', f.grout.density) } : undefined,
       });
     }
+    case 'drainLevels': {
+      const description = text('Description', f.description);
+      return drainLevels({
+        code, description,
+        manholes: f.manholes.map((m, i) => ({ mark: m.mark, coverLevel: param(`Manhole ${i + 1} cover level`, m.cover), invertLevel: param(`Manhole ${i + 1} invert level`, m.invert) })),
+        runs: f.runs.map((r, i) => ({ from: r.from, to: r.to, length: optPick(`Run ${i + 1} length`, r.lengthId, quantities, 'linear'), diameterMm: param(`Run ${i + 1} diameter`, r.diameter), inletInvert: optional(`Run ${i + 1} inlet invert`, r.inlet) })),
+        minOneIn: optional('Minimum gradient', f.minOneIn),
+      }).lines;
+    }
     case 'lintels': {
       const description = text('Description', f.description);
       return lintels({
@@ -296,6 +314,7 @@ export function calculateTrade(f: TradeForm, quantities: Map<string, Quantity>):
           area: pickKind(`${name} area`, r.areaId, quantities, SLOT_KIND.roomArea),
           perimeter: pickKind(`${name} perimeter`, r.perimeterId, quantities, SLOT_KIND.roomPerimeter),
           doorWidthsM: f.skirting ? r.doorWidths.map((d, j) => param(`${name} door ${j + 1} width`, d)) : [],
+          ceilingType: f.ceiling ? (r.ceilingType ?? '').trim().slice(0, 80) : '',
         };
       });
       return roomFinishes(code, rooms, { skirting: f.skirting, ceiling: f.ceiling });

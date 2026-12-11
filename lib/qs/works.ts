@@ -16,7 +16,7 @@
 import { ruleQuantity, type Quantity } from './takeoff';
 import { TradeError, type Param, type TradeLine } from './trades';
 
-export const WORKS_ENGINE_VERSION = 'qs-works 1.0.0 (2026-11-27)';
+export const WORKS_ENGINE_VERSION = 'qs-works 1.1.0 (2026-12-11)';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
@@ -110,6 +110,11 @@ export const CONCRETE_WORKS: Record<string, CatalogueItem> = {
   column: { takes: 'count', unit: 'm³', label: 'Columns (number × width × depth × height to slab soffit, through the beam depth)', dims: [D('width', 'column width', 0.1, 3), D('depth', 'column depth', 0.1, 3), D('height', 'height to slab soffit', 0.3, 20)], specHint: 'e.g. C30/37 columns 300 × 300, floor to slab soffit' },
   wall: { takes: 'linear', unit: 'm³', label: 'RC walls (length × thickness × height)', dims: [D('thickness', 'wall thickness', 0.05, 2), D('height', 'wall height', 0.1, 20)], specHint: 'e.g. C30/37 retaining wall, 200 thick' },
   groundBeam: { takes: 'linear', unit: 'm³', label: 'Ground beams (length × width × depth)', dims: [D('width', 'beam width', 0.1, 3), D('depth', 'beam depth', 0.1, 3)], specHint: 'e.g. C25/30 ground beam 230 × 450' },
+  // Pad and raft foundations (Stage 8 follow-up, 2026-12-11): sizes from the foundation drawings.
+  padFooting: { takes: 'count', unit: 'm³', label: 'Pad footings (number × length × width × depth)', dims: [D('length', 'pad length', 0.3, 10), D('width', 'pad width', 0.3, 10), D('depth', 'pad depth', 0.1, 3)], specHint: 'e.g. C25/30 pad footing F1 1200 × 1200 × 400; one row per pad type, counted on the foundation plan' },
+  padBlinding: { takes: 'count', unit: 'm³', label: 'Blinding under pads (number × length × width × thickness)', dims: [D('length', 'blinding length', 0.3, 10), D('width', 'blinding width', 0.3, 10), D('thickness', 'blinding thickness', 0.025, 0.3)], specHint: 'e.g. 50 mm C15 blinding, extending as drawn beyond the pad' },
+  raft: { takes: 'area', unit: 'm³', label: 'Raft slab (area × thickness; thickenings measured separately)', dims: [D('thickness', 'raft thickness', 0.1, 3)], specHint: 'e.g. C30/37 raft 300 thick; measure the area to the outside of the raft' },
+  raftThickening: { takes: 'linear', unit: 'm³', label: 'Raft edge or internal thickenings below the raft (length × width × extra depth below the raft soffit)', dims: [D('width', 'thickening width', 0.1, 3), D('depth', 'extra depth below the raft', 0.05, 3)], specHint: 'e.g. 600 wide × 300 below a 300 raft; length along the centreline, corners counted once' },
 };
 
 /**
@@ -131,6 +136,9 @@ export const FORMWORK_WORKS: Record<string, CatalogueItem> = {
     combine: { fn: ([h, f]) => h * f, text: 'wall height × faces formed' } },
   groundBeamSides: { takes: 'linear', unit: 'm²', label: 'Ground beam sides (length × depth × 2)', dims: [D('depth', 'beam depth formed', 0.1, 3)], specHint: 'e.g. both sides of 230 × 450 ground beam',
     combine: { fn: ([d]) => 2 * d, text: '2 × beam depth formed' } },
+  padSides: { takes: 'count', unit: 'm²', label: 'Pad footing sides (number × 2 × (length + width) × depth formed)', dims: [D('length', 'pad length', 0.3, 10), D('width', 'pad width', 0.3, 10), D('depth', 'depth formed', 0.05, 3)], specHint: 'e.g. sides of 1200 × 1200 × 400 pads; omit where cast against the excavation face (state it)',
+    combine: { fn: ([l, w, d]) => 2 * (l + w) * d, text: '2 × (pad length + pad width) × depth formed' } },
+  raftEdge: { takes: 'linear', unit: 'm²', label: 'Raft edge (perimeter × edge height)', dims: [D('height', 'edge height', 0.05, 3)], specHint: 'e.g. edge of a 300 raft with its thickening' },
 };
 
 /**
@@ -162,6 +170,7 @@ export const EARTHWORKS: Record<string, CatalogueItem> = {
   disposal: { takes: 'area', unit: 'm³', label: 'Disposal off site (bank volume: area × excavated depth)', dims: [D('depth', 'excavated depth', 0.02, 30), { key: 'bulking', label: 'bulking factor for the loose volume (1.00 = none; information only)', unit: 'No', min: 1, max: 1.6 }], specHint: 'e.g. surplus excavated material to a licensed tip',
     combine: { fn: ([d]) => d, text: 'excavated depth (bank volume; bulking belongs in the rate)' },
     info: (a, [d, b]) => `loose volume for haulage, information only: ${Math.round(a * d * b * 1000) / 1000} m³ at bulking ${b} (not in the BOQ quantity, which is bank m³)` },
+  padExcavation: { takes: 'count', unit: 'm³', label: 'Pit excavation for pad footings (number × length × width × depth)', dims: [D('length', 'pit length', 0.3, 12), D('width', 'pit width', 0.3, 12), D('depth', 'pit depth', 0.2, 6)], specHint: 'e.g. pits for F1 pads, 1.5 × 1.5 m (pad plus working space as the contract allows), 1.2 m deep from formation' },
   basementExcavation: { takes: 'volume', unit: 'm³', label: 'Excavation measured as a volume (area × depth in the take-off)', dims: [], specHint: 'e.g. basement excavation, depth band 1.5–3 m' },
 };
 
@@ -235,9 +244,12 @@ export function measuredWorks(i: WorksInput): TradeLine[] {
     if (!q) throw new TradeError(`${name} (${c.label}): no measurable basis — a ${c.takes} measurement from the take-off is required (it is not guessed)`);
     if (q.kind !== c.takes) throw new TradeError(`${name} (${c.label}): expected a ${c.takes} measurement, got ${q.kind} (${q.id})`);
     if (!(q.net > 0)) throw new TradeError(`${name}: measurement ${q.id} is zero`);
-    const prev = used.get(q.id);
+    // A count may feed DIFFERENT items (4 pads → pad concrete and pad blinding); a length, area or
+    // volume may not, and no measurement may feed the same item twice (2026-12-11).
+    const key = q.kind === 'count' ? `${q.id}|${row.item}` : q.id;
+    const prev = used.get(key);
     if (prev) throw new TradeError(`${name}: measurement ${q.id} is already used by ${prev} (double counting)`);
-    used.set(q.id, name);
+    used.set(key, name);
     let v = q.net; const xs: number[] = [];
     const extra: string[] = [];
     if ((q.kind === 'area' || q.kind === 'volume') && q.holes.length) {

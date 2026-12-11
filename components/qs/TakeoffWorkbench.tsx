@@ -664,6 +664,23 @@ export default function TakeoffWorkbench() {
     } catch (e) { setErr((e as Error).message); }
   };
 
+  // Word report and extraction report (2026-12-11): same content as the PDF, plus every measurement taken and where it is used.
+  const exportDocx = async () => {
+    if (!boq) return;
+    try {
+      const { boqToDocxBlob, extractionRows } = await importWithRetry(() => import('@/lib/qs/docxReport'));
+      const drawings = [...new Set(ms.map((m) => m.sheetId))].map((id) => `${pdf?.name ?? sheet?.label ?? 'drawing'} ${id}`);
+      const blob = await boqToDocxBlob(boq.boq, { project: pdf?.name ?? sheet?.label ?? 'Project', preparedBy: 'Building Suite Pro (draft for QS review)', date: new Date().toISOString().slice(0, 10), drawings }, extractionRows(ms, quantities, items));
+      download(blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', `boq-rev-${revision}-draft.docx`);
+    } catch (e) { setErr((e as Error).message); }
+  };
+  const exportExtraction = async () => {
+    try {
+      const { extractionCsv, extractionRows } = await importWithRetry(() => import('@/lib/qs/docxReport'));
+      download(extractionCsv(extractionRows(ms, quantities, items)), 'text/csv', `extraction-report-rev-${revision}.csv`);
+    } catch (e) { setErr((e as Error).message); }
+  };
+
   const input = 'rounded bg-slate-900 border border-slate-700 px-2 py-1 text-sm text-white';
   const fileInput = 'block max-w-full text-xs file:mr-2 file:rounded file:border-0 file:bg-slate-700 file:px-2 file:py-1 file:text-white';
   const modes: Array<[Mode, string]> = [['calibrate', 'Calibrate'], ['linear', 'Length'], ['area', 'Area'], ['hole', 'Opening (deduct)'], ['volume', 'Volume'], ['count', 'Count']];
@@ -1013,6 +1030,8 @@ export default function TakeoffWorkbench() {
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={exportXlsx} className="rounded bg-emerald-700 px-3 py-1 text-xs text-white">Export Excel (with formulas)</button>
                 <button type="button" onClick={exportPdf} className="rounded bg-emerald-800 px-3 py-1 text-xs text-white">Export PDF report</button>
+                <button type="button" onClick={exportDocx} className="rounded bg-emerald-800 px-3 py-1 text-xs text-white">Export Word report (.docx)</button>
+                <button type="button" onClick={exportExtraction} disabled={!ms.length} className="rounded bg-slate-700 px-3 py-1 text-xs text-white disabled:opacity-40">Extraction report (CSV)</button>
               </div>
             </div>
           )}

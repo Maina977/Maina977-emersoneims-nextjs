@@ -181,21 +181,30 @@ export function roofing(i: RoofInput): TradeLine[] {
 }
 
 // ---------------------------------------------------------------- floor / ceiling finishes
-export interface RoomInput { name: string; area: Quantity; perimeter: Quantity; doorWidthsM: Param[] }
+/** ceilingType (2026-12-11): e.g. "gypsum board on metal grid"; rooms sharing a type are billed as one ceiling item per type. */
+export interface RoomInput { name: string; area: Quantity; perimeter: Quantity; doorWidthsM: Param[]; ceilingType?: string }
 export function roomFinishes(code: string, rooms: RoomInput[], opts: { skirting: boolean; ceiling: boolean }): TradeLine[] {
   if (!rooms.length) throw new TradeError('At least one room is required');
   const out: TradeLine[] = [];
   let k = 1;
+  const byType = new Map<string, { area: number; rooms: string[] }>();
   for (const rm of rooms) {
     const a = measured(`${rm.name} area`, rm.area, 'area');
     const p = measured(`${rm.name} perimeter`, rm.perimeter, 'linear');
     out.push({ code: `${code}.${k++}`, trade: 'Finishes', unit: 'm²', quantity: r3(a), description: `${rm.name}: floor finish`, formula: 'measured room area', inputs: [`area (take-off ${rm.area.id})`] });
-    if (opts.ceiling) out.push({ code: `${code}.${k++}`, trade: 'Finishes', unit: 'm²', quantity: r3(a), description: `${rm.name}: ceiling finish`, formula: 'measured room area (flat ceiling)', inputs: [`area (take-off ${rm.area.id})`] });
+    const ct = rm.ceilingType?.trim();
+    if (opts.ceiling && ct) {
+      const g = byType.get(ct) ?? { area: 0, rooms: [] };
+      g.area += a; g.rooms.push(`${rm.name} ${r3(a)} m² (take-off ${rm.area.id})`); byType.set(ct, g);
+    } else if (opts.ceiling) out.push({ code: `${code}.${k++}`, trade: 'Finishes', unit: 'm²', quantity: r3(a), description: `${rm.name}: ceiling finish`, formula: 'measured room area (flat ceiling)', inputs: [`area (take-off ${rm.area.id})`] });
     if (opts.skirting) {
       const doors = rm.doorWidthsM.reduce((s, d, i) => s + need(`${rm.name} door ${i + 1} width`, d, 0.5, 4, 'm'), 0);
       if (doors >= p) throw new TradeError(`${rm.name}: door widths exceed the perimeter`);
       out.push({ code: `${code}.${k++}`, trade: 'Finishes', unit: 'm', quantity: r3(p - doors), description: `${rm.name}: skirting`, formula: 'perimeter − door widths', inputs: [`perimeter (take-off ${rm.perimeter.id})`, ...rm.doorWidthsM.map((d) => src('door width', d, 'm'))] });
     }
+  }
+  for (const [type, g] of byType) {
+    out.push({ code: `${code}.${k++}`, trade: 'Finishes', unit: 'm²', quantity: r3(g.area), description: `Ceiling: ${type}`, formula: 'sum of the measured areas of the rooms with this ceiling type (flat ceilings)', inputs: g.rooms });
   }
   return out;
 }
