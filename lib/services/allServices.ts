@@ -1834,7 +1834,7 @@ WE PROVIDE:
       },
       {
         question: 'What brands of UPS do you supply?',
-        answer: 'We supply APC (Schneider), Eaton, Vertiv (formerly Emerson), Riello, and other quality brands. We can recommend the best option based on your requirements and budget.'
+        answer: 'We supply APC (Schneider), Eaton, Vertiv (Liebert), Riello, and other quality brands. We can recommend the best option based on your requirements and budget.'
       }
     ],
 

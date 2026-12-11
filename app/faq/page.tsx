@@ -18,7 +18,7 @@ const FAQ_DATA = [
     id: 'gen-2',
     category: 'Generators',
     question: 'How often should I service my generator?',
-    answer: 'We recommend: Daily checks (oil, coolant, fuel levels), oil change every 250 hours or 6 months, full service every 500 hours or annually, and major overhaul every 2000-3000 hours. Regular maintenance extends generator life from 15,000 to 25,000+ hours.',
+    answer: 'Check oil, coolant, fuel, battery and leaks before each run (weekly on a standby set). Most engine makers specify an oil and filter change every 250-500 running hours, or at least once a year on a standby set that runs little; fuel and air filters, belts and coolant follow the maker\'s schedule. When an engine needs an overhaul depends on the engine, its load and how well it has been maintained, so the maker\'s manual and oil analysis decide it, not a fixed hour figure. We set the intervals for your set in the service contract.',
     tags: ['maintenance', 'service', 'oil change']
   },
   {
@@ -32,21 +32,21 @@ const FAQ_DATA = [
     id: 'gen-4',
     category: 'Generators',
     question: 'Do you offer generator rental services?',
-    answer: 'Yes! We offer short-term (daily/weekly) and long-term (monthly/yearly) generator rentals from 20kVA to 500kVA. Rentals include delivery, installation, fuel management, and 24/7 technical support. Perfect for events, construction sites, or backup during maintenance.',
+    answer: 'Yes. We hire out generators from 5 kVA to 2 MVA in all 47 counties, for events, construction sites, emergencies and cover during maintenance. We size the set, deliver it, connect it safely and collect it at the end of the hire. Who supplies the fuel is set in the rental agreement, and the fuel level is recorded at delivery and at collection. The price is quoted in writing when you book, with delivery, connection and collection shown separately.',
     tags: ['rental', 'hire', 'temporary']
   },
   {
     id: 'gen-5',
     category: 'Generators',
     question: 'What is the difference between standby and prime rated generators?',
-    answer: 'Standby rated generators are designed for emergency backup with limited running hours (typically 200-500 hours/year at varying loads). Prime rated generators can run continuously at varying loads for unlimited hours. Choose standby for backup power and prime for continuous or frequent use.',
+    answer: 'The ratings are defined in ISO 8528-1. A standby (ESP) rating is for supply during mains failures only: makers commonly limit standby running to around 200 hours a year at a variable load. A prime (PRP) rating allows unlimited running hours a year at a variable load, within the average load the maker states. Choose standby for occasional backup and prime where the set runs often or is the main supply. The set\'s data sheet gives its own limits.',
     tags: ['standby', 'prime', 'rating', 'continuous']
   },
   {
     id: 'gen-6',
     category: 'Generators',
     question: 'How much fuel does a generator consume?',
-    answer: 'Fuel consumption depends on generator size and load. As a rough guide: 20kVA uses 4-5 L/hr, 50kVA uses 10-12 L/hr, 100kVA uses 20-25 L/hr, 200kVA uses 40-50 L/hr at 75% load. Use our calculator for precise estimates based on your usage pattern.',
+    answer: 'It depends on the size of the set and its load. At 75% load: a 20 kVA set uses about 4.1 L/hr (Cummins C22 D5 data sheet); by the HOMER linear fuel curve (0.273 L/hr per kW of output plus 0.033 L/hr per kW of rating, at 0.8 power factor) a 50 kVA set uses about 9.5 L/hr, 100 kVA about 19 L/hr and 200 kVA about 38 L/hr. Your set\'s own data sheet governs. Use our calculator for an estimate based on your load and running hours.',
     tags: ['fuel', 'consumption', 'diesel', 'cost']
   },
   {
@@ -69,14 +69,14 @@ const FAQ_DATA = [
     id: 'sol-1',
     category: 'Solar Energy',
     question: 'How much does a solar system cost in Kenya?',
-    answer: 'Solar system costs vary by size: 3kW residential system (KES 350,000-450,000), 5kW home system (KES 550,000-700,000), 10kW commercial (KES 1.1M-1.4M), 50kW industrial (KES 5M-6.5M). Prices include panels, inverter, mounting, and installation. ROI is typically 3-4 years.',
+    answer: 'It depends on the size, whether you add a battery, and the roof. From our published solar cost guide: a 5 kWp residential rooftop system without a battery is KES 600,000 – 800,000 installed, saves about KES 120,000 a year and pays back in 5–6 years; a battery is typically the largest single line. Supply and installation overall ranges from KES 120,000 for small domestic systems to KES 15,000,000 and more for commercial arrays. The solar installation cost guide on our pricing page gives the payback on each example, and your price is confirmed in a written quotation after a site survey.',
     tags: ['cost', 'price', 'investment', 'roi']
   },
   {
     id: 'sol-2',
     category: 'Solar Energy',
     question: 'What solar panel brands do you install?',
-    answer: 'We install Tier-1 panels including JA Solar, Longi, Canadian Solar, Jinko, and Trina. All panels come with 25-year performance warranty. We also integrate Tesla Powerwall and other premium battery storage solutions.',
+    answer: 'We install Tier-1 panels including JA Solar, Longi, Canadian Solar, Jinko and Trina. The panel maker gives a linear performance warranty, typically 25-30 years depending on the model, alongside a shorter product warranty. Battery storage is specified for each site, and the make, chemistry and warranty are named in your quotation.',
     tags: ['panels', 'brands', 'warranty', 'tesla']
   },
   {
@@ -97,7 +97,7 @@ const FAQ_DATA = [
     id: 'sol-5',
     category: 'Solar Energy',
     question: 'Do solar panels work during cloudy days or rainy season?',
-    answer: 'Yes, solar panels work in cloudy conditions but at reduced efficiency (10-25% of peak output). Kenya\'s solar irradiance of 5.5-5.9 kWh/m²/day is excellent even during rainy seasons. Battery storage ensures power availability during low-production periods.',
+    answer: 'Yes, but output falls with cloud cover, and under heavy overcast a panel produces only a small fraction of its rating. Over a year Kenya has a strong solar resource: Nairobi averages about 5.5 kWh/m² a day of global horizontal irradiance, and northern Kenya more. Designs are sized on the site\'s monthly figures, including the cloudier months, and battery storage or the grid covers low-production periods.',
     tags: ['cloudy', 'rain', 'efficiency', 'weather']
   },
   {
@@ -150,28 +150,28 @@ const FAQ_DATA = [
     id: 'srv-2',
     category: 'Services',
     question: 'Do you offer Annual Maintenance Contracts (AMC)?',
-    answer: 'Yes! Our AMC packages include scheduled preventive maintenance, priority emergency response, discounted parts, 24/7 support hotline, and detailed service reports. AMC costs typically 3-5% of equipment value annually.',
+    answer: 'Yes. An annual maintenance contract (AMC) sets the preventive maintenance schedule and the price per visit in advance, with a written service report after each visit and our 24/7 line for breakdowns. The price depends on the equipment, its running hours and the site; indicative market ranges for generator service contracts are on our pricing page, and your contract price is confirmed in writing.',
     tags: ['amc', 'maintenance', 'contract', 'support']
   },
   {
     id: 'srv-3',
     category: 'Services',
     question: 'What payment methods do you accept?',
-    answer: 'We accept M-Pesa, bank transfer, cheque, and cash. For large projects, we offer flexible payment terms including 30-60 day credit for established businesses. We do not lend: where a buyer finances equipment, that is arranged with their own bank or asset financier.',
+    answer: 'Payment methods and terms, including any deposit and staged payments on larger projects, are set out in your written quotation before work starts. We do not lend: where a buyer finances equipment, that is arranged with their own bank or asset financier.',
     tags: ['payment', 'mpesa', 'credit', 'financing']
   },
   {
     id: 'srv-4',
     category: 'Services',
     question: 'Do you provide installation services?',
-    answer: 'Yes! All our equipment comes with professional installation by qualified technicians. Installation includes site survey, civil/electrical preparation, equipment mounting, connection, testing, commissioning, and operator training.',
+    answer: 'Yes. Our technicians install the equipment we supply: site survey, civil and electrical preparation, mounting, connection, testing, commissioning and operator training. Installation is quoted as its own line, after the site survey.',
     tags: ['installation', 'setup', 'commissioning', 'training']
   },
   {
     id: 'srv-5',
     category: 'Services',
     question: 'What warranty do you provide?',
-    answer: 'Warranty varies by product: Generators 1-3 years or 2000 hours (2 years standard at EmersonEIMS), Solar panels 25 years performance warranty, Inverters 5-10 years, UPS systems 2-3 years. All warranties are manufacturer-backed, with support through our maintenance programs.',
+    answer: 'Generators we sell, new and used: 2 years from commissioning, given by EmersonEIMS, and the first service on a new set is free. On a used set, what the warranty covers is written on that unit\'s quotation and invoice. Repairs, motor rewinding and our other services: 6 months on our workmanship, while parts fitted carry their maker\'s warranty. Solar panels, inverters, batteries and UPS units carry their manufacturer\'s warranty, named in your quotation. Cover depends on the equipment being serviced at the stated intervals, with the service record kept.',
     tags: ['warranty', 'guarantee', 'coverage']
   },
 
@@ -208,7 +208,7 @@ const FAQ_DATA = [
     id: 'tech-5',
     category: 'Technical',
     question: 'How do I read generator fault codes?',
-    answer: 'Generator controllers display fault codes when issues occur. Our Diagnostic Suite contains 25+ fault codes for Cummins, CAT, Perkins, and other brands. Enter the code to get detailed causes, solutions, and step-by-step repair guides.',
+    answer: 'Generator controllers display fault codes when issues occur. Note the code and the controller make (for example DeepSea, ComAp or PowerWizard) and enter it in our free Generator Oracle, which looks up J1939 SPN/FMI codes and controller alarm text and lists likely causes, checks and step-by-step repair guides. The engine or controller maker\'s manual has the final word for your model.',
     tags: ['fault codes', 'error', 'diagnostic', 'troubleshooting']
   },
 
@@ -224,14 +224,14 @@ const FAQ_DATA = [
     id: 'diag-2',
     category: 'Diagnostics',
     question: 'How do I use the AI diagnostic chat?',
-    answer: 'Simply describe your generator problem in plain language, e.g., "My Cummins generator won\'t start and shows black smoke." Our AI analyzes symptoms, matches fault codes, and provides causes, solutions, and safety warnings with confidence scoring.',
+    answer: 'Simply describe your generator problem in plain language, e.g., "My Cummins generator won\'t start and shows black smoke." The Generator Oracle\'s expert chat suggests likely causes, checks and safety warnings; if the AI service is unavailable, a rule-based guide answers instead. Treat its answer as guidance and confirm on the machine before starting work, with the set isolated.',
     tags: ['ai', 'chat', 'natural language', 'diagnosis']
   },
   {
     id: 'diag-3',
     category: 'Diagnostics',
     question: 'Does the diagnostic tool work offline?',
-    answer: 'Yes! Our diagnostic suite is a Progressive Web App (PWA) that works fully offline. Install it on your phone or tablet for field use without internet. All 25+ codes and solutions are cached locally.',
+    answer: 'No. Code lookups and the expert chat run on our server, so the Generator Oracle needs an internet connection. A page you have already opened may still show from your browser\'s cache if the signal drops, but new lookups will not work until you are back online.',
     tags: ['offline', 'pwa', 'mobile', 'field']
   },
 
@@ -240,7 +240,7 @@ const FAQ_DATA = [
     id: 'price-1',
     category: 'Pricing',
     question: 'How much does generator installation cost?',
-    answer: 'Installation is quoted separately from the generator. Our published guide is KES 150,000 – 500,000 for 10–100 kVA and KES 500,000 – 2,000,000 for 100–500 kVA, depending on cable runs, civil works, fuel arrangement and access; larger sets are quoted after a site survey. The ATS is priced as its own line. Generator list prices exclude VAT, ATS, delivery, installation and commissioning.',
+    answer: 'Installation is quoted separately from the generator. It is quoted after a site survey, because it depends on cable runs, civil works, the fuel arrangement and access. The ATS is priced as its own line. Generator list prices exclude VAT, ATS, delivery, installation and commissioning.',
     tags: ['installation', 'cost', 'price']
   },
   {
