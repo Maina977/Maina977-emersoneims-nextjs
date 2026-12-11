@@ -1519,7 +1519,11 @@ export function middleware(request: NextRequest) {
       const ROUTE_SEGMENTS = new Set(['about-us','repair-centre','admin','africa','ai-tools','all-tools','alltools','analytics','api','aquascan-pro','aquascan-pro-v3','blog','booking','brands','calculators','careers','case-studies','case-study','collab','components','console','contact','counties','curation','dashboard','data','diagnostics','east-africa','eims-pro','fabrication','faq','faults','gallery','generator','generator-oracle','generator-parts','generator-problems','generator-services','generators','guides','healthcare','high-rise','hub','industries','industry-solutions','innovations','interior','kenya','knowledge-base','lib','locations','maintenance-hub','marketplace','mep-clash','podcasts','pricing','privacy','pro-building-suite','pro-console','products','qs','resources','safety','sectors','service','services','solar','solar-design-studio','solar-genius-pro','solar-genius-pro-futuristic','solar-genius-pro-tools','solution','solutions','specs','styles','swoosh-preview','swoosh-x','technical-bible','terms','tools','troubleshooting']);
       const EA_COUNTRIES = new Set(['uganda','tanzania','rwanda','south-sudan','drc','ethiopia','djibouti','eritrea','somaliland']);
       const first = seg[0].toLowerCase();
-      if (!ROUTE_SEGMENTS.has(first) && !EA_COUNTRIES.has(first)) {
+      // Self-hosted OCR files (public/ocr, Building Suite "Read text"): /ocr/worker.min.js and the two
+      // tesseract core scripts are two segments deep, so this guard 404'd them and OCR could not start
+      // (found by the r25 preview dry-run, 2026-12-11). Only the asset extensions pass; /ocr/<word> still 404s.
+      const ocrAsset = first === 'ocr' && /\.(?:js|wasm|gz)$/i.test(pathname);
+      if (!ocrAsset && !ROUTE_SEGMENTS.has(first) && !EA_COUNTRIES.has(first)) {
         return new NextResponse('Not Found', {
           status: 404,
           headers: {
