@@ -269,3 +269,20 @@ describe('workbench project controls', { timeout: 30_000 }, () => {
     expect(screen.getAllByRole('alert').some((a) => /cannot claim approval/.test(a.textContent ?? '') && /Revision A is still used/.test(a.textContent ?? ''))).toBe(true);
   });
 });
+
+describe('sheet register in the project file (schema 3)', () => {
+  const entry = { sheetId: SHEET, label: 'TEST sheet 1', discipline: 'Architectural', type: 'Floor plan', drawingNumber: 'TEST-A-101', revisionOnSheet: 'B', dateOnSheet: '14/10/2026', printedStatus: 'FOR APPROVAL', scale: 100, confirmed: true };
+  it('a confirmed and an unconfirmed row come back exactly as saved', () => {
+    const rows = [entry, { ...entry, label: 'TEST sheet 1 copy', scale: null, confirmed: false }];
+    const back = restoreProject(parseProject(JSON.stringify(saved({ ...fixture(), register: rows }))));
+    expect(back.register).toEqual(rows);
+  });
+  it('a row for a sheet of another drawing is refused', () => {
+    const text = edit((o) => { o.register = [{ ...entry, sheetId: `${'cd'.repeat(8)}#p1` }]; });
+    expect(refusal(text).message).toMatch(/register\[0\]\.sheetId/);
+  });
+  it('a row with a missing confirmed flag is refused', () => {
+    const text = edit((o) => { o.register = [{ ...entry, confirmed: 'yes' }]; });
+    expect(refusal(text).message).toMatch(/register\[0\]\.confirmed/);
+  });
+});

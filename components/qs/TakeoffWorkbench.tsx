@@ -22,6 +22,8 @@ import { TRADES_ENGINE_VERSION } from '@/lib/qs/trades';
 import { extractGeometry, SnapIndex, snap, type SnapKind } from '@/lib/qs/snap';
 import TradesPanel from './TradesPanel';
 import ImportPanel from './ImportPanel';
+import SheetRegisterPanel, { entryFromProposal } from './SheetRegisterPanel';
+import { proposeSheet, SHEET_REGISTER_VERSION, type SheetProposal } from '@/lib/qs/sheetRegister';
 import { IFC_READER_VERSION } from '@/lib/qs/ifc';
 import { SCHEDULE_READER_VERSION } from '@/lib/qs/schedule';
 import BuildUpEditor from './BuildUpEditor';
@@ -36,13 +38,13 @@ import { analysePage, sha256Hex, viewportToPdf, pdfToViewport, resolutionLimitM,
 import {
   extractEmbeddedDrawing, buildProject, bytesToBase64, checkDrawingHash, draftBoq, guardedStorage, hasWork, parseProject, readAutosave, restoreProject, revisionProblem, writeAutosave, autosaveKey,
   ProjectError, EMBED_LIMIT_BYTES, MAX_PROJECT_CHARS, SAVE_NOTICE,
-  type AdjustmentDraft, type Difference, type DrawingIdentity, type ItemDraft, type ProjectFile, type RefDim, type RestoredProject, type WorkbenchSnapshot,
+  type AdjustmentDraft, type RegisterEntry, type Difference, type DrawingIdentity, type ItemDraft, type ProjectFile, type RefDim, type RestoredProject, type WorkbenchSnapshot,
 } from '@/lib/qs/project';
 
 type Mode = 'calibrate' | MeasureKind | 'hole';
 const fmt = (x: number | null, d = 2) => (x === null ? '—' : x.toLocaleString('en-KE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RENDER_WIDTH_PX = 2400; // render width; zoom changes display only, never stored points
-const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION];
+const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION, IFC_READER_VERSION, SCHEDULE_READER_VERSION, TIFF_READER_VERSION, SHEET_REGISTER_VERSION];
 const EMPTY_ADJ: AdjustmentDraft = { prelims: '', contingency: '', ohp: '', vat: '', vatFrom: '' };
 const when = (iso: string) => new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
@@ -90,6 +92,9 @@ export default function TakeoffWorkbench() {
   const [sheet, setSheet] = useState<Sheet | null>(null);
   /** A model or schedule opened as the project file: handed to the import panel. */
   const [importFile, setImportFile] = useState<File | null>(null);
+  /** Sheet register: proposals read from each sheet's words, and the rows as the user confirmed them. */
+  const [register, setRegister] = useState<RegisterEntry[]>([]);
+  const [proposals, setProposals] = useState<Record<string, SheetProposal>>({});
   const [pdf, setPdf] = useState<{ doc: PdfDoc; name: string; sha: string; pages: number } | null>(null);
   const [pageNo, setPageNo] = useState(1);
   /** A TIFF scan's decoded pages (multi-page scans choose a page like a PDF). */
@@ -162,6 +167,24 @@ export default function TakeoffWorkbench() {
     setBusy('');
   }
 
+  /** Reads the words on every page (up to 120) and proposes a register row per page; a restored register is kept. */
+  async function readPdfRegister(p: { doc: PdfDoc; name: string; sha: string; pages: number }, restored?: RegisterEntry[]) {
+    const props: Record<string, SheetProposal> = {};
+    const rows: RegisterEntry[] = [];
+    for (let n = 1; n <= Math.min(p.pages, 120); n++) {
+      const id = `${p.sha.slice(0, 16)}#p${n}`;
+      try {
+        const page = await p.doc.getPage(n);
+        const tc = await page.getTextContent();
+        const words = (tc.items as Array<{ str?: string }>).map((it) => it.str ?? '').filter(Boolean);
+        props[id] = proposeSheet(words);
+      } catch { /* a page whose text cannot be read gets an empty proposal */ }
+      rows.push(entryFromProposal(id, `${p.name}, page ${n}`, props[id] ?? null));
+    }
+    setProposals(props);
+    setRegister((cur) => (restored?.length ? restored : cur.length ? cur : rows));
+  }
+
   /** Shows one decoded TIFF page as a pixel sheet; the scan DPI from the file pre-fills the stated-scale cross-check. */
   function showTiffPage(t: { pages: TiffPage[]; name: string; sha: string }, n: number) {
     const pg = t.pages[n - 1];
@@ -177,7 +200,7 @@ export default function TakeoffWorkbench() {
     setPts([]);
   }
 
-  const snapshot = (): WorkbenchSnapshot | null => (drawing ? { drawing, page: pageNo, stated, refs, cals, measurements: ms, items, adj, revision } : null);
+  const snapshot = (): WorkbenchSnapshot | null => (drawing ? { drawing, page: pageNo, stated, refs, cals, measurements: ms, items, adj, revision, register } : null);
 
   /** Writes the draft now; reports full/blocked storage instead of failing. */
   const autosaveNow = (s: WorkbenchSnapshot | null = snapshot()) => {
@@ -190,7 +213,7 @@ export default function TakeoffWorkbench() {
     if (!drawing || draftOffer || pendingProject) return;
     const t = setTimeout(() => autosaveNow(), 600);
     return () => clearTimeout(t);
-  }, [drawing, draftOffer, pendingProject, refs, cals, ms, items, adj, revision, stated, pageNo]);
+  }, [drawing, draftOffer, pendingProject, refs, cals, ms, items, adj, revision, stated, pageNo, register]);
   // A recovery "Reload page" (lib/loading) writes the draft at once instead of losing the last 600 ms.
   const flushRef = useRef<() => void>(() => {});
   flushRef.current = () => { if (drawing && !draftOffer && !pendingProject) autosaveNow(); };
@@ -199,6 +222,7 @@ export default function TakeoffWorkbench() {
   const applyRestored = (r: RestoredProject, sheetId: string | null) => {
     setRefs(r.refs); setCals(r.cals); setMs(r.measurements); setItems(r.items); setAdj(r.adj);
     setRevision(r.revision); setRevInput(r.revision); setRevErr(''); setStated(r.stated);
+    if (r.register.length) setRegister(r.register);
     setDifferences(r.differences); setOpenBuildUp(null);
     setMode(sheetId && r.cals[sheetId] ? 'linear' : 'calibrate'); setPts([]); setPtSnaps([]);
   };
@@ -221,7 +245,7 @@ export default function TakeoffWorkbench() {
     setRefs({}); setCals({}); setMs([]); setItems([]); setAdj(EMPTY_ADJ); setRevision('A'); setRevInput('A'); setRevErr(''); setMode('calibrate');
     drawingFile.current = f; setDrawing(id);
     let sheetId: string | null = null;
-    setImportFile(null); setTiff(null);
+    setImportFile(null); setTiff(null); setRegister([]); setProposals({});
     if (isTiff(bytes)) {
       setBusy('Decoding the scan…');
       try {
@@ -231,6 +255,7 @@ export default function TakeoffWorkbench() {
         setPdf(null); setTiff(t); setPageNo(n);
         showTiffPage(t, n);
         sheetId = `tif:${sha.slice(0, 16)}#p${n}`;
+        setRegister(restore?.register.length ? restore.register : pages.map((_, i) => entryFromProposal(`tif:${sha.slice(0, 16)}#p${i + 1}`, `${f.name}${pages.length > 1 ? `, page ${i + 1}` : ''}`, null)));
       } catch (e) { setErr(`Could not open the TIFF: ${(e as Error).message}`); setBusy(''); return; }
       setBusy('');
     } else if (isModelOrSchedule(f)) {
@@ -244,6 +269,8 @@ export default function TakeoffWorkbench() {
         snapIndex.current = d.segments.length ? new SnapIndex(d.segments.map(({ a, b }) => ({ a, b }))) : null;
         setVb({ x: 0, y: 0, w: v.w, h: v.h });
         sheetId = `dxf:${sha.slice(0, 16)}`;
+        const prop = proposeSheet(d.texts.map((t) => t.text));
+        setProposals({ [sheetId]: prop }); setRegister(restore?.register.length ? restore.register : [entryFromProposal(sheetId, f.name, prop)]);
         setSheet({ id: sheetId, label: f.name, kind: 'dxf', url: renderDxf(d, v), w: v.w, h: v.h, toSheet: v.toSheet, toDisplay: v.toDisplay, pxPerUnit: v.pxPerUnit, statedUnit: 'px', dxf: d });
       } catch (e) { setErr(`Could not open the DXF: ${(e as Error).message}`); setBusy(''); return; }
       setBusy('');
@@ -258,6 +285,7 @@ export default function TakeoffWorkbench() {
         setPdf(p); setPageNo(n); setViewRot(0);
         await renderPdfPage(p, n, 0);
         sheetId = `${sha.slice(0, 16)}#p${n}`;
+        void readPdfRegister(p, restore?.register);
       } catch (e) { setErr(`Could not open the PDF: ${(e as Error).message}`); setBusy(''); return; }
     } else {
       const url = URL.createObjectURL(f);
@@ -276,6 +304,7 @@ export default function TakeoffWorkbench() {
       setBusy('');
       if (!ok) { setErr('Could not open the image: the file is not a readable PNG, JPG or WebP'); return; }
       sheetId = `img:${f.name}:${f.size}`;
+      setRegister(restore?.register.length ? restore.register : [entryFromProposal(sheetId, f.name, null)]);
     }
     if (restore) { applyRestored(restore, sheetId); return; }
     const d = readAutosave(store, id);
@@ -573,6 +602,8 @@ export default function TakeoffWorkbench() {
           {sheet.dxf.warnings.map((n) => <div key={n} className="text-amber-300">{n}</div>)}
         </div>
       )}
+      <SheetRegisterPanel entries={register} proposals={proposals} currentSheetId={sheet?.id ?? null} onChange={setRegister}
+        onUseScale={(n) => setStated((st) => ({ ...st, ratio: String(n) }))} />
       {sheet && (
         <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
           <div className="min-w-0 space-y-2">

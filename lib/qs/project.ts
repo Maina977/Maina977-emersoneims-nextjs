@@ -64,7 +64,17 @@ export interface AdjustmentDraft { prelims: string; contingency: string; ohp: st
 export interface RefDim { a: Pt; b: Pt; knownM: number }
 export interface DrawingIdentity { name: string; size: number; sha256: string; type: string }
 
+/** Schema 3: one sheet register row (lib/qs/sheetRegister). Rows read from the title block start unconfirmed and are saved with that flag; any edit clears it. */
+export interface RegisterEntry {
+  sheetId: string; label: string; discipline: string; type: string; drawingNumber: string; revisionOnSheet: string; dateOnSheet: string;
+  /** The issue status printed on the sheet, as read ("FOR APPROVAL"); this tool never issues a sheet. */
+  printedStatus: string;
+  scale: number | null;
+  confirmed: boolean;
+}
+
 /** Everything the workbench holds that a project keeps. */
+
 export interface WorkbenchSnapshot {
   drawing: DrawingIdentity;
   page: number;
@@ -75,6 +85,7 @@ export interface WorkbenchSnapshot {
   items: ItemDraft[];
   adj: AdjustmentDraft;
   revision: string;
+  register?: RegisterEntry[];
 }
 
 type StatedScale = { ratio: number; unit: 'pt' | 'px'; dpi?: number };
@@ -98,6 +109,7 @@ export interface ProjectFile {
   items: ItemDraft[];
   adjustments: AdjustmentDraft;
   revision: string;
+  register?: RegisterEntry[];
   /** As computed when saved. Informational only: never used, compared on open. */
   computed?: { lines: Array<{ code: string; quantity: number; amount: number | null }>; grandTotal: number | null };
 }
@@ -234,6 +246,7 @@ export function buildProject(s: WorkbenchSnapshot, opts: { savedAt: string; embe
     sheets, measurements, items,
     adjustments: { ...s.adj },
     revision: s.revision,
+    ...(s.register?.length ? { register: s.register.map((e) => ({ ...e })) } : {}),
     computed: b ? { lines: b.boq.lines.map((l) => ({ code: l.code, quantity: l.quantity, amount: l.amount })), grandTotal: b.boq.grandTotal } : undefined,
   };
 }
@@ -342,7 +355,7 @@ export function parseProject(text: string): ProjectFile {
   if (ver > PROJECT_SCHEMA_VERSION) throw new ProjectError('newer-version', `This project was saved by a newer version of the workbench (project schema ${ver}); this page reads schema ${PROJECT_SCHEMA_VERSION}. Reload the page to get the latest version, then open it again. Nothing was changed.`);
   if (ver < 1) throw new ProjectError('unsupported-version', `Project schema ${ver} is not supported.`);
   if (findClaimKey(r, 'project')) throw new ProjectError('certification', CERT_REFUSED);
-  const o = obj(r, 'project', ['format', 'schemaVersion', 'savedAt', 'notice', 'engines', 'drawing', 'view', 'sheets', 'measurements', 'items', 'adjustments', 'revision'], ['computed']);
+  const o = obj(r, 'project', ['format', 'schemaVersion', 'savedAt', 'notice', 'engines', 'drawing', 'view', 'sheets', 'measurements', 'items', 'adjustments', 'revision'], ver >= 3 ? ['computed', 'register'] : ['computed']);
   const notice = str(o.notice, 'notice');
   if (!notice.startsWith('DRAFT — not certified')) throw new ProjectError('certification', CERT_REFUSED);
   const savedAt = str(o.savedAt, 'savedAt', 40);
@@ -468,7 +481,20 @@ export function parseProject(text: string): ProjectFile {
       grandTotal: nullableNum(c.grandTotal, 'computed.grandTotal'),
     };
   }
-  return { format: PROJECT_FORMAT, schemaVersion: ver, savedAt, notice, engines, drawing, view, sheets, measurements, items, adjustments, revision, ...(computed ? { computed } : {}) };
+  let register: RegisterEntry[] | undefined;
+  if (o.register !== undefined) {
+    const TXT = ['sheetId', 'label', 'discipline', 'type', 'drawingNumber', 'revisionOnSheet', 'dateOnSheet', 'printedStatus'] as const;
+    register = arr(o.register, 'register', 2000).map((x, i) => {
+      const p = `register[${i}]`;
+      const e = obj(x, p, [...TXT, 'scale', 'confirmed']);
+      const out = { scale: e.scale === null ? null : num(e.scale, `${p}.scale`), confirmed: e.confirmed === true } as RegisterEntry;
+      if (typeof e.confirmed !== 'boolean') bad(`${p}.confirmed`, 'is not true or false');
+      for (const k of TXT) out[k] = str(e[k], `${p}.${k}`, 300);
+      if (!sheetIdBelongs(out.sheetId, drawing)) bad(`${p}.sheetId`, 'does not belong to the project drawing');
+      return out;
+    });
+  }
+  return { format: PROJECT_FORMAT, schemaVersion: ver, savedAt, notice, engines, drawing, view, sheets, measurements, items, adjustments, revision, ...(register ? { register } : {}), ...(computed ? { computed } : {}) };
 }
 
 // ------------------------------------------------------------------ open: re-derive everything
@@ -484,6 +510,7 @@ export interface RestoredProject {
   items: ItemDraft[];
   adj: AdjustmentDraft;
   revision: string;
+  register: RegisterEntry[];
   savedAt: string;
   /** Where the numbers stored in the file differ from the ones recomputed here (the recomputed ones are used). */
   differences: Difference[];
@@ -545,7 +572,7 @@ export function restoreProject(p: ProjectFile): RestoredProject {
     });
     if (!same(p.computed.grandTotal, boq?.boq.grandTotal ?? null)) differences.push({ what: 'BOQ total (KES)', stored: p.computed.grandTotal, recomputed: boq?.boq.grandTotal ?? null });
   }
-  return { page: p.view.page, stated: { ...p.view.stated }, refs, cals, measurements, quantities, items, adj: { ...p.adjustments }, revision: p.revision, savedAt: p.savedAt, differences, boq };
+  return { page: p.view.page, stated: { ...p.view.stated }, refs, cals, measurements, quantities, items, adj: { ...p.adjustments }, revision: p.revision, register: (p.register ?? []).map((e) => ({ ...e })), savedAt: p.savedAt, differences, boq };
 }
 
 /** Refuses a drawing whose SHA-256 differs from the project's. */
