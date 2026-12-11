@@ -25,7 +25,6 @@ import PropertyPlanner from '@/components/security/PropertyPlanner';
 import ScientificCalculator from '@/components/security/ScientificCalculator';
 import CameraPositioning from '@/components/security/CameraPositioning';
 import {
-  MATERIAL_ILLUSTRATIONS,
   WallTopFenceSection,
   FreeStandingFenceElevation,
   EarthingDiagram,
@@ -42,6 +41,7 @@ import {
 import QuickInquiryForm from '@/components/forms/QuickInquiryForm';
 import { BUSINESS_CONTACT } from '@/lib/services/allServices';
 import { fenceMaterials, cctvStorage, TYPICAL_BITRATE_MBPS, WARNING_SIGN_INTERVAL_M } from '@/lib/security/calculators';
+import materialArt from '@/lib/security/materialIllustrationMeta.json';
 import {
   FENCE_MATERIALS, CCTV_MATERIALS, WHO_NEEDS_IT, BENEFITS, FENCE_POSITIONING, CAMERA_POSITIONING,
   POWER_OPTIONS, OPERATE_FENCE, OPERATE_CCTV, FENCE_FAULTS, CCTV_FAULTS, MAINTENANCE, HUB_FAQ,
@@ -168,11 +168,29 @@ function HazardRule() {
   return <div aria-hidden="true" className="h-1.5 w-full rounded-full bg-[repeating-linear-gradient(135deg,#f59e0b_0_12px,#0b0f17_12px_24px)] opacity-70" />;
 }
 
+// The 32 material drawings are static files rendered from components/security/illustrations
+// (tests/regression/security-material-svg-files.test.ts keeps them identical). Inline, each was sent
+// twice (HTML + RSC payload) and the page passed 1 MB (Bing Site Scan, 2026-12-12). The inline SVG
+// was sized width 100% / height auto by its own style; h-auto + width/height keep that, with no shift.
+const MATERIAL_ART: Partial<Record<string, { title: string; width: number; height: number }>> = materialArt;
+
 function MaterialCard({ m }: { m: MaterialItem }) {
-  const Art = MATERIAL_ILLUSTRATIONS[m.key];
+  const art = MATERIAL_ART[m.key];
   return (
     <article className={`${card} flex flex-col overflow-hidden`}>
-      <div className="border-b border-cyan-500/10 bg-[#070c14] p-3">{Art ? <Art className="mx-auto h-36 w-full" /> : null}</div>
+      <div className="border-b border-cyan-500/10 bg-[#070c14] p-3">
+        {art ? (
+          <img
+            src={`/images/security/materials/${m.key}.svg`}
+            alt={art.title}
+            width={art.width}
+            height={art.height}
+            loading="lazy"
+            decoding="async"
+            className="mx-auto block h-auto w-full"
+          />
+        ) : null}
+      </div>
       <div className="flex flex-1 flex-col p-5">
         <h4 className="mb-2 text-lg font-bold text-white">{m.name}</h4>
         <p className="mb-3 text-sm text-slate-300">{m.what}</p>

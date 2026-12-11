@@ -210,13 +210,14 @@ export default async function PlantFaultCodesPage({ params }: Props) {
                       <th scope="col" className="px-5 py-3 font-medium">Manufacturer description</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  {/* Row styles are set once here, not on every row: the long Bobcat list carried
+                      them on each <tr>/<th>/<td>, twice over (HTML and the RSC payload), and passed 1 MB,
+                      which Bing Site Scan flags as "HTML size is too long" (2026-12-12). Same look. */}
+                  <tbody className="[&>tr]:border-b [&>tr]:border-white/5 [&>tr:last-child]:border-0 [&>tr:hover]:bg-white/[0.02] [&>tr>th]:whitespace-nowrap [&>tr>th]:px-5 [&>tr>th]:py-2.5 [&>tr>th]:font-mono [&>tr>th]:font-medium [&>tr>th]:text-amber-300 [&>tr>td]:px-5 [&>tr>td]:py-2.5 [&>tr>td]:text-white/70">
                     {list.map((c) => (
-                      <tr key={c.code} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
-                        <th scope="row" className="whitespace-nowrap px-5 py-2.5 font-mono font-medium text-amber-300">
-                          {c.code}
-                        </th>
-                        <td className="px-5 py-2.5 text-white/70">{c.description}</td>
+                      <tr key={c.code}>
+                        <th scope="row">{c.code}</th>
+                        <td>{c.description}</td>
                       </tr>
                     ))}
                   </tbody>

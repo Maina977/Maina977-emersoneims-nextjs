@@ -34,6 +34,7 @@ import verifiedAdditions from '@/app/data/spare-parts-verified-additions.json';
 import PartsDeliveryNationwide from '@/components/parts/PartsDeliveryNationwide';
 import { getCategoryGuide } from '@/lib/parts/categoryGuides';
 import { cleanParts, fitmentLabel } from '@/lib/parts/partsQuality';
+import { TITLE_LIMIT } from '@/lib/seo/pageTitle';
 
 type Part = {
   partNo: string;
@@ -171,8 +172,12 @@ export async function generateMetadata({
   const count = cat.parts?.length ?? 0;
   const brands = [...new Set((cat.parts ?? []).map((p) => p.brand).filter(Boolean))].slice(0, 6);
 
+  // Fit in a search result (TITLE_LIMIT, lib/seo/pageTitle.ts): Bing Site Scan flagged the 74-character
+  // "Filters - Oil, Fuel, Air, Hydraulic, Coolant — Generator Spare Parts Kenya" (2026-12-12).
+  const title =
+    [`${cat.name} — Generator Spare Parts Kenya`, `${cat.name} — Generator Parts`].find((t) => t.length <= TITLE_LIMIT) ?? cat.name;
   return {
-    title: `${cat.name} — Generator Spare Parts Kenya`,
+    title,
     description: `${count} ${cat.name.toLowerCase()} for diesel generators in Kenya${
       brands.length ? ` — ${brands.join(', ')}` : ''
     }. Part numbers, engine compatibility and quotations. Dispatched nationwide from Nairobi.`,

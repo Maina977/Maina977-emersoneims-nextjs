@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
+import { seoTitle } from '@/lib/seo/pageTitle';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. The earlier text cited a "World Bank 2024 Infrastructure
 // Report" (no such report found) for "65-75% grid reliability" and "6-9 hours of outages a week", listed ICASA (South
@@ -12,7 +13,7 @@ import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 // survey codebook publishes, and gives the method for the reader's own downtime cost.
 
 export const metadata: Metadata = {
-  title: 'Grid Reliability Across Africa: Hidden Cost of Downtime',
+  title: seoTitle('Grid Reliability Across Africa: Hidden Cost of Downtime'),
   description: 'What the World Bank Enterprise Survey says about power outages for Kenyan firms, how to put a number on your own downtime cost, and how to choose backup power from it.',
   alternates: {
     canonical: 'https://www.emersoneims.com/blog/grid-reliability-africa',

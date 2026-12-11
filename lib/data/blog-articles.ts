@@ -7,6 +7,12 @@ export interface BlogArticle {
   id: string;
   slug: string;
   title: string;
+  /**
+   * Shorter title for the search result (<= 60 characters, lib/seo/pageTitle.ts), where the
+   * headline is longer. The article keeps its full headline (H1, Open Graph). Added after Bing
+   * Site Scan flagged six titles too long (2026-12-12).
+   */
+  seoTitle?: string;
   excerpt: string;
   description: string;
   category: string;
@@ -367,6 +373,7 @@ Serving all 47 counties in Kenya.
     id: 'generator-buying-guide-kenya',
     slug: 'generator-buying-guide-kenya',
     title: "Generator Buying Guide for Kenya: Sizing, Ratings, New or Used, and Comparing Quotations",
+    seoTitle: 'Generator Buying Guide for Kenya: Sizing, New or Used',
     excerpt: "How to size a generator from your real load, which ISO 8528 rating to buy, diesel or petrol, new or used, and what every quotation should state before you compare prices.",
     description: "Generator buying guide for Kenya: load sizing with a worked example, standby vs prime ratings (ISO 8528), diesel vs petrol, checking a used set, and the items every quotation should include.",
     category: 'Buying Guide',
@@ -1153,6 +1160,7 @@ Protecting your investment and your safety across all 47 counties.
     id: 'solar-energy-solutions-kenya',
     slug: 'solar-energy-solutions-kenya',
     title: "Solar Energy in Kenya: System Types, Sizing, Costs and Choosing an Installer",
+    seoTitle: 'Solar Energy in Kenya: System Types, Sizing and Costs',
     excerpt: "How solar systems work in Kenya, how to size the array and battery from your own load with worked examples, how to judge a quotation, net metering, and what to check in an installer.",
     description: "Guide to solar power in Kenya: grid-tied, hybrid and off-grid systems, array and battery sizing worked step by step, payback method, net metering rules, EPRA licensing and maintenance.",
     category: 'Solar',
@@ -2528,6 +2536,7 @@ An overhaul is quoted only after the engine is inspected and the extent of the w
     id: 'generator-altitude-derating-kenya',
     slug: 'generator-altitude-derating-kenya',
     title: 'Why Your Generator Loses Power in Nairobi & Eldoret: Altitude Derating Explained',
+    seoTitle: 'Generator Altitude Derating in Nairobi and Eldoret',
     excerpt: "Thin air on the Kenyan plateau can cut a generator's usable output below its nameplate. Here is how much thinner the air is in each town, what a typical derate rule gives, and why the engine maker's curve is the figure to size with.",
     description: "Generator altitude derating in Kenya explained: air pressure in Nairobi, Nakuru, Eldoret, Kisumu and the coast against the ISO 8528 reference, an illustrative derate table, temperature effects and how to size correctly.",
     category: 'Buying Guide',
@@ -2710,6 +2719,7 @@ Treat the generator as insurance for outages, not your power station. Put your l
     id: 'ups-sizing-runtime-kenya',
     slug: 'ups-sizing-runtime-kenya',
     title: 'UPS Sizing & Runtime for Kenyan Businesses: VA, Watts and the Battery Truth',
+    seoTitle: 'UPS Sizing and Runtime for Kenyan Businesses',
     excerpt: 'Why a "3000 VA" UPS may only carry 2100 W, why runtime collapses faster than you expect when you load it harder, and how to size a UPS that actually protects your servers, tills and medical equipment.',
     description: 'A practical guide to sizing UPS systems for Kenyan offices, data rooms, clinics and shops: VA vs watts, power factor, battery runtime and Peukert\'s law, topology choice and redundancy. From Emerson EiMS.',
     category: 'Buying Guide',
@@ -2856,6 +2866,7 @@ If your KPLC bill shows a power factor surcharge, a correctly sized capacitor ba
     id: 'borehole-pump-selection-kenya',
     slug: 'borehole-pump-selection-kenya',
     title: 'Borehole Pump Selection in Kenya: Test-Pumping, Head & Not Burning Out Your Pump',
+    seoTitle: 'Borehole Pump Selection in Kenya: Test-Pumping and Head',
     excerpt: 'The commonest way a borehole pump dies young is being sized above the well\'s yield. Here is how test-pumping, total dynamic head and duty-point matching keep your pump alive and your power bill sane.',
     description: 'How to select a borehole pump in Kenya: why test-pumping (yield and drawdown) comes first, calculating total dynamic head, matching the duty point, dry-run protection, and specific energy. From Emerson EiMS.',
     category: 'Buying Guide',
@@ -2930,6 +2941,7 @@ Test first, size to the yield, calculate the real head, match the duty point, an
     id: 'hv-intake-upgrade-kenya',
     slug: 'hv-intake-upgrade-kenya',
     title: 'When to Upgrade to an 11kV/33kV Intake in Kenya (and the Transformer Maths)',
+    seoTitle: 'When to Upgrade to an 11kV or 33kV Intake in Kenya',
     excerpt: 'A growing factory eventually outgrows its low-voltage supply. Here is how to know when it is time for your own 11kV or 33kV intake and transformer — and how transformer losses quietly shape the decision.',
     description: 'A guide for growing Kenyan industries on upgrading from an overloaded LV supply to a dedicated 11kV/33kV HV intake and transformer: the signs, KPLC liaison, transformer sizing and losses, and tariff benefits. From Emerson EiMS.',
     category: 'Buying Guide',

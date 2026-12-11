@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import ToolSeoContent from '@/components/seo/ToolSeoContent';
 import type { ReactNode } from 'react';
+import { seoTitle } from '@/lib/seo/pageTitle';
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.emersoneims.com';
 
 export const metadata: Metadata = {
-  title: 'Free Generator, Solar, UPS & Borehole Calculators Kenya',
+  title: seoTitle('Free Generator, Solar, UPS & Borehole Calculators Kenya'),
   description:
     'Free professional calculators: generator kVA sizing, solar system sizing, UPS load & runtime, battery bank, ROI, fuel consumption, payback. Built by EmersonEIMS engineers for Kenya conditions.',
   alternates: { canonical: `${SITE}/calculators` },

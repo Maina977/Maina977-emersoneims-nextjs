@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
+import { seoTitle } from '@/lib/seo/pageTitle';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. Removed: unsourced cost bands (UPS KES 100K-500K, generator
 // KES 500K-3M+, ATS KES 100-300K, battery KES 200K-500K, maintenance KES 100-300K), "80-90 dB", "zero downtime /
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/ups-vs-generator-which-is-right' },
-  title: 'UPS vs Generator: Which Backup Power Is Right for You?',
+  title: seoTitle('UPS vs Generator: Which Backup Power Is Right for You?'),
   description: 'How a UPS and a generator differ, how they work together through the transfer switch, how to size UPS runtime, and which loads need which.',
 };
 

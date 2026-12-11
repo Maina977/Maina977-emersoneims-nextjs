@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     // Article titles are editorial and legitimately long. Spend the brand
     // suffix only when there is room for it.
-    title: seoTitleSmart(article.title),
+    title: seoTitleSmart(article.seoTitle ?? article.title),
     description: article.description,
     keywords: article.tags.join(', '),
     authors: [{ name: article.author }],

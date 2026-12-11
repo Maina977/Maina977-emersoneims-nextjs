@@ -84,7 +84,8 @@ describe('/service-network page', () => {
   it('is self-canonical with the approved title and description', () => {
     expect(metadata.alternates?.canonical).toBe('https://www.emersoneims.com/service-network');
     expect(metadata.title).toEqual({
-      absolute: 'Nationwide Generator, Solar & Electrical Service in Kenya | 24h Command Centre | EmersonEIMS',
+      // Shortened 2026-12-12 (Bing Site Scan: title too long, 92 characters); same facts.
+      absolute: 'Nationwide Generator, Solar & Electrical Service, Kenya 24h',
     });
     expect(metadata.description).toBe(
       'One number for all 47 counties. Our 24-hour command centre dispatches 8 mobile workshops and partner workshops across Kenya, on site in 3–12 hours.',

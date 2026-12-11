@@ -33,7 +33,12 @@ function BenefitIcon({ name }: { name: CampaignBenefit['icon'] }) {
   }
 }
 
-export default function BlackNovemberAd() {
+/**
+ * `headingLevel`: the campaign page (/black-november) has no other H1, so it renders the headline as its H1
+ * (Bing Site Scan "H1 tag missing", 2026-12-12). The homepage keeps the default h2 and is unchanged.
+ */
+export default function BlackNovemberAd({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2' } = {}) {
+  const Heading = headingLevel;
   const waHref = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(CAMPAIGN.whatsappText)}`;
   return (
     <section className={`${styles.ad} ${styles.letterbox}`} aria-labelledby="black-november-heading" data-campaign="black-november-2026">
@@ -68,10 +73,10 @@ export default function BlackNovemberAd() {
             <span className={styles.runs}>Offer runs to {CAMPAIGN_END_LABEL}</span>
           </div>
 
-          <h2 id="black-november-heading" className={styles.headline}>
+          <Heading id="black-november-heading" className={styles.headline}>
             <span className={styles.hTop}>{CAMPAIGN.headlineTop}</span>
             <span className={styles.hBottom}>{CAMPAIGN.headlineBottom}</span>
-          </h2>
+          </Heading>
 
           <p className={styles.lead}>{CAMPAIGN.lead}</p>
 

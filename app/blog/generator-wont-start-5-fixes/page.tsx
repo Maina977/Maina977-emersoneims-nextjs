@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
 import SafetyChecksWithdrawnNotice from '@/components/safety/SafetyChecksWithdrawnNotice';
+import { seoTitle } from '@/lib/seo/pageTitle';
 
 // Site truth audit 2026-12-06 (batch 10): removed "80% of start failures", battery and solenoid prices, hand-cranking
 // and "no smell = empty tank" checks, "diagnose in 30-60 minutes" and the 10-minute unloaded monthly run; the
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/generator-wont-start-5-fixes' },
-  title: 'Why Your Generator Won\'t Start: 5 Common Causes & Quick Fixes',
+  title: seoTitle('Why Your Generator Won\'t Start: 5 Common Causes & Quick Fixes'),
   description: 'Generator won\'t start? Troubleshooting guide. Battery, fuel, fuel solenoid, starter, compression issues. When to call a technician.',
 };
 

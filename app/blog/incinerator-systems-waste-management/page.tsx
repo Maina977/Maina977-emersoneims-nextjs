@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
+import { seoTitle } from '@/lib/seo/pageTitle';
 
 // Site truth audit 2026-12-06 (batch 9): rewritten. The earlier text gave unsourced capacity/price/power bands
 // ("desktop" 10-50 kg/day at KES 500K-1.5M etc.), operating costs (KES 200-400K a year), outsourcing at KES 500-1.5K
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/incinerator-systems-waste-management' },
-  title: 'Medical Incinerator Systems: Waste Management Solutions',
+  title: seoTitle('Medical Incinerator Systems: Waste Management Solutions'),
   description: 'How medical-waste incinerators work, the combustion conditions that matter (temperature, residence time), ash handling, NEMA licensing, maintenance and when to outsource.',
 };
 

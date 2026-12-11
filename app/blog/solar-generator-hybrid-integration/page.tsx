@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
+import { seoTitle } from '@/lib/seo/pageTitle';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. Removed: invented equipment and fuel costs and the 5-year
 // "KES 7.5M vs 5.2M" comparison, battery prices per kWh, system-type price bands, "zero downtime", "Cost: Zero",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/blog/solar-generator-hybrid-integration' },
-  title: 'Solar + Generator Hybrid Integration: Best of Both Worlds',
+  title: seoTitle('Solar + Generator Hybrid Integration: Best of Both Worlds'),
   description: 'How solar, batteries and a generator work together, how the daily power flow runs near the equator, battery chemistry choices, roof area and how to judge whether a hybrid pays for your site.',
 };
 

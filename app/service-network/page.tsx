@@ -33,7 +33,10 @@ import { DispatchFlowDiagram } from '@/components/generators/guides/GuideDiagram
 
 const SITE = 'https://www.emersoneims.com';
 const URL_PATH = '/service-network';
-const TITLE = 'Nationwide Generator, Solar & Electrical Service in Kenya | 24h Command Centre | EmersonEIMS';
+// 60 characters, same facts as the approved 92-character title ("Nationwide Generator, Solar & Electrical
+// Service in Kenya | 24h Command Centre | EmersonEIMS"), which was cut off in results and flagged by
+// Bing Site Scan (2026-12-12).
+const TITLE = 'Nationwide Generator, Solar & Electrical Service, Kenya 24h';
 const DESCRIPTION =
   'One number for all 47 counties. Our 24-hour command centre dispatches 8 mobile workshops and partner workshops across Kenya, on site in 3–12 hours.';
 const HERO_IMAGE = '/images/work-photos/IMG-20260111-WA0001.jpg';

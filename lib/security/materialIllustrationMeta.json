@@ -1,0 +1,162 @@
+{
+  "energiser": {
+    "title": "Electric fence energiser",
+    "width": 200,
+    "height": 160
+  },
+  "ht-wire": {
+    "title": "High-tensile fence wire coil",
+    "width": 200,
+    "height": 160
+  },
+  "wall-top-bracket": {
+    "title": "Straight wall-top bracket",
+    "width": 200,
+    "height": 160
+  },
+  "angled-bracket": {
+    "title": "Angled 45 degree wall-top bracket",
+    "width": 200,
+    "height": 160
+  },
+  "intermediate-post": {
+    "title": "Free-standing intermediate post with insulators",
+    "width": 200,
+    "height": 160
+  },
+  "strain-post": {
+    "title": "Strain or corner post with stay",
+    "width": 200,
+    "height": 160
+  },
+  "insulators": {
+    "title": "Fence insulators: pin, ring and strain",
+    "width": 200,
+    "height": 160
+  },
+  "tensioner": {
+    "title": "In-line wire tensioner (strainer)",
+    "width": 200,
+    "height": 160
+  },
+  "earth-spike": {
+    "title": "Earth spike with clamp",
+    "width": 200,
+    "height": 160
+  },
+  "lightning-diverter": {
+    "title": "Lightning diverter",
+    "width": 200,
+    "height": 160
+  },
+  "ht-cable": {
+    "title": "Double-insulated HT under-gate cable",
+    "width": 200,
+    "height": 160
+  },
+  "warning-sign": {
+    "title": "Electric fence warning sign",
+    "width": 200,
+    "height": 160
+  },
+  "gate-contact": {
+    "title": "Insulated gate handle with spring gate wire",
+    "width": 200,
+    "height": 160
+  },
+  "siren": {
+    "title": "Alarm siren and strobe",
+    "width": 200,
+    "height": 160
+  },
+  "keypad": {
+    "title": "LCD keypad alarm panel",
+    "width": 200,
+    "height": 160
+  },
+  "gsm-module": {
+    "title": "GSM and app monitoring module",
+    "width": 200,
+    "height": 160
+  },
+  "fence-tester": {
+    "title": "Digital fence voltage tester and fault finder",
+    "width": 200,
+    "height": 160
+  },
+  "bullet-camera": {
+    "title": "Bullet camera",
+    "width": 200,
+    "height": 160
+  },
+  "dome-camera": {
+    "title": "Dome camera",
+    "width": 200,
+    "height": 160
+  },
+  "turret-camera": {
+    "title": "Turret (eyeball) camera",
+    "width": 200,
+    "height": 160
+  },
+  "ptz-camera": {
+    "title": "PTZ camera",
+    "width": 200,
+    "height": 160
+  },
+  "nvr": {
+    "title": "NVR network video recorder",
+    "width": 200,
+    "height": 160
+  },
+  "dvr": {
+    "title": "DVR digital video recorder",
+    "width": 200,
+    "height": 160
+  },
+  "hdd": {
+    "title": "Surveillance hard drive",
+    "width": 200,
+    "height": 160
+  },
+  "poe-switch": {
+    "title": "PoE network switch",
+    "width": 200,
+    "height": 160
+  },
+  "cat6": {
+    "title": "Cat6 cable with RJ45 plug",
+    "width": 200,
+    "height": 160
+  },
+  "coax": {
+    "title": "Siamese coax and power cable with BNC",
+    "width": 200,
+    "height": 160
+  },
+  "junction-box": {
+    "title": "Weatherproof junction box",
+    "width": 200,
+    "height": 160
+  },
+  "psu": {
+    "title": "12 V CCTV power supply box",
+    "width": 200,
+    "height": 160
+  },
+  "ups": {
+    "title": "UPS uninterruptible power supply",
+    "width": 200,
+    "height": 160
+  },
+  "monitor": {
+    "title": "CCTV monitor with four-camera split screen",
+    "width": 200,
+    "height": 160
+  },
+  "remote-view": {
+    "title": "Router and remote viewing on a phone",
+    "width": 200,
+    "height": 160
+  }
+}

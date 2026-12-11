@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function BlackNovemberPage() {
   return (
     <main className="bg-[#071226] text-white">
-      <BlackNovemberAd />
+      <BlackNovemberAd headingLevel="h1" />
 
       <section className="max-w-4xl mx-auto px-4 py-16" aria-labelledby="bn-included">
         <h2 id="bn-included" className="text-3xl font-bold mb-6">What the offer includes</h2>

@@ -44,12 +44,21 @@ describe('content-safety withdrawal 2026-11-25', () => {
       const B = 'Generator Buying Guide for Kenya: Sizing, Ratings, New or Used, and Comparing Quotations';
       const INTENDED_TITLES: Record<string, { title: string | { absolute: string }; ogTitle: string; twitterTitle: string }> = {
         '/services/generator-repairs': { title: T, ogTitle: T, twitterTitle: T },
-        '/blog/generator-buying-guide-kenya': { title: { absolute: B }, ogTitle: B, twitterTitle: B },
+        // 2026-12-12 Bing Site Scan (title too long): a 53-character search title; OG/Twitter keep the headline.
+        '/blog/generator-buying-guide-kenya': { title: { absolute: 'Generator Buying Guide for Kenya: Sizing, New or Used' }, ogTitle: B, twitterTitle: B },
       };
       // 2026-12-11 (owner request): the Plant & Equipment Oracle became a diagnostic machine, not only a code list.
       // Only its title changed; OG/Twitter titles stay as they were (none set).
       const PLANT = { title: 'Plant & Machinery Diagnostics and Fault Codes — Free' } as unknown as (typeof INTENDED_TITLES)[string];
       INTENDED_TITLES['/plant-equipment-oracle'] = PLANT;
+      // 2026-12-12 Bing Site Scan (title too long): these keep their wording but drop the " | EmersonEIMS Kenya"
+      // suffix that took them past 60 characters (seoTitle, lib/seo/pageTitle.ts). OG/Twitter titles unchanged.
+      const ABS = (t: string) => ({ title: { absolute: t } }) as unknown as (typeof INTENDED_TITLES)[string];
+      INTENDED_TITLES['/blog/generator-wont-start-5-fixes'] = ABS("Why Your Generator Won't Start: 5 Common Causes & Quick Fixes");
+      INTENDED_TITLES['/blog/grid-reliability-africa'] = ABS('Grid Reliability Across Africa: Hidden Cost of Downtime');
+      INTENDED_TITLES['/blog/ups-vs-generator-which-is-right'] = ABS('UPS vs Generator: Which Backup Power Is Right for You?');
+      INTENDED_TITLES['/blog/solar-generator-hybrid-integration'] = ABS('Solar + Generator Hybrid Integration: Best of Both Worlds');
+      INTENDED_TITLES['/blog/incinerator-systems-waste-management'] = ABS('Medical Incinerator Systems: Waste Management Solutions');
       for (const [route, before] of Object.entries(snapshot.routes as Record<string, RouteMeta>)) {
         expect(identityOf(now[route]), route).toEqual({ ...identityOf(before), ...(INTENDED_TITLES[route] ?? {}) });
       }
