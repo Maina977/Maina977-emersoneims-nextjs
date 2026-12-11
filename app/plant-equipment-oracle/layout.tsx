@@ -16,9 +16,9 @@ export const metadata: Metadata = {
   // on the root layout reading headers() — that call forced the whole site
   // to render dynamically and disabled browser caching everywhere.
   alternates: { canonical: 'https://www.emersoneims.com/plant-equipment-oracle' },
-  title: 'Plant & Machinery Fault Codes — Free',
+  title: 'Plant & Machinery Diagnostics and Fault Codes — Free',
   description:
-    'Look up diesel engine fault codes for excavators, loaders, rollers and compressors in Kenya: Perkins, Cummins, Caterpillar, Deutz, Doosan, Weichai and more. Manufacturer-curated codes, free, no signup.',
+    'Diagnose excavators, loaders, rollers and compressors: hydraulic pressure, flow, case drain, oil temperature, battery and engine tests with guided troubleshooting, plus checked diesel fault codes (Perkins, Cummins, Caterpillar, Deutz and more). Free, no signup.',
   keywords: [
     'plant equipment fault codes Kenya',
     'excavator fault codes',

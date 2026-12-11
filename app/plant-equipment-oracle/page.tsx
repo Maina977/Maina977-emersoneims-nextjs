@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import PlantOracleSearch from '@/components/plant-oracle/PlantOracleSearch';
+import PlantDiagnosticMachine from '@/components/plant-oracle/PlantDiagnosticMachine';
+import { TESTS, TREES, SOURCES } from '@/lib/plant-oracle/diagnostics';
 import { getCoverage, getStats, DECLARED_GAPS } from '@/lib/plant-oracle/coverage';
 import { getJ1939Stats } from '@/lib/plant-oracle/j1939';
 import { getSpaceCoverage, CODE_SPACES } from '@/lib/plant-oracle/codeSpaces';
@@ -52,7 +54,7 @@ export default function PlantEquipmentOraclePage() {
             Free &middot; no signup
           </div>
           <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-amber-200 to-amber-400 bg-clip-text text-transparent">
-            Plant &amp; machinery fault codes
+            Plant &amp; machinery diagnostics
           </h1>
           <p className="text-xl text-gray-400 max-w-3xl mb-4">
             Diesel engine fault codes for excavators, loaders, rollers,
@@ -68,11 +70,50 @@ export default function PlantEquipmentOraclePage() {
             decodes from the standard. We publish no invented codes and no
             invented fixes.
           </p>
+          <p className="text-gray-300 max-w-3xl mt-4">
+            Below the code search is the <a href="#diagnostic-console" className="text-amber-300 underline">diagnostic console</a>:
+            record hydraulic, engine and battery readings against the machine&apos;s
+            own manual values, follow a guided procedure from the symptom, and
+            download the diagnosis as a report.
+          </p>
         </div>
 
         <div className="mb-16">
           <PlantOracleSearch brands={brands} totalCodes={stats.codes} totalBrands={stats.brands} />
         </div>
+
+        <div className="mb-16" id="diagnostic-console">
+          <PlantDiagnosticMachine />
+        </div>
+
+        {/* ---------- how the diagnostic machine works (server-rendered) ---------- */}
+        <section className="mb-16" aria-labelledby="works-heading">
+          <h2 id="works-heading" className="text-2xl md:text-3xl font-bold mb-4">How the diagnostic machine works</h2>
+          <div className="grid gap-4 md:grid-cols-3 text-sm text-gray-300">
+            <div className="rounded-lg border border-white/10 p-4">
+              <h3 className="font-semibold text-white mb-2">Front end: the console</h3>
+              <p>Enter the machine, record measurements at the numbered test points on the circuit diagram, or follow a guided procedure from the symptom. Each result shows its status at once: normal, watch, fault, or needs a value from the manual.</p>
+            </div>
+            <div className="rounded-lg border border-white/10 p-4">
+              <h3 className="font-semibold text-white mb-2">Back end: the diagnostic engine</h3>
+              <p>“Run diagnosis” sends the readings to this site&apos;s diagnostic service, which applies {TESTS.length} measurement tests and ranks the findings, worst first, with likely causes and the next test. The same engine is built into the page, so the console still works when the signal drops. Nothing is stored.</p>
+            </div>
+            <div className="rounded-lg border border-white/10 p-4">
+              <h3 className="font-semibold text-white mb-2">Data: codes, standards and sources</h3>
+              <p>{fmt(stats.codes)} checked fault codes, the SAE J1939 decoder, {TREES.length} guided procedures, and {SOURCES.length - 1} published technical sources for the fixed limits. Machine-specific limits always come from that machine&apos;s manual.</p>
+            </div>
+          </div>
+          <h3 className="mt-8 text-xl font-semibold">Working principles behind the tests</h3>
+          <dl className="mt-3 space-y-3 max-w-4xl text-sm text-gray-300">
+            {TESTS.map((t) => (
+              <div key={t.id}>
+                <dt className="font-semibold text-white">{t.title} <span className="text-xs text-gray-500">({t.system})</span></dt>
+                <dd>{t.principle}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-xs text-gray-500">Guided procedures: {TREES.map((t) => t.title).join('; ')}.</p>
+        </section>
 
         {/* ---------- engine plate guidance ---------- */}
         <section className="mb-16" aria-labelledby="plate-heading">

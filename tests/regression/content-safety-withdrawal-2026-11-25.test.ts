@@ -46,6 +46,10 @@ describe('content-safety withdrawal 2026-11-25', () => {
         '/services/generator-repairs': { title: T, ogTitle: T, twitterTitle: T },
         '/blog/generator-buying-guide-kenya': { title: { absolute: B }, ogTitle: B, twitterTitle: B },
       };
+      // 2026-12-11 (owner request): the Plant & Equipment Oracle became a diagnostic machine, not only a code list.
+      // Only its title changed; OG/Twitter titles stay as they were (none set).
+      const PLANT = { title: 'Plant & Machinery Diagnostics and Fault Codes — Free' } as unknown as (typeof INTENDED_TITLES)[string];
+      INTENDED_TITLES['/plant-equipment-oracle'] = PLANT;
       for (const [route, before] of Object.entries(snapshot.routes as Record<string, RouteMeta>)) {
         expect(identityOf(now[route]), route).toEqual({ ...identityOf(before), ...(INTENDED_TITLES[route] ?? {}) });
       }
