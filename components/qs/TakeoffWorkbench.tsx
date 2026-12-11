@@ -25,6 +25,8 @@ import BuildUpEditor from './BuildUpEditor';
 import TenderComparison from './TenderComparison';
 import { BUILDUP_ENGINE_VERSION, emptyBuildUp, parseRatesFile, RatesFileError, TIER_SHORT, type RatesFile } from '@/lib/qs/rateBuildUp';
 import { MEP_ENGINE_VERSION } from '@/lib/qs/mep';
+import { parseDxf, decodeDxf, DXF_READER_VERSION, DWG_HELP, type DxfDrawing } from '@/lib/qs/dxf';
+import { dxfView, renderDxf, unitsCalibration } from '@/lib/qs/dxfSheet';
 import { importWithRetry, onBeforeRecoveryReload } from '@/lib/loading/resilientImport';
 import { analysePage, sha256Hex, viewportToPdf, pdfToViewport, resolutionLimitM, PDF_SHEET_VERSION, type SheetInfo, type PdfPageLike, type ViewportLike } from '@/lib/qs/pdfSheet';
 import {
@@ -36,15 +38,19 @@ import {
 type Mode = 'calibrate' | MeasureKind | 'hole';
 const fmt = (x: number | null, d = 2) => (x === null ? '—' : x.toLocaleString('en-KE', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RENDER_WIDTH_PX = 2400; // render width; zoom changes display only, never stored points
-const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION];
+const ENGINES = [TAKEOFF_ENGINE_VERSION, PDF_SHEET_VERSION, BOQ_ENGINE_VERSION, TRADES_ENGINE_VERSION, MEP_ENGINE_VERSION, BUILDUP_ENGINE_VERSION, DXF_READER_VERSION];
 const EMPTY_ADJ: AdjustmentDraft = { prelims: '', contingency: '', ohp: '', vat: '', vatFrom: '' };
 const when = (iso: string) => new Date(iso).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' });
 const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+const isDxf = (f: File) => /\.dxf$/i.test(f.name) || f.type === 'image/vnd.dxf' || f.type === 'application/dxf';
+const isDwg = (f: File) => /\.dwg$/i.test(f.name);
+/** File types the drawing inputs accept. WebP is decoded by the browser like PNG and JPG. */
+const DRAWING_ACCEPT = 'application/pdf,image/png,image/jpeg,image/webp,.dxf,.dwg';
 
 interface Sheet {
   id: string; // file hash + page, or image name
   label: string;
-  kind: 'pdf' | 'image';
+  kind: 'pdf' | 'image' | 'dxf';
   url: string; w: number; h: number;
   toSheet: (x: number, y: number) => Pt;
   toDisplay: (p: Pt) => Pt;
@@ -52,6 +58,8 @@ interface Sheet {
   pxPerUnit: number;
   info?: SheetInfo;
   statedUnit: 'pt' | 'px';
+  /** DXF only: the parsed drawing (units, layers, text) for the info panel and the units calibration. */
+  dxf?: DxfDrawing;
 }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type PdfDoc = any;
@@ -174,6 +182,7 @@ export default function TakeoffWorkbench() {
   const load = async (f: File, restore?: RestoredProject) => {
     setErr(''); setCalErr(''); setPts([]); setPtSnaps([]); setProjectErr(''); setDraftOffer(null);
     if (!restore) { setProjectMsg(''); setDifferences([]); }
+    if (isDwg(f)) { setErr(DWG_HELP); return; }
     setBusy('Reading the drawing…');
     let bytes: Uint8Array, sha: string;
     try { bytes = await readBytes(f); sha = await sha256Hex(bytes); }
@@ -187,7 +196,19 @@ export default function TakeoffWorkbench() {
     setRefs({}); setCals({}); setMs([]); setItems([]); setAdj(EMPTY_ADJ); setRevision('A'); setRevInput('A'); setRevErr(''); setMode('calibrate');
     drawingFile.current = f; setDrawing(id);
     let sheetId: string | null = null;
-    if (isPdf(f)) {
+    if (isDxf(f)) {
+      setBusy('Reading the DXF…');
+      try {
+        const d = parseDxf(decodeDxf(bytes));
+        const v = dxfView(d);
+        setPdf(null); setPageNo(1);
+        snapIndex.current = d.segments.length ? new SnapIndex(d.segments.map(({ a, b }) => ({ a, b }))) : null;
+        setVb({ x: 0, y: 0, w: v.w, h: v.h });
+        sheetId = `dxf:${sha.slice(0, 16)}`;
+        setSheet({ id: sheetId, label: f.name, kind: 'dxf', url: renderDxf(d, v), w: v.w, h: v.h, toSheet: v.toSheet, toDisplay: v.toDisplay, pxPerUnit: v.pxPerUnit, statedUnit: 'px', dxf: d });
+      } catch (e) { setErr(`Could not open the DXF: ${(e as Error).message}`); setBusy(''); return; }
+      setBusy('');
+    } else if (isPdf(f)) {
       setBusy('Opening PDF…');
       try {
         const pdfjs = await importWithRetry(() => import('pdfjs-dist'));
@@ -214,7 +235,7 @@ export default function TakeoffWorkbench() {
         im.src = url;
       });
       setBusy('');
-      if (!ok) { setErr('Could not open the image: the file is not a readable PNG or JPG'); return; }
+      if (!ok) { setErr('Could not open the image: the file is not a readable PNG, JPG or WebP'); return; }
       sheetId = `img:${f.name}:${f.size}`;
     }
     if (restore) { applyRestored(restore, sheetId); return; }
@@ -352,6 +373,16 @@ export default function TakeoffWorkbench() {
     setHover(hit && hit.kind !== 'none' ? hit : null);
   };
 
+  /** DXF: calibrate from the declared $INSUNITS after the user chooses to (never automatic). */
+  const applyDxfUnits = () => {
+    if (!sheet?.dxf) return;
+    try {
+      const c = unitsCalibration(sheet.id, sheet.dxf);
+      if (!c) { setCalErr('This DXF does not declare its units: calibrate on two known dimensions'); return; }
+      setCals({ ...cals, [sheet.id]: c }); setCalErr(''); setMode('linear');
+    } catch (e) { setCalErr((e as Error).message); }
+  };
+
   const addRef = () => {
     if (!sheet) return;
     const k = Number(refLen);
@@ -447,7 +478,7 @@ export default function TakeoffWorkbench() {
             <p>This project does not contain its drawing. Select <strong>{pendingProject.project.drawing.name}</strong> ({pendingProject.project.drawing.size.toLocaleString('en-KE')} bytes, SHA-256 {pendingProject.project.drawing.sha256.slice(0, 12)}…). A different file is refused.</p>
             <div className="flex flex-wrap items-end gap-2">
               <label className="min-w-0 max-w-full">Drawing for the opened project
-                <input type="file" accept="application/pdf,image/png,image/jpeg" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) provideDrawing(f); }} className={fileInput} />
+                <input type="file" accept={DRAWING_ACCEPT} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) provideDrawing(f); }} className={fileInput} />
               </label>
               <button type="button" onClick={() => setPendingProject(null)} className="rounded border border-slate-600 px-2 py-1">Cancel opening</button>
             </div>
@@ -474,7 +505,7 @@ export default function TakeoffWorkbench() {
       </section>
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="min-w-0 max-w-full text-sm">Drawing (PDF, PNG or JPG): <input type="file" accept="application/pdf,image/png,image/jpeg" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) load(f); }} className="max-w-full text-sm" /></label>
+        <label className="min-w-0 max-w-full text-sm">Drawing (PDF, DXF, PNG, JPG or WebP): <input type="file" accept={DRAWING_ACCEPT} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) load(f); }} className="max-w-full text-sm" /></label>
         <label className="text-xs">Stated scale 1:<input value={stated.ratio} onChange={(e) => setStated({ ...stated, ratio: e.target.value })} className={`${input} w-16 ml-1`} /></label>
         {sheet?.kind === 'image' && <label className="text-xs">Image DPI <input value={stated.dpi} onChange={(e) => setStated({ ...stated, dpi: e.target.value })} className={`${input} w-16 ml-1`} /></label>}
         {pdf && (
@@ -489,6 +520,13 @@ export default function TakeoffWorkbench() {
         <div className="break-words rounded border border-slate-700 p-2 text-xs text-slate-300">
           <strong>{sheet.label}</strong> · sheet {sheet.info.widthMm} × {sheet.info.heightMm} mm · {sheet.info.kind === 'vector' ? 'vector drawing' : sheet.info.kind === 'raster' ? `scanned at ${sheet.info.rasterDpi} dpi` : sheet.info.kind}
           {' '}· file SHA-256 {sheet.info.sha256.slice(0, 12)}…{sheet.info.notes.map((n) => <div key={n} className="text-amber-300">{n}</div>)}
+        </div>
+      )}
+      {sheet?.dxf && (
+        <div className="break-words rounded border border-slate-700 p-2 text-xs text-slate-300">
+          <strong>{sheet.label}</strong> · DXF · units {sheet.dxf.units.name} · {sheet.dxf.segments.length.toLocaleString('en-KE')} line segments on {sheet.dxf.layers.length} layers · {sheet.dxf.texts.length} text items
+          {sheet.dxf.curvesApproximated > 0 && <> · {sheet.dxf.curvesApproximated} curves drawn as short chords (snap points on curves are within the chord sagitta)</>}
+          {sheet.dxf.warnings.map((n) => <div key={n} className="text-amber-300">{n}</div>)}
         </div>
       )}
       {sheet && (
@@ -541,11 +579,14 @@ export default function TakeoffWorkbench() {
               <div className="text-sm font-semibold">Scale (this sheet)</div>
               {cal ? (
                 <>
-                  <p className="text-xs text-emerald-300">Calibrated: {(cal.metresPerUnit * 1000).toFixed(4)} mm per {sheet.kind === 'pdf' ? 'PDF point' : 'pixel'}; reference agreement {cal.mismatchPct} %.{cal.statedScale ? ` Stated scale difference ${cal.statedScale.differencePct} %.` : ''}</p>
+                  <p className="text-xs text-emerald-300">Calibrated: {(cal.metresPerUnit * 1000).toFixed(4)} mm per {sheet.kind === 'pdf' ? 'PDF point' : sheet.kind === 'dxf' ? 'drawing unit' : 'pixel'}; reference agreement {cal.mismatchPct} %.{cal.statedScale ? ` Stated scale difference ${cal.statedScale.differencePct} %.` : ''}</p>
                   {limitMm !== null && <p className="text-xs text-slate-400">Resolution limit on site: about {limitMm.toFixed(1)} mm per free click at this zoom{sheet.info?.kind === 'raster' ? ' (or the scan pixel size, if larger)' : ''}.{snapIndex.current && snapOn ? ' Points snapped to drawing lines are exact to the drawing.' : ''}</p>}
                 </>
               ) : (
                 <>
+                  {sheet.kind === 'dxf' && sheet.dxf && (sheet.dxf.units.metresPerUnit
+                    ? <p className="text-xs text-slate-300">This DXF declares its units as <strong>{sheet.dxf.units.name}</strong>. <button type="button" onClick={applyDxfUnits} className="rounded bg-emerald-700 px-2 py-0.5 text-xs text-white">Use the file&apos;s units</button> then check one dimension written on the drawing against a measured line before relying on it. Or calibrate below.</p>
+                    : <p className="text-xs text-amber-300">This DXF does not declare its units: calibrate on two known dimensions.</p>)}
                   <p className="text-xs text-slate-400">Reference {sheetRefs.length + 1} of 2: click both ends of a dimension written on the drawing, then enter its length.</p>
                   <div className="flex gap-2"><input value={refLen} onChange={(e) => setRefLen(e.target.value)} placeholder="length (m)" aria-label="Known length in metres" className={`${input} w-28`} /><button type="button" onClick={addRef} className="rounded bg-slate-700 px-3 text-xs">Add reference</button></div>
                 </>

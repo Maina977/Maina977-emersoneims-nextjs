@@ -36,7 +36,7 @@ const shown = () => screen.getAllByRole('alert').some((a) => REFUSED.test(a.text
 
 async function calibratedWorkbench() {
   const { container } = render(createElement(TakeoffWorkbench));
-  fireEvent.change(screen.getByLabelText(/Drawing \(PDF, PNG or JPG\)/), { target: { files: [new File(['TEST png bytes'], 'TEST-plan.png', { type: 'image/png' })] } });
+  fireEvent.change(screen.getByLabelText(/Drawing \(PDF, DXF, PNG, JPG or WebP\)/), { target: { files: [new File(['TEST png bytes'], 'TEST-plan.png', { type: 'image/png' })] } });
   const svg = await waitFor(() => { const s = container.querySelector('svg.cursor-crosshair'); if (!s) throw new Error('drawing not shown'); return s as SVGSVGElement; });
   svg.getBoundingClientRect = () => ({ left: 0, top: 0, right: 1000, bottom: 800, width: 1000, height: 800, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
   const at = (x: number, y: number) => fireEvent.click(svg, { clientX: x, clientY: y });
