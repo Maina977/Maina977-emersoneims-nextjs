@@ -85,7 +85,8 @@ export function OrganizationSchema() {
         contactType: 'customer service',
         areaServed: ['KE', 'TZ', 'UG', 'RW', 'BI', 'SS', 'ET', 'SO'],
         availableLanguage: ['en', 'sw'],
-        contactOption: 'TollFree',
+        // contactOption 'TollFree' removed 2026-12-11: +254 768 860 665 is an
+        // ordinary Kenyan mobile number, so callers pay normal rates.
         hoursAvailable: {
           '@type': 'OpeningHoursSpecification',
           dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
@@ -131,10 +132,11 @@ export function OrganizationSchema() {
       { '@type': 'Country', name: 'Uganda' },
       { '@type': 'Country', name: 'Rwanda' }
     ],
-    // Cookie-based i18n: same URL serves 11 languages. Declaring language
-    // support via knownLanguage is the proper Schema.org signal here
-    // (hreflang link tags would mis-signal duplicate URLs to Google).
-    knowsLanguage: ['en', 'sw', 'fr', 'de', 'es', 'pt', 'zh', 'nl', 'am', 'so', 'ar']
+    // 2026-12-11: was 11 languages ('fr', 'de', 'zh', ...) from the old cookie
+    // i18n. The language switcher was removed on 2026-07-31 and every page is
+    // served in English only (app/layout.tsx), so only the languages the team
+    // speaks with customers are declared, matching availableLanguage above.
+    knowsLanguage: ['en', 'sw']
   };
 
   return <StructuredData data={schema} />;
