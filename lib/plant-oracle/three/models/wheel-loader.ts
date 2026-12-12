@@ -1,0 +1,86 @@
+/**
+ * Articulated wheel loader, 3 cubic metre class with Z-bar linkage. Front frame (axle, lift arms,
+ * bucket) steers about the centre hinge. Our own simplified layout, not one maker's machine.
+ */
+import type { Model3D, Shape, V3 } from '../types';
+import { COL, part, on, wheel } from '../kit';
+
+const Y = COL.body;
+const ARM_PIVOT: V3 = [1.0, 2.25, 0];
+const BUCKET_PIN: V3 = [3.3, 0.75, 0];
+const arms = (z: number): Shape => ({ k: 'rod', a: [1.0, 2.25, z], b: [3.3, 0.75, z], rad: 0.13, c: Y });
+
+export const wheelLoader: Model3D = {
+  id: 'wheel-loader',
+  title: 'Wheel loader (articulated, Z-bar linkage)',
+  kind: 'machine',
+  intro:
+    'The machine bends at the centre hinge to steer: two steering cylinders turn the front frame. The engine drives a torque converter and powershift transmission, which turns both axles through drive shafts. The lift arms raise the bucket and the tilt cylinder curls it through the Z-bar bellcrank, which gives a strong breakout force when digging. The animation shows steering, lifting and tilting, the wheels turning and the hydraulic, cooling and exhaust flows.',
+  cam: [9, 6, 8.5],
+  parts: [
+    part('rear-frame', 'Rear frame', 'structure', 'Carries the engine, transmission, cab, tanks and the oscillating rear axle.',
+      [{ k: 'box', s: [3.0, 0.6, 1.1], p: [-1.6, 1.15, 0], c: Y }]),
+    part('hinge', 'Centre hinge (articulation joint)', 'steering', 'Upper and lower pins join the two frames. Play here shows as a knock when steering; grease it daily in heavy work. Fit the frame lock before working in the hinge area.',
+      [{ k: 'cyl', rad: 0.12, h: 0.5, p: [0, 1.5, 0], c: '#d4d4d8' }, { k: 'cyl', rad: 0.12, h: 0.4, p: [0, 0.85, 0], c: '#d4d4d8' }]),
+    part('steer-cyl', 'Steering cylinders', 'steering', 'Two double-acting cylinders across the hinge. One pushes while the other pulls to bend the machine.',
+      [{ k: 'rod', a: [-0.6, 1.2, 0.5], b: [0.6, 1.2, 0.55], rad: 0.06, c: COL.darkSteel }, { k: 'rod', a: [-0.6, 1.2, -0.5], b: [0.6, 1.2, -0.55], rad: 0.06, c: COL.darkSteel }]),
+    part('front-frame', 'Front frame', 'structure', 'Carries the front axle and the loader arms. It turns about the hinge when steering.',
+      [{ k: 'box', s: [2.2, 0.6, 0.9], p: [1.2, 1.1, 0], c: Y }],
+      { k: 'swing', at: [0, 1, 0], ax: 'y', amp: 0.35, speed: 0.4 }),
+    on('front-frame', part('front-axle', 'Front axle (fixed) with differential', 'drivetrain', 'Bolted solid to the front frame, it carries the bucket load. Limited-slip or locking differentials are common.',
+      [{ k: 'cyl', rad: 0.2, h: 1.6, p: [1.6, 0.78, 0], ax: 'z', c: '#6d28d9' }, { k: 'sph', rad: 0.32, p: [1.6, 0.78, 0], c: '#6d28d9' }])),
+    on('front-frame', part('front-wheels', 'Front wheels and tyres', 'drivetrain', 'Earthmover tyres. Run them at the pressure for the job; cuts in the sidewall are a reason to change the tyre.',
+      [...wheel([1.6, 0.8, 1.05], 0.8, 0.55), ...wheel([1.6, 0.8, -1.05], 0.8, 0.55)],
+      { k: 'spin', at: [1.6, 0.8, 0], ax: 'z', speed: -0.9 })),
+    on('front-frame', part('lift-cyl', 'Lift cylinders', 'hydraulic', 'Two cylinders raise the arms. Drift with a full bucket is tested with the engine stopped and the arms raised, over a set time.',
+      [{ k: 'rod', a: [1.4, 1.0, 0.7], b: [2.1, 1.65, 0.7], rad: 0.1, c: COL.darkSteel }, { k: 'rod', a: [1.4, 1.0, -0.7], b: [2.1, 1.65, -0.7], rad: 0.1, c: COL.darkSteel }])),
+    on('front-frame', part('arms', 'Lift arms (boom)', 'work', 'Raise the bucket. Check the pins and bushes at the frame and bucket ends, and the arms for cracks at the cross tube.',
+      [arms(0.62), arms(-0.62), { k: 'rod', a: [2.3, 1.55, 0.62], b: [2.3, 1.55, -0.62], rad: 0.1, c: Y }],
+      { k: 'swing', at: ARM_PIVOT, ax: 'z', amp: 0.22, speed: 0.6 })),
+    on('arms', part('tilt', 'Tilt cylinder and Z-bar bellcrank', 'hydraulic', 'The tilt cylinder pushes the bellcrank, which pulls the bucket back through the tilt link. Return-to-dig sets the bucket flat automatically.',
+      [{ k: 'rod', a: [1.3, 1.9, 0], b: [2.2, 2.35, 0], rad: 0.1, c: COL.darkSteel }, { k: 'rod', a: [2.15, 2.6, 0], b: [2.45, 1.6, 0], rad: 0.08, c: Y }, { k: 'rod', a: [2.45, 1.6, 0], b: [3.25, 1.3, 0], rad: 0.06, c: COL.darkSteel }])),
+    on('arms', part('bucket', 'Bucket and cutting edge', 'work', 'Turn or replace the bolt-on cutting edge before it wears into the base plate. Teeth suit rock and hard digging; a straight edge suits stockpiles.',
+      [{ k: 'box', s: [1.0, 0.95, 2.6], p: [3.65, 0.7, 0], r: [0, 0, 0.15], c: '#52525b' }, { k: 'box', s: [0.25, 0.05, 2.6], p: [4.25, 0.25, 0], c: COL.yellow }],
+      { k: 'swing', at: BUCKET_PIN, ax: 'z', amp: 0.35, speed: 0.6, phase: 1.2 })),
+    part('rear-axle', 'Rear axle (oscillating)', 'drivetrain', 'Rocks on a centre pivot so all four wheels stay on uneven ground. Grease the oscillation pivot.',
+      [{ k: 'cyl', rad: 0.2, h: 1.6, p: [-1.6, 0.78, 0], ax: 'z', c: '#6d28d9' }, { k: 'sph', rad: 0.3, p: [-1.6, 0.78, 0], c: '#6d28d9' }]),
+    part('rear-wheels', 'Rear wheels and tyres', 'drivetrain', 'Also driven. Ballast in the rear tyres or a heavier counterweight adds stability for heavy loads.',
+      [...wheel([-1.6, 0.8, 1.05], 0.8, 0.55), ...wheel([-1.6, 0.8, -1.05], 0.8, 0.55)],
+      { k: 'spin', at: [-1.6, 0.8, 0], ax: 'z', speed: -0.9 }),
+    part('brakes', 'Service brakes (wet discs in the axles)', 'brakes', 'Oil-cooled discs in each wheel end or the differential. A spring-applied parking brake on the transmission output holds the machine.',
+      [{ k: 'cyl', rad: 0.3, h: 0.1, p: [-1.6, 0.78, 0.62], ax: 'z', c: COL.red }, { k: 'cyl', rad: 0.3, h: 0.1, p: [-1.6, 0.78, -0.62], ax: 'z', c: COL.red }]),
+    part('transmission', 'Torque converter and powershift transmission', 'drivetrain', 'Forward and reverse with several speeds, shifted under load by hydraulic clutches. Check the oil hot, engine idling, on level ground.',
+      [{ k: 'box', s: [0.9, 0.7, 0.7], p: [-0.9, 0.9, 0], c: '#7c3aed' }, { k: 'rod', a: [-0.5, 0.75, 0], b: [1.3, 0.78, 0], rad: 0.05, c: '#a78bfa' }, { k: 'rod', a: [-1.3, 0.75, 0], b: [-1.6, 0.78, 0], rad: 0.05, c: '#a78bfa' }]),
+    part('engine', 'Engine', 'engine', 'Turbocharged diesel at the rear, which also acts as part of the counterweight.',
+      [{ k: 'box', s: [1.2, 0.8, 0.9], p: [-2.3, 1.85, 0], c: '#475569' }]),
+    part('radiator', 'Radiator and cooler package', 'cooling', 'Engine, charge-air, transmission and hydraulic coolers at the back. Many loaders have a reversing fan to blow the dust out.',
+      [{ k: 'box', s: [0.12, 1.0, 1.0], p: [-3.05, 1.85, 0], c: '#0ea5e9' }]),
+    part('fan', 'Cooling fan', 'cooling', 'Hydraulically or belt-driven. A reversing fan blows the coolers clean at set intervals.',
+      [{ k: 'box', s: [0.02, 0.85, 0.08], p: [-2.92, 1.85, 0], c: COL.black }, { k: 'box', s: [0.02, 0.08, 0.85], p: [-2.92, 1.85, 0], c: COL.black }],
+      { k: 'spin', at: [-2.92, 1.85, 0], ax: 'x', speed: 14 }),
+    part('counterweight', 'Counterweight', 'structure', 'Rear weight that balances the bucket load. The tipping load is calculated with it fitted.',
+      [{ k: 'box', s: [0.35, 0.8, 1.6], p: [-3.3, 1.3, 0], c: '#52525b' }]),
+    part('cab', 'Cab with ROPS and FOPS', 'operator', 'Joystick or levers for lift and tilt, the forward-reverse switch and the kick-down button.',
+      [{ k: 'box', s: [1.3, 1.6, 1.2], p: [-0.35, 2.25, 0], c: COL.glass, o: 0.5 }, { k: 'box', s: [1.35, 0.08, 1.25], p: [-0.35, 3.08, 0], c: Y }]),
+    part('pumps', 'Hydraulic pumps', 'hydraulic', 'Gear or piston pumps driven from the transmission: loader, steering and brake charging circuits.',
+      [{ k: 'cyl', rad: 0.12, h: 0.4, p: [-0.9, 0.8, 0.5], ax: 'x', c: '#c2410c' }]),
+    part('valve', 'Loader control valve', 'hydraulic', 'Lift and tilt spools with the main relief and circuit reliefs. A ride-control accumulator, if fitted, smooths travel with a loaded bucket.',
+      [{ k: 'box', s: [0.5, 0.3, 0.35], p: [0.3, 1.5, 0.25], c: COL.darkSteel }]),
+    part('hyd-tank', 'Hydraulic tank', 'hydraulic', 'Read the sight glass with the bucket flat on the ground. Keep the breather clean.',
+      [{ k: 'box', s: [0.7, 0.6, 0.35], p: [-1.4, 1.75, 0.75], c: '#c2410c' }]),
+    part('fuel-tank', 'Fuel tank', 'fuel', 'Usually in the rear frame. Drain the water separator daily.',
+      [{ k: 'box', s: [0.7, 0.6, 0.35], p: [-1.4, 1.75, -0.75], c: '#ca8a04' }]),
+    part('battery', 'Batteries (24 V)', 'electrical', 'Two 12 V batteries in series, with a battery isolator.',
+      [{ k: 'box', s: [0.45, 0.25, 0.35], p: [-2.6, 1.05, 0.65], c: COL.black }]),
+    part('air-cleaner', 'Air cleaner and pre-cleaner', 'air', 'Primary and safety elements, with a pre-cleaner on the hood in dusty work.',
+      [{ k: 'cyl', rad: 0.14, h: 0.55, p: [-1.8, 2.45, 0.35], ax: 'x', c: COL.black }]),
+    part('exhaust', 'Exhaust stack', 'air', 'Vertical stack on the hood, with a rain cap.',
+      [{ k: 'rod', a: [-2.5, 2.25, -0.3], b: [-2.5, 2.9, -0.3], rad: 0.07, c: '#57534e' }]),
+  ],
+  flows: [
+    { id: 'hyd', sys: 'hydraulic', label: 'Pump to loader valve to lift cylinders', pts: [[-0.7, 0.8, 0.5], [0.1, 1.3, 0.35], [0.5, 1.5, 0.3], [1.4, 1.05, 0.65]], speed: 1.2 },
+    { id: 'coolant', sys: 'cooling', label: 'Engine to radiator', pts: [[-2.0, 2.1, 0.2], [-3.0, 2.2, 0.2], [-3.0, 1.5, -0.2], [-2.0, 1.55, -0.2]], speed: 1 },
+    { id: 'drive', sys: 'drivetrain', label: 'Transmission to both axles', pts: [[-0.9, 0.75, 0], [0.6, 0.76, 0], [1.6, 0.78, 0]], speed: 1.6 },
+    { id: 'exhaust', sys: 'air', label: 'Engine to stack', pts: [[-2.3, 2.2, -0.2], [-2.5, 2.4, -0.3], [-2.5, 2.95, -0.3]], c: '#a8a29e', speed: 1.4 },
+  ],
+};
