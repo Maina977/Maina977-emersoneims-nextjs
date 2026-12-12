@@ -135,6 +135,11 @@ export const DECLARED_GAPS: readonly string[] = [
   'XCMG',
   'Lonking',
   'Shantui',
+  // Added 2026-12-12: no published machine-controller table found for either.
+  // Their engines are served by the engine codes by make and the decoder
+  // (see lib/plant-oracle/chineseMakes.ts).
+  'SDLG',
+  'Zoomlion',
 ] as const;
 
 export interface SearchHit extends VerifiedFaultCode {

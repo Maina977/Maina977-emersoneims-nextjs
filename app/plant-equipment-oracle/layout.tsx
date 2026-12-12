@@ -18,13 +18,16 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.emersoneims.com/plant-equipment-oracle' },
   title: 'Plant & Machinery Diagnostics and Fault Codes — Free',
   description:
-    'Diagnose excavators, loaders and other plant: hydraulic and engine tests, guided troubleshooting, a hydraulic simulator, checked machine fault codes and a J1939 decoder. Free.',
+    'Plant and machinery diagnostics: engine fault codes by make, J1939 decoder, hydraulic tests, engineering drawings, greasing points and repair stages. Free.',
   keywords: [
     'plant equipment fault codes Kenya',
     'excavator fault codes',
     'J1939 SPN FMI decoder',
     'Komatsu fault codes',
     'Volvo CE fault codes',
+    'Deutz fault codes',
+    'SPN FMI fault code list',
+    'excavator greasing points',
     'hydraulic cylinder force calculator',
     'heavy machinery diagnostics Kenya',
     'ECM ECU diagnostics Kenya',

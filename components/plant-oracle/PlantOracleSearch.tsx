@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { loadSavedPack, downloadPack, offlineSearch, offlineDecode, type OfflinePack } from '@/lib/plant-oracle/offline';
 
 /**
  * Client search island for the Plant & Equipment Oracle.
@@ -52,11 +53,36 @@ export default function PlantOracleSearch({
   >(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
+  // Offline pack: every code, saved on this phone for use with no signal.
+  const [pack, setPack] = useState<OfflinePack | null>(null);
+  const [packState, setPackState] = useState<'unknown' | 'none' | 'saving' | 'saved' | 'failed'>('unknown');
+  const [offlineNote, setOfflineNote] = useState('');
+
+  useEffect(() => {
+    let live = true;
+    loadSavedPack().then((p) => { if (!live) return; setPack(p); setPackState(p ? 'saved' : 'none'); });
+    return () => { live = false; };
+  }, []);
+
+  const savePack = useCallback(async () => {
+    setPackState('saving');
+    const p = await downloadPack();
+    if (p) { setPack(p); setPackState('saved'); } else setPackState(pack ? 'saved' : 'failed');
+  }, [pack]);
 
   const run = useCallback(async () => {
     if (!q.trim() && !brand) return;
     setLoading(true);
     setErr('');
+    setOfflineNote('');
+    const searchSaved = () => {
+      if (!pack) return false;
+      setHits(offlineSearch(pack, q.trim(), brand || undefined) as Hit[]);
+      setClassification(null);
+      setOfflineNote('No signal: these results come from the codes saved on this phone.');
+      return true;
+    };
+    if (typeof navigator !== 'undefined' && navigator.onLine === false && searchSaved()) { setLoading(false); return; }
     try {
       const p = new URLSearchParams();
       if (q.trim()) p.set('q', q.trim());
@@ -66,31 +92,42 @@ export default function PlantOracleSearch({
       if (!j.ok) throw new Error(j.error || 'search failed');
       setHits(j.results as Hit[]);
       setClassification(j.classification ?? null);
+      // First successful search on a phone without the pack: save it quietly for next time there is no signal.
+      if (!pack && packState === 'none') void savePack();
     } catch {
-      setErr('Search could not run just now. Try again, or call +254 768 860 665 and describe the fault.');
-      setHits(null);
-      setClassification(null);
+      if (!searchSaved()) {
+        setErr('Search could not run just now (no signal?). Save the codes to this phone when you next have signal, or call +254 768 860 665 and describe the fault.');
+        setHits(null);
+        setClassification(null);
+      }
     } finally {
       setLoading(false);
     }
-  }, [q, brand]);
+  }, [q, brand, pack, packState, savePack]);
 
   const decode = useCallback(async () => {
     if (!spn.trim() || !fmi.trim()) return;
     setDecoding(true);
     setDecoded(null);
     setDecodeExtra(null);
+    // The J1939 tables are built into the page, so decoding never needs the network.
+    const local = () => {
+      const j = offlineDecode(pack, Number(spn.trim()), Number(fmi.trim()));
+      setDecoded(j.decoded);
+      setDecodeExtra({ makerNames: j.makerNames, proprietary: j.proprietary, engineMatches: j.engineMatches, checks: j.checks });
+    };
     try {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) { local(); return; }
       const r = await fetch(`/api/plant-oracle/search?spn=${encodeURIComponent(spn.trim())}&fmi=${encodeURIComponent(fmi.trim())}`);
       const j = await r.json();
       setDecoded(j.decoded ?? null);
       setDecodeExtra({ makerNames: j.makerNames ?? [], proprietary: !!j.proprietary, engineMatches: j.engineMatches ?? [], checks: j.checks ?? null });
     } catch {
-      setDecoded({ ok: false, note: 'Could not decode just now. Call +254 768 860 665 and read us the code.' });
+      local();
     } finally {
       setDecoding(false);
     }
-  }, [spn, fmi]);
+  }, [spn, fmi, pack]);
 
   return (
     <div className="rounded-2xl border border-amber-500/20 bg-white/5 p-6 md:p-8">
@@ -125,6 +162,22 @@ export default function PlantOracleSearch({
         </button>
       </form>
 
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm" aria-live="polite">
+        {packState === 'saved' && pack && (
+          <span className="text-emerald-300">Saved on this phone: {(pack.engine.length + pack.oem.length).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')} codes. Search and decode work with no signal.</span>
+        )}
+        {(packState === 'none' || packState === 'failed') && (
+          <>
+            <button type="button" onClick={savePack} className="rounded-md border border-amber-400/40 px-3 py-1.5 text-amber-200 hover:bg-amber-400/10">
+              Save all codes to this phone for use with no signal (about 110 KB)
+            </button>
+            {packState === 'failed' && <span className="text-red-300">Could not save just now: try again when you have signal.</span>}
+          </>
+        )}
+        {packState === 'saving' && <span className="text-gray-400">Saving the codes to this phone…</span>}
+      </div>
+
+      {offlineNote && <p className="mt-3 text-amber-200">{offlineNote}</p>}
       {err && <p className="mt-4 text-red-300">{err}</p>}
 
       {hits !== null && !err && (

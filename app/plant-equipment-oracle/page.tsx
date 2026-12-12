@@ -3,6 +3,7 @@ import PlantOracleSearch from '@/components/plant-oracle/PlantOracleSearch';
 import PlantDiagnosticMachine from '@/components/plant-oracle/PlantDiagnosticMachine';
 import HydraulicSimulator from '@/components/plant-oracle/HydraulicSimulator';
 import HydraulicIllustrations from '@/components/plant-oracle/HydraulicIllustrations';
+import PlantEngineeringLibrary from '@/components/plant-oracle/PlantEngineeringLibrary';
 import { TESTS, TREES, SOURCES } from '@/lib/plant-oracle/diagnostics';
 import { getCoverage, getStats, DECLARED_GAPS } from '@/lib/plant-oracle/coverage';
 import { getJ1939Stats } from '@/lib/plant-oracle/j1939';
@@ -80,6 +81,14 @@ export default function PlantEquipmentOraclePage() {
             out the force, speed, cycle time, power and heat a cylinder should give, and the <a href="#illustrations" className="text-amber-300 underline">illustrations</a> show
             the circuits, pumps and tests.
           </p>
+          <p className="text-gray-300 max-w-3xl mt-4">
+            The engineering library adds <a href="#engineering-drawings" className="text-amber-300 underline">drawings</a> of
+            engines, hoses, cylinders, valves, gears, final drives and undercarriage, greasing maps and repair stages
+            (bucket, track chain, breaker chisel, teeth, filters, hoses); <a href="#engine-makes" className="text-amber-300 underline">engine codes by make</a> including
+            Deutz, Cummins, Mercedes-Benz/MTU, Yanmar, Isuzu, Hino, Kubota and Mitsubishi; the <a href="#chinese-makes" className="text-amber-300 underline">Chinese machines</a> common
+            in Kenya; how to <a href="#no-scanner" className="text-amber-300 underline">diagnose without a scanner</a>; <a href="#learn" className="text-amber-300 underline">worked formulas</a> for
+            students and lecturers; and how to <a href="#parts" className="text-amber-300 underline">identify parts and part numbers</a>.
+          </p>
         </div>
 
         <div className="mb-16">
@@ -96,6 +105,10 @@ export default function PlantEquipmentOraclePage() {
 
         <div className="mb-16" id="illustrations">
           <HydraulicIllustrations />
+        </div>
+
+        <div className="mb-16" id="engineering-library">
+          <PlantEngineeringLibrary />
         </div>
 
         {/* ---------- how the diagnostic machine works (server-rendered) ---------- */}
@@ -148,10 +161,11 @@ export default function PlantEquipmentOraclePage() {
               right for the machine in front of you.
             </p>
             <p className="text-sm text-gray-500 border-t border-white/10 pt-4">
-              Fault code numbers are industry-standard identifiers used for
-              identification only. Descriptions are written in
-              our own words as statements of engineering fact — nothing here is
-              transcribed from a manufacturer service manual. This tool is not
+              Fault code numbers, SPNs, FMIs and component names are identifiers,
+              reproduced as the engine or machine maker published them; the
+              sources are listed under &ldquo;Engine fault codes by make&rdquo;.
+              Explanations and checks are written in our own words — no
+              manufacturer service-manual prose is copied. This tool is not
               affiliated with or endorsed by any manufacturer, and all brand and
               model names are the property of their owners. For official
               documentation, always use the manufacturer&apos;s manual for the

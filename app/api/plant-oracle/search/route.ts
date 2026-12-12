@@ -11,7 +11,8 @@ import { spnNamesByMake, isProprietarySpn, checkKindForFmi, CHECKS, searchEngine
  * to a phone on a Kenyan mobile connection to filter them client-side would be
  * a poor trade for a technician standing next to a broken machine.
  *
- * Reads ONLY the curated 2,155 records. The generator side's template-expanded
+ * Reads ONLY curated, sourced records (the OEM tables plus the engine code
+ * lists by make in lib/plant-oracle/data/engine-codes.json). The generator side's template-expanded
  * code ranges are deliberately not reachable from here.
  */
 export const runtime = 'nodejs';
@@ -104,7 +105,7 @@ export async function GET(req: NextRequest) {
       provenance:
         `EmersonEIMS curated reference data — ${stats.codes} records ` +
         `(${stats.engineCodes} engine-brand, ${stats.oemCodes} machine-maker) across ${stats.brands} brands. ` +
-        'Descriptions are written in our own words; nothing is transcribed from a manufacturer service manual. ' +
+        'Code numbers and component names are reproduced as published by the engine or machine maker (sources listed on the page); explanations and checks are our own. ' +
         'For official documentation refer to the manufacturer service manual for the specific machine.',
     });
   } catch (e) {
