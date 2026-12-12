@@ -121,7 +121,7 @@ export function readPlate(text: string, table: WmcTable | null): PlateReading {
   for (const c of candidates) {
     if (table) { const d = decodePin(c, table); if (d && /[A-Z]/.test(d.pin) && /\d/.test(d.pin)) { pin = d; break; } }
   }
-  if (pin) notes.push(pin.manufacturer ? `PIN maker code ${pin.wmc} is registered to ${pin.manufacturer}.` : `PIN maker code ${pin.wmc} is not in the public register: check the PIN.`);
+  if (pin) notes.push(pin.manufacturer ? `PIN maker code ${pin.wmc} is registered to ${pin.manufacturer}.` : `PIN maker code ${pin.wmc} is not one we can match to a maker: check the PIN.`);
 
   // Make: from the PIN register first, else from a make name printed on the plate.
   let make: string | null = pin?.brand ?? null;

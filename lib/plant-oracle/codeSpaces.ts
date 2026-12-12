@@ -61,11 +61,11 @@ const SAE_GROUPS: Record<string, string> = {
 export const CODE_SPACES: readonly CodeSpace[] = [
   {
     brands: ['Kubota', 'JCB'],
-    label: 'SAE J2012 powertrain code',
+    label: 'Standard powertrain code (P-code)',
     test: /^P[0-3][0-9A-F]{3}$/i,
     size: 4 * 4096,
     meaning:
-      'A standardised powertrain diagnostic code. The first digit after P shows who defined it — 0 and 2 are SAE-defined, 1 and 3 are manufacturer-defined — and the next two digits identify the system group.',
+      'A standardised powertrain diagnostic code. The first digit after P shows who defined it — 0 and 2 are generic (the same on every make), 1 and 3 are manufacturer-defined — and the next two digits identify the system group.',
   },
   {
     brands: ['John Deere', 'Bobcat', 'Yanmar'],
@@ -146,10 +146,10 @@ export function classifyCode(code: string): SpaceMatch | null {
 
     let detail: string | undefined;
 
-    if (s.label.startsWith('SAE J2012')) {
+    if (s.label.startsWith('Standard powertrain code')) {
       const group = c.slice(1, 3).toUpperCase();
       const named = SAE_GROUPS[group];
-      const defined = /^[02]/.test(c.slice(1, 2)) ? 'SAE-defined' : 'manufacturer-defined';
+      const defined = /^[02]/.test(c.slice(1, 2)) ? 'generic' : 'manufacturer-defined';
       if (named) detail = `Group ${group} — ${named}. This code is ${defined}.`;
       else detail = `This code is ${defined}.`;
     }

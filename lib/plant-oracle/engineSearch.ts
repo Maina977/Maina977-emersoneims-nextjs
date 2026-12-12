@@ -159,7 +159,7 @@ export const CHECKS: Record<CheckKind, { title: string; steps: string[] }> = {
   'network': {
     title: 'Data link or message problem (CAN bus)',
     steps: [
-      'Key off. Measure resistance across CAN-High and CAN-Low at the diagnostic connector: about 60 ohm means both 120 ohm terminating resistors are present (SAE J1939 design). About 120 ohm means one is missing; close to 0 means the pair is shorted.',
+      'Key off. Measure resistance across CAN-High and CAN-Low at the diagnostic connector: about 60 ohm means both 120 ohm terminating resistors are present (J1939 design). About 120 ohm means one is missing; close to 0 means the pair is shorted.',
       'Key on. CAN-High to ground about 2.5 to 3.5 V and CAN-Low about 1.5 to 2.5 V is typical; both stuck at the same voltage points to a short between them.',
       'Unplug controllers on the network one at a time: if the fault clears, the last one unplugged is pulling the bus down.',
       'Check power and ground to the controller that is reported missing before suspecting the controller itself.',

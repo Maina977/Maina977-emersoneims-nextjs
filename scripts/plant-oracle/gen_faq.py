@@ -157,7 +157,7 @@ def swing():
 def after():
     s = Svg(920, 540, 'Exhaust aftertreatment on Tier 4 and Stage V machines: DOC, DPF, DEF dosing and SCR',
             'Exhaust flows from the turbocharger through the diesel oxidation catalyst, the diesel particulate filter with a differential pressure sensor, the DEF dosing injector fed from the DEF tank and pump, and the SCR catalyst with NOx sensors before and after. Causes of derate: DEF level, DEF quality, frozen or crystallised lines, blocked DPF from short idling work, failed sensors.')
-    s.heading('DPF and DEF (AdBlue): why the machine derates, and what to check', 'The controller derates the engine when it cannot keep emissions in limits. Find which part it does not trust.')
+    s.heading('DPF and DEF: why the machine derates, and what to check', 'The controller derates the engine when it cannot keep emissions in limits. Find which part it does not trust.')
     y = 150
     s.rect(30, y - 25, 80, 50, stroke=INK, rx=8); s.text(70, y + 5, 'turbo', size=12, anchor='middle')
     s.line(110, y, 150, y, stroke=HOT, sw=5, arrow=True)

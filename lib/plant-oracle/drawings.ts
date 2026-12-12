@@ -13,7 +13,7 @@ export const DRAWING_GROUPS: { id: DrawingGroup; title: string; intro: string }[
   { id: 'hydraulics', title: 'Hydraulic hoses, cylinders and valves', intro: 'How a hose is built and sealed, how it must be routed, what is inside a cylinder and how a spool valve directs oil.' },
   { id: 'mechanical', title: 'Gears, final drives and undercarriage', intro: 'The gear types on a machine, how a planetary final drive reduces speed, and the parts of a crawler undercarriage.' },
   { id: 'field', title: 'Troubleshooting, attachments and parts', intro: 'The troubleshooting flow from symptom to verified repair, what each attachment needs from the machine, and how to read an exploded view and parts list to get the right part number.' },
-  { id: 'problems', title: 'Most-asked problems, drawn', intro: 'The jobs technicians ask about most: bleeding fuel after running dry, track sag, swing bearing play, DPF and AdBlue derates, boom drift and loader transmission pressures.' },
+  { id: 'problems', title: 'Most-asked problems, drawn', intro: 'The jobs technicians ask about most: bleeding fuel after running dry, track sag, swing bearing play, DPF and DEF derates, boom drift and loader transmission pressures.' },
   { id: 'greasing', title: 'Greasing points', intro: 'Where the grease goes on excavators, wheel loaders and backhoe loaders. Intervals come from the machine manual.' },
   { id: 'stages', title: 'Repair stages', intro: 'Common field jobs drawn step by step (bucket, track chain, breaker chisel, auger, teeth, filters, hoses), with the safety point that matters at each stage.' },
 ];
@@ -71,7 +71,7 @@ export const DRAWINGS: readonly Drawing[] = [
     "file": "hose-construction-fittings",
     "group": "hydraulics",
     "title": "Hydraulic hose construction and the common end-fitting types",
-    "alt": "Cutaway of a hydraulic hose showing inner tube, reinforcement and cover, and the sealing method of JIC 37 degree flare, ORFS O-ring face seal, BSPP with bonded seal, metric 24 degree cone and SAE code 61 and 62 four-bolt flange fittings.",
+    "alt": "Cutaway of a hydraulic hose showing inner tube, reinforcement and cover, and the sealing method of JIC 37 degree flare, ORFS O-ring face seal, BSPP with bonded seal, metric 24 degree cone and code 61 and 62 four-bolt flange fittings.",
     "width": 920,
     "height": 520
   },

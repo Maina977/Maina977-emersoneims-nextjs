@@ -100,7 +100,7 @@ export default function MachineIdentifier() {
           {reading?.notes.map((n) => <p key={n} className="text-xs text-slate-400">{n}</p>)}
           {reading?.pin && (
             <p className="text-xs text-slate-300">
-              PIN {reading.pin.pin}: maker code {reading.pin.wmc}{reading.pin.manufacturer ? ` (${reading.pin.manufacturer})` : ''}, machine descriptor {reading.pin.descriptor}, check character {reading.pin.check}, machine number {reading.pin.indicator} (ISO 10261 layout).
+              PIN {reading.pin.pin}: maker code {reading.pin.wmc}{reading.pin.manufacturer ? ` (${reading.pin.manufacturer})` : ''}, machine descriptor {reading.pin.descriptor}, check character {reading.pin.check}, machine number {reading.pin.indicator} (standard 17-character PIN layout).
             </p>
           )}
         </div>

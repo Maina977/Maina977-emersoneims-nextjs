@@ -8,7 +8,7 @@
  * invented. No dealer or supplier is named (owner, 2026-12-12).
  */
 
-export type ProblemArea = 'Hydraulics' | 'Swing and travel' | 'Undercarriage' | 'Engine and fuel' | 'Emissions (DPF / AdBlue)' | 'Electrical' | 'Loaders and backhoes' | 'Wear and greasing';
+export type ProblemArea = 'Hydraulics' | 'Swing and travel' | 'Undercarriage' | 'Engine and fuel' | 'Emissions (DPF / DEF)' | 'Electrical' | 'Loaders and backhoes' | 'Wear and greasing';
 
 export interface CommonProblem {
   id: string;
@@ -22,7 +22,7 @@ export interface CommonProblem {
   tree?: string;             // guided procedure id in diagnostics.ts
 }
 
-export const PROBLEM_AREAS: readonly ProblemArea[] = ['Hydraulics', 'Swing and travel', 'Undercarriage', 'Engine and fuel', 'Emissions (DPF / AdBlue)', 'Electrical', 'Loaders and backhoes', 'Wear and greasing'];
+export const PROBLEM_AREAS: readonly ProblemArea[] = ['Hydraulics', 'Swing and travel', 'Undercarriage', 'Engine and fuel', 'Emissions (DPF / DEF)', 'Electrical', 'Loaders and backhoes', 'Wear and greasing'];
 
 export const COMMON_PROBLEMS: readonly CommonProblem[] = [
   /* ---------------- hydraulics ---------------- */
@@ -315,8 +315,8 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
 
   /* ---------------- emissions ---------------- */
   {
-    id: 'def-derate', area: 'Emissions (DPF / AdBlue)',
-    q: 'The machine went into derate with a DEF (AdBlue) warning. Refilling did not fix it. Why?',
+    id: 'def-derate', area: 'Emissions (DPF / DEF)',
+    q: 'The machine went into derate with a DEF warning. Refilling did not fix it. Why?',
     machines: 'Tier 4 Final and Stage V machines with SCR.',
     why: 'The controller watches the DEF level, its quality (urea strength), the dosing system and the NOx it achieves. It derates when it cannot trust any of these. Refilling fixes only a low level; bad fluid, crystals, a blocked pump filter, a heater fault or a failed sensor keep the derate.',
     steps: [
@@ -330,7 +330,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     drawings: ['aftertreatment-dpf-scr'],
   },
   {
-    id: 'dpf-regen', area: 'Emissions (DPF / AdBlue)',
+    id: 'dpf-regen', area: 'Emissions (DPF / DEF)',
     q: 'Why does my machine keep asking for DPF regeneration?',
     machines: 'Machines with a diesel particulate filter that idle a lot or work lightly.',
     why: 'Soot burns off only when the exhaust is hot for long enough. Long idling and light work never get it hot, so the filter fills and the controller asks for regeneration. Frequent requests can also come from an engine making too much soot (injectors, air leaks, EGR) or a faulty pressure sensor.',

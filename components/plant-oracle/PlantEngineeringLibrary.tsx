@@ -108,7 +108,7 @@ export default function PlantEngineeringLibrary() {
         </div>
         {/* Outside sources are no longer shown on the page (owner, 2026-12-13): the data keeps its source fields for our own checking. */}
         <p className="text-xs text-gray-500 max-w-3xl">
-          Code numbers, SPNs and FMIs are identifiers and are reproduced as published. Failure wording follows the SAE J1939 FMI meanings;
+          Code numbers, SPNs and FMIs are identifiers and are reproduced as published. Failure wording follows the standard J1939 FMI meanings;
           the &ldquo;what to check&rdquo; steps are our own, written per failure type. Not affiliated with or endorsed by any manufacturer.
         </p>
       </section>
@@ -217,7 +217,7 @@ export default function PlantEngineeringLibrary() {
       <section id="common-codes" className="mb-16" aria-labelledby="common-codes-heading">
         <h2 id="common-codes-heading" className={H2}>Common engine codes: SPN and FMI reference</h2>
         <p className="mb-4 max-w-3xl text-gray-300">
-          Most engine codes on modern plant follow SAE J1939: the SPN says what is measured, the FMI says what is wrong with it. Read the two
+          Most engine codes on modern plant follow the J1939 standard: the SPN says what is measured, the FMI says what is wrong with it. Read the two
           tables together (for example SPN 100 FMI 1 = engine oil pressure, genuinely far too low). The decoder at the top of the page does
           this for any pair; a code shown only by its maker&apos;s own number is in the search.
         </p>

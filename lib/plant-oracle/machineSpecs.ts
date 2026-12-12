@@ -36,7 +36,7 @@ export function fluidKind(item: string): FluidKind {
 
 export const FLUID_LABEL: Readonly<Record<FluidKind, string>> = {
   'engine-oil': 'Engine oil', coolant: 'Coolant', 'hydraulic-tank': 'Hydraulic oil (tank)', 'hydraulic-system': 'Hydraulic oil (whole system)',
-  fuel: 'Fuel tank', def: 'Diesel exhaust fluid (DEF / AdBlue)', 'swing-drive': 'Swing drive oil', 'final-drive': 'Final drive oil',
+  fuel: 'Fuel tank', def: 'Diesel exhaust fluid (DEF)', 'swing-drive': 'Swing drive oil', 'final-drive': 'Final drive oil',
   transmission: 'Transmission / power train oil', axle: 'Axle and differential oil', other: 'Other',
 };
 
@@ -113,7 +113,7 @@ const ENGINE_FILTERS: FilterItem[] = [
   { name: 'Air filter, outer (primary) element', where: 'Air cleaner housing', when: 'When the restriction indicator shows red, or as the manual sets' },
   { name: 'Air filter, inner (safety) element', where: 'Inside the outer element', when: 'Every third outer change or as the manual sets; never cleaned' },
   { name: 'Coolant filter (where fitted)', where: 'On the engine or in the coolant line', when: 'At the interval the manual sets' },
-  { name: 'DEF / AdBlue filter (Tier 4 and Stage V engines)', where: 'In the DEF pump module', when: 'Usually every 3,000 to 4,500 h; see the manual' },
+  { name: 'DEF filter (Tier 4 and Stage V engines)', where: 'In the DEF pump module', when: 'Usually every 3,000 to 4,500 h; see the manual' },
   { name: 'Crankcase breather filter (where fitted)', where: 'On the engine, closed crankcase ventilation', when: 'At the interval the manual sets' },
 ];
 

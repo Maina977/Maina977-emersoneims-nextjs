@@ -311,7 +311,7 @@ export default function PlantOracleSearch({
           Machine showing an SPN and FMI instead?
         </h3>
         <p className="text-sm text-gray-400 mb-4">
-          J1939 is an SAE standard, so an SPN/FMI pair means the same thing on a
+          J1939 is an industry standard, so an SPN/FMI pair means the same thing on a
           John Deere, JCB, Komatsu, Doosan or Volvo as on any other engine — even
           though we hold no manufacturer table for those makes.
         </p>

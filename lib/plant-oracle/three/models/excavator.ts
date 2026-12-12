@@ -54,7 +54,7 @@ export const excavator: Model3D = {
       [{ k: 'box', s: [0.6, 1.0, 2.5], p: [-2.75, 1.65, 0], c: '#52525b' }])),
     on('upper', part('cab', 'Cab with ROPS and FOPS', 'operator', 'Protective cab. The left console lifts to lock out the hydraulics (safety lever): always lift it before leaving the seat.',
       [{ k: 'box', s: [1.4, 1.6, 0.95], p: [0.55, 2.0, 0.75], c: COL.glass, o: 0.5 }, { k: 'box', s: [1.45, 0.08, 1.0], p: [0.55, 2.82, 0.75], c: Y }])),
-    on('upper', part('joysticks', 'Joysticks and pilot valves', 'hydraulic', 'Low-pressure pilot valves under the joysticks signal the main valve. ISO pattern: left stick swing and arm, right stick boom and bucket.',
+    on('upper', part('joysticks', 'Joysticks and pilot valves', 'hydraulic', 'Low-pressure pilot valves under the joysticks signal the main valve. Most common pattern: left stick swing and arm, right stick boom and bucket; check the pattern decal before operating a machine you do not know.',
       [{ k: 'rod', a: [0.4, 1.55, 1.05], b: [0.45, 1.85, 1.05], rad: 0.025, c: COL.black }, { k: 'rod', a: [0.4, 1.55, 0.45], b: [0.45, 1.85, 0.45], rad: 0.025, c: COL.black }])),
     on('upper', part('engine', 'Engine', 'engine', 'Turbocharged diesel across the rear of the upper structure. Most problems start with air, fuel or cooling: check those before the electronics.',
       [{ k: 'box', s: [1.0, 0.7, 1.2], p: [-1.8, 1.65, -0.35], c: '#475569' }])),

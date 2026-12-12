@@ -19,7 +19,7 @@ export const dumpTruck: Model3D = {
       [{ k: 'box', s: [7.2, 0.3, 0.12], p: [-1.0, 0.95, 0.45], c: '#27272a' }, { k: 'box', s: [7.2, 0.3, 0.12], p: [-1.0, 0.95, -0.45], c: '#27272a' }]),
     part('cab', 'Cab', 'operator', 'Tilts forward for engine access. Gear lever, PTO switch, tipping control and the air pressure gauge are here.',
       [{ k: 'box', s: [1.7, 1.9, 2.3], p: [2.0, 2.05, 0], c: '#e5e7eb' }, { k: 'box', s: [0.05, 0.8, 2.0], p: [2.86, 2.5, 0], c: COL.glass }]),
-    part('engine', 'Engine', 'engine', 'Six-cylinder turbo diesel under the cab.',
+    part('engine', 'Engine', 'engine', 'Six-cylinder turbo diesel under the cab; it drives the gearbox and, through a PTO on the gearbox, the tipping pump.',
       [{ k: 'box', s: [1.3, 0.8, 0.8], p: [2.0, 1.3, 0], c: '#475569' }]),
     part('radiator', 'Radiator and intercooler', 'cooling', 'Behind the front grille. Check the coolant level and that the fan coupling engages when hot.',
       [{ k: 'box', s: [0.1, 0.9, 0.9], p: [2.8, 1.35, 0], c: '#0ea5e9' }]),

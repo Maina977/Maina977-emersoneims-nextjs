@@ -20,7 +20,7 @@ def fig(name):
 @fig('hose-construction-fittings')
 def hose():
     s = Svg(920, 520, 'Hydraulic hose construction and the common end-fitting types',
-            'Cutaway of a hydraulic hose showing inner tube, reinforcement and cover, and the sealing method of JIC 37 degree flare, ORFS O-ring face seal, BSPP with bonded seal, metric 24 degree cone and SAE code 61 and 62 four-bolt flange fittings.')
+            'Cutaway of a hydraulic hose showing inner tube, reinforcement and cover, and the sealing method of JIC 37 degree flare, ORFS O-ring face seal, BSPP with bonded seal, metric 24 degree cone and code 61 and 62 four-bolt flange fittings.')
     s.heading('Hydraulic hose: layers and end fittings', 'Replace a hose with one of the same pressure rating, size and fitting ends. Identify the seal type before ordering.')
     # cutaway layers
     y0 = 80
@@ -39,10 +39,10 @@ def hose():
     s.text(620, y0 + 118, 'size, standard and working pressure.', size=11, fill=DIM)
     # fittings row
     names = [
-        ('JIC 37 flare', 'metal cone on 37 flare (SAE J514)'),
-        ('ORFS', 'O-ring in a flat face (SAE J1453)'),
+        ('JIC 37 flare', 'metal cone on 37 flare'),
+        ('ORFS', 'O-ring in a flat face'),
         ('BSPP', 'parallel thread + bonded seal'),
-        ('Metric 24 cone', 'cutting ring or O-ring cone (ISO 8434-1)'),
+        ('Metric 24 cone', 'cutting ring or O-ring cone'),
         ('4-bolt flange', 'O-ring, code 61 or 62 (code 62 = higher pressure)'),
     ]
     for i, (nm, how) in enumerate(names):

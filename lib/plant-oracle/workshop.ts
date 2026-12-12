@@ -76,11 +76,11 @@ export const WEAR_METALS: readonly { element: string; from: string }[] = [
 /* ---------- fluids ---------- */
 
 export const FLUIDS: readonly { fluid: string; standard: string; note: string }[] = [
-  { fluid: 'Engine oil', standard: 'Viscosity grade by SAE J300 (for example 15W-40); performance class by API (for example CK-4) or ACEA (E-series).', note: 'Engines with a diesel particulate filter need the low-ash class the manual names. Never top up with a lower class than specified.' },
-  { fluid: 'Hydraulic oil', standard: 'Viscosity grade by ISO 3448 (ISO VG 32, 46, 68); anti-wear type HM, or HV for a wide temperature range (ISO 6743-4).', note: 'The manual sets the grade by ambient temperature. Some makers fill engine oil or a bio-oil in the hydraulics: never mix types.' },
+  { fluid: 'Engine oil', standard: 'Viscosity grade as printed on the container (for example 15W-40) and the diesel performance class the manual asks for (for example CK-4, or an E-series class).', note: 'Engines with a diesel particulate filter need the low-ash class the manual names. Never top up with a lower class than specified.' },
+  { fluid: 'Hydraulic oil', standard: 'Viscosity grade VG 32, 46 or 68; anti-wear type HM, or HV for a wide temperature range.', note: 'The manual sets the grade by ambient temperature. Some makers fill engine oil or a bio-oil in the hydraulics: never mix types.' },
   { fluid: 'Coolant', standard: 'Heavy-duty engine coolant (ASTM D6210 type, fully formulated), usually 50/50 with clean demineralised water.', note: 'Do not mix coolant types or colours; flush when changing type. Plain water corrodes and boils sooner.' },
   { fluid: 'Grease', standard: 'Consistency grade by NLGI (NLGI 2 is the common pin grease); usually lithium-complex with extreme-pressure additives.', note: 'Molybdenum (MoS₂) grease for heavily loaded pins only where the manual allows it. Central lube systems often need a softer grade (NLGI 0 to 00).' },
-  { fluid: 'Final drive and swing drive oil', standard: 'Gear oil (API GL-5, often SAE 80W-90) on some makes; a drive-train or transmission oil (TO-4 type) on others.', note: 'Use the oil the manual names. The wrong type damages the friction parts in brakes and clutches.' },
+  { fluid: 'Final drive and swing drive oil', standard: 'Gear oil (GL-5 class, often 80W-90) on some makes; a drive-train or transmission oil (TO-4 type) on others.', note: 'Use the oil the manual names. The wrong type damages the friction parts in brakes and clutches.' },
   { fluid: 'Diesel fuel', standard: 'Clean, water-free diesel to the engine maker\'s specification.', note: 'Common-rail injectors are destroyed by water and dirt: drain the water separator daily, store fuel in clean, closed tanks.' },
 ];
 

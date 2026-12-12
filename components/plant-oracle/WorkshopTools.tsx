@@ -158,7 +158,7 @@ export default function WorkshopTools() {
 
       {/* ---------- oil cleanliness and analysis ---------- */}
       <section id="oil-analysis" aria-labelledby="oil-heading" className={box}>
-        <h2 id="oil-heading" className="text-2xl font-bold">Oil cleanliness (ISO 4406) and oil analysis</h2>
+        <h2 id="oil-heading" className="text-2xl font-bold">Oil cleanliness code and oil analysis</h2>
         <p className="mt-1 text-sm text-slate-300">
           A laboratory reports hydraulic oil cleanliness as three numbers, for example 18/16/13: particles per millilitre at 4, 6 and 14
           micrometres and larger. Each step up in a number roughly doubles the particle count. The target for a machine comes from the
@@ -168,7 +168,7 @@ export default function WorkshopTools() {
         {isoRead ? (
           <ul className="mt-2 text-sm" role="status">{isoRead.map((r) => <li key={r.sizes}>{r.sizes}: more than {r.over} and up to {r.upTo} particles per mL (scale number {r.code})</li>)}</ul>
         ) : <p className="mt-2 text-sm text-amber-300" role="status">Enter three scale numbers from 6 to 24, like 18/16/13.</p>}
-        <details className="mt-3 text-sm"><summary className="cursor-pointer">ISO 4406 scale numbers 6 to 24</summary>
+        <details className="mt-3 text-sm"><summary className="cursor-pointer">Cleanliness scale numbers 6 to 24</summary>
           <table className="mt-2 w-full"><thead><tr className="text-left text-xs text-slate-400"><th scope="col">Scale number</th><th scope="col">More than (per mL)</th><th scope="col">Up to and including</th></tr></thead>
             <tbody>{ISO4406.map((r) => <tr key={r.code} className="border-t border-slate-800 font-mono"><td>{r.code}</td><td>{r.over}</td><td>{r.upTo}</td></tr>)}</tbody></table>
         </details>

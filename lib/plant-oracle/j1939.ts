@@ -176,7 +176,7 @@ export function decodeJ1939(spnNum: number, fmiNum: number): DecodeResult {
   const fmi = FMI_TABLE.find((f) => f.fmi === fmiNum);
 
   if (!spn && isReservedFmi(fmiNum)) {
-    return { ok: false, note: `We hold no record for SPN ${spnNum}, and FMI ${fmiNum} is reserved by SAE with no defined meaning.` };
+    return { ok: false, note: `We hold no record for SPN ${spnNum}, and FMI ${fmiNum} is reserved in the standard with no defined meaning.` };
   }
   if (!spn) {
     return {
@@ -184,13 +184,13 @@ export function decodeJ1939(spnNum: number, fmiNum: number): DecodeResult {
       fmi: fmi ?? undefined,
       note:
         `SPN ${spnNum} is not in our verified set. It is very likely a manufacturer-proprietary parameter, ` +
-        `which sits outside the SAE standard ranges and differs between makers — we will not guess at it. ` +
+        `which sits outside the standard ranges and differs between makers — we will not guess at it. ` +
         (fmi ? `The FMI does decode: ${fmi.meaning.toLowerCase()}. ` : '') +
         `Send us the machine and engine details and we will look it up properly.`,
     };
   }
   if (isReservedFmi(fmiNum)) {
-    return { ok: false, spn, note: `FMI ${fmiNum} is reserved by SAE and has no defined meaning. Re-read the code from the display — a reserved FMI usually indicates a misread.` };
+    return { ok: false, spn, note: `FMI ${fmiNum} is reserved in the standard and has no defined meaning. Re-read the code from the display — a reserved FMI usually indicates a misread.` };
   }
   if (!fmi) {
     return { ok: false, spn, note: `FMI ${fmiNum} is outside the valid 0-31 range. Re-read the code from the display.` };

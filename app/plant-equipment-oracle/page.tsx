@@ -11,6 +11,7 @@ import { TESTS, TREES } from '@/lib/plant-oracle/diagnostics';
 import { getCoverage, getStats, DECLARED_GAPS } from '@/lib/plant-oracle/coverage';
 import { getJ1939Stats } from '@/lib/plant-oracle/j1939';
 import { getSpaceCoverage, CODE_SPACES } from '@/lib/plant-oracle/codeSpaces';
+import { MODEL_ENTRIES } from '@/lib/plant-oracle/three/loaders';
 
 /**
  * Plant & Equipment Oracle.
@@ -71,7 +72,7 @@ export default function PlantEquipmentOraclePage() {
             {fmt(stats.codes)} curated codes across {stats.brands} brands —
             {fmt(stats.engineCodes)} engine-brand and {fmt(stats.oemCodes)}{' '}
             machine-maker.
-            Every one is checked. Plus a SAE J1939 decoder — {j.spns} verified
+            Every one is checked. Plus a J1939 decoder — {j.spns} verified
             SPNs and all {j.fmis} defined FMIs — so a machine we hold no table for still
             decodes from the standard. We publish no invented codes and no
             invented fixes.
@@ -125,6 +126,21 @@ export default function PlantEquipmentOraclePage() {
           <HydraulicIllustrations />
         </div>
 
+        {/* ---------- 3D drawings (own page, so this page stays light) ---------- */}
+        <section className="mb-16 rounded-lg border border-amber-400/30 bg-amber-400/5 p-6" id="drawings-3d" aria-labelledby="drawings-3d-heading">
+          <h2 id="drawings-3d-heading" className="text-2xl md:text-3xl font-bold mb-3">3D drawings: every machine and system, every part named</h2>
+          <p className="text-gray-300 max-w-3xl mb-4">
+            Turn each machine through 360 degrees, pull it apart, show one system at a time and watch it work, with oil, fuel,
+            coolant, air and current flowing through the circuits. Click any part to see what it does.{' '}
+            <a href="/plant-equipment-oracle/3d-drawings" className="text-amber-300 underline">Open the 3D drawings</a>.
+          </p>
+          <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {MODEL_ENTRIES.map((m) => (
+              <li key={m.id}><a href={`/plant-equipment-oracle/3d-drawings#view-${m.id}`} className="text-amber-300 hover:underline">{m.title}</a></li>
+            ))}
+          </ul>
+        </section>
+
         <div className="mb-16" id="engineering-library">
           <PlantEngineeringLibrary />
         </div>
@@ -147,7 +163,7 @@ export default function PlantEquipmentOraclePage() {
             </div>
             <div className="rounded-lg border border-white/10 p-4">
               <h3 className="font-semibold text-white mb-2">Data: codes and checks</h3>
-              <p>{fmt(stats.codes)} checked fault codes, the SAE J1939 decoder, {TREES.length} guided procedures, and fixed limits used only where they hold across machines. Machine-specific limits always come from that machine&apos;s manual.</p>
+              <p>{fmt(stats.codes)} checked fault codes, the J1939 decoder, {TREES.length} guided procedures, and fixed limits used only where they hold across machines. Machine-specific limits always come from that machine&apos;s manual.</p>
             </div>
           </div>
           <h3 className="mt-8 text-xl font-semibold">Working principles behind the tests</h3>
@@ -252,7 +268,7 @@ export default function PlantEquipmentOraclePage() {
             <p className="text-gray-300 mb-3">
               That does not always leave you stuck. Where the machine has an
               electronically controlled engine, it will almost certainly speak{' '}
-              <strong>SAE J1939</strong>, in which a fault is an SPN saying which
+              <strong>J1939</strong>, in which a fault is an SPN saying which
               parameter is at fault and an FMI saying how it failed — and both
               mean the same thing on a John Deere as on a Cummins. Smaller and
               older machines from these makers are often mechanically governed
@@ -290,7 +306,7 @@ export default function PlantEquipmentOraclePage() {
             <p>
               Type a code we hold no record for and the tool will still say what
               it recognises. <strong>P0217</strong> is not in our Kubota table,
-              but it is an SAE J2012 powertrain code in the fuel-and-air-metering
+              but it is a standard powertrain code in the fuel-and-air-metering
               group, and that is published fact rather than guesswork.
             </p>
           </div>

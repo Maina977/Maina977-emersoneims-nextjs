@@ -35,7 +35,7 @@ export const drillRig: Model3D = {
       [{ k: 'box', s: [1.0, 1.4, 0.8], p: [0.5, 1.75, -0.35], c: COL.glass, o: 0.45 }]),
     part('dust', 'Dust collector and suction hood', 'air', 'Draws the dust from the hole collar and filters it. Keep the filters and the hood seal in good order: drilling dust causes lung disease.',
       [{ k: 'cyl', rad: 0.2, h: 0.6, p: [-0.4, 1.4, 0.55], c: '#a3a3a3' }, { k: 'cyl', rad: 0.25, h: 0.15, p: [2.0, 0.12, 0], c: '#a3a3a3' }]),
-    part('tanks', 'Fuel and hydraulic tanks', 'fuel', 'On the frame sides.',
+    part('tanks', 'Fuel and hydraulic tanks', 'fuel', 'On the frame sides. Fill the hydraulic tank through its filter only; dirt wears pumps fast.',
       [{ k: 'box', s: [0.8, 0.4, 0.25], p: [-0.9, 0.95, 0.75], c: '#ca8a04' }, { k: 'box', s: [0.8, 0.4, 0.25], p: [-0.9, 0.95, -0.75], c: '#c2410c' }]),
     part('mast', 'Mast (feed beam)', 'work', 'Guides the rotary head. Tilts on the boom to drill angled holes; the foot rests on the ground while drilling.',
       [{ k: 'box', s: [0.25, 6.0, 0.3], p: [1.95, 3.9, 0], c: Y }],
@@ -54,7 +54,7 @@ export const drillRig: Model3D = {
       [{ k: 'cyl', rad: 0.07, h: 0.6, p: [2.2, 0.55, 0], c: '#52525b' }, { k: 'cyl', rad: 0.085, rad2: 0.085, h: 0.1, p: [2.2, 0.2, 0], c: COL.yellow }])),
     on('mast', part('rod-changer', 'Rod changer (carousel) and breakout wrench', 'work', 'Holds spare pipes and feeds them to the head; the breakout wrench at the mast foot holds the string while joints are undone.',
       [{ k: 'cyl', rad: 0.2, h: 3.0, p: [1.75, 3.6, 0.35], c: '#71717a', o: 0.7 }, { k: 'box', s: [0.3, 0.15, 0.4], p: [2.15, 1.0, 0], c: COL.darkSteel }])),
-    part('battery', 'Batteries', 'electrical', '24 V with an isolator.',
+    part('battery', 'Batteries', 'electrical', 'Two 12 V in series for 24 V, with an isolator. Keep terminals tight and clean.',
       [{ k: 'box', s: [0.4, 0.22, 0.3], p: [-1.4, 1.0, 0.45], c: COL.black }]),
   ],
   flows: [

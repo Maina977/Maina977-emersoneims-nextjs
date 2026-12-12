@@ -52,7 +52,7 @@ function slugify(brand: string, family: string): string {
  */
 function describeShape(codes: { code: string }[]): string {
   const sample = codes.slice(0, 40).map((c) => c.code);
-  if (sample.every((c) => /^\d+\.\d+$/.test(c))) return 'SPN.FMI (SAE J1939)';
+  if (sample.every((c) => /^\d+\.\d+$/.test(c))) return 'SPN.FMI (J1939)';
   if (sample.some((c) => /^[A-Z]-?\d+/.test(c))) return 'alphanumeric OEM code';
   if (sample.every((c) => /^\d+$/.test(c))) return 'numeric OEM code';
   return 'OEM code';

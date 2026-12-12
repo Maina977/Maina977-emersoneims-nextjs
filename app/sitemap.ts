@@ -311,6 +311,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // same 2,155 VERIFIED codes but framed for excavators, loaders and
     // compressors. Self-canonical, server-rendered, real body content.
     { url: `${BASE_URL}/plant-equipment-oracle`,               changeFrequency: 'weekly', priority: 0.9  },
+    // 3D drawings of every machine and system, parts lists server-rendered (2026-12-13).
+    { url: `${BASE_URL}/plant-equipment-oracle/3d-drawings`,   changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE_URL}/ai-tools`,                              changeFrequency: 'weekly', priority: 0.9  },
     { url: `${BASE_URL}/ai-tools/capabilities`,                 changeFrequency: 'monthly', priority: 0.7 },
     /*

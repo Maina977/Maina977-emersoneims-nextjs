@@ -55,7 +55,7 @@ export const backhoeLoader: Model3D = {
     on('kingpost', part('boom', 'Backhoe boom', 'work', 'Curved boom pinned to the kingpost. A transport lock holds it upright for road travel.',
       [{ k: 'rod', a: BOOM_FOOT, b: [-3.4, 3.0, 0], rad: 0.15, c: Y }, { k: 'rod', a: [-3.4, 3.0, 0], b: BOOM_TIP, rad: 0.14, c: Y }],
       { k: 'swing', at: BOOM_FOOT, ax: 'z', amp: 0.15, speed: 0.7 })),
-    on('boom', part('boom-cyl', 'Boom cylinder', 'hydraulic', 'Raises and lowers the boom.',
+    on('boom', part('boom-cyl', 'Boom cylinder', 'hydraulic', 'Raises and lowers the boom. Drift with the lever in neutral points to worn piston seals or a leaking valve.',
       [{ k: 'rod', a: [-2.05, 1.0, 0], b: [-2.75, 2.15, 0], rad: 0.09, c: COL.darkSteel }, { k: 'rod', a: [-2.75, 2.15, 0], b: [-3.15, 2.75, 0], rad: 0.045, c: '#e5e7eb' }])),
     on('boom', part('dipper-cyl', 'Dipper (crowd) cylinder', 'hydraulic', 'Pulls the dipper in to dig and pushes it out.',
       [{ k: 'rod', a: [-3.2, 3.25, 0], b: [-4.0, 3.4, 0], rad: 0.08, c: COL.darkSteel }, { k: 'rod', a: [-4.0, 3.4, 0], b: [-4.45, 3.35, 0], rad: 0.04, c: '#e5e7eb' }])),

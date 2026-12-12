@@ -54,9 +54,9 @@ export const crane: Model3D = {
       [{ k: 'cyl', rad: 0.25, h: 0.25, p: [5.85, 3.05, 0], ax: 'z', c: '#a1a1aa' }, { k: 'rod', a: [6.0, 3.0, 0], b: [6.0, 1.2, 0], rad: 0.015, c: '#e5e7eb' }, { k: 'box', s: [0.3, 0.4, 0.25], p: [6.0, 1.0, 0], c: COL.yellow }])),
     part('pump', 'Hydraulic pumps and valves', 'hydraulic', 'Pumps on the engine; oil reaches the superstructure through the swivel joint in the slew ring.',
       [{ k: 'cyl', rad: 0.1, h: 0.4, p: [-1.0, 1.4, -0.4], ax: 'x', c: '#c2410c' }]),
-    part('tanks', 'Fuel and hydraulic tanks', 'fuel', 'On the carrier sides.',
+    part('tanks', 'Fuel and hydraulic tanks', 'fuel', 'On the carrier sides. Keep the hydraulic tank breather clean and drain water from the fuel tank.',
       [{ k: 'box', s: [0.8, 0.45, 0.25], p: [0.6, 1.05, 0.95], c: '#ca8a04' }, { k: 'box', s: [0.8, 0.45, 0.25], p: [0.6, 1.05, -0.95], c: '#c2410c' }]),
-    part('exhaust', 'Exhaust', 'air', 'Stack at the rear of the carrier.',
+    part('exhaust', 'Exhaust', 'air', 'Stack at the rear of the carrier. Black smoke under load points to air, fuel or turbo faults.',
       [{ k: 'rod', a: [-2.2, 2.1, -0.6], b: [-2.2, 2.7, -0.6], rad: 0.06, c: '#57534e' }]),
   ],
   flows: [
