@@ -312,7 +312,7 @@ const MEGA_MENUS = {
         title: 'Media',
         items: [
           // Site truth audit 2026-12-06: the YouTube channel and podcast entries pointed at media that does not exist.
-          { href: '/media', label: 'Media & Social', icon: '🎬', desc: 'Facebook, Instagram, TikTok' },
+          { href: '/media', label: 'Media & Social', icon: '🎬', desc: 'Facebook and Instagram' },
         ],
       },
       {

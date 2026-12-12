@@ -312,8 +312,8 @@ export function LocalBusinessWithAreasSchema() {
       // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
       // Site truth audit 2026-12-06: youtube.com/@EmersonEIMS answers 404; the footer's accounts instead.
       'https://www.facebook.com/profile.php?id=100090175376280',
-      'https://www.instagram.com/emersoneims',
-      'https://www.tiktok.com/@emersoneims'
+      'https://www.instagram.com/emersoneims'
+      // TikTok @emersoneims removed 2026-12-12: tiktok.com answers "Couldn't find this account" (checked in a browser; no archived copy, no other handle found). It was owner-confirmed and live on 2026-10-06, so restore the URL if the account is recovered or re-created.
     ]
   };
 

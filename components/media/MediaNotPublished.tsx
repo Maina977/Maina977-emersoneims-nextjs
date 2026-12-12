@@ -22,16 +22,14 @@ export default function MediaNotPublished({ heading }: { heading: string }) {
         </div>
       </section>
       <section className="py-12 px-4 bg-slate-900/30">
-        <div className="max-w-3xl mx-auto grid sm:grid-cols-3 gap-4 text-center">
+        <div className="max-w-3xl mx-auto grid sm:grid-cols-2 gap-4 text-center">
           <a href="https://www.facebook.com/profile.php?id=100090175376280" target="_blank" rel="noopener noreferrer" className="p-6 rounded-lg border border-white/10 hover:border-amber-500/50">
             Facebook
           </a>
           <a href="https://www.instagram.com/emersoneims" target="_blank" rel="noopener noreferrer" className="p-6 rounded-lg border border-white/10 hover:border-amber-500/50">
             Instagram
           </a>
-          <a href="https://www.tiktok.com/@emersoneims" target="_blank" rel="noopener noreferrer" className="p-6 rounded-lg border border-white/10 hover:border-amber-500/50">
-            TikTok
-          </a>
+          {/* TikTok @emersoneims removed 2026-12-12: tiktok.com answers "Couldn't find this account" (checked in a browser; no archived copy, no other handle found). It was owner-confirmed and live on 2026-10-06, so restore the URL if the account is recovered or re-created. */}
         </div>
         <p className="max-w-3xl mx-auto text-center text-gray-300 mt-10">
           Read the <Link href="/repair-centre" className="text-amber-400 underline">repair centre guides</Link>, the{' '}
