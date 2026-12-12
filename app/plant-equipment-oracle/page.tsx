@@ -7,6 +7,7 @@ import PlantEngineeringLibrary from '@/components/plant-oracle/PlantEngineeringL
 import MachineIdentifier from '@/components/plant-oracle/MachineIdentifier';
 import WorkshopTools from '@/components/plant-oracle/WorkshopTools';
 import CommonProblems from '@/components/plant-oracle/CommonProblems';
+import FleetMakes from '@/components/plant-oracle/FleetMakes';
 import { TESTS, TREES } from '@/lib/plant-oracle/diagnostics';
 import { getCoverage, getStats, DECLARED_GAPS } from '@/lib/plant-oracle/coverage';
 import { getJ1939Stats } from '@/lib/plant-oracle/j1939';
@@ -140,6 +141,10 @@ export default function PlantEquipmentOraclePage() {
             ))}
           </ul>
         </section>
+
+        <div className="mb-16" id="fleet">
+          <FleetMakes />
+        </div>
 
         <div className="mb-16" id="engineering-library">
           <PlantEngineeringLibrary />

@@ -60,12 +60,29 @@ export const MACHINE_MAKES: readonly { brand: string; words: RegExp }[] = [
   { brand: 'Shantui', words: /\bSHANTUI\b/ },
   { brand: 'Zoomlion', words: /\bZOOMLION\b/ },
   { brand: 'Lonking', words: /\bLONKING\b/ },
-  { brand: 'CASE / CNH', words: /\bCASE\b|\bCNH\b|NEW\s*HOLLAND/ },
+  { brand: 'New Holland', words: /NEW\s*HOLLAND/ },
+  { brand: 'CASE / CNH', words: /\bCASE\b|\bCNH\b/ },
   { brand: 'Bobcat', words: /\bBOBCAT\b/ },
   { brand: 'Kobelco', words: /\bKOBELCO\b/ },
   { brand: 'BOMAG', words: /\bBOMAG\b/ },
   { brand: 'Dynapac', words: /\bDYNAPAC\b/ },
   { brand: 'Takeuchi', words: /\bTAKEUCHI\b/ },
+  // Forklifts and farm machines (2026-12-13). Engine makers that also build
+  // forklifts (Mitsubishi, Nissan) stay off this list: their name on an engine
+  // plate must not be read as the machine make.
+  { brand: 'Massey Ferguson', words: /MASSEY\s*FERGUSON|\bMASSEY\b/ },
+  { brand: 'Ford', words: /\bFORD\b/ },
+  { brand: 'Deutz-Fahr', words: /DEUTZ[\s-]*FAHR/ },
+  { brand: 'SAME', words: /\bSAME\s+(DEUTZ|EXPLORER|TRACTOR)|^SAME\b/m },
+  { brand: 'Mahindra', words: /\bMAHINDRA\b/ },
+  { brand: 'Sonalika', words: /\bSONALIKA\b/ },
+  { brand: 'CLAAS', words: /\bCLAAS\b/ },
+  { brand: 'Toyota', words: /\bTOYOTA\b/ },
+  { brand: 'Hyster', words: /\bHYSTER\b/ },
+  { brand: 'Linde', words: /\bLINDE\b/ },
+  { brand: 'TCM', words: /\bTCM\b/ },
+  { brand: 'Heli', words: /\bHELI\b/ },
+  { brand: 'Hangcha', words: /\bHANGCHA\b/ },
 ];
 
 export const ENGINE_MAKES_ON_PLATES: readonly { brand: string; words: RegExp }[] = [

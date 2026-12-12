@@ -502,7 +502,7 @@ export interface SessionInput {
   path?: { treeId: string; steps: Array<{ nodeId: string; answer: string }> };
 }
 
-export const MACHINE_TYPES = ['Excavator', 'Wheel loader', 'Backhoe loader', 'Dozer', 'Grader', 'Roller', 'Telehandler', 'Forklift', 'Compressor', 'Drill rig', 'Crane', 'Other'];
+export const MACHINE_TYPES = ['Excavator', 'Wheel loader', 'Backhoe loader', 'Dozer', 'Grader', 'Roller', 'Telehandler', 'Forklift', 'Farm tractor', 'Combine harvester', 'Compressor', 'Drill rig', 'Crane', 'Other'];
 
 /** Validates a session strictly (the server refuses anything else). */
 export function parseSession(raw: unknown): SessionInput {

@@ -137,6 +137,9 @@ const TYPE_FILTERS: Readonly<Record<string, FilterItem[]>> = {
   'skid-steer': [...ENGINE_FILTERS, { name: 'Hydraulic / hydrostatic charge filter', where: 'Near the hydraulic tank or the drive pumps', when: 'As the manual sets' }, { name: 'Hydraulic tank breather element', where: 'On top of the hydraulic tank', when: 'As the manual sets' }, ...CAB_FILTERS],
   compactor: [...ENGINE_FILTERS, { name: 'Hydraulic / hydrostatic filter', where: 'Near the hydraulic tank or the drive pumps', when: 'As the manual sets' }, { name: 'Hydraulic tank breather element', where: 'On top of the hydraulic tank', when: 'As the manual sets' }, ...CAB_FILTERS],
   'dump-truck': [...ENGINE_FILTERS, ...HYD_FILTERS.slice(0, 1), { name: 'Transmission oil filter', where: 'On the transmission', when: 'At every transmission oil change' }, ...CAB_FILTERS],
+  forklift: [...ENGINE_FILTERS.filter((f) => !/^DEF/.test(f.name)), { name: 'Hydraulic return or suction filter', where: 'In or on the hydraulic tank', when: 'At the interval the manual sets, and at every hydraulic oil change' }, { name: 'Transmission oil filter (powershift trucks)', where: 'On the transmission', when: 'At every transmission oil change' }, { name: 'LPG filter (LPG trucks)', where: 'In the gas line before the vaporiser', when: 'At the interval the manual sets' }],
+  tractor: [...ENGINE_FILTERS, { name: 'Transmission and hydraulic oil filter', where: 'On the gearbox or rear axle housing', when: 'At every transmission oil change' }, { name: 'Hydraulic suction strainer', where: 'Inside the gearbox or lift sump', when: 'Cleaned at every transmission oil change' }, ...CAB_FILTERS],
+  combine: [...ENGINE_FILTERS, ...HYD_FILTERS.slice(0, 1), { name: 'Hydrostatic drive charge filter', where: 'Near the hydrostatic pump', when: 'At the interval the manual sets' }, { name: 'Rotary engine-air screen', where: 'Over the radiator intake', when: 'Kept clean daily: it stops chaff blocking the radiator' }, ...CAB_FILTERS],
 };
 
 export function serviceFilters(type: string): FilterItem[] {
@@ -147,6 +150,7 @@ export const MACHINE_TYPES: readonly { id: string; label: string }[] = [
   { id: 'excavator', label: 'Excavator' }, { id: 'wheel-loader', label: 'Wheel loader' }, { id: 'backhoe-loader', label: 'Backhoe loader' },
   { id: 'dozer', label: 'Dozer' }, { id: 'grader', label: 'Motor grader' }, { id: 'skid-steer', label: 'Skid steer / compact track loader' },
   { id: 'compactor', label: 'Roller / compactor' }, { id: 'dump-truck', label: 'Dump truck' },
+  { id: 'forklift', label: 'Forklift (diesel or LPG)' }, { id: 'tractor', label: 'Farm tractor' }, { id: 'combine', label: 'Combine harvester' },
 ];
 
 /** The plain-text summary the parts-desk WhatsApp message carries. */
