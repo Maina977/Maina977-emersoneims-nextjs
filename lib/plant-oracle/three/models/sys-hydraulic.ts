@@ -1,0 +1,61 @@
+/**
+ * Mobile-machine hydraulic system laid out as a circuit: tank, pump, relief, control valve,
+ * cylinder, motor, cooler and filter, with the oil flowing. Our own simplified layout.
+ */
+import type { Model3D } from '../types';
+import { COL, part } from '../kit';
+
+export const sysHydraulic: Model3D = {
+  id: 'sys-hydraulic',
+  title: 'Hydraulic system',
+  kind: 'system',
+  intro:
+    'The pump draws oil from the tank and pushes it to the control valve. Moving a lever shifts a spool, which sends oil to one side of a cylinder or motor while the other side returns to tank through the cooler and filter. The pump makes flow; pressure only rises as high as the load needs, up to the main relief valve setting. Speed comes from flow, force from pressure. The animation shows suction (blue-grey), pressure (orange) and return (amber) oil, the cylinder extending and retracting, and the motor turning.',
+  cam: [3.6, 3.0, 4.0],
+  parts: [
+    part('tank', 'Tank with breather, sight glass and suction strainer', 'hydraulic', 'Stores and settles the oil and lets air and heat escape. Read the level in the position on the decal. A dirty breather pulls dust straight into the oil.',
+      [{ k: 'box', s: [0.8, 0.6, 0.6], p: [-1.6, 0.4, 0], c: '#c2410c', o: 0.7 }, { k: 'cyl', rad: 0.05, h: 0.12, p: [-1.45, 0.76, 0.15], c: COL.black }, { k: 'box', s: [0.02, 0.25, 0.08], p: [-1.19, 0.45, 0.2], c: COL.glass }]),
+    part('engine', 'Engine drive', 'engine', 'The engine turns the pump. No engine speed, no flow.',
+      [{ k: 'box', s: [0.5, 0.45, 0.45], p: [-0.35, 0.3, -0.8], c: '#475569' }, { k: 'rod', a: [-0.35, 0.3, -0.55], b: [-0.35, 0.3, -0.2], rad: 0.04, c: '#a78bfa' }]),
+    part('pump', 'Pump (gear or variable piston)', 'hydraulic', 'Gear pumps give fixed flow per turn; piston pumps vary it to match demand (load sensing). Whining or cavitation noise means air or a starved suction.',
+      [{ k: 'cyl', rad: 0.13, h: 0.3, p: [-0.35, 0.3, 0], ax: 'z', c: '#ea580c' }],
+      { k: 'spin', at: [-0.35, 0.3, 0], ax: 'z', speed: 8 }),
+    part('relief', 'Main relief valve', 'hydraulic', 'Opens to tank when pressure reaches its setting, protecting pump, hoses and cylinders. Check the setting with a gauge on the test point; never just screw it in.',
+      [{ k: 'cyl', rad: 0.05, h: 0.2, p: [0.15, 0.85, 0], ax: 'x', c: COL.red }]),
+    part('test-point', 'Pressure test points', 'hydraulic', 'Quick-connect points for a gauge. Pressure readings at the pump and at each function find most faults without dismantling anything.',
+      [{ k: 'cyl', rad: 0.025, h: 0.08, p: [-0.1, 0.62, 0.15], c: COL.yellow }, { k: 'cyl', rad: 0.025, h: 0.08, p: [0.95, 0.65, -0.3], c: COL.yellow }]),
+    part('valve', 'Directional control valve (spools)', 'hydraulic', 'One spool per function. Centred, oil passes back to tank (open centre) or is blocked (closed centre); shifted, it goes to the A or B port. Port reliefs protect each circuit from shock loads.',
+      [{ k: 'box', s: [0.5, 0.35, 0.8], p: [0.45, 0.6, 0], c: COL.darkSteel, o: 0.75 }]),
+    part('spools', 'Spools and levers', 'hydraulic', 'Precision-ground slides. Sticking spools come from dirty oil or a twisted valve block (over-torqued mounting bolts).',
+      [{ k: 'rod', a: [0.45, 0.6, -0.5], b: [0.45, 0.6, 0.5], rad: 0.03, c: '#e5e7eb' }, { k: 'rod', a: [0.32, 0.6, -0.5], b: [0.32, 0.6, 0.5], rad: 0.03, c: '#e5e7eb' }, { k: 'rod', a: [0.45, 0.6, 0.5], b: [0.45, 1.0, 0.62], rad: 0.015, c: COL.black }],
+      { k: 'slide', dir: [0, 0, 1], amp: 0.05, speed: 0.9 }),
+    part('pilot', 'Pilot joystick (on machines with pilot controls)', 'hydraulic', 'A small low-pressure circuit from the joystick shifts the main spools. Low pilot pressure makes every function slow.',
+      [{ k: 'box', s: [0.18, 0.12, 0.18], p: [0.45, 1.3, -0.5], c: COL.black }, { k: 'rod', a: [0.45, 1.36, -0.5], b: [0.5, 1.6, -0.5], rad: 0.02, c: COL.black }],
+      { k: 'swing', at: [0.45, 1.36, -0.5], ax: 'z', amp: 0.25, speed: 0.9 }),
+    part('accumulator', 'Accumulator', 'hydraulic', 'Gas-charged vessel that stores oil under pressure: for pilot supply with the engine stopped, brakes, or ride control. Discharge it before opening any line.',
+      [{ k: 'cyl', rad: 0.1, h: 0.35, p: [-0.1, 1.2, 0.45], c: '#64748b' }, { k: 'sph', rad: 0.1, p: [-0.1, 1.38, 0.45], c: '#64748b' }]),
+    part('cyl-barrel', 'Double-acting cylinder: barrel', 'hydraulic', 'Oil to the cap end pushes the rod out; oil to the rod end pulls it in. The rod end needs less oil, so it moves faster with less force.',
+      [{ k: 'rod', a: [1.0, 1.0, -0.3], b: [1.9, 1.0, -0.3], rad: 0.11, c: COL.darkSteel, o: 0.55 }]),
+    part('cyl-rod', 'Cylinder piston, seals and rod', 'hydraulic', 'Piston seals separate the two sides. A bypassing piston seal shows as drift and a cylinder that gets hot; a leaking rod seal shows as oil on the rod.',
+      [{ k: 'cyl', rad: 0.1, h: 0.06, p: [1.3, 1.0, -0.3], ax: 'x', c: COL.yellow }, { k: 'rod', a: [1.3, 1.0, -0.3], b: [2.4, 1.0, -0.3], rad: 0.045, c: '#f1f5f9' }],
+      { k: 'slide', dir: [1, 0, 0], amp: 0.25, speed: 0.9, offset: 0.25 }),
+    part('holding', 'Load-holding (counterbalance) valve', 'hydraulic', 'Mounted on the cylinder, it stops the load falling if a hose bursts and controls lowering speed.',
+      [{ k: 'box', s: [0.12, 0.1, 0.12], p: [1.05, 1.15, -0.3], c: '#94a3b8' }]),
+    part('motor', 'Hydraulic motor', 'hydraulic', 'Turns flow into rotation for travel, swing, augers and fans. High case-drain flow means internal wear.',
+      [{ k: 'cyl', rad: 0.16, h: 0.25, p: [1.35, 0.4, 0.4], ax: 'x', c: '#7c3aed' }, { k: 'box', s: [0.02, 0.4, 0.06], p: [1.52, 0.4, 0.4], c: COL.yellow }],
+      { k: 'spin', at: [1.35, 0.4, 0.4], ax: 'x', speed: 6 }),
+    part('hoses', 'Hoses, fittings and quick couplers', 'hydraulic', 'Never feel for leaks with a hand: a pin-hole jet injects oil under the skin. Replace hoses that are cracked, bulging or have exposed wire.',
+      [{ k: 'tube', pts: [[0.7, 0.6, -0.25], [0.85, 0.85, -0.3], [1.0, 1.0, -0.3]], rad: 0.025, c: COL.black }, { k: 'tube', pts: [[0.7, 0.55, 0.25], [1.0, 0.45, 0.35], [1.2, 0.4, 0.4]], rad: 0.025, c: COL.black }]),
+    part('cooler', 'Oil cooler', 'cooling', 'Keeps oil below about 80 °C. Hot oil thins, leaks past seals and ages fast; a blocked cooler is the usual cause.',
+      [{ k: 'box', s: [0.6, 0.45, 0.08], p: [-0.6, 1.35, -0.3], c: '#0ea5e9' }]),
+    part('filter', 'Return filter with bypass and indicator', 'hydraulic', 'Cleans all the oil coming back. When the element blocks, the bypass opens and dirty oil goes round: change it when the indicator says so.',
+      [{ k: 'cyl', rad: 0.09, h: 0.3, p: [-1.15, 1.0, -0.2], c: '#f97316' }]),
+  ],
+  flows: [
+    { id: 'suction', sys: 'hydraulic', label: 'Suction: tank to pump', pts: [[-1.6, 0.2, 0], [-1.0, 0.18, 0], [-0.5, 0.25, 0]], c: '#94a3b8', speed: 0.8 },
+    { id: 'pressure', sys: 'hydraulic', label: 'Pressure: pump to valve and relief', pts: [[-0.2, 0.35, 0.05], [0.0, 0.62, 0.05], [0.2, 0.62, 0.05], [0.15, 0.82, 0]], c: '#f97316', speed: 1.4 },
+    { id: 'to-cyl', sys: 'hydraulic', label: 'Valve port A to cylinder cap end', pts: [[0.7, 0.6, -0.25], [0.85, 0.85, -0.3], [1.0, 1.0, -0.3]], c: '#f97316', speed: 1.4 },
+    { id: 'to-motor', sys: 'hydraulic', label: 'Valve to motor', pts: [[0.7, 0.55, 0.25], [1.0, 0.45, 0.35], [1.2, 0.4, 0.4]], c: '#f97316', speed: 1.4 },
+    { id: 'return', sys: 'hydraulic', label: 'Return: valve to cooler, filter and tank', pts: [[0.45, 0.8, 0.1], [0.0, 1.2, -0.2], [-0.6, 1.35, -0.25], [-1.15, 1.2, -0.2], [-1.15, 0.85, -0.2], [-1.5, 0.75, -0.1]], c: '#fbbf24', speed: 1 },
+  ],
+};
