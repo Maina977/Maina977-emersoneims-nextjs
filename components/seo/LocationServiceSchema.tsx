@@ -46,8 +46,8 @@ export function LocationServiceSchema({
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: -1.3200,
-      longitude: 36.8900
+      latitude: -1.3134,
+      longitude: 36.9189
     },
     areaServed: {
       '@type': locationType === 'county' ? 'AdministrativeArea' : 'Place',

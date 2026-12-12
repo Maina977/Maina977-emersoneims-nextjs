@@ -363,7 +363,7 @@ export function generateStructuredData(type: 'Organization' | 'LocalBusiness' | 
       openingHours: 'Mo-Su 00:00-24:00',
       telephone: '+254768860665',
       email: 'info@emersoneims.com',
-      hasMap: 'https://goo.gl/maps/xxx',
+      hasMap: 'https://maps.google.com/?cid=17086538953638754114', // verified Business Profile (was a goo.gl/maps/xxx placeholder), 2026-12-12
       geo: {
         '@type': 'GeoCoordinates',
         latitude: -1.2921,

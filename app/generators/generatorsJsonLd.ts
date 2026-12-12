@@ -123,8 +123,8 @@ export const generatorsJsonLd = {
       },
       geo: {
         '@type': 'GeoCoordinates',
-        latitude: -1.3200,
-        longitude: 36.8900,
+        latitude: -1.3134,
+        longitude: 36.9189,
       },
       url: 'https://www.emersoneims.com',
       priceRange: '$$',

@@ -123,8 +123,8 @@ export function OrganizationSchema() {
     ],
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: -1.3200,
-      longitude: 36.8900
+      latitude: -1.3134,
+      longitude: 36.9189
     },
     areaServed: [
       { '@type': 'Country', name: 'Kenya' },
@@ -503,8 +503,8 @@ export function ProfessionalServiceSchema({
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: -1.3200,
-      longitude: 36.8900
+      latitude: -1.3134,
+      longitude: 36.9189
     },
     areaServed: areaServed || [
       'Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Thika', 'Malindi', 'Kitale',
@@ -661,8 +661,8 @@ export function ComprehensiveLocalBusinessSchema({
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: -1.3200,
-      longitude: 36.8900
+      latitude: -1.3134,
+      longitude: 36.9189
     },
     areaServed: {
       '@type': 'AdministrativeArea',

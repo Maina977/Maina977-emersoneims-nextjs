@@ -31,8 +31,8 @@ export function ServiceSchema({
       },
       "geo": {
         "@type": "GeoCoordinates",
-        "latitude": "-1.3200",
-        "longitude": "36.8900"
+        "latitude": "-1.3134",
+        "longitude": "36.9189"
       }
     },
     "areaServed": Array.isArray(areaServed)

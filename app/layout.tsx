@@ -367,8 +367,8 @@ export default async function RootLayout({
     },
     "geo": {
       "@type": "GeoCoordinates",
-      "latitude": -1.3200,
-      "longitude": 36.8900
+      "latitude": -1.3134,
+      "longitude": 36.9189
     },
     /*
      * hasMap and areaServed were both absent. They are two of the signals
@@ -386,8 +386,10 @@ export default async function RootLayout({
      * street query is built from data this site already publishes and points at
      * the business itself.
      *
-     * REPLACE THIS with the canonical Business Profile URL the moment it is to
-     * hand, and add the same URL to sameAs below. That pair is the strongest
+     * DONE 2026-12-12: hasMap is now the verified Business Profile's own Maps
+     * URL (cid read from the managed profile itself, not guessed), and the same
+     * URL is in sameAs below. Original note: replace this with the canonical
+     * Business Profile URL the moment it is to hand, and add the same URL to sameAs below. That pair is the strongest
      * association Google has between this site and the verified listing, and
      * right now the site does not link to its own Business Profile at all.
      *
@@ -398,7 +400,9 @@ export default async function RootLayout({
      * should be widened to match; until it is, the two disagree, and this is
      * the side that reflects the business.
      */
-    "hasMap": "https://www.google.com/maps/search/?api=1&query=EmersonEIMS%2C%20Airport%20North%20Road%2C%20Embakasi%2C%20Nairobi",
+    // hasMap and geo: the verified Google Business Profile pin (plus code MWP9+JHQ, near KEMSA, off Airport North Road), 2026-12-12.
+    // The old -1.3200, 36.8900 was an area guess ~3 km west, and the old hasMap search could land on a duplicate listing.
+    "hasMap": "https://maps.google.com/?cid=17086538953638754114",
     "areaServed": {
       "@type": "Country",
       "name": "Kenya"
@@ -450,7 +454,9 @@ export default async function RootLayout({
     "sameAs": [
       // X (@mitumba_s) link removed 2026-12-05 at the owner's request: login lost. Restore when access is regained.
       "https://www.facebook.com/profile.php?id=100090175376280",
-      "https://www.instagram.com/emersoneims"
+      "https://www.instagram.com/emersoneims",
+      // Verified Google Business Profile (same URL as hasMap), 2026-12-12.
+      "https://maps.google.com/?cid=17086538953638754114"
       // TikTok @emersoneims removed 2026-12-12: tiktok.com answers "Couldn't find this account" (checked in a browser; no archived copy, no other handle found). It was owner-confirmed and live on 2026-10-06, so restore the URL if the account is recovered or re-created.
     ],
     /*
@@ -647,14 +653,14 @@ export default async function RootLayout({
         <meta name="page-topic" content="Power Engineering, Energy Solutions, Generators, Solar Energy" />
         <meta name="geo.region" content="KE" />
         <meta name="geo.placename" content="Embakasi, Nairobi, Kenya" />
-        <meta name="geo.position" content="-1.3200;36.8900" />
-        <meta name="ICBM" content="-1.3200, 36.8900" />
+        <meta name="geo.position" content="-1.3134;36.9189" />
+        <meta name="ICBM" content="-1.3134, 36.9189" />
 
         {/* Additional Open Graph for WhatsApp/Telegram sharing */}
         <meta property="og:phone_number" content="+254768860665" />
         <meta property="og:email" content="info@emersoneims.com" />
-        <meta property="og:latitude" content="-1.3200" />
-        <meta property="og:longitude" content="36.8900" />
+        <meta property="og:latitude" content="-1.3134" />
+        <meta property="og:longitude" content="36.9189" />
         <meta property="og:street-address" content="Embakasi, off Airport North Road" />
         <meta property="og:locality" content="Embakasi, Nairobi" />
         <meta property="og:region" content="Nairobi County" />

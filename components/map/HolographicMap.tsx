@@ -299,7 +299,7 @@ function HolographicMapInner() {
                 className="absolute inset-0"
               >
                 <iframe
-                  src="https://www.openstreetmap.org/export/embed.html?bbox=36.8800%2C-1.3300%2C36.9000%2C-1.3100&layer=hot&marker=-1.3200%2C36.8900"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=36.9089%2C-1.3234%2C36.9289%2C-1.3034&layer=hot&marker=-1.3134%2C36.9189"
                   width="100%"
                   height="100%"
                   style={{
@@ -394,7 +394,7 @@ function HolographicMapInner() {
                     className="absolute bottom-8 left-8 bg-black/80 backdrop-blur-xl border border-amber-500/50 rounded-2xl p-6 font-mono"
                   >
                     <div className="text-amber-400 text-xs uppercase tracking-widest mb-2">{'// COORDINATES'}</div>
-                    <div className="text-white text-2xl font-bold">-1.3200°, 36.8900°</div>
+                    <div className="text-white text-2xl font-bold">-1.3134°, 36.9189°</div>
                     <div className="text-gray-400 text-sm mt-2">Embakasi, off Airport North Road, Nairobi</div>
                     <div className="flex items-center gap-2 mt-3">
                       <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
@@ -548,7 +548,7 @@ function HolographicMapInner() {
             </div>
 
             <m.a
-              href="https://maps.google.com/?q=-1.3200,36.8900"
+              href="https://maps.google.com/?cid=17086538953638754114"
               target="_blank"
               rel="noopener noreferrer"
               whileHover={{ scale: 1.02 }}
