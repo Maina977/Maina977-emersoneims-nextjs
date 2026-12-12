@@ -162,7 +162,7 @@ export default function PlantEngineeringLibrary() {
           </div>
           <div className={CARD}>
             <h3 className="font-semibold text-white mb-2">2. Test the sensor with a meter</h3>
-            <p>A code names the circuit. With a multimeter, check the 5 V reference, the signal and the ground at the sensor plug, and the wiring back to the controller, as drawn in <a href="#drawing-sensor-circuits" className="text-amber-300 underline">Testing engine sensors with a multimeter</a>. The &ldquo;what to check&rdquo; steps on every code result follow the same order.</p>
+            <p>A code names the circuit. With a multimeter, check the 5 V reference, the signal and the ground at the sensor plug, and the wiring back to the controller, as drawn in <a href="#engineering-drawings" className="text-amber-300 underline">Testing engine sensors with a multimeter</a> (engine systems drawings). The &ldquo;what to check&rdquo; steps on every code result follow the same order.</p>
           </div>
           <div className={CARD}>
             <h3 className="font-semibold text-white mb-2">3. Measure the machine</h3>
