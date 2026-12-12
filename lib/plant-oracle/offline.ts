@@ -11,7 +11,7 @@
  * Client-safe: imports only the pure search module and the 14 KB J1939 tables,
  * never the 860 KB data file.
  */
-import { searchEngineIn, searchOemIn, checkKindForFmi, CHECKS, isProprietarySpn, type EngineCode, type OemLite } from './engineSearch';
+import { searchEngineIn, searchOemIn, oemPairMatches, checkKindForFmi, CHECKS, isProprietarySpn, type EngineCode, type OemLite } from './engineSearch';
 import { decodeJ1939 } from './j1939';
 
 export interface OfflinePack { v: string; engine: EngineCode[]; oem: OemLite[] }
@@ -55,7 +55,7 @@ export function offlineDecode(pack: OfflinePack | null, spnN: number, fmiN: numb
     for (const r of pack.engine) if (r.s === spnN && r.p && !seen.has(r.m)) { seen.add(r.m); makerNames.push({ make: r.m, name: r.p }); }
   }
   const engineMatches = pack && Number.isInteger(spnN) && Number.isInteger(fmiN)
-    ? searchEngineIn(pack.engine, `${spnN}-${fmiN}`, { limit: 12 }).filter((r) => r.matchedOn === 'spn-fmi')
+    ? [...oemPairMatches(pack.oem, spnN, fmiN), ...searchEngineIn(pack.engine, `${spnN}-${fmiN}`, { limit: 12 }).filter((r) => r.matchedOn === 'spn-fmi')]
     : [];
   return { ok: true, decoded, makerNames, proprietary: Number.isInteger(spnN) ? isProprietarySpn(spnN) : false, engineMatches, checks: kind ? CHECKS[kind] : null };
 }

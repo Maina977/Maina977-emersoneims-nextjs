@@ -47,10 +47,40 @@ export {
   checkKindForFmi,
   CHECKS,
   searchEngineIn,
+  oemPairMatches,
+  deereCodeFor,
+  parseDeereCode,
   type EngineCode,
   type EngineHit,
   type CheckKind,
 } from './engineSearch';
+
+import { OEM_FAULT_CODES } from './oemFaultCodes';
+
+/**
+ * Engine code families that live in the machine-maker list (oemFaultCodes.ts)
+ * rather than in engine-codes.json: John Deere PowerTech (SPN.FMI in Deere's
+ * 000100.01 format) and Kubota V-series common rail (P-codes). Shown with the
+ * engine makes so a technician finds them by engine; counted once, in the
+ * machine-maker total, never twice.
+ */
+export const ENGINE_FAMILIES_IN_MACHINE_LISTS: readonly { brand: string; family: string }[] = [
+  { brand: 'John Deere', family: 'PowerTech / Tier 3-4' },
+  { brand: 'Kubota', family: 'V-series CR / Tier 4' },
+];
+
+/** Engine makes with every engine code family the tool holds, from both lists. */
+export function allEngineMakes(): { make: string; codes: number; sets: { label: string; codes: number }[] }[] {
+  const base = engineMakes().map((m) => ({ ...m, sets: [...m.sets] }));
+  for (const fam of ENGINE_FAMILIES_IN_MACHINE_LISTS) {
+    const n = OEM_FAULT_CODES.filter((r) => r.brand === fam.brand && r.family === fam.family).length;
+    if (!n) continue;
+    const set = { label: `${fam.brand} ${fam.family} (machine-maker list)`, codes: n };
+    const row = base.find((m) => m.make === fam.brand);
+    if (row) { row.sets.push(set); row.codes += n; } else base.push({ make: fam.brand, codes: n, sets: [set] });
+  }
+  return base.sort((a, b) => b.codes - a.codes);
+}
 
 export interface EngineSource { title: string; url: string; publisher: string }
 

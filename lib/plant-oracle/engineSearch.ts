@@ -182,6 +182,15 @@ export const CHECKS: Record<CheckKind, { title: string; steps: string[] }> = {
   },
 };
 
+/** John Deere shows SPN.FMI as six digits, a dot and two digits: SPN 100 FMI 1 = 000100.01. */
+export function deereCodeFor(spn: number, fmi: number): string {
+  return `${String(spn).padStart(6, '0')}.${String(fmi).padStart(2, '0')}`;
+}
+export function parseDeereCode(code: string): { spn: number; fmi: number } | null {
+  const m = code.match(/^(\d{6})\.(\d{2})$/);
+  return m ? { spn: Number(m[1]), fmi: Number(m[2]) } : null;
+}
+
 /** Minimal machine-maker record shape for the offline pack. */
 export interface OemLite { brand: string; family: string; code: string; description: string }
 
@@ -192,6 +201,9 @@ export function searchOemIn(records: readonly OemLite[], query: string, opts: { 
   const q = query.trim().toLowerCase();
   const qBare = q.replace(/[^a-z0-9]/g, '');
   if (!q && !brandFilter) return [];
+  // "100-1" also finds John Deere's 000100.01.
+  const pair = parseSpnFmi(q);
+  const alt = pair ? deereCodeFor(pair.spn, pair.fmi) : '';
   const exact: OemLite[] = [];
   const prefix: OemLite[] = [];
   const text: OemLite[] = [];
@@ -200,10 +212,16 @@ export function searchOemIn(records: readonly OemLite[], query: string, opts: { 
     if (!q) { text.push(r); if (text.length >= limit) break; continue; }
     const code = r.code.toLowerCase();
     const bare = code.replace(/[^a-z0-9]/g, '');
-    if (code === q || (qBare && bare === qBare)) exact.push(r);
+    if (code === q || (qBare && bare === qBare) || (alt && code === alt)) exact.push(r);
     else if (qBare && bare.startsWith(qBare)) prefix.push(r);
     else if (r.description.toLowerCase().includes(q)) text.push(r);
     else if (r.family.toLowerCase().includes(q)) text.push(r);
   }
   return [...exact, ...prefix, ...text].slice(0, limit);
+}
+
+/** Machine-maker rows that carry this SPN/FMI pair (John Deere's 000100.01 format), shaped like engine matches. */
+export function oemPairMatches(records: readonly OemLite[], spn: number, fmi: number): { m: string; f: string; c: string; b: string; p: string; x: string }[] {
+  const want = deereCodeFor(spn, fmi);
+  return records.filter((r) => r.code === want).map((r) => ({ m: r.brand, f: r.family, c: r.code, b: '', p: r.description, x: '' }));
 }

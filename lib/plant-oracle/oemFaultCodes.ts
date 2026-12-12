@@ -47,6 +47,8 @@
  * nearest match, and an owner-supplied workshop manual is how each list grows.
  */
 
+import { parseSpnFmi, deereCodeFor } from './engineSearch';
+
 export interface OemFaultCode {
   readonly brand: string;
   /** Engine or machine family the code belongs to. */
@@ -1921,6 +1923,9 @@ export function searchOemCodes(
   const q = query.trim().toLowerCase();
   const qBare = q.replace(/[^a-z0-9]/g, '');
   if (!q && !brandFilter) return [];
+  // "100-1" also finds John Deere's 000100.01 (2026-12-12).
+  const pair = parseSpnFmi(q);
+  const alt = pair ? deereCodeFor(pair.spn, pair.fmi) : '';
 
   const exact: OemFaultCode[] = [];
   const prefix: OemFaultCode[] = [];
@@ -1932,7 +1937,7 @@ export function searchOemCodes(
 
     const code = r.code.toLowerCase();
     const bare = code.replace(/[^a-z0-9]/g, '');
-    if (code === q || (qBare && bare === qBare)) exact.push(r);
+    if (code === q || (qBare && bare === qBare) || (alt && code === alt)) exact.push(r);
     else if (qBare && bare.startsWith(qBare)) prefix.push(r);
     else if (r.description.toLowerCase().includes(q)) text.push(r);
     else if (r.family.toLowerCase().includes(q)) text.push(r);

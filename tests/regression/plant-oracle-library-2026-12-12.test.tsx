@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { parseSpnFmi, checkKindForFmi, searchEngineCodes, engineStats, engineMakes, ENGINE_CODES, ENGINE_SOURCES, CHECKS, isProprietarySpn } from '@/lib/plant-oracle/engineCodes';
+import { parseSpnFmi, checkKindForFmi, searchEngineCodes, engineStats, engineMakes, allEngineMakes, deereCodeFor, parseDeereCode, ENGINE_CODES, ENGINE_SOURCES, CHECKS, isProprietarySpn } from '@/lib/plant-oracle/engineCodes';
 import { OEM_FAULT_CODES } from '@/lib/plant-oracle/oemFaultCodes';
 import { searchPlantCodes, DECLARED_GAPS } from '@/lib/plant-oracle/coverage';
 import { DRAWINGS, DRAWING_GROUPS, drawingSrc } from '@/lib/plant-oracle/drawings';
@@ -40,6 +40,26 @@ describe('engine code set', () => {
     expect(rows(110).every((n) => /coolant|cool|water|overheat/.test(n))).toBe(true);
     // the source's "Hydraulic Sensor" (a translation of oil pressure) is labelled
     expect(ENGINE_CODES.filter((r) => r.p === 'Hydraulic Sensor')).toHaveLength(0);
+  });
+});
+
+describe('John Deere and Kubota added on top (owner 2026-12-12)', () => {
+  it('Deere SPN.FMI format both ways', () => {
+    expect(deereCodeFor(100, 1)).toBe('000100.01');
+    expect(deereCodeFor(523774, 12)).toBe('523774.12');
+    expect(parseDeereCode('000094.03')).toEqual({ spn: 94, fmi: 3 });
+    expect(parseDeereCode('P0087')).toBeNull();
+  });
+  it('engine makes table shows John Deere and Kubota with every family, Deutz unchanged', () => {
+    const m = Object.fromEntries(allEngineMakes().map((x) => [x.make, x.codes]));
+    expect(m['John Deere']).toBe(103); // PowerTech list
+    expect(m.Kubota).toBe(111 + 104); // engine list + V-series CR list
+    expect(m.Deutz).toBe(2130);
+    expect(engineMakes().find((x) => x.make === 'John Deere')).toBeUndefined(); // counted once, in the machine-maker total
+  });
+  it('typing 100-1 finds John Deere 000100.01 and the decoder lists it', () => {
+    expect(searchPlantCodes('100-1').some((h) => h.brand === 'John Deere' && h.code === '000100.01')).toBe(true);
+    expect(searchPlantCodes('000100.01')[0].code).toBe('000100.01');
   });
 });
 
@@ -113,7 +133,7 @@ describe('worked examples (hand-checked)', () => {
 describe('drawings', () => {
   const files = fs.readdirSync(IMG_DIR).filter((f) => f.endsWith('.svg'));
   it('every listed drawing exists and every file is listed', () => {
-    expect(DRAWINGS.length).toBe(19);
+    expect(DRAWINGS.length).toBe(23); // 19 + attachments, troubleshooting flow, exploded parts view, auger (owner 2026-12-12)
     expect(files.length).toBe(DRAWINGS.length);
     for (const d of DRAWINGS) expect(files).toContain(`${d.file}.svg`);
   });
@@ -158,7 +178,7 @@ describe('offline pack', () => {
     oem: OEM_FAULT_CODES.map((r) => ({ brand: r.brand, family: r.family, code: r.code, description: r.description })),
   };
   it('offline search returns the same codes as the server', () => {
-    for (const q of ['100-1', 'CA111', 'E01', 'oil pressure', '226', 'P0087']) {
+    for (const q of ['100-1', 'CA111', 'E01', 'oil pressure', '226', 'P0087', '000094.03', '94.3']) {
       const server = searchPlantCodes(q).map((h) => `${h.brand}|${h.code}`);
       const local = offlineSearch(pack, q).map((h) => `${h.brand}|${h.code}`);
       expect(local).toEqual(server);
@@ -170,6 +190,7 @@ describe('offline pack', () => {
     expect(j.engineMatches.length).toBeGreaterThan(0);
     expect(j.checks?.title).toMatch(/outside its normal range/);
     expect(offlineDecode(null, 100, 1).decoded.ok).toBe(true); // tables are built in
+    expect(j.engineMatches.some((r) => r.m === 'John Deere' && r.c === '000100.01')).toBe(true);
   });
   it('pack route serves every code', async () => {
     const r = packGET();
@@ -184,7 +205,7 @@ describe('library section renders server-side', () => {
   it('has every section and every drawing as a lazy img with alt and size', () => {
     for (const id of ['engineering-drawings', 'engine-makes', 'chinese-makes', 'no-scanner', 'learn', 'parts']) expect(html).toContain(`id="${id}"`);
     const imgs = html.match(/<img [^>]+>/g) ?? [];
-    expect(imgs.length).toBe(19);
+    expect(imgs.length).toBe(23);
     for (const i of imgs) {
       expect(i).toMatch(/loading="lazy"/);
       expect(i).toMatch(/alt="[^"]{20,}"/);

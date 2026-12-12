@@ -84,8 +84,8 @@ export default function PlantEquipmentOraclePage() {
           <p className="text-gray-300 max-w-3xl mt-4">
             The engineering library adds <a href="#engineering-drawings" className="text-amber-300 underline">drawings</a> of
             engines, hoses, cylinders, valves, gears, final drives and undercarriage, greasing maps and repair stages
-            (bucket, track chain, breaker chisel, teeth, filters, hoses); <a href="#engine-makes" className="text-amber-300 underline">engine codes by make</a> including
-            Deutz, Cummins, Mercedes-Benz/MTU, Yanmar, Isuzu, Hino, Kubota and Mitsubishi; the <a href="#chinese-makes" className="text-amber-300 underline">Chinese machines</a> common
+            (bucket, track chain, breaker chisel, auger, teeth, filters, hoses), attachments, a troubleshooting flow and an exploded parts view; <a href="#engine-makes" className="text-amber-300 underline">engine codes by make</a> including
+            Deutz, John Deere, Kubota, Cummins, Mercedes-Benz/MTU, Yanmar, Isuzu, Hino and Mitsubishi; the <a href="#chinese-makes" className="text-amber-300 underline">Chinese machines</a> common
             in Kenya; how to <a href="#no-scanner" className="text-amber-300 underline">diagnose without a scanner</a>; <a href="#learn" className="text-amber-300 underline">worked formulas</a> for
             students and lecturers; and how to <a href="#parts" className="text-amber-300 underline">identify parts and part numbers</a>.
           </p>

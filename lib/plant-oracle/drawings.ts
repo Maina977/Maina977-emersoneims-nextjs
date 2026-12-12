@@ -4,7 +4,7 @@
  * SVG's own <title> and <desc>, so the page and the file always say the same thing.
  * Served as <img> files (not inline) to keep the page HTML small.
  */
-export type DrawingGroup = 'engine' | 'hydraulics' | 'mechanical' | 'greasing' | 'stages';
+export type DrawingGroup = 'engine' | 'hydraulics' | 'mechanical' | 'field' | 'greasing' | 'stages';
 
 export interface Drawing { file: string; group: DrawingGroup; title: string; alt: string; width: number; height: number }
 
@@ -12,8 +12,9 @@ export const DRAWING_GROUPS: { id: DrawingGroup; title: string; intro: string }[
   { id: 'engine', title: 'Engine systems', intro: 'Fuel, air, cooling, lubrication and the sensors behind the fault codes, with the SPN numbers at the places they are measured.' },
   { id: 'hydraulics', title: 'Hydraulic hoses, cylinders and valves', intro: 'How a hose is built and sealed, how it must be routed, what is inside a cylinder and how a spool valve directs oil.' },
   { id: 'mechanical', title: 'Gears, final drives and undercarriage', intro: 'The gear types on a machine, how a planetary final drive reduces speed, and the parts of a crawler undercarriage.' },
+  { id: 'field', title: 'Troubleshooting, attachments and parts', intro: 'The troubleshooting flow from symptom to verified repair, what each attachment needs from the machine, and how to read an exploded view and parts list to get the right part number.' },
   { id: 'greasing', title: 'Greasing points', intro: 'Where the grease goes on excavators, wheel loaders and backhoe loaders. Intervals come from the machine manual.' },
-  { id: 'stages', title: 'Repair stages', intro: 'Common field jobs drawn step by step, with the safety point that matters at each stage.' },
+  { id: 'stages', title: 'Repair stages', intro: 'Common field jobs drawn step by step (bucket, track chain, breaker chisel, auger, teeth, filters, hoses), with the safety point that matters at each stage.' },
 ];
 
 export const DRAWINGS: readonly Drawing[] = [
@@ -122,6 +123,30 @@ export const DRAWINGS: readonly Drawing[] = [
     "height": 440
   },
   {
+    "file": "troubleshooting-flow",
+    "group": "field",
+    "title": "Troubleshooting flow for plant and machinery faults",
+    "alt": "Flowchart: start from the symptom; if a fault code is shown, decode it and test the named circuit with a meter; if there is no code, measure the system with gauges; isolate the cause by substitution or blocking; repair; verify under load and clear the code.",
+    "width": 920,
+    "height": 520
+  },
+  {
+    "file": "attachments-accessories",
+    "group": "field",
+    "title": "Excavator and loader attachments and what each needs from the machine",
+    "alt": "Quick coupler, hydraulic breaker, earth auger, ripper, grapple and plate compactor, each with the hydraulic supply it needs: none, one-way flow with a free return, or two-way flow, and the checks before first use.",
+    "width": 920,
+    "height": 520
+  },
+  {
+    "file": "exploded-parts-cylinder",
+    "group": "field",
+    "title": "Exploded view of a hydraulic cylinder with item numbers, and how to read a parts book",
+    "alt": "A double-acting hydraulic cylinder drawn apart along its axis with numbered items: barrel, rod, piston, piston nut, piston seal, wear rings, gland, rod seal, buffer seal, wiper, static O-ring with back-up ring, and pin bushes; beside it a parts-list table showing item, description, quantity and where the part number comes from.",
+    "width": 920,
+    "height": 500
+  },
+  {
     "file": "grease-excavator",
     "group": "greasing",
     "title": "Excavator greasing points",
@@ -168,6 +193,14 @@ export const DRAWINGS: readonly Drawing[] = [
     "alt": "Three short procedures: changing a pin-on bucket tooth, changing fuel filters and bleeding the system, and replacing a hydraulic hose.",
     "width": 920,
     "height": 360
+  },
+  {
+    "file": "stages-auger-drill",
+    "group": "stages",
+    "title": "Changing an excavator or loader earth auger (drill), stage by stage",
+    "alt": "Six stages: lower and make safe, support the auger level, remove the drive pin, change the teeth and pilot point, inspect the drive shaft and hub, refit and test at low speed.",
+    "width": 920,
+    "height": 470
   }
 ];
 

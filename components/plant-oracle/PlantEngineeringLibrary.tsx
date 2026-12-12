@@ -11,7 +11,8 @@
  * No dealer or supplier is named anywhere in this file (owner, 2026-12-12).
  */
 import { DRAWINGS, DRAWING_GROUPS, drawingSrc } from '@/lib/plant-oracle/drawings';
-import { engineMakes, ENGINE_SOURCES, engineStats } from '@/lib/plant-oracle/engineCodes';
+import { allEngineMakes, ENGINE_SOURCES, engineStats, ENGINE_FAMILIES_IN_MACHINE_LISTS } from '@/lib/plant-oracle/engineCodes';
+import { OEM_FAULT_CODES } from '@/lib/plant-oracle/oemFaultCodes';
 import { CHINESE_MAKES, PLATE_FIRST_STEPS, CHINESE_ENGINE_ROUTES } from '@/lib/plant-oracle/chineseMakes';
 import { WORKED_EXAMPLES, PART_ID_RULES, NO_PUBLIC_LIST_MAKES } from '@/lib/plant-oracle/learning';
 
@@ -23,7 +24,8 @@ const H2 = 'text-2xl md:text-3xl font-bold mb-4';
 const CARD = 'rounded-lg border border-white/10 p-4';
 
 export default function PlantEngineeringLibrary() {
-  const makes = engineMakes();
+  const makes = allEngineMakes();
+  const familyCodes = OEM_FAULT_CODES.filter((r) => ENGINE_FAMILIES_IN_MACHINE_LISTS.some((f) => f.brand === r.brand && f.family === r.family)).length;
   const st = engineStats();
   const sources = Object.entries(ENGINE_SOURCES);
 
@@ -70,6 +72,11 @@ export default function PlantEngineeringLibrary() {
           maker or a machine maker has published (sources below). {fmt(st.withSpn)} carry an SPN and FMI, and {fmt(st.withBlink)} carry a
           blink (flash) code, so they can be read from the warning lamp without a scanner. Type the code, the SPN and FMI, or the blink
           number into the search at the top of the page.
+        </p>
+        <p className="max-w-3xl mb-4">
+          On top of these, the machine-maker list holds {fmt(familyCodes)} more engine codes: John Deere PowerTech (shown by Deere as
+          SPN.FMI, for example 000100.01 = SPN 100, FMI 1, which the search and decoder also read when you type 100-1) and Kubota V-series
+          common-rail P-codes. They are listed with their engine make below.
         </p>
         <div className="overflow-x-auto mb-6">
           <table className="w-full text-left border-collapse text-sm">
