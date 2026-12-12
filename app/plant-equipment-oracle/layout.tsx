@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.emersoneims.com/plant-equipment-oracle' },
   title: 'Plant & Machinery Diagnostics and Fault Codes — Free',
   description:
-    'Plant and machinery diagnostics: engine fault codes by make, J1939 decoder, hydraulic tests, engineering drawings, greasing points and repair stages. Free.',
+    'Free plant diagnostics: engine fault codes by make, J1939 decoder, machine plate reader, answers to the most-asked machine problems and engineering drawings.',
   keywords: [
     'plant equipment fault codes Kenya',
     'excavator fault codes',

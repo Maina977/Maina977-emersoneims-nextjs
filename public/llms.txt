@@ -90,6 +90,7 @@ Head office: Embakasi, off Airport North Road, Nairobi, Kenya. Workshop hours Mo
 
 ## Free engineering tools
 - [Generator Oracle](https://www.emersoneims.com/generator-oracle): AI generator fault diagnosis with chat, photo diagnosis and parameter analysis, with escalation to EmersonEIMS field repair.
+- [Plant & Equipment Oracle](https://www.emersoneims.com/plant-equipment-oracle): free diagnostics for excavators, loaders, backhoes and other plant: engine fault codes by make with SPN/FMI search, a machine data-plate and PIN reader (photo or typed) with published fluid capacities for listed models, step-by-step answers to the most-asked machine problems, original engineering drawings, and workshop tools (bolt torque, ISO 4406 oil cleanliness, undercarriage wear) and a symptom finder in English and Kiswahili
 - [AquaScan Pro](https://www.emersoneims.com/aquascan-pro-v3): desktop borehole and groundwater pre-feasibility reports; methodology at https://www.emersoneims.com/aquascan-pro-v3/methodology
 - [SolarGenius Pro](https://www.emersoneims.com/solar-genius-pro): solar system sizing for Kenya: panels, inverter and battery from your monthly kWh and NASA sun-hours; payback from your own tariff and quoted cost
 - [Solar sizing guide](https://www.emersoneims.com/solutions/solar-sizing): load analysis, panel, battery and inverter sizing explained with worked examples
