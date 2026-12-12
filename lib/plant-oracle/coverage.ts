@@ -1,11 +1,23 @@
 import { type VerifiedFaultCode } from '@/lib/data/verifiedFaultCodes';
 import { OEM_FAULT_CODES, searchOemCodes } from '@/lib/plant-oracle/oemFaultCodes';
+import { ENGINE_CODES, searchEngineCodes, checkKindForFmi, CHECKS, type EngineCode } from '@/lib/plant-oracle/engineCodes';
 
 // SUSPENDED 2026-10-19: the engine-brand records in verifiedFaultCodes.ts were
 // parsed from a CSV split on every comma, so causes and remedies are cross-wired
 // between codes. They are left out of search and stats until re-parsed and
 // reviewed. Plant (OEM) records are unaffected.
-const VERIFIED_FAULT_CODES: VerifiedFaultCode[] = [];
+// 2026-12-12: replaced by a fresh engine set built only from manufacturer and
+// machine-maker publications (lib/plant-oracle/engineCodes.ts). The suspended
+// records stay out for good: the raw file was partly invented.
+function engineDisplayCode(r: EngineCode): string {
+  if (r.c) return r.c;
+  if (r.s >= 0 && r.i >= 0) return `SPN ${r.s} FMI ${r.i}`;
+  return r.b ? `Blink ${r.b}` : '';
+}
+function toVerified(r: EngineCode): VerifiedFaultCode {
+  return { code: engineDisplayCode(r), brand: r.m, model: r.f, description: r.x ? `${r.p}: ${r.x}` : r.p, causes: [], remedies: [] };
+}
+const VERIFIED_FAULT_CODES: VerifiedFaultCode[] = ENGINE_CODES.map(toVerified);
 
 /**
  * PLANT & EQUIPMENT ORACLE — coverage and search over VERIFIED data only.
@@ -128,6 +140,13 @@ export const DECLARED_GAPS: readonly string[] = [
 export interface SearchHit extends VerifiedFaultCode {
   /** Why this record matched, for display. */
   matchedOn: 'code' | 'description' | 'brand' | 'model';
+  /** Engine records: the J1939 pair and blink code where published. */
+  spn?: number;
+  fmi?: number;
+  blink?: string;
+  /** Our own what-to-check steps for this failure type (engine records with an FMI). */
+  checkTitle?: string;
+  checks?: string[];
 }
 
 /**
@@ -142,7 +161,6 @@ export function searchPlantCodes(
   const limit = Math.min(Math.max(opts.limit ?? 40, 1), 200);
   if (!q && !opts.brand) return [];
 
-  const brandFilter = opts.brand?.toLowerCase();
 
   /*
    * OEM machine-maker codes are searched first and surfaced above the engine
@@ -159,26 +177,20 @@ export function searchPlantCodes(
     matchedOn: 'code' as const,
   }));
 
-  const exact: SearchHit[] = [];
-  const prefix: SearchHit[] = [];
-  const text: SearchHit[] = [];
+  const engine: SearchHit[] = searchEngineCodes(query, { make: opts.brand, limit }).map((r) => {
+    const kind = r.i >= 0 ? checkKindForFmi(r.i) : null;
+    return {
+      ...toVerified(r),
+      matchedOn: r.matchedOn === 'text' ? ('description' as const) : ('code' as const),
+      spn: r.s >= 0 ? r.s : undefined,
+      fmi: r.i >= 0 ? r.i : undefined,
+      blink: r.b || undefined,
+      checkTitle: kind ? CHECKS[kind].title : undefined,
+      checks: kind ? CHECKS[kind].steps : undefined,
+    };
+  });
 
-  for (const r of VERIFIED_FAULT_CODES) {
-    if (brandFilter && r.brand.toLowerCase() !== brandFilter) continue;
-    if (!q) {
-      text.push({ ...r, matchedOn: 'brand' });
-      if (text.length >= limit) break;
-      continue;
-    }
-    const code = r.code.toLowerCase();
-    if (code === q) exact.push({ ...r, matchedOn: 'code' });
-    else if (code.startsWith(q)) prefix.push({ ...r, matchedOn: 'code' });
-    else if (r.description.toLowerCase().includes(q)) text.push({ ...r, matchedOn: 'description' });
-    else if (r.model.toLowerCase().includes(q)) text.push({ ...r, matchedOn: 'model' });
-    else if (r.brand.toLowerCase().includes(q)) text.push({ ...r, matchedOn: 'brand' });
-  }
-
-  return [...oem, ...exact, ...prefix, ...text].slice(0, limit);
+  return [...oem, ...engine].slice(0, limit);
 }
 
 /** Headline figures, computed rather than asserted. */

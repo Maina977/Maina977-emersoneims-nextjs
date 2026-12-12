@@ -22,6 +22,11 @@ interface Hit {
   description: string;
   causes: string[];
   remedies: string[];
+  spn?: number;
+  fmi?: number;
+  blink?: string;
+  checkTitle?: string;
+  checks?: string[];
 }
 
 export default function PlantOracleSearch({
@@ -38,6 +43,7 @@ export default function PlantOracleSearch({
   const [fmi, setFmi] = useState('');
   const [decoded, setDecoded] = useState<{ ok: boolean; reading?: string; note?: string; spn?: { name: string }; fmi?: { plain: string } } | null>(null);
   const [decoding, setDecoding] = useState(false);
+  const [decodeExtra, setDecodeExtra] = useState<{ makerNames: { make: string; name: string }[]; proprietary: boolean; engineMatches: { m: string; f: string; c: string; b: string; p: string; x: string }[]; checks: { title: string; steps: string[] } | null } | null>(null);
   const [q, setQ] = useState('');
   const [brand, setBrand] = useState('');
   const [hits, setHits] = useState<Hit[] | null>(null);
@@ -73,10 +79,12 @@ export default function PlantOracleSearch({
     if (!spn.trim() || !fmi.trim()) return;
     setDecoding(true);
     setDecoded(null);
+    setDecodeExtra(null);
     try {
       const r = await fetch(`/api/plant-oracle/search?spn=${encodeURIComponent(spn.trim())}&fmi=${encodeURIComponent(fmi.trim())}`);
       const j = await r.json();
       setDecoded(j.decoded ?? null);
+      setDecodeExtra({ makerNames: j.makerNames ?? [], proprietary: !!j.proprietary, engineMatches: j.engineMatches ?? [], checks: j.checks ?? null });
     } catch {
       setDecoded({ ok: false, note: 'Could not decode just now. Call +254 768 860 665 and read us the code.' });
     } finally {
@@ -190,6 +198,10 @@ export default function PlantOracleSearch({
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2">
                       <span className="font-mono text-lg font-bold text-amber-300">{h.code}</span>
                       <span className="text-sm text-gray-400">{h.brand} {h.model}</span>
+                      {h.spn !== undefined && h.fmi !== undefined && !h.code.startsWith('SPN') && (
+                        <span className="font-mono text-xs text-gray-400">SPN {h.spn} / FMI {h.fmi}</span>
+                      )}
+                      {h.blink && <span className="font-mono text-xs text-gray-400">Blink code {h.blink}</span>}
                     </div>
                     <p className="text-white font-semibold mb-2">{h.description}</p>
                     {h.causes.length > 0 && (
@@ -198,7 +210,13 @@ export default function PlantOracleSearch({
                         {h.causes.join('; ')}
                       </p>
                     )}
-                    {h.remedies.length > 0 ? (
+                    {h.checks && h.checks.length > 0 ? (
+                      <details className="text-sm text-gray-300" open={i === 0}>
+                        <summary className="cursor-pointer text-amber-200">What to check: {h.checkTitle}</summary>
+                        <ol className="list-decimal pl-5 mt-2 space-y-1">{h.checks.map((c) => <li key={c}>{c}</li>)}</ol>
+                        <p className="text-xs text-gray-500 mt-2">Our own step-by-step method for this failure type. Values for your engine are in its manual.</p>
+                      </details>
+                    ) : h.remedies.length > 0 ? (
                       <p className="text-sm text-gray-300">
                         <span className="text-gray-500">Check: </span>
                         {h.remedies.join('; ')}
@@ -263,6 +281,33 @@ export default function PlantOracleSearch({
               </>
             ) : (
               <p className="text-gray-300">{decoded.note}</p>
+            )}
+            {decodeExtra && decodeExtra.engineMatches.length > 0 && (
+              <div className="mt-4">
+                <p className="text-sm text-gray-400 mb-1">This exact pair in the engine makers&apos; own lists:</p>
+                <ul className="text-sm text-gray-200 space-y-1">
+                  {decodeExtra.engineMatches.map((r, k) => (
+                    <li key={k}><span className="text-amber-200">{r.m}</span> ({r.f}){r.c ? `, code ${r.c}` : ''}{r.b ? `, blink ${r.b}` : ''}: {r.p}{r.x ? `: ${r.x}` : ''}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {decodeExtra && decodeExtra.engineMatches.length === 0 && decodeExtra.makerNames.length > 0 && (
+              <div className="mt-4">
+                <p className="text-sm text-gray-400 mb-1">What engine makers call SPN {spn.trim()}:</p>
+                <ul className="text-sm text-gray-200 space-y-1">
+                  {decodeExtra.makerNames.map((n) => <li key={n.make}><span className="text-amber-200">{n.make}</span>: {n.name}</li>)}
+                </ul>
+              </div>
+            )}
+            {decodeExtra?.proprietary && (
+              <p className="mt-3 text-xs text-gray-500">SPN {spn.trim()} is in the manufacturer-assigned range: it means only what that maker defines, so check the make shown above or the engine&apos;s manual.</p>
+            )}
+            {decodeExtra?.checks && (
+              <details className="mt-4 text-sm text-gray-300" open>
+                <summary className="cursor-pointer text-amber-200">What to check: {decodeExtra.checks.title}</summary>
+                <ol className="list-decimal pl-5 mt-2 space-y-1">{decodeExtra.checks.steps.map((c) => <li key={c}>{c}</li>)}</ol>
+              </details>
             )}
           </div>
         )}

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { searchPlantCodes, getStats } from '@/lib/plant-oracle/coverage';
 import { decodeJ1939 } from '@/lib/plant-oracle/j1939';
 import { classifyCode, getSpaceCoverage } from '@/lib/plant-oracle/codeSpaces';
+import { spnNamesByMake, isProprietarySpn, checkKindForFmi, CHECKS, searchEngineCodes } from '@/lib/plant-oracle/engineCodes';
 
 /**
  * Plant & Equipment Oracle search.
@@ -30,11 +31,19 @@ export async function GET(req: NextRequest) {
     const spnRaw = sp.get('spn');
     const fmiRaw = sp.get('fmi');
     if (spnRaw !== null && fmiRaw !== null) {
-      const decoded = decodeJ1939(Number(spnRaw), Number(fmiRaw));
+      const spnN = Number(spnRaw);
+      const fmiN = Number(fmiRaw);
+      const decoded = decodeJ1939(spnN, fmiN);
+      const kind = Number.isInteger(fmiN) && fmiN >= 0 && fmiN <= 31 ? checkKindForFmi(fmiN) : null;
       return NextResponse.json({
         ok: true,
         mode: 'j1939',
         decoded,
+        // What each engine maker in our set calls this SPN, and the exact rows that carry this pair.
+        makerNames: Number.isInteger(spnN) ? spnNamesByMake(spnN) : [],
+        proprietary: Number.isInteger(spnN) ? isProprietarySpn(spnN) : false,
+        engineMatches: Number.isInteger(spnN) && Number.isInteger(fmiN) ? searchEngineCodes(`${spnN}-${fmiN}`, { limit: 12 }).filter((r) => r.matchedOn === 'spn-fmi') : [],
+        checks: kind ? CHECKS[kind] : null,
         provenance:
           'SAE J1939 standard tables. FMI values cross-checked across two independent references; ' +
           'SPN names triangulated from a published OEM J1939 fault table and shape-validated, with 8 ' +
