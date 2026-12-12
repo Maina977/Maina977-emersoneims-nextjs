@@ -11,7 +11,7 @@
  * No dealer or supplier is named anywhere in this file (owner, 2026-12-12).
  */
 import { DRAWINGS, DRAWING_GROUPS, drawingSrc } from '@/lib/plant-oracle/drawings';
-import { allEngineMakes, ENGINE_SOURCES, engineStats, ENGINE_FAMILIES_IN_MACHINE_LISTS } from '@/lib/plant-oracle/engineCodes';
+import { allEngineMakes, engineStats, ENGINE_FAMILIES_IN_MACHINE_LISTS } from '@/lib/plant-oracle/engineCodes';
 import { OEM_FAULT_CODES } from '@/lib/plant-oracle/oemFaultCodes';
 import { SPN_TABLE, FMI_TABLE } from '@/lib/plant-oracle/j1939';
 import { CHINESE_MAKES, PLATE_FIRST_STEPS, CHINESE_ENGINE_ROUTES } from '@/lib/plant-oracle/chineseMakes';
@@ -28,7 +28,6 @@ export default function PlantEngineeringLibrary() {
   const makes = allEngineMakes();
   const familyCodes = OEM_FAULT_CODES.filter((r) => ENGINE_FAMILIES_IN_MACHINE_LISTS.some((f) => f.brand === r.brand && f.family === r.family)).length;
   const st = engineStats();
-  const sources = Object.entries(ENGINE_SOURCES);
 
   return (
     <div className="text-gray-300">
@@ -70,7 +69,7 @@ export default function PlantEngineeringLibrary() {
         <h2 id="engine-makes-heading" className={H2}>Engine fault codes by make</h2>
         <p className="max-w-3xl mb-4">
           {fmt(st.codes)} engine fault codes in {st.sets} code sets from {st.makes} engine makes, each row taken from a list the engine
-          maker or a machine maker has published (sources below). {fmt(st.withSpn)} carry an SPN and FMI, and {fmt(st.withBlink)} carry a
+          maker or a machine maker has published. {fmt(st.withSpn)} carry an SPN and FMI, and {fmt(st.withBlink)} carry a
           blink (flash) code, so they can be read from the warning lamp without a scanner. Type the code, the SPN and FMI, or the blink
           number into the search at the top of the page.
         </p>
@@ -107,16 +106,7 @@ export default function PlantEngineeringLibrary() {
             ))}
           </ul>
         </div>
-        <h3 className="font-semibold text-white mb-2">Sources for the engine code lists</h3>
-        <ul className="text-sm space-y-1 mb-2">
-          {sources.map(([label, s]) => (
-            <li key={label}>
-              <span className="text-white">{label}:</span>{' '}
-              <a href={s.url} className="text-amber-300 underline break-all" target="_blank" rel="noopener noreferrer">{s.title}</a>{' '}
-              <span className="text-gray-500">({s.publisher})</span>
-            </li>
-          ))}
-        </ul>
+        {/* Outside sources are no longer shown on the page (owner, 2026-12-13): the data keeps its source fields for our own checking. */}
         <p className="text-xs text-gray-500 max-w-3xl">
           Code numbers, SPNs and FMIs are identifiers and are reproduced as published. Failure wording follows the SAE J1939 FMI meanings;
           the &ldquo;what to check&rdquo; steps are our own, written per failure type. Not affiliated with or endorsed by any manufacturer.
@@ -141,8 +131,7 @@ export default function PlantEngineeringLibrary() {
               <p className="text-sm mb-2"><span className="text-white">Engines found in these machines:</span> {c.enginesSeen.join(', ')}.</p>
               {c.examples.map((e) => (
                 <p key={e.model} className="text-sm mb-2">
-                  <span className="text-white">Example, {e.model}:</span> {e.engine}. {e.note}{' '}
-                  <a href={e.url} className="text-amber-300 underline" target="_blank" rel="noopener noreferrer">Source: {e.source}</a>
+                  <span className="text-white">Example, {e.model}:</span> {e.engine}. {e.note}
                 </p>
               ))}
               <p className="text-sm mb-1"><span className="text-white">Machine codes:</span> {c.machineCodes}</p>

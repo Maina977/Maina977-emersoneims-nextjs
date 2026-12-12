@@ -131,7 +131,7 @@ export default function MachineIdentifier() {
               <div key={m.url} className="rounded border border-slate-700 p-3">
                 <p className="font-semibold">{m.make} {m.model}{m.engine ? `, engine ${m.engine}` : ''}</p>
                 <table className="mt-2 w-full text-sm">
-                  <caption className="text-left text-xs text-slate-400">Refill capacities published by the maker</caption>
+                  <caption className="text-left text-xs text-slate-400">Refill capacities</caption>
                   <thead><tr className="text-left text-xs text-slate-400"><th scope="col">Fluid</th><th scope="col">As published</th><th scope="col" className="text-right">Litres</th></tr></thead>
                   <tbody>
                     {sortedCapacities(m.capacities).map((c) => (
@@ -141,7 +141,6 @@ export default function MachineIdentifier() {
                 </table>
                 {m.note && <p className="mt-2 text-xs text-amber-300">{m.note}</p>}
                 <p className="mt-2 text-xs text-slate-400">
-                  Source: <a href={m.url} rel="noopener nofollow" target="_blank" className="underline">the maker&apos;s product page</a>, retrieved {specs.source.retrieved}.
                   A refill amount is what goes in at a service; fill to the dipstick or sight glass, which governs. Capacities change with
                   year, market and options: the operator&apos;s manual for this serial number is final.
                 </p>

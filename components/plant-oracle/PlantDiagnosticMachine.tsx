@@ -11,7 +11,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import {
-  TESTS, TREES, SOURCES, MACHINE_TYPES, diagnose, evaluate, reportText,
+  TESTS, TREES, MACHINE_TYPES, diagnose, evaluate, reportText,
   type Diagnosis, type Finding, type SessionInput, type Status, type TreeNode, type Conclusion,
 } from '@/lib/plant-oracle/diagnostics';
 
@@ -72,7 +72,6 @@ function FindingCard({ f }: { f: Finding }) {
       {f.basis && <p className="mt-1 text-xs opacity-90">Basis: {f.basis}</p>}
       {f.causes.length > 0 && <div className="mt-1 text-xs">Likely causes, most likely first: <ol className="ml-5 list-decimal">{f.causes.map((c) => <li key={c}>{c}</li>)}</ol></div>}
       {f.next && <p className="mt-1 text-xs">Next: {f.next}</p>}
-      {f.sources.length > 0 && <p className="mt-1 text-[11px] opacity-80">Source: {f.sources.map((id) => { const s = SOURCES.find((x) => x.id === id); return s?.url ? <a key={id} href={s.url} target="_blank" rel="noopener noreferrer" className="underline mr-2">{s.title}</a> : <span key={id} className="mr-2">{s?.title ?? id}</span>; })}</p>}
     </li>
   );
 }

@@ -7,7 +7,7 @@ import PlantEngineeringLibrary from '@/components/plant-oracle/PlantEngineeringL
 import MachineIdentifier from '@/components/plant-oracle/MachineIdentifier';
 import WorkshopTools from '@/components/plant-oracle/WorkshopTools';
 import CommonProblems from '@/components/plant-oracle/CommonProblems';
-import { TESTS, TREES, SOURCES } from '@/lib/plant-oracle/diagnostics';
+import { TESTS, TREES } from '@/lib/plant-oracle/diagnostics';
 import { getCoverage, getStats, DECLARED_GAPS } from '@/lib/plant-oracle/coverage';
 import { getJ1939Stats } from '@/lib/plant-oracle/j1939';
 import { getSpaceCoverage, CODE_SPACES } from '@/lib/plant-oracle/codeSpaces';
@@ -146,8 +146,8 @@ export default function PlantEquipmentOraclePage() {
               <p>“Run diagnosis” sends the readings to this site&apos;s diagnostic service, which applies {TESTS.length} measurement tests and ranks the findings, worst first, with likely causes and the next test. The same engine is built into the page, so the console still works when the signal drops. Nothing is stored.</p>
             </div>
             <div className="rounded-lg border border-white/10 p-4">
-              <h3 className="font-semibold text-white mb-2">Data: codes, standards and sources</h3>
-              <p>{fmt(stats.codes)} checked fault codes, the SAE J1939 decoder, {TREES.length} guided procedures, and {SOURCES.length - 1} published technical sources for the fixed limits. Machine-specific limits always come from that machine&apos;s manual.</p>
+              <h3 className="font-semibold text-white mb-2">Data: codes and checks</h3>
+              <p>{fmt(stats.codes)} checked fault codes, the SAE J1939 decoder, {TREES.length} guided procedures, and fixed limits used only where they hold across machines. Machine-specific limits always come from that machine&apos;s manual.</p>
             </div>
           </div>
           <h3 className="mt-8 text-xl font-semibold">Working principles behind the tests</h3>
@@ -184,8 +184,7 @@ export default function PlantEquipmentOraclePage() {
             </p>
             <p className="text-sm text-gray-500 border-t border-white/10 pt-4">
               Fault code numbers, SPNs, FMIs and component names are identifiers,
-              reproduced as the engine or machine maker published them; the
-              sources are listed under &ldquo;Engine fault codes by make&rdquo;.
+              reproduced as the engine or machine maker published them.
               Explanations and checks are written in our own words — no
               manufacturer service-manual prose is copied. This tool is not
               affiliated with or endorsed by any manufacturer, and all brand and

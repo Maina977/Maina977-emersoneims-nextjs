@@ -212,6 +212,17 @@ describe('library section renders server-side', () => {
       expect(i).toMatch(/width="\d+"/);
     }
   });
+  it('shows no outside sources: no source list, no source links, no publisher names (owner, 2026-12-13)', () => {
+    expect(html).not.toMatch(/Sources for the engine code lists|sources below|Source: /);
+    for (const s of Object.values(ENGINE_SOURCES)) {
+      expect(html).not.toContain(s.url);
+      expect(html).not.toContain(s.publisher);
+    }
+    for (const c of CHINESE_MAKES) for (const e of c.examples) {
+      expect(html).not.toContain(e.url);
+      expect(html).not.toContain(e.source);
+    }
+  });
   it('stays light (Bing flagged pages over 1 MB)', () => {
     expect(html.length).toBeLessThan(150_000);
   });

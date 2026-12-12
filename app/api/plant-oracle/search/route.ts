@@ -47,9 +47,8 @@ export async function GET(req: NextRequest) {
         engineMatches: Number.isInteger(spnN) && Number.isInteger(fmiN) ? [...oemPairMatches(OEM_FAULT_CODES, spnN, fmiN), ...searchEngineCodes(`${spnN}-${fmiN}`, { limit: 12 }).filter((r) => r.matchedOn === 'spn-fmi')] : [],
         checks: kind ? CHECKS[kind] : null,
         provenance:
-          'SAE J1939 standard tables. FMI values cross-checked across two independent references; ' +
-          'SPN names triangulated from a published OEM J1939 fault table and shape-validated, with 8 ' +
-          'confirmed against independent sources. Manufacturer-proprietary SPNs are deliberately excluded.',
+          'EmersonEIMS J1939 tables: FMI meanings and SPN names checked before publication. ' +
+          'Manufacturer-proprietary SPNs are deliberately excluded.',
       });
     }
 
@@ -106,7 +105,7 @@ export async function GET(req: NextRequest) {
       provenance:
         `EmersonEIMS curated reference data — ${stats.codes} records ` +
         `(${stats.engineCodes} engine-brand, ${stats.oemCodes} machine-maker) across ${stats.brands} brands. ` +
-        'Code numbers and component names are reproduced as published by the engine or machine maker (sources listed on the page); explanations and checks are our own. ' +
+        'Code numbers and component names are reproduced as published by the engine or machine maker; explanations and checks are our own. ' +
         'For official documentation refer to the manufacturer service manual for the specific machine.',
     });
   } catch (e) {

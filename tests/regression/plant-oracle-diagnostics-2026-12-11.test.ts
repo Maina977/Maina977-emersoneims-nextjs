@@ -110,6 +110,9 @@ describe('diagnosis, session and report', () => {
     expect(t).toContain('Excavator TEST TEST-200');
     expect(t).toContain('[FAULT] Main (or circuit) relief pressure');
     expect(t).toContain('not a certificate of inspection');
+    // Owner, 2026-12-13: outside sources are never printed in the report.
+    expect(t).not.toMatch(/Sources:/);
+    for (const src of SOURCES) if (src.url) { expect(t).not.toContain(src.url); expect(t).not.toContain(src.title); }
   });
 });
 

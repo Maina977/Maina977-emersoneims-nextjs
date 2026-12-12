@@ -217,7 +217,7 @@ export function evaluate(testId: string, input: Record<string, unknown>): Findin
       const pct = (100 * d) / q, normalMax = type === 'vane' ? 5 : 3;
       const result = `${r(d, 2)} L/min of ${r(q)} L/min = ${r(pct, 1)} % of maximum flow (${type} pump).`;
       const src = ['ml-casedrain', 'pm-casedrain'];
-      if (pct >= 10 - EPS) return { ...base, status: 'fault', result, basis: 'At or above 10 % of maximum flow, the point at which the sources advise changing the pump.', sources: src,
+      if (pct >= 10 - EPS) return { ...base, status: 'fault', result, basis: 'At or above 10 % of maximum flow, the point at which the pump is due for replacement.', sources: src,
         causes: ['Worn pistons and bores, slipper pads or port plate', 'Scored valve plate from contaminated oil'], next: 'Confirm with the pump flow test, check oil cleanliness (the wear came from somewhere), and plan an overhaul or replacement.' };
       if (pct > normalMax + EPS) return { ...base, status: 'watch', result, basis: `Above the ${normalMax} % typical of a healthy ${type} pump, below the 10 % replacement point.`, sources: src,
         causes: ['Wear in progress', 'Reading taken with hot oil or a restricted drain line'], next: 'Record it and test again at the next service at the same temperature and pressure; a rising trend means wear.' };
@@ -551,7 +551,7 @@ export function reportText(s: SessionInput, d: Diagnosis, when: string): string 
     if (f.basis) L.push(`  Basis: ${f.basis}`);
     if (f.causes.length) L.push(`  Likely causes: ${f.causes.join('; ')}`);
     if (f.next) L.push(`  Next: ${f.next}`);
-    if (f.sources.length) L.push(`  Sources: ${f.sources.map((id) => SOURCES.find((x) => x.id === id)?.title ?? id).join(' | ')}`);
+    // Outside sources are not printed in the report (owner, 2026-12-13); f.sources stays for our own checking.
     L.push('');
   }
   if (s.path) {

@@ -129,7 +129,7 @@ export default function WorkshopTools() {
       <section id="bolt-torque" aria-labelledby="torque-heading" className={box}>
         <h2 id="torque-heading" className="text-2xl font-bold">Bolt tightening torque (metric coarse thread)</h2>
         <p className="mt-1 text-sm text-slate-300">
-          Preload F = 0.75 × proof stress × stress area (ISO 898-1 values); torque T = K × F × d. K is the nut factor: about 0.20 for steel
+          Preload F = 0.75 × proof stress × stress area (proof stress for the bolt grade); torque T = K × F × d. K is the nut factor: about 0.20 for steel
           bolts as received and lightly oiled, about 0.15 lubricated. Friction changes the answer more than anything else, so a torque in the
           machine&apos;s manual always governs; use this where the manual gives none.
         </p>
