@@ -30,6 +30,40 @@ if (!found) {
   process.exit(1);
 }
 
+// Guard 0c (catch-all) hard-404s EVERY two-segment path whose first segment is
+// not in ROUTE_SEGMENTS. A folder that gains its first child page must be added
+// there too, or the page 404s in production while working in dev. That is how
+// /plant-equipment-oracle/3d-drawings was caught on 2026-12-13 (by the local
+// site audit, before any push). Check it here so it fails at build time.
+{
+  const rs = /const ROUTE_SEGMENTS = new Set\(\[([^\]]*)\]\)/.exec(mw);
+  if (!rs) { console.error('check-segment-guard: FAIL — ROUTE_SEGMENTS (guard 0c) not found in middleware.ts.'); process.exit(1); }
+  const listed = new Set([...rs[1].matchAll(/'([^']+)'/g)].map((m) => m[1]));
+  const PAGE = ['page.tsx', 'page.ts', 'page.jsx', 'page.js', 'route.ts', 'route.js'];
+  const hasPage = (d) => PAGE.some((f) => fs.existsSync(`${d}/${f}`));
+  const tops = [];
+  for (const e of fs.readdirSync('app', { withFileTypes: true })) {
+    if (!e.isDirectory() || e.name.startsWith('_') || e.name.startsWith('[') || e.name.startsWith('@')) continue;
+    if (e.name.startsWith('(')) {
+      for (const g of fs.readdirSync(`app/${e.name}`, { withFileTypes: true })) if (g.isDirectory() && !/^[(\[_@]/.test(g.name)) tops.push([g.name, `app/${e.name}/${g.name}`]);
+    } else tops.push([e.name, `app/${e.name}`]);
+  }
+  // Deliberately unreachable in production, so 0c's 404 is wanted:
+  //   validation: /validation/pilots is a preview-only reviewer tool (guard 0-PILOT, notFound() in production).
+  //   videos: /videos/youtube-episodes is a withdrawn, noindex page (site truth audit 2026-12-06); /videos/* also serves video files.
+  const INTENDED_404 = new Set(['validation', 'videos']);
+  const missing = [];
+  for (const [seg, dir] of tops) {
+    const kids = fs.readdirSync(dir, { withFileTypes: true }).filter((k) => k.isDirectory() && !k.name.startsWith('_') && !k.name.startsWith('(') && hasPage(`${dir}/${k.name}`));
+    if (kids.length && !listed.has(seg) && !INTENDED_404.has(seg)) missing.push(`/${seg} (child pages: ${kids.map((k) => k.name).join(', ')})`);
+  }
+  if (missing.length) {
+    console.error('check-segment-guard: FAIL — these folders own child pages but are missing from ROUTE_SEGMENTS, so guard 0c would HARD-404 the pages in production:');
+    for (const m of missing) console.error(`  ${m}`);
+    process.exit(1);
+  }
+}
+
 const { map, skipped } = buildSegmentMap('app');
 const expected = serialiseMap(map);
 const actual = found[1].replace(/\s+/g, '');
