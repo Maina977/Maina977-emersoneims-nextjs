@@ -4,6 +4,8 @@ import PlantDiagnosticMachine from '@/components/plant-oracle/PlantDiagnosticMac
 import HydraulicSimulator from '@/components/plant-oracle/HydraulicSimulator';
 import HydraulicIllustrations from '@/components/plant-oracle/HydraulicIllustrations';
 import PlantEngineeringLibrary from '@/components/plant-oracle/PlantEngineeringLibrary';
+import MachineIdentifier from '@/components/plant-oracle/MachineIdentifier';
+import WorkshopTools from '@/components/plant-oracle/WorkshopTools';
 import { TESTS, TREES, SOURCES } from '@/lib/plant-oracle/diagnostics';
 import { getCoverage, getStats, DECLARED_GAPS } from '@/lib/plant-oracle/coverage';
 import { getJ1939Stats } from '@/lib/plant-oracle/j1939';
@@ -88,11 +90,21 @@ export default function PlantEquipmentOraclePage() {
             Deutz, John Deere, Kubota, Cummins, Mercedes-Benz/MTU, Yanmar, Isuzu, Hino and Mitsubishi; the <a href="#chinese-makes" className="text-amber-300 underline">Chinese machines</a> common
             in Kenya; how to <a href="#no-scanner" className="text-amber-300 underline">diagnose without a scanner</a>; <a href="#learn" className="text-amber-300 underline">worked formulas</a> for
             students and lecturers; and how to <a href="#parts" className="text-amber-300 underline">identify parts and part numbers</a>.
+            The <a href="#plate-reader" className="text-amber-300 underline">plate reader</a> reads a machine plate, PIN, serial or
+            engine number from a photo and shows the maker&apos;s published oil, coolant and hydraulic quantities and the service filters;
+            the workshop tools add a <a href="#symptoms" className="text-amber-300 underline">symptom finder in English and Kiswahili</a>,
+            a <a href="#service-log" className="text-amber-300 underline">service-hour log</a>, <a href="#bolt-torque" className="text-amber-300 underline">bolt torque</a>,{' '}
+            <a href="#oil-analysis" className="text-amber-300 underline">oil cleanliness and oil analysis</a>, <a href="#fluids" className="text-amber-300 underline">fluid grades</a> and an{' '}
+            <a href="#undercarriage-wear" className="text-amber-300 underline">undercarriage wear check</a>.
           </p>
         </div>
 
-        <div className="mb-16">
+        <div className="mb-16" id="code-search">
           <PlantOracleSearch brands={brands} totalCodes={stats.codes} totalBrands={stats.brands} />
+        </div>
+
+        <div className="mb-16" id="plate-reader">
+          <MachineIdentifier />
         </div>
 
         <div className="mb-16" id="diagnostic-console">
@@ -109,6 +121,10 @@ export default function PlantEquipmentOraclePage() {
 
         <div className="mb-16" id="engineering-library">
           <PlantEngineeringLibrary />
+        </div>
+
+        <div className="mb-16" id="workshop">
+          <WorkshopTools />
         </div>
 
         {/* ---------- how the diagnostic machine works (server-rendered) ---------- */}

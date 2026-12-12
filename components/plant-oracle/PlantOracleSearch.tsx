@@ -2,6 +2,14 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { loadSavedPack, downloadPack, offlineSearch, offlineDecode, type OfflinePack } from '@/lib/plant-oracle/offline';
+import { CHECKS, type CheckKind } from '@/lib/plant-oracle/engineSearch';
+import { CHECK_TITLES_SW } from '@/lib/plant-oracle/workshop';
+
+/** Kiswahili title for a check, shown above the English one when the page language is Kiswahili. */
+function swTitle(title: string): string | null {
+  const kind = (Object.keys(CHECKS) as CheckKind[]).find((k) => CHECKS[k].title === title);
+  return kind ? CHECK_TITLES_SW[kind] ?? null : null;
+}
 
 /**
  * Client search island for the Plant & Equipment Oracle.
@@ -45,6 +53,14 @@ export default function PlantOracleSearch({
   const [decoded, setDecoded] = useState<{ ok: boolean; reading?: string; note?: string; spn?: { name: string }; fmi?: { plain: string } } | null>(null);
   const [decoding, setDecoding] = useState(false);
   const [decodeExtra, setDecodeExtra] = useState<{ makerNames: { make: string; name: string }[]; proprietary: boolean; engineMatches: { m: string; f: string; c: string; b: string; p: string; x: string }[]; checks: { title: string; steps: string[] } | null } | null>(null);
+  const [lang, setLang] = useState<'en' | 'sw'>('en');
+  useEffect(() => {
+    try { if (localStorage.getItem('eims-plant-oracle-lang') === 'sw') setLang('sw'); } catch { /* storage blocked */ }
+    const on = (e: Event) => setLang((e as CustomEvent<string>).detail === 'sw' ? 'sw' : 'en');
+    window.addEventListener('plant-oracle:lang', on);
+    return () => window.removeEventListener('plant-oracle:lang', on);
+  }, []);
+  const checkTitle = (t: string) => (lang === 'sw' && swTitle(t) ? `${swTitle(t)} (${t})` : t);
   const [q, setQ] = useState('');
   const [brand, setBrand] = useState('');
   const [hits, setHits] = useState<Hit[] | null>(null);
@@ -265,7 +281,7 @@ export default function PlantOracleSearch({
                     )}
                     {h.checks && h.checks.length > 0 ? (
                       <details className="text-sm text-gray-300" open={i === 0}>
-                        <summary className="cursor-pointer text-amber-200">What to check: {h.checkTitle}</summary>
+                        <summary className="cursor-pointer text-amber-200">{lang === 'sw' ? 'Cha kukagua' : 'What to check'}: {h.checkTitle ? checkTitle(h.checkTitle) : ''}</summary>
                         <ol className="list-decimal pl-5 mt-2 space-y-1">{h.checks.map((c) => <li key={c}>{c}</li>)}</ol>
                         <p className="text-xs text-gray-500 mt-2">Our own step-by-step method for this failure type. Values for your engine are in its manual.</p>
                       </details>
@@ -358,7 +374,7 @@ export default function PlantOracleSearch({
             )}
             {decodeExtra?.checks && (
               <details className="mt-4 text-sm text-gray-300" open>
-                <summary className="cursor-pointer text-amber-200">What to check: {decodeExtra.checks.title}</summary>
+                <summary className="cursor-pointer text-amber-200">{lang === 'sw' ? 'Cha kukagua' : 'What to check'}: {checkTitle(decodeExtra.checks.title)}</summary>
                 <ol className="list-decimal pl-5 mt-2 space-y-1">{decodeExtra.checks.steps.map((c) => <li key={c}>{c}</li>)}</ol>
               </details>
             )}

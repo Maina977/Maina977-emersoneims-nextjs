@@ -13,6 +13,7 @@
 import { DRAWINGS, DRAWING_GROUPS, drawingSrc } from '@/lib/plant-oracle/drawings';
 import { allEngineMakes, ENGINE_SOURCES, engineStats, ENGINE_FAMILIES_IN_MACHINE_LISTS } from '@/lib/plant-oracle/engineCodes';
 import { OEM_FAULT_CODES } from '@/lib/plant-oracle/oemFaultCodes';
+import { SPN_TABLE, FMI_TABLE } from '@/lib/plant-oracle/j1939';
 import { CHINESE_MAKES, PLATE_FIRST_STEPS, CHINESE_ENGINE_ROUTES } from '@/lib/plant-oracle/chineseMakes';
 import { WORKED_EXAMPLES, PART_ID_RULES, NO_PUBLIC_LIST_MAKES } from '@/lib/plant-oracle/learning';
 
@@ -220,6 +221,32 @@ export default function PlantEngineeringLibrary() {
               <p className="text-gray-400">{r.example}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* ---------- common codes reference (on this page, not thin separate pages) ---------- */}
+      <section id="common-codes" className="mb-16" aria-labelledby="common-codes-heading">
+        <h2 id="common-codes-heading" className={H2}>Common engine codes: SPN and FMI reference</h2>
+        <p className="mb-4 max-w-3xl text-gray-300">
+          Most engine codes on modern plant follow SAE J1939: the SPN says what is measured, the FMI says what is wrong with it. Read the two
+          tables together (for example SPN 100 FMI 1 = engine oil pressure, genuinely far too low). The decoder at the top of the page does
+          this for any pair; a code shown only by its maker&apos;s own number is in the search.
+        </p>
+        <div className="grid gap-6 lg:grid-cols-2 text-sm">
+          <div className={CARD}>
+            <table className="w-full">
+              <caption className="mb-2 text-left font-semibold text-white">Common SPNs (what is measured)</caption>
+              <thead><tr className="text-left text-xs text-gray-400"><th scope="col">SPN</th><th scope="col">Parameter</th></tr></thead>
+              <tbody>{[...SPN_TABLE].sort((a, b) => a.spn - b.spn).map((r) => <tr key={r.spn} className="border-t border-white/10"><td className="pr-3 font-mono">{r.spn}</td><td>{r.name}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <div className={CARD}>
+            <table className="w-full">
+              <caption className="mb-2 text-left font-semibold text-white">FMI (what is wrong with it)</caption>
+              <thead><tr className="text-left text-xs text-gray-400"><th scope="col">FMI</th><th scope="col">Meaning</th></tr></thead>
+              <tbody>{FMI_TABLE.map((r) => <tr key={r.fmi} className="border-t border-white/10 align-top"><td className="pr-3 font-mono">{r.fmi}</td><td><span className="text-white">{r.meaning}.</span> <span className="text-gray-400">{r.plain}</span></td></tr>)}</tbody>
+            </table>
+          </div>
         </div>
       </section>
     </div>

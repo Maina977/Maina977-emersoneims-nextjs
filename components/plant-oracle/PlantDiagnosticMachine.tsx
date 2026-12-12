@@ -90,6 +90,8 @@ export default function PlantDiagnosticMachine() {
   const [steps, setSteps] = useState<Array<{ nodeId: string; answer: string }>>([]);
   const [nodeId, setNodeId] = useState('');
   const [conclusion, setConclusion] = useState<Conclusion | null>(null);
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => { setCanShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function'); }, []);
 
   useEffect(() => {
     try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (s && typeof s === 'object') { if (s.machine) setMachine(s.machine); if (s.results) setResults(s.results); } } catch { /* storage blocked or damaged: start empty */ }
@@ -120,6 +122,17 @@ export default function PlantDiagnosticMachine() {
   const startTree = (id: string) => { setTreeId(id); setSteps([]); setConclusion(null); setNodeId(TREES.find((t) => t.id === id)?.nodes[0].id ?? ''); };
   const answer = (label: string, next?: string, c?: Conclusion) => { setSteps([...steps, { nodeId, answer: label }]); if (c) { setConclusion(c); setNodeId(''); } else if (next) setNodeId(next); };
   const report = diag ? reportText(session(), diag, new Date().toISOString().slice(0, 16).replace('T', ' ')) : '';
+  useEffect(() => {
+    const TYPE: Record<string, string> = { excavator: 'Excavator', 'wheel-loader': 'Wheel loader', 'backhoe-loader': 'Backhoe loader', dozer: 'Dozer', grader: 'Grader', compactor: 'Roller', 'skid-steer': 'Other', 'dump-truck': 'Other' };
+    const onTree = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (TREES.some((t) => t.id === id)) { setTab('guided'); setTreeId(id); setSteps([]); setConclusion(null); setNodeId(TREES.find((t) => t.id === id)?.nodes[0].id ?? ''); } };
+    const onMachine = (e: Event) => {
+      const d = (e as CustomEvent<{ make?: string; model?: string; serial?: string; hours?: string; type?: string }>).detail ?? {};
+      setMachine((m) => ({ ...m, make: d.make || m.make, model: d.model || m.model, serial: d.serial || m.serial, hours: d.hours || m.hours, type: (d.type && TYPE[d.type]) || m.type }));
+    };
+    window.addEventListener('plant-oracle:tree', onTree);
+    window.addEventListener('plant-oracle:machine', onMachine);
+    return () => { window.removeEventListener('plant-oracle:tree', onTree); window.removeEventListener('plant-oracle:machine', onMachine); };
+  }, []);
   const download = () => { const url = URL.createObjectURL(new Blob([report], { type: 'text/plain' })); const a = document.createElement('a'); a.href = url; a.download = `plant-diagnosis-${(machine.model || machine.type).replace(/[^A-Za-z0-9-]+/g, '-')}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
 
   return (
@@ -221,6 +234,8 @@ export default function PlantDiagnosticMachine() {
               <ul className="space-y-2">{diag.findings.map((f) => <FindingCard key={f.testId} f={f} />)}</ul>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={btn} onClick={download}>Download report (.txt)</button>
+                <a className={btn} href={`https://wa.me/?text=${encodeURIComponent(report.length > 3500 ? `${report.slice(0, 3500)}\n…(download the full report)` : report)}`} target="_blank" rel="noopener">Share on WhatsApp</a>
+                {canShare && <button type="button" className={btn} onClick={() => { void navigator.share({ title: 'Plant diagnosis', text: report }).catch(() => undefined); }}>Share…</button>}
                 <button type="button" className={btn} onClick={() => { void run(); }}>Run again</button>
               </div>
               <details><summary className="cursor-pointer text-sm">Report text</summary><pre className="mt-2 whitespace-pre-wrap break-words text-xs text-slate-300">{report}</pre></details>
