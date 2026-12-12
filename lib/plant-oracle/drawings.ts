@@ -4,7 +4,7 @@
  * SVG's own <title> and <desc>, so the page and the file always say the same thing.
  * Served as <img> files (not inline) to keep the page HTML small.
  */
-export type DrawingGroup = 'engine' | 'hydraulics' | 'mechanical' | 'field' | 'greasing' | 'stages';
+export type DrawingGroup = 'engine' | 'hydraulics' | 'mechanical' | 'field' | 'problems' | 'greasing' | 'stages';
 
 export interface Drawing { file: string; group: DrawingGroup; title: string; alt: string; width: number; height: number }
 
@@ -13,6 +13,7 @@ export const DRAWING_GROUPS: { id: DrawingGroup; title: string; intro: string }[
   { id: 'hydraulics', title: 'Hydraulic hoses, cylinders and valves', intro: 'How a hose is built and sealed, how it must be routed, what is inside a cylinder and how a spool valve directs oil.' },
   { id: 'mechanical', title: 'Gears, final drives and undercarriage', intro: 'The gear types on a machine, how a planetary final drive reduces speed, and the parts of a crawler undercarriage.' },
   { id: 'field', title: 'Troubleshooting, attachments and parts', intro: 'The troubleshooting flow from symptom to verified repair, what each attachment needs from the machine, and how to read an exploded view and parts list to get the right part number.' },
+  { id: 'problems', title: 'Most-asked problems, drawn', intro: 'The jobs technicians ask about most: bleeding fuel after running dry, track sag, swing bearing play, DPF and AdBlue derates, boom drift and loader transmission pressures.' },
   { id: 'greasing', title: 'Greasing points', intro: 'Where the grease goes on excavators, wheel loaders and backhoe loaders. Intervals come from the machine manual.' },
   { id: 'stages', title: 'Repair stages', intro: 'Common field jobs drawn step by step (bucket, track chain, breaker chisel, auger, teeth, filters, hoses), with the safety point that matters at each stage.' },
 ];
@@ -201,6 +202,54 @@ export const DRAWINGS: readonly Drawing[] = [
     "alt": "Six stages: lower and make safe, support the auger level, remove the drive pin, change the teeth and pilot point, inspect the drive shaft and hub, refit and test at low speed.",
     "width": 920,
     "height": 470
+  },
+  {
+    "file": "fuel-bleed-after-running-dry",
+    "group": "problems",
+    "title": "Bleeding air from a common-rail fuel system after running out of fuel",
+    "alt": "Low-pressure side from the tank through the water separator, hand priming pump and main filter bleed screw to the supply pump inlet, where the air is bled; the high-pressure pump, rail and injector pipes are never opened. Numbered steps: refill, drain water, prime until bubble-free fuel, tighten, crank in short bursts with rests.",
+    "width": 920,
+    "height": 540
+  },
+  {
+    "file": "track-sag-and-adjuster",
+    "group": "problems",
+    "title": "Measuring track sag and adjusting crawler track tension",
+    "alt": "Side view of a crawler track raised off the ground showing where sag is measured between the carrier roller or track frame and the track shoe, and a cut-away of the track adjuster with the grease fitting, relief valve, grease cylinder and recoil spring. Too loose throws the track; too tight wears pins, bushings, sprockets and idlers and costs power.",
+    "width": 920,
+    "height": 540
+  },
+  {
+    "file": "swing-bearing-rock-test",
+    "group": "problems",
+    "title": "Swing bearing rock (tilt) test with a dial indicator",
+    "alt": "Excavator with the upper structure on the swing bearing. A dial indicator on a magnetic base is set on the undercarriage with its plunger on the bottom of the upper frame next to the bearing. The reading is taken with the bucket raised and again with the bucket pressing down so the front of the machine lifts slightly; the difference is the bearing play, compared with the limit in the manual. A table separates bearing play from swing motor, brake and gear faults.",
+    "width": 920,
+    "height": 540
+  },
+  {
+    "file": "aftertreatment-dpf-scr",
+    "group": "problems",
+    "title": "Exhaust aftertreatment on Tier 4 and Stage V machines: DOC, DPF, DEF dosing and SCR",
+    "alt": "Exhaust flows from the turbocharger through the diesel oxidation catalyst, the diesel particulate filter with a differential pressure sensor, the DEF dosing injector fed from the DEF tank and pump, and the SCR catalyst with NOx sensors before and after. Causes of derate: DEF level, DEF quality, frozen or crystallised lines, blocked DPF from short idling work, failed sensors.",
+    "width": 920,
+    "height": 540
+  },
+  {
+    "file": "boom-drift-cylinder-or-valve",
+    "group": "problems",
+    "title": "Boom drifts down: is it the cylinder seals or the control valve?",
+    "alt": "Excavator boom held up with a mark on the cylinder rod and a measurement of how far it moves in a set time with the engine off and the oil hot. A cylinder piston-seal leak lets oil pass inside the cylinder; a control valve spool, load-holding check or port relief leak lets oil pass back to the tank. Tests to separate them: the swap-and-compare method, holding valve check, and the safety rules for raised loads.",
+    "width": 920,
+    "height": 540
+  },
+  {
+    "file": "loader-transmission-pressure-test",
+    "group": "problems",
+    "title": "Wheel loader and backhoe powershift transmission: pressure test points",
+    "alt": "Powershift transmission schematic: suction screen in the sump, charge pump, filter, main regulator, torque converter and cooler, and solenoid valves feeding forward, reverse and speed clutches, each with a pressure test port. Readings tell apart a pump or filter problem (all pressures low), a leaking clutch (one pressure low) and an electrical fault (no pressure when selected).",
+    "width": 920,
+    "height": 540
   }
 ];
 

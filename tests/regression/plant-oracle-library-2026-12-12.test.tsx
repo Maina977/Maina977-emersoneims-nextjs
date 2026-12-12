@@ -133,7 +133,7 @@ describe('worked examples (hand-checked)', () => {
 describe('drawings', () => {
   const files = fs.readdirSync(IMG_DIR).filter((f) => f.endsWith('.svg'));
   it('every listed drawing exists and every file is listed', () => {
-    expect(DRAWINGS.length).toBe(23); // 19 + attachments, troubleshooting flow, exploded parts view, auger (owner 2026-12-12)
+    expect(DRAWINGS.length).toBe(29); // 19 + attachments, troubleshooting flow, exploded parts view, auger, + 6 most-asked problems (owner 2026-12-12)
     expect(files.length).toBe(DRAWINGS.length);
     for (const d of DRAWINGS) expect(files).toContain(`${d.file}.svg`);
   });
@@ -205,7 +205,7 @@ describe('library section renders server-side', () => {
   it('has every section and every drawing as a lazy img with alt and size', () => {
     for (const id of ['engineering-drawings', 'engine-makes', 'chinese-makes', 'no-scanner', 'learn', 'parts']) expect(html).toContain(`id="${id}"`);
     const imgs = html.match(/<img [^>]+>/g) ?? [];
-    expect(imgs.length).toBe(23);
+    expect(imgs.length).toBe(29);
     for (const i of imgs) {
       expect(i).toMatch(/loading="lazy"/);
       expect(i).toMatch(/alt="[^"]{20,}"/);
