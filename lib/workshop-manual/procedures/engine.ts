@@ -4,6 +4,7 @@
  * engine's own manual and entered in the measurement sheet; the calculators do the arithmetic.
  */
 import type { Procedure } from '../types';
+import { WD } from '../drawings';
 
 const ALL = ['generator', 'plant', 'marine'] as Procedure['families'];
 const D = (src: string, alt: string) => ({ src: `/images/workshop-manual/${src}.svg`, alt });
@@ -17,6 +18,7 @@ export const ENGINE_PROCEDURES: Procedure[] = [
     when: ['Blue or white smoke that does not clear when warm', 'High oil consumption', 'Blow-by pouring from the breather', 'Low power with a healthy fuel and air system', 'Knocking', 'Metal in the oil filter or oil analysis'],
     tools: ['Compression gauge with the adaptor for the injector bore', 'Cylinder leakage tester and regulated air', 'Blow-by flow meter or a calibrated orifice', 'Oil sample bottle', 'Stethoscope', 'Scan tool for cylinder cut-out and balance tests'],
     safety: ['Stop the engine and isolate the starter before removing injectors.', 'Common-rail engines: wait for rail pressure to fall (the scan tool shows it) before opening any high-pressure pipe.', 'Keep hands and cloths away from the fan and belts during running tests.'],
+    drawings: [WD('diesel-engine-exploded')],
     stages: [
       { name: 'Diagnose first', steps: [
         'Rule out the simple causes first: air filter restriction, wrong oil grade or overfill, a stuck turbo, a leaking injector, a blocked breather. Each of these mimics a worn engine.',
@@ -72,7 +74,7 @@ export const ENGINE_PROCEDURES: Procedure[] = [
       { what: 'Connecting rod side float', how: 'Feeler gauge between rod and crank cheek', limit: 'Maker\'s range' },
     ],
     calcs: ['backlash'],
-    drawings: [D('engine-measuring-points', 'Measuring points: bore gauge positions, journal readings, end float and ring gap')],
+    drawings: [WD('diesel-engine-exploded'), D('engine-measuring-points', 'Measuring points: bore gauge positions, journal readings, end float and ring gap')],
     model3d: 'diesel-engine',
     mistakes: ['Pushing pistons out over a wear ridge and breaking ring lands.', 'Mixing rod caps between rods: the bore is machined as a pair.', 'Not measuring end float and backlash before strip-down, then guessing which parts to renew.', 'Loosening head bolts in any order and warping the head.'],
   },
@@ -243,6 +245,7 @@ export const ENGINE_PROCEDURES: Procedure[] = [
     when: ['Overhaul', 'Gear whine', 'Low oil pressure'],
     tools: ['Dial indicator', 'Feeler gauges', 'Micrometer', 'Straightedge', 'Master oil pressure gauge'],
     safety: ['Never turn a diesel backwards against the timing marks with the pump fitted unless the manual allows it.'],
+    drawings: [WD('diesel-engine-exploded')],
     stages: [
       { name: 'Inspect and measure', steps: [
         'Camshaft: lobe height (heel to tip minus base circle), journal diameters, run-out on V-blocks, and the follower faces.',
@@ -273,6 +276,7 @@ export const ENGINE_PROCEDURES: Procedure[] = [
     when: ['After any overhaul'],
     tools: ['Torque wrench and angle gauge', 'Master oil pressure gauge', 'Infrared thermometer', 'Load bank (generators) or the machine\'s working load', 'Scan tool'],
     safety: ['Be ready to stop the engine at once on the first start: someone on the stop control, fire extinguisher at hand.', 'A runaway diesel can only be stopped by cutting its air: keep a stop plate or approved method ready on overhauled engines.'],
+    drawings: [WD('diesel-engine-exploded')],
     stages: [
       { name: 'Assemble', steps: [
         'Every gallery plug back in with sealant as specified; a missing plug drops oil pressure to nothing.',

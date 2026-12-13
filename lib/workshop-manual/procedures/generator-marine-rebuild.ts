@@ -3,6 +3,7 @@
  * management procedure. Insulation limits and marine wiring rules come from ../standards.
  */
 import type { Procedure } from '../types';
+import { WD } from '../drawings';
 
 const D = (src: string, alt: string) => ({ src: `/images/workshop-manual/${src}.svg`, alt });
 
@@ -33,7 +34,7 @@ export const GENERATOR_MARINE_REBUILD_PROCEDURES: Procedure[] = [
       { what: 'Polarization index IR10 ÷ IR1', how: 'Readings at 1 and 10 minutes', limit: '2.0 minimum for class B, F and H insulation' },
     ],
     calcs: ['insulation'],
-    drawings: [D('alternator-avr', 'Brushless alternator: main stator, rotor, exciter, rotating diodes, AVR; insulation test connections')],
+    drawings: [WD('alternator-exploded'), D('alternator-avr', 'Brushless alternator: main stator, rotor, exciter, rotating diodes, AVR; insulation test connections')],
     model3d: 'alternator',
     mistakes: ['Testing with the AVR connected.', 'Not discharging the winding afterwards: it bites.', 'Judging a warm winding against a cold reading without temperature correction.'],
   },
@@ -73,7 +74,7 @@ export const GENERATOR_MARINE_REBUILD_PROCEDURES: Procedure[] = [
       { what: 'Voltage and frequency on load', how: 'Load bank steps', limit: 'Maker\'s regulation and transient figures' },
     ],
     calcs: ['phase-balance', 'insulation', 'pickup'],
-    drawings: [D('alternator-avr', 'Brushless alternator and AVR circuit')],
+    drawings: [WD('alternator-exploded'), WD('generator-set-arrangement'), D('alternator-avr', 'Brushless alternator and AVR circuit')],
     model3d: 'alternator',
     mistakes: ['Renewing one diode of a set.', 'Flashing the field with reversed polarity.', 'Changing the AVR when the fault was a shorted varistor.'],
   },
@@ -107,7 +108,7 @@ export const GENERATOR_MARINE_REBUILD_PROCEDURES: Procedure[] = [
       { what: 'Coupling face gap difference', how: 'Feelers at four points, repeated with the shaft turned half a turn', limit: 'Maker\'s alignment limit' },
     ],
     calcs: ['coupling'],
-    drawings: [D('marine-dc-shaft', 'Shaft alignment at the coupling, and the boat DC system')],
+    drawings: [WD('marine-inboard-installation'), D('marine-dc-shaft', 'Shaft alignment at the coupling, and the boat DC system')],
     model3d: 'marine-diesel',
     mistakes: ['Aligning on the hard stand.', 'Ignoring coupling face run-out (always check at two shaft positions).'],
   },
@@ -131,7 +132,7 @@ export const GENERATOR_MARINE_REBUILD_PROCEDURES: Procedure[] = [
         'Anodes on the engine, shaft, saildrive or outdrive: renew when about half wasted or at the maker\'s interval; check that each has a clean metal-to-metal contact.',
       ] },
     ],
-    drawings: [{ src: '/images/plant-oracle/cooling-circuit.svg', alt: 'Cooling circuit' }],
+    drawings: [WD('marine-inboard-installation'), { src: '/images/plant-oracle/cooling-circuit.svg', alt: 'Cooling circuit' }],
     model3d: 'marine-diesel',
     mistakes: ['Leaving pieces of a broken impeller in the system.', 'Painting anodes.', 'Running a dry impeller after a refit.'],
   },
@@ -143,6 +144,7 @@ export const GENERATOR_MARINE_REBUILD_PROCEDURES: Procedure[] = [
     when: ['Milky or metallic gear oil', 'Clunking shift', 'Weak tell-tale stream (outboard)', 'Saildrive diaphragm seal due'],
     tools: ['Gear oil pump', 'Pressure and vacuum tester for the gearcase', 'Seal pullers and installers', 'Shim kit and dial indicator', 'Impeller kit'],
     safety: ['Remove the kill cord and disconnect the spark plug leads (petrol) or the start battery before working on the propeller.'],
+    drawings: [WD('outboard-motor-cutaway')],
     stages: [
       { name: 'Diagnose first', steps: [
         'Drain from the bottom plug with the vent plug out; look at the oil: milky = water through a seal; fine metal paste on the magnet is normal wear, chips are not.',
@@ -184,7 +186,7 @@ export const GENERATOR_MARINE_REBUILD_PROCEDURES: Procedure[] = [
       ] },
     ],
     calcs: ['voltage-drop', 'battery'],
-    drawings: [D('marine-dc-shaft', 'Boat DC system: batteries, switch, fuses, bus bars, colour codes')],
+    drawings: [WD('boat-electrical-system'), D('marine-dc-shaft', 'Boat DC system: batteries, switch, fuses, bus bars, colour codes')],
     model3d: 'boat-electrical',
     mistakes: ['Untinned copper: it turns black and fails within a season at sea.', 'Fuse at the load end only: a chafed cable burns from the battery.', 'Measuring cable length one way only.'],
   },

@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 940" width="1400" height="940" font-family="Arial, Helvetica, sans-serif">
+  <title>Four-stroke outboard motor: cutaway of powerhead, midsection and gearcase with the parts named</title>
+  <defs>
+    <linearGradient id="cowl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5c636b"/><stop offset="0.5" stop-color="#adb5bd"/><stop offset="1" stop-color="#3b4249"/></linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.45" stop-color="#c3c9d1"/><stop offset="1" stop-color="#69717c"/></linearGradient>
+    <linearGradient id="mh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#69717c"/><stop offset="0.5" stop-color="#e9ecf0"/><stop offset="1" stop-color="#69717c"/></linearGradient>
+    <linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a4"/><stop offset="1" stop-color="#b7853a"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5d8ff"/><stop offset="1" stop-color="#4dabf7"/></linearGradient>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+  </defs>
+  <rect width="1400" height="940" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Outboard motor (four-stroke): cutaway</text>
+  <text x="40" y="80" font-size="17" fill="#333">Engine on top, drive shaft down through the midsection, gears and propeller in the lower unit. Same layout on every make.</text>
+  <!-- water and transom -->
+  <path d="M40 640 H 1360 V 930 H 40 Z" fill="url(#sea)" opacity="0.45"/>
+  <path d="M380 300 H 470 V 720 H 380 Z" fill="#e9ecef" stroke="#222" stroke-width="2"/>
+  <text x="425" y="700" font-size="13" text-anchor="middle" fill="#222" transform="rotate(-90 425 700)">BOAT TRANSOM</text>
+
+  <!-- cowling (cut open) -->
+  <path d="M520 120 Q 520 100 545 100 H 840 Q 870 100 870 130 V 380 H 520 Z" fill="none" stroke="#343a40" stroke-width="3" stroke-dasharray="12 6"/>
+  <!-- powerhead -->
+  <rect x="560" y="170" width="250" height="190" rx="10" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <g fill="url(#mh)" stroke="#222"><rect x="600" y="200" width="40" height="44" rx="4"/><rect x="600" y="256" width="40" height="44" rx="4"/><rect x="600" y="312" width="40" height="40" rx="4"/></g>
+  <!-- flywheel on top -->
+  <ellipse cx="690" cy="160" rx="90" ry="16" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <!-- ECU, fuel pump / vapour separator, thermostat -->
+  <rect x="820" y="190" width="40" height="60" rx="4" fill="#1d2b36" stroke="#222"/>
+  <rect x="820" y="270" width="40" height="70" rx="8" fill="#f08c00" stroke="#222"/>
+  <circle cx="575" cy="190" r="12" fill="url(#br)" stroke="#222"/>
+  <!-- crankshaft vertical -->
+  <rect x="682" y="170" width="16" height="200" fill="url(#mh)" stroke="#222"/>
+  <!-- tell-tale -->
+  <path d="M520 330 h -30" stroke="#1971c2" stroke-width="4"/>
+  <path d="M488 324 q -12 6 -2 14 q -8 6 -2 14" fill="none" stroke="#1971c2" stroke-width="2"/>
+
+  <!-- midsection -->
+  <path d="M600 380 H 780 L 760 640 H 620 Z" fill="url(#cowl)" stroke="#222" stroke-width="2"/>
+  <!-- drive shaft -->
+  <rect x="682" y="370" width="16" height="400" fill="url(#mh)" stroke="#222"/>
+  <!-- water tube -->
+  <rect x="720" y="380" width="10" height="330" fill="#74c0fc" stroke="#222"/>
+  <!-- exhaust passage -->
+  <path d="M640 390 V 640" stroke="#495057" stroke-width="16" opacity="0.5"/>
+  <!-- swivel bracket, steering, transom bracket, tilt/trim -->
+  <rect x="510" y="390" width="60" height="120" rx="8" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <rect x="470" y="330" width="50" height="210" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <g fill="#495057" stroke="#222"><rect x="470" y="350" width="20" height="10"/><rect x="470" y="400" width="20" height="10"/></g>
+  <path d="M378 360 h -30 v 20 h 30 M378 420 h -30 v 20 h 30" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <rect x="520" y="540" width="44" height="110" rx="10" fill="#1d2b36" stroke="#222"/>
+  <rect x="534" y="460" width="16" height="80" fill="url(#mh)" stroke="#222"/>
+  <!-- tiller / steering arm -->
+  <path d="M560 300 L 420 260" stroke="#343a40" stroke-width="10" stroke-linecap="round" opacity="0"/>
+
+  <!-- lower unit (gearcase) -->
+  <path d="M610 640 H 770 L 790 680 Q 900 700 920 760 Q 900 820 780 830 L 640 830 Q 560 810 560 760 Q 560 700 610 680 Z" fill="url(#cowl)" stroke="#222" stroke-width="2"/>
+  <!-- anti-cavitation plate -->
+  <path d="M560 650 H 900" stroke="#343a40" stroke-width="8" stroke-linecap="round"/>
+  <!-- trim tab / anode -->
+  <rect x="630" y="656" width="40" height="12" fill="#e9ecef" stroke="#222"/>
+  <!-- skeg -->
+  <path d="M690 830 L 700 900 L 740 830 Z" fill="url(#cowl)" stroke="#222" stroke-width="1.6"/>
+  <!-- water pump in gearcase top -->
+  <rect x="664" y="690" width="52" height="30" rx="6" fill="url(#br)" stroke="#222"/>
+  <g stroke="#1c1c1c" stroke-width="2"><line x1="690" y1="705" x2="676" y2="696"/><line x1="690" y1="705" x2="704" y2="696"/><line x1="690" y1="705" x2="676" y2="714"/><line x1="690" y1="705" x2="704" y2="714"/></g>
+  <!-- water intake screen -->
+  <g stroke="#222" stroke-width="2"><line x1="610" y1="745" x2="630" y2="745"/><line x1="610" y1="755" x2="630" y2="755"/><line x1="610" y1="765" x2="630" y2="765"/></g>
+  <!-- pinion and gears -->
+  <path d="M676 760 L 704 760 L 712 780 L 668 780 Z" fill="url(#m)" stroke="#222"/>
+  <path d="M640 770 L 656 770 L 664 810 L 640 810 Z" fill="url(#m)" stroke="#222"/>
+  <path d="M724 770 L 740 770 L 740 810 L 716 810 Z" fill="url(#m)" stroke="#222"/>
+  <rect x="664" y="785" width="52" height="16" fill="url(#br)" stroke="#222"/>
+  <!-- propeller shaft and propeller -->
+  <rect x="640" y="788" width="300" height="12" fill="url(#mh)" stroke="#222"/>
+  <ellipse cx="950" cy="794" rx="16" ry="22" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <path d="M950 772 Q 990 700 975 660 Q 950 700 944 772 Z" fill="url(#m)" stroke="#222" stroke-width="1.4"/>
+  <path d="M950 816 Q 990 890 975 920 Q 950 890 944 816 Z" fill="url(#m)" stroke="#222" stroke-width="1.4"/>
+  <circle cx="972" cy="794" r="6" fill="#495057"/>
+  <!-- exhaust out through prop hub -->
+  <g fill="#adb5bd" opacity="0.8"><circle cx="1000" cy="790" r="6"/><circle cx="1020" cy="782" r="5"/><circle cx="1040" cy="790" r="4"/></g>
+
+  <!-- labels -->
+  <g font-size="15" fill="#111">
+    <g stroke="#111" stroke-width="1" fill="none" marker-start="url(#dot)">
+      <polyline points="860,120 960,120 980,120"/>
+      <polyline points="760,160 960,150 980,150" opacity="0"/>
+      <polyline points="770,155 960,160 980,160"/>
+      <polyline points="620,222 560,140 540,140" opacity="0"/>
+      <polyline points="640,222 980,200" opacity="0"/>
+      <polyline points="800,260 980,240 980,240" opacity="0"/>
+      <polyline points="840,220 980,210 1000,210"/>
+      <polyline points="840,305 980,280 1000,280"/>
+      <polyline points="575,190 330,180 310,180"/>
+      <polyline points="620,330 980,340 1000,340" opacity="0"/>
+      <polyline points="760,300 980,330 1000,330"/>
+      <polyline points="490,331 330,260 310,260"/>
+      <polyline points="690,400 980,420 1000,420"/>
+      <polyline points="725,450 980,470 1000,470"/>
+      <polyline points="640,500 980,520 1000,520" opacity="0"/>
+      <polyline points="650,560 980,560 1000,560"/>
+      <polyline points="540,450 330,440 310,440"/>
+      <polyline points="495,500 330,500 310,500"/>
+      <polyline points="363,430 330,380 310,380" opacity="0"/>
+      <polyline points="360,370 300,330 280,330" opacity="0"/>
+      <polyline points="542,600 330,600 310,600"/>
+      <polyline points="880,650 980,620 1000,620"/>
+      <polyline points="632,662 480,662 480,670 330,670 310,670"/>
+      <polyline points="690,705 980,680 1000,680"/>
+      <polyline points="620,755 330,740 310,740"/>
+      <polyline points="690,770 980,740 1000,740" opacity="0"/>
+      <polyline points="690,770 330,800 310,800"/>
+      <polyline points="728,790 980,770 1000,770" opacity="0"/>
+      <polyline points="690,793 600,880 580,880" opacity="0"/>
+      <polyline points="860,794 980,830 1000,830"/>
+      <polyline points="982,700 1100,730 1120,730"/>
+      <polyline points="1020,782 1100,785 1120,785"/>
+      <polyline points="715,880 800,910 820,910"/>
+    </g>
+    <text x="984" y="125">Top cowling (shown dashed)</text>
+    <text x="984" y="165">Flywheel and starter ring gear</text>
+    <text x="1004" y="215">Engine control unit</text>
+    <text x="1004" y="285">Fuel pump and vapour separator</text>
+    <text x="306" y="185" text-anchor="end">Thermostat</text>
+    <text x="1004" y="335">Powerhead (engine block)</text>
+    <text x="306" y="265" text-anchor="end">Tell-tale (cooling water check)</text>
+    <text x="1004" y="425">Drive shaft</text>
+    <text x="1004" y="475">Water tube to the powerhead</text>
+    <text x="1004" y="565">Midsection (exhaust housing)</text>
+    <text x="306" y="445" text-anchor="end">Swivel bracket and steering tube</text>
+    <text x="306" y="505" text-anchor="end">Transom (clamp) bracket</text>
+    <text x="306" y="605" text-anchor="end">Power trim and tilt unit</text>
+    <text x="1004" y="625">Anti-cavitation plate</text>
+    <text x="306" y="675" text-anchor="end">Trim tab (sacrificial anode)</text>
+    <text x="1004" y="685">Water pump (rubber impeller)</text>
+    <text x="306" y="745" text-anchor="end">Water intake screens</text>
+    <text x="306" y="805" text-anchor="end">Pinion, forward and reverse gears, clutch dog</text>
+    <text x="1004" y="835">Propeller shaft and seals</text>
+    <text x="1124" y="735">Propeller</text>
+    <text x="1124" y="790">Exhaust out through the hub</text>
+    <text x="824" y="915">Skeg</text>
+  </g>
+  <g font-size="13" fill="#222">
+    <text x="40" y="880" font-weight="bold">Service items:</text>
+    <text x="40" y="898">gear oil (milky = water in, renew the prop-shaft seals),</text>
+    <text x="40" y="916">water pump impeller, anodes, prop-shaft splines greased.</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="1040" y="870" width="340" height="60" fill="none" stroke="#222" stroke-width="1.4"/>
+    <line x1="1040" y1="892" x2="1380" y2="892" stroke="#222"/>
+    <text x="1050" y="886" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  MAR-02</text>
+    <text x="1050" y="910">Outboard motor, cutaway. Not to scale.</text>
+    <text x="1050" y="925">No tell-tale stream = stop the engine at once.</text>
+  </g>
+</svg>

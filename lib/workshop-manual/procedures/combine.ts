@@ -5,6 +5,7 @@
  * operator's manual or the decal on the machine, and the technician enters it.
  */
 import type { Procedure } from '../types';
+import { WD } from '../drawings';
 
 export const COMBINE_PROCEDURES: Procedure[] = [
   {
@@ -15,6 +16,7 @@ export const COMBINE_PROCEDURES: Procedure[] = [
     when: ['Grain on the ground behind the machine', 'Cracked or broken grain in the tank', 'Unthreshed heads in the tank or out the back', 'Chaff and straw in the grain sample', 'Returns (tailings) elevator overloading'],
     tools: ['Loss pan or a measured frame for counting grain on the ground', 'Operator\'s manual crop setting table', 'Feeler gauges or the concave gauge for the machine', 'Hand tachometer', 'Torch, wire brush, sieve hand-check'],
     safety: ['Engine off, key out, header lowered on its stops or locked up with the safety lock, before anyone goes near the drum, rotor, sieves or straw chopper: these run on for a long time after the engine stops.', 'Never clear a blockage with the threshing drive engaged. Use the reverser if fitted, then stop the engine.'],
+    drawings: [WD('combine-harvester-section')],
     stages: [
       { name: 'Diagnose first', steps: [
         'Find where the grain is lost before changing anything. Stop in the crop, let the machine empty, then check behind it: grain under the header (header loss), grain in the straw swath (walker or rotor loss), grain in the chaff (sieve loss). Grain lying in front of the header before you cut is pre-harvest shatter, not a machine fault.',
@@ -54,6 +56,7 @@ export const COMBINE_PROCEDURES: Procedure[] = [
     when: ['Uneven cutting or torn stubble', 'Crop bunching or wrapping on the reel or auger', 'Knife breaking sections or guards', 'Header loss', 'Feeder house chain slapping, slipping or blocking'],
     tools: ['Knife section rivet tool or bolts as fitted', 'Straight edge for the guard line', 'Chain tension gauge or ruler', 'Grease gun', 'Torque wrench', 'Lifting gear and stands rated for the header'],
     safety: ['Header lowered on solid blocks or locked with the cylinder safety stop before working under it; never under a header held only by hydraulics.', 'Knife sections are razor-sharp: gloves on, knife removed and carried with a cover.'],
+    drawings: [WD('combine-harvester-section')],
     stages: [
       { name: 'Diagnose first', steps: [
         'Watch the header working: crop should fall back onto the table evenly and feed into the auger without bunching. Reel too fast throws grain; too slow lets crop fall forward; too high misses short crop; too low wraps.',
@@ -100,6 +103,7 @@ export const COMBINE_PROCEDURES: Procedure[] = [
     when: ['Belt squeal or smoke', 'Drum or fan speed drops under load', 'Elevator or auger blocking', 'Hot bearings', 'Before the season'],
     tools: ['Belt tension gauge', 'Straight edge or laser for pulley alignment', 'Infrared thermometer', 'Bearing pullers', 'Chain breaker', 'Grease gun'],
     safety: ['Engine off, key out and all drives stopped before removing any guard; belts and chains on a combine run on after shutdown.'],
+    drawings: [WD('combine-harvester-section')],
     stages: [
       { name: 'Diagnose first', steps: [
         'After a working run, check bearing housings and belt pulleys with the infrared thermometer: one much hotter than the others is failing or over-tensioned.',

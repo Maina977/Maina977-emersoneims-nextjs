@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 0 1720 820" width="1720" height="820" font-family="Arial, Helvetica, sans-serif">
+  <title>Diesel generator set: general arrangement with the main parts named</title>
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.45" stop-color="#c3c9d1"/><stop offset="1" stop-color="#69717c"/></linearGradient>
+    <linearGradient id="eng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb3d9"/><stop offset="1" stop-color="#3d6894"/></linearGradient>
+    <linearGradient id="alt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b4bf"/><stop offset="1" stop-color="#4f5963"/></linearGradient>
+    <linearGradient id="ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#d5dbe2"/><stop offset="1" stop-color="#7d8692"/></linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c636b"/><stop offset="1" stop-color="#25292e"/></linearGradient>
+    <linearGradient id="hot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2410c"/><stop offset="1" stop-color="#7c2d12"/></linearGradient>
+    <pattern id="core" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="#c9ced6"/><path d="M0 0 L6 6 M6 0 L0 6" stroke="#7a828d" stroke-width="0.8"/></pattern>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+  </defs>
+  <rect x="-60" width="1720" height="820" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Diesel generator set: what is where</text>
+  <text x="40" y="80" font-size="17" fill="#333">Side view, canopy shown dashed. Same layout from about 20 kVA to 2000 kVA: radiator, engine, alternator, all on one base frame.</text>
+  <line x1="40" y1="700" x2="1460" y2="700" stroke="#8d7b5a" stroke-width="3"/>
+
+  <!-- canopy (phantom) -->
+  <path d="M170 210 H 1270 V 690 H 170 Z" fill="none" stroke="#2b8a3e" stroke-width="2" stroke-dasharray="14 8"/>
+  <path d="M240 330 h-60 m14 -12 l-14 12 l14 12 M240 420 h-60 m14 -12 l-14 12 l14 12 M240 510 h-60 m14 -12 l-14 12 l14 12" fill="none" stroke="#c92a2a" stroke-width="3"/><path d="M1400 360 h-70 m14 -12 l-14 12 l14 12 M1400 470 h-70 m14 -12 l-14 12 l14 12" fill="none" stroke="#1971c2" stroke-width="3" transform="translate(-60 0)"/>
+
+  <!-- base frame with fuel tank -->
+  <rect x="190" y="600" width="1060" height="90" fill="url(#frame)" stroke="#111" stroke-width="2"/>
+  <rect x="300" y="616" width="760" height="62" rx="6" fill="#868e96" stroke="#111" stroke-width="1.5"/>
+  <rect x="320" y="626" width="60" height="16" fill="#e9ecef" stroke="#111"/>
+  <circle cx="1020" cy="630" r="10" fill="#495057" stroke="#111"/>
+  <!-- AV mounts -->
+  <g fill="#1c1c1c" stroke="#111"><rect x="420" y="582" width="40" height="18" rx="4"/><rect x="700" y="582" width="40" height="18" rx="4"/><rect x="930" y="582" width="40" height="18" rx="4"/><rect x="1140" y="582" width="40" height="18" rx="4"/></g>
+
+  <!-- radiator, fan, guard -->
+  <rect x="260" y="270" width="60" height="312" fill="url(#core)" stroke="#111" stroke-width="2"/>
+  <rect x="250" y="250" width="80" height="22" fill="url(#m)" stroke="#111"/>
+  <rect x="285" y="232" width="26" height="20" rx="4" fill="#495057" stroke="#111"/>
+  <path d="M330 330 L 360 420 L 330 510" fill="none" stroke="#495057" stroke-width="10"/>
+  <ellipse cx="365" cy="425" rx="14" ry="110" fill="url(#m)" stroke="#111" stroke-width="1.5"/>
+  <circle cx="390" cy="425" r="14" fill="#495057" stroke="#111"/>
+  <!-- fan belt -->
+  <path d="M392 412 L 440 380 M392 438 L 440 470" stroke="#1c1c1c" stroke-width="5"/>
+  <circle cx="445" cy="425" r="46" fill="none" stroke="#1c1c1c" stroke-width="5"/>
+  <!-- radiator hoses -->
+  <path d="M320 300 H 470" stroke="#1c1c1c" stroke-width="12" fill="none"/>
+  <path d="M320 560 H 460 V 520" stroke="#1c1c1c" stroke-width="12" fill="none"/>
+
+  <!-- engine -->
+  <path d="M460 360 H 900 V 590 H 460 Z" fill="url(#eng)" stroke="#111" stroke-width="2"/>
+  <path d="M470 290 H 890 V 360 H 470 Z" fill="url(#eng)" stroke="#111" stroke-width="2"/>
+  <rect x="480" y="262" width="400" height="30" rx="6" fill="url(#m)" stroke="#111" stroke-width="1.5"/>
+  <g fill="url(#ch)" stroke="#111"><rect x="510" y="296" width="18" height="40"/><rect x="580" y="296" width="18" height="40"/><rect x="650" y="296" width="18" height="40"/><rect x="720" y="296" width="18" height="40"/><rect x="790" y="296" width="18" height="40"/></g>
+  <!-- sump -->
+  <path d="M500 590 H 880 L 860 600 H 520 Z" fill="#3d6894" stroke="#111"/>
+  <!-- oil filter, fuel filters, dipstick -->
+  <rect x="560" y="470" width="44" height="70" rx="10" fill="#1971c2" stroke="#111"/>
+  <rect x="640" y="460" width="34" height="64" rx="8" fill="#f08c00" stroke="#111"/>
+  <rect x="684" y="460" width="34" height="64" rx="8" fill="#f08c00" stroke="#111"/>
+  <line x1="540" y1="380" x2="540" y2="560" stroke="#f1c40f" stroke-width="4"/>
+  <circle cx="540" cy="376" r="7" fill="#f1c40f" stroke="#111"/>
+  <!-- starter motor -->
+  <rect x="820" y="520" width="70" height="44" rx="10" fill="url(#ch)" stroke="#111"/>
+  <!-- charging alternator -->
+  <circle cx="500" cy="330" r="26" fill="url(#ch)" stroke="#111"/>
+  <!-- exhaust manifold, turbo, flexible, silencer -->
+  <path d="M500 290 V 250 H 860" fill="none" stroke="url(#hot)" stroke-width="14" stroke-linejoin="round"/>
+  <circle cx="880" cy="240" r="34" fill="url(#hot)" stroke="#111" stroke-width="1.5"/>
+  <circle cx="880" cy="240" r="12" fill="#495057"/>
+  <path d="M880 206 V 170" stroke="#868e96" stroke-width="22"/>
+  <g stroke="#111" stroke-width="1"><line x1="869" y1="176" x2="891" y2="176"/><line x1="869" y1="182" x2="891" y2="182"/><line x1="869" y1="188" x2="891" y2="188"/><line x1="869" y1="194" x2="891" y2="194"/><line x1="869" y1="200" x2="891" y2="200"/></g>
+  <rect x="820" y="120" width="300" height="50" rx="25" fill="url(#m)" stroke="#111" stroke-width="2"/>
+  <path d="M1120 145 H 1210 V 110" fill="none" stroke="#868e96" stroke-width="18"/>
+  <path d="M1196 104 l14 -18 l14 18" fill="#495057"/>
+  <!-- air filter and intake -->
+  <rect x="610" y="170" width="140" height="56" rx="20" fill="#495057" stroke="#111" stroke-width="1.5"/>
+  <path d="M750 198 H 846" stroke="#1c1c1c" stroke-width="12"/>
+  <rect x="760" y="186" width="20" height="24" fill="#c92a2a" stroke="#111"/>
+  <!-- flywheel housing + coupling -->
+  <path d="M900 330 L 940 300 V 620 L 900 590 Z" fill="url(#eng)" stroke="#111" stroke-width="2"/>
+
+  <!-- alternator -->
+  <path d="M940 300 H 1210 V 590 H 940 Z" fill="url(#alt)" stroke="#111" stroke-width="2"/>
+  <g stroke="#2f343a" stroke-width="2"><line x1="960" y1="330" x2="960" y2="560"/><line x1="980" y1="330" x2="980" y2="560"/><line x1="1000" y1="330" x2="1000" y2="560"/></g>
+  <rect x="1210" y="380" width="40" height="130" fill="url(#alt)" stroke="#111" stroke-width="2"/>
+  <!-- terminal box -->
+  <rect x="1040" y="250" width="120" height="52" fill="url(#m)" stroke="#111" stroke-width="1.5"/>
+  <!-- AVR inside terminal box (phantom) -->
+  <rect x="1060" y="258" width="44" height="36" fill="none" stroke="#111" stroke-dasharray="4 3"/>
+  <text x="1082" y="281" font-size="11" text-anchor="middle">AVR</text>
+  <!-- control panel -->
+  <rect x="1050" y="140" width="150" height="110" rx="6" fill="url(#m)" stroke="#111" stroke-width="2"/>
+  <rect x="1065" y="152" width="70" height="44" fill="#1c3b2a" stroke="#111"/>
+  <text x="1100" y="179" font-size="13" text-anchor="middle" fill="#8ce99a">50.0 Hz</text>
+  <circle cx="1170" cy="168" r="12" fill="#c92a2a" stroke="#111"/>
+  <g fill="#495057"><rect x="1068" y="206" width="16" height="10"/><rect x="1090" y="206" width="16" height="10"/><rect x="1112" y="206" width="16" height="10"/></g>
+  <rect x="1150" y="200" width="36" height="40" fill="#212529" stroke="#111"/>
+  <rect x="1160" y="210" width="16" height="12" fill="#adb5bd"/>
+  <!-- output cables -->
+  <path d="M1160 290 C 1230 300 1240 620 1290 650" fill="none" stroke="#1c1c1c" stroke-width="10"/>
+  <!-- battery and charger -->
+  <rect x="1060" y="540" width="110" height="50" fill="#212529" stroke="#111"/>
+  <rect x="1072" y="532" width="12" height="8" fill="#c92a2a"/><rect x="1146" y="532" width="12" height="8" fill="#495057"/>
+  <!-- lifting eye -->
+  <path d="M700 210 a 14 14 0 1 1 28 0" fill="none" stroke="#2b8a3e" stroke-width="5"/>
+  <!-- earth -->
+  <path d="M1230 690 v 30 m -16 0 h 32 m -24 8 h 16 m -10 8 h 4" stroke="#111" stroke-width="2.5" fill="none"/>
+
+  <!-- labels -->
+  <g font-size="15" fill="#111">
+    <g stroke="#111" stroke-width="1" fill="none" marker-start="url(#dot)">
+      <polyline points="290,420 140,420 120,420"/>
+      <polyline points="365,330 140,330 120,330"/>
+      <polyline points="296,242 140,240 120,240"/>
+      <polyline points="445,470 140,520 120,520"/>
+      <polyline points="380,300 400,140 420,140"/>
+      <polyline points="700,450 620,110 640,110" opacity="0"/>
+      <polyline points="680,220 560,120 540,120"/>
+      <polyline points="770,198 760,96 780,96"/>
+      <polyline points="880,240 1000,96 1020,96" opacity="0"/>
+      <polyline points="960,140 960,96 980,96"/>
+      <polyline points="1210,104 1300,104 1310,104"/>
+      <polyline points="880,190 1290,200 1310,200" opacity="0"/>
+      <polyline points="880,250 960,262 980,262" opacity="0"/>
+      <polyline points="1200,190 1300,160 1310,160"/>
+      <polyline points="1140,276 1300,250 1310,250"/>
+      <polyline points="1082,276 1300,290 1310,290"/>
+      <polyline points="1100,440 1300,340 1310,340"/>
+      <polyline points="1230,445 1300,390 1310,390"/>
+      <polyline points="920,460 1300,440 1310,440"/>
+      <polyline points="1115,565 1300,490 1310,490"/>
+      <polyline points="855,542 855,760 870,760"/>
+      <polyline points="582,505 582,760 600,760"/>
+      <polyline points="680,492 680,790 700,790"/>
+      <polyline points="540,380 420,600 140,600"/>
+      <polyline points="440,600 140,660 120,660"/>
+      <polyline points="720,650 720,740 740,740"/>
+      <polyline points="1020,630 1100,760 1120,760"/>
+      <polyline points="714,210 640,150 620,150" opacity="0"/>
+      <polyline points="500,330 400,190 380,190"/>
+      <polyline points="1270,660 1330,600 1340,600"/>
+      <polyline points="1236,712 1300,740 1310,740"/>
+    </g>
+    <text x="116" y="425" text-anchor="end">Radiator core</text>
+    <text x="116" y="335" text-anchor="end">Engine fan and guard</text>
+    <text x="116" y="245" text-anchor="end">Radiator cap</text>
+    <text x="116" y="525" text-anchor="end">Fan belt</text>
+    <text x="424" y="145">Coolant hoses</text>
+    <text x="536" y="125" text-anchor="end">Air filter</text>
+    <text x="784" y="101">Restriction indicator</text>
+    <text x="984" y="101">Silencer</text>
+    <text x="1314" y="109">Exhaust outlet (rain cap)</text>
+    <text x="1314" y="165">Control panel (controller, E-stop)</text>
+    <text x="1314" y="255">Terminal box</text>
+    <text x="1314" y="295">AVR (voltage regulator)</text>
+    <text x="1314" y="345">Alternator</text>
+    <text x="1314" y="395">Alternator air inlet (non-drive end)</text>
+    <text x="1314" y="445">Flywheel housing and coupling</text>
+    <text x="1314" y="495">Starting battery and charger</text>
+    <text x="874" y="765">Starter motor</text>
+    <text x="604" y="765">Oil filter</text>
+    <text x="704" y="795">Fuel filters and water separator</text>
+    <text x="136" y="605" text-anchor="end">Dipstick</text>
+    <text x="116" y="665" text-anchor="end">Base frame</text>
+    <text x="744" y="745">Fuel tank in the base frame</text>
+    <text x="1124" y="765">Fuel level sender</text>
+    <text x="376" y="195" text-anchor="end">Charging alternator</text>
+    <text x="1344" y="605">Output cables</text>
+    <text x="1314" y="745">Earth (ground) bar</text>
+  </g>
+  <g font-size="13" fill="#111">
+    <text x="640" y="150" font-weight="bold">Turbocharger, exhaust manifold and flexible joint</text>
+    <line x1="820" y1="155" x2="868" y2="220" stroke="#111"/>
+    <text x="545" y="580" fill="#fff" font-weight="bold">ENGINE</text>
+    <text x="1010" y="440" fill="#fff" font-weight="bold">ALTERNATOR</text>
+    <text x="420" y="660" fill="#fff" font-size="12">AV mounts (rubber) under engine and alternator</text>
+    <text x="440" y="725" fill="#2b8a3e">Canopy (dashed): sound-attenuated enclosure</text>
+    <text x="150" y="560" fill="#c92a2a" font-size="13" font-weight="bold">Hot air out</text><text x="1290" y="420" fill="#1971c2" font-size="13" font-weight="bold">Cool air in</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="40" y="740" width="380" height="64" fill="none" stroke="#222" stroke-width="1.4"/>
+    <line x1="40" y1="762" x2="420" y2="762" stroke="#222"/>
+    <text x="50" y="756" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  GEN-01</text>
+    <text x="50" y="780">Diesel generator set, general arrangement. Not to scale.</text>
+    <text x="50" y="796">Fan blows air out through the radiator; air enters at the alternator end.</text>
+  </g>
+</svg>

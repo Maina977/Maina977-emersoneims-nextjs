@@ -2,6 +2,7 @@
  * Cooling system overhaul, fuel injection and turbocharger procedures.
  */
 import type { Procedure } from '../types';
+import { WD } from '../drawings';
 
 const ALL = ['generator', 'plant', 'marine'] as Procedure['families'];
 const D = (src: string, alt: string) => ({ src: `/images/workshop-manual/${src}.svg`, alt });
@@ -111,7 +112,7 @@ export const COOLING_FUEL_PROCEDURES: Procedure[] = [
       { what: 'Return (leak-off) volume per injector', how: 'Measuring tubes', limit: 'Maker\'s maximum and spread' },
       { what: 'Lift pump pressure and filter restriction', how: 'Gauges before and after the filter', limit: 'Maker\'s figures' },
     ],
-    drawings: [{ src: '/images/plant-oracle/common-rail-fuel.svg', alt: 'Common-rail fuel system: low and high pressure sides' }, { src: '/images/plant-oracle/fuel-bleed-after-running-dry.svg', alt: 'Bleeding the fuel system after running dry' }],
+    drawings: [WD('diesel-fuel-system'), { src: '/images/plant-oracle/common-rail-fuel.svg', alt: 'Common-rail fuel system: low and high pressure sides' }, { src: '/images/plant-oracle/fuel-bleed-after-running-dry.svg', alt: 'Bleeding the fuel system after running dry' }],
     model3d: 'sys-fuel',
     mistakes: ['Two sealing washers under an injector: wrong tip protrusion, smoke and a burnt piston.', 'Forgetting the injector code after a change: rough running and smoke.', 'Dirty work on a common-rail system: one grain of dirt can wreck an injector.'],
   },

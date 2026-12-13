@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 760" width="1400" height="760" font-family="Arial, Helvetica, sans-serif">
+  <title>Variable axial piston pump (swashplate type): section with every part named</title>
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.45" stop-color="#c3c9d1"/><stop offset="1" stop-color="#69717c"/></linearGradient>
+    <linearGradient id="ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#dfe4ea"/><stop offset="0.6" stop-color="#9ba4b0"/><stop offset="1" stop-color="#5d646e"/></linearGradient>
+    <linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a4"/><stop offset="1" stop-color="#b7853a"/></linearGradient>
+    <linearGradient id="oilp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9c9"/><stop offset="1" stop-color="#f08c8c"/></linearGradient>
+    <linearGradient id="oils" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3f9d8"/><stop offset="1" stop-color="#8ce99a"/></linearGradient>
+    <pattern id="h" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect width="7" height="7" fill="#d9dde3"/><line x1="0" y1="0" x2="0" y2="7" stroke="#4a5058" stroke-width="1.1"/></pattern>
+    <pattern id="h2" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-45)"><rect width="7" height="7" fill="#cfd5dc"/><line x1="0" y1="0" x2="0" y2="7" stroke="#4a5058" stroke-width="1.1"/></pattern>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+  </defs>
+  <rect width="1400" height="760" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Axial piston pump (swashplate, variable displacement)</text>
+  <text x="40" y="80" font-size="17" fill="#333">Section through the shaft. The main pump on most excavators and many loaders. The swashplate angle sets the flow: steeper = longer stroke = more oil.</text>
+
+  <!-- centre line -->
+  <line x1="100" y1="400" x2="1180" y2="400" stroke="#777" stroke-dasharray="22 5 4 5"/>
+
+  <!-- ===== housing (cut) ===== -->
+  <path d="M300 220 H 900 V 250 H 330 V 550 H 900 V 580 H 300 Z" fill="url(#h)" stroke="#222" stroke-width="2"/>
+  <!-- end cover / port block (cut) -->
+  <path d="M900 200 H 1000 V 600 H 900 Z" fill="url(#h2)" stroke="#222" stroke-width="2"/>
+  <!-- ports through the end cover -->
+  <path d="M930 200 V 150 H 980 V 200 Z" fill="url(#m)" stroke="#222"/>
+  <rect x="940" y="200" width="30" height="120" fill="url(#oils)" stroke="#222"/>
+  <path d="M930 600 V 650 H 980 V 600 Z" fill="url(#m)" stroke="#222"/>
+  <rect x="940" y="480" width="30" height="120" fill="url(#oilp)" stroke="#222"/>
+  <!-- front flange and shaft seal -->
+  <path d="M250 300 H 300 V 500 H 250 Z" fill="url(#h2)" stroke="#222" stroke-width="2"/>
+  <rect x="254" y="372" width="16" height="12" fill="#e8590c" stroke="#111"/>
+  <rect x="254" y="416" width="16" height="12" fill="#e8590c" stroke="#111"/>
+
+  <!-- ===== drive shaft ===== -->
+  <rect x="100" y="384" width="880" height="32" fill="url(#ch)" stroke="#222" stroke-width="1.6"/>
+  <!-- splines -->
+  <g stroke="#222" stroke-width="1"><line x1="110" y1="384" x2="110" y2="416"/><line x1="120" y1="384" x2="120" y2="416"/><line x1="130" y1="384" x2="130" y2="416"/><line x1="140" y1="384" x2="140" y2="416"/><line x1="150" y1="384" x2="150" y2="416"/><line x1="160" y1="384" x2="160" y2="416"/></g>
+  <!-- front bearing -->
+  <rect x="300" y="350" width="34" height="34" fill="url(#br)" stroke="#222"/><circle cx="317" cy="367" r="8" fill="#868e96" stroke="#222"/>
+  <rect x="300" y="416" width="34" height="34" fill="url(#br)" stroke="#222"/><circle cx="317" cy="433" r="8" fill="#868e96" stroke="#222"/>
+  <!-- rear bearing in end cover -->
+  <rect x="980" y="380" width="20" height="40" fill="url(#br)" stroke="#222"/>
+
+  <!-- ===== swashplate (tilted) on its cradle: face line through (470,300) and (540,496) ===== -->
+  <path d="M404 255 L 454 255 L 557 545 L 507 545 Z" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <path d="M378 255 Q 400 400 482 545 L 507 545 L 404 255 Z" fill="url(#br)" stroke="#222"/>
+  <!-- servo (control) piston acting on the swashplate -->
+  <rect x="350" y="200" width="120" height="38" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <rect x="360" y="208" width="60" height="22" fill="url(#ch)" stroke="#222"/>
+  <line x1="420" y1="219" x2="430" y2="256" stroke="#222" stroke-width="5"/>
+  <!-- swashplate return spring -->
+  <path d="M520 555 l8 10 l8 -10 l8 10 l8 -10 l8 10" fill="none" stroke="#222" stroke-width="2"/>
+
+  <!-- ===== cylinder block (barrel), turns with the shaft ===== -->
+  <rect x="600" y="262" width="230" height="276" rx="4" fill="url(#h)" stroke="#222" stroke-width="2"/>
+  <rect x="600" y="282" width="230" height="44" fill="#fff" stroke="#222"/>
+  <rect x="600" y="474" width="230" height="44" fill="#fff" stroke="#222"/>
+  <!-- top: piston drawn out = suction stroke (large oil volume); bottom: pushed in = delivery stroke -->
+  <rect x="700" y="284" width="128" height="40" fill="url(#oils)"/>
+  <rect x="770" y="476" width="58" height="40" fill="url(#oilp)"/>
+  <!-- spherical bush supports the retainer plate -->
+  <circle cx="545" cy="400" r="20" fill="url(#br)" stroke="#222" stroke-width="1.6"/>
+  <!-- pistons -->
+  <rect x="500" y="286" width="200" height="36" rx="4" fill="url(#ch)" stroke="#222" stroke-width="1.6"/>
+  <rect x="570" y="478" width="200" height="36" rx="4" fill="url(#ch)" stroke="#222" stroke-width="1.6"/>
+  <!-- slipper shoes riding on the swashplate face -->
+  <path d="M470 286 L 470 322 L 492 316 L 492 292 Z" fill="url(#br)" stroke="#222" stroke-width="1.4" transform="rotate(-20 470 304)"/>
+  <circle cx="500" cy="304" r="11" fill="url(#ch)" stroke="#222"/>
+  <path d="M540 478 L 540 514 L 562 508 L 562 484 Z" fill="url(#br)" stroke="#222" stroke-width="1.4" transform="rotate(-20 540 496)"/>
+  <circle cx="570" cy="496" r="11" fill="url(#ch)" stroke="#222"/>
+  <!-- retainer (shoe hold-down) plate, parallel to the swashplate face -->
+  <path d="M478 262 L 490 262 L 588 538 L 576 538 Z" fill="#868e96" stroke="#222" opacity="0.9"/>
+  <!-- ===== valve plate (port plate) ===== -->
+  <rect x="830" y="250" width="22" height="300" fill="url(#br)" stroke="#222" stroke-width="1.6"/>
+  <rect x="832" y="284" width="18" height="40" fill="url(#oils)" stroke="#222"/>
+  <rect x="832" y="476" width="18" height="40" fill="url(#oilp)" stroke="#222"/>
+  <!-- kidney slots connect to ports -->
+  <path d="M852 304 H 900 V 300 H 940" fill="none" stroke="#2b8a3e" stroke-width="10"/>
+  <path d="M852 496 H 900 V 500 H 940" fill="none" stroke="#c92a2a" stroke-width="10"/>
+
+  <!-- case drain -->
+  <rect x="700" y="210" width="34" height="40" fill="url(#m)" stroke="#222"/>
+  <path d="M717 210 V 170" stroke="#1864ab" stroke-width="6" stroke-dasharray="7 4"/>
+
+  <!-- rotation arrow -->
+  <path d="M640 585 A 80 18 0 0 0 800 585" fill="none" stroke="#111" stroke-width="2" marker-end="url(#dot)"/>
+  <text x="720" y="622" font-size="13" text-anchor="middle" fill="#222">block, pistons and shoes turn with the shaft</text>
+
+  <!-- ===== labels ===== -->
+  <g font-size="15" fill="#111">
+    <g stroke="#111" stroke-width="1" fill="none" marker-start="url(#dot)">
+      <polyline points="130,400 130,520 150,520"/>
+      <polyline points="545,420 470,580 180,580"/>
+      <polyline points="262,378 200,300 180,300"/>
+      <polyline points="317,360 250,250 230,250"/>
+      <polyline points="310,560 250,640 230,640"/>
+      <polyline points="400,215 400,130 420,130"/>
+      <polyline points="490,400 430,690 450,690"/>
+      <polyline points="462,500 200,470 180,470"/>
+      <polyline points="540,560 560,720 575,720"/>
+      <polyline points="476,298 470,160 490,160"/>
+      <polyline points="583,520 640,690 655,690"/>
+      <polyline points="545,380 560,240 840,240 840,215 860,215" opacity="0"/>
+      <polyline points="640,292 640,190 655,190"/>
+      <polyline points="700,300 790,190 800,190"/>
+      <polyline points="841,270 880,130 900,130"/>
+      <polyline points="717,170 717,110 737,110"/>
+      <polyline points="955,150 1050,150"/>
+      <polyline points="955,650 1050,650"/>
+      <polyline points="990,400 1060,400"/>
+      <polyline points="950,250 1050,260"/>
+    </g>
+    <text x="154" y="525">Drive shaft (splined to the engine)</text>
+    <text x="176" y="585" text-anchor="end">Spherical bush</text>
+    <text x="176" y="305" text-anchor="end">Shaft seal</text>
+    <text x="226" y="255" text-anchor="end">Front bearing</text>
+    <text x="226" y="645" text-anchor="end">Pump housing (case)</text>
+    <text x="424" y="135">Servo piston: tilts the swashplate</text>
+    <text x="454" y="695">Swashplate</text>
+    <text x="176" y="475" text-anchor="end">Swashplate cradle bearing</text>
+    <text x="579" y="725">Swashplate return spring</text>
+    <text x="494" y="165">Slipper shoe on its ball joint</text>
+    <text x="659" y="695">Retainer plate (holds the shoes down)</text>
+    
+    <text x="659" y="195">Piston</text>
+    <text x="804" y="195">Cylinder block (barrel)</text>
+    <text x="904" y="135">Valve (port) plate</text>
+    <text x="741" y="115">Case drain to tank</text>
+    <text x="1054" y="155">Suction port (from tank)</text>
+    <text x="1054" y="655">Pressure port (to the control valve)</text>
+    <text x="1064" y="405">Rear bearing</text>
+    <text x="1054" y="265">End cover (port block)</text>
+  </g>
+  <!-- notes -->
+  <g font-size="13" fill="#222">
+    <text x="1054" y="460" font-weight="bold">What wears and what it does</text>
+    <text x="1054" y="480">Shoes, retainer, swashplate face: scoring</text>
+    <text x="1054" y="497">  = low flow, high case drain, metal in filter.</text>
+    <text x="1054" y="517">Valve plate and block face: scoring = loss</text>
+    <text x="1054" y="534">  of flow at pressure, heat.</text>
+    <text x="1054" y="554">Piston to bore clearance: wear = high</text>
+    <text x="1054" y="571">  case drain flow. Measure it before stripping.</text>
+  </g>
+  <g font-size="13" fill="#222">
+    <rect x="40" y="680" width="14" height="10" fill="url(#oils)" stroke="#111"/><text x="60" y="689">Suction (low pressure)</text>
+    <rect x="40" y="700" width="14" height="10" fill="url(#oilp)" stroke="#111"/><text x="60" y="709">Delivery (high pressure)</text>
+    <rect x="40" y="720" width="14" height="10" fill="url(#h)" stroke="#111"/><text x="60" y="729">Cut metal</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="1040" y="680" width="330" height="62" fill="none" stroke="#222" stroke-width="1.4"/>
+    <line x1="1040" y1="702" x2="1370" y2="702" stroke="#222"/>
+    <text x="1050" y="697" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  HYD-02</text>
+    <text x="1050" y="720">Axial piston pump, section. Not to scale.</text>
+    <text x="1050" y="736">Use the pump calculator for flow and efficiency.</text>
+  </g>
+</svg>

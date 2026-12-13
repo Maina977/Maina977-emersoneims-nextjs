@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 0 1580 820" width="1580" height="820" font-family="Arial, Helvetica, sans-serif">
+  <title>Crawler excavator: general arrangement with the main assemblies named</title>
+  <defs>
+    <linearGradient id="yel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38a"/><stop offset="0.5" stop-color="#f5c330"/><stop offset="1" stop-color="#b98a0b"/></linearGradient>
+    <linearGradient id="yelh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="0.6" stop-color="#f2bd22"/><stop offset="1" stop-color="#a87b07"/></linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa1aa"/><stop offset="0.5" stop-color="#5f666f"/><stop offset="1" stop-color="#2f343a"/></linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f7782"/><stop offset="0.5" stop-color="#f1f3f5"/><stop offset="1" stop-color="#6f7782"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d0ebff"/><stop offset="1" stop-color="#74a9cf"/></linearGradient>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+    <pattern id="shoe" patternUnits="userSpaceOnUse" width="22" height="22"><rect width="22" height="22" fill="#3b4148"/><rect x="1" y="2" width="19" height="18" fill="#59606a"/></pattern>
+  </defs>
+  <rect x="-70" width="1580" height="820" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Crawler excavator: what is where</text>
+  <text x="40" y="80" font-size="17" fill="#333">Side view. Dashed outlines are assemblies inside the upper structure. The layout is the same on every make of 13 to 50 t machine.</text>
+  <line x1="-40" y1="690" x2="1480" y2="690" stroke="#8d7b5a" stroke-width="3"/>
+  <path d="M-40 690 h1520 v8 h-1520z" fill="#e9dfc9"/>
+
+  <!-- ============ UNDERCARRIAGE ============ -->
+  <!-- track chain with shoes -->
+  <rect x="270" y="580" width="590" height="110" rx="55" fill="url(#shoe)" stroke="#1f2328" stroke-width="2"/>
+  <!-- track frame -->
+  <rect x="320" y="598" width="490" height="62" rx="10" fill="url(#yel)" stroke="#222" stroke-width="2"/>
+  <!-- sprocket (rear) with final drive -->
+  <circle cx="330" cy="635" r="48" fill="url(#steel)" stroke="#111" stroke-width="2"/>
+  <g fill="#2f343a"><circle cx="330" cy="587" r="7"/><circle cx="364" cy="601" r="7"/><circle cx="378" cy="635" r="7"/><circle cx="364" cy="669" r="7"/><circle cx="296" cy="601" r="7"/><circle cx="282" cy="635" r="7"/><circle cx="296" cy="669" r="7"/></g>
+  <circle cx="330" cy="635" r="30" fill="url(#yel)" stroke="#222" stroke-width="2"/>
+  <circle cx="330" cy="635" r="10" fill="#495057"/>
+  <!-- front idler -->
+  <circle cx="805" cy="635" r="44" fill="url(#steel)" stroke="#111" stroke-width="2"/>
+  <circle cx="805" cy="635" r="20" fill="#868e96" stroke="#222"/>
+  <!-- track adjuster (recoil spring + grease cylinder) -->
+  <rect x="660" y="624" width="110" height="22" fill="url(#chrome)" stroke="#222"/>
+  <path d="M672 625 l6 20 l6 -20 l6 20 l6 -20 l6 20 l6 -20 l6 20 l6 -20 l6 20" fill="none" stroke="#222" stroke-width="2"/>
+  <circle cx="752" cy="619" r="5" fill="#c92a2a" stroke="#222"/>
+  <!-- bottom rollers -->
+  <g fill="url(#steel)" stroke="#111" stroke-width="1.5"><circle cx="420" cy="672" r="15"/><circle cx="485" cy="672" r="15"/><circle cx="550" cy="672" r="15"/><circle cx="615" cy="672" r="15"/><circle cx="700" cy="672" r="15"/></g>
+  <!-- top (carrier) rollers -->
+  <g fill="url(#steel)" stroke="#111" stroke-width="1.5"><circle cx="480" cy="594" r="11"/><circle cx="660" cy="594" r="11"/></g>
+
+  <!-- ============ SWING ============ -->
+  <rect x="440" y="566" width="260" height="20" fill="url(#steel)" stroke="#111" stroke-width="2"/>
+  <g stroke="#111" stroke-width="1"><line x1="460" y1="566" x2="460" y2="586"/><line x1="490" y1="566" x2="490" y2="586"/><line x1="520" y1="566" x2="520" y2="586"/><line x1="550" y1="566" x2="550" y2="586"/><line x1="580" y1="566" x2="580" y2="586"/><line x1="610" y1="566" x2="610" y2="586"/><line x1="640" y1="566" x2="640" y2="586"/><line x1="670" y1="566" x2="670" y2="586"/></g>
+  <!-- centre swivel joint -->
+  <rect x="560" y="560" width="28" height="44" fill="url(#chrome)" stroke="#222" stroke-dasharray="4 3"/>
+
+  <!-- ============ UPPER STRUCTURE ============ -->
+  <!-- counterweight -->
+  <path d="M250 430 Q 236 490 252 560 H 360 V 430 Z" fill="url(#yelh)" stroke="#222" stroke-width="2"/>
+  <!-- house / revolving frame -->
+  <path d="M352 420 H 760 V 566 H 352 Z" fill="url(#yel)" stroke="#222" stroke-width="2"/>
+  <!-- engine hood -->
+  <path d="M360 420 V 396 Q 362 388 372 388 H 600 V 420 Z" fill="url(#yelh)" stroke="#222" stroke-width="2"/>
+  <!-- exhaust -->
+  <rect x="452" y="350" width="14" height="40" fill="#495057" stroke="#222"/>
+  <!-- grille -->
+  <g stroke="#7a5b00" stroke-width="2"><line x1="270" y1="450" x2="345" y2="450"/><line x1="268" y1="465" x2="345" y2="465"/><line x1="267" y1="480" x2="345" y2="480"/></g>
+  <!-- cab -->
+  <path d="M600 300 H 740 Q 756 302 760 318 V 566 H 600 Z" fill="url(#yelh)" stroke="#222" stroke-width="2"/>
+  <path d="M612 312 H 736 Q 746 314 748 326 V 430 H 612 Z" fill="url(#glass)" stroke="#222" stroke-width="1.5"/>
+  <line x1="680" y1="312" x2="680" y2="430" stroke="#222" stroke-width="3"/>
+  <!-- operator -->
+  <circle cx="650" cy="370" r="13" fill="#495057"/><path d="M638 386 h26 v34 h-26z" fill="#495057"/>
+  <!-- handrail -->
+  <path d="M400 388 V 370 H 560 V 388" fill="none" stroke="#222" stroke-width="3"/>
+
+  <!-- internal assemblies (phantom) -->
+  <g fill="none" stroke="#1c1c1c" stroke-width="1.6" stroke-dasharray="7 4">
+    <rect x="270" y="440" width="34" height="100"/>              <!-- radiator / oil cooler -->
+    <rect x="370" y="430" width="150" height="90"/>              <!-- engine -->
+    <rect x="525" y="440" width="44" height="50"/>               <!-- main pump -->
+    <rect x="525" y="500" width="64" height="56"/>               <!-- control valve -->
+    <rect x="370" y="528" width="80" height="34"/>               <!-- hydraulic tank -->
+    <rect x="455" y="528" width="66" height="34"/>               <!-- fuel tank -->
+    <rect x="600" y="520" width="36" height="40"/>               <!-- swing motor -->
+    <rect x="360" y="420" width="0" height="0"/>
+  </g>
+  <g font-size="12" fill="#1c1c1c" text-anchor="middle">
+    <text x="445" y="478">ENGINE</text><text x="547" y="469">PUMP</text><text x="557" y="532">VALVE</text>
+    <text x="410" y="549">HYD TANK</text><text x="488" y="549">FUEL</text><text x="618" y="545">SWING</text>
+  </g>
+
+  <!-- ============ FRONT ATTACHMENT ============ -->
+  <!-- boom -->
+  <path d="M735 500 L 760 470 L 960 220 Q 975 205 995 212 L 1130 290 L 1110 325 L 985 262 L 790 520 Z" fill="url(#yelh)" stroke="#222" stroke-width="2"/>
+  <circle cx="752" cy="500" r="11" fill="#495057" stroke="#222"/>
+  <!-- boom cylinder (pair, one shown) -->
+  <line x1="770" y1="545" x2="860" y2="410" stroke="url(#steel)" stroke-width="26" stroke-linecap="round"/>
+  <line x1="850" y1="425" x2="905" y2="342" stroke="url(#chrome)" stroke-width="12"/>
+  <circle cx="770" cy="545" r="9" fill="#495057" stroke="#222"/><circle cx="905" cy="342" r="9" fill="#495057" stroke="#222"/>
+  <!-- arm (stick) -->
+  <path d="M1080 232 L 1110 222 L 1150 300 L 1205 560 L 1180 575 L 1120 330 Z" fill="url(#yel)" stroke="#222" stroke-width="2"/>
+  <circle cx="1120" cy="308" r="11" fill="#495057" stroke="#222"/>
+  <!-- arm cylinder (on top of boom) -->
+  <line x1="955" y1="236" x2="1030" y2="226" stroke="url(#steel)" stroke-width="22" stroke-linecap="round"/>
+  <line x1="1020" y1="227" x2="1090" y2="226" stroke="url(#chrome)" stroke-width="10"/>
+  <circle cx="955" cy="236" r="8" fill="#495057" stroke="#222"/><circle cx="1092" cy="226" r="8" fill="#495057" stroke="#222"/>
+  <!-- bucket cylinder (along arm) -->
+  <line x1="1120" y1="250" x2="1160" y2="390" stroke="url(#steel)" stroke-width="20" stroke-linecap="round"/>
+  <line x1="1156" y1="378" x2="1186" y2="484" stroke="url(#chrome)" stroke-width="10"/>
+  <circle cx="1120" cy="250" r="7" fill="#495057" stroke="#222"/>
+  <!-- links: idler (side) link and bucket (H) link -->
+  <line x1="1186" y1="486" x2="1214" y2="528" stroke="#5f666f" stroke-width="10" stroke-linecap="round"/>
+  <line x1="1186" y1="486" x2="1240" y2="540" stroke="#3b4148" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="1186" cy="486" r="7" fill="#495057" stroke="#222"/>
+  <!-- bucket -->
+  <path d="M1192 560 L 1248 542 Q 1300 600 1262 660 L 1180 690 L 1150 676 Q 1190 640 1192 560 Z" fill="url(#steel)" stroke="#111" stroke-width="2"/>
+  <circle cx="1194" cy="566" r="8" fill="#868e96" stroke="#222"/>
+  <circle cx="1244" cy="545" r="7" fill="#868e96" stroke="#222"/>
+  <!-- teeth -->
+  <path d="M1180 690 l-30 6 l22 -16 z M1160 682 l-30 4 l24 -15 z" fill="#adb5bd" stroke="#111"/>
+  <!-- hoses along boom -->
+  <path d="M790 505 L 975 250 L 1100 312" fill="none" stroke="#1c1c1c" stroke-width="3"/>
+
+  <!-- ============ LABELS ============ -->
+  <g font-size="15" fill="#111">
+    <g stroke="#111" stroke-width="1" fill="none" marker-start="url(#dot)">
+      <polyline points="900,300 900,150 870,150"/>
+      <polyline points="1060,227 1060,150 1090,150"/>
+      <polyline points="1150,400 1260,330 1280,330"/>
+      <polyline points="1170,450 1290,420 1300,420"/>
+      <polyline points="1225,532 1300,500 1310,500"/>
+      <polyline points="1230,610 1300,610 1310,610"/>
+      <polyline points="1150,690 1100,738 1080,738"/>
+      <polyline points="830,460 830,250 800,250"/>
+      <polyline points="752,500 820,560 860,560"/>
+      <polyline points="680,330 680,200 640,200"/>
+      <polyline points="459,350 459,200 480,200"/>
+      <polyline points="445,470 200,250 180,250"/>
+      <polyline points="547,460 520,140 540,140"/>
+      <polyline points="557,520 600,175 620,175"/>
+      <polyline points="287,490 150,330 130,330"/>
+      <polyline points="255,520 140,400 120,400"/>
+      <polyline points="410,545 160,460 140,460"/>
+      <polyline points="488,545 160,520 140,520"/>
+      <polyline points="618,540 900,580 920,580"/>
+      <polyline points="574,580 900,620 920,620"/>
+      <polyline points="500,576 500,610" stroke-dasharray="1 0"/>
+      <polyline points="330,660 220,760 240,760"/>
+      <polyline points="805,615 1000,660 1020,660"/>
+      <polyline points="715,635 900,700 920,700"/>
+      <polyline points="550,672 550,760 570,760"/>
+      <polyline points="660,594 900,540 920,540"/>
+      <polyline points="380,690 380,790 400,790"/>
+      <polyline points="420,630 160,640 140,640"/>
+    </g>
+    <text x="866" y="155" text-anchor="end">Boom</text>
+    <text x="1094" y="155">Arm cylinder</text>
+    <text x="1284" y="335">Arm (stick)</text>
+    <text x="1304" y="425">Bucket cylinder</text>
+    <text x="1314" y="497">Idler link and</text><text x="1314" y="514">bucket (H) link</text>
+    <text x="1314" y="615">Bucket</text>
+    <text x="1076" y="743" text-anchor="end">Teeth and adapters (ground engaging tools)</text>
+    <text x="796" y="255" text-anchor="end">Boom cylinders (pair)</text>
+    <text x="864" y="565">Boom foot pin</text>
+    <text x="636" y="205" text-anchor="end">Cab (ROPS)</text>
+    <text x="484" y="205">Exhaust</text>
+    <text x="176" y="255" text-anchor="end">Engine</text>
+    <text x="544" y="145">Main hydraulic pump</text>
+    <text x="624" y="180">Main control valve</text>
+    <text x="126" y="335" text-anchor="end">Radiator and oil cooler</text>
+    <text x="116" y="405" text-anchor="end">Counterweight</text>
+    <text x="136" y="465" text-anchor="end">Hydraulic tank</text>
+    <text x="136" y="525" text-anchor="end">Fuel tank</text>
+    <text x="924" y="585">Swing motor and reduction gear</text>
+    <text x="924" y="625">Centre swivel joint</text>
+    <text x="244" y="765">Sprocket, travel motor and final drive</text>
+    <text x="1024" y="665">Front idler</text>
+    <text x="924" y="705">Track adjuster (grease ram, spring)</text>
+    <text x="574" y="765">Bottom (track) rollers</text>
+    <text x="924" y="545">Top (carrier) rollers</text>
+    <text x="404" y="795">Track chain (links, pins, bushes) and shoes</text>
+    <text x="136" y="645" text-anchor="end">Track frame</text>
+  </g>
+  <text x="500" y="604" font-size="12" fill="#fff" text-anchor="middle">SWING BEARING</text>
+  <g font-size="12" fill="#222">
+    <rect x="1150" y="745" width="330" height="64" fill="none" stroke="#222" stroke-width="1.4"/>
+    <line x1="1150" y1="767" x2="1480" y2="767" stroke="#222"/>
+    <text x="1160" y="761" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  EXC-01</text>
+    <text x="1160" y="785">Crawler excavator, general arrangement.</text>
+    <text x="1160" y="802">Not to scale. Click a part name in the 3D model for its job.</text>
+  </g>
+</svg>

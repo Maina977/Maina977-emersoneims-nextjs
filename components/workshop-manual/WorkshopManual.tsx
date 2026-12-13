@@ -16,6 +16,7 @@ import Calculators from './Calculators';
 import RebuildPlanner from './RebuildPlanner';
 import MeasureSheet from './MeasureSheet';
 import JobRecords from './JobRecords';
+import DrawingsGallery from './DrawingsGallery';
 import { printPart } from './printPart';
 
 const TITLE: Record<Family, string> = {
@@ -24,7 +25,7 @@ const TITLE: Record<Family, string> = {
   marine: 'boats, marine engines and drives',
 };
 
-const PRINT_CSS = `@media print{body.wm-printing *{visibility:hidden!important}body.wm-printing .wm-print-target,body.wm-printing .wm-print-target *{visibility:visible!important;color:#000!important;background:#fff!important}body.wm-printing .wm-print-target{position:absolute;left:0;top:0;width:100%;padding:12px}body.wm-printing .wm-print-target img{max-width:100%;filter:invert(1) hue-rotate(180deg)}}`;
+const PRINT_CSS = `@media print{body.wm-printing *{visibility:hidden!important}body.wm-printing .wm-print-target,body.wm-printing .wm-print-target *{visibility:visible!important;color:#000!important;background:#fff!important}body.wm-printing .wm-print-target{position:absolute;left:0;top:0;width:100%;padding:12px}body.wm-printing .wm-print-target img{max-width:100%;filter:none}}`;
 
 function ProcedureView({ p, models }: { p: Procedure; models: readonly string[] }) {
   const has3d = p.model3d && models.includes(p.model3d);
@@ -54,7 +55,7 @@ function ProcedureView({ p, models }: { p: Procedure; models: readonly string[] 
           <div className="grid gap-3 md:grid-cols-2">
             {p.drawings.map((d) => (
               <figure key={d.src} className="rounded border border-white/10 bg-white p-2">
-                <img src={d.src} alt={d.alt} loading="lazy" className="w-full h-auto" />
+                <a href={d.src} target="_blank" rel="noopener" title="Open full size"><img src={d.src} alt={d.alt} loading="lazy" className="w-full h-auto" /></a>
                 <figcaption className="mt-1 text-xs text-slate-700">{d.alt}</figcaption>
               </figure>
             ))}
@@ -139,6 +140,12 @@ export default function WorkshopManual({ family, models = [] }: WorkshopManualPr
       <div className="space-y-3">
         {shown.map((p) => <ProcedureView key={p.id} p={p} models={models} />)}
         {shown.length === 0 && <p className="text-gray-400">No procedure matches. Try another word.</p>}
+      </div>
+
+      <div id="workshop-drawings">
+        <h3 className="text-xl font-bold text-white mb-1">Labelled workshop drawings</h3>
+        <p className="mb-3 max-w-4xl text-sm text-gray-400">Sections, exploded views with numbered parts lists, and general arrangements with every part named. Tap a drawing to open it full size, zoom in or print it. The same drawings appear inside the procedures they belong to.</p>
+        <DrawingsGallery family={family} />
       </div>
 
       <div>

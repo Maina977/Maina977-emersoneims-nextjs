@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 860" width="1560" height="860" font-family="Arial, Helvetica, sans-serif">
+  <title>Agricultural tractor: side view with the drivetrain shown and the main parts named</title>
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8787"/><stop offset="0.5" stop-color="#e03131"/><stop offset="1" stop-color="#a51111"/></linearGradient>
+    <linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#495057"/><stop offset="0.5" stop-color="#ced4da"/><stop offset="1" stop-color="#343a40"/></linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset="0.5" stop-color="#adb5bd"/><stop offset="1" stop-color="#495057"/></linearGradient>
+    <radialGradient id="tyre" cx="0.45" cy="0.45" r="0.6"><stop offset="0" stop-color="#495057"/><stop offset="1" stop-color="#111"/></radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7f5ff"/><stop offset="1" stop-color="#a5d8ff"/></linearGradient>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+  </defs>
+  <rect width="1560" height="860" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Agricultural tractor: general arrangement</text>
+  <text x="40" y="80" font-size="17" fill="#333">Engine, clutch, gearbox and rear axle are bolted end to end and form the frame. Drivetrain shown dashed through the body.</text>
+  <line x1="60" y1="760" x2="1500" y2="760" stroke="#222" stroke-width="3"/>
+
+  <!-- rear wheel (big) behind -->
+  <circle cx="1040" cy="580" r="180" fill="url(#tyre)" stroke="#111" stroke-width="2"/>
+  <g stroke="#343a40" stroke-width="10" opacity="0.6"><path d="M1040 400 l 30 30 M1167 453 l -5 42 M1220 580 l -30 30 M1167 707 l -42 -5 M1040 760 l -30 -30 M913 707 l 5 -42 M860 580 l 30 -30 M913 453 l 42 5"/></g>
+  <circle cx="1040" cy="580" r="110" fill="#ffd43b" stroke="#222" stroke-width="2"/>
+  <circle cx="1040" cy="580" r="40" fill="url(#m)" stroke="#222"/>
+  <!-- front wheel -->
+  <circle cx="380" cy="660" r="100" fill="url(#tyre)" stroke="#111" stroke-width="2"/>
+  <circle cx="380" cy="660" r="56" fill="#ffd43b" stroke="#222" stroke-width="2"/>
+  <circle cx="380" cy="660" r="20" fill="url(#m)" stroke="#222"/>
+
+  <!-- front weights, bonnet -->
+  <rect x="150" y="440" width="70" height="140" rx="6" fill="#343a40" stroke="#222"/>
+  <path d="M220 430 H 700 V 600 H 220 Z" fill="url(#body)" stroke="#222" stroke-width="2"/>
+  <path d="M220 430 Q 230 400 260 400 H 700 V 430 Z" fill="url(#body)" stroke="#222" stroke-width="2"/>
+  <g stroke="#7a1010" stroke-width="3"><line x1="236" y1="450" x2="236" y2="580"/><line x1="250" y1="450" x2="250" y2="580"/><line x1="264" y1="450" x2="264" y2="580"/></g>
+  <!-- exhaust stack -->
+  <rect x="610" y="260" width="20" height="140" fill="url(#st)" stroke="#222"/>
+  <!-- cab -->
+  <path d="M700 600 V 220 Q 700 200 720 200 H 960 Q 990 200 990 230 V 600 Z" fill="url(#glass)" stroke="#222" stroke-width="3"/>
+  <rect x="690" y="190" width="320" height="20" rx="8" fill="url(#body)" stroke="#222"/>
+  <line x1="845" y1="210" x2="845" y2="600" stroke="#222" stroke-width="3"/>
+  <!-- seat, wheel -->
+  <path d="M880 520 V 430 Q 880 420 892 422 L 910 430 V 500 H 960 V 520 Z" fill="#212529"/>
+  <line x1="760" y1="520" x2="790" y2="440" stroke="#343a40" stroke-width="6"/>
+  <ellipse cx="792" cy="436" rx="32" ry="8" fill="none" stroke="#212529" stroke-width="5" transform="rotate(-25 792 436)"/>
+  <!-- fuel tank under cab step -->
+  <rect x="700" y="600" width="110" height="70" rx="10" fill="url(#m)" stroke="#222"/>
+
+  <!-- drivetrain dashed overlay -->
+  <g fill="none" stroke-dasharray="7 4" stroke-width="2">
+    <rect x="290" y="450" width="250" height="130" stroke="#212529" fill="#f8f9fa" fill-opacity="0.55"/>
+    <rect x="540" y="480" width="60" height="90" stroke="#212529" fill="#f8f9fa" fill-opacity="0.55"/>
+    <rect x="600" y="500" width="300" height="80" stroke="#212529" fill="#f8f9fa" fill-opacity="0.55"/>
+    <rect x="900" y="500" width="160" height="120" stroke="#212529" fill="#f8f9fa" fill-opacity="0.55"/>
+  </g>
+  <g font-size="13" fill="#212529" text-anchor="middle">
+    <text x="415" y="520">ENGINE</text><text x="570" y="530">CLUTCH</text><text x="750" y="545">GEARBOX</text><text x="980" y="560">REAR AXLE</text>
+  </g>
+  <!-- front axle drive shaft (4WD) -->
+  <line x1="380" y1="660" x2="700" y2="600" stroke="#1864ab" stroke-width="5" stroke-dasharray="10 5"/>
+  <!-- radiator -->
+  <rect x="226" y="450" width="50" height="130" fill="none" stroke="#1864ab" stroke-width="2" stroke-dasharray="5 3"/>
+
+  <!-- three-point linkage and PTO -->
+  <g stroke="#343a40" stroke-width="10" stroke-linecap="round">
+    <line x1="1110" y1="650" x2="1300" y2="690"/>
+    <line x1="1080" y1="470" x2="1290" y2="540"/>
+  </g>
+  <line x1="1150" y1="520" x2="1230" y2="660" stroke="#868e96" stroke-width="7" stroke-linecap="round"/>
+  <rect x="1060" y="440" width="70" height="40" rx="6" fill="url(#m)" stroke="#222"/>
+  <rect x="1060" y="596" width="60" height="12" fill="#f59f00" stroke="#222"/>
+  <circle cx="1300" cy="690" r="9" fill="#ffd43b" stroke="#222"/><circle cx="1290" cy="540" r="9" fill="#ffd43b" stroke="#222"/>
+  <!-- hitch drawbar -->
+  <rect x="1040" y="700" width="110" height="14" fill="url(#st)" stroke="#222"/>
+
+  <!-- labels -->
+  <g font-size="15" fill="#111">
+    <g stroke="#111" stroke-width="1" fill="none" marker-start="url(#dot)">
+      <polyline points="185,470 130,380 110,380" opacity="0"/>
+      <polyline points="185,470 120,360 100,360"/>
+      <polyline points="251,500 200,300 180,300"/>
+      <polyline points="620,300 585,215 570,215"/>
+      <polyline points="400,500 360,240 340,240"/>
+      <polyline points="570,500 520,200 500,200" opacity="0"/>
+      <polyline points="570,500 540,280 520,280" opacity="0"/>
+      <polyline points="380,660 230,800 210,800"/>
+      <polyline points="520,630 560,800 580,800"/>
+      <polyline points="570,520 470,130 450,130" opacity="0"/>
+      <polyline points="755,640 780,810 800,810"/>
+      <polyline points="845,250 1280,130 1300,130"/>
+      <polyline points="900,450 1280,190 1300,190" opacity="0"/>
+      <polyline points="792,436 1280,190 1300,190"/>
+      <polyline points="750,560 1280,250 1300,250" opacity="0"/>
+      <polyline points="1095,460 1300,310 1320,310"/>
+      <polyline points="1190,520 1300,370 1320,370" opacity="0"/>
+      <polyline points="1185,500 1320,430 1340,430"/>
+      <polyline points="1190,590 1360,500 1380,500" opacity="0"/>
+      <polyline points="1290,540 1360,560 1380,560" opacity="0"/>
+      <polyline points="1200,672 1380,600 1400,600"/>
+      <polyline points="1190,590 1380,530 1400,530"/>
+      <polyline points="1090,602 1300,800 1320,800"/>
+      <polyline points="1140,707 1180,830 1200,830"/>
+      <polyline points="1040,580 960,820 940,820" opacity="0"/>
+      <polyline points="1000,660 1000,845 980,845"/>
+      <polyline points="1040,420 1240,250 1300,250"/>
+    </g>
+    <text x="96" y="365" text-anchor="end">Front weights</text>
+    <text x="176" y="305" text-anchor="end">Radiator</text>
+    <text x="566" y="220" text-anchor="end">Exhaust stack</text>
+    <text x="336" y="245" text-anchor="end">Engine (stressed member)</text>
+    <text x="206" y="805" text-anchor="end">Front axle (4WD, steering)</text>
+    <text x="584" y="805">Front-drive shaft</text>
+    <text x="804" y="815">Fuel tank</text>
+    <text x="1304" y="135">Cab with protective frame (ROPS)</text>
+    <text x="1304" y="195">Steering wheel and controls</text>
+    <text x="1304" y="255">Rear wheel with ballast</text>
+    <text x="1324" y="315">Hitch lift cylinder</text>
+    <text x="1344" y="435">Top link</text>
+    <text x="1404" y="535">Lift rod</text>
+    <text x="1404" y="605">Lower link</text>
+    <text x="1324" y="805">Power take-off (PTO) shaft</text>
+    <text x="1204" y="835">Drawbar</text>
+    <text x="976" y="850" text-anchor="end">Rear axle: final drive, diff lock, brakes</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <text x="40" y="620" font-weight="bold">Check before hitching:</text>
+    <text x="40" y="638">PTO guard on,</text><text x="40" y="654">lower links level,</text><text x="40" y="670">check chains set.</text>
+    <rect x="1140" y="770" width="0" height="0"/>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="40" y="112" width="400" height="60" fill="none" stroke="#222" stroke-width="1.4"/>
+    <line x1="40" y1="134" x2="440" y2="134" stroke="#222"/>
+    <text x="50" y="128" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  PLT-TRC-01</text>
+    <text x="50" y="152">Tractor, side view, drivetrain dashed. Not to scale.</text>
+    <text x="50" y="167">Never work under a raised implement without a stand.</text>
+  </g>
+</svg>

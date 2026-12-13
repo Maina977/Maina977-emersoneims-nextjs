@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-190 0 1690 820" width="1690" height="820" font-family="Arial, Helvetica, sans-serif">
+  <title>Marine inboard diesel with shaft drive: installation with raw-water, exhaust and fuel systems</title>
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.45" stop-color="#c3c9d1"/><stop offset="1" stop-color="#69717c"/></linearGradient>
+    <linearGradient id="eng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef8a8a"/><stop offset="1" stop-color="#9c2424"/></linearGradient>
+    <linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a4"/><stop offset="1" stop-color="#b7853a"/></linearGradient>
+    <linearGradient id="ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#d5dbe2"/><stop offset="1" stop-color="#7d8692"/></linearGradient>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde3ea"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5d8ff"/><stop offset="1" stop-color="#4dabf7"/></linearGradient>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+    <marker id="aw" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1971c2"/></marker>
+  </defs>
+  <rect x="-190" width="1690" height="820" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Marine inboard diesel, shaft drive: the installation</text>
+  <text x="40" y="80" font-size="17" fill="#333">Section through the stern of the boat. Blue = raw (sea) water path, from the seacock through the engine and out with the exhaust.</text>
+
+  <!-- sea -->
+  <path d="M40 560 H 1460 V 800 H 40 Z" fill="url(#sea)" opacity="0.55"/>
+  <path d="M40 560 q 30 -8 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0" fill="none" stroke="#1971c2" stroke-width="2"/>
+  <!-- hull -->
+  <path d="M60 300 L 1260 300 L 1300 420 L 1260 470 L 1100 600 Q 700 690 240 640 L 60 610 Z" fill="url(#hull)" stroke="#222" stroke-width="3"/>
+  <path d="M70 310 L 1250 310" stroke="#999"/>
+  <!-- transom -->
+  <path d="M1260 300 L 1300 420 L 1260 470" fill="none" stroke="#222" stroke-width="5"/>
+  <!-- engine beds -->
+  <path d="M300 560 H 740 V 585 H 300 Z" fill="#b5a07a" stroke="#222"/>
+
+  <!-- engine -->
+  <path d="M320 380 H 640 V 530 H 320 Z" fill="url(#eng)" stroke="#222" stroke-width="2"/>
+  <rect x="330" y="350" width="300" height="32" rx="6" fill="url(#m)" stroke="#222"/>
+  <!-- flexible mounts -->
+  <g fill="#1c1c1c" stroke="#222"><rect x="330" y="530" width="36" height="30" rx="5"/><rect x="590" y="530" width="36" height="30" rx="5"/><rect x="690" y="530" width="30" height="30" rx="5"/></g>
+  <!-- heat exchanger -->
+  <rect x="360" y="300" width="230" height="44" rx="22" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <g stroke="#495057"><line x1="380" y1="312" x2="570" y2="312"/><line x1="380" y1="322" x2="570" y2="322"/><line x1="380" y1="332" x2="570" y2="332"/></g>
+  <!-- raw water pump -->
+  <circle cx="300" cy="470" r="30" fill="url(#br)" stroke="#222" stroke-width="1.6"/>
+  <g stroke="#1c1c1c" stroke-width="3"><line x1="300" y1="470" x2="300" y2="446"/><line x1="300" y1="470" x2="322" y2="480"/><line x1="300" y1="470" x2="278" y2="480"/><line x1="300" y1="470" x2="316" y2="452"/><line x1="300" y1="470" x2="284" y2="452"/></g>
+  <!-- gearbox -->
+  <path d="M640 400 H 730 V 530 H 640 Z" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <rect x="655" y="370" width="40" height="30" fill="#495057" stroke="#222"/>
+  <!-- shaft coupling -->
+  <rect x="730" y="448" width="26" height="54" fill="url(#ch)" stroke="#222"/>
+  <!-- shaft -->
+  <path d="M756 470 L 1150 552 L 1146 568 L 752 486 Z" fill="url(#ch)" stroke="#222" stroke-width="1.4"/>
+  <!-- stern gland / shaft seal -->
+  <path d="M840 480 L 880 488 L 876 518 L 836 510 Z" fill="url(#br)" stroke="#222" stroke-width="1.4"/>
+  <!-- stern tube through hull -->
+  <path d="M880 492 L 960 509 L 956 535 L 876 518 Z" fill="#adb5bd" stroke="#222"/>
+  <!-- P-bracket with cutless bearing -->
+  <path d="M1060 540 L 1080 580 L 1060 610 L 1040 570 Z" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <path d="M1080 586 L 1050 640 L 1065 642 L 1092 595 Z" fill="url(#m)" stroke="#222" stroke-width="1.6" transform="translate(-2 -60)"/>
+  <path d="M1030 520 L 1050 470" stroke="#222" stroke-width="10" opacity="0"/>
+  <rect x="1046" y="540" width="34" height="18" fill="#1c1c1c" transform="rotate(12 1063 549)"/>
+  <!-- propeller -->
+  <ellipse cx="1170" cy="560" rx="14" ry="22" fill="url(#br)" stroke="#222" stroke-width="1.6"/>
+  <path d="M1170 540 Q 1200 480 1180 450 Q 1160 480 1166 540 Z" fill="url(#br)" stroke="#222" stroke-width="1.4"/>
+  <path d="M1170 580 Q 1200 640 1180 672 Q 1160 640 1166 580 Z" fill="url(#br)" stroke="#222" stroke-width="1.4"/>
+  <path d="M1184 560 l 14 -4 v 8 z" fill="#495057"/>
+  <!-- sacrificial anode -->
+  <rect x="1100" y="574" width="26" height="12" rx="4" fill="#e9ecef" stroke="#222" transform="rotate(12 1113 580)"/>
+  <!-- rudder -->
+  <path d="M1230 470 L 1240 470 L 1250 690 L 1205 690 L 1200 520 Z" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <line x1="1236" y1="330" x2="1236" y2="480" stroke="#495057" stroke-width="8"/>
+
+  <!-- seacock and raw water strainer -->
+  <rect x="190" y="612" width="34" height="30" fill="url(#br)" stroke="#222"/>
+  <rect x="180" y="604" width="54" height="10" fill="#c92a2a" stroke="#222"/>
+  <rect x="180" y="500" width="54" height="70" rx="8" fill="#e7f5ff" stroke="#222" stroke-width="1.6"/>
+  <g stroke="#495057"><line x1="190" y1="515" x2="224" y2="515"/><line x1="190" y1="530" x2="224" y2="530"/><line x1="190" y1="545" x2="224" y2="545"/><line x1="190" y1="560" x2="224" y2="560"/></g>
+  <!-- raw water path -->
+  <g fill="none" stroke="#1971c2" stroke-width="7" stroke-linejoin="round">
+    <path d="M207 604 V 570"/>
+    <path d="M207 500 V 470 H 270"/>
+    <path d="M300 440 V 322 H 360"/>
+    <path d="M590 322 H 620 V 260 H 760"/>
+  </g>
+  <g fill="none" stroke="#1971c2" stroke-width="2"><line x1="207" y1="600" x2="207" y2="585" marker-end="url(#aw)"/><line x1="300" y1="420" x2="300" y2="380" marker-end="url(#aw)"/><line x1="680" y1="260" x2="720" y2="260" marker-end="url(#aw)"/></g>
+  <!-- exhaust elbow (mixing) -->
+  <path d="M600 350 V 240 H 760" fill="none" stroke="#7c2d12" stroke-width="18" stroke-linejoin="round"/>
+  <!-- water lock -->
+  <rect x="790" y="300" width="110" height="140" rx="16" fill="#e9ecef" stroke="#222" stroke-width="1.6"/>
+  <rect x="796" y="390" width="98" height="44" fill="url(#sea)" opacity="0.8"/>
+  <path d="M760 250 H 820 V 300" fill="none" stroke="#343a40" stroke-width="16" stroke-linejoin="round"/>
+  <!-- gooseneck and exhaust outlet -->
+  <path d="M870 300 V 200 H 1000 V 250 H 1250" fill="none" stroke="#343a40" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M1250 250 H 1280" stroke="#343a40" stroke-width="16"/>
+  <!-- fuel tank, filter -->
+  <rect x="960" y="330" width="200" height="110" rx="8" fill="#ffe8cc" stroke="#222" stroke-width="1.6"/>
+  <rect x="966" y="380" width="188" height="54" fill="#ffc078"/>
+  <rect x="200" y="380" width="44" height="70" rx="10" fill="#f08c00" stroke="#222"/>
+  <path d="M960 420 H 930 V 640 H 230 V 450" fill="none" stroke="#e8590c" stroke-width="4" stroke-dasharray="10 6"/>
+  <!-- battery and bilge pump -->
+  <rect x="640" y="592" width="66" height="34" fill="#212529" stroke="#222"/><rect x="650" y="586" width="10" height="6" fill="#c92a2a"/><rect x="686" y="586" width="10" height="6" fill="#495057"/>
+  <rect x="520" y="600" width="40" height="30" rx="6" fill="#495057" stroke="#222"/>
+
+  <!-- labels -->
+  <g font-size="15" fill="#111">
+    <g stroke="#111" stroke-width="1" fill="none" marker-start="url(#dot)">
+      <polyline points="207,627 120,700 100,700"/>
+      <polyline points="207,535 120,430 100,430"/>
+      <polyline points="300,470 140,360 120,360"/>
+      <polyline points="470,300 470,170 490,170"/>
+      <polyline points="420,450 420,110 440,110" opacity="0"/>
+      <polyline points="348,545 270,740 250,740"/>
+      <polyline points="685,465 685,130 705,130"/>
+      <polyline points="743,475 720,620 740,740 760,740" opacity="0"/>
+      <polyline points="743,475 760,620 780,620" opacity="0"/>
+      <polyline points="858,500 830,700 850,700"/>
+      <polyline points="1063,549 1000,760 1020,760"/>
+      <polyline points="1180,460 1300,170 1320,170" opacity="0"/>
+      <polyline points="1190,470 1320,360 1340,360"/>
+      <polyline points="1113,580 1150,720 1170,720"/>
+      <polyline points="1225,600 1330,560 1340,560"/>
+      <polyline points="680,240 680,160 700,160" opacity="0"/>
+      <polyline points="845,370 900,130 920,130" opacity="0"/>
+      <polyline points="845,410 860,150 880,150"/>
+      <polyline points="1000,200 1000,120 1020,120"/>
+      <polyline points="1270,250 1340,250 1350,250"/>
+      <polyline points="1060,360 1340,300 1350,300"/>
+      <polyline points="222,415 120,520 100,520"/>
+      <polyline points="795,490 795,660 810,660" opacity="0"/>
+      <polyline points="540,615 540,700 560,700"/>
+      <polyline points="756,475 756,740 770,740"/>
+      <polyline points="920,515 950,620 970,620" opacity="0"/>
+      <polyline points="600,240 560,140 540,140" opacity="0"/>
+      <polyline points="610,260 560,200 540,200"/>
+      <polyline points="480,450 480,740 500,740" opacity="0"/>
+      <polyline points="673,626 660,672 640,672"/>
+    </g>
+    <text x="96" y="705" text-anchor="end">Seacock (through-hull valve)</text>
+    <text x="96" y="435" text-anchor="end">Raw-water strainer</text>
+    <text x="116" y="365" text-anchor="end">Raw-water pump (rubber impeller)</text>
+    <text x="494" y="175">Heat exchanger (sea water cools the engine coolant)</text>
+    <text x="246" y="745" text-anchor="end">Flexible engine mounts</text>
+    <text x="709" y="135">Gearbox (ahead / neutral / astern)</text>
+    <text x="854" y="705">Stern gland (shaft seal)</text>
+    <text x="1024" y="765">P-bracket with cutless bearing</text>
+    <text x="1344" y="365">Propeller</text>
+    <text x="1174" y="725">Sacrificial anode (zinc)</text>
+    <text x="1344" y="565">Rudder</text>
+    <text x="884" y="155">Water lock (muffler)</text>
+    <text x="1024" y="125">Gooseneck (stops sea water running back)</text>
+    <text x="1354" y="255">Exhaust outlet</text>
+    <text x="1354" y="305">Fuel tank</text>
+    <text x="96" y="525" text-anchor="end">Fuel filter / water separator</text>
+    <text x="564" y="705">Bilge pump</text>
+    <text x="774" y="745">Shaft coupling and propeller shaft</text>
+    <text x="536" y="205" text-anchor="end">Water-injected exhaust elbow</text>
+    <text x="636" y="677" text-anchor="end">Engine starting battery</text>
+  </g>
+  <text x="440" y="465" font-size="18" font-weight="bold" fill="#fff">ENGINE</text>
+  <text x="1280" y="330" font-size="13" fill="#222">transom</text>
+  <g font-size="13" fill="#222">
+    <text x="40" y="790" font-weight="bold">Check every start:</text>
+    <text x="180" y="790">water spitting out of the exhaust outlet. No water = closed seacock, blocked strainer or a failed impeller. Stop the engine before the impeller and exhaust hoses burn.</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="1150" y="20" width="330" height="62" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <line x1="1150" y1="42" x2="1480" y2="42" stroke="#222"/>
+    <text x="1160" y="36" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  MAR-01</text>
+    <text x="1160" y="60">Inboard diesel, shaft drive. Not to scale.</text>
+    <text x="1160" y="76">Align the shaft coupling after the boat is afloat.</text>
+  </g>
+</svg>

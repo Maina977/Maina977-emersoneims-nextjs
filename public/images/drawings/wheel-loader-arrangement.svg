@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160 0 1800 800" width="1800" height="800" font-family="Arial, Helvetica, sans-serif">
+  <title>Wheel loader: general arrangement with the main assemblies named</title>
+  <defs>
+    <linearGradient id="yel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38a"/><stop offset="0.5" stop-color="#f5c330"/><stop offset="1" stop-color="#b98a0b"/></linearGradient>
+    <linearGradient id="yelh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="0.6" stop-color="#f2bd22"/><stop offset="1" stop-color="#a87b07"/></linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa1aa"/><stop offset="0.5" stop-color="#5f666f"/><stop offset="1" stop-color="#2f343a"/></linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f7782"/><stop offset="0.5" stop-color="#f1f3f5"/><stop offset="1" stop-color="#6f7782"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d0ebff"/><stop offset="1" stop-color="#74a9cf"/></linearGradient>
+    <radialGradient id="tyre"><stop offset="0.55" stop-color="#495057"/><stop offset="0.8" stop-color="#25292e"/><stop offset="1" stop-color="#111"/></radialGradient>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+  </defs>
+  <rect x="-160" width="1800" height="800" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Wheel loader: what is where</text>
+  <text x="40" y="80" font-size="17" fill="#333">Side view, articulated frame. Dashed outlines are assemblies inside the frames. Same layout on every make from about 5 t to 30 t.</text>
+  <line x1="-120" y1="690" x2="1500" y2="690" stroke="#8d7b5a" stroke-width="3"/>
+
+  <!-- rear frame + engine compartment -->
+  <path d="M140 420 H 620 V 600 H 150 Q 120 560 130 470 Z" fill="url(#yel)" stroke="#222" stroke-width="2"/>
+  <path d="M150 340 H 520 V 420 H 140 Z" fill="url(#yelh)" stroke="#222" stroke-width="2"/>
+  <!-- counterweight + rear grille -->
+  <path d="M100 450 Q 90 520 110 600 H 160 V 450 Z" fill="url(#steel)" stroke="#222" stroke-width="2"/>
+  <g stroke="#7a5b00" stroke-width="2"><line x1="160" y1="360" x2="160" y2="410"/><line x1="175" y1="360" x2="175" y2="410"/><line x1="190" y1="360" x2="190" y2="410"/><line x1="205" y1="360" x2="205" y2="410"/></g>
+  <rect x="300" y="300" width="14" height="44" fill="#495057" stroke="#222"/>
+  <!-- cab -->
+  <path d="M520 220 H 690 Q 706 222 710 240 V 600 H 520 Z" fill="url(#yelh)" stroke="#222" stroke-width="2"/>
+  <path d="M534 234 H 690 Q 698 236 698 248 V 400 H 534 Z" fill="url(#glass)" stroke="#222" stroke-width="1.5"/>
+  <circle cx="590" cy="300" r="14" fill="#495057"/><path d="M576 316 h28 v40 h-28z" fill="#495057"/>
+  <!-- articulation joint -->
+  <rect x="700" y="470" width="50" height="90" fill="url(#steel)" stroke="#222" stroke-width="2"/>
+  <circle cx="725" cy="490" r="9" fill="#868e96" stroke="#222"/><circle cx="725" cy="540" r="9" fill="#868e96" stroke="#222"/>
+  <!-- steering cylinder -->
+  <line x1="640" y1="560" x2="780" y2="540" stroke="url(#chrome)" stroke-width="12" stroke-linecap="round"/>
+  <!-- front frame -->
+  <path d="M750 440 H 1010 V 600 H 750 Z" fill="url(#yel)" stroke="#222" stroke-width="2"/>
+  <!-- loader tower on the front frame: carries the lift-arm and tilt-cylinder pins -->
+  <path d="M758 440 L 782 286 L 818 286 L 852 440 Z" fill="url(#yelh)" stroke="#222" stroke-width="2"/>
+  <!-- lift arm (boom) -->
+  <path d="M770 360 L 800 330 L 1180 470 L 1160 520 Z" fill="url(#yelh)" stroke="#222" stroke-width="2"/>
+  <circle cx="790" cy="350" r="11" fill="#495057" stroke="#222"/>
+  <circle cx="1168" cy="500" r="11" fill="#495057" stroke="#222"/>
+  <!-- lift cylinder -->
+  <line x1="820" y1="560" x2="920" y2="450" stroke="url(#steel)" stroke-width="24" stroke-linecap="round"/>
+  <line x1="910" y1="460" x2="960" y2="404" stroke="url(#chrome)" stroke-width="12"/>
+  <circle cx="820" cy="560" r="9" fill="#495057" stroke="#222"/>
+  <!-- tilt cylinder + Z-bar linkage -->
+  <line x1="800" y1="300" x2="900" y2="290" stroke="url(#steel)" stroke-width="22" stroke-linecap="round"/>
+  <line x1="890" y1="291" x2="960" y2="286" stroke="url(#chrome)" stroke-width="11"/>
+  <path d="M960 286 L 1000 272 L 1002 432 L 1015 470" fill="none" stroke="url(#steel)" stroke-width="16" stroke-linejoin="round"/>
+  <circle cx="1002" cy="432" r="10" fill="#495057" stroke="#222"/>
+  <line x1="1015" y1="470" x2="1160" y2="445" stroke="url(#steel)" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="800" cy="300" r="9" fill="#495057" stroke="#222"/>
+  <!-- bucket -->
+  <path d="M1150 420 L 1240 400 Q 1300 520 1270 640 L 1150 650 L 1120 640 Q 1170 560 1150 420 Z" fill="url(#steel)" stroke="#111" stroke-width="2"/>
+  <path d="M1150 650 l -60 6 l 60 -20 z" fill="#adb5bd" stroke="#111"/>
+  <!-- wheels -->
+  <circle cx="330" cy="610" r="80" fill="url(#tyre)" stroke="#111" stroke-width="2"/><circle cx="330" cy="610" r="38" fill="url(#yel)" stroke="#222" stroke-width="2"/><circle cx="330" cy="610" r="12" fill="#495057"/>
+  <circle cx="900" cy="610" r="80" fill="url(#tyre)" stroke="#111" stroke-width="2"/><circle cx="900" cy="610" r="38" fill="url(#yel)" stroke="#222" stroke-width="2"/><circle cx="900" cy="610" r="12" fill="#495057"/>
+  <!-- internals (phantom) -->
+  <g fill="none" stroke="#1c1c1c" stroke-width="1.6" stroke-dasharray="7 4">
+    <rect x="170" y="350" width="40" height="60"/>
+    <rect x="230" y="370" width="200" height="90"/>
+    <rect x="440" y="470" width="70" height="60"/>
+    <rect x="440" y="540" width="70" height="40"/>
+    <rect x="290" y="580" width="80" height="0"/>
+    <rect x="610" y="430" width="80" height="34"/>
+    <rect x="240" y="470" width="80" height="40"/>
+    <rect x="780" y="450" width="70" height="40"/>
+  </g>
+  <line x1="510" y1="560" x2="860" y2="600" stroke="#1c1c1c" stroke-width="3" stroke-dasharray="7 4"/>
+  <line x1="440" y1="560" x2="360" y2="600" stroke="#1c1c1c" stroke-width="3" stroke-dasharray="7 4"/>
+  <g font-size="12" fill="#1c1c1c" text-anchor="middle">
+    <text x="330" y="420">ENGINE</text><text x="475" y="497">CONV.</text><text x="475" y="565">TRANS.</text>
+    <text x="650" y="452">VALVE</text><text x="280" y="494">HYD TANK</text><text x="815" y="474">FUEL</text>
+  </g>
+
+  <!-- labels -->
+  <g font-size="15" fill="#111">
+    <g stroke="#111" stroke-width="1" fill="none" marker-start="url(#dot)">
+      <polyline points="190,380 60,300 40,300"/>
+      <polyline points="120,520 40,520 20,520"/>
+      <polyline points="307,300 307,200 330,200"/>
+      <polyline points="330,410 330,250 300,250" opacity="0"/>
+      <polyline points="380,400 420,150 440,150"/>
+      <polyline points="475,495 440,740 420,740"/>
+      <polyline points="475,560 520,740 540,740"/>
+      <polyline points="650,447 650,150 670,150" opacity="0"/>
+      <polyline points="660,447 760,170 780,170"/>
+      <polyline points="280,490 60,440 40,440"/>
+      <polyline points="815,470 780,740 800,740" opacity="0"/>
+      <polyline points="830,470 1010,740 1030,740"/>
+      <polyline points="610,300 610,160 600,160" opacity="0"/>
+      <polyline points="620,230 620,120 640,120"/>
+      <polyline points="725,515 680,760 660,760" opacity="0"/>
+      <polyline points="725,490 760,760 780,760"/>
+      <polyline points="700,555 640,780 620,780" opacity="0"/>
+      <polyline points="710,553 660,700 640,700"/>
+      <polyline points="1000,350 1090,250 1110,250"/>
+      <polyline points="870,500 1150,320 1170,320" opacity="0"/>
+      <polyline points="1080,465 1230,340 1300,340"/>
+      <polyline points="880,295 880,200 900,200"/>
+      <polyline points="1090,456 1320,390 1340,390"/>
+      <polyline points="1080,500 1320,440 1340,440" opacity="0"/>
+      <polyline points="890,470 1000,520 1320,520 1340,520"/>
+      <polyline points="1260,580 1340,580"/>
+      <polyline points="1100,652 1150,782 1170,782"/>
+      <polyline points="330,610 200,740 180,740"/>
+      <polyline points="900,610 900,760 920,760" opacity="0"/>
+      <polyline points="940,640 1300,640 1340,640"/>
+      <polyline points="400,580 300,760 280,760" opacity="0"/>
+      <polyline points="700,580 720,620 740,620" opacity="0"/>
+      <polyline points="410,590 120,640 100,640"/>
+      <polyline points="680,577 600,600" opacity="0"/>
+    </g>
+    <text x="36" y="305" text-anchor="end">Radiator and oil coolers</text>
+    <text x="16" y="525" text-anchor="end">Counterweight</text>
+    <text x="334" y="205">Exhaust</text>
+    <text x="444" y="155">Engine (rear-mounted)</text>
+    <text x="416" y="745" text-anchor="end">Torque converter</text>
+    <text x="544" y="745">Powershift transmission</text>
+    <text x="784" y="175">Main control valve</text>
+    <text x="36" y="445" text-anchor="end">Hydraulic tank</text>
+    <text x="1034" y="745">Fuel tank</text>
+    <text x="644" y="125">Cab (ROPS/FOPS)</text>
+    <text x="784" y="765">Articulation (centre) pins</text>
+    <text x="636" y="705" text-anchor="end">Steering cylinders</text>
+    <text x="1114" y="255">Bell crank (Z-bar linkage)</text>
+    <text x="1304" y="345">Lift arms (boom)</text>
+    <text x="904" y="205">Tilt (bucket) cylinder</text>
+    <text x="1344" y="395">Tilt link</text>
+    <text x="1344" y="525">Lift cylinders</text>
+    <text x="1344" y="585">Bucket</text>
+    <text x="1174" y="787">Cutting edge / teeth</text>
+    <text x="176" y="745" text-anchor="end">Rear axle (oscillating)</text>
+    <text x="1344" y="645">Front axle with planetary hubs</text>
+    <text x="96" y="645" text-anchor="end">Drive shafts</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="-130" y="20" width="0" height="0"/>
+    <rect x="1160" y="700" width="340" height="64" fill="none" stroke="#222" stroke-width="1.4"/>
+    <line x1="1160" y1="722" x2="1500" y2="722" stroke="#222"/>
+    <text x="1170" y="716" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  LDR-01</text>
+    <text x="1170" y="740">Wheel loader, general arrangement. Not to scale.</text>
+    <text x="1170" y="756">Lock the articulation before working between the frames.</text>
+  </g>
+</svg>

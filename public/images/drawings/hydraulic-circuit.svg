@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 840" width="1300" height="840" font-family="Arial, Helvetica, sans-serif">
+  <title>Basic hydraulic circuit: tank, pump, relief valve, control valve, cylinder, return filter and cooler</title>
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.45" stop-color="#c3c9d1"/><stop offset="1" stop-color="#69717c"/></linearGradient>
+    <linearGradient id="mh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#69717c"/><stop offset="0.5" stop-color="#e9ecf0"/><stop offset="1" stop-color="#69717c"/></linearGradient>
+    <linearGradient id="oil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe6a2"/><stop offset="1" stop-color="#e9bf4f"/></linearGradient>
+    <marker id="ap" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c92a2a"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1864ab"/></marker>
+    <marker id="as" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2b8a3e"/></marker>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+    <pattern id="fins" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="#d5dae1"/><line x1="0" y1="0" x2="0" y2="6" stroke="#7a828d" stroke-width="1.5"/></pattern>
+  </defs>
+  <rect width="1300" height="840" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Hydraulic circuit: how oil does the work</text>
+  <text x="40" y="80" font-size="17" fill="#333">One pump, one control valve section and one double-acting cylinder. Every plant machine repeats this loop many times over.</text>
+
+  <!-- ================= TANK ================= -->
+  <rect x="60" y="520" width="330" height="170" rx="6" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <rect x="68" y="580" width="314" height="102" fill="url(#oil)" opacity="0.9"/>
+  <line x1="68" y1="580" x2="382" y2="580" stroke="#a07a10" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <!-- baffle -->
+  <rect x="222" y="560" width="6" height="110" fill="#8a929d" stroke="#222"/>
+  <!-- breather -->
+  <rect x="320" y="496" width="34" height="24" fill="url(#mh)" stroke="#222" stroke-width="1.4"/>
+  <rect x="316" y="486" width="42" height="12" rx="3" fill="#495057" stroke="#222"/>
+  <!-- sight glass -->
+  <rect x="70" y="570" width="12" height="60" rx="5" fill="#d0ebff" stroke="#222"/>
+  <line x1="70" y1="600" x2="82" y2="600" stroke="#1864ab" stroke-width="2"/>
+  <!-- suction strainer -->
+  <rect x="120" y="640" width="60" height="30" rx="8" fill="url(#fins)" stroke="#222" stroke-width="1.4"/>
+  <!-- return diffuser -->
+  <rect x="285" y="622" width="18" height="50" fill="#adb5bd" stroke="#222"/>
+
+  <!-- ================= ENGINE + PUMP ================= -->
+  <rect x="60" y="300" width="160" height="110" rx="8" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <rect x="80" y="282" width="120" height="20" rx="4" fill="#868e96" stroke="#222"/>
+  <text x="140" y="362" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">Diesel engine</text>
+  <!-- coupling -->
+  <rect x="220" y="340" width="40" height="30" fill="url(#m)" stroke="#222"/>
+  <!-- pump body -->
+  <rect x="260" y="318" width="110" height="74" rx="10" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <circle cx="315" cy="355" r="22" fill="none" stroke="#495057" stroke-width="2"/>
+  <path d="M315 333 l6 10 l-12 0 z M315 377 l6 -10 l-12 0 z" fill="#495057"/>
+  <text x="352" y="416" font-size="13" fill="#222">case drain</text>
+  <path d="M345 392 V 440 H 300 V 520" fill="none" stroke="#1864ab" stroke-width="3" stroke-dasharray="7 5"/>
+
+  <!-- suction line: strainer -> pump inlet -->
+  <path d="M150 640 V 470 H 290 V 392" fill="none" stroke="#2b8a3e" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M150 600 V 520" fill="none" stroke="#2b8a3e" stroke-width="0" marker-end="url(#as)"/>
+  <line x1="200" y1="470" x2="250" y2="470" stroke="#2b8a3e" stroke-width="3" marker-end="url(#as)"/>
+
+  <!-- pressure line: pump -> relief tee -> control valve P -->
+  <path d="M370 340 H 560 V 300 H 690" fill="none" stroke="#c92a2a" stroke-width="7" stroke-linejoin="round"/>
+  <line x1="400" y1="340" x2="460" y2="340" stroke="#c92a2a" stroke-width="2" marker-end="url(#ap)"/>
+  <!-- gauge -->
+  <line x1="470" y1="340" x2="470" y2="300" stroke="#222" stroke-width="3"/>
+  <circle cx="470" cy="276" r="26" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <path d="M452 288 A 22 22 0 1 1 488 288" fill="none" stroke="#adb5bd" stroke-width="2"/>
+  <line x1="470" y1="276" x2="484" y2="262" stroke="#c92a2a" stroke-width="2.5"/>
+  <text x="470" y="298" font-size="9" text-anchor="middle" fill="#222">bar</text>
+
+  <!-- ================= RELIEF VALVE ================= -->
+  <rect x="530" y="380" width="60" height="96" rx="6" fill="url(#mh)" stroke="#222" stroke-width="2"/>
+  <path d="M545 400 l30 8 l-30 8 l30 8 l-30 8 l30 8" fill="none" stroke="#222" stroke-width="2"/>
+  <rect x="553" y="452" width="14" height="10" fill="#c92a2a"/>
+  <rect x="552" y="366" width="16" height="16" fill="#495057" stroke="#222"/>
+  <path d="M560 340 V 380" fill="none" stroke="#c92a2a" stroke-width="5"/>
+  <!-- relief to tank -->
+  <path d="M560 476 V 560 H 394" fill="none" stroke="#1864ab" stroke-width="6" stroke-linejoin="round"/>
+  <line x1="470" y1="560" x2="420" y2="560" stroke="#1864ab" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- ================= DIRECTIONAL CONTROL VALVE (spool, 3 positions) ================= -->
+  <rect x="690" y="250" width="270" height="110" rx="6" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <!-- bore with spool lands -->
+  <rect x="705" y="290" width="240" height="34" fill="#e9ecef" stroke="#222"/>
+  <rect x="720" y="292" width="34" height="30" fill="url(#mh)" stroke="#222"/>
+  <rect x="790" y="292" width="34" height="30" fill="url(#mh)" stroke="#222"/>
+  <rect x="860" y="292" width="34" height="30" fill="url(#mh)" stroke="#222"/>
+  <rect x="754" y="300" width="36" height="14" fill="#adb5bd" stroke="#222"/>
+  <rect x="824" y="300" width="36" height="14" fill="#adb5bd" stroke="#222"/>
+  <rect x="894" y="300" width="40" height="14" fill="#adb5bd" stroke="#222"/>
+  <!-- centring spring -->
+  <path d="M960 300 l8 7 l8 -7 l8 7 l8 -7 l8 7" fill="none" stroke="#222" stroke-width="2"/>
+  <rect x="1000" y="292" width="20" height="30" fill="#868e96" stroke="#222"/>
+  <!-- lever -->
+  <rect x="660" y="303" width="45" height="8" fill="#495057" stroke="#222"/>
+  <line x1="662" y1="307" x2="630" y2="200" stroke="#222" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="630" cy="196" r="11" fill="#c92a2a" stroke="#222"/>
+  <g font-size="13" fill="#222"><text x="560" y="175">1 Raise</text><text x="620" y="160">0 Hold</text><text x="680" y="175">2 Lower</text></g>
+  <!-- ports labels on valve -->
+  <g font-size="14" font-weight="bold" fill="#222" text-anchor="middle"><text x="737" y="275">P</text><text x="807" y="275">A</text><text x="877" y="275">B</text><text x="737" y="352">T</text></g>
+  <!-- tank return from valve -->
+  <path d="M737 360 V 520 H 860 V 560" fill="none" stroke="#1864ab" stroke-width="7" stroke-linejoin="round"/><path d="M610 640 H 394" fill="none" stroke="#1864ab" stroke-width="7"/><line x1="560" y1="640" x2="470" y2="640" stroke="#1864ab" stroke-width="2" marker-end="url(#ar)"/><line x1="737" y1="400" x2="737" y2="470" stroke="#1864ab" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- ================= RETURN FILTER + COOLER ================= -->
+  <rect x="610" y="570" width="54" height="100" rx="10" fill="url(#mh)" stroke="#222" stroke-width="2"/>
+  <rect x="620" y="585" width="34" height="70" fill="url(#fins)" stroke="#222"/>
+  <rect x="616" y="556" width="42" height="16" rx="3" fill="#c92a2a" stroke="#222"/>
+  <rect x="780" y="560" width="160" height="90" fill="url(#fins)" stroke="#222" stroke-width="2"/>
+  <circle cx="860" cy="605" r="30" fill="none" stroke="#495057" stroke-width="2" stroke-dasharray="6 4"/>
+  
+  <path d="M940 605 H 980 V 700 H 637 V 670" fill="none" stroke="#1864ab" stroke-width="5" stroke-linejoin="round"/>
+  <line x1="900" y1="700" x2="840" y2="700" stroke="#1864ab" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- ================= CYLINDER ================= -->
+  <rect x="1100" y="160" width="80" height="330" rx="6" fill="url(#mh)" stroke="#222" stroke-width="2"/>
+  <rect x="1110" y="170" width="60" height="310" fill="url(#oil)" opacity="0.6"/>
+  <rect x="1110" y="300" width="60" height="26" fill="#495057" stroke="#222"/>
+  <rect x="1128" y="60" width="24" height="240" fill="url(#mh)" stroke="#222" stroke-width="1.5"/>
+  <rect x="1096" y="152" width="88" height="14" fill="#868e96" stroke="#222"/>
+  <circle cx="1140" cy="505" r="16" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <!-- load -->
+  <path d="M1070 30 H 1210 L 1190 60 H 1090 Z" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <text x="1140" y="52" font-size="14" text-anchor="middle" font-weight="bold" fill="#222">LOAD</text>
+  <!-- A line to cap end (bottom), B line to rod end (top) -->
+  <path d="M807 250 V 220 H 1060 V 470 H 1100" fill="none" stroke="#c92a2a" stroke-width="7" stroke-linejoin="round"/>
+  <line x1="1060" y1="300" x2="1060" y2="420" stroke="#c92a2a" stroke-width="2" marker-end="url(#ap)"/>
+  <path d="M877 250 V 236 H 1080 V 180 H 1100" fill="none" stroke="#1864ab" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- ================= LABELS ================= -->
+  <g font-size="15" fill="#111">
+    <g stroke="#111" stroke-width="1" fill="none" marker-start="url(#dot)">
+      <polyline points="358,492 398,512"/>
+      <polyline points="76,610 30,610 30,720 50,720"/>
+      <polyline points="150,668 150,725 170,725"/>
+      <polyline points="294,660 300,735 320,735"/>
+      <polyline points="300,328 300,215 320,215"/>
+      <polyline points="240,355 240,250 200,250"/>
+      <polyline points="496,276 520,230 540,230"/>
+      <polyline points="530,430 524,440"/>
+      <polyline points="640,640 700,740 720,740"/>
+      <polyline points="900,640 1000,740 1020,740"/>
+      <polyline points="842,315 842,420 760,420"/>
+      <polyline points="985,304 985,400 1000,400"/>
+      <polyline points="1140,313 1215,280 1225,280"/>
+      <polyline points="1140,520 1190,545 1200,545"/>
+    </g>
+    <text x="402" y="517">Tank breather</text>
+    <text x="54" y="725">Sight glass</text>
+    <text x="174" y="730">Suction strainer</text>
+    <text x="324" y="740">Return diffuser</text>
+    <text x="324" y="220">Pump (gear or piston)</text>
+    <text x="196" y="255" text-anchor="end">Drive coupling</text>
+    <text x="544" y="235">Pressure gauge at test port</text>
+    <text x="520" y="452" text-anchor="end">Main relief valve:</text><text x="520" y="469" text-anchor="end">limits the top pressure</text>
+    <text x="724" y="745">Return filter with bypass</text>
+    <text x="1024" y="745">Oil cooler</text>
+    <text x="748" y="440">Spool: its lands open and close the ports</text>
+    <text x="990" y="418">Centring spring</text>
+    <text x="1210" y="300">Piston</text>
+    <text x="1196" y="565">Cap end</text>
+    <text x="140" y="620" font-weight="bold" fill="#7a5b00">TANK (reservoir)</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="14" fill="#222">
+    <rect x="1040" y="600" width="230" height="110" fill="#fff" stroke="#222"/>
+    <line x1="1055" y1="622" x2="1095" y2="622" stroke="#c92a2a" stroke-width="7"/><text x="1105" y="627">Pressure</text>
+    <line x1="1055" y1="648" x2="1095" y2="648" stroke="#1864ab" stroke-width="7"/><text x="1105" y="653">Return to tank</text>
+    <line x1="1055" y1="674" x2="1095" y2="674" stroke="#2b8a3e" stroke-width="7"/><text x="1105" y="679">Suction</text>
+    <line x1="1055" y1="698" x2="1095" y2="698" stroke="#1864ab" stroke-width="3" stroke-dasharray="7 5"/><text x="1105" y="703">Case drain</text>
+  </g>
+  <text x="40" y="110" font-size="14" fill="#333">Shown in position 1 (raise): P to A lifts the load on the cap end; oil from B returns through T, the cooler and the return filter</text><text x="40" y="128" font-size="14" fill="#333">to the tank. In 0 (hold) the spool blocks A and B and the load is held.</text>
+  <g font-size="12" fill="#222">
+    <rect x="860" y="768" width="420" height="60" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <line x1="860" y1="790" x2="1280" y2="790" stroke="#222"/>
+    <text x="870" y="784" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  HYD-03</text>
+    <text x="870" y="808">Hydraulic circuit, pictorial. Not to scale.</text>
+    <text x="870" y="823">Relief setting: maker's figure, checked at the test port.</text>
+  </g>
+</svg>

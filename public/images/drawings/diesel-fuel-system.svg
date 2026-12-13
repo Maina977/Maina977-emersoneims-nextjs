@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 780" width="1680" height="780" font-family="Arial, Helvetica, sans-serif">
+  <title>Common-rail diesel fuel system: tank to injectors, with low-pressure, high-pressure and return circuits</title>
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.45" stop-color="#c3c9d1"/><stop offset="1" stop-color="#69717c"/></linearGradient>
+    <linearGradient id="mh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#69717c"/><stop offset="0.5" stop-color="#e9ecf0"/><stop offset="1" stop-color="#69717c"/></linearGradient>
+    <linearGradient id="fuel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe8a3"/><stop offset="1" stop-color="#f2b705"/></linearGradient>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+    <marker id="ay" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#e67700"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c92a2a"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1864ab"/></marker>
+  </defs>
+  <rect width="1680" height="780" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Diesel fuel system (common rail): tank to injector</text>
+  <text x="40" y="80" font-size="17" fill="#333">Orange = low pressure (suction and feed), red = high pressure (rail), blue = return to tank. Work in this order when an engine will not start or loses power.</text>
+
+  <!-- tank -->
+  <rect x="60" y="470" width="300" height="200" rx="10" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <rect x="68" y="540" width="284" height="122" fill="url(#fuel)" opacity="0.9"/>
+  <rect x="68" y="642" width="284" height="20" fill="#a5d8ff" opacity="0.9"/>
+  <text x="210" y="657" font-size="11" text-anchor="middle" fill="#1864ab">water and dirt settle here: drain</text>
+  <rect x="280" y="446" width="40" height="26" fill="url(#mh)" stroke="#222"/>
+  <rect x="130" y="456" width="40" height="16" fill="#495057" stroke="#222"/>
+  <!-- pick-up and return -->
+  <line x1="120" y1="470" x2="120" y2="630" stroke="#e67700" stroke-width="6"/>
+  <rect x="110" y="628" width="20" height="10" fill="#495057"/>
+  <line x1="240" y1="470" x2="240" y2="600" stroke="#1864ab" stroke-width="6"/>
+
+  <!-- primary filter / water separator with hand primer -->
+  <rect x="430" y="440" width="70" height="140" rx="12" fill="#f08c00" stroke="#222" stroke-width="1.6"/>
+  <rect x="436" y="540" width="58" height="34" rx="6" fill="#e7f5ff" stroke="#222" opacity="0.9"/>
+  <rect x="452" y="580" width="26" height="14" fill="#495057" stroke="#222"/>
+  <rect x="445" y="408" width="40" height="34" rx="6" fill="#495057" stroke="#222"/>
+  <rect x="455" y="394" width="20" height="16" rx="3" fill="#868e96" stroke="#222"/>
+  <!-- feed (lift) pump -->
+  <rect x="580" y="450" width="90" height="70" rx="12" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <circle cx="625" cy="485" r="20" fill="none" stroke="#495057" stroke-width="2"/>
+  <!-- secondary (fine) filter -->
+  <rect x="740" y="440" width="62" height="120" rx="12" fill="#ffd43b" stroke="#222" stroke-width="1.6"/>
+  <rect x="752" y="420" width="38" height="20" rx="4" fill="#495057" stroke="#222"/>
+  <!-- high-pressure pump -->
+  <rect x="860" y="430" width="140" height="110" rx="10" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <rect x="870" y="400" width="44" height="30" fill="#495057" stroke="#222"/>
+  <circle cx="930" cy="485" r="26" fill="url(#mh)" stroke="#222"/>
+  <rect x="980" y="456" width="40" height="22" fill="#868e96" stroke="#222"/>
+  <!-- rail -->
+  <rect x="760" y="230" width="560" height="40" rx="20" fill="url(#mh)" stroke="#222" stroke-width="2"/>
+  <rect x="1320" y="236" width="40" height="28" fill="#495057" stroke="#222"/>
+  <rect x="726" y="238" width="34" height="24" fill="#c92a2a" stroke="#222"/>
+  <!-- injectors -->
+  <g stroke="#222" stroke-width="1.6">
+    <rect x="830" y="300" width="26" height="110" rx="5" fill="url(#mh)"/><rect x="950" y="300" width="26" height="110" rx="5" fill="url(#mh)" opacity="0"/>
+    <rect x="1000" y="300" width="26" height="110" rx="5" fill="url(#mh)"/>
+    <rect x="1120" y="300" width="26" height="110" rx="5" fill="url(#mh)"/>
+    <rect x="1240" y="300" width="26" height="110" rx="5" fill="url(#mh)"/>
+  </g>
+  <g fill="#1c1c1c"><rect x="836" y="308" width="14" height="10"/><rect x="1006" y="308" width="14" height="10"/><rect x="1126" y="308" width="14" height="10"/><rect x="1246" y="308" width="14" height="10"/></g>
+  <g fill="#495057"><path d="M838 410 l5 14 l5 -14z"/><path d="M1008 410 l5 14 l5 -14z"/><path d="M1128 410 l5 14 l5 -14z"/><path d="M1248 410 l5 14 l5 -14z"/></g>
+  <!-- HP pipes rail to injectors -->
+  <g stroke="#c92a2a" stroke-width="5" fill="none"><path d="M843 270 V 300"/><path d="M1013 270 V 300"/><path d="M1133 270 V 300"/><path d="M1253 270 V 300"/></g>
+  <!-- ECU -->
+  <rect x="440" y="150" width="160" height="90" rx="8" fill="#1d2b36" stroke="#222" stroke-width="2"/>
+  <text x="520" y="200" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold">ECU</text>
+  <g stroke="#2b8a3e" stroke-width="2" fill="none" stroke-dasharray="6 4">
+    <path d="M600 170 H 1340 V 236"/>
+    <path d="M600 190 H 700 V 330 H 830"/>
+    <path d="M700 330 V 360 H 1000"/><path d="M1000 360 H 1120"/><path d="M1120 360 H 1240"/>
+    <path d="M600 220 H 650 V 395 H 870"/>
+  </g>
+
+  <!-- low-pressure lines -->
+  <g fill="none" stroke="#e67700" stroke-width="7" stroke-linejoin="round">
+    <path d="M120 470 V 400 H 400 V 510 H 430"/>
+    <path d="M500 485 H 580"/>
+    <path d="M670 485 H 700 V 500 H 740"/>
+    <path d="M802 500 H 860"/>
+  </g>
+  <g stroke="#e67700" stroke-width="2"><line x1="250" y1="400" x2="300" y2="400" marker-end="url(#ay)"/><line x1="530" y1="485" x2="560" y2="485" marker-end="url(#ay)"/><line x1="815" y1="500" x2="845" y2="500" marker-end="url(#ay)"/></g>
+  <!-- high pressure pump to rail -->
+  <path d="M960 430 V 340 H 1060 V 270" fill="none" stroke="#c92a2a" stroke-width="7" stroke-linejoin="round" opacity="0"/>
+  <path d="M960 430 V 380 H 1180 V 270" fill="none" stroke="#c92a2a" stroke-width="7" stroke-linejoin="round"/>
+  <line x1="1180" y1="320" x2="1180" y2="290" stroke="#c92a2a" stroke-width="2" marker-end="url(#ar)"/>
+  <!-- returns: rail limiter, injector leak-off, pump -->
+  <g fill="none" stroke="#1864ab" stroke-width="5" stroke-linejoin="round">
+    <path d="M1360 250 H 1420 V 700 H 240 V 600"/>
+    <path d="M856 330 H 880 V 340" opacity="0"/>
+    <path d="M1020 467 H 1060 V 700"/>
+  </g>
+  <g fill="none" stroke="#1864ab" stroke-width="3" stroke-dasharray="7 4"><path d="M856 340 H 980 M1026 340 H 1100 M1146 340 H 1220 M1266 340 H 1420"/></g>
+  <line x1="700" y1="700" x2="640" y2="700" stroke="#1864ab" stroke-width="2" marker-end="url(#ab)"/>
+
+  <!-- labels -->
+  <g font-size="15" fill="#111">
+    <g stroke="#111" stroke-width="1" fill="none" marker-start="url(#dot)">
+      <polyline points="150,456 150,400 60,360 40,360" opacity="0"/>
+      <polyline points="150,462 90,420 70,420"/>
+      <polyline points="300,446 330,420 350,420" opacity="0"/>
+      <polyline points="120,600 30,600 20,600" opacity="0"/>
+      <polyline points="465,560 400,740 380,740"/>
+      <polyline points="465,400 400,330 380,330"/>
+      <polyline points="465,587 470,750 490,750" opacity="0"/>
+      <polyline points="625,510 625,750 645,750"/>
+      <polyline points="771,520 790,750 810,750"/>
+      <polyline points="930,520 955,620 935,620"/>
+      <polyline points="1000,467 1100,590 1120,590"/><polyline points="905,412 1030,438"/>
+      <polyline points="1300,250 1300,130 1320,130" opacity="0"/>
+      <polyline points="1000,250 1000,130 1020,130"/>
+      <polyline points="743,250 700,110 720,110"/>
+      <polyline points="1340,250 1340,190 1360,190" opacity="0"/>
+      <polyline points="1340,262 1380,300 1440,300"/>
+      <polyline points="1133,360 1180,450 1460,450" opacity="0"/>
+      <polyline points="1259,380 1380,500 1440,500"/>
+      <polyline points="1200,340 1300,560 1440,560"/>
+      <polyline points="520,240 520,280 380,280" opacity="0"/>
+    </g>
+    <text x="66" y="425" text-anchor="end">Filler</text>
+    <text x="376" y="745" text-anchor="end">Water separator bowl and drain</text>
+    <text x="376" y="335" text-anchor="end">Hand primer (bleeding)</text>
+    <text x="649" y="755">Feed (lift) pump</text>
+    <text x="814" y="755">Fine (secondary) filter</text>
+    <text x="931" y="625" text-anchor="end">High-pressure pump</text>
+    <text x="1124" y="595">Overflow valve (to return)</text><text x="1034" y="444" font-size="13">Inlet metering valve (ECU)</text>
+    <text x="1024" y="135">Common rail</text>
+    <text x="724" y="115">Rail pressure sensor</text>
+    <text x="1454" y="305" text-anchor="end" opacity="0">x</text>
+    <text x="1446" y="305">Pressure limiter</text>
+    <text x="1446" y="505">Injector</text>
+    <text x="1446" y="565">Injector leak-off return</text>
+  </g>
+  <text x="440" y="140" font-size="13" fill="#2b8a3e">ECU wiring (green dashed): rail sensor, metering valve, injectors</text>
+  <text x="80" y="512" font-size="14" font-weight="bold" fill="#7a5b00">FUEL TANK</text>
+  <text x="700" y="722" font-size="13" fill="#1864ab">return to tank</text>
+
+  <!-- fault order -->
+  <g font-size="13" fill="#222">
+    <rect x="1100" y="640" width="370" height="0" fill="none"/>
+    <text x="40" y="142" font-weight="bold">Will not start / low power: check in this order</text>
+    <text x="40" y="162">1  Fuel in the tank; pick-up not blocked; water drained</text>
+    <text x="40" y="180">2  Filters: change both, prime with the hand primer</text>
+    <text x="40" y="198">3  Air leaks on the suction side (bubbles in a clear hose)</text>
+    <text x="40" y="216">4  Feed pressure at the high-pressure pump inlet</text>
+    <text x="40" y="234">5  Rail pressure while cranking (scan tool)</text>
+    <text x="40" y="252">6  Injector leak-off: measure each one</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="1130" y="712" width="350" height="60" fill="none" stroke="#222" stroke-width="1.4"/>
+    <line x1="1130" y1="734" x2="1480" y2="734" stroke="#222"/>
+    <text x="1140" y="728" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  FUEL-01</text>
+    <text x="1140" y="752">Common-rail fuel system. Not to scale.</text>
+    <text x="1140" y="767">Never open a rail line with the engine running.</text>
+  </g>
+</svg>

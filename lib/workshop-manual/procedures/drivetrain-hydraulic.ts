@@ -3,6 +3,7 @@
  * forklifts (and marine gearboxes, which share the wet clutch method).
  */
 import type { Procedure } from '../types';
+import { WD } from '../drawings';
 
 const D = (src: string, alt: string) => ({ src: `/images/workshop-manual/${src}.svg`, alt });
 
@@ -32,7 +33,7 @@ export const DRIVETRAIN_HYDRAULIC_PROCEDURES: Procedure[] = [
       { what: 'Main, converter, lube and clutch pressures, each gear', how: 'Gauges at the test ports, oil at working temperature', limit: 'Maker\'s pressure table' },
       { what: 'Stall speed', how: 'Tachometer, full throttle, brakes on', limit: 'Maker\'s stall speed range' },
     ],
-    drawings: [D('clutch-pack', 'Wet multi-plate clutch pack: section, parts and clearance check')],
+    drawings: [WD('torque-converter-powershift'), D('clutch-pack', 'Wet multi-plate clutch pack: section, parts and clearance check')],
     model3d: 'sys-powertrain',
     mistakes: ['Opening the transmission without pressure readings and replacing every clutch.', 'Stall testing too long and boiling the oil.', 'Checking the level cold when the manual says hot.'],
   },
@@ -76,7 +77,7 @@ export const DRIVETRAIN_HYDRAULIC_PROCEDURES: Procedure[] = [
       { what: 'Steel plate flatness', how: 'Feeler under the plate on a surface plate', limit: 'Maker\'s maximum' },
     ],
     calcs: ['clutch-pack'],
-    drawings: [D('clutch-pack', 'Clutch pack section: drum, piston and seals, return springs, plates, pressure plate, snap ring, clearance and air check')],
+    drawings: [WD('torque-converter-powershift'), D('clutch-pack', 'Clutch pack section: drum, piston and seals, return springs, plates, pressure plate, snap ring, clearance and air check')],
     model3d: 'clutch-pack',
     mistakes: ['Dry friction discs on assembly: they burn on the first engagement.', 'Coned plates fitted the wrong way: harsh engagement.', 'Not measuring clearance: too tight = drag and heat, too loose = slow engagement and slip.', 'Reusing the filter and cooler with friction debris in them.'],
   },
@@ -88,6 +89,7 @@ export const DRIVETRAIN_HYDRAULIC_PROCEDURES: Procedure[] = [
     when: ['Stall speed out of range', 'Overheating', 'Metal in the transmission oil'],
     tools: ['Dial indicator', 'Converter stator test tools from the maker', 'Flushing equipment'],
     safety: ['A converter is heavy and full of oil: lift it with the proper handles or a sling.'],
+    drawings: [WD('torque-converter-powershift')],
     stages: [
       { name: 'Inspect and measure', steps: [
         'Converter end play with the maker\'s tool and a dial indicator.',
@@ -250,7 +252,7 @@ export const DRIVETRAIN_HYDRAULIC_PROCEDURES: Procedure[] = [
       { what: 'Rod run-out', how: 'Rollers and dial indicator', limit: 'Maker\'s maximum' },
     ],
     calcs: ['hyd-cylinder'],
-    drawings: [{ src: '/images/plant-oracle/boom-drift-cylinder-or-valve.svg', alt: 'Boom drift: cylinder or valve?' }],
+    drawings: [WD('hydraulic-cylinder-section'), WD('hydraulic-circuit'), { src: '/images/plant-oracle/boom-drift-cylinder-or-valve.svg', alt: 'Boom drift: cylinder or valve?' }],
     model3d: 'sys-hydraulic',
     mistakes: ['Fitting seals the wrong way round.', 'Using a screwdriver to remove seals and scratching the grooves.', 'Not finding the dirt that scored the old seals.'],
   },
@@ -281,7 +283,7 @@ export const DRIVETRAIN_HYDRAULIC_PROCEDURES: Procedure[] = [
       { what: 'Case drain flow', how: 'Measure over a timed period', limit: 'Maker\'s maximum' },
     ],
     calcs: ['hyd-pump', 'hyd-motor'],
-    drawings: [{ src: '/images/plant-oracle/loader-transmission-pressure-test.svg', alt: 'Pressure test connection' }],
+    drawings: [WD('axial-piston-pump'), WD('hydraulic-circuit'), { src: '/images/plant-oracle/loader-transmission-pressure-test.svg', alt: 'Pressure test connection' }],
     model3d: 'sys-hydraulic',
     mistakes: ['Turning up the relief valve to "get more power": it overloads the pump and hoses.', 'Fitting a new pump into dirty oil.', 'Starting a piston pump with an empty case.'],
   },

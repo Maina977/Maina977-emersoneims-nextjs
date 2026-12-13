@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" width="1600" height="920" font-family="Arial, Helvetica, sans-serif">
+  <title>Torque converter and powershift transmission: half section with the oil flow and clutch packs named</title>
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.5" stop-color="#c3c9d1"/><stop offset="1" stop-color="#6b737d"/></linearGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b737d"/><stop offset="0.5" stop-color="#eef0f3"/><stop offset="1" stop-color="#6b737d"/></linearGradient>
+    <linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a4"/><stop offset="1" stop-color="#b7853a"/></linearGradient>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#dee2e6"/><line x1="0" y1="0" x2="0" y2="10" stroke="#495057" stroke-width="1.6"/></pattern>
+    <pattern id="fr" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#b7853a"/><rect width="4" height="8" fill="#8f5f1d"/></pattern>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#e8590c"/></marker>
+  </defs>
+  <rect width="1600" height="920" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Torque converter and powershift transmission: half section</text>
+  <text x="40" y="80" font-size="17" fill="#333">Upper half cut through the centre line. Engine drives from the left; the output goes to the axles. Orange = converter oil circuit.</text>
+
+  <!-- centre line -->
+  <line x1="80" y1="560" x2="1520" y2="560" stroke="#c92a2a" stroke-width="1.4" stroke-dasharray="24 6 4 6"/>
+  <text x="1525" y="565" font-size="13" fill="#c92a2a">CL</text>
+
+  <!-- engine flywheel / flex plate -->
+  <rect x="100" y="230" width="22" height="330" fill="url(#hatch)" stroke="#222"/>
+  <rect x="80" y="520" width="60" height="40" fill="url(#sh)" stroke="#222"/>
+  <!-- converter housing (cut) -->
+  <path d="M122 260 H 150 V 520 H 122 Z" fill="url(#hatch)" stroke="#222"/>
+  <!-- converter cover (shell) -->
+  <path d="M150 250 Q 150 220 180 220 H 430 Q 450 220 450 250 V 260 H 170 V 520 H 150 Z" fill="url(#hatch)" stroke="#222" stroke-width="1.6"/>
+  <!-- impeller (pump) torus half -->
+  <path d="M430 260 Q 470 260 470 300 V 470 Q 470 500 440 500 L 380 500 L 380 470 Q 420 470 420 440 V 310 Q 420 290 400 290 L 380 290 Z" fill="#ffd8a8" stroke="#222" stroke-width="1.6"/>
+  <g stroke="#d9480f" stroke-width="2"><line x1="425" y1="320" x2="460" y2="320"/><line x1="425" y1="360" x2="460" y2="360"/><line x1="425" y1="400" x2="460" y2="400"/><line x1="425" y1="440" x2="460" y2="440"/></g>
+  <!-- turbine -->
+  <path d="M330 290 Q 290 290 290 330 V 440 Q 290 480 330 480 L 360 480 L 360 450 Q 320 450 320 420 V 350 Q 320 320 350 320 L 360 320 V 290 Z" fill="#a5d8ff" stroke="#222" stroke-width="1.6"/>
+  <g stroke="#1864ab" stroke-width="2"><line x1="293" y1="350" x2="318" y2="350"/><line x1="293" y1="390" x2="318" y2="390"/><line x1="293" y1="430" x2="318" y2="430"/></g>
+  <!-- stator -->
+  <path d="M340 500 L 400 500 L 400 525 L 340 525 Z" fill="#b2f2bb" stroke="#222" stroke-width="1.6"/>
+  <g stroke="#2b8a3e" stroke-width="2"><line x1="350" y1="502" x2="358" y2="523"/><line x1="365" y1="502" x2="373" y2="523"/><line x1="380" y1="502" x2="388" y2="523"/></g>
+  <!-- one-way clutch -->
+  <rect x="350" y="526" width="40" height="14" fill="url(#br)" stroke="#222"/>
+  <!-- lock-up clutch -->
+  <rect x="190" y="290" width="16" height="200" fill="url(#fr)" stroke="#222"/>
+  <rect x="210" y="290" width="12" height="200" fill="url(#m)" stroke="#222"/>
+  <!-- oil circuit inside the torus -->
+  <path d="M445 470 V 300 Q 445 275 400 275 H 345 Q 305 275 305 320 V 460 Q 305 492 350 492 H 400" fill="none" stroke="#e8590c" stroke-width="3" marker-end="url(#ao)"/>
+  <!-- turbine shaft -->
+  <rect x="230" y="540" width="560" height="20" fill="url(#sh)" stroke="#222"/>
+  <!-- stator support tube / pump hub -->
+  <rect x="470" y="520" width="120" height="20" fill="url(#hatch)" stroke="#222"/>
+  <!-- charge pump -->
+  <rect x="470" y="440" width="70" height="80" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <circle cx="505" cy="480" r="22" fill="url(#br)" stroke="#222"/>
+
+  <!-- transmission case (cut) -->
+  <path d="M590 200 H 1400 V 230 H 620 V 520 H 590 Z" fill="url(#hatch)" stroke="#222" stroke-width="1.6"/>
+  <path d="M1380 230 H 1400 V 520 H 1380 Z" fill="url(#hatch)" stroke="#222"/>
+  <!-- clutch packs: forward, reverse, 1st, 2nd, 3rd -->
+  <g>
+    <rect x="660" y="300" width="120" height="180" fill="url(#m)" stroke="#222" stroke-width="1.4"/>
+    <g fill="url(#fr)" stroke="#222"><rect x="680" y="320" width="8" height="140"/><rect x="700" y="320" width="8" height="140"/><rect x="720" y="320" width="8" height="140"/><rect x="740" y="320" width="8" height="140"/></g>
+    <g fill="#ced4da" stroke="#222"><rect x="690" y="320" width="8" height="140"/><rect x="710" y="320" width="8" height="140"/><rect x="730" y="320" width="8" height="140"/><rect x="750" y="320" width="8" height="140"/></g>
+    <rect x="760" y="320" width="14" height="140" fill="#ffc9c9" stroke="#222"/>
+    <text x="720" y="296" font-size="13" text-anchor="middle" font-weight="bold">F</text>
+  </g>
+  <g transform="translate(160 0)">
+    <rect x="660" y="300" width="120" height="180" fill="url(#m)" stroke="#222" stroke-width="1.4"/>
+    <g fill="url(#fr)" stroke="#222"><rect x="680" y="320" width="8" height="140"/><rect x="700" y="320" width="8" height="140"/><rect x="720" y="320" width="8" height="140"/><rect x="740" y="320" width="8" height="140"/></g>
+    <g fill="#ced4da" stroke="#222"><rect x="690" y="320" width="8" height="140"/><rect x="710" y="320" width="8" height="140"/><rect x="730" y="320" width="8" height="140"/><rect x="750" y="320" width="8" height="140"/></g>
+    <rect x="760" y="320" width="14" height="140" fill="#ffc9c9" stroke="#222"/>
+    <text x="720" y="296" font-size="13" text-anchor="middle" font-weight="bold">R</text>
+  </g>
+  <g transform="translate(320 0)">
+    <rect x="660" y="300" width="120" height="180" fill="url(#m)" stroke="#222" stroke-width="1.4"/>
+    <g fill="url(#fr)" stroke="#222"><rect x="680" y="320" width="8" height="140"/><rect x="700" y="320" width="8" height="140"/><rect x="720" y="320" width="8" height="140"/><rect x="740" y="320" width="8" height="140"/></g>
+    <g fill="#ced4da" stroke="#222"><rect x="690" y="320" width="8" height="140"/><rect x="710" y="320" width="8" height="140"/><rect x="730" y="320" width="8" height="140"/><rect x="750" y="320" width="8" height="140"/></g>
+    <rect x="760" y="320" width="14" height="140" fill="#ffc9c9" stroke="#222"/>
+    <text x="720" y="296" font-size="13" text-anchor="middle" font-weight="bold">1</text>
+  </g>
+  <g transform="translate(480 0)">
+    <rect x="660" y="300" width="120" height="180" fill="url(#m)" stroke="#222" stroke-width="1.4"/>
+    <g fill="url(#fr)" stroke="#222"><rect x="680" y="320" width="8" height="140"/><rect x="700" y="320" width="8" height="140"/><rect x="720" y="320" width="8" height="140"/><rect x="740" y="320" width="8" height="140"/></g>
+    <g fill="#ced4da" stroke="#222"><rect x="690" y="320" width="8" height="140"/><rect x="710" y="320" width="8" height="140"/><rect x="730" y="320" width="8" height="140"/><rect x="750" y="320" width="8" height="140"/></g>
+    <rect x="760" y="320" width="14" height="140" fill="#ffc9c9" stroke="#222"/>
+    <text x="720" y="296" font-size="13" text-anchor="middle" font-weight="bold">2</text>
+  </g>
+  <!-- gears between packs -->
+  <g fill="url(#m)" stroke="#222"><rect x="790" y="430" width="22" height="110"/><rect x="950" y="400" width="22" height="140"/><rect x="1110" y="450" width="22" height="90"/><rect x="1270" y="420" width="22" height="120"/></g>
+  <!-- output shaft -->
+  <rect x="790" y="540" width="700" height="20" fill="url(#sh)" stroke="#222"/>
+  <rect x="1490" y="520" width="30" height="40" fill="url(#m)" stroke="#222"/>
+  <!-- control valve and filter -->
+  <rect x="820" y="130" width="300" height="60" rx="4" fill="#e7f5ff" stroke="#222" stroke-width="1.6"/>
+  <g fill="#1d2b36"><rect x="850" y="140" width="24" height="40"/><rect x="900" y="140" width="24" height="40"/><rect x="950" y="140" width="24" height="40"/><rect x="1000" y="140" width="24" height="40"/></g>
+  <rect x="1160" y="120" width="40" height="80" rx="8" fill="#ffd43b" stroke="#222"/>
+  <!-- oil to cooler -->
+  <path d="M450 240 V 160 H 560" fill="none" stroke="#e8590c" stroke-width="3" stroke-dasharray="8 4" marker-end="url(#ao)"/>
+  <rect x="570" y="135" width="110" height="50" rx="4" fill="#d0ebff" stroke="#222"/>
+  <text x="625" y="166" font-size="13" text-anchor="middle">OIL COOLER</text>
+  <text x="510" y="150" font-size="12" fill="#e8590c">out</text>
+  <!-- balloons -->
+  <g font-size="14" font-weight="bold" text-anchor="middle">
+    <line x1="111" y1="500" x2="100" y2="615" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="100" cy="615" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="100" y="620">1</text>
+    <line x1="300" y1="222" x2="300" y2="175" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="300" cy="175" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="300" y="180">2</text>
+    <line x1="198" y1="480" x2="185" y2="615" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="185" cy="615" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="185" y="620">3</text>
+    <line x1="300" y1="470" x2="265" y2="615" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="265" cy="615" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="265" y="620">4</text>
+    <line x1="370" y1="512" x2="345" y2="615" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="345" cy="615" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="345" y="620">5</text>
+    <line x1="370" y1="535" x2="425" y2="615" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="425" cy="615" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="425" y="620">6</text>
+    <line x1="560" y1="550" x2="505" y2="615" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="505" cy="615" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="505" y="620">7</text>
+    <line x1="520" y1="500" x2="585" y2="615" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="585" cy="615" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="585" y="620">8</text>
+    <line x1="462" y1="300" x2="500" y2="215" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="500" cy="215" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="500" y="220">9</text>
+    <line x1="655" y1="135" x2="660" y2="115" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="660" cy="115" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="660" y="120">10</text>
+    <line x1="700" y1="330" x2="650" y2="262" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="650" cy="262" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="650" y="267">11</text>
+    <line x1="767" y1="330" x2="795" y2="262" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="795" cy="262" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="795" y="267">12</text>
+    <line x1="961" y1="400" x2="961" y2="262" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="961" cy="262" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="961" y="267">13</text>
+    <line x1="1450" y1="550" x2="1450" y2="615" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="1450" cy="615" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1450" y="620">14</text>
+    <line x1="1390" y1="300" x2="1450" y2="300" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="1450" cy="300" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1450" y="305">15</text>
+    <line x1="960" y1="130" x2="760" y2="115" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="760" cy="115" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="760" y="120">16</text>
+    <line x1="1180" y1="140" x2="1250" y2="115" stroke="#111" stroke-width="1" marker-start="url(#dot)"/><circle cx="1250" cy="115" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1250" y="120">17</text>
+  </g>
+  <!-- parts list -->
+  <g font-size="13" fill="#111">
+    <rect x="600" y="650" width="930" height="168" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <text x="610" y="668" font-weight="bold">No.  Part</text><text x="1075" y="668" font-weight="bold">No.  Part</text>
+    <line x1="600" y1="674" x2="1530" y2="674" stroke="#222"/><line x1="1065" y1="650" x2="1065" y2="818" stroke="#222"/>
+    <text x="610" y="692" font-size="13"><tspan font-weight="bold">1.</tspan>  Flywheel / flex plate (engine side)</text>
+    <text x="610" y="707" font-size="13"><tspan font-weight="bold">2.</tspan>  Converter cover (bolted to flywheel)</text>
+    <text x="610" y="722" font-size="13"><tspan font-weight="bold">3.</tspan>  Lock-up clutch</text>
+    <text x="610" y="737" font-size="13"><tspan font-weight="bold">4.</tspan>  Turbine (drives the input shaft)</text>
+    <text x="610" y="752" font-size="13"><tspan font-weight="bold">5.</tspan>  Stator (turns the returning oil)</text>
+    <text x="610" y="767" font-size="13"><tspan font-weight="bold">6.</tspan>  One-way clutch (stator free-wheel)</text>
+    <text x="610" y="782" font-size="13"><tspan font-weight="bold">7.</tspan>  Turbine (input) shaft</text>
+    <text x="610" y="797" font-size="13"><tspan font-weight="bold">8.</tspan>  Charge pump (converter, clutches, lube)</text>
+    <text x="610" y="812" font-size="13"><tspan font-weight="bold">9.</tspan>  Impeller (pump), driven by the cover</text>
+    <text x="1075" y="692" font-size="13"><tspan font-weight="bold">10.</tspan>  Oil cooler (converter outlet)</text>
+    <text x="1075" y="707" font-size="13"><tspan font-weight="bold">11.</tspan>  Clutch pack: friction discs and steel plates</text>
+    <text x="1075" y="722" font-size="13"><tspan font-weight="bold">12.</tspan>  Apply piston (oil pressure clamps the pack)</text>
+    <text x="1075" y="737" font-size="13"><tspan font-weight="bold">13.</tspan>  Counter-shaft gears</text>
+    <text x="1075" y="752" font-size="13"><tspan font-weight="bold">14.</tspan>  Output shaft (to the axles)</text>
+    <text x="1075" y="767" font-size="13"><tspan font-weight="bold">15.</tspan>  Transmission case (cut)</text>
+    <text x="1075" y="782" font-size="13"><tspan font-weight="bold">16.</tspan>  Control valve with shift solenoids</text>
+    <text x="1075" y="797" font-size="13"><tspan font-weight="bold">17.</tspan>  Transmission filter</text>
+  </g>
+  <g font-size="13" fill="#222">
+    <text x="40" y="668" font-weight="bold">How it works</text>
+    <text x="40" y="686">Impeller (9) throws oil at the turbine (4); the stator (5)</text>
+    <text x="40" y="704">turns the returning oil to multiply torque at stall.</text>
+    <text x="40" y="722">A direction pack (F or R) and a range pack apply together:</text>
+    <text x="40" y="740">oil pressure on the piston (12) clamps the pack (11).</text>
+    <text x="40" y="758">Slipping in all gears: charge pressure, filter, converter.</text>
+    <text x="40" y="776">Slipping in one gear: that pack, its seals or its solenoid.</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="1150" y="840" width="420" height="60" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <line x1="1150" y1="862" x2="1570" y2="862" stroke="#222"/>
+    <text x="1160" y="856" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  PLT-TRN-01</text>
+    <text x="1160" y="880">Torque converter and countershaft powershift, half section.</text>
+    <text x="1160" y="895">Schematic, not to scale. Pressures: maker's figures only.</text>
+  </g>
+</svg>

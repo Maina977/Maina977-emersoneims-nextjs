@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 800" width="1500" height="800" font-family="Arial, Helvetica, sans-serif">
+  <title>Brushless generator alternator, single bearing: exploded view with numbered parts list</title>
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.45" stop-color="#c3c9d1"/><stop offset="1" stop-color="#69717c"/></linearGradient>
+    <linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b4bf"/><stop offset="1" stop-color="#3f4851"/></linearGradient>
+    <linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c59f"/><stop offset="0.5" stop-color="#d9822b"/><stop offset="1" stop-color="#8a4b14"/></linearGradient>
+    <linearGradient id="lam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d96a0"/><stop offset="1" stop-color="#3b4249"/></linearGradient>
+    <linearGradient id="ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#d5dbe2"/><stop offset="1" stop-color="#7d8692"/></linearGradient>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+  </defs>
+  <rect width="1500" height="800" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Generator alternator (brushless, single bearing): exploded view</text>
+  <text x="40" y="80" font-size="17" fill="#333">Drive end on the left (bolts to the engine flywheel), non-drive end on the right. The exciter and rotating diodes feed the main rotor without brushes.</text>
+  <line x1="60" y1="500" x2="1180" y2="500" stroke="#999" stroke-dasharray="22 5 4 5"/>
+
+  <!-- 12 coupling discs -->
+  <g stroke="#222" stroke-width="1.4"><ellipse cx="120" cy="500" rx="16" ry="120" fill="url(#ch)"/><ellipse cx="140" cy="500" rx="16" ry="120" fill="url(#ch)"/></g>
+  <g fill="#495057"><circle cx="120" cy="400" r="4"/><circle cx="120" cy="600" r="4"/><circle cx="140" cy="400" r="4"/><circle cx="140" cy="600" r="4"/></g>
+  <!-- 11 drive-end adaptor -->
+  <path d="M200 360 L 260 380 L 260 620 L 200 640 Z" fill="url(#dk)" stroke="#222" stroke-width="1.6"/>
+  <ellipse cx="200" cy="500" rx="22" ry="140" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <ellipse cx="200" cy="500" rx="12" ry="70" fill="#fff" stroke="#222"/>
+  <g fill="#495057"><rect x="225" y="420" width="18" height="14"/><rect x="225" y="470" width="18" height="14"/><rect x="225" y="520" width="18" height="14"/><rect x="225" y="570" width="18" height="14"/></g>
+  <!-- 10 fan -->
+  <ellipse cx="320" cy="500" rx="18" ry="100" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <g stroke="#222" stroke-width="1.4" fill="#adb5bd"><path d="M320 410 l24 -6 v24 z"/><path d="M320 450 l24 -6 v24 z"/><path d="M320 490 l24 -6 v24 z"/><path d="M320 530 l24 -6 v24 z"/><path d="M320 570 l24 -6 v24 z"/></g>
+
+  <!-- 7 shaft and 3 main rotor -->
+  <rect x="360" y="486" width="560" height="28" fill="url(#ch)" stroke="#222" stroke-width="1.4"/>
+  <rect x="440" y="420" width="250" height="160" rx="10" fill="url(#lam)" stroke="#222" stroke-width="1.6"/>
+  <g fill="url(#cu)" stroke="#5c3510"><rect x="452" y="426" width="226" height="30" rx="8"/><rect x="452" y="544" width="226" height="30" rx="8"/></g>
+  <g stroke="#2b3036" stroke-width="1"><line x1="470" y1="460" x2="470" y2="540"/><line x1="500" y1="460" x2="500" y2="540"/><line x1="530" y1="460" x2="530" y2="540"/><line x1="560" y1="460" x2="560" y2="540"/><line x1="590" y1="460" x2="590" y2="540"/><line x1="620" y1="460" x2="620" y2="540"/><line x1="650" y1="460" x2="650" y2="540"/></g>
+  <!-- damper bars -->
+  <g fill="#b07a2a"><rect x="440" y="458" width="250" height="4"/><rect x="440" y="538" width="250" height="4"/></g>
+  <!-- 5 exciter rotor and 6 rotating rectifier on the shaft -->
+  <rect x="740" y="452" width="60" height="96" rx="6" fill="url(#lam)" stroke="#222" stroke-width="1.4"/>
+  <g fill="url(#cu)"><rect x="744" y="456" width="52" height="14" rx="4"/><rect x="744" y="530" width="52" height="14" rx="4"/></g>
+  <ellipse cx="840" cy="500" rx="12" ry="56" fill="url(#m)" stroke="#222" stroke-width="1.4"/>
+  <g fill="#1c1c1c"><rect x="832" y="452" width="10" height="12"/><rect x="832" y="474" width="10" height="12"/><rect x="832" y="514" width="10" height="12"/><rect x="832" y="536" width="10" height="12"/></g>
+  <rect x="852" y="490" width="12" height="20" fill="#1971c2" stroke="#222"/>
+
+  <!-- 1 frame and 2 main stator (exploded upward) -->
+  <g>
+    <rect x="420" y="150" width="300" height="200" rx="12" fill="url(#dk)" stroke="#222" stroke-width="2"/>
+    <ellipse cx="420" cy="250" rx="30" ry="100" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+    <ellipse cx="420" cy="250" rx="20" ry="72" fill="url(#lam)" stroke="#222"/>
+    <ellipse cx="420" cy="250" rx="12" ry="46" fill="url(#cu)" stroke="#5c3510"/>
+    <ellipse cx="420" cy="250" rx="7" ry="30" fill="#fff" stroke="#222"/>
+    <g stroke="#2f343a" stroke-width="2"><line x1="470" y1="160" x2="470" y2="340"/><line x1="520" y1="160" x2="520" y2="340"/><line x1="570" y1="160" x2="570" y2="340"/><line x1="620" y1="160" x2="620" y2="340"/><line x1="670" y1="160" x2="670" y2="340"/></g>
+    <!-- end windings visible -->
+    <path d="M440 200 q 20 -10 40 0 q 20 10 40 0" fill="none" stroke="#d9822b" stroke-width="6"/>
+  </g>
+  <g stroke="#999" stroke-dasharray="6 5" fill="none"><line x1="440" y1="350" x2="440" y2="420"/><line x1="690" y1="350" x2="690" y2="420"/></g>
+
+  <!-- 4 exciter stator -->
+  <ellipse cx="930" cy="500" rx="16" ry="80" fill="url(#lam)" stroke="#222" stroke-width="1.6"/>
+  <ellipse cx="930" cy="500" rx="8" ry="40" fill="#fff" stroke="#222"/>
+  <g fill="url(#cu)"><rect x="922" y="430" width="16" height="14" rx="3"/><rect x="922" y="556" width="16" height="14" rx="3"/></g>
+  <!-- 8 NDE bearing -->
+  <ellipse cx="1000" cy="500" rx="10" ry="30" fill="url(#ch)" stroke="#222" stroke-width="1.6"/>
+  <ellipse cx="1000" cy="500" rx="5" ry="14" fill="#fff" stroke="#222"/>
+  <!-- 9 NDE bracket -->
+  <path d="M1060 380 L 1090 390 L 1090 610 L 1060 620 Z" fill="url(#dk)" stroke="#222" stroke-width="1.6"/>
+  <ellipse cx="1060" cy="500" rx="18" ry="120" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <ellipse cx="1060" cy="500" rx="7" ry="30" fill="#fff" stroke="#222"/>
+  <!-- 15 PMG -->
+  <ellipse cx="1140" cy="500" rx="14" ry="52" fill="url(#lam)" stroke="#222" stroke-width="1.4"/>
+  <ellipse cx="1170" cy="500" rx="10" ry="34" fill="#c92a2a" stroke="#222"/>
+  <!-- 16 NDE cover with air inlet -->
+  <ellipse cx="1240" cy="500" rx="20" ry="110" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <g stroke="#222" stroke-width="2"><line x1="1232" y1="430" x2="1248" y2="430"/><line x1="1230" y1="450" x2="1250" y2="450"/><line x1="1230" y1="470" x2="1250" y2="470"/><line x1="1230" y1="530" x2="1250" y2="530"/><line x1="1230" y1="550" x2="1250" y2="550"/><line x1="1232" y1="570" x2="1248" y2="570"/></g>
+
+  <!-- 13 terminal box and 14 AVR -->
+  <rect x="800" y="160" width="190" height="130" rx="6" fill="url(#m)" stroke="#222" stroke-width="1.6"/>
+  <g fill="#495057"><rect x="820" y="250" width="22" height="26"/><rect x="852" y="250" width="22" height="26"/><rect x="884" y="250" width="22" height="26"/><rect x="916" y="250" width="22" height="26"/></g>
+  <g font-size="12" font-weight="bold" fill="#fff" text-anchor="middle"><text x="831" y="268">U</text><text x="863" y="268">V</text><text x="895" y="268">W</text><text x="927" y="268">N</text></g>
+  <rect x="1040" y="170" width="120" height="90" rx="4" fill="#1d2b36" stroke="#222" stroke-width="1.6"/>
+  <g fill="#adb5bd"><circle cx="1060" cy="190" r="6"/><circle cx="1085" cy="190" r="6"/><circle cx="1110" cy="190" r="6"/></g>
+  <g fill="#ffd43b"><rect x="1055" y="230" width="10" height="16"/><rect x="1072" y="230" width="10" height="16"/><rect x="1089" y="230" width="10" height="16"/><rect x="1106" y="230" width="10" height="16"/><rect x="1123" y="230" width="10" height="16"/></g>
+  <text x="1100" y="216" font-size="12" text-anchor="middle" fill="#fff">AVR</text>
+  <path d="M990 220 H 1040" stroke="#1c1c1c" stroke-width="4"/>
+
+  <!-- balloons -->
+  <g stroke="#111" stroke-width="1" fill="none" marker-start="url(#dot)">
+    <line x1="720" y1="250" x2="760" y2="120"/>
+    <line x1="480" y1="200" x2="470" y2="120"/>
+    <line x1="560" y1="575" x2="560" y2="680"/>
+    <line x1="930" y1="430" x2="950" y2="370"/>
+    <line x1="770" y1="545" x2="760" y2="680"/>
+    <line x1="840" y1="545" x2="850" y2="680"/>
+    <line x1="400" y1="500" x2="400" y2="680"/>
+    <line x1="1000" y1="530" x2="990" y2="680"/>
+    <line x1="1075" y1="600" x2="1080" y2="680"/>
+    <line x1="330" y1="590" x2="320" y2="680"/>
+    <line x1="230" y1="620" x2="220" y2="680"/>
+    <line x1="130" y1="610" x2="120" y2="680"/>
+    <line x1="900" y1="160" x2="900" y2="120"/>
+    <line x1="1100" y1="170" x2="1100" y2="120"/>
+    <line x1="1160" y1="540" x2="1170" y2="680"/>
+    <line x1="1245" y1="600" x2="1250" y2="680"/>
+    <line x1="858" y1="500" x2="900" y2="420" opacity="0"/>
+  </g>
+  <g font-size="13" font-weight="bold" text-anchor="middle" fill="#111">
+    <g fill="#fff" stroke="#111" stroke-width="1.4">
+      <circle cx="760" cy="106" r="13"/><circle cx="470" cy="106" r="13"/><circle cx="560" cy="694" r="13"/>
+      <circle cx="950" cy="356" r="13"/><circle cx="760" cy="694" r="13"/><circle cx="850" cy="694" r="13"/>
+      <circle cx="400" cy="694" r="13"/><circle cx="990" cy="694" r="13"/><circle cx="1080" cy="694" r="13"/>
+      <circle cx="320" cy="694" r="13"/><circle cx="220" cy="694" r="13"/><circle cx="120" cy="694" r="13"/>
+      <circle cx="900" cy="106" r="13"/><circle cx="1100" cy="106" r="13"/><circle cx="1170" cy="694" r="13"/>
+      <circle cx="1250" cy="694" r="13"/>
+    </g>
+    <text x="760" y="111">1</text><text x="470" y="111">2</text><text x="560" y="699">3</text>
+    <text x="950" y="361">4</text><text x="760" y="699">5</text><text x="850" y="699">6</text>
+    <text x="400" y="699">7</text><text x="990" y="699">8</text><text x="1080" y="699">9</text>
+    <text x="320" y="699">10</text><text x="220" y="699">11</text><text x="120" y="699">12</text>
+    <text x="900" y="111">13</text><text x="1100" y="111">14</text><text x="1170" y="699">15</text>
+    <text x="1250" y="699">16</text>
+  </g>
+
+  <!-- parts list -->
+  <g font-size="13" fill="#111">
+    <rect x="1290" y="100" width="190" height="0" fill="none"/>
+    <rect x="1290" y="140" width="195" height="412" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <text x="1300" y="162" font-weight="bold" font-size="15">Parts list</text>
+    <line x1="1290" y1="170" x2="1485" y2="170" stroke="#222"/>
+    <text x="1300" y="190">1  Frame (housing)</text>
+    <text x="1300" y="210">2  Main stator winding</text>
+    <text x="1300" y="230">3  Main rotor (field)</text>
+    <text x="1300" y="250">4  Exciter stator (field)</text>
+    <text x="1300" y="270">5  Exciter rotor (armature)</text>
+    <text x="1300" y="290">6  Rotating rectifier: diodes</text>
+    <text x="1300" y="306">    and surge suppressor</text>
+    <text x="1300" y="326">7  Shaft</text>
+    <text x="1300" y="346">8  Non-drive-end bearing</text>
+    <text x="1300" y="366">9  Non-drive-end bracket</text>
+    <text x="1300" y="386">10 Cooling fan</text>
+    <text x="1300" y="406">11 Drive-end adaptor</text>
+    <text x="1300" y="426">12 Coupling discs to flywheel</text>
+    <text x="1300" y="446">13 Terminal box (U V W N)</text>
+    <text x="1300" y="466">14 AVR</text>
+    <text x="1300" y="486">15 PMG (permanent magnet</text>
+    <text x="1300" y="502">    exciter), where fitted</text>
+  </g>
+  <text x="1300" y="526" font-size="13" fill="#111">16 Non-drive-end cover</text><text x="1300" y="542" font-size="13" fill="#111">    with cooling-air inlet</text>
+
+  <!-- how it works / test notes -->
+  <g font-size="13" fill="#222">
+    <text x="40" y="740" font-weight="bold">Power path:</text>
+    <text x="130" y="740">AVR (DC) to exciter stator 4, induces AC in exciter rotor 5, rectified by diodes 6, DC into main rotor 3, which induces the output in main stator 2.</text>
+    <text x="40" y="762" font-weight="bold">Tests:</text>
+    <text x="130" y="762">insulation of 2 and 3 (megger, corrected to 40 °C), each diode both ways, winding resistances against the maker's table, bearing 8 noise and heat.</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="1130" y="730" width="350" height="60" fill="none" stroke="#222" stroke-width="1.4"/>
+    <line x1="1130" y1="752" x2="1480" y2="752" stroke="#222"/>
+    <text x="1140" y="746" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  GEN-02</text>
+    <text x="1140" y="770">Alternator, exploded. Not to scale.</text>
+    <text x="1140" y="785">Use the insulation calculator on this page.</text>
+  </g>
+</svg>

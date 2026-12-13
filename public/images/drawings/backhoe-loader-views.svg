@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 960" width="1640" height="960" font-family="Arial, Helvetica, sans-serif">
+  <title>Backhoe loader: side elevation and plan view with numbered parts list</title>
+  <defs>
+    <linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="0.55" stop-color="#f2b100"/><stop offset="1" stop-color="#b88300"/></linearGradient>
+    <linearGradient id="yp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.5" stop-color="#b9c0c8"/><stop offset="1" stop-color="#5b636d"/></linearGradient>
+    <linearGradient id="chr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#adb5bd"/></linearGradient>
+    <radialGradient id="tyre" cx="0.45" cy="0.45" r="0.6"><stop offset="0" stop-color="#495057"/><stop offset="1" stop-color="#111"/></radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7f5ff"/><stop offset="1" stop-color="#a5d8ff"/></linearGradient>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+  </defs>
+  <rect width="1640" height="960" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Backhoe loader: side elevation and plan view</text>
+  <text x="40" y="80" font-size="17" fill="#333">Loader at the front, backhoe at the rear, stabilisers lowered for digging. Numbers match the parts list.</text>
+
+  <text x="40" y="118" font-size="15" font-weight="bold" fill="#495057">SIDE ELEVATION</text>
+  <line x1="40" y1="500" x2="1600" y2="500" stroke="#222" stroke-width="3"/>
+
+  <!-- wheels -->
+  <circle cx="560" cy="435" r="65" fill="url(#tyre)" stroke="#111" stroke-width="2"/><circle cx="560" cy="435" r="30" fill="url(#m)" stroke="#222"/>
+  <circle cx="930" cy="410" r="90" fill="url(#tyre)" stroke="#111" stroke-width="2"/><circle cx="930" cy="410" r="40" fill="url(#m)" stroke="#222"/>
+  <!-- chassis, bonnet, cab -->
+  <path d="M440 400 H 1060 V 340 H 440 Z" fill="url(#y)" stroke="#222" stroke-width="2"/>
+  <path d="M440 340 V 290 Q 440 270 460 270 H 720 V 340 Z" fill="url(#y)" stroke="#222" stroke-width="2"/>
+  <rect x="640" y="200" width="14" height="70" fill="url(#m)" stroke="#222"/>
+  <path d="M720 340 V 160 Q 720 140 740 140 H 960 Q 980 140 980 160 V 340 Z" fill="url(#glass)" stroke="#222" stroke-width="3"/>
+  <rect x="712" y="132" width="276" height="16" rx="6" fill="url(#y)" stroke="#222"/>
+  <line x1="850" y1="148" x2="850" y2="340" stroke="#222" stroke-width="3"/>
+  <!-- loader arms, bucket, cylinders -->
+  <path d="M700 300 L 330 360 L 320 390 L 700 330 Z" fill="url(#y)" stroke="#222" stroke-width="2"/>
+  <path d="M300 340 L 240 345 L 210 400 Q 220 470 300 470 L 330 470 L 340 380 Z" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <line x1="205" y1="470" x2="300" y2="470" stroke="#212529" stroke-width="5"/>
+  <!-- lift cylinder: chassis to arm -->
+  <line x1="470" y1="392" x2="510" y2="358" stroke="#868e96" stroke-width="16" stroke-linecap="round"/>
+  <line x1="505" y1="362" x2="540" y2="328" stroke="url(#chr)" stroke-width="8" stroke-linecap="round"/>
+  <!-- bucket (crowd) cylinder: tower to bucket, above the arm -->
+  <line x1="690" y1="292" x2="480" y2="318" stroke="#868e96" stroke-width="12" stroke-linecap="round"/>
+  <line x1="490" y1="317" x2="315" y2="342" stroke="url(#chr)" stroke-width="6" stroke-linecap="round"/>
+  <!-- rear: stabiliser leg, kingpost (swing frame), boom, dipper, bucket -->
+  <rect x="1060" y="300" width="50" height="120" fill="url(#y)" stroke="#222" stroke-width="2"/>
+  <path d="M1080 420 L 1060 492 H 1110 L 1100 420 Z" fill="url(#y)" stroke="#222" stroke-width="2"/>
+  <rect x="1050" y="492" width="70" height="8" fill="#343a40"/>
+  <rect x="1110" y="280" width="40" height="120" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <!-- boom (curved) -->
+  <path d="M1140 300 Q 1230 120 1360 150 L 1370 175 Q 1250 160 1170 320 Z" fill="url(#y)" stroke="#222" stroke-width="2"/>
+  <!-- boom cylinder -->
+  <line x1="1150" y1="395" x2="1180" y2="322" stroke="#868e96" stroke-width="16" stroke-linecap="round"/>
+  <line x1="1176" y1="330" x2="1200" y2="276" stroke="url(#chr)" stroke-width="8" stroke-linecap="round"/>
+  <!-- dipper -->
+  <path d="M1338 108 L 1368 104 L 1460 420 L 1430 428 Z" fill="url(#y)" stroke="#222" stroke-width="2"/>
+  <!-- dipper cylinder -->
+  <line x1="1250" y1="158" x2="1305" y2="132" stroke="#868e96" stroke-width="14" stroke-linecap="round"/>
+  <line x1="1298" y1="136" x2="1345" y2="112" stroke="url(#chr)" stroke-width="7" stroke-linecap="round"/>
+  <!-- bucket cylinder -->
+  <line x1="1385" y1="170" x2="1425" y2="320" stroke="#868e96" stroke-width="12" stroke-linecap="round"/>
+  <!-- backhoe bucket -->
+  <path d="M1430 420 Q 1440 480 1500 490 L 1530 470 L 1490 410 Z" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <g fill="#495057"><path d="M1500 490 l 10 10 l 6 -14 z"/><path d="M1515 480 l 12 8 l 3 -14 z"/></g>
+
+  <!-- ===== PLAN VIEW ===== -->
+  <text x="40" y="560" font-size="15" font-weight="bold" fill="#495057">PLAN VIEW (from above)</text>
+  <g>
+    <!-- loader bucket -->
+    <rect x="200" y="600" width="70" height="260" rx="6" fill="url(#m)" stroke="#222" stroke-width="2"/>
+    <!-- loader arms -->
+    <rect x="270" y="620" width="440" height="22" fill="url(#yp)" stroke="#222"/><rect x="270" y="818" width="440" height="22" fill="url(#yp)" stroke="#222"/>
+    <!-- wheels -->
+    <g fill="url(#tyre)" stroke="#111"><rect x="520" y="598" width="90" height="34" rx="8"/><rect x="520" y="828" width="90" height="34" rx="8"/><rect x="870" y="590" width="120" height="44" rx="10"/><rect x="870" y="826" width="120" height="44" rx="10"/></g>
+    <!-- body -->
+    <rect x="440" y="650" width="620" height="160" rx="10" fill="url(#yp)" stroke="#222" stroke-width="2"/>
+    <rect x="720" y="660" width="260" height="140" rx="8" fill="url(#glass)" stroke="#222" stroke-width="2"/>
+    <circle cx="790" cy="730" r="22" fill="none" stroke="#212529" stroke-width="4"/>
+    <rect x="890" y="705" width="40" height="50" fill="#212529"/>
+    <!-- stabilisers (spread) -->
+    <path d="M1060 660 L 1120 600 L 1160 600 L 1100 680 Z" fill="url(#yp)" stroke="#222" stroke-width="2"/>
+    <path d="M1060 800 L 1120 860 L 1160 860 L 1100 780 Z" fill="url(#yp)" stroke="#222" stroke-width="2"/>
+    <rect x="1112" y="585" width="60" height="20" fill="#343a40"/><rect x="1112" y="855" width="60" height="20" fill="#343a40"/>
+    <!-- swing frame, boom, dipper, bucket in line -->
+    <rect x="1080" y="700" width="70" height="60" rx="8" fill="url(#m)" stroke="#222" stroke-width="2"/>
+    <rect x="1150" y="712" width="210" height="36" fill="url(#yp)" stroke="#222" stroke-width="2"/>
+    <rect x="1360" y="716" width="120" height="28" fill="url(#yp)" stroke="#222" stroke-width="2"/>
+    <rect x="1480" y="706" width="60" height="48" rx="6" fill="url(#m)" stroke="#222" stroke-width="2"/>
+    <!-- swing cylinders -->
+    <line x1="1070" y1="690" x2="1110" y2="712" stroke="#868e96" stroke-width="10" stroke-linecap="round"/>
+    <line x1="1070" y1="770" x2="1110" y2="748" stroke="#868e96" stroke-width="10" stroke-linecap="round"/>
+    <!-- swing arc -->
+    <path d="M1330 600 A 200 200 0 0 1 1330 860" fill="none" stroke="#1864ab" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="1420" y="590" font-size="13" fill="#1864ab">swing arc</text>
+  </g>
+
+  <!-- balloons -->
+  <g font-size="14" font-weight="bold" text-anchor="middle">
+    <line x1="260" y1="420" x2="200" y2="190" stroke="#111" marker-start="url(#dot)"/><circle cx="200" cy="180" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="200" y="185">1</text>
+    <line x1="520" y1="330" x2="400" y2="190" stroke="#111" marker-start="url(#dot)"/><circle cx="400" cy="180" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="400" y="185">2</text>
+    <line x1="400" y1="330" x2="320" y2="250" stroke="#111" marker-start="url(#dot)"/><circle cx="310" cy="242" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="310" y="247">3</text>
+    <line x1="560" y1="435" x2="520" y2="545" stroke="#111" marker-start="url(#dot)"/><circle cx="512" cy="545" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="512" y="550">4</text>
+    <line x1="490" y1="377" x2="560" y2="194" stroke="#111" marker-start="url(#dot)"/><circle cx="560" cy="180" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="560" y="185">5</text>
+    <line x1="800" y1="200" x2="800" y2="110" stroke="#111" marker-start="url(#dot)"/><circle cx="800" cy="100" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="800" y="105">6</text>
+    <line x1="930" y1="410" x2="960" y2="545" stroke="#111" marker-start="url(#dot)"/><circle cx="968" cy="545" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="968" y="550">7</text>
+    <line x1="1085" y1="470" x2="1030" y2="545" stroke="#111" marker-start="url(#dot)"/><circle cx="1024" cy="545" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1024" y="550">8</text>
+    <line x1="1130" y1="330" x2="1060" y2="250" stroke="#111" marker-start="url(#dot)"/><circle cx="1050" cy="240" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1050" y="245">9</text>
+    <line x1="1210" y1="190" x2="1170" y2="130" stroke="#111" marker-start="url(#dot)"/><circle cx="1166" cy="120" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1166" y="125">10</text>
+    <line x1="1165" y1="360" x2="1230" y2="420" stroke="#111" marker-start="url(#dot)"/><circle cx="1236" cy="430" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1236" y="435">11</text>
+    <line x1="1420" y1="300" x2="1500" y2="260" stroke="#111" marker-start="url(#dot)"/><circle cx="1510" cy="255" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1510" y="260">12</text>
+    <line x1="1290" y1="140" x2="1420" y2="100" stroke="#111" marker-start="url(#dot)"/><circle cx="1434" cy="100" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1434" y="105">13</text>
+    <line x1="1405" y1="245" x2="1500" y2="200" stroke="#111" marker-start="url(#dot)"/><circle cx="1510" cy="195" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1510" y="200">14</text>
+    <line x1="1490" y1="460" x2="1560" y2="430" stroke="#111" marker-start="url(#dot)"/><circle cx="1570" cy="425" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1570" y="430">15</text>
+    <line x1="650" y1="210" x2="650" y2="110" stroke="#111" marker-start="url(#dot)"/><circle cx="650" cy="100" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="650" y="105">16</text>
+    <!-- plan view balloons -->
+    <line x1="1090" y1="740" x2="1110" y2="800" stroke="#111" marker-start="url(#dot)"/><circle cx="1116" cy="808" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1116" y="813">9</text>
+    <line x1="1090" y1="700" x2="1040" y2="610" stroke="#111" marker-start="url(#dot)"/><circle cx="1034" cy="600" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1034" y="605">17</text>
+    <line x1="1140" y1="600" x2="1200" y2="600" stroke="#111" marker-start="url(#dot)"/><circle cx="1214" cy="600" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1214" y="605">8</text>
+    <line x1="235" y1="730" x2="160" y2="730" stroke="#111" marker-start="url(#dot)"/><circle cx="146" cy="730" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="146" y="735">1</text>
+  </g>
+
+  <!-- parts list -->
+  <g font-size="13" fill="#111">
+    <rect x="40" y="890" width="1560" height="0" fill="none"/>
+  </g>
+  <g font-size="12.5" fill="#111">
+    <rect x="40" y="572" width="1" height="1" fill="#fff"/>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="1180" y="880" width="420" height="60" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <line x1="1180" y1="902" x2="1600" y2="902" stroke="#222"/>
+    <text x="1190" y="896" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  PLT-BHL-01</text>
+    <text x="1190" y="920">Backhoe loader, side elevation and plan view.</text>
+    <text x="1190" y="935">Not to scale. Lower the loader bucket before leaving the seat.</text>
+  </g>
+  <g font-size="13" fill="#111">
+    <rect x="40" y="880" width="1120" height="70" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <text x="50" y="899"><tspan font-weight="bold">1</tspan> Loader bucket  <tspan font-weight="bold">2</tspan> Loader arms  <tspan font-weight="bold">3</tspan> Loader bucket (crowd) cylinder  <tspan font-weight="bold">4</tspan> Front axle (steer, 4WD)  <tspan font-weight="bold">5</tspan> Loader lift cylinder  <tspan font-weight="bold">6</tspan> Cab (ROPS)</text>
+    <text x="50" y="918"><tspan font-weight="bold">7</tspan> Rear axle (drive, brakes)  <tspan font-weight="bold">8</tspan> Stabiliser leg and pad  <tspan font-weight="bold">9</tspan> Swing frame (kingpost)  <tspan font-weight="bold">10</tspan> Boom  <tspan font-weight="bold">11</tspan> Boom cylinder  <tspan font-weight="bold">12</tspan> Dipper (stick)</text>
+    <text x="50" y="937"><tspan font-weight="bold">13</tspan> Dipper cylinder  <tspan font-weight="bold">14</tspan> Backhoe bucket cylinder  <tspan font-weight="bold">15</tspan> Backhoe bucket  <tspan font-weight="bold">16</tspan> Exhaust  <tspan font-weight="bold">17</tspan> Swing cylinders (left and right)</text>
+  </g>
+</svg>
