@@ -51,12 +51,17 @@ export interface MakeRow { make: string; kind: 'outboard' | 'inboard'; note: str
 export const ENGINE_MAKES: readonly MakeRow[] = [
   { make: 'Yamaha', kind: 'outboard', note: 'Widely used on Kenyan boats, from small 15 hp engines to large four-strokes, two-stroke and four-stroke.' },
   { make: 'Honda', kind: 'outboard', note: 'Four-stroke outboards, sold and serviced in Mombasa; the same four-stroke checks apply (oil level on the dipstick, telltale stream, impeller and gearcase oil).' },
+  { make: 'Suzuki', kind: 'outboard', note: 'Four-stroke outboards (DF range) and older two-strokes (DT range), from small tenders to large twin installations.' },
+  { make: 'Tohatsu', kind: 'outboard', note: 'Two-stroke and four-stroke outboards, from small portable engines up to mid-size boats.' },
   { make: 'Mercury and Mariner', kind: 'outboard', note: 'Mariner is a Mercury brand; many parts are shared. Four-stroke and older two-stroke engines.' },
   { make: 'Chinese-built outboards', kind: 'outboard', note: 'Small two-stroke and four-stroke outboards for inflatables and canoes; many copy older Japanese designs, so parts sometimes cross over.' },
   { make: 'Volvo Penta', kind: 'inboard', note: 'Diesel inboards, saildrives and sterndrives on yachts, cruisers and sport-fishing boats.' },
+  { make: 'Yanmar', kind: 'inboard', note: 'Small and mid-size marine diesels and saildrives, very common on sailing yachts and catamarans.' },
   { make: 'Perkins', kind: 'inboard', note: 'Marine and marinised diesels on fishing boats, dhows and older yachts.' },
   { make: 'Caterpillar', kind: 'inboard', note: 'Larger diesels on sport-fishing boats, workboats and motor yachts.' },
   { make: 'Cummins', kind: 'inboard', note: 'Diesels on sport-fishing boats, workboats and motor yachts.' },
+  { make: 'MAN', kind: 'inboard', note: 'High-speed marine diesels (in-line six and V8 / V12) on motor yachts and large sport-fishing boats.' },
+  { make: 'MTU', kind: 'inboard', note: 'High-speed marine diesels on large motor yachts, workboats and fast patrol craft.' },
   { make: 'Baudouin', kind: 'inboard', note: 'Marine diesels on workboats and larger fishing boats, with marine parts and service available in Mombasa.' },
 ];
 

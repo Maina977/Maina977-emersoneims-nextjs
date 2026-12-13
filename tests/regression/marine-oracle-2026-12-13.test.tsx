@@ -146,6 +146,8 @@ describe('knowledge content', () => {
   });
   it('makes are engine makes only, no dealers', () => {
     for (const m of ENGINE_MAKES) expect(m.make + m.note).not.toMatch(THIRD_PARTY);
+    // Owner 2026-12-13: we service Suzuki, Tohatsu, Yanmar, MAN and MTU marine engines too.
+    for (const mk of ['Suzuki', 'Tohatsu', 'Yanmar', 'MAN', 'MTU', 'Honda']) expect(ENGINE_MAKES.map((m) => m.make)).toContain(mk);
   });
   it('FAQ figures agree with the calculators', () => {
     const solar = FAQ.find((f) => /solar/.test(f.q))!.a;
