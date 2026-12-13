@@ -108,13 +108,15 @@ describe('machine recognition gives the maker\'s published refill capacities', (
     const r = findMachine('Komatsu', 'PC200-8', SPECS.rows);
     expect(r.exact).toEqual([]);
     expect(r.similar.map((s) => s.model)).toContain('PC200LC-8M0');
-    expect(findMachine('SANY', 'SY215C', SPECS.rows).exact).toEqual([]);
+    // 2026-12-13: SANY SY215C now has SANY's published figures; XCMG has none yet (no maker document checked).
+    expect(findMachine('XCMG', 'XE215C', SPECS.rows).exact).toEqual([]);
   });
   it('every row cites the maker page it came from and has positive litres', () => {
     expect(SPECS.rows.length).toBeGreaterThanOrEqual(140);
     expect(SPECS.source.retrieved).toBe('2026-12-12');
     for (const r of SPECS.rows) {
-      expect(r.url).toMatch(/^https:\/\/www\.(cat\.com\/en_ZA|komatsu\.com\/en-au)\//);
+      // Makers' own domains only (Hitachi, Volvo CE and SANY added 2026-12-13).
+      expect(r.url).toMatch(/^https:\/\/(www\.(cat\.com\/en_ZA|komatsu\.com\/en-au|volvoce\.com|sanyglobal\.com)|hitachicm\.com)\//);
       for (const c of r.capacities) expect(c.litres).toBeGreaterThan(0);
     }
   });
