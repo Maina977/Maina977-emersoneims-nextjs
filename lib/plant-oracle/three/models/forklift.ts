@@ -56,7 +56,7 @@ export const forklift: Model3D = {
     part('backrest', 'Load backrest', 'work', 'Frame above the carriage that stops a high load falling back towards the operator.',
       [{ k: 'box', s: [0.04, 0.75, 1.0], p: [0.6, 0.98, 0], c: COL.black, o: 0.85 }],
       { k: 'slide', ...MAST, amp: 0.7, offset: 0.7 }),
-    part('forks', 'Forks', 'work', 'Carry the load. Withdraw a fork from service when its blade has worn about 10 % thinner, the heel is cracked, or the tips are uneven in height.',
+    part('forks', 'Forks', 'work', 'Carry the load. Withdraw a fork from service when the blade or shank at the heel has worn 10 % thinner than new, the heel is cracked, or the tips are uneven in height.',
       [
         { k: 'box', s: [0.05, 0.6, 0.12], p: [0.66, 0.38, 0.3], c: COL.black }, { k: 'box', s: [1.07, 0.045, 0.12], p: [1.19, 0.1, 0.3], c: COL.black },
         { k: 'box', s: [0.05, 0.6, 0.12], p: [0.66, 0.38, -0.3], c: COL.black }, { k: 'box', s: [1.07, 0.045, 0.12], p: [1.19, 0.1, -0.3], c: COL.black },

@@ -32,7 +32,7 @@ export const sysFuel: Model3D = {
       [{ k: 'rod', a: [-0.6, 0.9, 0], b: [0.65, 0.9, 0], rad: 0.035, c: '#fde047' }, { k: 'cyl', rad: 0.02, h: 0.08, p: [0.7, 0.9, 0], ax: 'x', c: COL.green }, { k: 'cyl', rad: 0.02, h: 0.08, p: [-0.65, 0.9, 0], ax: 'x', c: COL.red }]),
     part('hp-lines', 'High-pressure lines', 'fuel', 'Steel pipes from the pump to the rail and from the rail to each injector. Never loosen them with the engine running: a fine jet can pierce skin.',
       [{ k: 'tube', pts: [[0.3, 0.4, 0], [0.5, 0.65, 0], [0.55, 0.88, 0]], rad: 0.012, c: '#d4d4d8' }, ...INJ.map((x): Shape => ({ k: 'rod', a: [x, 0.88, 0], b: [x, 0.78, -0.12], rad: 0.01, c: '#d4d4d8' }))]),
-    part('injectors', 'Injectors', 'fuel', 'Open many times per stroke on the ECU signal. Leak-off tests and balance rates from the diagnostic tool find a bad one.',
+    part('injectors', 'Injectors', 'fuel', 'Open several times per combustion cycle on the ECU signal. Leak-off tests and balance rates from the diagnostic tool find a bad one.',
       INJ.map((x): Shape => ({ k: 'rod', a: [x, 0.78, -0.12], b: [x, 0.55, -0.12], rad: 0.025, c: '#facc15' })),
       { k: 'slide', dir: [0, 1, 0], amp: 0.006, speed: 20 }),
     part('cylinders', 'Cylinders (see-through head)', 'engine', 'Where the fuel burns. Each injector sprays into its own cylinder.',
