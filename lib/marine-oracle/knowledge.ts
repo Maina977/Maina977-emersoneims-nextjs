@@ -56,6 +56,7 @@ export const ENGINE_MAKES: readonly MakeRow[] = [
   { make: 'Perkins', kind: 'inboard', note: 'Marine and marinised diesels on fishing boats, dhows and older yachts.' },
   { make: 'Caterpillar', kind: 'inboard', note: 'Larger diesels on sport-fishing boats, workboats and motor yachts.' },
   { make: 'Cummins', kind: 'inboard', note: 'Diesels on sport-fishing boats, workboats and motor yachts.' },
+  { make: 'Baudouin', kind: 'inboard', note: 'Marine diesels on workboats and larger fishing boats, with marine parts and service available in Mombasa.' },
 ];
 
 export const MAKES_NOTE =
@@ -197,6 +198,47 @@ export const ELECTRICAL_TOPICS: readonly Topic[] = [
       'Use the anode alloy that suits the water and the metal it protects; aluminium drives need aluminium or zinc anodes, never paint on them, and never copper antifouling near them.',
       'The protection can be measured with a silver/silver-chloride reference electrode and a meter: protected metal reads at least 200 mV more negative than its own natural potential. Aluminium drives must not be over-protected either: keep within the drive maker\'s limits.',
     ],
+  },
+];
+
+export interface Operation { id: string; title: string; steps: string[]; note?: string }
+
+/** Everyday operating procedures (owner asked for operations, 2026-12-13). General practice; the boat's and engine's manuals rule. */
+export const OPERATIONS: readonly Operation[] = [
+  {
+    id: 'pre-departure', title: 'Before leaving the berth or mooring',
+    steps: ['Check the weather and sea forecast, and tell someone ashore where you are going and when you will be back.', 'Fuel for the trip by the rule of thirds: a third out, a third back, a third in reserve.', 'Engine checks: oil, coolant, belt, sea-water strainer, fuel filter bowl free of water.', 'Bilge dry, and the bilge pump works when you lift its float.', 'Battery switches on and the bank charged; navigation lights and horn work.', 'A life jacket for everyone on board, the kill-cord on the driver, VHF or a charged phone in a waterproof bag, and the anchor ready to use.'],
+  },
+  {
+    id: 'start-inboard', title: 'Starting and stopping an inboard diesel',
+    steps: ['Open the sea-water seacock and switch on the battery isolator.', 'Gear lever in neutral, throttle a little open.', 'If the engine has glow plugs, heat them for the time the manual gives.', 'Start, and let go of the key as soon as the engine fires; never crank for more than about 10 to 15 seconds at a time.', 'Within a few seconds: oil-pressure and charging lights out, and water coming out with the exhaust. No water: stop at once and check the seacock, strainer and impeller.', 'Warm up at a fast idle for a few minutes before putting it under load.', 'To stop: run at idle for a few minutes so the turbo cools, shift to neutral, stop the engine, then switch off the ignition.'],
+    note: 'Never turn the battery isolator off while the engine is running: the alternator can be damaged.',
+  },
+  {
+    id: 'start-outboard', title: 'Starting and stopping an outboard',
+    steps: ['Tilt the engine down so the water intakes are under water.', 'Open the tank vent, connect the fuel line and squeeze the primer bulb until firm.', 'Fit the kill-cord to the switch and to the driver.', 'Control in neutral; use the choke or the starting method in the manual (fuel-injected engines need none).', 'Start, then check for a steady tell-tale stream of water.', 'To stop: idle, neutral, stop. When moored, tilt the engine up out of the water and flush it with fresh water after use in salt water.'],
+  },
+  {
+    id: 'shore-power', title: 'Connecting and disconnecting shore power',
+    steps: ['Switch off the shore pillar and the boat\'s shore-power breaker.', 'Connect the lead to the boat first, then to the pillar, keeping the plugs out of the water.', 'Switch on at the pillar, then on the boat, and check the polarity indicator.', 'Keep the total load within the pillar rating; set the inverter-charger\'s shore current limit to match.', 'To disconnect: switch off on the boat and at the pillar, unplug at the pillar first, then at the boat.'],
+    note: 'Never leave a live lead hanging in the water, and never plug or unplug a lead that is switched on.',
+  },
+  {
+    id: 'generator', title: 'Running the generator and changing the AC source',
+    steps: ['Switch off heavy AC loads (water heater, air-conditioning) first.', 'Open the generator\'s seacock, start it and let it settle; check for water at its exhaust.', 'Move the source selector or transfer switch to the generator. Shore power and the generator must never feed the panel at the same time.', 'Switch heavy loads back on one at a time.', 'Before stopping, switch the heavy loads off, let the generator run without load for a few minutes to cool, then stop it and close its seacock if you are leaving the boat.'],
+  },
+  {
+    id: 'battery-switch', title: 'Using the battery switches',
+    steps: ['On a 1-2-BOTH-OFF switch: run on one bank, normally the house bank, and keep the other for starting.', 'Use BOTH only to start the engine from the house bank when the start battery is flat, then go back to one bank.', 'With a charging relay or battery-to-battery charger, use the emergency parallel switch for the same job.', 'Leave the bilge pump wired so it still works when the main switches are off.'],
+    note: 'Never switch a bank off while an engine is running.',
+  },
+  {
+    id: 'refuel', title: 'Refuelling safely',
+    steps: ['Stop the engines and generator, switch off the cooker and gas, and allow no smoking or naked flames.', 'Close hatches and ports near the filler so vapour cannot get below.', 'Keep the nozzle touching the filler neck to stop static sparks; fill slowly and do not overfill.', 'Wipe up any spill with an absorbent pad; do not wash fuel over the side.', 'On petrol boats, open the hatches, run the engine-space blower for the time on the boat\'s label (usually several minutes) and sniff the bilge for fuel before starting.'],
+  },
+  {
+    id: 'leaving', title: 'Leaving the boat',
+    steps: ['Engines and generator off, and the gas turned off at the bottle.', 'Close all seacocks except the cockpit drains.', 'Battery isolators off, leaving the bilge pump and the solar controller connected.', 'Shore lead secured and clear of the water, or disconnected.', 'Hatches closed, lines and fenders checked for the tide and wind.'],
   },
 ];
 

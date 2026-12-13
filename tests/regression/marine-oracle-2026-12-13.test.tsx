@@ -11,7 +11,7 @@ import {
   dailyAh, bankAh, cableMm2, solarWp, inverterSize, propSlip, hullSpeedKn, fuelLph, rangeNm,
   bankArrangement, rechargeHours, leadSoc, readHin,
 } from '@/lib/marine-oracle/calc';
-import { VESSEL_TYPES, ENGINE_FAMILIES, ELECTRICAL_TOPICS, TROUBLES, PROCEDURES, FAQ, ENGINE_MAKES } from '@/lib/marine-oracle/knowledge';
+import { VESSEL_TYPES, ENGINE_FAMILIES, ELECTRICAL_TOPICS, OPERATIONS, TROUBLES, PROCEDURES, FAQ, ENGINE_MAKES } from '@/lib/marine-oracle/knowledge';
 import { MARINE_MODELS } from '@/lib/marine-oracle/three/all';
 import { MARINE_ENTRIES } from '@/lib/marine-oracle/three/loaders';
 import { SYSTEM_LABEL, type Model3D } from '@/lib/plant-oracle/three/types';
@@ -136,6 +136,14 @@ describe('knowledge content', () => {
     for (const p of PROCEDURES) expect(p.steps.length, p.id).toBeGreaterThanOrEqual(4);
     expect(new Set(TROUBLES.map((t) => t.id)).size).toBe(TROUBLES.length);
   });
+  it('operations: pre-departure, inboard and outboard start/stop, shore power, generator, battery switches, refuelling, leaving', () => {
+    expect(OPERATIONS.map((o) => o.id)).toEqual(['pre-departure', 'start-inboard', 'start-outboard', 'shore-power', 'generator', 'battery-switch', 'refuel', 'leaving']);
+    for (const o of OPERATIONS) expect(o.steps.length, o.id).toBeGreaterThanOrEqual(4);
+    const shore = OPERATIONS.find((o) => o.id === 'shore-power')!.steps.join(' ');
+    expect(shore).toMatch(/to the boat first, then to the pillar/);
+    expect(shore).toMatch(/unplug at the pillar first, then at the boat/);
+    expect(OPERATIONS.find((o) => o.id === 'generator')!.steps.join(' ')).toMatch(/must never feed the panel at the same time/);
+  });
   it('makes are engine makes only, no dealers', () => {
     for (const m of ENGINE_MAKES) expect(m.make + m.note).not.toMatch(THIRD_PARTY);
   });
@@ -202,11 +210,12 @@ describe('pages', () => {
   const text = visible(html);
   it('main page: canonical, title, every section and every check list server-rendered', () => {
     expect((metadata.alternates as { canonical?: string }).canonical).toBe('https://www.emersoneims.com/marine-oracle');
-    for (const id of ['drawings-3d', 'boats', 'makes', 'engines', 'electrical', 'diagrams', 'calculators', 'fault-finder', 'troubleshooting', 'overhauls', 'faq']) {
+    for (const id of ['drawings-3d', 'boats', 'makes', 'engines', 'electrical', 'operations', 'diagrams', 'calculators', 'fault-finder', 'troubleshooting', 'overhauls', 'faq']) {
       expect(html, id).toContain(`id="${id}"`);
     }
     for (const t of TROUBLES) for (const c of t.checks) expect(text, `${t.id}/${c.check}`).toContain(c.check);
     for (const p of PROCEDURES) expect(text, p.id).toContain(p.title);
+    for (const o of OPERATIONS) { expect(html, o.id).toContain(`id="op-${o.id}"`); for (const st of o.steps) expect(text, o.id).toContain(st); }
     for (const f of FAQ) expect(text, f.q).toContain(f.q);
     for (const d of DIAGRAMS) expect(html, d.id).toContain(`id="diagram-${d.id}"`);
   });

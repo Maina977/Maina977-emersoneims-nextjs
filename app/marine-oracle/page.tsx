@@ -5,7 +5,7 @@ import MarineTools from '@/components/marine-oracle/MarineTools';
 import MarineTroubleshooter from '@/components/marine-oracle/MarineTroubleshooter';
 import { MARINE_ENTRIES } from '@/lib/marine-oracle/three/loaders';
 import {
-  VESSEL_TYPES, ENGINE_MAKES, MAKES_NOTE, ENGINE_FAMILIES, ELECTRICAL_TOPICS, TROUBLES, PROCEDURES, FAQ,
+  VESSEL_TYPES, ENGINE_MAKES, MAKES_NOTE, ENGINE_FAMILIES, ELECTRICAL_TOPICS, OPERATIONS, TROUBLES, PROCEDURES, FAQ,
 } from '@/lib/marine-oracle/knowledge';
 
 /**
@@ -62,6 +62,7 @@ export default function MarineOraclePage() {
             The <a href="#boats" className={A}>boat types</a> and the <a href="#makes" className={A}>engine makes</a> found here; how
             <a href="#engines" className={A}> outboards, inboard diesels, saildrives and sterndrives</a> work and what to check;
             <a href="#electrical" className={A}> batteries, wiring, shore power, inverters, generators, PMGs, solar and anodes</a>;
+            <a href="#operations" className={A}> everyday operations</a> from pre-departure checks to shore power and refuelling;
             animated <a href="#diagrams" className={A}>schematic diagrams</a>; <a href="#calculators" className={A}>calculators and a battery simulator</a>;
             a <a href="#fault-finder" className={A}>step-by-step fault finder</a> with full <a href="#troubleshooting" className={A}>check lists</a>;
             <a href="#overhauls" className={A}> service and overhaul procedures</a>; <a href="#faq" className={A}>answers to the most-asked questions</a>; and
@@ -152,6 +153,21 @@ export default function MarineOraclePage() {
               <article key={t.id} id={`topic-${t.id}`} className="rounded-lg border border-white/10 p-4">
                 <h3 className="font-semibold text-white">{t.title}</h3>
                 <ul className="mt-2 space-y-2 text-sm text-gray-300">{t.body.map((b) => <li key={b}>{b}</li>)}</ul>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------- operations ---------- */}
+        <section className="mb-16" id="operations" aria-labelledby="operations-heading">
+          <h2 id="operations-heading" className={H2}>Operations: everyday procedures on board</h2>
+          <p className={LEAD}>The routines that prevent most breakdowns and accidents. Your boat&apos;s and engine&apos;s manuals give the details for your equipment.</p>
+          <div className="grid gap-4 md:grid-cols-2">
+            {OPERATIONS.map((o) => (
+              <article key={o.id} id={`op-${o.id}`} className="rounded-lg border border-white/10 p-4">
+                <h3 className="font-semibold text-white">{o.title}</h3>
+                <ol className="mt-2 list-decimal pl-5 space-y-1 text-sm text-gray-300">{o.steps.map((st) => <li key={st}>{st}</li>)}</ol>
+                {o.note && <p className="mt-2 text-sm text-amber-200">{o.note}</p>}
               </article>
             ))}
           </div>
