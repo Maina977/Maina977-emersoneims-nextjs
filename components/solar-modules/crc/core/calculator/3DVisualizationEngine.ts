@@ -43,6 +43,7 @@
  */
 
 import * as THREE from 'three'; // Free, MIT license
+import { browserOverpass } from '@/lib/osm/browserOverpass';
 
 /**
  * ============================================
@@ -337,16 +338,21 @@ export class Advanced3DVisualizationEngine {
     try {
       const buildings: Building3D[] = [];
 
-      // OpenStreetMap via the site's server Overpass client (2026-12-03: was a
-      // direct browser call to overpass-api.de).
-      const response = await fetch('/api/solar/osm-buildings', {
-        method: 'POST',
-        body: JSON.stringify({ bbox: [location.latitude - 0.005, location.longitude - 0.005, location.latitude + 0.005, location.longitude + 0.005] }),
-        headers: { 'Content-Type': 'application/json' }
-      });
-      if (!response.ok) throw new Error(`OSM buildings HTTP ${response.status}`);
-
-      const data = await response.json();
+      // OpenStreetMap from the visitor's browser first, then the site's server route (2026-12-13: the
+      // site's servers cannot reach Overpass). The box is built here from numbers only.
+      const bbox = [location.latitude - 0.005, location.longitude - 0.005, location.latitude + 0.005, location.longitude + 0.005];
+      if (!bbox.every((v) => Number.isFinite(v))) throw new Error('Invalid location');
+      const bb = bbox.map((v) => v.toFixed(5)).join(',');
+      let data: any = await browserOverpass(`[out:json][timeout:25];(way["building"](${bb});relation["building"](${bb}););out center tags;`);
+      if (!data) {
+        const response = await fetch('/api/solar/osm-buildings', {
+          method: 'POST',
+          body: JSON.stringify({ bbox }),
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if (!response.ok) throw new Error(`OSM buildings HTTP ${response.status}`);
+        data = await response.json();
+      }
 
       // Process building features
       if (data.elements) {

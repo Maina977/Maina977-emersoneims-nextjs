@@ -9,6 +9,8 @@
  * servers directly (no Vercel function call, so no cost to us); see fetchOsmWaterPoints for the
  * staggered race. The query is always built here from a numeric box and a fixed feature set.
  */
+import { circleInsideKenyaExtract } from '@/lib/osm/kenyaCoverage';
+
 export const OSM_WATER_POINT_SETS = {
   'water-points': ['node["man_made"="water_well"]', 'node["man_made"="borehole"]', 'node["man_made"="monitoring_well"]', 'node["man_made"="pumping_station"]', 'node["natural"="spring"]', 'node["waterway"="borehole"]'],
   wells: ['node["man_made"="water_well"]', 'node["man_made"="borehole"]'],
@@ -63,8 +65,16 @@ interface KenyaExtract { meta: { sourceLastModified?: string; builtOn?: string; 
 let extractPromise: Promise<KenyaExtract | null> | null = null;
 export function _resetKenyaExtract() { extractPromise = null; }
 
+/**
+ * True when the whole box lies inside the extract. 2026-12-13: the rectangle alone also took in parts of
+ * Uganda, Tanzania, Somalia, Ethiopia and South Sudan, where the extract holds nothing, so "no mapped
+ * water points" there was false; now the box's circumscribed circle must lie inside Geofabrik's outline.
+ */
 export function boxInsideKenya([s, w, n, e]: Bbox): boolean {
-  return s >= KENYA_BOX.south && n <= KENYA_BOX.north && w >= KENYA_BOX.west && e <= KENYA_BOX.east;
+  if (!(s >= KENYA_BOX.south && n <= KENYA_BOX.north && w >= KENYA_BOX.west && e <= KENYA_BOX.east)) return false;
+  const lat = (s + n) / 2, lon = (w + e) / 2;
+  const halfDiagM = Math.hypot(((n - s) / 2) * 111320, ((e - w) / 2) * 111320 * Math.cos((lat * Math.PI) / 180));
+  return circleInsideKenyaExtract(lat, lon, halfDiagM);
 }
 
 function loadKenyaExtract(f: typeof fetch): Promise<KenyaExtract | null> {

@@ -10,6 +10,7 @@ import L from 'leaflet';
 import { geocodeSearchUrl } from '../../../../../lib/data-sources/geocodeClient';
 import { calculateShadingHeatmap, Obstacle } from '../../core/simulation/shadingEngine';
 import { RoofAnalyzer } from './RoofAnalyzer';
+import { fetchSiteContext } from '@/lib/site/osmSiteBrowser';
 // NOTE: leaflet.css and DesignStudioAI.css are imported by
 // app/solar-genius-pro/design-studio/page.tsx, NOT here. This component is
 // reached through next/dynamic, so CSS imported here becomes a lazy CSS chunk
@@ -104,9 +105,8 @@ export const DesignStudioAI: React.FC<{ address: string; roofImage?: File }> = (
   const loadObstacles = useCallback(async (lat: number, lon: number) => {
     setState((s) => ({ ...s, loadingObstacles: true, errorMsg: null }));
     try {
-      const r = await fetch(`/api/site/obstacles?lat=${lat}&lon=${lon}&radiusMeters=80`);
-      if (!r.ok) throw new Error(`Obstacles HTTP ${r.status}`);
-      const j = await r.json();
+      // Browser lookup first, then the server route (2026-12-13: the site's servers cannot reach Overpass).
+      const j = await fetchSiteContext(lat, lon, 80);
       if (!j.success) throw new Error(j.error || 'Failed to load obstacles');
       const R = 6371000;
       const toRad = (d: number) => (d * Math.PI) / 180;

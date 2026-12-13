@@ -89,7 +89,10 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/api/aquascan/soil': ['./data/aquascan/soil/**'],
     '/api/building/soil': ['./data/aquascan/soil/**'],
-    '/api/borehole/nearby-boreholes': ['./data/osm/kenya-points-v1/**'],
+    // Offline Kenya OpenStreetMap extracts (2026-12-13: points v2; the public Overpass servers are unusable).
+    '/api/borehole/nearby-boreholes': ['./data/osm/kenya-points-v2/**'],
+    '/api/building/flood': ['./data/osm/kenya-water-v1/**', './data/flood/glofas-kenya-v1/**'],
+    '/api/building/site-analysis': ['./data/osm/kenya-points-v2/**', './data/osm/kenya-roads-v1/**'],
     // Marketplace orders are priced server-side from the stock file (2026-11-26).
     '/api/orders/create': ['./lib/parts/inventory-2026-07-22.csv'],
   },

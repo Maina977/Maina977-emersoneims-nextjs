@@ -1,5 +1,6 @@
 // SHADING ENGINE - Solar Geometry & Obstacle Detection
 // Calculates shade from trees/neighbors for 8am, 12pm, 4pm using solar position algorithm
+import { fetchSiteContext } from '@/lib/site/osmSiteBrowser';
 
 // SPA (Solar Position Algorithm) constants
 interface SPA {
@@ -200,11 +201,9 @@ export async function detectObstacles(
   radiusMeters: number = 80
 ): Promise<Obstacle[]> {
   try {
-    const r = await fetch(
-      `/api/site/obstacles?lat=${latitude}&lon=${longitude}&radiusMeters=${radiusMeters}`
-    );
-    if (!r.ok) return [];
-    const json = await r.json();
+    // Browser lookup first, then the server route (2026-12-13). Not called anywhere at present; a failed
+    // lookup returns [] here, so a future caller must not read [] as "nothing casts shade".
+    const json = await fetchSiteContext(latitude, longitude, radiusMeters);
     if (!json.success || !json.data?.obstacles) return [];
 
     // Map OSM obstacles into the shadingEngine cartesian frame.

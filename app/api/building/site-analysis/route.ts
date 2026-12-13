@@ -7,13 +7,16 @@
  * - ISRIC SoilGrids (soil)
  * - NASA POWER (climate)
  * - /api/building/flood (NASA POWER rainfall + Copernicus DEM elevation + OSM water)
- * - OpenStreetMap Overpass (water bodies, utilities, amenities)
+ * - OpenStreetMap: offline Kenya extract inside Kenya (roads, utilities, amenities), Overpass elsewhere
  * - OpenStreetMap Nominatim (geocoding)
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ipHeaders, limitPaidKeyRoute } from '@/lib/security/requestGuard';
 import { overpassQuery, OSM_ATTRIBUTION } from '@/lib/data-sources/overpass';
+import { pointsNear } from '@/lib/osm/kenyaPoints';
+import { circleInsideKenyaExtract } from '@/lib/osm/kenyaCoverage';
+import { decodeLine, lineDistanceM, tileFeatures, tileSetDir } from '@/lib/osm/kenyaTiles';
 import { geocodeReverse, OSM_GEOCODE_ATTRIBUTION } from '@/lib/data-sources/nominatim';
 import { dataSourcesLine, type SourceKey } from '@/lib/data-sources/attribution';
 
@@ -152,6 +155,13 @@ async function reverseGeocode(lat: number, lng: number): Promise<{
 type Amenities = { hospital: number | null; school: number | null; shopping: number | null; police: number | null; publicTransport: number | null };
 
 async function fetchNearbyAmenities(lat: number, lng: number): Promise<Amenities | null> {
+  // Inside Kenya: the offline extract (2026-12-13; the public Overpass servers are unusable). Points and
+  // outlined amenities (school compounds, hospitals) both count; distances are straight-line.
+  const off = pointsNear(lat, lng, 10000, ['hospital', 'school', 'shop', 'police', 'bus_stop']);
+  if (off) {
+    const near = (kind: string, r: number) => off.found.find((f) => f.kind === kind && f.distanceM <= r)?.distanceM ?? null;
+    return { hospital: near('hospital', 10000), school: near('school', 5000), shopping: near('shop', 5000), police: near('police', 10000), publicTransport: near('bus_stop', 2000) };
+  }
   try {
     const query = `
       [out:json][timeout:20];
@@ -203,6 +213,28 @@ async function fetchNearbyAmenities(lat: number, lng: number): Promise<Amenities
 
 // Fetch infrastructure from OpenStreetMap
 async function fetchInfrastructure(lat: number, lng: number): Promise<any> {
+  // Inside Kenya: the offline extract (2026-12-13; the public Overpass servers are unusable). Road distance
+  // is to the nearest point of the road line, and the type is that of the nearest road (the Overpass
+  // version measured to each way's centre and reported whichever road came first).
+  const pts = pointsNear(lat, lng, 1000, ['power_pole', 'water_tap', 'manhole']);
+  const roads = pts && circleInsideKenyaExtract(lat, lng, 500) ? tileFeatures(tileSetDir('kenya-roads-v1'), lat, lng) : null;
+  if (pts && roads) {
+    let road: { d: number; type: string } | null = null;
+    for (const f of roads.features) {
+      const d = lineDistanceM({ lat, lon: lng }, f.l.map(decodeLine));
+      if (d <= 500 && (!road || d < road.d)) road = { d, type: f.t.highway };
+    }
+    const near = (kind: string, r: number) => pts.found.find((f) => f.kind === kind && f.distanceM <= r)?.distanceM ?? null;
+    const power = near('power_pole', 500), tap = near('water_tap', 1000), manhole = near('manhole', 500);
+    return {
+      source: `OpenStreetMap, offline Kenya extract built ${roads.manifest.builtOn}, mapped features only (${OSM_ATTRIBUTION})`,
+      roadAccess: { available: road !== null, type: road?.type ?? null, distance: road ? Math.round(road.d) : null, searchRadiusM: 500 },
+      electricity: { available: power !== null, distance: power, voltage: null, searchRadiusM: 500 },
+      water: { available: tap !== null, type: tap !== null ? 'Mapped water tap' : 'No water tap mapped within 1 km: confirm with the water company', distance: tap, searchRadiusM: 1000 },
+      sewer: { available: manhole !== null, type: manhole !== null ? 'Mapped manhole' : 'No sewer manhole mapped within 500 m: confirm with the county', distance: manhole, searchRadiusM: 500 },
+      telecom: null, // no coverage data source
+    };
+  }
   try {
     const query = `
       [out:json][timeout:15];
@@ -468,7 +500,9 @@ export async function POST(request: NextRequest) {
     if (soil?.source) dataSources.push(soil.source);
     if (climate?.source) dataSources.push(climate.source);
     if (flood?.source) dataSources.push(flood.source);
-    if (infrastructure || amenities) dataSources.push(`OpenStreetMap Overpass (${OSM_ATTRIBUTION})`);
+    // Name the OSM route actually used (offline Kenya extract or Overpass); was always "Overpass".
+    if (infrastructure?.source) dataSources.push(infrastructure.source);
+    else if (infrastructure || amenities) dataSources.push(`OpenStreetMap (${OSM_ATTRIBUTION})`);
     const creditKeys: SourceKey[] = [];
     if (geocode.address || infrastructure || amenities || flood) creditKeys.push('osm');
     if (elevation || flood) creditKeys.push('copernicusDem');

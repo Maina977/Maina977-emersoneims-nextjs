@@ -48,14 +48,26 @@ function parseHeight(tags: Record<string, string>, fallback: number, kind: 'buil
   return { h: fallback, src: `default ${fallback} m (no height in OSM)` };
 }
 
-export async function fetchOsmSite(lat: number, lon: number, radiusMeters = 80): Promise<OsmSite> {
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error('Invalid coordinates');
-  const radius = Math.max(10, Math.min(300, Math.round(radiusMeters)));
-  const q = `[out:json][timeout:20];(way["building"](around:${radius},${lat},${lon});node["natural"="tree"](around:${radius},${lat},${lon}););out geom tags;`;
-  // Identifying User-Agent + mirror fallback (2026-11-14: Node's default UA got 406).
-  const j = await overpassQuery<{ type: string; id: number; lat?: number; lon?: number; tags?: Record<string, string>; geometry?: { lat: number; lon: number }[] }>(q, { timeoutMs: 15000, revalidateS: 60 * 60 * 24 * 7 });
-  if (!j) throw new Error('SERVICE UNAVAILABLE: OpenStreetMap (Overpass) did not answer');
+export type OsmSiteElement = { type: string; id: number; lat?: number; lon?: number; tags?: Record<string, string>; geometry?: { lat: number; lon: number }[] };
 
+/** Validated radius (10-300 m) and the fixed query; shared by the server and the browser lookup (2026-12-13). */
+export function osmSiteQuery(lat: number, lon: number, radiusMeters = 80): { query: string; radius: number } {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error('Invalid coordinates');
+  const radius = Math.max(10, Math.min(300, Math.round(Number.isFinite(radiusMeters) ? radiusMeters : 80)));
+  const query = `[out:json][timeout:20];(way["building"](around:${radius},${lat},${lon});node["natural"="tree"](around:${radius},${lat},${lon}););out geom tags;`;
+  return { query, radius };
+}
+
+export async function fetchOsmSite(lat: number, lon: number, radiusMeters = 80): Promise<OsmSite> {
+  const { query, radius } = osmSiteQuery(lat, lon, radiusMeters);
+  // Identifying User-Agent + mirror fallback (2026-11-14: Node's default UA got 406).
+  const j = await overpassQuery<OsmSiteElement>(query, { timeoutMs: 15000, revalidateS: 60 * 60 * 24 * 7 });
+  if (!j) throw new Error('SERVICE UNAVAILABLE: OpenStreetMap (Overpass) did not answer');
+  return parseOsmSite(j.elements ?? [], lat, lon, radius, '© OpenStreetMap contributors (Overpass API)');
+}
+
+/** Turns Overpass elements into buildings and obstacles in metres around the site. */
+export function parseOsmSite(elements: OsmSiteElement[], lat: number, lon: number, radius: number, source: string): OsmSite {
   const local = (pLat: number, pLon: number) => ({
     x: Math.round(toRad(pLon - lon) * R * Math.cos(toRad(lat)) * 100) / 100,
     y: Math.round(toRad(pLat - lat) * R * 100) / 100,
@@ -63,7 +75,7 @@ export async function fetchOsmSite(lat: number, lon: number, radiusMeters = 80):
 
   const buildings: OsmBuilding[] = [];
   const obstacles: OsmObstacle[] = [];
-  for (const el of j.elements ?? []) {
+  for (const el of elements) {
     const tags = el.tags ?? {};
     if (el.type === 'way' && el.geometry && el.geometry.length >= 3) {
       const { h, src } = parseHeight(tags, 6, 'building');
@@ -84,6 +96,6 @@ export async function fetchOsmSite(lat: number, lon: number, radiusMeters = 80):
     buildings,
     obstacles,
     count: buildings.length,
-    provenance: { source: '© OpenStreetMap contributors (Overpass API)', radiusMeters: radius },
+    provenance: { source, radiusMeters: radius },
   };
 }

@@ -1,0 +1,32 @@
+{
+ "dataset": "kenya-points-v2",
+ "source": "OpenStreetMap via Geofabrik kenya-latest.osm.pbf",
+ "sourceMd5": "a13e0776fbb9cbeedb9d98684c60ce26",
+ "sourceBytes": 352256019,
+ "sourceLastModified": "",
+ "licence": "ODbL 1.0 (derived database)",
+ "attribution": "© OpenStreetMap contributors",
+ "builtOn": "2026-12-13",
+ "points": 33751,
+ "byKind": {
+  "bus_stop": 626,
+  "police": 523,
+  "shop": 9146,
+  "school": 10091,
+  "hospital": 1112,
+  "water_tap": 314,
+  "spring": 1362,
+  "power_pole": 6557,
+  "water_well": 3080,
+  "manhole": 137,
+  "pumping_station": 7,
+  "powered_pump": 224,
+  "hand_pump": 323,
+  "borehole": 249
+ },
+ "outputSha256": "dd19bd74a42d2bd22389917f199caf62be77c683029bbba8aa26777bdf429e74",
+ "outputBytes": 476646,
+ "row": "[lat, lon, kind, name|null, extra|null]",
+ "note": "Only mapped features; most Kenyan boreholes are not in OpenStreetMap. Values only as tagged by mappers.",
+ "buildSeconds": 1090.2
+}

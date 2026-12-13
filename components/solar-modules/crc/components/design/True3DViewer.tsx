@@ -10,6 +10,7 @@ import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { geocodeSearchUrl } from '../../../../../lib/data-sources/geocodeClient';
 import { calculateSolarPosition } from '../../core/simulation/shadingEngine';
+import { fetchSiteContext } from '@/lib/site/osmSiteBrowser';
 
 interface Viewer3DProps {
   panels: Array<{
@@ -146,9 +147,8 @@ export const True3DViewer: React.FC<Viewer3DProps> = ({ panels, roofPitch, addre
         const lat = parseFloat(arr[0].lat);
         const lon = parseFloat(arr[0].lon);
         const resolvedAddress = arr[0].display_name;
-        const r = await fetch(`/api/site/buildings?lat=${lat}&lon=${lon}&radiusMeters=80`);
-        if (!r.ok) throw new Error(`Buildings HTTP ${r.status}`);
-        const j = await r.json();
+        // Browser lookup first, then the server route (2026-12-13: the site's servers cannot reach Overpass).
+        const j = await fetchSiteContext(lat, lon, 80);
         if (!j.success) throw new Error(j.error || 'Failed to load buildings');
         const buildings: BuildingGeo[] = j.data.buildings || [];
         const primary = buildings.length

@@ -15,6 +15,7 @@
  */
 import { readPoint, GeoTiffError, type ReadOptions } from './geotiffPoint';
 import { GLOFAS_TILES } from './glofasTiles';
+import { glofasKenyaAt } from './glofasKenya';
 
 export const GLOFAS_BASE = 'https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard';
 export const GLOFAS_VERSION = 'GloFAS global river flood hazard maps v2.1.2 (JRC, 2026-01-12)';
@@ -44,6 +45,12 @@ export type GlofasPoint =
 export async function glofasAt(lon: number, lat: number, rps: readonly ReturnPeriod[] = RATING_RETURN_PERIODS, o: ReadOptions = {}): Promise<GlofasPoint> {
   const tile = glofasTile(lon, lat);
   if (!tile) return { status: 'no-tile' };
+  // Inside Kenya: the offline extract of the same cells (2026-12-13; the JRC server was down twice that day).
+  // Callers that pass their own fetch (tests) always read the live rasters.
+  if (!o.fetchImpl) {
+    const off = glofasKenyaAt(lon, lat, tile, rps);
+    if (off) return off;
+  }
   try {
     const [perm, spur, ...depths] = await Promise.all([
       readPoint(permanentWaterUrl(tile), lon, lat, o),

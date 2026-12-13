@@ -1,6 +1,8 @@
 // Centralised typed-ish client for all SolarGeniusPro backend endpoints.
 // All requests go through Vite's /api proxy -> http://localhost:3001
 import { importWithRetry } from '@/lib/loading/resilientImport';
+import { browserOverpass } from '@/lib/osm/browserOverpass';
+import { OSM_ROOF_ATTRIBUTION, roofFromElements, roofParams, roofQuery, type RoofElement } from '@/lib/solar/roofFromOsm';
 
 const BASE = '/api';
 
@@ -185,9 +187,18 @@ export const core = {
 export const site = {
   /** Geocode an address via OSM Nominatim (free, no API key). */
   geocode: (q: string) => get(`/geocode?q=${encodeURIComponent(q)}`),
-  /** OSM-based roof footprint autofill at a coordinate. */
-  roofAutofill: (p: { lat: number; lon: number; searchRadiusM?: number; assumedPitchDegrees?: number }) =>
-    post('/solar/roof-autofill', p),
+  /**
+   * OSM-based roof footprint autofill at a coordinate. Asked from the visitor's browser first
+   * (2026-12-13: the site's servers cannot reach Overpass), then from the server route.
+   */
+  roofAutofill: async (p: { lat: number; lon: number; searchRadiusM?: number; assumedPitchDegrees?: number }) => {
+    const v = roofParams(p);
+    if (v.ok) {
+      const live = await browserOverpass<RoofElement>(roofQuery(v.lat, v.lon, v.searchRadiusM));
+      if (live) return roofFromElements(live.elements, v.lat, v.lon, v.searchRadiusM, v.assumedPitchDegrees, `${OSM_ROOF_ATTRIBUTION}, from your browser`);
+    }
+    return post('/solar/roof-autofill', p);
+  },
   /** REQ-27: terrain elevation at the coordinate (no slope survey); the answer names the service that gave it. */
   elevation: (p: { lat: number; lon: number }) =>
     post('/solar/elevation', { latitude: p.lat, longitude: p.lon, includeSlope: false })

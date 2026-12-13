@@ -1,0 +1,38 @@
+{
+ "dataset": "kenya-water-v1",
+ "source": "OpenStreetMap via Geofabrik kenya-261212.osm.pbf",
+ "sourceMd5": "a13e0776fbb9cbeedb9d98684c60ce26",
+ "sourceBytes": 352256019,
+ "licence": "ODbL 1.0 (derived database)",
+ "attribution": "© OpenStreetMap contributors",
+ "builtOn": "2026-12-13",
+ "tileDeg": 0.2,
+ "marginDeg": 0.025,
+ "simplifyDeg": 1e-05,
+ "tiles": 1475,
+ "features": {
+  "lines": 52413,
+  "areas": 18818,
+  "springs": 1364
+ },
+ "byKind": {
+  "river": 6749,
+  "coastline": 661,
+  "stream": 35601,
+  "drain": 4782,
+  "ditch": 4321,
+  "canal": 218,
+  "wetland": 2889,
+  "water": 15933,
+  "brook": 1,
+  "tidal_channel": 73,
+  "dam": 3,
+  "spring": 1364
+ },
+ "unbuildable": 0,
+ "tilesSha256": "ac5b7a164a2e0deca0049d27c400a1b1f7784735c200b5db3f73f9e01e4e6595",
+ "outputBytes": 21446715,
+ "coverage": "Geofabrik kenya.poly outline (lib/osm/kenyaCoverage.ts)",
+ "note": "Only mapped water. Seasonal and small streams are often missing from OpenStreetMap.",
+ "buildSeconds": 867.6
+}

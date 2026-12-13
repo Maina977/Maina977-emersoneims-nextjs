@@ -128,7 +128,12 @@ for (const path of PAGES) {
       }
     });
     await page.waitForTimeout(2500);
-    domText = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim());
+    // The cookie-consent dialog is shown only to visitors who have not chosen yet; it is not page
+    // content, so it is left out (2026-12-13: its text alone pushed /generators over the 2,000 limit).
+    domText = await page.evaluate(() => {
+      document.querySelectorAll('[role="dialog"][aria-labelledby="cookie-notice-title"]').forEach((el) => el.remove());
+      return document.body.innerText.replace(/\s+/g, ' ').trim();
+    });
   } catch { /* keep whatever we have */ }
   await ctx.close();
 

@@ -145,7 +145,7 @@ export async function POST(request: NextRequest) {
         limitations: LIMITATIONS,
         method: 'Screening from separate evidence: modelled river flooding, observed surface water, mapped flood events and ground elevation. Not a flood study; no depths for design.',
         version: flood.version,
-        source: `GloFAS v2.1.2 + JRC Global Surface Water v1.5${history.status === 'checked' ? ' + Kenya Red Cross / UNOSAT flood extents' : ''}${ground ? ` + ${ground.source}` : ''} + OpenStreetMap water`,
+        source: `GloFAS v2.1.2 + JRC Global Surface Water v1.5${history.status === 'checked' ? ' + Kenya Red Cross / UNOSAT flood extents' : ''}${ground ? ` + ${ground.source}` : ''} + OpenStreetMap water${water.status === 'ok' && water.offline ? ` (Kenya extract built ${water.offline.builtOn})` : ''}`,
         dataSourcesCredit: credits.line,
         credits: credits.credits,
       },

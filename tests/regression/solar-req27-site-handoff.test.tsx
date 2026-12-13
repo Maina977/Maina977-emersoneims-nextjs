@@ -114,6 +114,8 @@ function stubNetwork(elevation: unknown) {
     calls.push(`${init?.method ?? 'GET'} ${url}`);
     if (url.startsWith('/api/geocode')) return json([{ displayName: SITE.displayName, lat: SITE.lat, lon: SITE.lon }]);
     if (url.startsWith('/api/solar/elevation')) return json(elevation, (elevation as { success?: boolean }).success ? 200 : 503);
+    // 2026-12-13: the roof is asked from the browser first; busy servers make it fall back to the route.
+    if (/overpass/.test(url)) return json({ error: 'TEST: busy' }, 503);
     if (url.startsWith('/api/solar/roof-autofill')) return json({ found: false, roofAreaM2: null, note: 'TEST: no footprint' });
     if (url.startsWith('/api/nasa/solar')) return json({ summary: { averageDailyGHI: 5.6 } });
     if (url.startsWith('/api/weather')) return json({ current: { temperature: 23 } });

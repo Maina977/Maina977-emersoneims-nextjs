@@ -7,6 +7,8 @@
  * (out geom(bbox)), so a large lake such as Victoria does not send its whole shoreline.
  */
 import { overpassQuery } from '@/lib/data-sources/overpass';
+import { circleInsideKenyaExtract } from '@/lib/osm/kenyaCoverage';
+import { decodeLine, tileFeatures, tileSetDir, type TileFeature, type TileManifest } from '@/lib/osm/kenyaTiles';
 import type { NearbyWater, WaterKind } from './riparianLaw';
 
 export const WATER_RADIUS_M = 2000;
@@ -101,7 +103,40 @@ export function waterFromElements(p: LatLon, elements: OsmElement[]): NearbyWate
   return out.sort((a, b) => a.distanceM - b.distanceM);
 }
 
-export async function nearbyWater(lat: number, lon: number, opts: { fetchImpl?: typeof fetch } = {}): Promise<{ status: 'ok'; water: NearbyWater[] } | { status: 'failed' }> {
+/** Offline Kenya water index (2026-12-13): scripts/osm/build_kenya_water.py, Geofabrik extract, ODbL. */
+export const KENYA_WATER_SET = 'kenya-water-v1';
+
+/**
+ * Water near the point from tile features: lines give distances (real lines and real shores only,
+ * never the edges where an area was cut to the tile); rings say whether the point is inside an area.
+ */
+export function waterFromTile(p: LatLon, features: TileFeature[]): NearbyWater[] {
+  const out: NearbyWater[] = [];
+  for (const f of features) {
+    const kind = classify(f.t);
+    if (!kind) continue;
+    const inside = !!f.r?.length && insideRings(p, f.r.map(decodeLine));
+    const d = inside ? 0 : minDistance(p, f.l.map(decodeLine));
+    if (!Number.isFinite(d)) continue;
+    out.push({ kind, distanceM: Math.round(d), name: f.t.name ?? null, osmTag: f.t.waterway ? `waterway=${f.t.waterway}` : `natural=${f.t.natural}${f.t.water ? `, water=${f.t.water}` : ''}` });
+  }
+  return out.sort((a, b) => a.distanceM - b.distanceM);
+}
+
+/** null when the point's search circle is not wholly inside the Kenya extract, or the index cannot be read. */
+export function nearbyWaterOffline(lat: number, lon: number, dir = tileSetDir(KENYA_WATER_SET)): { status: 'ok'; water: NearbyWater[]; offline: TileManifest } | null {
+  if (!circleInsideKenyaExtract(lat, lon, WATER_RADIUS_M)) return null;
+  const t = tileFeatures(dir, lat, lon);
+  if (!t) return null;
+  return { status: 'ok', water: waterFromTile({ lat, lon }, t.features).filter((w) => w.distanceM <= WATER_RADIUS_M), offline: t.manifest };
+}
+
+export async function nearbyWater(lat: number, lon: number, opts: { fetchImpl?: typeof fetch; offlineDir?: string | null } = {}): Promise<{ status: 'ok'; water: NearbyWater[]; offline?: TileManifest } | { status: 'failed' }> {
+  // Inside Kenya the offline index answers; no outside service is called (Overpass banned/failing, 13 Dec).
+  if (opts.offlineDir !== null) {
+    const off = nearbyWaterOffline(lat, lon, opts.offlineDir ?? undefined);
+    if (off) return off;
+  }
   const r = await overpassQuery<OsmElement>(waterQuery(lat, lon), { timeoutMs: 15000, fetchImpl: opts.fetchImpl });
   if (!r) return { status: 'failed' };
   return { status: 'ok', water: waterFromElements({ lat, lon }, r.elements).filter((w) => w.distanceM <= WATER_RADIUS_M) };

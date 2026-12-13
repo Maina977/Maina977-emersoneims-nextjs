@@ -127,7 +127,9 @@ describe('building site analysis', () => {
     vi.resetModules();
     const { POST } = await import('@/app/api/building/site-analysis/route');
     const { NextRequest } = await import('next/server');
-    const r = await POST(new NextRequest('http://x/api/building/site-analysis', { method: 'POST', body: JSON.stringify({ latitude: -1.29, longitude: 36.82 }) }));
+    // Outside Kenya (Abuja area) so OpenStreetMap goes to the stubbed-down Overpass; inside Kenya the offline
+    // extract would answer (see the 2026-12-13 test below) and add road/utility points to the score.
+    const r = await POST(new NextRequest('http://x/api/building/site-analysis', { method: 'POST', body: JSON.stringify({ latitude: 9.0, longitude: 7.5 }) }));
     const d = (await r.json()).data;
     expect(d.risks.map((x: { description: string }) => x.description).join(' ')).not.toMatch(/Low bearing capacity/);
     expect(d.terrain.accessibility).toBeNull();
@@ -162,7 +164,8 @@ describe('building site analysis', () => {
     vi.resetModules();
     const { POST } = await import('@/app/api/building/site-analysis/route');
     const { NextRequest } = await import('next/server');
-    const r = await POST(new NextRequest('http://x/api/building/site-analysis', { method: 'POST', body: JSON.stringify({ latitude: -1.29, longitude: 36.82 }) }));
+    // Outside Kenya: every source, Overpass included, is down.
+    const r = await POST(new NextRequest('http://x/api/building/site-analysis', { method: 'POST', body: JSON.stringify({ latitude: 9.0, longitude: 7.5 }) }));
     const j = await r.json();
     expect(j.success).toBe(true);
     const d = j.data;
@@ -180,5 +183,22 @@ describe('building site analysis', () => {
     expect(text).not.toMatch(/Zone X|Minimal Risk|Loam \(USDA\)|Strip Foundation|Cwb/);
     expect(d.dataSources).not.toContain('ISRIC SoilGrids');
     expect(d.dataSources).not.toContain('Open-Meteo Historical');
+  });
+  it('2026-12-13: inside Kenya, roads, utilities and amenities come from the offline extract even with every service down', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (u: string | URL | Request) => { calls.push(String(u)); return new Response('', { status: 503 }); }));
+    vi.resetModules();
+    const { POST } = await import('@/app/api/building/site-analysis/route');
+    const { NextRequest } = await import('next/server');
+    const d = (await (await POST(new NextRequest('http://x/api/building/site-analysis', { method: 'POST', body: JSON.stringify({ latitude: -1.29, longitude: 36.82 }) }))).json()).data;
+    expect(d.infrastructure.source).toMatch(/^OpenStreetMap, offline Kenya extract built \d{4}-\d{2}-\d{2}/);
+    expect(d.infrastructure.roadAccess.available).toBe(true); // central Nairobi
+    expect(d.infrastructure.roadAccess.distance).toBeLessThanOrEqual(500);
+    expect(d.amenities).not.toBeNull();
+    expect(d.insufficientEvidence).toHaveLength(5); // terrain, soil, climate, flood, address; not infrastructure/amenities
+    expect(d.overallScore).toBeNull(); // still no score while terrain, soil and flood are missing
+    expect(d.dataSources.join(' ')).toMatch(/offline Kenya extract/);
+    expect(d.dataSources.join(' ')).not.toMatch(/Overpass/);
+    expect(calls.some((u) => /overpass/i.test(u))).toBe(false);
   });
 });

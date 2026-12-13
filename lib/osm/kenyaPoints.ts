@@ -14,8 +14,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
+import { circleInsideKenyaExtract } from './kenyaCoverage';
 
-export type PointKind = 'water_well' | 'borehole' | 'hand_pump' | 'powered_pump' | 'water_tap' | 'power_pole' | 'manhole' | 'hospital' | 'school' | 'shop' | 'police' | 'bus_stop';
+export type PointKind = 'water_well' | 'borehole' | 'hand_pump' | 'powered_pump' | 'spring' | 'monitoring_well' | 'pumping_station' | 'water_tap' | 'power_pole' | 'manhole' | 'hospital' | 'school' | 'shop' | 'police' | 'bus_stop';
 export type Row = [number, number, PointKind, string | null, Record<string, string> | null];
 export interface Manifest { dataset: string; sourceMd5: string; sourceLastModified: string; builtOn: string; points: number; outputSha256: string; attribution: string; licence: string }
 export interface Found { lat: number; lon: number; kind: PointKind; name: string | null; extra: Record<string, string> | null; distanceM: number }
@@ -28,7 +29,9 @@ export function insideKenyaBox(lat: number, lon: number) {
   return lat >= KENYA.minLat && lat <= KENYA.maxLat && lon >= KENYA.minLon && lon <= KENYA.maxLon;
 }
 
-export function loadKenyaPoints(dir = path.join(process.cwd(), 'data', 'osm', 'kenya-points-v1')) {
+// v2 (2026-12-13): rebuilt from the 12 Dec extract with springs, monitoring wells and pumping stations.
+export const KENYA_POINTS_SET = 'kenya-points-v2';
+export function loadKenyaPoints(dir = path.join(process.cwd(), 'data', 'osm', KENYA_POINTS_SET)) {
   if (loaded !== undefined) return loaded;
   try {
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')) as Manifest;
@@ -55,9 +58,13 @@ export function haversineM(lat1: number, lon1: number, lat2: number, lon2: numbe
   return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-/** Points of the given kinds within radiusM, nearest first; null = index unavailable or outside Kenya. */
+/**
+ * Points of the given kinds within radiusM, nearest first; null = index unavailable, or the search
+ * circle is not wholly inside the extract (2026-12-13: a rectangle was used, which also covered parts
+ * of the neighbouring countries, where the extract holds nothing and "none found" would be false).
+ */
 export function pointsNear(lat: number, lon: number, radiusM: number, kinds: PointKind[], idx = loadKenyaPoints()): { found: Found[]; manifest: Manifest } | null {
-  if (!idx || !insideKenyaBox(lat, lon)) return null;
+  if (!idx || !circleInsideKenyaExtract(lat, lon, radiusM)) return null;
   const want = new Set(kinds);
   const dLat = radiusM / 111320, dLon = radiusM / (111320 * Math.max(0.2, Math.cos(toRad(lat))));
   const out: Found[] = [];

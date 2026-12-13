@@ -1,0 +1,92 @@
+{
+ "dataset": "glofas-kenya-v1",
+ "source": "GloFAS global river flood hazard maps v2.1.2 (JRC / Copernicus EMS), jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard",
+ "licence": "CC BY 4.0",
+ "builtOn": "2026-12-13",
+ "block": 240,
+ "layers": [
+  "rp20",
+  "rp100",
+  "rp500",
+  "perm",
+  "spur"
+ ],
+ "kenyaBox": [
+  33.8,
+  -4.95,
+  42.05,
+  4.7
+ ],
+ "kenyaPoly": "kenya.poly",
+ "polyBufferDeg": 0.005,
+ "depthUnit": "cm",
+ "marginDeg": 0.05,
+ "tiles": {
+  "N10_E30": {
+   "id": 150,
+   "originX": 29.982084683284725,
+   "originY": 10.00706666666666,
+   "scaleX": 0.0008333333356347339,
+   "scaleY": 0.0008333333333325754,
+   "width": 11999,
+   "height": 11999,
+   "nodata": -9999.0
+  },
+  "N0_E30": {
+   "id": 151,
+   "originX": 29.982084683284725,
+   "originY": 0.007899999999992247,
+   "scaleX": 0.0008333333356347339,
+   "scaleY": 0.0008333333333325754,
+   "width": 11999,
+   "height": 11999,
+   "nodata": -9999.0
+  },
+  "N10_E40": {
+   "id": 161,
+   "originX": 39.98125137772688,
+   "originY": 10.00706666666666,
+   "scaleX": 0.0008333333356347339,
+   "scaleY": 0.0008333333333325754,
+   "width": 11999,
+   "height": 11999,
+   "nodata": -9999.0
+  },
+  "N0_E40": {
+   "id": 162,
+   "originX": 39.98125137772688,
+   "originY": 0.007899999999992247,
+   "scaleX": 0.0008333333356347339,
+   "scaleY": 0.0008333333333325754,
+   "width": 11999,
+   "height": 11999,
+   "nodata": -9999.0
+  }
+ },
+ "blocks": 1096,
+ "blocksSha256": "4a853f3383757dc616deaeae8e5aeb0d5ed15d5a0952d930b2ca242143407143",
+ "outputBytes": 31858126,
+ "sourceMd5": {
+  "ID150_N10_E30_RP20_depth.tif": "726be90f584d9669a860cd55b808a12e",
+  "ID150_N10_E30_RP100_depth.tif": "8a7132fd6b6451e475a49aec66798955",
+  "ID150_N10_E30_RP500_depth.tif": "d66d556b239eb2dbeef204ad890dac82",
+  "ID150_N10_E30_permanent_water.tif": "5b7e374e60c0127c974404d80eea51b6",
+  "ID150_N10_E30_spurious_depth_areas.tif": "fb87003b869d61067bcf4b53e0a4491f",
+  "ID151_N0_E30_RP20_depth.tif": "4776bcfd27f8240ad747d0d8cf672953",
+  "ID151_N0_E30_RP100_depth.tif": "b563bd6d8fba70e49bd76911a7f34aca",
+  "ID151_N0_E30_RP500_depth.tif": "c49a4eae5e189370e5d9acab8d8467cc",
+  "ID151_N0_E30_permanent_water.tif": "15d9d7d8dc7c71b1788d891c16a56226",
+  "ID151_N0_E30_spurious_depth_areas.tif": "a7b7feb3a30ab94549f92e8a3f52490a",
+  "ID161_N10_E40_RP20_depth.tif": "c0b9bb740b291b3e8fddc1aa753c3066",
+  "ID161_N10_E40_RP100_depth.tif": "47811d961435c58cde71de5ec07ca8ed",
+  "ID161_N10_E40_RP500_depth.tif": "412bd9bfe05cd39b467d31b7bed5ad07",
+  "ID161_N10_E40_permanent_water.tif": "fa0a5a65517304ee109578af8ef87598",
+  "ID161_N10_E40_spurious_depth_areas.tif": "500c1607cc7f1e6e2019d4fa40d31dbc",
+  "ID162_N0_E40_RP20_depth.tif": "848683cb7a2e92d2c0eb7e349581619c",
+  "ID162_N0_E40_RP100_depth.tif": "405400464cc6cece2dc398818a826363",
+  "ID162_N0_E40_RP500_depth.tif": "ca6b3a2dd14bda4f9cf46efe92128259",
+  "ID162_N0_E40_permanent_water.tif": "ec6b92ae07c0306bd606168bbf5e8e9b",
+  "ID162_N0_E40_spurious_depth_areas.tif": "1a8802500244cf84567bc33f1b8892d4"
+ },
+ "buildSeconds": 48.6
+}
