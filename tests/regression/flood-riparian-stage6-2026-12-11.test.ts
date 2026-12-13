@@ -194,7 +194,7 @@ describe('flood route (sources mocked at module level; byte-level reading is cov
     const { GET } = await import('@/app/api/building/flood/route');
     const { NextRequest } = await import('next/server');
     const r = await GET(new NextRequest(`http://x/api/building/flood?lat=${lat}&lng=${lng}`));
-    return { status: r.status, j: await r.json() };
+    return { status: r.status, cc: r.headers.get('Cache-Control'), j: await r.json() };
   }
   const river = { status: 'ok' as const, water: [{ kind: 'watercourse' as const, distanceM: 35, name: 'TEST stream', osmTag: 'waterway=stream' }] };
 
@@ -227,6 +227,21 @@ describe('flood route (sources mocked at module level; byte-level reading is cov
     const { j } = await route({ modelled: dry, observed: noWater, elevation: 14, water: { status: 'ok', water: [] }, rain: true }, -4.04, 39.67);
     expect(j.data.rating).toBe('MODERATE');
     expect(j.data.basis[0]).toMatch(/UNOSAT FL20231124KEN \(NOAA-VIIRS \(375 m\), 19-23 Nov 2023\)/);
+  });
+  it('a complete answer may be edge-cached; any missing source makes it no-store (an outage must not be served as the result)', async () => {
+    const full = await route({ modelled: dry, observed: noWater, elevation: 1661, water: river, rain: true });
+    expect(full.cc).not.toBe('no-store');
+    for (const o of [
+      { modelled: { status: 'failed', reason: 'timeout' } as GlofasPoint },
+      { observed: { status: 'failed', reason: 'timeout' } as GswPoint },
+      { water: { status: 'failed' } as const },
+      { elevation: null },
+      { rain: false },
+    ]) {
+      const r = await route({ modelled: dry, observed: noWater, elevation: 1661, water: river, rain: true, ...o });
+      expect(r.status).toBe(200);
+      expect(r.cc).toBe('no-store');
+    }
   });
   it('invalid coordinates → 400', async () => {
     const { status } = await route({ modelled: dry, observed: noWater, elevation: 1, water: river, rain: true }, 95, 36);

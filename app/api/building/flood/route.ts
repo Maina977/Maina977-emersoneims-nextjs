@@ -125,6 +125,10 @@ export async function POST(request: NextRequest) {
     if (ground) keys.push('copernicusDem');
     if (rainfall && /NASA/i.test(rainfall.source ?? '')) keys.push('nasaPower');
     const credits = dataSources(keys);
+    // An answer given while any source was down must not be kept by the edge cache
+    // (the site-wide header in next.config.ts would hold it for 10 min + stale): a
+    // passing outage would otherwise be served to the next visitors as the result.
+    const degraded = flood.missing.length > 0 || riparian.status === 'lookup failed' || !ground || !rainfall;
 
     return NextResponse.json({
       success: true,
@@ -145,10 +149,10 @@ export async function POST(request: NextRequest) {
         dataSourcesCredit: credits.line,
         credits: credits.credits,
       },
-    });
+    }, degraded ? { headers: { 'Cache-Control': 'no-store' } } : undefined);
   } catch (error) {
     console.error('[Flood API] Error:', error);
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : 'Failed to assess flood risk' }, { status: 500 });
+    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : 'Failed to assess flood risk' }, { status: 500, headers: { 'Cache-Control': 'no-store' } });
   }
 }
 

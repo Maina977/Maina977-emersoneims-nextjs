@@ -239,7 +239,7 @@ export async function POST(request: NextRequest) {
 }
 
 // Query transaction status
-export async function GET(request: NextRequest) {
+async function getUncached(request: NextRequest) {
   if (!allow('mpesa-query-ip', clientIp(request), MPESA_QUERY_LIMIT, 60)) return tooMany();
   const { searchParams } = new URL(request.url);
   const checkoutRequestId = searchParams.get('checkoutRequestId');
@@ -303,4 +303,12 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+// A payment status read must never come from the edge cache: the site-wide
+// header in next.config.ts would hold a "pending" answer for 10 minutes.
+export async function GET(...args: Parameters<typeof getUncached>) {
+  const res = await getUncached(...args);
+  res.headers.set('Cache-Control', 'no-store');
+  return res;
 }

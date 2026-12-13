@@ -18,7 +18,7 @@ interface VerifyResponse {
   error?: string;
 }
 
-export async function GET(
+async function getUncached(
   request: NextRequest,
   { params }: { params: Promise<{ payment_id: string }> },
 ) {
@@ -149,4 +149,12 @@ export async function GET(
       { status: 200 }, // never block the polling client; return pending instead
     );
   }
+}
+
+// A payment status read must never come from the edge cache: the site-wide
+// header in next.config.ts would hold a "pending" answer for 10 minutes.
+export async function GET(...args: Parameters<typeof getUncached>) {
+  const res = await getUncached(...args);
+  res.headers.set('Cache-Control', 'no-store');
+  return res;
 }
