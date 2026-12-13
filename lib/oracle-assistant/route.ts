@@ -64,6 +64,35 @@ const MODEL_HINTS: Record<string, string[]> = {
   'boat-electrical': ['boat', 'shore', 'inverter', 'battery', 'bank', 'solar'],
 };
 
+/** Machine and boat types: a question naming one goes straight to that machine's 3D drawing. */
+const MACHINE_HINTS: Record<string, { label: string; words: string[] }> = {
+  forklift: { label: 'Forklift (diesel / LPG)', words: ['forklift', 'forklifts', 'fork', 'mast'] },
+  'forklift-electric': { label: 'Electric forklift', words: ['electric forklift', 'reach truck', 'traction battery'] },
+  tractor: { label: 'Farm tractor', words: ['tractor', 'tractors', 'pto', 'three-point', 'linkage'] },
+  'combine-harvester': { label: 'Combine harvester', words: ['combine', 'harvester', 'threshing', 'concave'] },
+  excavator: { label: 'Excavator', words: ['excavator', 'excavators', 'digger', 'swing', 'track', 'tracks', 'boom', 'bucket'] },
+  'wheel-loader': { label: 'Wheel loader', words: ['wheel loader', 'loader', 'shovel'] },
+  'backhoe-loader': { label: 'Backhoe loader', words: ['backhoe', 'jcb', 'stabiliser', 'stabilizer'] },
+  dozer: { label: 'Bulldozer', words: ['dozer', 'bulldozer', 'blade', 'ripper'] },
+  grader: { label: 'Motor grader', words: ['grader', 'moldboard', 'mouldboard'] },
+  roller: { label: 'Road roller', words: ['roller', 'compactor', 'vibratory'] },
+  'skid-steer': { label: 'Skid steer loader', words: ['skid steer', 'skid-steer', 'bobcat'] },
+  telehandler: { label: 'Telehandler', words: ['telehandler', 'telescopic handler'] },
+  'dump-truck': { label: 'Dump truck', words: ['dump truck', 'tipper', 'hauler', 'articulated'] },
+  crane: { label: 'Mobile crane', words: ['crane', 'jib', 'outrigger', 'hoist', 'winch'] },
+  compressor: { label: 'Portable air compressor', words: ['compressor', 'air end', 'airend'] },
+  'drill-rig': { label: 'Drill rig', words: ['drill rig', 'drilling rig', 'borehole rig', 'rotary head'] },
+  'sailing-yacht': { label: 'Sailing yacht', words: ['sailing yacht', 'sailboat', 'yacht', 'keel', 'rigging'] },
+  catamaran: { label: 'Catamaran', words: ['catamaran', 'catamarans'] },
+  'sport-fisher': { label: 'Sport-fishing boat', words: ['sport fisher', 'sportfisher', 'fishing boat', 'game fishing'] },
+  'centre-console': { label: 'Centre-console boat', words: ['centre console', 'center console', 'rib'] },
+  'motor-yacht': { label: 'Motor yacht', words: ['motor yacht', 'cruiser', 'flybridge'] },
+  dhow: { label: 'Dhow', words: ['dhow', 'jahazi', 'mashua'] },
+  saildrive: { label: 'Saildrive', words: ['saildrive', 'sail drive', 'diaphragm'] },
+  'marine-generator': { label: 'Marine generator', words: ['marine generator', 'boat generator', 'genset on board'] },
+  'bilge-seacocks': { label: 'Bilge and seacocks', words: ['bilge', 'seacock', 'seacocks', 'through-hull', 'float switch'] },
+};
+
 export interface Hit { kind: 'procedure' | 'problem' | 'model'; id: string; title: string; detail: string; href: string; score: number }
 
 function score(ws: string[], title: string, body: string): number {
@@ -103,6 +132,12 @@ export function rank(q: string, family: Family, models: readonly string[], here:
     if (!models.includes(id)) continue;
     const s = ws.filter((w) => hint.includes(w)).length;
     if (s > 0) hits.push({ kind: 'model', id, title: `3D drawing: ${id.replace(/^sys-/, '').replace(/-/g, ' ')}`, detail: 'Turn it, take it apart step by step, click any part', href: `#view-${id}`, score: s * 1.5 });
+  }
+  const lower = ' ' + q.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  for (const [id, m] of Object.entries(MACHINE_HINTS)) {
+    if (!models.includes(id)) continue;
+    const n = m.words.filter((w) => lower.includes(` ${w} `) || lower.includes(` ${w}s `)).length;
+    if (n > 0) hits.push({ kind: 'model', id, title: `3D drawing: ${m.label}`, detail: 'The machine itself: turn it, take it apart, click any part for its name and job', href: `#view-${id}`, score: 10 + n });
   }
   // Up to 6 written answers plus the 2 best 3D drawings, so a drawing is never crowded out by text.
   hits.sort((a, b) => b.score - a.score);

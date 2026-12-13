@@ -137,7 +137,11 @@ export default function OracleAssistant({ family, models, here }: { family: Fami
             <div className="rounded border border-white/10 bg-slate-900/70 p-3">
               <p className="text-xs uppercase tracking-wider text-emerald-300">Part number</p>
               <p>Part numbers change with the machine&apos;s serial number and engine build, so we only quote them from the maker&apos;s parts list for your exact machine. Send the plate details (make, model, serial or PIN, engine number) and the part, and the parts desk confirms the number, price and availability.</p>
-              <a href={`https://wa.me/${PARTS_DESK_WHATSAPP}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block rounded bg-emerald-500 px-3 py-1.5 font-semibold text-slate-950">Send to the parts desk on WhatsApp</a>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <a href={`https://wa.me/${PARTS_DESK_WHATSAPP}?text=${waText}`} target="_blank" rel="noopener noreferrer" className="inline-block rounded bg-emerald-500 px-3 py-1.5 font-semibold text-slate-950">Send to the parts desk on WhatsApp</a>
+                <a href={here.plateReader ? '#plate-reader' : plantHref('#plate-reader')} className="inline-block rounded border border-emerald-400 px-3 py-1.5 text-emerald-200">Have a nameplate? Read it from a photo first</a>
+              </div>
+              <p className="mt-2 text-xs text-gray-400">On WhatsApp, attach a clear photo of the plate and of the old part (any numbers stamped on it), so the number can be matched first time.</p>
             </div>
           )}
 

@@ -40,5 +40,6 @@ describe('OracleAssistant', () => {
     ask('need part number for fuel filter');
     await waitFor(() => expect(container.querySelector('a[href^="https://wa.me/"]')).not.toBeNull());
     expect(container.textContent).toContain('parts desk');
+    expect(container.querySelector('a[href="/plant-equipment-oracle#plate-reader"]')).not.toBeNull();
   });
 });

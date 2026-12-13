@@ -82,6 +82,14 @@ describe('rank', () => {
       }
     }
   });
+  it('naming a machine or boat goes to that machine\'s 3D drawing first among drawings', () => {
+    expect(plantRank('excavator boom drifts down').some((h) => h.kind === 'model' && h.id === 'excavator')).toBe(true);
+    expect(plantRank('wheel loader will not drive').some((h) => h.kind === 'model' && h.id === 'wheel-loader')).toBe(true);
+    expect(plantRank('tractor pto not engaging').some((h) => h.kind === 'model' && h.id === 'tractor')).toBe(true);
+    expect(rank('dhow engine overheating', 'marine', MARINE, { problems: false }).some((h) => h.kind === 'model' && h.id === 'dhow')).toBe(true);
+    // A machine not drawn on this page is never offered.
+    expect(rank('excavator', 'generator', GEN, { problems: false }).some((h) => h.id === 'excavator')).toBe(false);
+  });
   it('empty or stop-word-only questions return nothing', () => {
     expect(plantRank('')).toEqual([]);
     expect(plantRank('how do I')).toEqual([]);
