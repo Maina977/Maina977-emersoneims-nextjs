@@ -20,14 +20,16 @@ import PlantEngineeringLibrary from '@/components/plant-oracle/PlantEngineeringL
 const IMG_DIR = path.join(process.cwd(), 'public', 'images', 'plant-oracle');
 
 describe('engine code set', () => {
-  it('counts match the build (5,525 rows, 8 makes)', () => {
+  it('counts match the build (5,987 rows, 9 makes)', () => {
+    // 2026-12-14: 8 table-header rows ("Description") removed; 470 John Deere PowerTech codes added.
     const s = engineStats();
-    expect(s.codes).toBe(5525);
-    expect(s.makes).toBe(8);
+    expect(s.codes).toBe(5987);
+    expect(s.makes).toBe(9);
     const m = Object.fromEntries(engineMakes().map((x) => [x.make, x.codes]));
     expect(m.Deutz).toBe(2130); // EMR4 812 + MD1 721 + EMR L1 597
-    expect(m.Cummins).toBe(686);
-    expect(m.Yanmar).toBe(796);
+    expect(m.Cummins).toBe(685);
+    expect(m.Yanmar).toBe(793);
+    expect(m['John Deere']).toBe(470); // PowerTech E 4.5/6.8 L 90 + Plus 9.0 L 159 + 13.5 L 221
   });
   it('every row names a source that exists', () => {
     const labels = new Set(Object.keys(ENGINE_SOURCES));
@@ -52,10 +54,19 @@ describe('John Deere and Kubota added on top (owner 2026-12-12)', () => {
   });
   it('engine makes table shows John Deere and Kubota with every family, Deutz unchanged', () => {
     const m = Object.fromEntries(allEngineMakes().map((x) => [x.make, x.codes]));
-    expect(m['John Deere']).toBe(103); // PowerTech list
-    expect(m.Kubota).toBe(111 + 104); // engine list + V-series CR list
+    expect(m['John Deere']).toBe(470 + 103); // operator's manual lists + machine-maker PowerTech list
+    expect(m.Kubota).toBe(110 + 104); // engine list + V-series CR list
     expect(m.Deutz).toBe(2130);
-    expect(engineMakes().find((x) => x.make === 'John Deere')).toBeUndefined(); // counted once, in the machine-maker total
+    expect(engineMakes().find((x) => x.make === 'John Deere')?.codes).toBe(470); // operator's manual lists only; machine-maker list counted there
+  });
+  it('John Deere PowerTech operator manual codes carry the corrective action and no header rows remain', () => {
+    const jd = ENGINE_CODES.filter((r) => r.m === 'John Deere');
+    expect(jd.every((r) => r.s >= 0 && r.i >= 0 && r.i <= 31 && r.p.length > 5 && r.x.length > 5)).toBe(true);
+    expect(jd.every((r) => r.c === `${String(r.s).padStart(6, '0')}.${String(r.i).padStart(2, '0')}`)).toBe(true);
+    expect(jd.find((r) => r.s === 100 && r.i === 1 && /9\.0/.test(r.f))?.x).toBe('Check Oil Level');
+    expect(jd.find((r) => r.s === 97 && r.i === 16 && /4\.5/.test(r.f))?.x).toBe('Stop and Drain Water Separator');
+    expect(ENGINE_CODES.some((r) => /^description$/i.test(r.p.trim()))).toBe(false);
+    expect(JSON.stringify(jd)).not.toMatch(/dealer|distributor/i);
   });
   it('typing 100-1 finds John Deere 000100.01 and the decoder lists it', () => {
     expect(searchPlantCodes('100-1').some((h) => h.brand === 'John Deere' && h.code === '000100.01')).toBe(true);

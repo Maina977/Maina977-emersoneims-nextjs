@@ -1,3 +1,5 @@
+'use client';
+// Client component (2026-12-14): still rendered into the page HTML on the server, but its content is no longer sent a second time in the page's React data, which took the plant page past 1 MB.
 /**
  * Plant Oracle — teaching illustrations (2026-12-11), server-rendered SVG.
  * Simplified drawings, not to scale; flow lines animate (moving dashes, 2026-12-13) and the vane rotor turns; each caption says what the drawing teaches and which test

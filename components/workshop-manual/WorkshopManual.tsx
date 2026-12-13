@@ -9,7 +9,7 @@
  *
  * Every procedure is server-rendered inside <details> so the whole text is in the page HTML.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { proceduresFor, AREA_LABEL, AREA_ORDER, type Area, type Family, type Procedure } from '@/lib/workshop-manual';
 import { TERMINALS, COLOUR_LETTERS, CAN, FMI_ELECTRICAL, MARINE_DC_COLOURS, MARINE_ENGINE_COLOURS } from '@/lib/workshop-manual/standards';
 import Calculators from './Calculators';
@@ -18,6 +18,8 @@ import MeasureSheet from './MeasureSheet';
 import JobRecords from './JobRecords';
 import DrawingsGallery from './DrawingsGallery';
 import MachineDrawings from './MachineDrawings';
+import ServiceSchedule from './ServiceSchedule';
+import PartsRegister from './PartsRegister';
 import { printPart } from './printPart';
 
 const TITLE: Record<Family, string> = {
@@ -30,8 +32,16 @@ const PRINT_CSS = `@media print{body.wm-printing *{visibility:hidden!important}b
 
 function ProcedureView({ p, models }: { p: Procedure; models: readonly string[] }) {
   const has3d = p.model3d && models.includes(p.model3d);
+  // The interactive measurement sheet and calculators mount when the procedure is opened (2026-12-14:
+  // they made up two thirds of each procedure's HTML and took the plant page past 1 MB). The measurement
+  // list stays in the page HTML as text.
+  const [opened, setOpened] = useState(false);
+  // A procedure opened before the page finished loading fires its toggle event before React listens: catch it on mount.
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { if (ref.current?.open) setOpened(true); }, []);
   return (
-    <details id={`wm-${p.id}`} className="group rounded-lg border border-white/10 bg-slate-900/60 open:border-amber-400/40" data-procedure={p.id}>
+    <details ref={ref} id={`wm-${p.id}`} className="group rounded-lg border border-white/10 bg-slate-900/60 open:border-amber-400/40" data-procedure={p.id}
+      onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setOpened(true); }}>
       <summary className="cursor-pointer list-none p-4">
         <span className="text-xs uppercase tracking-wider text-amber-300">{AREA_LABEL[p.area]}</span>
         <span className="block font-semibold text-white">{p.title}</span>
@@ -49,9 +59,14 @@ function ProcedureView({ p, models }: { p: Procedure; models: readonly string[] 
             <ol className="mt-1 list-decimal pl-6 space-y-1">{s.steps.map((x) => <li key={x}>{x}</li>)}</ol>
           </div>
         ))}
-        {p.measures && p.measures.length > 0 && (
-          <MeasureSheet procedureId={p.id} procedureTitle={p.title} measures={p.measures} />
-        )}
+        {p.measures && p.measures.length > 0 && (opened
+          ? <MeasureSheet procedureId={p.id} procedureTitle={p.title} measures={p.measures} />
+          : (
+            <div data-measure-sheet={p.id}>
+              <p className="font-semibold text-white">Measurement sheet</p>
+              <ul className="mt-1 list-disc pl-5 space-y-0.5">{p.measures.map((m) => <li key={m.what}>{m.what}: {m.how}. Limit: {m.limit}.</li>)}</ul>
+            </div>
+          ))}
         {p.drawings && p.drawings.length > 0 && (
           <div className="grid gap-3 md:grid-cols-2">
             {p.drawings.map((d) => (
@@ -62,7 +77,7 @@ function ProcedureView({ p, models }: { p: Procedure; models: readonly string[] 
             ))}
           </div>
         )}
-        {p.calcs && p.calcs.length > 0 && <div className="print:hidden"><p className="mb-2 font-semibold text-white">Calculators</p><Calculators ids={p.calcs} /></div>}
+        {p.calcs && p.calcs.length > 0 && opened && <div className="print:hidden"><p className="mb-2 font-semibold text-white">Calculators</p><Calculators ids={p.calcs} /></div>}
         <div>
           <p className="font-semibold text-white">Mistakes that cause repeat failures</p>
           <ul className="mt-1 list-disc pl-5 space-y-0.5">{p.mistakes.map((m) => <li key={m}>{m}</li>)}</ul>
@@ -100,6 +115,9 @@ export default function WorkshopManual({ family, models = [] }: WorkshopManualPr
   const areas = useMemo(() => AREA_ORDER.filter((a) => all.some((p) => p.area === a)), [all]);
   const [area, setArea] = useState<Area | 'all'>('all');
   const [q, setQ] = useState('');
+  const [planner, setPlanner] = useState(false);
+  const plannerRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { if (plannerRef.current?.open) setPlanner(true); }, []);
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     return all.filter((p) => (area === 'all' || p.area === area) && (!words.length || words.every((w) => JSON.stringify(p).toLowerCase().includes(w))));
@@ -177,10 +195,25 @@ export default function WorkshopManual({ family, models = [] }: WorkshopManualPr
         </div>
       </div>
 
+      <div id="service-schedules">
+        <h3 className="text-xl font-bold text-white mb-1">Planned maintenance schedules by machine type</h3>
+        <p className="mb-3 max-w-4xl text-sm text-gray-400">What to do at every shift, every week and at each service level, for each machine type. Enter the hour meter and the maker&apos;s interval for each level from the operator&apos;s manual and the sheet shows when each level is next due. Print it for the machine file.</p>
+        <ServiceSchedule family={family} />
+      </div>
+
       <div>
         <h3 className="text-xl font-bold text-white mb-1">Rebuild planner: job card, strip-down sheet and torque log</h3>
         <p className="mb-3 max-w-4xl text-sm text-gray-400">For a whole-machine rebuild: every major assembly in strip-down order with a tag number, what to record, its condition and your measurements. Assembly is the reverse order. Saved in this browser; print it for the job file.</p>
-        <RebuildPlanner family={family} />
+        <details ref={plannerRef} className="rounded-lg border border-white/10 bg-black/20 p-3" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setPlanner(true); }}>
+          <summary className="cursor-pointer font-semibold text-amber-200">Open the rebuild planner</summary>
+          {planner && <div className="mt-3"><RebuildPlanner family={family} /></div>}
+        </details>
+      </div>
+
+      <div id="parts-register">
+        <h3 className="text-xl font-bold text-white mb-1">Parts register: request the parts you need</h3>
+        <p className="mb-3 max-w-4xl text-sm text-gray-400">The parts we supply and fit, by system, and what to send so the right part is found the first time. Part numbers change with the serial number and engine build, so we confirm them from the maker&apos;s parts list for your machine rather than list them here.</p>
+        <PartsRegister family={family} />
       </div>
 
       <div id="job-records">

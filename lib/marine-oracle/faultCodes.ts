@@ -100,7 +100,7 @@ export const MAKE_READING: readonly MakeReading[] = [
 ];
 
 /** Engine makes in the verified engine-code set that are also used as marine diesels. */
-export const MARINE_DIESEL_MAKES = ['Yanmar', 'Cummins', 'Daimler (Mercedes-Benz / MTU)', 'Deutz'] as const;
+export const MARINE_DIESEL_MAKES = ['Yanmar', 'Cummins', 'Daimler (Mercedes-Benz / MTU)', 'Deutz', 'John Deere'] as const;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 

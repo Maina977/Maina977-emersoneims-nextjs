@@ -1,3 +1,7 @@
+'use client';
+
+// Client component (2026-12-14): still rendered into the page HTML on the server, but its content is no longer
+// sent a second time in the page's React data, which took the plant page past 1 MB.
 /**
  * Forklifts, farm tractors and combine harvesters found in Kenya: makes, models,
  * confirmed engines, how codes are read and what to check first. Server-rendered.

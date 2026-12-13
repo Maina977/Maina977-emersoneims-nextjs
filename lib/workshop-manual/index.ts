@@ -10,6 +10,7 @@ import { GENERATOR_MARINE_REBUILD_PROCEDURES } from './procedures/generator-mari
 import { COMBINE_PROCEDURES } from './procedures/combine';
 import { MARINE_PROCEDURES } from './procedures/marine';
 import { PLANT_SYSTEMS_PROCEDURES } from './procedures/plant-systems';
+import { TEST_DATA_PROCEDURES } from './procedures/tests-data';
 
 export const ALL_PROCEDURES: readonly Procedure[] = [
   ...ENGINE_PROCEDURES,
@@ -18,6 +19,7 @@ export const ALL_PROCEDURES: readonly Procedure[] = [
   ...DRIVETRAIN_HYDRAULIC_PROCEDURES,
   ...COMBINE_PROCEDURES,
   ...PLANT_SYSTEMS_PROCEDURES,
+  ...TEST_DATA_PROCEDURES,
   ...GENERATOR_MARINE_REBUILD_PROCEDURES,
   ...MARINE_PROCEDURES,
 ];

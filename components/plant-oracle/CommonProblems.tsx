@@ -1,3 +1,7 @@
+'use client';
+
+// Client component (2026-12-14): still rendered into the page HTML on the server, but its content is no longer
+// sent a second time in the page's React data, which took the plant page past 1 MB.
 /**
  * Most-asked machine problems (2026-12-12): server-rendered so the answers are in
  * the page HTML. Each answer carries its drawings inline (lazy images) so the
