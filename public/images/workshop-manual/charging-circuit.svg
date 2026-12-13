@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">Charging circuit schematic</title>
+<desc id="d">The alternator stator feeds the main rectifier, whose output B+ charges the battery. Auxiliary diodes feed D+ which, with the key on (terminal 15), lets the charge lamp current excite the regulator; the regulator controls rotor field current. The lamp goes out when D+ rises to battery voltage. W terminal gives a pulse for the tachometer.</desc>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+<style>.w{fill:none;stroke:#111827;stroke-width:2.5}.pos{stroke:#dc2626}.sig{stroke:#2563eb}.lbl{fill:#111827}.t{fill:#b45309;font-weight:bold}.flow{animation:flow 19.8s linear infinite}.flow:not([stroke-dasharray]){stroke-dasharray:9 6}@keyframes flow{to{stroke-dashoffset:-495}}@media (prefers-reduced-motion:reduce){.flow{animation:none}.flow:not([stroke-dasharray]){stroke-dasharray:none}}</style>
+</defs>
+<rect width="820" height="480" fill="#fff"/>
+<text x="20" y="28" font-size="18" font-weight="bold" class="lbl">Charging circuit: alternator, charge lamp (D+ / 61) and regulator</text>
+<rect x="40" y="70" width="400" height="300" rx="10" fill="#f8fafc" stroke="#111827" stroke-width="2"/>
+<text x="52" y="92" class="lbl" font-weight="bold">Alternator</text>
+<!-- stator star -->
+<g stroke="#b45309" stroke-width="3" fill="none"><path d="M120 220 l-40 -40"/><path d="M120 220 l-40 40"/><path d="M120 220 h56"/></g>
+<text x="60" y="290" class="lbl">Stator (3-phase)</text>
+<!-- rectifier -->
+<rect x="200" y="140" width="110" height="160" fill="#fff" stroke="#111827"/>
+<text x="210" y="160" class="lbl">Main diodes</text>
+<g fill="#111827"><path d="M230 190 l14 -10 v20z"/><path d="M230 230 l14 -10 v20z"/><path d="M230 270 l14 -10 v20z"/></g>
+<text x="205" y="292" font-size="12" class="lbl">aux diodes → D+</text>
+<!-- regulator and rotor -->
+<rect x="330" y="200" width="90" height="70" rx="6" fill="#eef2ff" stroke="#111827"/><text x="340" y="232" class="lbl">Regulator</text><text x="340" y="250" class="lbl">(DF field)</text>
+<circle cx="375" cy="150" r="26" fill="#fde68a" stroke="#111827"/><text x="355" y="154" class="lbl">Rotor</text>
+<line x1="375" y1="176" x2="375" y2="200" class="w"/><text x="392" y="190" class="n" font-size="11" fill="#475569">field</text>
+<!-- B+ -->
+<text x="450" y="98" class="t">B+</text>
+<path d="M265 140 V105 H700 V180" class="w pos"/>
+<path d="M265 134 V105 H696 V176" class="flow" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+<rect x="650" y="180" width="110" height="100" rx="6" fill="#f1f5f9" stroke="#111827" stroke-width="2"/>
+<text x="675" y="235" class="lbl" font-weight="bold">Battery</text>
+<line x1="705" y1="280" x2="705" y2="420" class="w"/><text x="715" y="410" class="t">31</text>
+<line x1="80" y1="370" x2="80" y2="420" class="w"/><line x1="80" y1="420" x2="705" y2="420" class="w"/>
+<text x="300" y="414" class="lbl">Alternator body to ground (31)</text>
+<!-- D+ lamp circuit -->
+<text x="446" y="292" class="t">D+ / 61</text>
+<path d="M310 300 H527" class="w sig"/><path d="M375 270 V300" class="w sig"/><circle cx="375" cy="300" r="4" fill="#2563eb"/>
+<circle cx="545" cy="300" r="18" fill="#fef9c3" stroke="#111827" stroke-width="2"/><path d="M533 288 l24 24 M557 288 l-24 24" stroke="#111827"/>
+<text x="520" y="340" class="lbl">Charge lamp</text>
+<path d="M563 300 H610 V230" class="w sig"/>
+<rect x="580" y="200" width="60" height="30" fill="#fff" stroke="#111827"/><text x="586" y="220" class="lbl">Key 15</text>
+<path d="M610 200 V160 H740 V180" class="w pos" stroke-dasharray="4 3"/>
+<path d="M560 300 H566" class="flow" stroke="#2563eb" stroke-width="2" fill="none"/>
+<text x="210" y="350" font-size="12" class="lbl">W (phase tap) → tachometer</text>
+<rect x="20" y="430" width="780" height="44" fill="#eff6ff" stroke="#2563eb"/>
+<text x="30" y="448" class="lbl">Key on, engine stopped: lamp lights (current flows battery → key 15 → lamp → D+ → regulator → field).</text>
+<text x="30" y="466" class="lbl">Engine running: D+ rises to battery voltage, the lamp goes out. Lamp blown or D+ wire open = no excitation, no charge.</text>
+</svg>

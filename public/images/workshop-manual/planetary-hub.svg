@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">Planetary final drive and duo-cone seal</title>
+<desc id="d">End view of a planetary hub: the sun gear on the half shaft drives three planet gears on pins in the carrier, which roll inside the fixed ring gear; the carrier turns the wheel hub slowly with high torque. Side detail of a duo-cone floating seal: two metal seal rings with lapped faces, each held by a rubber toric ring in its housing; the rubber rings fitted clean and dry, both rings set at equal height with the tool, a film of oil on the metal faces only.</desc>
+<defs><style>.lbl{fill:#111827}.n{fill:#475569;font-size:12px}</style></defs>
+<rect width="860" height="440" fill="#fff"/>
+<text x="20" y="26" font-size="18" font-weight="bold" class="lbl">Planetary final drive (hub reduction) and duo-cone seal</text>
+<circle cx="220" cy="230" r="170" fill="#ede9fe" stroke="#111827" stroke-width="3"/>
+<circle cx="220" cy="230" r="150" fill="#fff" stroke="#7c3aed" stroke-width="6" stroke-dasharray="6 4"/>
+<text x="300" y="80" class="lbl">ring gear (fixed)</text>
+<g>
+<circle cx="220" cy="230" r="45" fill="#fde68a" stroke="#111827" stroke-width="2" stroke-dasharray="5 3"/>
+<g fill="#c4b5fd" stroke="#111827" stroke-width="2" stroke-dasharray="5 3"><circle cx="220" cy="130" r="52"/><circle cx="307" cy="280" r="52"/><circle cx="133" cy="280" r="52"/></g>
+<g fill="#475569"><circle cx="220" cy="130" r="10"/><circle cx="307" cy="280" r="10"/><circle cx="133" cy="280" r="10"/></g>
+</g>
+<text x="196" y="234" class="lbl">sun</text><text x="20" y="420" class="n">Sun (on the half shaft) drives the planets; planets roll in the fixed ring; the carrier turns the hub.</text>
+<text x="380" y="300" class="n">planet on pin + needle rollers</text>
+<rect x="470" y="60" width="370" height="330" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="480" y="84" class="lbl" font-weight="bold">Duo-cone (floating) seal, half-section</text>
+<path d="M520 140 H600 V300 H520 Z" fill="#cbd5e1" stroke="#111827"/><path d="M710 140 H790 V300 H710 Z" fill="#cbd5e1" stroke="#111827"/>
+<text x="520" y="130" class="n">housing</text><text x="720" y="130" class="n">housing</text>
+<path d="M600 170 L650 180 L650 270 L600 280 Z" fill="#9ca3af" stroke="#111827" stroke-width="2"/>
+<path d="M710 170 L660 180 L660 270 L710 280 Z" fill="#9ca3af" stroke="#111827" stroke-width="2"/>
+<line x1="655" y1="175" x2="655" y2="275" stroke="#dc2626" stroke-width="3"/>
+<circle cx="610" cy="192" r="10" fill="#111827"/><circle cx="700" cy="192" r="10" fill="#111827"/>
+<text x="560" y="330" class="n">rubber toric rings: clean and DRY, never oiled</text>
+<text x="600" y="350" class="n" fill="#dc2626">lapped metal faces: film of clean oil</text>
+<text x="480" y="372" class="n">Set both rings to equal height with the tool; a tilted ring leaks.</text>
+</svg>

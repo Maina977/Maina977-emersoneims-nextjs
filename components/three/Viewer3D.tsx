@@ -41,6 +41,8 @@ export default function Viewer3D({ entries, initial, groups = { machine: 'Machin
   const [rotating, setRotating] = useState(true);
   const [labels, setLabels] = useState(true);
   const [visible, setVisible] = useState(false);
+  /** Strip-down step: 0 = assembled; k = the k-th step's parts are being lifted out. */
+  const [stripStep, setStripStep] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const api = useRef<ViewerApi | null>(null);
@@ -75,7 +77,7 @@ export default function Viewer3D({ entries, initial, groups = { machine: 'Machin
     let cancelled = false;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     setStatus('loading');
-    setSelected(null); setSystem('all'); setExplode(0);
+    setSelected(null); setSystem('all'); setExplode(0); setStripStep(0);
     setPlaying(!reduced); setRotating(!reduced);
     const entry = MODEL_ENTRIES.find((m) => m.id === modelId) ?? MODEL_ENTRIES[0];
     Promise.all([import('@/lib/plant-oracle/three/viewer'), entry.load()])
@@ -95,6 +97,17 @@ export default function Viewer3D({ entries, initial, groups = { machine: 'Machin
   const systems = useMemo(() => (model ? [...new Set(model.parts.map((p) => p.sys))] : []), [model]);
   const pick = useCallback((id: string | null) => { setSelected(id); api.current?.select(id); }, []);
   const sel = model?.parts.find((p) => p.id === selected);
+  const strip = model?.strip ?? [];
+  const goStrip = useCallback((k: number) => {
+    const n = model?.strip?.length ?? 0;
+    const step = Math.max(0, Math.min(n, k));
+    setStripStep(step);
+    if (step > 0) { setExplode(0); api.current?.setExplode(0); }
+    if (!model?.strip || step === 0) { api.current?.setStrip(null); return; }
+    const removed = model.strip.slice(0, step - 1).flatMap((s) => s.parts);
+    api.current?.setStrip(removed, model.strip[step - 1].parts);
+  }, [model]);
+  const partName = (id: string) => model?.parts.find((p) => p.id === id)?.name ?? id;
   const selN = model && sel ? model.parts.indexOf(sel) + 1 : 0;
 
   return (
@@ -120,7 +133,7 @@ export default function Viewer3D({ entries, initial, groups = { machine: 'Machin
         </label>
         <label className="text-sm text-gray-300">
           <span className="block mb-1">Explode: {Math.round(explode * 100)} %</span>
-          <input type="range" min={0} max={1} step={0.05} value={explode} disabled={status !== 'ready'} onChange={(e) => { const f = Number(e.target.value); setExplode(f); api.current?.setExplode(f); }} className="w-40 accent-amber-400" />
+          <input type="range" min={0} max={1} step={0.05} value={explode} disabled={status !== 'ready'} onChange={(e) => { const f = Number(e.target.value); setExplode(f); api.current?.setExplode(f); if (stripStep) { setStripStep(0); api.current?.setStrip(null); } }} className="w-40 accent-amber-400" />
         </label>
         <button type="button" className={btn} disabled={status !== 'ready'} onClick={() => { setPlaying(!playing); api.current?.setPlaying(!playing); }}>{playing ? 'Pause animation' : 'Play animation'}</button>
         <button type="button" className={btn} disabled={status !== 'ready'} onClick={() => { setRotating(!rotating); api.current?.setAutoRotate(!rotating); }}>{rotating ? 'Stop turning' : 'Turn 360°'}</button>
@@ -143,6 +156,30 @@ export default function Viewer3D({ entries, initial, groups = { machine: 'Machin
           </div>
           <p className="mt-2 text-xs text-gray-500">Drag to turn, scroll or pinch to zoom, click a part to name it. Numbers in the drawing match the list. Our own simplified drawing, not to scale: the maker&apos;s manual shows the exact arrangement.</p>
           {model && <p className="mt-3 text-sm text-gray-300 max-w-3xl">{model.intro}</p>}
+          {strip.length > 0 && (
+            <div className="mt-4 rounded border border-amber-400/30 bg-amber-400/5 p-3" data-strip-panel>
+              <p className="text-sm font-semibold text-amber-300">Strip-down and assembly, step by step</p>
+              <p className="mt-1 text-xs text-gray-400">Next lifts out the next parts in workshop order; Back puts them back, which is the assembly order.</p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <button type="button" className={btn} disabled={status !== 'ready' || stripStep === 0} onClick={() => goStrip(stripStep - 1)}>Back (assemble)</button>
+                <button type="button" className={btn} disabled={status !== 'ready' || stripStep === strip.length} onClick={() => goStrip(stripStep + 1)}>Next (strip)</button>
+                <button type="button" className={btn} disabled={status !== 'ready' || stripStep === 0} onClick={() => goStrip(0)}>Assembled</button>
+                <span className="text-xs text-gray-400" aria-live="polite">{stripStep === 0 ? `Assembled. ${strip.length} steps.` : `Step ${stripStep} of ${strip.length}`}</span>
+              </div>
+              {stripStep > 0 && (
+                <div className="mt-2 text-sm text-gray-200">
+                  <p className="font-medium text-white">Off: {strip[stripStep - 1].parts.map(partName).join(', ')}</p>
+                  <p className="mt-1">{strip[stripStep - 1].text}</p>
+                </div>
+              )}
+              <details className="mt-2 text-sm text-gray-300">
+                <summary className="cursor-pointer text-amber-300">All steps</summary>
+                <ol className="mt-2 list-decimal pl-5 space-y-1">
+                  {strip.map((s, i) => <li key={i}><button type="button" className="text-left hover:text-white" onClick={() => goStrip(i + 1)}><span className="font-medium">{s.parts.map(partName).join(', ')}:</span> {s.text}</button></li>)}
+                </ol>
+              </details>
+            </div>
+          )}
         </div>
 
         <div>

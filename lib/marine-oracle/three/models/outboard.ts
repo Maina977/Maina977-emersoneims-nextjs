@@ -19,6 +19,17 @@ export const outboard: Model3D = {
   intro:
     'An outboard is a complete engine, gearbox and propeller in one unit that steers and tilts on the transom. The crankshaft stands upright and turns the driveshaft down the leg; at the bottom, a pinion drives forward and reverse gears on the propeller shaft, chosen by a dog clutch. A rubber impeller pump at the top of the gearcase draws cooling water in through the intake screens and pushes it round the engine; some comes out of the tell-tale so you can see it working. On most engines the exhaust goes down the leg and out through the propeller hub. The animation shows the crankshaft, pistons, driveshaft, water pump and propeller turning, with fuel, cooling water and exhaust flowing.',
   cam: [2.1, 1.0, 2.4],
+  strip: [
+    { parts: ['cowling'], text: 'Kill cord out, plug leads or battery disconnected. Cowling off.' },
+    { parts: ['prop', 'anode'], text: 'Propeller off (check for fishing line on the shaft); anodes checked.' },
+    { parts: ['gearcase', 'gears', 'propshaft'], text: 'Drain the gear oil (milky = water past a seal). Pressure and vacuum test the gearcase, then drop it; seals, gears and shims.' },
+    { parts: ['pump'], text: 'Water pump: impeller, housing liner and plate.' },
+    { parts: ['driveshaft'], text: 'Driveshaft: splines and its seal.' },
+    { parts: ['fuel'], text: 'Fuel system: filter, pump, injectors or carburettor.' },
+    { parts: ['flywheel'], text: 'Flywheel off with a puller; stator and charging coil tests.' },
+    { parts: ['thermostat'], text: 'Thermostat and tell-tale passage cleaned.' },
+    { parts: ['pistons', 'crank'], text: 'Powerhead strip: pistons, then crankshaft. Assembly is the reverse; refill gear oil from the bottom.' },
+  ],
   parts: [
     part('cowling', 'Top cowling (see-through)', 'structure', 'Keeps spray off the engine. The air intake is at the back of the cowling; a cracked seal lets salt water in onto the electrics.',
       [{ k: 'box', s: [0.55, 0.55, 0.42], p: [0, 0.68, 0], c: MC.black, o: 0.15 }]),

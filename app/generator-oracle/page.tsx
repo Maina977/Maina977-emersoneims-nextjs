@@ -8,6 +8,10 @@ import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
 import LiveBackendStatus from '@/components/generator-oracle/LiveBackendStatus';
 import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
+import WorkshopManual from '@/components/workshop-manual/WorkshopManual';
+import Workshop3D from '@/components/workshop-manual/Workshop3D';
+import OracleAssistant from '@/components/oracle-assistant/OracleAssistant';
+import { GENERATOR_MODEL_IDS } from '@/lib/workshop-manual/viewerModels';
 
 // React.lazy + Suspense, as in production: the module is SERVER-RENDERED, so the
 // page's H1 and tool content are in the HTML (Phase 2 gate, 2026-11-22: a
@@ -44,12 +48,35 @@ export default function GeneratorOraclePage() {
       <GeneratorOracleSEO pageType="diagnostic" />
       {/* Disable DevTools protection - it causes false positives on Windows with display scaling */}
       <DMCAProtection enableDevToolsProtection={false} />
+      {/* Workshop manual link at the very top (2026-12-13, owner could not find repair content). */}
+      <div className="bg-slate-950 border-b border-amber-500/30 px-4 py-2 text-center text-sm text-amber-100">
+        <a href="#workshop-manual" className="underline hover:text-white">Workshop manual: engine and alternator overhaul, wiring, sensors, cooling, 3D strip-down and rebuild planner</a>
+      </div>
+      {/* Ask the Oracle (2026-12-13): fault code, symptom, plate, part or repair question -> straight to the answer. */}
+      <section id="ask-oracle" aria-labelledby="ask-oracle-heading" className="bg-slate-950 text-white px-4 py-6">
+        <div className="max-w-7xl mx-auto">
+          <h2 id="ask-oracle-heading" className="text-xl md:text-2xl font-bold mb-2">Ask the Oracle: diagnostic assistant</h2>
+          <p className="mb-3 text-sm text-gray-300">Write your issue: a fault code, a symptom, a generator or engine model, a part you need, or a repair or overhaul job. It takes you to the right procedure, drawing and 3D strip-down.</p>
+          <OracleAssistant family="generator" models={GENERATOR_MODEL_IDS} here={{ problems: false, codeSearch: false, plateReader: false }} />
+        </div>
+      </section>
       <Suspense fallback={<LoadingFallback />}>
         <GeneratorOracleModule />
       </Suspense>
       <div className="px-4 pt-4 max-w-7xl mx-auto">
         <LiveBackendStatus variant="compact" />
       </div>
+      {/* ---------- Workshop manual and 3D strip-down (2026-12-13) ---------- */}
+      <section id="workshop-manual" aria-labelledby="workshop-manual-heading" className="bg-slate-950 text-white px-4 py-10">
+        <div className="max-w-7xl mx-auto space-y-8">
+          <h2 id="workshop-manual-heading" className="text-2xl md:text-3xl font-bold">Workshop manual: diagnose, strip down, measure, repair, assemble and test</h2>
+          <div id="workshop-3d">
+            <h3 className="text-xl font-bold mb-2">3D: diesel engine, alternator and engine systems, taken apart step by step</h3>
+            <Workshop3D />
+          </div>
+          <WorkshopManual family="generator" models={[...GENERATOR_MODEL_IDS]} />
+        </div>
+      </section>
       {/* B2B band moved BELOW the tool (2026-10-19 re-audit): above it, the band
           pushed the fault lookup ~2,800 px down on a phone. */}
       <B2BCommercialBand profile={B2B_PROFILES.generatorOracle} />

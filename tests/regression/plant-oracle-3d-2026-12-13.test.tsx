@@ -27,10 +27,11 @@ function visible(html: string): string {
 }
 
 describe('3D model set', () => {
-  it('24 models: 16 machines and 8 engine/system drawings', () => {
-    expect(ALL_MODELS).toHaveLength(24);
+  // r34 (2026-12-13): + wet clutch pack and brushless alternator drawings for the workshop manual strip-downs.
+  it('26 models: 16 machines and 10 engine/system drawings', () => {
+    expect(ALL_MODELS).toHaveLength(26);
     expect(ALL_MODELS.filter((m) => m.kind === 'machine')).toHaveLength(16);
-    expect(ALL_MODELS.filter((m) => m.kind === 'system')).toHaveLength(8);
+    expect(ALL_MODELS.filter((m) => m.kind === 'system')).toHaveLength(10);
   });
 
   it('the browser loaders list the same models, in the same order (titles there are short menu labels)', () => {
@@ -50,11 +51,11 @@ describe('3D model set', () => {
     for (const id of ['forklift', 'forklift-electric', 'tractor', 'combine-harvester']) expect(ids).toContain(id);
   });
 
-  it('engine, hydraulic, cooling, electrical, fuel, lubrication, air and powertrain drawings exist', () => {
+  it('engine, hydraulic, cooling, electrical, fuel, lubrication, air, powertrain, clutch and alternator drawings exist', () => {
     const ids = ALL_MODELS.filter((m) => m.kind === 'system').map((m) => m.id).sort();
-    expect(ids).toHaveLength(8);
+    expect(ids).toHaveLength(10);
     const all = ALL_MODELS.map((m) => m.id).join(' ');
-    for (const w of ['engine', 'hydraulic', 'cooling', 'electrical', 'fuel', 'lubrication', 'air', 'powertrain']) expect(all).toContain(w);
+    for (const w of ['engine', 'hydraulic', 'cooling', 'electrical', 'fuel', 'lubrication', 'air', 'powertrain', 'clutch-pack', 'alternator']) expect(all).toContain(w);
   });
 
   it('ids are unique, and part ids are unique within each model', () => {

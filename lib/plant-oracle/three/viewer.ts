@@ -19,6 +19,8 @@ export interface ViewerApi {
   setPlaying(on: boolean): void;
   setLabels(on: boolean): void;
   setAutoRotate(on: boolean): void;
+  /** Strip-down view: parts already removed sit far out and faint; the current step's parts are lifted and highlighted. null = assembled. */
+  setStrip(removed: string[] | null, current?: string[]): void;
   resetView(): void;
   dispose(): void;
 }
@@ -213,28 +215,33 @@ export function createViewer(el: HTMLElement, model: Model3D, opts: ViewerOption
   let explode = 0;
   let playing = !opts.reducedMotion;
   let labelsOn = true;
+  let stripOn = false;
+  let stripRemoved = new Set<string>();
+  let stripCurrent = new Set<string>();
 
   const paint = () => {
     for (const n of nodes) {
       const inSys = system === 'all' || n.sys === system;
-      const isSel = selected === n.id;
+      const gone = stripOn && stripRemoved.has(n.id);
+      const isSel = selected === n.id || (stripOn && stripCurrent.has(n.id));
+      const dimOthers = selected !== null && !isSel;
       n.mats.forEach((m, i) => {
         const base = m.userData.o as number;
-        m.transparent = base < 1 || !inSys || (selected !== null && !isSel);
-        m.opacity = base * (!inSys ? 0.07 : selected !== null && !isSel ? 0.35 : 1);
+        m.transparent = base < 1 || !inSys || dimOthers || gone;
+        m.opacity = base * (!inSys ? 0.07 : gone ? 0.1 : dimOthers ? 0.35 : 1);
         m.depthWrite = !m.transparent;
         m.color.copy(n.baseColours[i]);
         m.emissive.set(isSel ? '#f59e0b' : '#000000');
         m.emissiveIntensity = isSel ? 0.6 : 0;
         m.needsUpdate = true;
       });
-      n.label.visible = labelsOn && inSys && (selected === null || isSel);
+      n.label.visible = labelsOn && inSys && !gone && (selected === null || isSel);
       (n.label.element as HTMLElement).style.display = n.label.visible ? '' : 'none';
       (n.label.element as HTMLElement).style.outline = isSel ? '2px solid #f59e0b' : '';
     }
     for (const f of flows) {
       // Flow paths are drawn in the assembled position, so they are hidden while exploded.
-      const on = (system === 'all' || f.sys === system) && explode < 0.15;
+      const on = (system === 'all' || f.sys === system) && explode < 0.15 && !stripOn;
       f.pipe.visible = on;
       for (const b of f.beads) b.visible = on;
     }
@@ -276,7 +283,8 @@ export function createViewer(el: HTMLElement, model: Model3D, opts: ViewerOption
     const dt = Math.min(clock.getDelta(), 0.1);
     if (playing) t += dt;
     for (const n of nodes) {
-      n.outer.position.copy(n.dir).multiplyScalar(explode * span * 0.35);
+      const out = stripOn ? (stripRemoved.has(n.id) ? 0.9 : stripCurrent.has(n.id) ? 0.45 : 0) : explode * 0.35;
+      n.outer.position.copy(n.dir).multiplyScalar(out * span);
       const a = n.anim;
       if (!a || !playing) continue;
       if (a.k === 'spin') n.pivot.setRotationFromAxisAngle(AX[a.ax], t * a.speed);
@@ -314,6 +322,12 @@ export function createViewer(el: HTMLElement, model: Model3D, opts: ViewerOption
     setPlaying(on) { playing = on; },
     setLabels(on) { labelsOn = on; paint(); },
     setAutoRotate(on) { controls.autoRotate = on; },
+    setStrip(removed, current = []) {
+      stripOn = removed !== null;
+      stripRemoved = new Set(removed ?? []);
+      stripCurrent = new Set(stripOn ? current : []);
+      paint();
+    },
     resetView() { camera.position.copy(home); controls.target.copy(centre); controls.update(); },
     dispose() {
       cancelAnimationFrame(raf);

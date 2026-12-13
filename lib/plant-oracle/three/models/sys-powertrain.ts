@@ -14,6 +14,17 @@ export const sysPowertrain: Model3D = {
   intro:
     'The engine flywheel drives the torque converter, a fluid coupling whose stator multiplies torque when the machine pushes hard at low speed. The powershift transmission engages gears by hydraulic clutch packs, selected electrically, so the operator can shift under load. Propeller shafts carry the drive to each axle, where the crown wheel and pinion turn it through 90 degrees, the differential shares it between the wheels, and the planetary final drives in the hubs reduce the speed and multiply the torque again. The animation shows each stage turning, with the transmission oil in purple.',
   cam: [3.6, 2.6, 3.8],
+  strip: [
+    { parts: ['wheels'], text: 'Machine on stands, articulation locked. Drain the axle oil and look for metal and water. Wheels off.' },
+    { parts: ['final-drives'], text: 'Planetary hubs: drain, remove the cover, sun gear and planet carrier; check teeth, pins, rollers and thrust washers. Duo-cone seals come out as matched pairs.' },
+    { parts: ['brakes'], text: 'Wet brake discs and plates: measure disc thickness against the minimum; check the brake piston seals.' },
+    { parts: ['halfshafts'], text: 'Half shafts out; check the splines.' },
+    { parts: ['diff'], text: 'Before removing the differential, measure crown wheel backlash and take a contact pattern. Then remove it and check bearings and pinion preload.' },
+    { parts: ['prop', 'park'], text: 'Propeller shafts and parking brake off; check universal joints and the brake discs.' },
+    { parts: ['tx-valve'], text: 'Pressure-test results in hand. Transmission control valve, pump, filter and cooler lines off; note spring and ball positions in the valve body.' },
+    { parts: ['transmission'], text: 'Transmission out; strip the clutch pack that failed the pressure test (see the clutch pack drawing).' },
+    { parts: ['converter'], text: 'Torque converter off; after any internal failure it is renewed, not cleaned. Assembly is the reverse: shims and preloads as measured, refill, pressure test.' },
+  ],
   parts: [
     part('engine', 'Engine and flywheel', 'engine', 'The power source. Its speed and the converter set how hard the machine can push.',
       [{ k: 'box', s: [0.8, 0.6, 0.6], p: [-1.9, 0.6, 0], c: '#475569' }]),

@@ -16,6 +16,16 @@ export const marineDiesel: Model3D = {
   intro:
     'A marine diesel works like any diesel, but it is cooled by sea water and has no radiator. Sea water comes in through a seacock and strainer, is pushed by a rubber impeller pump through the heat exchanger, where it takes heat from the engine\'s own closed coolant circuit, and is then injected into the exhaust elbow to cool the gases before they leave the boat through the water-lift muffler. A siphon break above the waterline stops sea water flooding back into the engine when it is stopped. The gearbox gives ahead, neutral and astern and drives the shaft through a coupling. The animation shows the crankshaft, pistons, sea-water pump and shaft turning, with sea water, coolant, fuel and exhaust flowing.',
   cam: [1.8, 1.2, 1.9],
+  strip: [
+    { parts: ['shaft'], text: 'Boat afloat: record the coupling face gaps (alignment) first. Close the seacock, separate the coupling.' },
+    { parts: ['gearbox'], text: 'Marine gearbox off the bell housing; check its oil for water and friction material.' },
+    { parts: ['elbow', 'siphon', 'muffler'], text: 'Exhaust mixing elbow, siphon break and muffler hose off; check the elbow for carbon and scale blockage.' },
+    { parts: ['rw-pump', 'hx', 'fw-pump'], text: 'Sea-water pump (impeller, cam, wear plate), heat exchanger (rod the tubes, renew the anode) and coolant pump off.' },
+    { parts: ['fuel'], text: 'Fuel filters, lift pump and injectors off; cap every port.' },
+    { parts: ['alternator'], text: 'Alternator and belt off; label the wires.' },
+    { parts: ['mounts'], text: 'Engine lifted on its eyes; check the flexible mounts for cracked rubber and oil soaking.' },
+    { parts: ['pistons', 'crank'], text: 'Engine strip as for any diesel: pistons, then crankshaft. Assembly is the reverse; re-align the shaft with the boat afloat.' },
+  ],
   parts: [
     part('block', 'Block and head (see-through)', 'engine', 'Same as a land diesel inside. Keep the bilge under it dry so the sump and mounts do not corrode.',
       [{ k: 'box', s: [0.62, 0.42, 0.32], p: [0, 0.4, 0], c: MC.engine, o: 0.2 }, { k: 'box', s: [0.62, 0.12, 0.32], p: [0, 0.67, 0], c: '#94a3b8', o: 0.3 }]),

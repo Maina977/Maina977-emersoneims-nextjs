@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">Brushless generator alternator and AVR circuit, with insulation test connection</title>
+<desc id="d">Stationary side: the AVR senses output voltage and feeds DC to the exciter stator. Rotating side (on the shaft): exciter rotor three-phase output goes to six rotating diodes with a surge suppressor, giving DC to the main rotor field. The main rotor induces three-phase output in the main stator, terminals U V W and N. Insulation test: AVR and electronics disconnected, phases joined, 500 V DC from the tester between the winding and the frame, readings at 1 and 10 minutes.</desc>
+<defs><style>.w{fill:none;stroke:#111827;stroke-width:2.2}.lbl{fill:#111827}.h{font-weight:bold;font-size:14px;fill:#111827}.n{fill:#475569;font-size:12px}.flow{animation:flow 19.8s linear infinite}.flow:not([stroke-dasharray]){stroke-dasharray:9 6}@keyframes flow{to{stroke-dashoffset:-495}}@media (prefers-reduced-motion:reduce){.flow{animation:none}.flow:not([stroke-dasharray]){stroke-dasharray:none}}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16a34a"/></marker></defs>
+<rect width="880" height="500" fill="#fff"/>
+<text x="20" y="26" font-size="18" font-weight="bold" class="lbl">Brushless alternator: how excitation works, and the insulation test</text>
+<rect x="250" y="50" width="380" height="250" fill="#fef9c3" stroke="#ca8a04" stroke-dasharray="6 4"/><text x="262" y="70" class="h">Rotating on the shaft</text>
+<!-- exciter stator -->
+<rect x="60" y="110" width="120" height="70" rx="6" fill="#fde68a" stroke="#111827" stroke-width="2"/><text x="70" y="140" class="lbl">Exciter stator</text><text x="70" y="158" class="n">F+ / F− (X / XX)</text>
+<!-- exciter rotor -->
+<rect x="280" y="100" width="110" height="80" rx="6" fill="#fed7aa" stroke="#111827" stroke-width="2"/><text x="290" y="130" class="lbl">Exciter rotor</text><text x="290" y="148" class="n">3-phase AC</text>
+<path d="M180 145 H280" stroke="#64748b" stroke-dasharray="3 4" stroke-width="2"/><text x="190" y="138" class="n">magnetic</text>
+<!-- diodes -->
+<rect x="420" y="95" width="100" height="90" fill="#fff" stroke="#111827" stroke-width="2"/><text x="428" y="112" class="n">6 diodes + varistor</text>
+<g fill="#111827"><path d="M440 130 l12 -8 v16z"/><path d="M470 130 l12 -8 v16z"/><path d="M440 160 l12 -8 v16z"/><path d="M470 160 l12 -8 v16z"/></g><rect x="498" y="125" width="10" height="40" fill="#dc2626"/>
+<path d="M390 140 H420" class="w"/>
+<!-- main rotor -->
+<rect x="420" y="215" width="190" height="65" rx="30" fill="#fdba74" stroke="#111827" stroke-width="2"/><text x="455" y="252" class="lbl">Main rotor (DC field)</text>
+<path d="M520 140 H580 V215" class="w"/><path d="M524 140 H576 V210" stroke="#16a34a" stroke-width="2" fill="none" class="flow" marker-end="url(#ah)"/>
+<!-- main stator -->
+<rect x="640" y="200" width="200" height="100" rx="8" fill="#fde68a" stroke="#111827" stroke-width="2"/><text x="660" y="235" class="lbl">Main stator (output)</text><text x="660" y="255" class="n">U V W N</text>
+<path d="M610 248 H640" stroke="#64748b" stroke-dasharray="3 4" stroke-width="2"/>
+<path d="M840 250 H860 V65 H170" class="w"/><text x="660" y="52" class="n">sensing to AVR</text>
+<rect x="60" y="40" width="110" height="50" rx="6" fill="#bbf7d0" stroke="#111827" stroke-width="2"/><text x="85" y="70" class="lbl">AVR</text>
+<path d="M120 90 V110" class="w"/><path d="M116 90 V104" stroke="#16a34a" stroke-width="2" fill="none" class="flow" marker-end="url(#ah)"/>
+<text x="20" y="200" class="n">AVR → DC to exciter stator →</text><text x="20" y="216" class="n">exciter rotor AC → diodes → DC to</text><text x="20" y="232" class="n">main rotor → output in main stator.</text>
+<!-- IR test -->
+<rect x="20" y="320" width="840" height="170" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="30" y="342" class="h">Insulation resistance test (windings rated below 1000 V)</text>
+<rect x="50" y="365" width="150" height="80" rx="8" fill="#111827"/><text x="62" y="395" fill="#a3e635" font-size="16" font-family="monospace">500 V DC</text><text x="62" y="420" fill="#e5e7eb" font-size="12">tester</text>
+<rect x="300" y="365" width="200" height="80" rx="8" fill="#fde68a" stroke="#111827"/><text x="312" y="395" class="lbl">U V W N joined</text><text x="312" y="415" class="n">AVR, sensing, suppressors</text><text x="312" y="431" class="n">DISCONNECTED</text>
+<path d="M200 385 H300" class="w"/><path d="M200 425 H250 V470 H560" class="w"/><rect x="560" y="455" width="120" height="30" fill="#94a3b8" stroke="#111827"/><text x="570" y="475" class="lbl">frame (earth)</text>
+<text x="540" y="370" class="n">Read at 1 min (IR1) and 10 min (IR10).</text>
+<text x="540" y="388" class="n">Correct IR1 to 40 °C; minimum 5 MΩ.</text>
+<text x="540" y="406" class="n">PI = IR10 ÷ IR1; minimum 2.0 (class B, F, H).</text>
+<text x="540" y="424" class="n">Discharge to earth after the test.</text>
+</svg>

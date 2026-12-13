@@ -31,4 +31,6 @@ export const MODEL_ENTRIES: readonly ModelEntry[] = [
   { id: 'sys-hydraulic', title: 'Hydraulic system', kind: 'system', load: () => import('./models/sys-hydraulic').then((m) => m.sysHydraulic) },
   { id: 'sys-electrical', title: 'Electrical system', kind: 'system', load: () => import('./models/sys-electrical').then((m) => m.sysElectrical) },
   { id: 'sys-powertrain', title: 'Powertrain', kind: 'system', load: () => import('./models/sys-powertrain').then((m) => m.sysPowertrain) },
+  { id: 'clutch-pack', title: 'Wet multi-plate clutch pack', kind: 'system', load: () => import('./models/clutch-pack').then((m) => m.clutchPack) },
+  { id: 'alternator', title: 'Generator alternator (brushless)', kind: 'system', load: () => import('./models/alternator').then((m) => m.alternator) },
 ];

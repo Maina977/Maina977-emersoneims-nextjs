@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">J1939 CAN network: backbone, stubs, terminators and the 60 ohm check</title>
+<desc id="d">A twisted pair backbone (CAN_H yellow, CAN_L green) runs from a 120 ohm terminator at one end to a 120 ohm terminator at the other. The engine ECU, transmission controller, display and diagnostic connector join it on short stubs. With the battery disconnected a meter across CAN_H and CAN_L reads about 60 ohms. Signal traces show CAN_H rising to about 3.5 V and CAN_L falling to about 1.5 V from 2.5 V.</desc>
+<defs><style>.h{stroke:#ca8a04;stroke-width:4;fill:none}.l{stroke:#16a34a;stroke-width:4;fill:none}.lbl{fill:#111827}.n{fill:#475569;font-size:12px}.flow{animation:flow 19.8s linear infinite}.flow:not([stroke-dasharray]){stroke-dasharray:9 6}@keyframes flow{to{stroke-dashoffset:-495}}@media (prefers-reduced-motion:reduce){.flow{animation:none}.flow:not([stroke-dasharray]){stroke-dasharray:none}}</style></defs>
+<rect width="860" height="420" fill="#fff"/>
+<text x="20" y="26" font-size="18" font-weight="bold" class="lbl">CAN (J1939) network: backbone, stubs and terminators</text>
+<path d="M80 110 H780" class="h"/><path d="M80 130 H780" class="l"/>
+<path d="M80 110 H780" stroke="#facc15" stroke-width="2" fill="none" class="flow"/>
+<text x="300" y="100" class="lbl">CAN_H (usually yellow)</text><text x="300" y="150" class="lbl">CAN_L (usually green), twisted together</text>
+<rect x="40" y="100" width="40" height="40" fill="#fde68a" stroke="#111827"/><text x="44" y="125" font-size="11" class="lbl">120 Ω</text>
+<rect x="780" y="100" width="40" height="40" fill="#fde68a" stroke="#111827"/><text x="784" y="125" font-size="11" class="lbl">120 Ω</text>
+<text x="20" y="165" class="n">terminator</text><text x="770" y="165" class="n">terminator</text>
+<g>
+<path d="M200 110 V190" class="h"/><path d="M210 130 V190" class="l"/><rect x="155" y="190" width="100" height="50" rx="6" fill="#eef2ff" stroke="#111827"/><text x="170" y="220" class="lbl">Engine ECU</text>
+<path d="M370 110 V190" class="h"/><path d="M380 130 V190" class="l"/><rect x="315" y="190" width="120" height="50" rx="6" fill="#eef2ff" stroke="#111827"/><text x="322" y="220" class="lbl">Transmission</text>
+<path d="M540 110 V190" class="h"/><path d="M550 130 V190" class="l"/><rect x="495" y="190" width="100" height="50" rx="6" fill="#eef2ff" stroke="#111827"/><text x="515" y="220" class="lbl">Display</text>
+<path d="M690 110 V190" class="h"/><path d="M700 130 V190" class="l"/><rect x="640" y="190" width="110" height="50" rx="6" fill="#dcfce7" stroke="#111827"/><text x="648" y="212" class="lbl">Diagnostic</text><text x="648" y="228" class="lbl">connector</text>
+</g>
+<text x="160" y="262" class="n">Stubs: keep them short, pair kept twisted</text>
+<!-- meter -->
+<rect x="620" y="275" width="200" height="70" rx="8" fill="#111827"/><text x="640" y="305" fill="#a3e635" font-size="22" font-family="monospace">≈ 60 Ω</text><text x="640" y="330" fill="#e5e7eb" font-size="12">battery disconnected</text>
+<path d="M695 240 V275" stroke="#ca8a04" stroke-width="2"/><path d="M705 240 V275" stroke="#16a34a" stroke-width="2"/>
+<!-- scope -->
+<rect x="40" y="280" width="540" height="120" fill="#0f172a"/>
+<text x="50" y="298" fill="#e5e7eb" font-size="12">Scope, key on, bus talking</text>
+<line x1="50" y1="340" x2="570" y2="340" stroke="#334155" stroke-dasharray="4 4"/><text x="52" y="336" fill="#94a3b8" font-size="11">2.5 V</text>
+<path d="M90 340 H140 V315 H180 V340 H230 V315 H300 V340 H340 V315 H360 V340 H560" stroke="#facc15" stroke-width="2" fill="none"/>
+<path d="M90 342 H140 V367 H180 V342 H230 V367 H300 V342 H340 V367 H360 V342 H560" stroke="#22c55e" stroke-width="2" fill="none"/>
+<text x="420" y="320" fill="#facc15" font-size="12">CAN_H to ≈3.5 V</text><text x="420" y="378" fill="#22c55e" font-size="12">CAN_L to ≈1.5 V</text>
+<text x="20" y="415" class="n">≈120 Ω = one terminator missing or backbone open · ≈40 Ω = extra terminator · ≈0 Ω = H shorted to L</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">Dry clutch: parts and measuring points</title>
+<desc id="d">Exploded side view: flywheel with spigot bearing, clutch disc (flywheel side marked), pressure plate and cover with diaphragm or release levers, release bearing and fork, gearbox input shaft. Measuring points: disc lining thickness and rivet depth, flywheel run-out with a dial, pressure plate flatness with a straightedge, release lever height with a gauge on dual clutches, pedal free play.</desc>
+<defs><style>.lbl{fill:#111827}.n{fill:#475569;font-size:12px}.m{fill:#dc2626;font-weight:bold;font-size:12px}</style></defs>
+<rect width="860" height="440" fill="#fff"/>
+<text x="20" y="26" font-size="18" font-weight="bold" class="lbl">Dry clutch: order of parts and what to measure</text>
+<line x1="20" y1="230" x2="840" y2="230" stroke="#64748b" stroke-dasharray="12 4 2 4"/>
+<rect x="60" y="80" width="60" height="300" rx="6" fill="#94a3b8" stroke="#111827" stroke-width="2"/><text x="50" y="400" class="lbl">flywheel</text>
+<rect x="114" y="220" width="10" height="20" fill="#e5e7eb" stroke="#111827"/><text x="40" y="70" class="n">spigot bearing in centre</text>
+<rect x="200" y="110" width="22" height="240" rx="4" fill="#92400e" stroke="#111827" stroke-width="2"/><rect x="196" y="205" width="30" height="50" fill="#64748b"/><text x="170" y="400" class="lbl">disc</text><text x="150" y="416" class="n">"flywheel side" marked</text>
+<rect x="300" y="100" width="40" height="260" rx="4" fill="#d1d5db" stroke="#111827" stroke-width="2"/><path d="M340 110 H400 V350 H340" fill="none" stroke="#111827" stroke-width="2"/>
+<path d="M400 130 L360 220 M400 330 L360 240" stroke="#475569" stroke-width="5"/><text x="300" y="400" class="lbl">pressure plate + cover</text><text x="300" y="416" class="n">diaphragm fingers / levers</text>
+<rect x="470" y="205" width="40" height="50" fill="#e5e7eb" stroke="#111827" stroke-width="2"/><path d="M490 205 L520 120" stroke="#111827" stroke-width="5"/><text x="455" y="400" class="lbl">release bearing</text><text x="520" y="115" class="n">fork</text>
+<rect x="560" y="215" width="260" height="30" fill="#cbd5e1" stroke="#111827"/><text x="620" y="270" class="lbl">gearbox input shaft</text>
+<g class="m"><text x="170" y="96">lining / rivet depth</text><text x="20" y="96">run-out</text><text x="270" y="90">flatness, cracks</text><text x="560" y="150">lever height (dual)</text></g>
+<circle cx="40" cy="130" r="14" fill="#fff" stroke="#111827"/><line x1="54" y1="130" x2="60" y2="130" stroke="#dc2626" stroke-width="3"/>
+<line x1="296" y1="96" x2="296" y2="364" stroke="#dc2626" stroke-width="2"/>
+<rect x="560" y="300" width="280" height="110" fill="#fef2f2" stroke="#dc2626"/>
+<text x="570" y="320" class="lbl" font-weight="bold">Before you split it</text>
+<text x="570" y="340" class="n">Pedal free play: none = slip, too much = drag.</text>
+<text x="570" y="356" class="n">Oil on the disc: fix the crank or input seal.</text>
+<text x="570" y="372" class="n">Cover bolts: loosen and tighten evenly, in steps.</text>
+<text x="570" y="388" class="n">Centre the disc with the alignment tool.</text>
+</svg>

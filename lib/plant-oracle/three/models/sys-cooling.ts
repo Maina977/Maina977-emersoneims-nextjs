@@ -11,6 +11,16 @@ export const sysCooling: Model3D = {
   intro:
     'The water pump pushes coolant through the engine block and head, where it picks up heat, and through the oil cooler. While the engine is cold the thermostat sends it straight back to the pump; once warm, it opens and sends coolant through the radiator, where the fan draws air through the core. The pressure cap and expansion tank raise the boiling point and take up expansion. The hydraulic, transmission and charge-air coolers usually sit in the same stack. The animation shows hot coolant (red) and cooled coolant (blue), the fan and pump turning, and the air drawn through.',
   cam: [3.2, 2.4, 3.4],
+  strip: [
+    { parts: ['coolant'], text: 'Pressure test and block test first. Drain the coolant from the radiator AND the block drain.' },
+    { parts: ['cap', 'expansion'], text: 'Test the cap on the tester at its stamped pressure; remove the expansion tank.' },
+    { parts: ['fan'], text: 'Fan, shroud and fan drive off; check the fan clutch and blades.' },
+    { parts: ['radiator', 'top-hose', 'bottom-hose'], text: 'Radiator and hoses out; pressure test the core under water and check for blocked tubes.' },
+    { parts: ['other-coolers'], text: 'Hydraulic, transmission and charge-air coolers: pressure test each separately.' },
+    { parts: ['thermostat', 'sensor'], text: 'Thermostat: test in hot water for opening temperature and lift. Sensor: resistance against temperature.' },
+    { parts: ['pump'], text: 'Water pump: shaft play, seal weep, impeller clearance. Renew or rebuild.' },
+    { parts: ['oil-cooler'], text: 'Engine oil cooler: pressure test the oil side. Assembly is the reverse: new hoses and seals, fill slowly, bleed the air.' },
+  ],
   parts: [
     part('block', 'Engine block and head water jackets (see-through)', 'engine', 'Passages around the cylinders and in the head. Scale and sludge here cause local overheating and cracked heads.',
       [{ k: 'box', s: [1.0, 0.6, 0.45], p: [-0.6, 0.5, 0], c: '#64748b', o: 0.3 }]),

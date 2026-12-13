@@ -14,6 +14,8 @@ import { getJ1939Stats } from '@/lib/plant-oracle/j1939';
 import { getSpaceCoverage, CODE_SPACES } from '@/lib/plant-oracle/codeSpaces';
 import { MODEL_ENTRIES } from '@/lib/plant-oracle/three/loaders';
 import Machine3D from '@/components/plant-oracle/Machine3D';
+import WorkshopManual from '@/components/workshop-manual/WorkshopManual';
+import OracleAssistant from '@/components/oracle-assistant/OracleAssistant';
 
 /**
  * Plant & Equipment Oracle.
@@ -106,6 +108,14 @@ export default function PlantEquipmentOraclePage() {
           </p>
         </div>
 
+        {/* ---------- Ask the Oracle (2026-12-13): one box for fault codes, symptoms, machine plates, parts and repair
+             questions; answers from the checked library and links straight to the section, drawing and 3D. ---------- */}
+        <section className="mb-16" id="ask-oracle" aria-labelledby="ask-oracle-heading">
+          <h2 id="ask-oracle-heading" className="text-2xl md:text-3xl font-bold mb-3">Ask the Oracle: diagnostic assistant</h2>
+          <p className="mb-4 text-gray-300">Write your issue: a fault code, a symptom, a machine model or plate, a part you need, or a repair or overhaul job. It takes you to the right procedure, drawing, 3D strip-down and capacities.</p>
+          <OracleAssistant family="plant" models={MODEL_ENTRIES.map((m) => m.id)} here={{ problems: true, codeSearch: true, plateReader: true }} />
+        </section>
+
         {/* ---------- 3D drawings, live on this page (2026-12-13: owner could not find them when they were only
              a link to the sub-page). The viewer loads three.js and one model only when it scrolls into view. ---------- */}
         <section className="mb-16 rounded-lg border border-amber-400/30 bg-amber-400/5 p-4 md:p-6" id="drawings-3d" aria-labelledby="drawings-3d-heading">
@@ -118,7 +128,7 @@ export default function PlantEquipmentOraclePage() {
             any part to see what it does.
           </p>
           <nav aria-label="Jump to" className="mb-4 flex flex-wrap gap-2 text-sm">
-            {[['#fleet', 'Forklifts, tractors and combines'], ['#engineering-drawings', 'Animated engine and hydraulic drawings'], ['#hydraulic-simulator', 'Hydraulic simulator'], ['#illustrations', 'Hydraulic illustrations'], ['#diagnostic-console', 'Diagnostic console'], ['#plate-reader', 'Plate reader']].map(([h, t]) => (
+            {[['#workshop-manual', 'Workshop manual: overhauls, transmissions, clutches, wiring, sensors'], ['#fleet', 'Forklifts, tractors and combines'], ['#engineering-drawings', 'Animated engine and hydraulic drawings'], ['#hydraulic-simulator', 'Hydraulic simulator'], ['#illustrations', 'Hydraulic illustrations'], ['#diagnostic-console', 'Diagnostic console'], ['#plate-reader', 'Plate reader']].map(([h, t]) => (
               <a key={h} href={h} className="rounded-full border border-amber-400/40 px-3 py-1 text-amber-200 hover:bg-amber-400/10">{t}</a>
             ))}
           </nav>
@@ -126,6 +136,13 @@ export default function PlantEquipmentOraclePage() {
           <p className="mt-4 text-sm text-gray-400">
             The full parts list of every drawing is on the <a href="/plant-equipment-oracle/3d-drawings" className="text-amber-300 underline">3D drawings page</a>.
           </p>
+        </section>
+
+        {/* ---------- Workshop manual (2026-12-13, owner: "these tools are supposed to help the technician to repair the
+             machines"): overhaul, transmission and clutch, wiring and sensors, cooling, hydraulics, rebuild planner. ---------- */}
+        <section className="mb-16 rounded-lg border border-white/10 bg-slate-900/40 p-4 md:p-6" id="workshop-manual" aria-labelledby="workshop-manual-heading">
+          <h2 id="workshop-manual-heading" className="text-2xl md:text-3xl font-bold mb-3">Workshop manual: diagnose, strip down, measure, repair, assemble and test</h2>
+          <WorkshopManual family="plant" models={MODEL_ENTRIES.map((m) => m.id)} />
         </section>
 
         <div className="mb-16" id="code-search">

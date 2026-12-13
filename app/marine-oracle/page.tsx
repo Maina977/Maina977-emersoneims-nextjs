@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import MarineDiagrams from '@/components/marine-oracle/MarineDiagrams';
 import Marine3D from '@/components/marine-oracle/Marine3D';
+import { MARINE_SHARED_IDS } from '@/lib/workshop-manual/viewerModels';
+import WorkshopManual from '@/components/workshop-manual/WorkshopManual';
+import OracleAssistant from '@/components/oracle-assistant/OracleAssistant';
 import MarineTools from '@/components/marine-oracle/MarineTools';
 import MarineTroubleshooter from '@/components/marine-oracle/MarineTroubleshooter';
 import { MARINE_ENTRIES } from '@/lib/marine-oracle/three/loaders';
@@ -71,6 +74,14 @@ export default function MarineOraclePage() {
           </p>
         </div>
 
+        {/* ---------- Ask the Oracle (2026-12-13): one box for fault codes, symptoms, machine plates, parts and repair
+             questions; answers from the checked library and links straight to the section, drawing and 3D. ---------- */}
+        <section className="mb-16" id="ask-oracle" aria-labelledby="ask-oracle-heading">
+          <h2 id="ask-oracle-heading" className="text-2xl md:text-3xl font-bold mb-3">Ask the Oracle: diagnostic assistant</h2>
+          <p className="mb-4 text-gray-300">Write your issue: a fault code, a symptom, a machine model or plate, a part you need, or a repair or overhaul job. It takes you to the right procedure, drawing, 3D strip-down and capacities.</p>
+          <OracleAssistant family="marine" models={[...MARINE_ENTRIES.map((m) => m.id), ...MARINE_SHARED_IDS]} here={{ problems: false, codeSearch: false, plateReader: false }} />
+        </section>
+
         {/* ---------- 3D drawings, live on this page (2026-12-13: owner could not find them when they were only
              a link to the sub-page). The viewer loads three.js and one model only when it scrolls into view. ---------- */}
         <section className="mb-16 rounded-lg border border-sky-400/30 bg-sky-400/5 p-4 md:p-6" id="drawings-3d" aria-labelledby="drawings-3d-heading">
@@ -78,10 +89,10 @@ export default function MarineOraclePage() {
           <p className={LEAD}>
             {boats.length} boats and {systems.length} engines and systems. Turn each one through 360 degrees, pull it apart, show one
             system at a time and watch it work: propellers, rudders and booms move, and fuel, sea water, coolant, exhaust and current
-            flow through their circuits. Choose a boat or system below and click any part to see what it does.
+            flow through their circuits. The shared diesel engine, wet clutch pack, generator alternator and engine-system drawings are in the same menu, and the engine, outboard, clutch pack and alternator come apart step by step in workshop order. Choose a boat or system below and click any part to see what it does.
           </p>
           <nav aria-label="Jump to" className="mb-4 flex flex-wrap gap-2 text-sm">
-            {[['#diagrams', 'Animated schematic diagrams'], ['#electrical', 'Batteries, inverters, PMG, solar'], ['#calculators', 'Calculators and battery simulator'], ['#fault-finder', 'Fault finder'], ['#overhauls', 'Overhauls'], ['#faq', 'Most-asked questions']].map(([h, t]) => (
+            {[['#workshop-manual', 'Workshop manual: overhauls, wiring, alignment'], ['#diagrams', 'Animated schematic diagrams'], ['#electrical', 'Batteries, inverters, PMG, solar'], ['#calculators', 'Calculators and battery simulator'], ['#fault-finder', 'Fault finder'], ['#overhauls', 'Overhauls'], ['#faq', 'Most-asked questions']].map(([h, t]) => (
               <a key={h} href={h} className="rounded-full border border-sky-400/40 px-3 py-1 text-sky-200 hover:bg-sky-400/10">{t}</a>
             ))}
           </nav>
@@ -89,6 +100,13 @@ export default function MarineOraclePage() {
           <p className="mt-4 text-sm text-gray-400">
             The full parts list of every drawing is on the <a href="/marine-oracle/3d-drawings" className={A}>3D drawings page</a>.
           </p>
+        </section>
+
+        {/* ---------- Workshop manual (2026-12-13, owner: "these tools are supposed to help the technician to repair the
+             machines"): overhaul, transmission and clutch, wiring and sensors, cooling, hydraulics, rebuild planner. ---------- */}
+        <section className="mb-16 rounded-lg border border-white/10 bg-slate-900/40 p-4 md:p-6" id="workshop-manual" aria-labelledby="workshop-manual-heading">
+          <h2 id="workshop-manual-heading" className="text-2xl md:text-3xl font-bold mb-3">Workshop manual: diagnose, strip down, measure, repair, assemble and test</h2>
+          <WorkshopManual family="marine" models={[...MARINE_ENTRIES.map((m) => m.id), ...MARINE_SHARED_IDS]} />
         </section>
 
         {/* ---------- boat types ---------- */}

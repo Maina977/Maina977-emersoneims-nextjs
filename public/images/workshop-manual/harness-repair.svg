@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">Wire harness repair: pin extraction, crimp splice and sealing</title>
+<desc id="d">Panel 1: removing a terminal from a connector: remove the secondary lock, push the release tool in from the mating face to lift the latch, pull the wire out from the back. Panel 2: crimp splice: strip the correct length, crimp with a ratchet tool and correct die, pull test. Panel 3: adhesive-lined heat-shrink sealing over the crimp. Panel 4: splices staggered along the harness so they do not sit side by side.</desc>
+<defs><style>.lbl{fill:#111827}.h{font-weight:bold;font-size:15px;fill:#111827}.n{fill:#475569;font-size:12px}</style></defs>
+<rect width="860" height="470" fill="#fff"/>
+<text x="20" y="26" font-size="18" font-weight="bold" class="lbl">Harness repair: done properly, it lasts as long as the harness</text>
+<!-- 1 -->
+<rect x="15" y="40" width="410" height="200" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="25" y="62" class="h">1. Pin extraction</text>
+<rect x="60" y="90" width="200" height="90" fill="#e5e7eb" stroke="#111827" stroke-width="2"/>
+<rect x="60" y="120" width="200" height="30" fill="#cbd5e1" stroke="#111827"/><text x="62" y="84" class="n">connector body</text>
+<rect x="170" y="126" width="90" height="18" fill="#d97706"/><path d="M180 126 l20 -10" stroke="#111827" stroke-width="2"/><text x="200" y="168" class="n">latch</text>
+<path d="M260 135 H400" stroke="#dc2626" stroke-width="5"/><text x="300" y="125" class="n">wire (pull out back)</text>
+<path d="M20 135 H120" stroke="#475569" stroke-width="3"/><path d="M110 129 l10 6 l-10 6" fill="#475569"/><text x="22" y="160" class="n">release tool from the mating face</text>
+<rect x="60" y="182" width="200" height="10" fill="#fbbf24" stroke="#111827"/><text x="70" y="210" class="n">secondary lock (TPA): remove first</text>
+<text x="25" y="232" class="n">Never lever with a screwdriver; never probe the front of a terminal.</text>
+<!-- 2 -->
+<rect x="435" y="40" width="410" height="200" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="445" y="62" class="h">2. Crimp splice</text>
+<path d="M460 130 H560" stroke="#dc2626" stroke-width="7"/><path d="M560 130 H600" stroke="#b87333" stroke-width="4"/>
+<rect x="590" y="116" width="80" height="28" rx="4" fill="#d1d5db" stroke="#111827"/>
+<path d="M660 130 H700" stroke="#b87333" stroke-width="4"/><path d="M700 130 H810" stroke="#dc2626" stroke-width="7"/>
+<text x="555" y="110" class="n">strip length = barrel length</text>
+<path d="M610 150 l10 30 M650 150 l-10 30" stroke="#111827" stroke-width="3"/><text x="585" y="200" class="n">ratchet crimper, correct die</text>
+<text x="445" y="226" class="n">Same size wire or larger. Pull-test every crimp by hand.</text>
+<!-- 3 -->
+<rect x="15" y="250" width="410" height="210" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="25" y="272" class="h">3. Seal it</text>
+<path d="M40 340 H400" stroke="#dc2626" stroke-width="7"/>
+<rect x="140" y="322" width="160" height="36" rx="10" fill="#111827" opacity="0.85"/>
+<path d="M140 358 q8 10 16 0 M284 358 q8 10 16 0" stroke="#f59e0b" stroke-width="3" fill="none"/>
+<text x="150" y="316" class="n">adhesive-lined heat-shrink</text><text x="120" y="390" class="n">glue shows at both ends = sealed</text>
+<text x="25" y="430" class="n">Boats: crimp first, solder never the only joint; tinned copper.</text>
+<text x="25" y="448" class="n">CAN pairs: keep twisted to the joint; screen grounded at one end only.</text>
+<!-- 4 -->
+<rect x="435" y="250" width="410" height="210" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="445" y="272" class="h">4. Stagger the joints</text>
+<g stroke-width="6"><path d="M460 310 H820" stroke="#dc2626"/><path d="M460 335 H820" stroke="#111827"/><path d="M460 360 H820" stroke="#2563eb"/><path d="M460 385 H820" stroke="#16a34a"/></g>
+<g fill="#111827"><rect x="520" y="302" width="40" height="16" rx="5"/><rect x="590" y="327" width="40" height="16" rx="5"/><rect x="660" y="352" width="40" height="16" rx="5"/><rect x="730" y="377" width="40" height="16" rx="5"/></g>
+<text x="445" y="420" class="n">Joints offset along the harness: no lump, no rub-through,</text>
+<text x="445" y="436" class="n">and a short between two joints cannot happen.</text>
+<text x="445" y="452" class="n">Re-sleeve, re-clamp, route away from heat and edges.</text>
+</svg>

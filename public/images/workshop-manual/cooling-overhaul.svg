@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">Cooling system tests and overhaul points</title>
+<desc id="d">Panel 1: pressure tester on the radiator filler neck, pumped to the pressure stamped on the cap; a falling gauge shows a leak. Panel 2: thermostat in heated water with a thermometer to check the opening temperature and lift. Panel 3: the coolant circuit with the water pump, block, thermostat, radiator and bypass, coolant flowing; points to check: fan and shroud, radiator fins packed with chaff, cap, hoses and water pump weep hole.</desc>
+<defs><style>.lbl{fill:#111827}.h{font-weight:bold;font-size:15px;fill:#111827}.n{fill:#475569;font-size:12px}.flow{animation:flow 19.8s linear infinite}.flow:not([stroke-dasharray]){stroke-dasharray:9 6}@keyframes flow{to{stroke-dashoffset:-495}}@media (prefers-reduced-motion:reduce){.flow{animation:none}.flow:not([stroke-dasharray]){stroke-dasharray:none}}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0284c7"/></marker></defs>
+<rect width="860" height="470" fill="#fff"/>
+<text x="20" y="26" font-size="18" font-weight="bold" class="lbl">Cooling system: test, then overhaul</text>
+<rect x="10" y="40" width="270" height="420" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="20" y="62" class="h">1. Pressure test (cold)</text>
+<rect x="60" y="200" width="170" height="200" fill="#e0f2fe" stroke="#111827" stroke-width="2"/>
+<g stroke="#7dd3fc"><line x1="70" y1="215" x2="220" y2="215"/><line x1="70" y1="245" x2="220" y2="245"/><line x1="70" y1="275" x2="220" y2="275"/><line x1="70" y1="305" x2="220" y2="305"/><line x1="70" y1="335" x2="220" y2="335"/><line x1="70" y1="365" x2="220" y2="365"/></g>
+<rect x="130" y="170" width="30" height="30" fill="#94a3b8" stroke="#111827"/>
+<line x1="145" y1="170" x2="145" y2="130" stroke="#111827" stroke-width="3"/>
+<circle cx="145" cy="110" r="22" fill="#fff" stroke="#111827" stroke-width="2"/><line x1="145" y1="110" x2="158" y2="98" stroke="#dc2626" stroke-width="2"/>
+<rect x="175" y="100" width="40" height="14" fill="#64748b"/><text x="195" y="90" class="n">pump</text>
+<text x="20" y="420" class="n">Pump to the pressure stamped on the cap.</text><text x="20" y="436" class="n">Gauge falls = leak: hoses, pump weep hole,</text><text x="20" y="452" class="n">radiator, heater, oil cooler, head gasket.</text>
+<rect x="290" y="40" width="250" height="420" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="300" y="62" class="h">2. Thermostat test</text>
+<path d="M330 150 V380 H500 V150" fill="#dbeafe" stroke="#111827" stroke-width="2"/>
+<rect x="330" y="360" width="170" height="20" fill="#fca5a5"/><text x="380" y="400" class="n">heat</text>
+<rect x="380" y="240" width="50" height="40" rx="6" fill="#d1d5db" stroke="#111827"/><path d="M405 240 V210" stroke="#111827" stroke-width="2"/><text x="364" y="300" class="n">thermostat</text>
+<rect x="455" y="120" width="10" height="200" rx="5" fill="#fff" stroke="#111827"/><rect x="457" y="230" width="6" height="88" fill="#dc2626"/><text x="470" y="140" class="n">thermometer</text>
+<text x="300" y="420" class="n">Opening temperature: stamped on it.</text><text x="300" y="436" class="n">Full lift as specified. Renew at overhaul.</text>
+<rect x="550" y="40" width="300" height="420" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="560" y="62" class="h">3. Circuit and check points</text>
+<rect x="570" y="190" width="110" height="110" fill="#e2e8f0" stroke="#111827" stroke-width="2"/><text x="590" y="250" class="lbl">Engine</text>
+<rect x="760" y="110" width="70" height="230" fill="#e0f2fe" stroke="#111827" stroke-width="2"/><text x="765" y="100" class="n">radiator</text>
+<circle cx="610" cy="320" r="14" fill="#fde68a" stroke="#111827"/><text x="572" y="350" class="n">water pump</text>
+<rect x="650" y="160" width="26" height="22" fill="#fde68a" stroke="#111827"/><text x="600" y="150" class="n">thermostat</text>
+<path d="M676 170 H720 V130 H760" fill="none" stroke="#0284c7" stroke-width="3" class="flow" marker-end="url(#ah)"/>
+<path d="M760 320 H700 V320 H624" fill="none" stroke="#0284c7" stroke-width="3" class="flow" marker-end="url(#ah)"/>
+<path d="M610 306 V300" stroke="#0284c7" stroke-width="3"/>
+<g fill="none" stroke="#111827" stroke-width="2"><ellipse cx="740" cy="225" rx="8" ry="40"/></g><text x="700" y="285" class="n">fan + shroud</text>
+<text x="560" y="390" class="n">Blow fins out from the engine side.</text><text x="560" y="406" class="n">IR scan: cold patches = blocked tubes.</text><text x="560" y="422" class="n">Block test kit: combustion gas in coolant.</text><text x="560" y="438" class="n">Fill slowly, bleed the air at the bleed screws.</text>
+</svg>

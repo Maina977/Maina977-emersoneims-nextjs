@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">Bevel gear (crown wheel) tooth contact patterns and adjustments</title>
+<desc id="d">Six crown wheel teeth painted with marking compound, drive side. Correct: pattern centred, slightly toward the toe. Heavy at the top (face): move the pinion in, deeper. Heavy at the root (flank): move the pinion out. Toward the toe (small end): increase backlash by moving the crown wheel away from the pinion. Toward the heel (large end): decrease backlash by moving the crown wheel toward the pinion.</desc>
+<defs><path id="tooth" d="M0 0 H200 L180 120 H20 Z" fill="#e5e7eb" stroke="#111827" stroke-width="2"/><style>.lbl{fill:#111827}.h{font-weight:bold;font-size:14px;fill:#111827}.n{fill:#475569;font-size:12px}</style></defs>
+<rect width="880" height="470" fill="#fff"/>
+<text x="20" y="26" font-size="18" font-weight="bold" class="lbl">Crown wheel and pinion: read the contact pattern, then adjust</text>
+<text x="20" y="48" class="n">Each tooth drawn with its heel (big end, outer) on the left and toe (small end, inner) on the right; top = face, bottom = flank (root).</text>
+<g transform="translate(40 80)"><use href="#tooth"/><ellipse cx="112" cy="62" rx="48" ry="28" fill="#16a34a" opacity="0.75"/><text x="0" y="145" class="h">Correct</text><text x="0" y="162" class="n">centred, slightly toward the toe</text></g>
+<g transform="translate(320 80)"><use href="#tooth"/><ellipse cx="100" cy="28" rx="55" ry="20" fill="#dc2626" opacity="0.75"/><text x="0" y="145" class="h">Heavy on the face (top)</text><text x="0" y="162" class="n">pinion too far out: move the pinion IN</text></g>
+<g transform="translate(600 80)"><use href="#tooth"/><ellipse cx="100" cy="96" rx="55" ry="18" fill="#dc2626" opacity="0.75"/><text x="0" y="145" class="h">Heavy on the flank (root)</text><text x="0" y="162" class="n">pinion too deep: move the pinion OUT</text></g>
+<g transform="translate(180 270)"><use href="#tooth"/><ellipse cx="150" cy="62" rx="34" ry="30" fill="#dc2626" opacity="0.75"/><text x="0" y="145" class="h">Toward the toe (small end)</text><text x="0" y="162" class="n">increase backlash: crown wheel AWAY from pinion</text></g>
+<g transform="translate(480 270)"><use href="#tooth"/><ellipse cx="52" cy="62" rx="34" ry="30" fill="#dc2626" opacity="0.75"/><text x="0" y="145" class="h">Toward the heel (big end)</text><text x="0" y="162" class="n">decrease backlash: crown wheel TOWARD pinion</text></g>
+<text x="20" y="462" class="n">Set pinion bearing preload and pinion depth first, then backlash with side-bearing preload kept. Recheck after every change.</text>
+</svg>

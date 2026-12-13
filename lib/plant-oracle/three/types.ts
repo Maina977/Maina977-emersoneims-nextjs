@@ -101,4 +101,9 @@ export interface Model3D {
   flows?: Flow[];
   /** Camera position; the view always looks at the model's centre. */
   cam?: V3;
+  /** Workshop strip-down order (2026-12-13): each step lifts these parts out. Assembly is the reverse. */
+  strip?: StripStep[];
 }
+
+/** One strip-down step: the parts that come off, and what the technician does and checks. */
+export interface StripStep { parts: string[]; text: string }

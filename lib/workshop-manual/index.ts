@@ -1,0 +1,26 @@
+/**
+ * Workshop Manual: every procedure, filtered by Oracle (generator, plant or marine).
+ */
+import type { Area, Family, Procedure } from './types';
+import { ENGINE_PROCEDURES } from './procedures/engine';
+import { COOLING_FUEL_PROCEDURES } from './procedures/cooling-fuel';
+import { ELECTRICAL_PROCEDURES } from './procedures/electrical';
+import { DRIVETRAIN_HYDRAULIC_PROCEDURES } from './procedures/drivetrain-hydraulic';
+import { GENERATOR_MARINE_REBUILD_PROCEDURES } from './procedures/generator-marine-rebuild';
+
+export const ALL_PROCEDURES: readonly Procedure[] = [
+  ...ENGINE_PROCEDURES,
+  ...COOLING_FUEL_PROCEDURES,
+  ...ELECTRICAL_PROCEDURES,
+  ...DRIVETRAIN_HYDRAULIC_PROCEDURES,
+  ...GENERATOR_MARINE_REBUILD_PROCEDURES,
+];
+
+export const AREA_ORDER: Area[] = ['rebuild', 'engine', 'cooling', 'fuel-air', 'electrical', 'drivetrain', 'hydraulic', 'alternator', 'marine'];
+
+export function proceduresFor(family: Family): Procedure[] {
+  return ALL_PROCEDURES.filter((p) => p.families.includes(family))
+    .sort((a, b) => AREA_ORDER.indexOf(a.area) - AREA_ORDER.indexOf(b.area));
+}
+
+export * from './types';

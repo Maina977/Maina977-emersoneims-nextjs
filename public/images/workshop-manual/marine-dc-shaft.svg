@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">Boat DC system and engine-to-shaft alignment</title>
+<desc id="d">Left: boat DC system: start and house batteries, battery switch, fuses at the battery end, positive bus (red), negative bus (yellow or black), loads, engine alternator charging, bonding conductors green. Voltage drop limits 3 percent for critical circuits and 10 percent for others, measured on the out-and-back length. Right: shaft alignment at the coupling: halves pushed together unbolted, face gap measured with feelers at top, bottom, port and starboard, repeated after turning the shaft half a turn; boat afloat.</desc>
+<defs><style>.lbl{fill:#111827}.h{font-weight:bold;font-size:14px;fill:#111827}.n{fill:#475569;font-size:12px}.flow{animation:flow 19.8s linear infinite}.flow:not([stroke-dasharray]){stroke-dasharray:9 6}@keyframes flow{to{stroke-dashoffset:-495}}@media (prefers-reduced-motion:reduce){.flow{animation:none}.flow:not([stroke-dasharray]){stroke-dasharray:none}}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker></defs>
+<rect width="880" height="500" fill="#fff"/>
+<text x="20" y="26" font-size="18" font-weight="bold" class="lbl">Boat DC system and shaft alignment</text>
+<rect x="10" y="40" width="480" height="450" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="20" y="62" class="h">DC system</text>
+<rect x="30" y="300" width="90" height="70" rx="6" fill="#e5e7eb" stroke="#111827"/><text x="42" y="340" class="lbl">Start</text>
+<rect x="140" y="300" width="90" height="70" rx="6" fill="#e5e7eb" stroke="#111827"/><text x="152" y="340" class="lbl">House</text>
+<rect x="66" y="280" width="18" height="16" fill="#fde68a" stroke="#111827"/><rect x="176" y="280" width="18" height="16" fill="#fde68a" stroke="#111827"/><text x="20" y="274" class="n">fuse at battery end</text>
+<path d="M75 280 V230 H140" stroke="#dc2626" stroke-width="4" fill="none"/><path d="M185 280 V250 H160 V230" stroke="#dc2626" stroke-width="4" fill="none"/>
+<circle cx="150" cy="215" r="22" fill="#fff" stroke="#111827" stroke-width="2"/><text x="130" y="190" class="n">battery switch</text>
+<path d="M172 215 H300 V110" stroke="#dc2626" stroke-width="4" fill="none"/>
+<path d="M176 215 H296 V116" stroke="#fecaca" stroke-width="2" fill="none" class="flow" marker-end="url(#ah)"/>
+<rect x="260" y="90" width="200" height="20" fill="#dc2626"/><text x="300" y="84" class="lbl">+ bus (red)</text>
+<g fill="#fff" stroke="#111827"><rect x="280" y="140" width="60" height="40" rx="4"/><rect x="370" y="140" width="80" height="40" rx="4"/></g>
+<text x="285" y="165" class="n">bilge</text><text x="375" y="160" class="n">nav lights,</text><text x="375" y="174" class="n">electronics</text>
+<path d="M310 110 V140 M410 110 V140" stroke="#dc2626" stroke-width="3"/>
+<path d="M310 180 V250 M410 180 V250" stroke="#ca8a04" stroke-width="3"/>
+<rect x="260" y="250" width="200" height="20" fill="#ca8a04"/><text x="280" y="290" class="lbl">− bus (yellow or black)</text>
+<path d="M75 370 V400 H460 V270" stroke="#ca8a04" stroke-width="4" fill="none"/><path d="M185 370 V400" stroke="#ca8a04" stroke-width="4"/>
+<path d="M20 440 H460" stroke="#16a34a" stroke-width="3" stroke-dasharray="8 4"/><text x="20" y="432" class="n">bonding (green or green/yellow)</text>
+<text x="20" y="462" class="n">Voltage drop: 3 % critical (feeders, bilge, nav lights, electronics),</text><text x="20" y="478" class="n">10 % others; length = source to load AND back.</text>
+<rect x="500" y="40" width="370" height="450" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="510" y="62" class="h">Shaft alignment at the coupling</text>
+<rect x="520" y="150" width="130" height="120" fill="#cbd5e1" stroke="#111827" stroke-width="2"/><text x="530" y="140" class="n">gearbox output flange</text>
+<rect x="662" y="150" width="40" height="120" fill="#cbd5e1" stroke="#111827" stroke-width="2"/><rect x="702" y="195" width="160" height="30" fill="#94a3b8" stroke="#111827"/><text x="740" y="250" class="n">propeller shaft</text>
+<path d="M650 150 L662 150" stroke="#dc2626" stroke-width="3"/><path d="M650 270 L662 270" stroke="#dc2626" stroke-width="3"/>
+<text x="640" y="135" fill="#dc2626" font-size="12" font-weight="bold">gap top</text><text x="630" y="290" fill="#dc2626" font-size="12" font-weight="bold">gap bottom</text>
+<text x="510" y="330" class="n">Boat AFLOAT and settled, tanks at normal levels.</text>
+<text x="510" y="348" class="n">Push halves together unbolted; feelers at top, bottom,</text>
+<text x="510" y="366" class="n">port, starboard. Turn the shaft half a turn, repeat.</text>
+<text x="510" y="384" class="n">Gap difference ÷ face diameter = angularity.</text>
+<text x="510" y="402" class="n">Straightedge across the rims = offset.</text>
+<text x="510" y="420" class="n">Adjust engine mounts; lock; recheck.</text>
+<text x="510" y="438" class="n">Limit: the engine or gearbox maker's figure.</text>
+</svg>

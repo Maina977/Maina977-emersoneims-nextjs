@@ -20,6 +20,20 @@ export const dieselEngine: Model3D = {
   intro:
     'A four-stroke diesel draws in air, compresses it until it is hot enough to ignite fuel, injects fuel at very high pressure, and pushes the piston down on the power stroke. Firing order 1-3-4-2: pistons 1 and 4 move together, 2 and 3 opposite. The camshaft turns at half crankshaft speed to open each valve once every two turns. The turbocharger uses exhaust energy to push more air in. The animation shows the pistons, crankshaft, camshaft, valves, turbo and belt drive turning, with fuel, oil, coolant, intake air and exhaust flowing.',
   cam: [1.25, 1.0, 1.35],
+  strip: [
+    { parts: ['belt-drive', 'alternator', 'starter'], text: 'Photograph and tag every wire and hose first. Release the belt tensioner; remove the fan, belt, alternator and starter.' },
+    { parts: ['turbo', 'intake-manifold', 'exhaust-manifold'], text: 'Check turbo shaft play before removing it. Cap the oil feed and drain and every open port.' },
+    { parts: ['injectors', 'rail', 'fuel-filter', 'lift-pump'], text: 'Wait for rail pressure to fall. Cap every fuel port at once; keep injectors in cylinder order with their washers.' },
+    { parts: ['hp-pump'], text: 'Turn the engine to the timing position and note or lock the pump timing marks before removing the high-pressure pump.' },
+    { parts: ['ecu', 'speed-sensor'], text: 'Label each connector; remove the speed sensors so they are not damaged during the strip.' },
+    { parts: ['rocker-cover', 'valves'], text: 'Rocker cover, rocker gear and pushrods off, kept in cylinder order. Valves are removed on the bench after measuring valve depth.' },
+    { parts: ['head'], text: 'Loosen the head bolts in the reverse of the tightening sequence, a part-turn at a time. Lift the head straight up; check flatness on the bench.' },
+    { parts: ['thermostat', 'water-pump'], text: 'Thermostat and water pump off; test the thermostat in hot water; check pump shaft play.' },
+    { parts: ['sump', 'oil-pump', 'oil-filter'], text: 'Engine inverted: sump, pick-up and oil pump off. NOW measure crankshaft end float, timing gear backlash and rod side float.' },
+    { parts: ['pistons-14', 'pistons-23'], text: 'Remove any wear ridge at the top of the bores. Rod caps off (numbered), push each piston out the top, refit its own cap.' },
+    { parts: ['flywheel', 'timing'], text: 'Note the timing gear marks; remove the flywheel, front cover and timing gears.' },
+    { parts: ['crankshaft', 'camshaft', 'oil-gallery'], text: 'Main caps off in order; lift the crankshaft out straight. Camshaft out without dragging the lobes. Block left for cleaning and measuring. Assembly is the reverse order.' },
+  ],
   parts: [
     part('block', 'Cylinder block (see-through)', 'engine', 'Cast-iron block holding the cylinders, crankshaft, camshaft and the coolant and oil passages.',
       [{ k: 'box', s: [0.72, 0.44, 0.34], p: [0, 0.4, 0], c: '#64748b', o: 0.18 }]),

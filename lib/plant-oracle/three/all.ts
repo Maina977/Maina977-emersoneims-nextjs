@@ -27,9 +27,11 @@ import { sysAir } from './models/sys-air';
 import { sysHydraulic } from './models/sys-hydraulic';
 import { sysElectrical } from './models/sys-electrical';
 import { sysPowertrain } from './models/sys-powertrain';
+import { clutchPack } from './models/clutch-pack';
+import { alternator } from './models/alternator';
 
 export const ALL_MODELS: readonly Model3D[] = [
   forklift, forkliftElectric, tractor, combine, excavator, wheelLoader, backhoeLoader, dozer, grader,
   roller, skidSteer, telehandler, dumpTruck, crane, compressor, drillRig,
-  dieselEngine, sysFuel, sysCooling, sysLubrication, sysAir, sysHydraulic, sysElectrical, sysPowertrain,
+  dieselEngine, sysFuel, sysCooling, sysLubrication, sysAir, sysHydraulic, sysElectrical, sysPowertrain, clutchPack, alternator,
 ];

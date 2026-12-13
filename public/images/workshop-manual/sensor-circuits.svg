@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" font-family="Arial, Helvetica, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">Sensor circuits: thermistor, ratiometric pressure, magnetic pickup and Hall-effect</title>
+<desc id="d">Four panels. 1: two-wire NTC temperature sensor fed by the ECU 5 V through a pull-up resistor; signal voltage falls as temperature rises; open circuit reads near 5 V, short reads near 0 V. 2: three-wire ratiometric pressure sensor with 5 V supply, ground and signal about 0.5 V at zero to 4.5 V at full scale. 3: two-wire magnetic pickup facing a toothed flywheel, AC output, frequency = teeth times rpm divided by 60. 4: three-wire Hall-effect sensor with supply, ground and a square-wave signal.</desc>
+<defs><style>.w{fill:none;stroke:#111827;stroke-width:2.2}.r{stroke:#dc2626}.b{stroke:#2563eb}.k{stroke:#111827}.lbl{fill:#111827}.h{font-weight:bold;font-size:15px;fill:#111827}.n{fill:#475569;font-size:12px}</style></defs>
+<rect width="860" height="560" fill="#fff"/>
+<text x="20" y="26" font-size="18" font-weight="bold" class="lbl">Sensor circuits: how they are wired and what the meter should show</text>
+<!-- panel 1 -->
+<rect x="15" y="40" width="410" height="245" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="25" y="62" class="h">1. Temperature sensor (2-wire thermistor)</text>
+<rect x="30" y="80" width="130" height="150" rx="6" fill="#eef2ff" stroke="#111827"/><text x="65" y="100" class="lbl" font-weight="bold">ECU</text>
+<text x="40" y="125" class="lbl">5 V</text><path d="M75 120 H100 V135" class="w r"/>
+<rect x="92" y="135" width="16" height="36" fill="#fff" stroke="#111827"/><text x="40" y="158" class="n">pull-up</text>
+<path d="M100 171 V190 H160" class="w b"/><text x="112" y="205" class="n">signal read here</text>
+<path d="M60 215 H160" class="w k"/><text x="40" y="222" class="lbl">0 V</text>
+<path d="M160 190 H300" class="w b"/><path d="M160 215 H300" class="w k"/>
+<rect x="300" y="170" width="70" height="60" rx="8" fill="#fde68a" stroke="#111827"/><text x="309" y="205" class="lbl">NTC</text>
+<text x="180" y="250" class="n">Hot = low resistance = low signal volts</text>
+<text x="180" y="266" class="n">Open circuit ≈ 5 V (reads very cold, FMI 3)</text>
+<text x="180" y="282" class="n">Short to ground ≈ 0 V (reads very hot, FMI 4)</text>
+<!-- panel 2 -->
+<rect x="435" y="40" width="410" height="245" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="445" y="62" class="h">2. Pressure sensor (3-wire ratiometric)</text>
+<rect x="450" y="80" width="110" height="150" rx="6" fill="#eef2ff" stroke="#111827"/><text x="480" y="100" class="lbl" font-weight="bold">ECU</text>
+<text x="460" y="130" class="lbl">5 V ref</text><text x="460" y="170" class="lbl">signal</text><text x="460" y="210" class="lbl">ground</text>
+<path d="M560 125 H720" class="w r"/><path d="M560 165 H720" class="w b"/><path d="M560 205 H720" class="w k"/>
+<rect x="720" y="105" width="90" height="120" rx="10" fill="#fde68a" stroke="#111827"/><text x="733" y="160" class="lbl">Pressure</text><text x="738" y="176" class="lbl">sensor</text>
+<text x="570" y="245" class="n">Supply at sensor: ECU reference (≈5 V)</text>
+<text x="570" y="261" class="n">Ground to battery −: ≈0 V</text>
+<text x="570" y="277" class="n">Signal: ≈10 % of supply at zero, ≈90 % at full scale</text>
+<!-- panel 3 -->
+<rect x="15" y="295" width="410" height="255" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="25" y="317" class="h">3. Magnetic speed pickup (2-wire, no supply)</text>
+<g transform="translate(110 440)"><circle r="70" fill="#e5e7eb" stroke="#111827"/>
+<g fill="#475569">
+<rect x="-6" y="-80" width="12" height="14"/><rect x="-6" y="66" width="12" height="14"/><rect x="66" y="-6" width="14" height="12"/><rect x="-80" y="-6" width="14" height="12"/>
+<rect x="44" y="-62" width="12" height="14" transform="rotate(45 50 -55)"/><rect x="-56" y="48" width="12" height="14" transform="rotate(45 -50 55)"/><rect x="44" y="48" width="12" height="14" transform="rotate(-45 50 55)"/><rect x="-56" y="-62" width="12" height="14" transform="rotate(-45 -50 -55)"/>
+</g><text x="-30" y="5" class="lbl">flywheel</text></g>
+<rect x="190" y="428" width="70" height="24" fill="#fde68a" stroke="#111827"/><text x="196" y="445" class="n">pickup</text>
+<text x="186" y="420" class="n">air gap</text>
+<path d="M260 434 H330" class="w b"/><path d="M260 446 H330" class="w k"/><rect x="330" y="420" width="80" height="40" fill="#eef2ff" stroke="#111827"/><text x="340" y="445" class="lbl">ECU / gov</text>
+<path d="M240 500 q10 -20 20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#2563eb" stroke-width="2"/>
+<text x="25" y="530" class="n">AC volts rise with speed. Frequency (Hz) = teeth × rpm ÷ 60.</text>
+<text x="25" y="546" class="n">Check coil resistance, AC volts while cranking, tip clean, air gap set.</text>
+<!-- panel 4 -->
+<rect x="435" y="295" width="410" height="255" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="445" y="317" class="h">4. Hall-effect speed / position sensor (3-wire)</text>
+<rect x="450" y="340" width="110" height="130" rx="6" fill="#eef2ff" stroke="#111827"/><text x="480" y="360" class="lbl" font-weight="bold">ECU</text>
+<text x="460" y="385" class="lbl">supply</text><text x="460" y="420" class="lbl">signal</text><text x="460" y="455" class="lbl">ground</text>
+<path d="M560 380 H700" class="w r"/><path d="M560 415 H700" class="w b"/><path d="M560 450 H700" class="w k"/>
+<rect x="700" y="360" width="90" height="110" rx="10" fill="#fde68a" stroke="#111827"/><text x="722" y="420" class="lbl">Hall</text>
+<path d="M600 520 h20 v-25 h20 v25 h20 v-25 h20 v25 h20 v-25 h20 v25" fill="none" stroke="#2563eb" stroke-width="2"/>
+<text x="445" y="490" class="n">Signal switches between two levels (square wave).</text>
+<text x="445" y="546" class="n">Turn slowly: watch it switch. At speed: read Hz.</text>
+</svg>
