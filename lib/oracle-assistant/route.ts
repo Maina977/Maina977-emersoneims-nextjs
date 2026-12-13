@@ -69,7 +69,7 @@ const MACHINE_HINTS: Record<string, { label: string; words: string[] }> = {
   forklift: { label: 'Forklift (diesel / LPG)', words: ['forklift', 'forklifts', 'fork', 'mast'] },
   'forklift-electric': { label: 'Electric forklift', words: ['electric forklift', 'reach truck', 'traction battery'] },
   tractor: { label: 'Farm tractor', words: ['tractor', 'tractors', 'pto', 'three-point', 'linkage'] },
-  'combine-harvester': { label: 'Combine harvester', words: ['combine', 'harvester', 'threshing', 'concave'] },
+  'combine-harvester': { label: 'Combine harvester', words: ['combine', 'harvester', 'threshing', 'concave', 'sieve', 'sieves', 'walker', 'walkers', 'rotor', 'grain loss', 'cracked grain', 'feeder'] },
   excavator: { label: 'Excavator', words: ['excavator', 'excavators', 'digger', 'swing', 'track', 'tracks', 'boom', 'bucket'] },
   'wheel-loader': { label: 'Wheel loader', words: ['wheel loader', 'loader', 'shovel'] },
   'backhoe-loader': { label: 'Backhoe loader', words: ['backhoe', 'jcb', 'stabiliser', 'stabilizer'] },

@@ -40,6 +40,12 @@ describe('rank', () => {
     expect(r.some((h) => h.kind === 'procedure' && h.id === 'clutch-pack-overhaul')).toBe(true);
     expect(r.some((h) => h.kind === 'model' && h.id === 'clutch-pack')).toBe(true);
   });
+  it('combine questions -> combine procedures and the combine 3D', () => {
+    const r = plantRank('combine harvester losing grain out the back, cracked grain');
+    expect(r.some((h) => h.id === 'combine-grain-loss')).toBe(true);
+    expect(r.some((h) => h.kind === 'model' && h.id === 'combine-harvester')).toBe(true);
+    expect(plantRank('combine feeder house chain slipping').some((h) => h.id === 'combine-header-feeder')).toBe(true);
+  });
   it('cylinder head overhaul -> the cylinder head procedure first', () => {
     expect(plantRank('how do I overhaul the cylinder head')[0].id).toBe('engine-cylinder-head');
   });

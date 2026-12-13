@@ -7,12 +7,14 @@ import { COOLING_FUEL_PROCEDURES } from './procedures/cooling-fuel';
 import { ELECTRICAL_PROCEDURES } from './procedures/electrical';
 import { DRIVETRAIN_HYDRAULIC_PROCEDURES } from './procedures/drivetrain-hydraulic';
 import { GENERATOR_MARINE_REBUILD_PROCEDURES } from './procedures/generator-marine-rebuild';
+import { COMBINE_PROCEDURES } from './procedures/combine';
 
 export const ALL_PROCEDURES: readonly Procedure[] = [
   ...ENGINE_PROCEDURES,
   ...COOLING_FUEL_PROCEDURES,
   ...ELECTRICAL_PROCEDURES,
   ...DRIVETRAIN_HYDRAULIC_PROCEDURES,
+  ...COMBINE_PROCEDURES,
   ...GENERATOR_MARINE_REBUILD_PROCEDURES,
 ];
 
