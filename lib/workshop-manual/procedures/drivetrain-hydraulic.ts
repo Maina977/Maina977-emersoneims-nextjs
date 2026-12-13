@@ -263,7 +263,7 @@ export const DRIVETRAIN_HYDRAULIC_PROCEDURES: Procedure[] = [
     safety: ['Relieve pressure before connecting test equipment; use hoses rated above the system relief pressure.'],
     stages: [
       { name: 'Diagnose first', steps: [
-        'Oil level, oil condition and cleanliness (ISO 4406 code from an oil sample) first; a blocked suction strainer or air leak makes a good pump noisy and slow.',
+        'Oil level, oil condition and cleanliness (the oil cleanliness code from an oil sample) first; a blocked suction strainer or air leak makes a good pump noisy and slow.',
         'Main relief pressure: gauge at the test port, function held over relief only for a few seconds, engine at rated speed.',
         'Pump flow test: flow meter in the pump outlet, read flow at increasing pressure up to the working pressure. Flow that falls away as pressure rises = internal wear.',
         'Case drain flow on piston pumps and motors: measure the drain flow at working pressure. Higher than the maker\'s limit = worn pump or motor.',
