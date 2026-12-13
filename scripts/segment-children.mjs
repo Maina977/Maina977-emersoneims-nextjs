@@ -33,7 +33,9 @@ export const GUARDED_SEGMENTS = [
   'east-africa', 'eims-pro', 'fabrication', 'faq', 'gallery', 'generator',
   'generator-oracle', 'generator-parts', 'generator-services', 'generators',
   'guides', 'healthcare', 'high-rise', 'hub', 'industry-solutions',
-  'innovations', 'knowledge-base', 'maintenance-hub', 'marketplace',
+  'innovations', 'knowledge-base', 'maintenance-hub',
+  'marine-oracle', // 2026-12-13: Marine Oracle, child page 3d-drawings
+  'marketplace',
   'plant-equipment-oracle', // 2026-12-13: first child page, 3d-drawings
   'podcasts', 'products', 'resources', 'safety', 'service', 'solar',
   'technical-bible', 'tools', 'troubleshooting', // 'specs' removed 2026-11-07: app/specs deleted, /specs/used/* 301s

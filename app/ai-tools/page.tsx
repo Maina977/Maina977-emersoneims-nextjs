@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import {
   Building2, Zap, Sun, Droplets, Cpu, Brain, Sparkles, ArrowRight,
   CheckCircle2, Globe, Clock, Award, TrendingUp, Shield,
-  Wrench, Search, BarChart3, Calculator, Layers
+  Wrench, Search, BarChart3, Calculator, Layers, Anchor
 } from 'lucide-react';
 
 // AI Tool Card Component
@@ -221,6 +221,28 @@ export default function AIToolsPage() {
       icon: <Wrench className="w-8 h-8 text-white" />,
       href: '/plant-equipment-oracle',
       gradient: 'from-cyan-600 via-teal-600 to-emerald-600',
+      badge: 'NEW',
+    },
+    {
+      title: 'Marine Oracle',
+      subtitle: 'Boat Engines, Electrics and Faults',
+      description:
+        'For yachts, catamarans, sport-fishing boats, open boats and dhows in Kenya: how the engines and electrical systems work, what to check, and how to find faults.',
+      features: [
+        'Outboards, inboard diesels, saildrives and sterndrives',
+        'Battery banks, wiring, shore power, inverters, generators and solar',
+        'Animated schematic diagrams and a battery simulator',
+        'Step-by-step fault finder and overhaul procedures',
+        '3D drawings of every boat type and system, every part named',
+      ],
+      stats: [
+        { label: '3D drawings', value: '12' },
+        { label: 'Sign-up', value: 'None' },
+        { label: 'Cost', value: 'Free' },
+      ],
+      icon: <Anchor className="w-8 h-8 text-white" />,
+      href: '/marine-oracle',
+      gradient: 'from-sky-600 via-blue-600 to-cyan-600',
       badge: 'NEW',
     },
   ];

@@ -87,6 +87,7 @@ export default function NavigationBar({
         { label: 'Pro Building Suite™', href: '/solutions/building', description: 'Wind, structural & daylight calculators', icon: '📐', badge: 'FREE' },
         { label: 'Generator Oracle™', href: '/generator-oracle', description: 'manufacturer-curated fault codes, AI diagnostics', icon: '🔮', badge: 'AI-POWERED' },
         { label: 'Plant & Equipment Oracle', href: '/plant-equipment-oracle', description: 'Excavator, loader and machine fault codes', icon: '🚜', badge: 'NEW' },
+        { label: 'Marine Oracle', href: '/marine-oracle', description: 'Boat engines, electrics, faults and 3D', icon: '⚓', badge: 'NEW' },
         { label: 'Solar Genius Pro™', href: '/solar-genius-pro', description: '56 AI Engines, <3 min quotes', icon: '☀️', badge: '#1 WORLDWIDE' },
         { label: 'AquaScan Pro™', href: '/aquascan-pro-v3', description: 'AI water system diagnostics', icon: '💧', badge: 'AI' },
       ]

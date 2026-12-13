@@ -12,7 +12,9 @@ export type Axis = 'x' | 'y' | 'z';
 
 export type SystemId =
   | 'structure' | 'engine' | 'fuel' | 'air' | 'cooling' | 'lubrication' | 'hydraulic'
-  | 'electrical' | 'drivetrain' | 'steering' | 'brakes' | 'work' | 'operator';
+  | 'electrical' | 'drivetrain' | 'steering' | 'brakes' | 'work' | 'operator'
+  /** Marine Oracle (2026-12-13): sails, mast and rigging; bilge, seacocks and water systems. */
+  | 'rigging' | 'water';
 
 export const SYSTEM_LABEL: Record<SystemId, string> = {
   structure: 'Frame and body',
@@ -28,6 +30,8 @@ export const SYSTEM_LABEL: Record<SystemId, string> = {
   brakes: 'Brakes',
   work: 'Working equipment',
   operator: 'Cab and controls',
+  rigging: 'Sails, mast and rigging',
+  water: 'Bilge, seacocks and water',
 };
 
 /** Colour used for each system's flow animation and its key in the legend. */
@@ -35,6 +39,7 @@ export const SYSTEM_COLOUR: Record<SystemId, string> = {
   structure: '#94a3b8', engine: '#cbd5e1', fuel: '#facc15', air: '#e2e8f0', cooling: '#38bdf8',
   lubrication: '#f59e0b', hydraulic: '#f97316', electrical: '#a3e635', drivetrain: '#a78bfa',
   steering: '#2dd4bf', brakes: '#f87171', work: '#fbbf24', operator: '#64748b',
+  rigging: '#f5f5f4', water: '#60a5fa',
 };
 
 /** o: opacity 0-1 for see-through castings and covers (cutaway drawings). */

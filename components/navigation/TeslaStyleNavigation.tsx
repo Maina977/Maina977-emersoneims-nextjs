@@ -172,6 +172,7 @@ const MEGA_MENUS = {
         items: [
           { href: '/generator-oracle', label: 'Generator Oracle™', icon: '🔮', desc: 'Fault codes & diagnosis', badge: 'FREE' },
           { href: '/plant-equipment-oracle', label: 'Plant & Equipment Oracle', icon: '🚜', desc: 'Excavator & loader codes', badge: 'NEW' },
+          { href: '/marine-oracle', label: 'Marine Oracle', icon: '⚓', desc: 'Boat engines & electrics', badge: 'NEW' },
           { href: '/solar-genius-pro', label: 'Solar Genius Pro™', icon: '☀️', desc: 'Free solar sizing estimate', badge: 'FREE' },
           { href: '/aquascan-pro-v3', label: 'AquaScan Pro™', icon: '💧', desc: 'Borehole pre-screen · public data', badge: 'FREE' },
         ],

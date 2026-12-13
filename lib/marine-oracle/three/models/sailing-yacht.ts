@@ -1,0 +1,67 @@
+/**
+ * Sailing yacht (monohull, about 12 m) with an inboard diesel. Our own simplified layout.
+ */
+import type { Model3D } from '@/lib/plant-oracle/three/types';
+import { part, on } from '@/lib/plant-oracle/three/kit';
+import { MC, hull, prop, sail } from '../kit';
+
+export const sailingYacht: Model3D = {
+  id: 'sailing-yacht',
+  title: 'Sailing yacht (monohull) with inboard diesel',
+  kind: 'machine',
+  intro:
+    'The keel carries ballast low down to stop the boat heeling over and to grip the water so the boat can sail towards the wind; the rudder steers. The mast is held up by the standing rigging (forestay, backstay and shrouds); the mainsail on the boom and the headsail on the forestay are trimmed with the sheets and winches. Under power a small diesel drives the propeller through a gearbox and shaft. The animation shows the boom swinging as the boat tacks, the rudder moving, the propeller and wind generator turning, and the fuel, cooling water, exhaust and charging flows.',
+  cam: [20, 10, 22],
+  parts: [
+    part('hull', 'Hull (see-through)', 'structure', 'Glass-fibre hull and deck. Look for cracks around the keel joint, chainplates and stanchion bases, and osmosis blisters below the waterline when the boat is lifted.',
+      hull({ len: 12, halfBeam: 1.9, bow: 3.2, freeboard: 1.2, o: 0.32 })),
+    part('keel', 'Keel and ballast bulb', 'structure', 'Fin keel bolted to the hull through a strengthened floor. After a grounding, check the keel bolts, the keel-to-hull joint and the floors inside for cracks.',
+      [{ k: 'box', s: [1.4, 1.6, 0.18], p: [0.2, -2.0, 0], c: MC.black }, { k: 'cyl', rad: 0.28, rad2: 0.12, h: 2.0, p: [0.2, -2.85, 0], ax: 'x', c: '#374151' }]),
+    part('rudder', 'Rudder and stock', 'steering', 'Spade rudder on a stock through the hull. Play in the rudder bearings shows as a knock in waves; check the stock seal for leaks.',
+      [{ k: 'box', s: [0.8, 1.5, 0.1], p: [-5.2, -1.2, 0], c: MC.black }, { k: 'rod', a: [-5.0, -0.4, 0], b: [-5.0, 1.3, 0], rad: 0.05, c: MC.steel }],
+      { k: 'swing', at: [-5.0, 0, 0], ax: 'y', amp: 0.35, speed: 0.6 }),
+    part('wheel', 'Steering wheel and pedestal', 'steering', 'Turns the rudder through wires and a quadrant (or a direct linkage). Check the wire tension and the quadrant bolts every season; an autopilot drive often connects here.',
+      [{ k: 'tor', R: 0.45, rad: 0.03, p: [-3.8, 1.9, 0], ax: 'x', c: MC.steel }, { k: 'cyl', rad: 0.08, h: 0.8, p: [-3.6, 1.5, 0], c: MC.steel }]),
+    part('mast', 'Mast', 'rigging', 'Aluminium mast stepped on deck or on the keel. Check the mast foot, spreaders and fittings for corrosion where stainless steel meets aluminium.',
+      [{ k: 'cyl', rad: 0.1, h: 15, p: [1.2, 8.7, 0], c: MC.mast }, { k: 'box', s: [0.1, 0.06, 2.4], p: [1.2, 9.5, 0], c: MC.mast }]),
+    part('stays', 'Forestay, backstay and shrouds (standing rigging)', 'rigging', 'Stainless wire that holds the mast up. Replace it at the age the rigger advises (often about 10 to 15 years) or at once if any strand is broken or a swage is cracked.',
+      [{ k: 'rod', a: [1.2, 16.0, 0], b: [5.8, 1.2, 0], rad: 0.015, c: MC.steel }, { k: 'rod', a: [1.2, 16.0, 0], b: [-5.8, 1.2, 0], rad: 0.015, c: MC.steel },
+        { k: 'rod', a: [1.2, 15.0, 0], b: [1.0, 1.2, 1.85], rad: 0.012, c: MC.steel }, { k: 'rod', a: [1.2, 15.0, 0], b: [1.0, 1.2, -1.85], rad: 0.012, c: MC.steel }]),
+    part('boom', 'Boom, mainsail and mainsheet', 'rigging', 'The boom holds the foot of the mainsail; the mainsheet and traveller control it. Keep heads clear when tacking or gybing: a swinging boom injures crew.',
+      [{ k: 'rod', a: [1.2, 2.3, 0], b: [-3.6, 2.3, 0], rad: 0.07, c: MC.mast }, ...sail([1.15, 2.35, 0], [1.15, 15.2, 0], [-3.5, 2.35, 0])],
+      { k: 'swing', at: [1.2, 2.3, 0], ax: 'y', amp: 0.5, speed: 0.35 }),
+    part('jib', 'Headsail on a roller furler', 'rigging', 'Rolls up around the forestay. Keep the furling line led fair and the drum free; never let the sail flog.',
+      sail([5.6, 1.4, 0], [1.4, 15.0, 0], [0.4, 1.6, 0.6])),
+    part('winches', 'Winches and sheets', 'rigging', 'Multiply the crew\'s pull on the sheets and halyards. Service yearly: strip, clean, grease lightly and oil the pawls.',
+      [{ k: 'cyl', rad: 0.12, h: 0.2, p: [-2.6, 1.35, 1.3], c: MC.steel }, { k: 'cyl', rad: 0.12, h: 0.2, p: [-2.6, 1.35, -1.3], c: MC.steel }]),
+    part('engine', 'Inboard diesel engine', 'engine', 'Small three- or four-cylinder diesel under the companionway steps. Daily: oil, coolant, belt, raw-water strainer; after starting, water at the exhaust.',
+      [{ k: 'box', s: [0.9, 0.6, 0.6], p: [-1.6, 0.0, 0], c: MC.engine }]),
+    part('gearbox', 'Gearbox, shaft and stern gland', 'drivetrain', 'The gearbox gives forward, neutral and reverse; the shaft passes through the stern gland (packed or dripless seal). Check the gland for drips and the shaft alignment.',
+      [{ k: 'box', s: [0.35, 0.35, 0.35], p: [-2.2, -0.1, 0], c: '#7f1d1d' }, { k: 'rod', a: [-2.35, -0.15, 0], b: [-3.9, -0.55, 0], rad: 0.03, c: MC.steel }]),
+    part('prop', 'Propeller', 'drivetrain', 'Two- or three-blade fixed, folding or feathering propeller. Keep it clean of barnacles; a fouled propeller cuts speed and overloads the engine.',
+      prop([-3.95, -0.56, 0], 0.22), { k: 'spin', at: [-3.95, -0.56, 0], ax: 'x', speed: 12 }),
+    part('seacock', 'Raw-water seacock and strainer', 'water', 'Engine cooling water enters here. Close it when leaving the boat; work it every month so it does not seize.',
+      [{ k: 'cyl', rad: 0.06, h: 0.2, p: [-1.0, -0.6, 0.4], c: MC.bronze }, { k: 'cyl', rad: 0.08, h: 0.2, p: [-1.0, -0.2, 0.5], c: MC.glass, o: 0.8 }]),
+    part('exhaust', 'Wet exhaust, water lock and outlet', 'air', 'Exhaust gas and cooling water leave at the transom. Little or no water at the outlet means stop the engine.',
+      [{ k: 'cyl', rad: 0.15, h: 0.3, p: [-2.8, 0.1, 0.5], c: '#4b5563' }, { k: 'tube', pts: [[-2.8, 0.25, 0.5], [-4.2, 0.9, 0.5], [-5.6, 0.6, 0.5]], rad: 0.04, c: MC.black }]),
+    part('fuel-tank', 'Fuel tank', 'fuel', 'Diesel tank with a vent and a sump drain. Drain water and sludge from the bottom; keep it full in port to cut condensation.',
+      [{ k: 'box', s: [0.8, 0.4, 0.6], p: [-2.4, 0.1, -0.9], c: '#ca8a04', o: 0.8 }]),
+    part('batteries', 'House and engine-start batteries', 'electrical', 'Separate banks so a flat house bank never stops the engine starting. Check the terminals and the battery monitor daily when cruising.',
+      [{ k: 'box', s: [0.7, 0.3, 0.4], p: [-0.6, 0.05, -0.9], c: MC.black }]),
+    part('solar', 'Solar panels on the stern arch', 'electrical', 'Charge the house bank through an MPPT controller. Keep them clear of boom and backstay shadows where possible.',
+      [{ k: 'box', s: [1.0, 0.04, 1.4], p: [-5.9, 2.6, 0], c: MC.solar }, { k: 'rod', a: [-5.6, 1.2, 0.8], b: [-5.9, 2.6, 0.8], rad: 0.03, c: MC.steel }, { k: 'rod', a: [-5.6, 1.2, -0.8], b: [-5.9, 2.6, -0.8], rad: 0.03, c: MC.steel }]),
+    on('solar', part('wind-gen', 'Wind generator (permanent-magnet)', 'electrical', 'A permanent-magnet generator charges the batteries through its controller, which brakes it when the batteries are full. Stop it in strong winds.',
+      [{ k: 'cyl', rad: 0.03, h: 1.0, p: [-6.2, 3.1, 0.6], c: MC.steel }, { k: 'box', s: [0.05, 1.0, 0.1], p: [-6.0, 3.6, 0.6], c: MC.sail }],
+      { k: 'spin', at: [-6.0, 3.6, 0.6], ax: 'x', speed: 8 })),
+    part('bilge', 'Bilge pump and float switch', 'water', 'Electric pump in the lowest part of the bilge with an automatic float switch, plus a manual pump the crew can work from the cockpit.',
+      [{ k: 'cyl', rad: 0.07, h: 0.15, p: [0.4, -0.9, 0], c: '#0ea5e9' }]),
+    part('nav-lights', 'Navigation lights and masthead tricolour', 'electrical', 'Red to port, green to starboard, white astern; a tricolour at the masthead when sailing. Required between sunset and sunrise.',
+      [{ k: 'sph', rad: 0.06, p: [5.6, 1.3, 0.12], c: '#22c55e' }, { k: 'sph', rad: 0.06, p: [5.6, 1.3, -0.12], c: '#ef4444' }, { k: 'sph', rad: 0.06, p: [1.2, 16.25, 0], c: '#f8fafc' }]),
+  ],
+  flows: [
+    { id: 'fuel', sys: 'fuel', label: 'Fuel: tank to engine', pts: [[-2.4, 0.2, -0.6], [-2.0, 0.2, -0.3], [-1.7, 0.1, -0.1]], speed: 0.6 },
+    { id: 'raw', sys: 'cooling', label: 'Sea water: seacock, strainer, engine, exhaust', pts: [[-1.0, -0.6, 0.4], [-1.0, -0.1, 0.5], [-1.5, 0.2, 0.35], [-2.8, 0.2, 0.5]], speed: 0.9 },
+    { id: 'exh', sys: 'air', label: 'Exhaust and cooling water out of the transom', pts: [[-2.8, 0.3, 0.5], [-4.2, 0.9, 0.5], [-5.6, 0.6, 0.5]], speed: 1.0 },
+    { id: 'charge', sys: 'electrical', label: 'Solar and wind charging the house bank', pts: [[-5.9, 2.5, 0], [-5.0, 1.4, -0.5], [-2.0, 0.6, -0.9], [-0.6, 0.2, -0.9]], speed: 0.7 },
+  ],
+};
