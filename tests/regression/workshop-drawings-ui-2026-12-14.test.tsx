@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Drawings gallery renders one figure per drawing for the Oracle, each with alt text, its drawing
- * number and a full-size link; procedure drawings are links too.
+ * number, a full-size link and a PNG link (2026-12-14 PNG copies); procedure drawings are links too.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
@@ -24,9 +24,9 @@ describe('DrawingsGallery', () => {
       expect(img.getAttribute('alt')).toBe(d.alt);
       expect(img.getAttribute('loading')).toBe('lazy');
       const links = [...f.querySelectorAll('a')];
-      expect(links.length).toBe(2);
+      expect(links.length).toBe(3);
+      expect(links.map((a) => a.getAttribute('href'))).toEqual([d.src, d.src, d.src.replace(/\.svg$/, '.png')]);
       for (const a of links) {
-        expect(a.getAttribute('href')).toBe(d.src);
         expect(a.getAttribute('target')).toBe('_blank');
         expect(a.getAttribute('rel')).toBe('noopener');
       }

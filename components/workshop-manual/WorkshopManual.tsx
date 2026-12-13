@@ -17,6 +17,7 @@ import RebuildPlanner from './RebuildPlanner';
 import MeasureSheet from './MeasureSheet';
 import JobRecords from './JobRecords';
 import DrawingsGallery from './DrawingsGallery';
+import MachineDrawings from './MachineDrawings';
 import { printPart } from './printPart';
 
 const TITLE: Record<Family, string> = {
@@ -146,6 +147,12 @@ export default function WorkshopManual({ family, models = [] }: WorkshopManualPr
         <h3 className="text-xl font-bold text-white mb-1">Labelled workshop drawings</h3>
         <p className="mb-3 max-w-4xl text-sm text-gray-400">Sections, exploded views with numbered parts lists, and general arrangements with every part named. Tap a drawing to open it full size, zoom in or print it. The same drawings appear inside the procedures they belong to.</p>
         <DrawingsGallery family={family} />
+      </div>
+
+      <div id="machine-electrical-drawings">
+        <h3 className="text-xl font-bold text-white mb-1">Electrical schematics, harness routes and sensor locations, by machine</h3>
+        <p className="mb-3 max-w-4xl text-sm text-gray-400">For each machine type: the electrical schematic with numbered current paths and a component list, and a drawing of where every harness runs and where each sensor, switch, solenoid and control unit sits, with how to check it. These are typical for the machine type. Fuse ratings, wire colours, connector pins and exact positions differ by make and model, so confirm them on the machine&apos;s own diagram before cutting or joining a wire. Open the PNG to view, or the vector SVG to zoom and print.</p>
+        <MachineDrawings family={family} />
       </div>
 
       <div>

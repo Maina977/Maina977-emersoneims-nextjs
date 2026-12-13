@@ -18,9 +18,14 @@ export default function DrawingsGallery({ family }: { family: Family }) {
             <span className="font-semibold">{d.title}</span>{' '}
             <span className="text-slate-500">({d.no})</span>
             <span className="mt-0.5 block text-xs text-slate-600">{d.alt}.</span>
-            <a href={d.src} target="_blank" rel="noopener" className="mt-1 inline-block text-xs font-semibold text-blue-700 underline">
-              Open full size
-            </a>
+            <span className="mt-1 flex flex-wrap gap-3 text-xs font-semibold">
+              <a href={d.src} target="_blank" rel="noopener" className="text-blue-700 underline">
+                Open full size
+              </a>
+              <a href={d.src.replace(/\.svg$/, '.png')} target="_blank" rel="noopener" className="text-blue-700 underline">
+                PNG image
+              </a>
+            </span>
           </figcaption>
         </figure>
       ))}

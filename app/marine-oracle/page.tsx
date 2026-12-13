@@ -7,6 +7,7 @@ import WorkshopManual from '@/components/workshop-manual/WorkshopManual';
 import OracleAssistant from '@/components/oracle-assistant/OracleAssistant';
 import MarineTools from '@/components/marine-oracle/MarineTools';
 import MarineTroubleshooter from '@/components/marine-oracle/MarineTroubleshooter';
+import MarineFaultLookup from '@/components/marine-oracle/MarineFaultLookup';
 import { MARINE_ENTRIES } from '@/lib/marine-oracle/three/loaders';
 import {
   VESSEL_TYPES, ENGINE_MAKES, MAKES_NOTE, ENGINE_FAMILIES, ELECTRICAL_TOPICS, OPERATIONS, TROUBLES, PROCEDURES, FAQ,
@@ -68,7 +69,7 @@ export default function MarineOraclePage() {
             <a href="#electrical" className={A}> batteries, wiring, shore power, inverters, generators, PMGs, solar and anodes</a>;
             <a href="#operations" className={A}> everyday operations</a> from pre-departure checks to shore power and refuelling;
             animated <a href="#diagrams" className={A}>schematic diagrams</a>; <a href="#calculators" className={A}>calculators and a battery simulator</a>;
-            a <a href="#fault-finder" className={A}>step-by-step fault finder</a> with full <a href="#troubleshooting" className={A}>check lists</a>;
+            <a href="#fault-codes" className={A}>fault codes and alarms</a> with an engine code search and decoder; a <a href="#fault-finder" className={A}>step-by-step fault finder</a> with full <a href="#troubleshooting" className={A}>check lists</a>;
             <a href="#overhauls" className={A}> service and overhaul procedures</a>; <a href="#faq" className={A}>answers to the most-asked questions</a>; and
             <a href="/marine-oracle/3d-drawings" className={A}> 3D drawings</a> of every boat type and system that turn through 360 degrees with every part named.
           </p>
@@ -204,6 +205,13 @@ export default function MarineOraclePage() {
           <h2 id="calculators-heading" className={H2}>Calculators and simulator</h2>
           <p className={LEAD}>Battery bank size, a series and parallel battery simulator, cable size for voltage drop, solar and inverter sizing, propeller slip and hull speed, fuel range, battery charge from voltage, and the hull number reader. Each shows its working.</p>
           <MarineTools />
+        </section>
+
+        {/* ---------- fault codes and alarms ---------- */}
+        <section className="mb-16" id="fault-codes" aria-labelledby="fault-codes-heading">
+          <h2 id="fault-codes-heading" className={H2}>Fault codes and alarms</h2>
+          <p className={LEAD}>What the display alarm or warning lamp means and what to check, for inboard diesels and outboards. Electronic marine diesel codes and SPN/FMI pairs are searched in the same checked engine-code set as the Plant Oracle.</p>
+          <MarineFaultLookup />
         </section>
 
         {/* ---------- fault finder + server-rendered check lists ---------- */}
