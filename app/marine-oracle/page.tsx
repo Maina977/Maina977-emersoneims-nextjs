@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import MarineDiagrams from '@/components/marine-oracle/MarineDiagrams';
+import Marine3D from '@/components/marine-oracle/Marine3D';
 import MarineTools from '@/components/marine-oracle/MarineTools';
 import MarineTroubleshooter from '@/components/marine-oracle/MarineTroubleshooter';
 import { MARINE_ENTRIES } from '@/lib/marine-oracle/three/loaders';
@@ -70,24 +71,24 @@ export default function MarineOraclePage() {
           </p>
         </div>
 
-        {/* ---------- 3D drawings (own page) ---------- */}
-        <section className="mb-16 rounded-lg border border-sky-400/30 bg-sky-400/5 p-6" id="drawings-3d" aria-labelledby="drawings-3d-heading">
+        {/* ---------- 3D drawings, live on this page (2026-12-13: owner could not find them when they were only
+             a link to the sub-page). The viewer loads three.js and one model only when it scrolls into view. ---------- */}
+        <section className="mb-16 rounded-lg border border-sky-400/30 bg-sky-400/5 p-4 md:p-6" id="drawings-3d" aria-labelledby="drawings-3d-heading">
           <h2 id="drawings-3d-heading" className={H2}>3D drawings: every boat type and system, every part named</h2>
           <p className={LEAD}>
-            Turn each boat through 360 degrees, pull it apart, show one system at a time and watch it work: propellers, rudders and
-            booms move, and fuel, sea water, coolant, exhaust and current flow through their circuits. Click any part to see what it does.{' '}
-            <a href="/marine-oracle/3d-drawings" className={A}>Open the 3D drawings</a>.
+            {boats.length} boats and {systems.length} engines and systems. Turn each one through 360 degrees, pull it apart, show one
+            system at a time and watch it work: propellers, rudders and booms move, and fuel, sea water, coolant, exhaust and current
+            flow through their circuits. Choose a boat or system below and click any part to see what it does.
           </p>
-          <div className="grid gap-6 sm:grid-cols-2">
-            {[{ t: 'Boats', l: boats }, { t: 'Engines and systems', l: systems }].map((g) => (
-              <div key={g.t}>
-                <h3 className="font-semibold text-white mb-2">{g.t}</h3>
-                <ul className="space-y-1 text-sm">
-                  {g.l.map((m) => <li key={m.id}><a href={`/marine-oracle/3d-drawings#view-${m.id}`} className="text-sky-300 hover:underline">{m.title}</a></li>)}
-                </ul>
-              </div>
+          <nav aria-label="Jump to" className="mb-4 flex flex-wrap gap-2 text-sm">
+            {[['#diagrams', 'Animated schematic diagrams'], ['#electrical', 'Batteries, inverters, PMG, solar'], ['#calculators', 'Calculators and battery simulator'], ['#fault-finder', 'Fault finder'], ['#overhauls', 'Overhauls'], ['#faq', 'Most-asked questions']].map(([h, t]) => (
+              <a key={h} href={h} className="rounded-full border border-sky-400/40 px-3 py-1 text-sky-200 hover:bg-sky-400/10">{t}</a>
             ))}
-          </div>
+          </nav>
+          <Marine3D />
+          <p className="mt-4 text-sm text-gray-400">
+            The full parts list of every drawing is on the <a href="/marine-oracle/3d-drawings" className={A}>3D drawings page</a>.
+          </p>
         </section>
 
         {/* ---------- boat types ---------- */}

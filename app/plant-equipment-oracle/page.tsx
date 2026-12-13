@@ -13,6 +13,7 @@ import { getCoverage, getStats, DECLARED_GAPS } from '@/lib/plant-oracle/coverag
 import { getJ1939Stats } from '@/lib/plant-oracle/j1939';
 import { getSpaceCoverage, CODE_SPACES } from '@/lib/plant-oracle/codeSpaces';
 import { MODEL_ENTRIES } from '@/lib/plant-oracle/three/loaders';
+import Machine3D from '@/components/plant-oracle/Machine3D';
 
 /**
  * Plant & Equipment Oracle.
@@ -67,7 +68,9 @@ export default function PlantEquipmentOraclePage() {
           <p className="text-xl text-gray-400 max-w-3xl mb-4">
             Diesel engine fault codes for excavators, loaders, rollers,
             telehandlers, compressors and drill rigs — the same engines that
-            power them power gensets, and the codes are the same.
+            power them power gensets, and the codes are the same. Forklifts,
+            tractors and combine harvesters too, with <a href="#drawings-3d" className="text-amber-300 underline">3D drawings</a> of
+            every machine and system just below.
           </p>
           <p className="text-gray-500 max-w-3xl">
             {fmt(stats.codes)} curated codes across {stats.brands} brands —
@@ -103,6 +106,28 @@ export default function PlantEquipmentOraclePage() {
           </p>
         </div>
 
+        {/* ---------- 3D drawings, live on this page (2026-12-13: owner could not find them when they were only
+             a link to the sub-page). The viewer loads three.js and one model only when it scrolls into view. ---------- */}
+        <section className="mb-16 rounded-lg border border-amber-400/30 bg-amber-400/5 p-4 md:p-6" id="drawings-3d" aria-labelledby="drawings-3d-heading">
+          <h2 id="drawings-3d-heading" className="text-2xl md:text-3xl font-bold mb-3">3D drawings: every machine and system, every part named</h2>
+          <p className="text-gray-300 max-w-3xl mb-4">
+            {MODEL_ENTRIES.length} drawings: forklifts, the farm tractor, the combine harvester, excavators, loaders, dozers, graders,
+            rollers, cranes, compressors and drill rigs, plus the engine, fuel, cooling, lubrication, air, hydraulic and electrical
+            systems. Turn each one through 360 degrees, pull it apart, show one system at a time and watch it work: oil, fuel,
+            coolant, air and current flow through the circuits and the moving parts move. Choose a machine or system below and click
+            any part to see what it does.
+          </p>
+          <nav aria-label="Jump to" className="mb-4 flex flex-wrap gap-2 text-sm">
+            {[['#fleet', 'Forklifts, tractors and combines'], ['#engineering-drawings', 'Animated engine and hydraulic drawings'], ['#hydraulic-simulator', 'Hydraulic simulator'], ['#illustrations', 'Hydraulic illustrations'], ['#diagnostic-console', 'Diagnostic console'], ['#plate-reader', 'Plate reader']].map(([h, t]) => (
+              <a key={h} href={h} className="rounded-full border border-amber-400/40 px-3 py-1 text-amber-200 hover:bg-amber-400/10">{t}</a>
+            ))}
+          </nav>
+          <Machine3D />
+          <p className="mt-4 text-sm text-gray-400">
+            The full parts list of every drawing is on the <a href="/plant-equipment-oracle/3d-drawings" className="text-amber-300 underline">3D drawings page</a>.
+          </p>
+        </section>
+
         <div className="mb-16" id="code-search">
           <PlantOracleSearch brands={brands} totalCodes={stats.codes} totalBrands={stats.brands} />
         </div>
@@ -126,21 +151,6 @@ export default function PlantEquipmentOraclePage() {
         <div className="mb-16" id="illustrations">
           <HydraulicIllustrations />
         </div>
-
-        {/* ---------- 3D drawings (own page, so this page stays light) ---------- */}
-        <section className="mb-16 rounded-lg border border-amber-400/30 bg-amber-400/5 p-6" id="drawings-3d" aria-labelledby="drawings-3d-heading">
-          <h2 id="drawings-3d-heading" className="text-2xl md:text-3xl font-bold mb-3">3D drawings: every machine and system, every part named</h2>
-          <p className="text-gray-300 max-w-3xl mb-4">
-            Turn each machine through 360 degrees, pull it apart, show one system at a time and watch it work, with oil, fuel,
-            coolant, air and current flowing through the circuits. Click any part to see what it does.{' '}
-            <a href="/plant-equipment-oracle/3d-drawings" className="text-amber-300 underline">Open the 3D drawings</a>.
-          </p>
-          <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
-            {MODEL_ENTRIES.map((m) => (
-              <li key={m.id}><a href={`/plant-equipment-oracle/3d-drawings#view-${m.id}`} className="text-amber-300 hover:underline">{m.title}</a></li>
-            ))}
-          </ul>
-        </section>
 
         <div className="mb-16" id="fleet">
           <FleetMakes />
