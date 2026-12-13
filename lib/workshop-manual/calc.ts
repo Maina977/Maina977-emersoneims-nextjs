@@ -272,3 +272,46 @@ export function batteryLoadTest(cca: number, minVoltageSeen: number, tempC: numb
   const min = batteryLoadMinV(tempC);
   return { loadA: load, seconds: BATTERY_12V.value.loadTest.seconds, minV: min, pass: minVoltageSeen >= min };
 }
+
+/* ---------- hydraulics (plain physics; engineer's review 2026-12-13) ----------
+ * Units the workshop uses: bar, L/min, cc/rev (cm³/rev), mm, kN, kW, N·m.
+ * 1 bar on 1 cm² = 10 N = 0.01 kN.  1 bar × 1 L/min = 1/600 kW.  Motor torque = Δp × V / 2π.
+ */
+
+const cm2 = (diaMm: number) => (Math.PI * (diaMm / 10) ** 2) / 4;
+
+/** Cylinder areas (cm²) and forces (kN) at a pressure; push on the full bore, pull on the annulus. */
+export function cylinderForces(boreMm: number, rodMm: number, pressureBar: number) {
+  if (!finite(boreMm, rodMm, pressureBar) || boreMm <= 0 || rodMm < 0 || rodMm >= boreMm || pressureBar < 0) throw new Error('Enter bore, rod (smaller than the bore) and pressure');
+  const a = cm2(boreMm); const ann = a - cm2(rodMm);
+  const push = (pressureBar * a) / 100; const pull = (pressureBar * ann) / 100;
+  return { boreAreaCm2: r3(a), annulusCm2: r3(ann), pushKn: r2(push), pullKn: r2(pull), pushT: r2(push / 9.80665), pullT: r2(pull / 9.80665), ratio: r3(a / ann) };
+}
+
+/** Cylinder speeds (m/s) and stroke times (s) for a flow; extend on the full bore, retract on the annulus. */
+export function cylinderSpeed(boreMm: number, rodMm: number, flowLmin: number, strokeMm?: number) {
+  if (!finite(boreMm, rodMm, flowLmin) || boreMm <= 0 || rodMm < 0 || rodMm >= boreMm || flowLmin <= 0) throw new Error('Enter bore, rod (smaller than the bore) and flow');
+  const a = cm2(boreMm); const ann = a - cm2(rodMm);
+  const ext = flowLmin / (6 * a); const ret = flowLmin / (6 * ann);
+  const t = (v: number) => (strokeMm != null && Number.isFinite(strokeMm) && strokeMm > 0 ? r2(strokeMm / 1000 / v) : undefined);
+  return { extendMs: r3(ext), retractMs: r3(ret), extendS: t(ext), retractS: t(ret) };
+}
+
+/** Pump: theoretical flow (L/min), volumetric efficiency from a measured flow, hydraulic power and shaft power. */
+export function pumpCheck(ccRev: number, rpm: number, measuredLmin?: number, pressureBar?: number, overallEffPct?: number) {
+  if (!finite(ccRev, rpm) || ccRev <= 0 || rpm <= 0) throw new Error('Enter the displacement and the shaft speed');
+  const theo = (ccRev * rpm) / 1000;
+  const q = measuredLmin != null && Number.isFinite(measuredLmin) ? measuredLmin : undefined;
+  const volEffPct = q != null ? r2((q / theo) * 100) : undefined;
+  const hydKw = pressureBar != null && Number.isFinite(pressureBar) ? r3((pressureBar * (q ?? theo)) / 600) : undefined;
+  const shaftKw = hydKw != null && overallEffPct != null && Number.isFinite(overallEffPct) && overallEffPct > 0 ? r3(hydKw / (overallEffPct / 100)) : undefined;
+  return { theoreticalLmin: r2(theo), volEffPct, hydKw, shaftKw };
+}
+
+/** Hydraulic motor: output torque (N·m) at a pressure drop and its speed (rpm) at a flow. */
+export function motorCheck(ccRev: number, dpBar: number, flowLmin?: number, mechEffPct = 100, volEffPct = 100) {
+  if (!finite(ccRev, dpBar, mechEffPct, volEffPct) || ccRev <= 0 || dpBar < 0 || mechEffPct <= 0 || volEffPct <= 0) throw new Error('Enter the displacement and the pressure drop');
+  const torque = ((ccRev * dpBar) / (20 * Math.PI)) * (mechEffPct / 100);
+  const rpm = flowLmin != null && Number.isFinite(flowLmin) ? r2(((flowLmin * 1000) / ccRev) * (volEffPct / 100)) : undefined;
+  return { torqueNm: r2(torque), rpm, kw: rpm != null ? r3((torque * rpm * 2 * Math.PI) / 60000) : undefined };
+}

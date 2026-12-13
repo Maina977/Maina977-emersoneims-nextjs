@@ -10,6 +10,7 @@ import {
   boreCheck, ringGapAfterWear, clearance, journalCheck, pistonProtrusion, linerProtrusion, backlashAtPitch,
   clutchPackClearance, couplingAngularity, voltageDrop, minCableArea, insulationCheck, phaseImbalance,
   ratiometricExpected, ratiometricRead, pickupHz, generatorHz, canResistance, batteryOcv, batteryLoadTest,
+  cylinderForces, cylinderSpeed, pumpCheck, motorCheck,
   type WindingKind,
 } from '@/lib/workshop-manual/calc';
 
@@ -247,7 +248,45 @@ function Battery() {
   );
 }
 
+function HydCylinder() {
+  const [b, setB] = useState(''); const [r, setR] = useState(''); const [p, setP] = useState(''); const [q, setQ] = useState(''); const [s, setS] = useState('');
+  const f = safe(() => cylinderForces(n(b), n(r), n(p)));
+  const v = Number.isFinite(n(q)) ? safe(() => cylinderSpeed(n(b), n(r), n(q), opt(s))) : null;
+  return (
+    <Box title="Hydraulic cylinder: force and speed">
+      <Field label="Bore" value={b} set={setB} unit="mm" /><Field label="Rod" value={r} set={setR} unit="mm" /><Field label="Pressure" value={p} set={setP} unit="bar" /><Field label="Flow (optional)" value={q} set={setQ} unit="L/min" /><Field label="Stroke (optional)" value={s} set={setS} unit="mm" />
+      <Out>
+        {typeof f === 'string' ? f : <>Push {f.pushKn} kN ({f.pushT} t) on {f.boreAreaCm2} cm²; pull {f.pullKn} kN ({f.pullT} t) on {f.annulusCm2} cm². Area ratio {f.ratio}: if the rod-side port is blocked while the cylinder is pushed out, the rod-side pressure rises to this many times the supply pressure (pressure intensification), which can burst rod seals.</>}
+        {v && typeof v !== 'string' && <> Extend {v.extendMs} m/s{v.extendS != null && <> ({v.extendS} s)</>}, retract {v.retractMs} m/s{v.retractS != null && <> ({v.retractS} s)</>}. Slower than this at full flow = flow lost in the pump, valve or seals.</>}
+      </Out>
+    </Box>
+  );
+}
+
+function HydPump() {
+  const [cc, setCc] = useState(''); const [rpm, setRpm] = useState(''); const [q, setQ] = useState(''); const [p, setP] = useState(''); const [e, setE] = useState('');
+  const r = safe(() => pumpCheck(n(cc), n(rpm), opt(q), opt(p), opt(e)));
+  return (
+    <Box title="Hydraulic pump: flow, volumetric efficiency and power">
+      <Field label="Displacement" value={cc} set={setCc} unit="cc/rev" /><Field label="Shaft speed" value={rpm} set={setRpm} unit="rpm" /><Field label="Measured flow at test pressure" value={q} set={setQ} unit="L/min" /><Field label="Pressure" value={p} set={setP} unit="bar" /><Field label="Overall efficiency (maker's)" value={e} set={setE} unit="%" />
+      <Out>{typeof r === 'string' ? r : <>Theoretical flow {r.theoreticalLmin} L/min.{r.volEffPct != null && <> Volumetric efficiency {r.volEffPct} %: compare with the maker&apos;s minimum for this pump; flow that falls away as the pressure rises means internal wear.</>}{r.hydKw != null && <> Hydraulic power {r.hydKw} kW.</>}{r.shaftKw != null && <> Shaft power needed {r.shaftKw} kW.</>}</>}</Out>
+    </Box>
+  );
+}
+
+function HydMotor() {
+  const [cc, setCc] = useState(''); const [dp, setDp] = useState(''); const [q, setQ] = useState(''); const [me, setMe] = useState('100'); const [ve, setVe] = useState('100');
+  const r = safe(() => motorCheck(n(cc), n(dp), opt(q), n(me), n(ve)));
+  return (
+    <Box title="Hydraulic motor: torque and speed">
+      <Field label="Displacement" value={cc} set={setCc} unit="cc/rev" /><Field label="Pressure drop across the motor" value={dp} set={setDp} unit="bar" /><Field label="Flow (optional)" value={q} set={setQ} unit="L/min" /><Field label="Mechanical efficiency" value={me} set={setMe} unit="%" /><Field label="Volumetric efficiency" value={ve} set={setVe} unit="%" />
+      <Out>{typeof r === 'string' ? r : <>Torque {r.torqueNm} N·m{r.rpm != null && <>; speed {r.rpm} rpm; output {r.kw} kW</>}. At 100 % efficiency this is the theoretical figure; a motor that cannot reach it at full pressure is leaking internally (check its case drain).</>}</Out>
+    </Box>
+  );
+}
+
 const MAP: Record<CalcId, () => JSX.Element> = {
+  'hyd-cylinder': HydCylinder, 'hyd-pump': HydPump, 'hyd-motor': HydMotor,
   bore: Bore, 'ring-gap': RingGap, clearance: Clear, journal: Journal, 'piston-protrusion': PistonProt, 'liner-protrusion': LinerProt,
   backlash: Backlash, 'clutch-pack': ClutchPack, coupling: Coupling, 'voltage-drop': VDrop, insulation: Insulation, 'phase-balance': PhaseBal,
   ratiometric: Ratio, pickup: Pickup, can: Can, battery: Battery,

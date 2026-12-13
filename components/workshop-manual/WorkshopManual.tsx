@@ -14,6 +14,8 @@ import { proceduresFor, AREA_LABEL, AREA_ORDER, type Area, type Family, type Pro
 import { TERMINALS, COLOUR_LETTERS, CAN, FMI_ELECTRICAL, MARINE_DC_COLOURS, MARINE_ENGINE_COLOURS } from '@/lib/workshop-manual/standards';
 import Calculators from './Calculators';
 import RebuildPlanner from './RebuildPlanner';
+import MeasureSheet from './MeasureSheet';
+import JobRecords from './JobRecords';
 import { printPart } from './printPart';
 
 const TITLE: Record<Family, string> = {
@@ -46,13 +48,7 @@ function ProcedureView({ p, models }: { p: Procedure; models: readonly string[] 
           </div>
         ))}
         {p.measures && p.measures.length > 0 && (
-          <div className="overflow-x-auto">
-            <p className="font-semibold text-white">Measurement sheet</p>
-            <table className="mt-1 w-full text-left text-sm">
-              <thead><tr className="text-xs text-gray-400"><th className="p-1">Measure</th><th className="p-1">How</th><th className="p-1">Pass / fail figure</th><th className="p-1">Reading</th></tr></thead>
-              <tbody>{p.measures.map((m) => <tr key={m.what} className="border-t border-white/10 align-top"><td className="p-1">{m.what}</td><td className="p-1">{m.how}</td><td className="p-1">{m.limit}</td><td className="p-1 min-w-[6rem] border-b border-dashed border-white/20" /></tr>)}</tbody>
-            </table>
-          </div>
+          <MeasureSheet procedureId={p.id} procedureTitle={p.title} measures={p.measures} />
         )}
         {p.drawings && p.drawings.length > 0 && (
           <div className="grid gap-3 md:grid-cols-2">
@@ -73,7 +69,7 @@ function ProcedureView({ p, models }: { p: Procedure; models: readonly string[] 
           {has3d && <a href={`#view-${p.model3d}`} className="rounded border border-amber-400/50 px-3 py-1.5 text-amber-200 hover:bg-amber-400/10">Open the 3D strip-down</a>}
           <button type="button" className="rounded border border-white/15 px-3 py-1.5 text-gray-200 hover:border-amber-400" onClick={(e) => printPart((e.currentTarget.closest('details') as HTMLElement) ?? null)}>Print this procedure</button>
         </div>
-        <p className="text-xs text-gray-500">Limits marked &quot;maker&apos;s&quot; come from the machine&apos;s own workshop manual for that model and serial number; enter them in the calculators. Published standard values are given where a standard sets them.</p>
+        <p className="text-xs text-gray-500">Limits marked &quot;maker&apos;s&quot; come from the machine&apos;s own workshop manual for that model and serial number; enter them once in the measurement sheet (remembered for that make and model) and in the calculators. Published standard values are given where a standard sets them.</p>
       </div>
     </details>
   );
@@ -171,6 +167,12 @@ export default function WorkshopManual({ family, models = [] }: WorkshopManualPr
         <h3 className="text-xl font-bold text-white mb-1">Rebuild planner: job card, strip-down sheet and torque log</h3>
         <p className="mb-3 max-w-4xl text-sm text-gray-400">For a whole-machine rebuild: every major assembly in strip-down order with a tag number, what to record, its condition and your measurements. Assembly is the reverse order. Saved in this browser; print it for the job file.</p>
         <RebuildPlanner family={family} />
+      </div>
+
+      <div id="job-records">
+        <h3 className="text-xl font-bold text-white mb-1">Job records and spec book</h3>
+        <p className="mb-3 max-w-4xl text-sm text-gray-400">Every measurement sheet you save, with its PASS and FAIL results, and the maker&apos;s figures you have entered for each make and model. Download them for the job file, or back them up and move them to another phone or the workshop computer.</p>
+        <JobRecords />
       </div>
     </div>
   );

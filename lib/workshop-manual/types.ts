@@ -39,7 +39,8 @@ export interface Measure { what: string; how: string; limit: string }
 export type CalcId =
   | 'bore' | 'ring-gap' | 'clearance' | 'journal' | 'piston-protrusion' | 'liner-protrusion'
   | 'backlash' | 'clutch-pack' | 'coupling' | 'voltage-drop' | 'insulation' | 'phase-balance'
-  | 'ratiometric' | 'pickup' | 'can' | 'battery';
+  | 'ratiometric' | 'pickup' | 'can' | 'battery'
+  | 'hyd-cylinder' | 'hyd-pump' | 'hyd-motor';
 
 export interface Procedure {
   id: string;
