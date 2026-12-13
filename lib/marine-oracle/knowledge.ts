@@ -15,7 +15,7 @@ export const VESSEL_TYPES: readonly VesselType[] = [
     drawing: 'sailing-yacht',
   },
   {
-    id: 'sailing-catamaran', name: 'Sailing catamaran', where: 'Charter and private catamarans, including crewed charter boats on the coast and in the Lamu archipelago.',
+    id: 'sailing-catamaran', name: 'Sailing catamaran', where: 'Charter and private catamarans, including crewed charter boats on the coast and in the Lamu archipelago; Leopard 38 and 47 charter catamarans sail from Mombasa.',
     power: 'Sails, with one engine in each hull (saildrive or shaft) so the boat can turn on the spot.',
     systems: ['Two engines, two fuel systems, two steering links', 'Large house bank with inverter-charger, solar on the hard top, often a generator', 'Watermaker, fridges and air-conditioning on larger boats'],
     drawing: 'catamaran',
@@ -50,6 +50,7 @@ export interface MakeRow { make: string; kind: 'outboard' | 'inboard'; note: str
 
 export const ENGINE_MAKES: readonly MakeRow[] = [
   { make: 'Yamaha', kind: 'outboard', note: 'Widely used on Kenyan boats, from small 15 hp engines to large four-strokes, two-stroke and four-stroke.' },
+  { make: 'Honda', kind: 'outboard', note: 'Four-stroke outboards, sold and serviced in Mombasa; the same four-stroke checks apply (oil level on the dipstick, telltale stream, impeller and gearcase oil).' },
   { make: 'Mercury and Mariner', kind: 'outboard', note: 'Mariner is a Mercury brand; many parts are shared. Four-stroke and older two-stroke engines.' },
   { make: 'Chinese-built outboards', kind: 'outboard', note: 'Small two-stroke and four-stroke outboards for inflatables and canoes; many copy older Japanese designs, so parts sometimes cross over.' },
   { make: 'Volvo Penta', kind: 'inboard', note: 'Diesel inboards, saildrives and sterndrives on yachts, cruisers and sport-fishing boats.' },
