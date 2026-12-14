@@ -126,7 +126,7 @@ export const MARINE_PROCEDURES: Procedure[] = [
       { what: 'Gearcase leak test', how: 'Pressure, then vacuum, for the maker\'s time', limit: 'Maker\'s hold figure' },
     ],
     calcs: ['backlash'],
-    drawings: [WD('outboard-motor-cutaway')],
+    drawings: [WD('outboard-gearcase-exploded'), WD('outboard-motor-cutaway')],
     model3d: 'outboard',
     mistakes: [
       'Refitting the old shim packs after changing gears or bearings: the new parts are a different size.',
@@ -181,6 +181,8 @@ export const MARINE_PROCEDURES: Procedure[] = [
       'Removing the drive while in gear.',
       'Leaving the boat afloat without checking the new bellows for leaks.',
     ],
+    drawings: [WD('sterndrive-section')],
+    model3d: 'sterndrive',
   },
   {
     id: 'marine-gearbox-overhaul',

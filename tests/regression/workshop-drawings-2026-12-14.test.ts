@@ -15,11 +15,11 @@ const read = (src: string) => fs.readFileSync(path.join(PUB, src.replace(/^\//, 
 const visible = (svg: string) => [...svg.matchAll(/<(?:text|tspan|title)[^>]*>([^<]*)</g)].map((m) => m[1]).join(' ');
 
 describe('workshop drawings register', () => {
-  it('has 19 drawings with unique ids, numbers and files', () => {
-    expect(WORKSHOP_DRAWINGS).toHaveLength(19);
-    expect(new Set(WORKSHOP_DRAWINGS.map((d) => d.id)).size).toBe(19);
-    expect(new Set(WORKSHOP_DRAWINGS.map((d) => d.no)).size).toBe(19);
-    expect(new Set(WORKSHOP_DRAWINGS.map((d) => d.src)).size).toBe(19);
+  it('has 25 drawings with unique ids, numbers and files', () => {
+    expect(WORKSHOP_DRAWINGS).toHaveLength(25);
+    expect(new Set(WORKSHOP_DRAWINGS.map((d) => d.id)).size).toBe(25);
+    expect(new Set(WORKSHOP_DRAWINGS.map((d) => d.no)).size).toBe(25);
+    expect(new Set(WORKSHOP_DRAWINGS.map((d) => d.src)).size).toBe(25);
   });
 
   it.each(WORKSHOP_DRAWINGS.map((d) => [d.id, d] as const))('%s is a well-formed original drawing', (_id, d) => {
@@ -51,7 +51,7 @@ describe('workshop drawings register', () => {
     expect(gen).toEqual(['diesel-engine-exploded', 'diesel-fuel-system', 'generator-set-arrangement', 'alternator-exploded']);
     expect(marine).toEqual(expect.arrayContaining(['marine-inboard-installation', 'outboard-motor-cutaway', 'saildrive-section', 'boat-electrical-system', 'diesel-engine-exploded']));
     expect(plant).toHaveLength(13);
-    expect(marine).toHaveLength(8);
+    expect(marine).toHaveLength(14);
   });
 
   it('WD gives the procedure entry, and an unknown id throws', () => {

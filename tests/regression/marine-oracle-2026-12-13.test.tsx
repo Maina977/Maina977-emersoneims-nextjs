@@ -160,8 +160,8 @@ describe('knowledge content', () => {
 });
 
 describe('3D drawings', () => {
-  it('12 models: 6 boats and 6 engines or systems; loaders match all.ts in order', () => {
-    expect(MARINE_MODELS).toHaveLength(12);
+  it('13 models: 6 boats and 7 engines or systems; loaders match all.ts in order', () => {
+    expect(MARINE_MODELS).toHaveLength(13);
     expect(MARINE_MODELS.filter((m) => m.kind === 'machine')).toHaveLength(6);
     expect(MARINE_ENTRIES.map((e) => [e.id, e.title, e.kind])).toEqual(MARINE_MODELS.map((m) => [m.id, m.title, m.kind]));
   });
@@ -169,7 +169,7 @@ describe('3D drawings', () => {
     for (const e of MARINE_ENTRIES) expect((await e.load()).id, e.id).toBe(e.id);
   });
   it('unique ids; every part named, described, in a known system, with shapes; every model moves', () => {
-    expect(new Set(MARINE_MODELS.map((m) => m.id)).size).toBe(12);
+    expect(new Set(MARINE_MODELS.map((m) => m.id)).size).toBe(13);
     for (const m of MARINE_MODELS) {
       expect(new Set(m.parts.map((p) => p.id)).size, m.id).toBe(m.parts.length);
       expect(m.parts.length, m.id).toBeGreaterThanOrEqual(8);

@@ -9,6 +9,7 @@ import { DRIVETRAIN_HYDRAULIC_PROCEDURES } from './procedures/drivetrain-hydraul
 import { GENERATOR_MARINE_REBUILD_PROCEDURES } from './procedures/generator-marine-rebuild';
 import { COMBINE_PROCEDURES } from './procedures/combine';
 import { MARINE_PROCEDURES } from './procedures/marine';
+import { MARINE_POWER_PROCEDURES } from './procedures/marine-power';
 import { PLANT_SYSTEMS_PROCEDURES } from './procedures/plant-systems';
 import { TEST_DATA_PROCEDURES } from './procedures/tests-data';
 
@@ -22,6 +23,7 @@ export const ALL_PROCEDURES: readonly Procedure[] = [
   ...TEST_DATA_PROCEDURES,
   ...GENERATOR_MARINE_REBUILD_PROCEDURES,
   ...MARINE_PROCEDURES,
+  ...MARINE_POWER_PROCEDURES,
 ];
 
 export const AREA_ORDER: Area[] = ['rebuild', 'engine', 'cooling', 'fuel-air', 'electrical', 'drivetrain', 'hydraulic', 'alternator', 'marine'];

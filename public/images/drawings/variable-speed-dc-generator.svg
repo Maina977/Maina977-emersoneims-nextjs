@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" width="1500" height="900" font-family="Arial, Helvetica, sans-serif">
+  <title>Variable-speed DC generator set with permanent-magnet generator, rectifier and charge controller, battery bank, inverter and AC panel: general arrangement with numbered parts list</title>
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.5" stop-color="#c3c9d1"/><stop offset="1" stop-color="#6b737d"/></linearGradient>
+    <linearGradient id="mh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b737d"/><stop offset="0.5" stop-color="#eef0f3"/><stop offset="1" stop-color="#6b737d"/></linearGradient>
+    <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#495057"/><stop offset="0.5" stop-color="#adb5bd"/><stop offset="1" stop-color="#343a40"/></linearGradient>
+    <linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a4"/><stop offset="1" stop-color="#b7853a"/></linearGradient>
+    <linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b787"/><stop offset="1" stop-color="#b8571f"/></linearGradient>
+    <linearGradient id="rub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#495057"/><stop offset="1" stop-color="#111"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5d8ff"/><stop offset="1" stop-color="#4dabf7"/></linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f9fa"/><stop offset="1" stop-color="#ced4da"/></linearGradient>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff3bf"/><line x1="0" y1="0" x2="0" y2="10" stroke="#a87b00" stroke-width="1.6"/></pattern>
+    <pattern id="lam" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#dee2e6"/><line x1="0" y1="0" x2="0" y2="6" stroke="#495057" stroke-width="1"/></pattern>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker>
+  </defs>
+  <rect width="1500" height="900" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Variable-speed DC generator with battery bank and inverter</text>
+  <text x="40" y="80" font-size="17" fill="#333">The engine turns only as fast as the charge needs. The batteries carry the AC loads through the inverter; the generator refills them.</text>
+
+  <!-- sound shield -->
+  <rect x="50" y="160" width="560" height="380" rx="16" fill="#f8f9fa" stroke="#495057" stroke-width="3" stroke-dasharray="14 8"/>
+  <!-- engine -->
+  <rect x="120" y="270" width="230" height="170" rx="12" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <g fill="url(#mh)" stroke="#222"><rect x="140" y="232" width="56" height="38" rx="4"/><rect x="206" y="232" width="56" height="38" rx="4"/><rect x="272" y="232" width="56" height="38" rx="4"/></g>
+  <!-- heat exchanger -->
+  <rect x="130" y="186" width="200" height="38" rx="18" fill="url(#mh)" stroke="#222" stroke-width="2"/>
+  <!-- raw-water pump on the engine front -->
+  <circle cx="98" cy="400" r="22" fill="url(#br)" stroke="#222" stroke-width="2"/>
+  <!-- exhaust elbow -->
+  <path d="M330 232 Q 380 200 420 210 L 560 210" fill="none" stroke="#495057" stroke-width="14" stroke-linecap="round"/>
+  <path d="M560 210 H 640" stroke="#495057" stroke-width="14"/><text x="645" y="200" font-size="12" fill="#495057">to water lock and outlet</text>
+  <!-- PMG -->
+  <rect x="350" y="290" width="150" height="130" rx="14" fill="url(#leg)" stroke="#222" stroke-width="2"/>
+  <g stroke="#222"><rect x="372" y="310" width="20" height="90" fill="#e03131"/><rect x="396" y="310" width="20" height="90" fill="#1971c2"/><rect x="420" y="310" width="20" height="90" fill="#e03131"/><rect x="444" y="310" width="20" height="90" fill="#1971c2"/><rect x="468" y="310" width="20" height="90" fill="#e03131"/></g>
+  <!-- start battery and panel -->
+  <rect x="90" y="470" width="90" height="50" rx="5" fill="url(#rub)" stroke="#222"/><text x="135" y="500" font-size="12" fill="#fff" text-anchor="middle">12 V start</text>
+  <rect x="220" y="470" width="110" height="50" rx="5" fill="url(#box)" stroke="#222"/><text x="275" y="500" font-size="12" fill="#222" text-anchor="middle">gen panel</text>
+  <!-- seacock and raw water -->
+  <path d="M40 640 H 300" stroke="#1864ab" stroke-width="2" stroke-dasharray="8 6"/>
+  <rect x="80" y="600" width="36" height="40" fill="url(#br)" stroke="#222"/><rect x="74" y="560" width="48" height="40" rx="6" fill="url(#box)" stroke="#222"/>
+  <path d="M98 560 V 422" stroke="#1971c2" stroke-width="6" fill="none"/>
+  <text x="130" y="660" font-size="13" fill="#1864ab">hull / waterline side</text>
+  <!-- controller -->
+  <rect x="650" y="290" width="150" height="130" rx="8" fill="url(#box)" stroke="#222" stroke-width="2"/>
+  <path d="M670 335 q 10 -20 20 0 t 20 0" fill="none" stroke="#e8590c" stroke-width="3"/><text x="725" y="340" font-size="18" fill="#222">→</text><line x1="750" y1="333" x2="785" y2="333" stroke="#c92a2a" stroke-width="3"/>
+  <text x="725" y="385" font-size="13" fill="#222" text-anchor="middle">rectifier</text><text x="725" y="402" font-size="13" fill="#222" text-anchor="middle">and controller</text>
+  <!-- 3-phase AC from the PMG -->
+  <g stroke="#e8590c" stroke-width="4"><line x1="500" y1="330" x2="650" y2="330"/><line x1="500" y1="345" x2="650" y2="345"/><line x1="500" y1="360" x2="650" y2="360"/></g>
+  <text x="604" y="302" font-size="11" fill="#e8590c" text-anchor="end">3-phase AC,</text><text x="604" y="316" font-size="11" fill="#e8590c" text-anchor="end">variable</text>
+  <!-- speed command -->
+  <path d="M725 420 V 600 H 235 V 440" fill="none" stroke="#7048e8" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arr)"/>
+  <!-- DC output -->
+  <path d="M800 320 H 850 V 470" fill="none" stroke="#c92a2a" stroke-width="7"/>
+  <path d="M800 400 H 830 V 520" fill="none" stroke="#111" stroke-width="7"/>
+  <rect x="838" y="440" width="24" height="26" fill="#ffe066" stroke="#222"/>
+  <!-- busbars -->
+  <rect x="820" y="470" width="190" height="16" fill="url(#cu)" stroke="#222"/><text x="1000" y="483" font-size="12" fill="#222" text-anchor="end">+ busbar</text>
+  <rect x="820" y="520" width="190" height="16" fill="#adb5bd" stroke="#222"/><text x="1000" y="533" font-size="12" fill="#222" text-anchor="end">− busbar</text>
+  <!-- batteries -->
+  <g stroke="#222"><rect x="830" y="640" width="52" height="80" rx="5" fill="url(#rub)"/><rect x="890" y="640" width="52" height="80" rx="5" fill="url(#rub)"/><rect x="950" y="640" width="52" height="80" rx="5" fill="url(#rub)"/></g>
+  <path d="M856 640 V 486" stroke="#c92a2a" stroke-width="5" fill="none"/>
+  <text x="916" y="745" font-size="12" fill="#495057" text-anchor="middle">batteries in parallel (links not shown)</text>
+  <path d="M962 536 V 580 M962 600 V 620 H 976 V 640" stroke="#111" stroke-width="5" fill="none"/>
+  <rect x="940" y="580" width="44" height="20" fill="url(#cu)" stroke="#222"/>
+  <!-- inverter and AC panel -->
+  <rect x="860" y="250" width="140" height="90" rx="8" fill="url(#box)" stroke="#222" stroke-width="2"/>
+  <line x1="880" y1="282" x2="910" y2="282" stroke="#c92a2a" stroke-width="3"/><text x="922" y="288" font-size="18" fill="#222">→</text><path d="M945 284 q 8 -16 16 0 t 16 0" fill="none" stroke="#e8590c" stroke-width="3"/>
+  <text x="930" y="318" font-size="13" fill="#222" text-anchor="middle">inverter</text>
+  <path d="M900 340 V 470 M960 340 V 520" stroke="#495057" stroke-width="5" fill="none"/><circle cx="900" cy="478" r="5" fill="#111"/><circle cx="960" cy="528" r="5" fill="#111"/>
+  <rect x="860" y="130" width="140" height="80" rx="6" fill="url(#box)" stroke="#222" stroke-width="2"/>
+  <g fill="#495057"><rect x="875" y="150" width="14" height="24"/><rect x="897" y="150" width="14" height="24"/><rect x="919" y="150" width="14" height="24"/><rect x="941" y="150" width="14" height="24"/><rect x="963" y="150" width="14" height="24"/></g>
+  <text x="930" y="198" font-size="12" fill="#222" text-anchor="middle">230 V AC panel</text>
+  <path d="M930 250 V 210" stroke="#e8590c" stroke-width="5"/>
+  <g font-size="14" font-weight="bold" text-anchor="middle">
+    <line x1="235" y1="360" x2="235" y2="134" stroke="#111" marker-start="url(#dot)"/><circle cx="235" cy="120" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="235" y="125">1</text>
+    <line x1="425" y1="300" x2="438.8" y2="134" stroke="#111" marker-start="url(#dot)"/><circle cx="440" cy="120" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="440" y="125">2</text>
+    <line x1="98" y1="580" x2="53.2" y2="564.6" stroke="#111" marker-start="url(#dot)"/><circle cx="40" cy="560" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="40" y="565">3</text>
+    <line x1="230" y1="190" x2="131.8" y2="127.5" stroke="#111" marker-start="url(#dot)"/><circle cx="120" cy="120" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="120" y="125">4</text>
+    <line x1="420" y1="210" x2="509.1" y2="138.7" stroke="#111" marker-start="url(#dot)"/><circle cx="520" cy="130" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="520" y="135">5</text>
+    <line x1="610" y1="450" x2="618" y2="506.1" stroke="#111" marker-start="url(#dot)"/><circle cx="620" cy="520" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="620" y="525">6</text>
+    <line x1="800" y1="300" x2="791.7" y2="233.9" stroke="#111" marker-start="url(#dot)"/><circle cx="790" cy="220" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="790" y="225">7</text>
+    <line x1="480" y1="600" x2="480" y2="666" stroke="#111" marker-start="url(#dot)"/><circle cx="480" cy="680" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="480" y="685">8</text>
+    <line x1="850" y1="452" x2="783.7" y2="466.9" stroke="#111" marker-start="url(#dot)"/><circle cx="770" cy="470" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="770" y="475">9</text>
+    <line x1="900" y1="486" x2="791.9" y2="552.7" stroke="#111" marker-start="url(#dot)"/><circle cx="780" cy="560" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="780" y="565">10</text>
+    <line x1="856" y1="700" x2="794" y2="700" stroke="#111" marker-start="url(#dot)"/><circle cx="780" cy="700" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="780" y="705">11</text>
+    <line x1="962" y1="590" x2="998.1" y2="612.6" stroke="#111" marker-start="url(#dot)"/><circle cx="1010" cy="620" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1010" y="625">12</text>
+    <line x1="1000" y1="300" x2="1015.6" y2="346.7" stroke="#111" marker-start="url(#dot)"/><circle cx="1020" cy="360" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1020" y="365">13</text>
+    <line x1="1000" y1="170" x2="1015.6" y2="123.3" stroke="#111" marker-start="url(#dot)"/><circle cx="1020" cy="110" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="1020" y="115">14</text>
+    <line x1="180" y1="495" x2="74" y2="499.4" stroke="#111" marker-start="url(#dot)"/><circle cx="60" cy="500" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="60" y="505">15</text>
+  </g>
+  <g font-size="13" fill="#111">
+    <rect x="1040" y="110" width="430" height="370" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <text x="1050" y="130" font-weight="bold">No.  Part: what to check</text>
+    <line x1="1040" y1="138" x2="1470" y2="138" stroke="#222"/>
+    <text x="1050" y="158"><tspan font-weight="bold">1.</tspan> Diesel engine: its speed follows the charge load</text>
+    <text x="1050" y="180"><tspan font-weight="bold">2.</tspan> PMG (permanent-magnet generator)</text>
+    <text x="1050" y="202"><tspan font-weight="bold">3.</tspan> Seacock, strainer and raw-water pump</text>
+    <text x="1050" y="224"><tspan font-weight="bold">4.</tspan> Heat exchanger (freshwater-cooled engine)</text>
+    <text x="1050" y="246"><tspan font-weight="bold">5.</tspan> Wet exhaust: water injected at the elbow</text>
+    <text x="1050" y="268"><tspan font-weight="bold">6.</tspan> Sound shield</text>
+    <text x="1050" y="290"><tspan font-weight="bold">7.</tspan> Rectifier and charge controller: AC to DC</text>
+    <text x="1050" y="312"><tspan font-weight="bold">8.</tspan> Speed command from the controller to the engine</text>
+    <text x="1050" y="334"><tspan font-weight="bold">9.</tspan> DC main fuse, close to the battery</text>
+    <text x="1050" y="356"><tspan font-weight="bold">10.</tspan> DC busbars, positive and negative</text>
+    <text x="1050" y="378"><tspan font-weight="bold">11.</tspan> House battery bank</text>
+    <text x="1050" y="400"><tspan font-weight="bold">12.</tspan> Shunt for the battery monitor</text>
+    <text x="1050" y="422"><tspan font-weight="bold">13.</tspan> Inverter (or inverter-charger): DC to 230 V 50 Hz</text>
+    <text x="1050" y="444"><tspan font-weight="bold">14.</tspan> AC distribution panel</text>
+    <text x="1050" y="466"><tspan font-weight="bold">15.</tspan> Generator start battery and control panel</text>
+  </g>
+  <g font-size="12.5" fill="#1864ab">
+    <text x="1040" y="510" font-weight="bold">The PMG output is three-phase AC whose voltage and</text>
+    <text x="1040" y="528">frequency rise with engine speed. The rectifier turns it</text>
+    <text x="1040" y="546">into DC at the battery voltage, so the PMG never feeds</text>
+    <text x="1040" y="564">the AC panel directly: the inverter makes the 230 V 50 Hz.</text>
+  </g>
+  <g font-size="12.5" fill="#c92a2a">
+    <text x="1040" y="596" font-weight="bold">The PMG makes voltage whenever the engine turns, even</text>
+    <text x="1040" y="614">with the controller off. Isolate the battery bank and stop</text>
+    <text x="1040" y="632">the engine before opening the controller or the PMG.</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="1040" y="820" width="430" height="60" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <line x1="1040" y1="842" x2="1470" y2="842" stroke="#222"/>
+    <text x="1050" y="836" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  MAR-06</text>
+    <text x="1050" y="860">Variable-speed DC generator, arrangement. Not to scale.</text>
+    <text x="1050" y="875">Bank voltage, cable sizes and fuses: from the installation design.</text>
+  </g>
+</svg>

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" width="1500" height="900" font-family="Arial, Helvetica, sans-serif">
+  <title>Outboard gearcase (lower unit) exploded: housing in section with drive shaft, pinion and forward gear, water pump parts, clutch dog, shift shaft, propeller shaft, reverse gear, bearing carrier, propeller and fasteners, with numbered parts list</title>
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.5" stop-color="#c3c9d1"/><stop offset="1" stop-color="#6b737d"/></linearGradient>
+    <linearGradient id="mh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b737d"/><stop offset="0.5" stop-color="#eef0f3"/><stop offset="1" stop-color="#6b737d"/></linearGradient>
+    <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#495057"/><stop offset="0.5" stop-color="#adb5bd"/><stop offset="1" stop-color="#343a40"/></linearGradient>
+    <linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a4"/><stop offset="1" stop-color="#b7853a"/></linearGradient>
+    <linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b787"/><stop offset="1" stop-color="#b8571f"/></linearGradient>
+    <linearGradient id="rub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#495057"/><stop offset="1" stop-color="#111"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5d8ff"/><stop offset="1" stop-color="#4dabf7"/></linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f9fa"/><stop offset="1" stop-color="#ced4da"/></linearGradient>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff3bf"/><line x1="0" y1="0" x2="0" y2="10" stroke="#a87b00" stroke-width="1.6"/></pattern>
+    <pattern id="lam" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#dee2e6"/><line x1="0" y1="0" x2="0" y2="6" stroke="#495057" stroke-width="1"/></pattern>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker>
+  </defs>
+  <rect width="1500" height="900" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Outboard gearcase (lower unit): exploded view</text>
+  <text x="40" y="80" font-size="17" fill="#333">The pinion turns both gears all the time; the sliding clutch dog locks forward or reverse to the propeller shaft.</text>
+
+  <!-- water pump stack (exploded above the housing) -->
+  <rect x="246" y="110" width="12" height="400" fill="url(#mh)" stroke="#222"/>
+  <path d="M200 150 H 300 V 200 Q 300 214 286 214 H 214 Q 200 214 200 200 Z" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <g transform="translate(252 248)"><circle r="34" fill="#212529" stroke="#222"/><circle r="12" fill="url(#br)" stroke="#222"/>
+    <g stroke="#212529" stroke-width="9" stroke-linecap="round"><line x1="0" y1="-34" x2="10" y2="-44"/><line x1="29" y1="-17" x2="42" y2="-14"/><line x1="29" y1="17" x2="34" y2="29"/><line x1="0" y1="34" x2="-10" y2="44"/><line x1="-29" y1="17" x2="-42" y2="14"/><line x1="-29" y1="-17" x2="-34" y2="-29"/></g></g>
+  <rect x="196" y="298" width="112" height="8" fill="url(#mh)" stroke="#222"/>
+  <rect x="196" y="310" width="112" height="5" fill="#495057"/>
+  <!-- housing (cut, hatched) -->
+  <path d="M140 330 H 400 V 430 H 500 V 448 H 400 V 500 Q 470 520 470 560 Q 470 600 400 620 H 360 L 350 760 H 290 L 280 620 H 140 Q 60 600 60 560 Q 60 520 140 500 V 330 Z" fill="url(#hatch)" stroke="#222" stroke-width="2"/>
+  <path d="M150 515 H 400 Q 440 530 440 560 Q 440 590 400 605 H 150 Q 100 590 100 560 Q 100 530 150 515 Z" fill="#fff" stroke="#222"/>
+  <rect x="242" y="330" width="20" height="185" fill="#fff" stroke="#222"/>
+  <rect x="246" y="330" width="12" height="185" fill="url(#mh)" stroke="#222"/>
+  <!-- pinion and forward gear inside -->
+  <path d="M232 505 H 272 L 280 528 H 224 Z" fill="url(#m)" stroke="#222"/>
+  <path d="M170 530 L 200 520 V 600 L 170 590 Z" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <rect x="130" y="540" width="40" height="40" fill="url(#br)" stroke="#222"/>
+  <!-- shift shaft -->
+  <rect x="322" y="200" width="10" height="320" fill="url(#mh)" stroke="#222"/><rect x="318" y="520" width="18" height="14" fill="url(#m)" stroke="#222"/>
+  <!-- drain/vent screws, anode -->
+  <rect x="300" y="610" width="16" height="12" fill="#ffe066" stroke="#222"/><rect x="380" y="436" width="16" height="12" fill="#ffe066" stroke="#222"/>
+  <rect x="410" y="448" width="70" height="14" fill="#e9ecef" stroke="#222"/>
+  <!-- axis -->
+  <line x1="60" y1="560" x2="1010" y2="560" stroke="#868e96" stroke-dasharray="14 6 3 6"/>
+  <!-- clutch dog + cross pin -->
+  <rect x="510" y="530" width="50" height="60" rx="4" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <g fill="url(#m)" stroke="#222"><rect x="502" y="535" width="8" height="12"/><rect x="502" y="573" width="8" height="12"/><rect x="560" y="535" width="8" height="12"/><rect x="560" y="573" width="8" height="12"/></g>
+  <rect x="531" y="515" width="8" height="90" fill="url(#mh)" stroke="#222"/>
+  <!-- prop shaft -->
+  <rect x="590" y="552" width="230" height="16" fill="url(#mh)" stroke="#222"/>
+  <g stroke="#495057"><line x1="600" y1="552" x2="600" y2="568"/><line x1="608" y1="552" x2="608" y2="568"/><line x1="616" y1="552" x2="616" y2="568"/><line x1="790" y1="552" x2="790" y2="568"/><line x1="798" y1="552" x2="798" y2="568"/><line x1="806" y1="552" x2="806" y2="568"/></g>
+  <!-- reverse gear -->
+  <path d="M850 520 L 880 530 V 590 L 850 600 Z" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <!-- bearing carrier -->
+  <path d="M900 515 H 980 Q 1000 515 1000 535 V 585 Q 1000 605 980 605 H 900 Z" fill="url(#leg)" stroke="#222" stroke-width="2"/>
+  <rect x="975" y="545" width="18" height="30" fill="url(#rub)" stroke="#222"/>
+  <!-- propeller row (fits on the end of item 10) -->
+  <text x="540" y="690" font-size="13" fill="#495057">fits on the end of the propeller shaft, in this order:</text>
+  <line x1="540" y1="770" x2="1010" y2="770" stroke="#868e96" stroke-dasharray="14 6 3 6"/>
+  <rect x="560" y="740" width="14" height="60" rx="3" fill="url(#m)" stroke="#222"/>
+  <rect x="640" y="745" width="70" height="50" rx="14" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <path d="M660 745 Q 680 700 720 705 Q 700 730 690 745 Z" fill="url(#m)" stroke="#222"/><path d="M660 795 Q 680 840 720 835 Q 700 810 690 795 Z" fill="url(#m)" stroke="#222"/>
+  <rect x="770" y="752" width="30" height="36" rx="3" fill="url(#m)" stroke="#222"/>
+  <path d="M840 755 h 30 l 8 15 l -8 15 h -30 l -8 -15 Z" fill="url(#m)" stroke="#222"/>
+  <path d="M920 770 h 40" stroke="#222" stroke-width="3"/><path d="M960 770 a 6 6 0 0 1 0 -12 h -40" fill="none" stroke="#222" stroke-width="2"/>
+  <g font-size="14" font-weight="bold" text-anchor="middle">
+    <line x1="170" y1="400" x2="79.9" y2="309.9" stroke="#111" marker-start="url(#dot)"/><circle cx="70" cy="300" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="70" y="305">1</text>
+    <line x1="252" y1="130" x2="193.5" y2="113.7" stroke="#111" marker-start="url(#dot)"/><circle cx="180" cy="110" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="180" y="115">2</text>
+    <line x1="300" y1="180" x2="368.1" y2="137.4" stroke="#111" marker-start="url(#dot)"/><circle cx="380" cy="130" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="380" y="135">3</text>
+    <line x1="280" y1="240" x2="366.3" y2="222.7" stroke="#111" marker-start="url(#dot)"/><circle cx="380" cy="220" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="380" y="225">4</text>
+    <line x1="300" y1="302" x2="386.1" y2="291.7" stroke="#111" marker-start="url(#dot)"/><circle cx="400" cy="290" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="400" y="295">5</text>
+    <line x1="260" y1="515" x2="228.2" y2="471.3" stroke="#111" marker-start="url(#dot)"/><circle cx="220" cy="460" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="220" y="465">6</text>
+    <line x1="185" y1="560" x2="127.6" y2="471.7" stroke="#111" marker-start="url(#dot)"/><circle cx="120" cy="460" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="120" y="465">7</text>
+    <line x1="535" y1="530" x2="554.6" y2="482.9" stroke="#111" marker-start="url(#dot)"/><circle cx="560" cy="470" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="560" y="475">8</text>
+    <line x1="332" y1="260" x2="430.6" y2="369.6" stroke="#111" marker-start="url(#dot)"/><circle cx="440" cy="380" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="440" y="385">9</text>
+    <line x1="700" y1="552" x2="700" y2="504" stroke="#111" marker-start="url(#dot)"/><circle cx="700" cy="490" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="700" y="495">10</text>
+    <line x1="865" y1="525" x2="861.3" y2="483.9" stroke="#111" marker-start="url(#dot)"/><circle cx="860" cy="470" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="860" y="475">11</text>
+    <line x1="950" y1="515" x2="957.5" y2="473.8" stroke="#111" marker-start="url(#dot)"/><circle cx="960" cy="460" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="960" y="465">12</text>
+    <line x1="567" y1="800" x2="561.9" y2="836.1" stroke="#111" marker-start="url(#dot)"/><circle cx="560" cy="850" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="560" y="855">13</text>
+    <line x1="690" y1="838" x2="684.2" y2="856.6" stroke="#111" marker-start="url(#dot)"/><circle cx="680" cy="870" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="680" y="875">14</text>
+    <line x1="860" y1="790" x2="875.6" y2="836.7" stroke="#111" marker-start="url(#dot)"/><circle cx="880" cy="850" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="880" y="855">15</text>
+    <line x1="308" y1="622" x2="259.9" y2="670.1" stroke="#111" marker-start="url(#dot)"/><circle cx="250" cy="680" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="250" y="685">16</text>
+    <line x1="470" y1="455" x2="509.6" y2="419.4" stroke="#111" marker-start="url(#dot)"/><circle cx="520" cy="410" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="520" y="415">17</text>
+  </g>
+  <g font-size="13" fill="#111">
+    <rect x="1040" y="110" width="430" height="432" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <text x="1050" y="130" font-weight="bold">No.  Part: what to check</text>
+    <line x1="1040" y1="138" x2="1470" y2="138" stroke="#222"/>
+    <text x="1050" y="158"><tspan font-weight="bold">1.</tspan> Gearcase housing (cut): impact cracks, corrosion</text>
+    <text x="1050" y="180"><tspan font-weight="bold">2.</tspan> Drive shaft</text>
+    <text x="1050" y="202"><tspan font-weight="bold">3.</tspan> Water pump housing</text>
+    <text x="1050" y="224"><tspan font-weight="bold">4.</tspan> Impeller and its key or drive</text>
+    <text x="1050" y="246"><tspan font-weight="bold">5.</tspan> Wear plate and gasket: scoring = weak stream</text>
+    <text x="1050" y="268"><tspan font-weight="bold">6.</tspan> Pinion gear and nut</text>
+    <text x="1050" y="290"><tspan font-weight="bold">7.</tspan> Forward gear and bearing</text>
+    <text x="1050" y="312"><tspan font-weight="bold">8.</tspan> Clutch dog and cross pin: rounded dog edges</text>
+    <text x="1050" y="330">      = jumps out of gear</text>
+    <text x="1050" y="352"><tspan font-weight="bold">9.</tspan> Shift shaft and shift plunger</text>
+    <text x="1050" y="374"><tspan font-weight="bold">10.</tspan> Propeller shaft: straight, splines and seal faces</text>
+    <text x="1050" y="396"><tspan font-weight="bold">11.</tspan> Reverse gear</text>
+    <text x="1050" y="418"><tspan font-weight="bold">12.</tspan> Bearing carrier and propeller-shaft seals</text>
+    <text x="1050" y="440"><tspan font-weight="bold">13.</tspan> Thrust washer</text>
+    <text x="1050" y="462"><tspan font-weight="bold">14.</tspan> Propeller (rubber or splined hub)</text>
+    <text x="1050" y="484"><tspan font-weight="bold">15.</tspan> Spacer, nut and split pin</text>
+    <text x="1050" y="506"><tspan font-weight="bold">16.</tspan> Oil drain screw (lower) and vent screw (upper)</text>
+    <text x="1050" y="528"><tspan font-weight="bold">17.</tspan> Anode / trim tab</text>
+  </g>
+  <g font-size="12.5" fill="#1864ab">
+    <text x="1040" y="572">Gear oil: fill from the lower drain hole until oil comes out</text>
+    <text x="1040" y="590">of the upper vent hole; fit the vent screw first, then the</text>
+    <text x="1040" y="608">drain screw. Milky oil = water getting in: pressure-test</text>
+    <text x="1040" y="626">the gearcase, and look for fishing line behind the propeller.</text>
+  </g>
+  <g font-size="12.5" fill="#222">
+    <text x="1040" y="654">Pinion height and gear backlash are set with shims to the</text>
+    <text x="1040" y="672">maker's figures: see the gearcase shimming procedure.</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="1040" y="820" width="430" height="60" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <line x1="1040" y1="842" x2="1470" y2="842" stroke="#222"/>
+    <text x="1050" y="836" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  MAR-09</text>
+    <text x="1050" y="860">Outboard gearcase (lower unit), exploded. Not to scale.</text>
+    <text x="1050" y="875">Oil grade, shims and torques: maker's figures only.</text>
+  </g>
+</svg>

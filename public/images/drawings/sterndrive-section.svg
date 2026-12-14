@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" width="1500" height="900" font-family="Arial, Helvetica, sans-serif">
+  <title>Sterndrive (inboard-outboard) installation: engine, flywheel coupler, gimbal bearing, transom assembly, bellows, drive unit, trim cylinders and propeller in section with numbered parts list</title>
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="0.5" stop-color="#c3c9d1"/><stop offset="1" stop-color="#6b737d"/></linearGradient>
+    <linearGradient id="mh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b737d"/><stop offset="0.5" stop-color="#eef0f3"/><stop offset="1" stop-color="#6b737d"/></linearGradient>
+    <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#495057"/><stop offset="0.5" stop-color="#adb5bd"/><stop offset="1" stop-color="#343a40"/></linearGradient>
+    <linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a4"/><stop offset="1" stop-color="#b7853a"/></linearGradient>
+    <linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b787"/><stop offset="1" stop-color="#b8571f"/></linearGradient>
+    <linearGradient id="rub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#495057"/><stop offset="1" stop-color="#111"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5d8ff"/><stop offset="1" stop-color="#4dabf7"/></linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f9fa"/><stop offset="1" stop-color="#ced4da"/></linearGradient>
+    <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff3bf"/><line x1="0" y1="0" x2="0" y2="10" stroke="#a87b00" stroke-width="1.6"/></pattern>
+    <pattern id="lam" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#dee2e6"/><line x1="0" y1="0" x2="0" y2="6" stroke="#495057" stroke-width="1"/></pattern>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="#111"/></marker>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker>
+  </defs>
+  <rect width="1500" height="900" fill="#fff"/>
+  <text x="40" y="50" font-size="30" font-weight="bold" fill="#111">Sterndrive (inboard-outboard): section</text>
+  <text x="40" y="80" font-size="17" fill="#333">The engine sits inside; the drive hangs on the transom and steers and trims on the gimbal. Three rubber bellows keep the sea out.</text>
+
+  <!-- sea and waterline -->
+  <path d="M570 470 H 1000 V 880 H 570 Z" fill="url(#sea)" opacity="0.45"/>
+  <path d="M40 585 H 570 V 880 H 40 Z" fill="url(#sea)" opacity="0.45"/>
+  <line x1="40" y1="470" x2="1000" y2="470" stroke="#1864ab" stroke-dasharray="8 6"/>
+  <text x="990" y="462" font-size="13" fill="#1864ab" text-anchor="end">waterline</text>
+  <text x="200" y="530" font-size="13" fill="#495057">INSIDE THE BOAT</text><text x="880" y="500" font-size="13" fill="#1864ab">SEA</text>
+  <!-- hull bottom and transom (cut) -->
+  <path d="M40 560 H 540 V 585 H 40 Z" fill="url(#hatch)" stroke="#222" stroke-width="2"/>
+  <path d="M540 250 H 570 V 585 H 540 Z" fill="url(#hatch)" stroke="#222" stroke-width="2"/>
+  <!-- engine beds and mounts -->
+  <rect x="150" y="470" width="40" height="90" fill="url(#hatch)" stroke="#222"/><rect x="380" y="470" width="40" height="90" fill="url(#hatch)" stroke="#222"/>
+  <g fill="url(#rub)" stroke="#222"><rect x="150" y="440" width="40" height="30" rx="6"/><rect x="380" y="440" width="40" height="30" rx="6"/></g>
+  <!-- engine -->
+  <rect x="110" y="250" width="320" height="190" rx="12" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <g fill="url(#mh)" stroke="#222"><rect x="140" y="200" width="60" height="50" rx="4"/><rect x="210" y="200" width="60" height="50" rx="4"/><rect x="280" y="200" width="60" height="50" rx="4"/><rect x="350" y="200" width="60" height="50" rx="4"/></g>
+  <!-- exhaust riser and hose to the gimbal housing -->
+  <path d="M360 200 V 170 Q 360 150 380 150 H 470 Q 520 150 560 300" fill="none" stroke="#495057" stroke-width="16" stroke-linecap="round"/>
+  <!-- flywheel housing and coupler -->
+  <rect x="430" y="280" width="50" height="150" rx="6" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <circle cx="470" cy="370" r="18" fill="url(#rub)" stroke="#222"/>
+  <!-- input shaft through the transom -->
+  <rect x="470" y="364" width="180" height="12" fill="url(#mh)" stroke="#222"/>
+  <!-- inner transom plate and gimbal bearing -->
+  <rect x="520" y="300" width="20" height="150" fill="url(#m)" stroke="#222"/>
+  <circle cx="540" cy="370" r="20" fill="url(#br)" stroke="#222" stroke-width="2"/><circle cx="540" cy="370" r="8" fill="url(#mh)" stroke="#222"/>
+  <!-- gimbal housing outside the transom -->
+  <path d="M570 290 H 615 Q 630 290 630 305 V 455 Q 630 470 615 470 H 570 Z" fill="url(#leg)" stroke="#222" stroke-width="2"/>
+  <ellipse cx="605" cy="380" rx="12" ry="70" fill="none" stroke="#111" stroke-width="5"/>
+  <!-- bellows (corrugated rubber) -->
+  <path d="M630 340 L 640 332 L 650 348 L 660 332 L 670 348 L 680 340 V 400 L 670 408 L 660 392 L 650 408 L 640 392 L 630 400 Z" fill="url(#rub)" stroke="#222"/>
+  <path d="M630 420 L 640 414 L 650 426 L 660 414 L 670 426 L 680 420 V 448 L 670 454 L 660 442 L 650 454 L 640 442 L 630 448 Z" fill="url(#rub)" stroke="#222"/>
+  <path d="M630 300 L 640 296 L 650 304 L 660 296 L 670 304 L 680 300 V 318 L 670 322 L 660 314 L 650 322 L 640 314 L 630 318 Z" fill="url(#rub)" stroke="#222"/>
+  <!-- drive unit -->
+  <path d="M680 285 H 790 Q 815 285 815 310 V 460 H 680 Z" fill="url(#leg)" stroke="#222" stroke-width="2"/>
+  <circle cx="735" cy="370" r="22" fill="url(#br)" stroke="#222"/>
+  <rect x="728" y="392" width="14" height="330" fill="url(#mh)" stroke="#222"/>
+  <path d="M700 460 H 790 V 700 H 712 Z" fill="url(#leg)" stroke="#222" stroke-width="2"/>
+  <rect x="728" y="460" width="14" height="262" fill="url(#mh)" stroke="#222"/>
+  <!-- anti-ventilation plate and trim tab anode -->
+  <rect x="660" y="640" width="230" height="10" rx="3" fill="url(#m)" stroke="#222"/>
+  <rect x="830" y="650" width="50" height="14" fill="#e9ecef" stroke="#222"/>
+  <!-- lower gearcase (torpedo), skeg -->
+  <path d="M650 700 H 860 Q 890 720 860 760 H 650 Q 610 730 650 700 Z" fill="url(#leg)" stroke="#222" stroke-width="2"/>
+  <path d="M730 760 H 790 L 780 840 H 745 Z" fill="url(#leg)" stroke="#222" stroke-width="2"/>
+  <path d="M718 712 L 752 712 L 760 728 L 710 728 Z" fill="url(#m)" stroke="#222"/>
+  <rect x="760" y="726" width="14" height="32" fill="url(#br)" stroke="#222"/>
+  <rect x="700" y="737" width="170" height="10" fill="url(#mh)" stroke="#222"/>
+  <g stroke="#222" stroke-width="2"><line x1="704" y1="560" x2="716" y2="560"/><line x1="704" y1="574" x2="716" y2="574"/><line x1="704" y1="588" x2="716" y2="588"/></g>
+  <!-- trim cylinder (one side shown) -->
+  <path d="M612 462 L 626 448 L 760 560 L 746 574 Z" fill="url(#m)" stroke="#222" stroke-width="2"/>
+  <line x1="700" y1="530" x2="772" y2="590" stroke="#adb5bd" stroke-width="6"/>
+  <!-- gimbal housing anode -->
+  <rect x="575" y="470" width="40" height="14" fill="#e9ecef" stroke="#222"/>
+  <!-- propeller (through-hub exhaust) -->
+  <rect x="868" y="730" width="34" height="24" rx="8" fill="url(#m)" stroke="#222"/>
+  <path d="M895 732 Q 950 690 990 676 Q 950 716 900 742 Z" fill="url(#br)" stroke="#222"/>
+  <path d="M895 752 Q 950 794 990 808 Q 950 768 900 742 Z" fill="url(#br)" stroke="#222"/>
+  <path d="M905 742 H 960" stroke="#868e96" stroke-width="4" stroke-dasharray="6 5"/>
+  <g font-size="14" font-weight="bold" text-anchor="middle">
+    <line x1="270" y1="320" x2="270" y2="144" stroke="#111" marker-start="url(#dot)"/><circle cx="270" cy="130" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="270" y="135">1</text>
+    <line x1="170" y1="455" x2="102.8" y2="425.6" stroke="#111" marker-start="url(#dot)"/><circle cx="90" cy="420" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="90" y="425">2</text>
+    <line x1="470" y1="352" x2="470" y2="134" stroke="#111" marker-start="url(#dot)"/><circle cx="470" cy="120" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="470" y="125">3</text>
+    <line x1="540" y1="350" x2="522" y2="223.9" stroke="#111" marker-start="url(#dot)"/><circle cx="520" cy="210" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="520" y="215">4</text>
+    <line x1="555" y1="520" x2="494" y2="520" stroke="#111" marker-start="url(#dot)"/><circle cx="480" cy="520" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="480" y="525">5</text>
+    <line x1="605" y1="320" x2="600.4" y2="144" stroke="#111" marker-start="url(#dot)"/><circle cx="600" cy="130" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="600" y="135">6</text>
+    <line x1="655" y1="370" x2="696.8" y2="193.6" stroke="#111" marker-start="url(#dot)"/><circle cx="700" cy="180" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="700" y="185">7</text>
+    <line x1="655" y1="434" x2="565.9" y2="627.3" stroke="#111" marker-start="url(#dot)"/><circle cx="560" cy="640" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="560" y="645">8</text>
+    <line x1="655" y1="305" x2="752.5" y2="151.8" stroke="#111" marker-start="url(#dot)"/><circle cx="760" cy="140" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="760" y="145">9</text>
+    <line x1="790" y1="330" x2="868.4" y2="277.8" stroke="#111" marker-start="url(#dot)"/><circle cx="880" cy="270" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="880" y="275">10</text>
+    <line x1="690" y1="510" x2="621.9" y2="552.6" stroke="#111" marker-start="url(#dot)"/><circle cx="610" cy="560" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="610" y="565">11</text>
+    <line x1="716" y1="574" x2="653.2" y2="595.5" stroke="#111" marker-start="url(#dot)"/><circle cx="640" cy="600" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="640" y="605">12</text>
+    <line x1="820" y1="740" x2="854.8" y2="827" stroke="#111" marker-start="url(#dot)"/><circle cx="860" cy="840" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="860" y="845">13</text>
+    <line x1="855" y1="664" x2="918.6" y2="618.2" stroke="#111" marker-start="url(#dot)"/><circle cx="930" cy="610" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="930" y="615">14</text>
+    <line x1="960" y1="700" x2="983.7" y2="652.5" stroke="#111" marker-start="url(#dot)"/><circle cx="990" cy="640" r="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="990" y="645">15</text>
+  </g>
+  <g font-size="13" fill="#111">
+    <rect x="1040" y="110" width="430" height="424" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <text x="1050" y="130" font-weight="bold">No.  Part: what to check</text>
+    <line x1="1040" y1="138" x2="1470" y2="138" stroke="#222"/>
+    <text x="1050" y="158"><tspan font-weight="bold">1.</tspan> Engine (inboard)</text>
+    <text x="1050" y="180"><tspan font-weight="bold">2.</tspan> Engine mounts: rubber, and the shims or</text>
+    <text x="1050" y="198">      adjusters that set the alignment</text>
+    <text x="1050" y="220"><tspan font-weight="bold">3.</tspan> Flywheel coupler: splines and rubber damper</text>
+    <text x="1050" y="242"><tspan font-weight="bold">4.</tspan> Gimbal bearing: rumble or roughness = renew</text>
+    <text x="1050" y="264"><tspan font-weight="bold">5.</tspan> Transom (cut) and inner transom plate</text>
+    <text x="1050" y="286"><tspan font-weight="bold">6.</tspan> Gimbal housing and gimbal ring (steering pivot)</text>
+    <text x="1050" y="308"><tspan font-weight="bold">7.</tspan> U-joint bellows: the U-joints sit inside;</text>
+    <text x="1050" y="326">      a split bellows lets the sea into the boat</text>
+    <text x="1050" y="348"><tspan font-weight="bold">8.</tspan> Exhaust bellows</text>
+    <text x="1050" y="370"><tspan font-weight="bold">9.</tspan> Shift cable bellows</text>
+    <text x="1050" y="392"><tspan font-weight="bold">10.</tspan> Upper gear housing: the shift clutch for forward</text>
+    <text x="1050" y="410">      and reverse; oil level, milky = water in</text>
+    <text x="1050" y="432"><tspan font-weight="bold">11.</tspan> Trim and tilt cylinders: leaks, pitted rods</text>
+    <text x="1050" y="454"><tspan font-weight="bold">12.</tspan> Water pick-up slots: clear of fouling</text>
+    <text x="1050" y="476"><tspan font-weight="bold">13.</tspan> Lower gearcase: pinion and propeller-shaft gear</text>
+    <text x="1050" y="498"><tspan font-weight="bold">14.</tspan> Anodes: renew at half worn</text>
+    <text x="1050" y="520"><tspan font-weight="bold">15.</tspan> Propeller (exhaust leaves through the hub)</text>
+  </g>
+  <g font-size="12.5" fill="#c92a2a">
+    <text x="1040" y="566" font-weight="bold">Check the three bellows at every lift-out, and renew</text>
+    <text x="1040" y="584">them at the maker's interval or whenever cracked, hard</text>
+    <text x="1040" y="602">or chafed: a split U-joint bellows can sink the boat.</text>
+  </g>
+  <g font-size="12.5" fill="#1864ab">
+    <text x="1040" y="634" font-weight="bold">Every time the drive comes off: grease the coupler splines</text>
+    <text x="1040" y="652">and the U-joints, check the gimbal bearing, and check the</text>
+    <text x="1040" y="670">engine alignment with the maker's alignment tool.</text>
+  </g>
+  <g font-size="12" fill="#222">
+    <rect x="1040" y="820" width="430" height="60" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <line x1="1040" y1="842" x2="1470" y2="842" stroke="#222"/>
+    <text x="1050" y="836" font-weight="bold" font-size="14">EmersonEIMS workshop drawing  MAR-05</text>
+    <text x="1050" y="860">Sterndrive (inboard-outboard), section. Not to scale.</text>
+    <text x="1050" y="875">Alignment, oils, bellows and torques: maker's figures only.</text>
+  </g>
+</svg>

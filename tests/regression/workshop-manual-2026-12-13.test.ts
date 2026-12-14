@@ -161,9 +161,10 @@ describe('content rules', () => {
       expect(bad.test(txt), String(bad)).toBe(false);
     }
   });
+  // '230': Kenyan mains, 230 V 50 Hz (r39 boat AC power procedure).
   it('every number in the text is a checked value', () => {
     const txt = JSON.stringify(ALL_PROCEDURES.map((p) => ({ ...p, drawings: undefined }))) + JSON.stringify(ALL_MODELS.map((m) => m.strip ?? [])) + JSON.stringify(MARINE_MODELS.map((m) => m.strip ?? []));
-    const ALLOWED = new Set(['(2.0', '(40', '(5', '(500', '(9.6', '(90°', '(G1', '(IR1)', '(IR10).', '(J1939)', '0', '0.85', '0.85\\', '1', '1-minute', '1.5', '10', '1000', '12', '12.6', '120', '15', '1500', '1:', '2', '2.0', '2.5', '21', '24', '2:', '3', '3);', '3.5', '30', '30)', '31', '31)', '4', '4).', '4-pole', '40', '4406', '5', '50', '500', '6', '60', '61', '8', '8)', '85/86', '87', '90', 'E2...)', 'IR1', 'IR10', 'J1939', 'model3d', 'pistons-14', 'pistons-23']);
+    const ALLOWED = new Set(['(2.0', '(40', '(5', '(500', '(9.6', '(90°', '(G1', '(IR1)', '(IR10).', '(J1939)', '0', '0.85', '0.85\\', '1', '1-minute', '1.5', '10', '1000', '12', '12.6', '120', '15', '1500', '1:', '2', '2.0', '2.5', '21', '230', '24', '2:', '3', '3);', '3.5', '30', '30)', '31', '31)', '4', '4).', '4-pole', '40', '4406', '5', '50', '500', '6', '60', '61', '8', '8)', '85/86', '87', '90', 'E2...)', 'IR1', 'IR10', 'J1939', 'model3d', 'pistons-14', 'pistons-23']);
     const unknown = [...txt.matchAll(/[^\s"]*\d[^\s",]*/g)].map((m) => m[0]).filter((t) => !ALLOWED.has(t));
     expect(unknown).toEqual([]);
   });

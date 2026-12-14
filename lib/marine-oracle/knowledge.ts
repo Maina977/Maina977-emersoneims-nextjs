@@ -108,6 +108,7 @@ export const ENGINE_FAMILIES: readonly EngineFamily[] = [
     daily: ['Engine checks as for an inboard', 'Look at the bellows and the leg for leaks or cracks'],
     service: ['Drive oil, bellows (replace when perished, before they split)', 'Universal joints and gimbal bearing', 'Anodes on the leg and transom plate', 'Raw-water impeller (often in the leg)'],
     watch: 'A split bellows lets the sea into the boat and water into the drive: replace them at the maker\'s interval.',
+    drawing: 'sterndrive',
   },
 ];
 

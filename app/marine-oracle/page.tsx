@@ -9,6 +9,7 @@ import MarineTools from '@/components/marine-oracle/MarineTools';
 import MarineTroubleshooter from '@/components/marine-oracle/MarineTroubleshooter';
 import MarineFaultLookup from '@/components/marine-oracle/MarineFaultLookup';
 import { MARINE_ENTRIES } from '@/lib/marine-oracle/three/loaders';
+import { drawingById } from '@/lib/workshop-manual/drawings';
 import {
   VESSEL_TYPES, ENGINE_MAKES, MAKES_NOTE, ENGINE_FAMILIES, ELECTRICAL_TOPICS, OPERATIONS, TROUBLES, PROCEDURES, FAQ,
 } from '@/lib/marine-oracle/knowledge';
@@ -20,6 +21,35 @@ import {
  * are small client islands; the 3D drawings have their own page so this one stays light.
  * No dealer, supplier or outside source is shown (owner rules 2026-12-12 and 2026-12-13).
  */
+/** Labelled workshop drawings (lib/workshop-manual/drawings.ts) for each engine family and electrical topic. */
+const ENGINE_SHEETS: Record<string, string[]> = {
+  'outboard-4s': ['outboard-motor-cutaway', 'outboard-gearcase-exploded'],
+  'outboard-2s': ['outboard-gearcase-exploded'],
+  'inboard-diesel': ['marine-inboard-installation', 'raw-water-pump-exploded'],
+  saildrive: ['saildrive-section'],
+  sterndrive: ['sterndrive-section'],
+};
+const TOPIC_SHEETS: Record<string, string[]> = {
+  wiring: ['boat-electrical-system'],
+  inverter: ['inverter-charger-internals'],
+  generators: ['variable-speed-dc-generator'],
+  pmg: ['pmg-section'],
+};
+
+function Sheets({ ids }: { ids?: string[] }) {
+  if (!ids?.length) return null;
+  return (
+    <p className="mt-2 text-sm" data-sheets>
+      {ids.map((id, i) => {
+        const d = drawingById(id);
+        return (
+          <span key={id}>{i > 0 && ' · '}<a href={d.src} target="_blank" rel="noopener" className={A}>Labelled drawing {d.no}: {d.title}</a></span>
+        );
+      })}
+    </p>
+  );
+}
+
 export const metadata: Metadata = {
   alternates: { canonical: 'https://www.emersoneims.com/marine-oracle' },
   title: 'Boat Engines, Electrics and Faults: Marine Guide',
@@ -160,6 +190,7 @@ export default function MarineOraclePage() {
                 </div>
                 <p className="mt-3 text-sm text-amber-200">{e.watch}</p>
                 {e.drawing && <p className="mt-2 text-sm"><a href={`/marine-oracle/3d-drawings#view-${e.drawing}`} className={A}>See it in 3D</a></p>}
+                <Sheets ids={ENGINE_SHEETS[e.id]} />
               </article>
             ))}
           </div>
@@ -173,6 +204,7 @@ export default function MarineOraclePage() {
               <article key={t.id} id={`topic-${t.id}`} className="rounded-lg border border-white/10 p-4">
                 <h3 className="font-semibold text-white">{t.title}</h3>
                 <ul className="mt-2 space-y-2 text-sm text-gray-300">{t.body.map((b) => <li key={b}>{b}</li>)}</ul>
+                <Sheets ids={TOPIC_SHEETS[t.id]} />
               </article>
             ))}
           </div>

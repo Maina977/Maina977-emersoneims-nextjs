@@ -14,6 +14,7 @@ export const MARINE_ENTRIES: readonly ModelEntry[] = [
   { id: 'outboard', title: 'Outboard engine, four-stroke (cutaway)', kind: 'system', load: () => import('./models/outboard').then((m) => m.outboard) },
   { id: 'marine-diesel', title: 'Inboard marine diesel: cooling, exhaust and drive', kind: 'system', load: () => import('./models/marine-diesel').then((m) => m.marineDiesel) },
   { id: 'saildrive', title: 'Saildrive leg (cutaway)', kind: 'system', load: () => import('./models/saildrive').then((m) => m.saildrive) },
+  { id: 'sterndrive', title: 'Sterndrive (inboard-outboard) on the transom (cutaway)', kind: 'system', load: () => import('./models/sterndrive').then((m) => m.sterndrive) },
   { id: 'marine-generator', title: 'Variable-speed generator with permanent-magnet alternator', kind: 'system', load: () => import('./models/marine-generator').then((m) => m.marineGenerator) },
   { id: 'boat-electrical', title: 'Boat electrical system: batteries, charging, inverter and shore power', kind: 'system', load: () => import('./models/boat-electrical').then((m) => m.boatElectrical) },
   { id: 'bilge-seacocks', title: 'Bilge pumps, seacocks and water system', kind: 'system', load: () => import('./models/bilge-seacocks').then((m) => m.bilgeSeacocks) },

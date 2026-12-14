@@ -12,10 +12,11 @@ import { dhow } from './models/dhow';
 import { outboard } from './models/outboard';
 import { marineDiesel } from './models/marine-diesel';
 import { saildrive } from './models/saildrive';
+import { sterndrive } from './models/sterndrive';
 import { marineGenerator } from './models/marine-generator';
 import { boatElectrical } from './models/boat-electrical';
 import { bilgeSeacocks } from './models/bilge-seacocks';
 
 export const MARINE_MODELS: readonly Model3D[] = [
-  sailingYacht, catamaran, sportFisher, centreConsole, motorYacht, dhow, outboard, marineDiesel, saildrive, marineGenerator, boatElectrical, bilgeSeacocks,
+  sailingYacht, catamaran, sportFisher, centreConsole, motorYacht, dhow, outboard, marineDiesel, saildrive, sterndrive, marineGenerator, boatElectrical, bilgeSeacocks,
 ];

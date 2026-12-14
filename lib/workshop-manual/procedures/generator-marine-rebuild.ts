@@ -132,7 +132,7 @@ export const GENERATOR_MARINE_REBUILD_PROCEDURES: Procedure[] = [
         'Anodes on the engine, shaft, saildrive or outdrive: renew when about half wasted or at the maker\'s interval; check that each has a clean metal-to-metal contact.',
       ] },
     ],
-    drawings: [WD('marine-inboard-installation'), { src: '/images/plant-oracle/cooling-circuit.svg', alt: 'Cooling circuit' }],
+    drawings: [WD('raw-water-pump-exploded'), WD('marine-inboard-installation'), { src: '/images/plant-oracle/cooling-circuit.svg', alt: 'Cooling circuit' }],
     model3d: 'marine-diesel',
     mistakes: ['Leaving pieces of a broken impeller in the system.', 'Painting anodes.', 'Running a dry impeller after a refit.'],
   },
@@ -144,7 +144,7 @@ export const GENERATOR_MARINE_REBUILD_PROCEDURES: Procedure[] = [
     when: ['Milky or metallic gear oil', 'Clunking shift', 'Weak tell-tale stream (outboard)', 'Saildrive diaphragm seal due'],
     tools: ['Gear oil pump', 'Pressure and vacuum tester for the gearcase', 'Seal pullers and installers', 'Shim kit and dial indicator', 'Impeller kit'],
     safety: ['Remove the kill cord and disconnect the spark plug leads (petrol) or the start battery before working on the propeller.'],
-    drawings: [WD('outboard-motor-cutaway')],
+    drawings: [WD('outboard-gearcase-exploded'), WD('outboard-motor-cutaway')],
     stages: [
       { name: 'Diagnose first', steps: [
         'Drain from the bottom plug with the vent plug out; look at the oil: milky = water through a seal; fine metal paste on the magnet is normal wear, chips are not.',
