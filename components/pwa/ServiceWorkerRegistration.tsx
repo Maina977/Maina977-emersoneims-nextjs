@@ -7,6 +7,48 @@
 
 import { useEffect } from 'react';
 
+type VisibilityDoc = Pick<Document, 'visibilityState' | 'addEventListener' | 'removeEventListener'>;
+
+/**
+ * Decides what a page does when a service worker takes control of it.
+ *
+ * - Page was NOT controlled when it loaded (`hadController` false): the change
+ *   is only sw.js's clients.claim() on a FIRST install. The page is already the
+ *   current deploy, so it is not reloaded. Reloading was harmful: every other
+ *   open tab of the site reloaded too, and a reload re-reads the stored cookie
+ *   choice, so an Accept made in one tab started Google tags in a tab whose
+ *   visitor never chose (2026-12-14, CA-53 cross-tab check on preview e782cd87).
+ * - Page WAS controlled (a real update): reload ONCE so the visitor silently
+ *   gets the latest deploy; a background tab waits until it is visible again.
+ */
+export function createControllerChangeHandler(opts: {
+  hadController: boolean;
+  reload: () => void;
+  doc: VisibilityDoc;
+}) {
+  let refreshing = false;
+  const reloadOnce = () => {
+    if (refreshing) return;
+    refreshing = true;
+    opts.reload();
+  };
+  const onVisible = () => {
+    if (opts.doc.visibilityState !== 'visible') return;
+    opts.doc.removeEventListener('visibilitychange', onVisible);
+    reloadOnce();
+  };
+  const onControllerChange = () => {
+    if (!opts.hadController || refreshing) return;
+    if (opts.doc.visibilityState === 'hidden') {
+      opts.doc.addEventListener('visibilitychange', onVisible);
+      return;
+    }
+    reloadOnce();
+  };
+  const dispose = () => opts.doc.removeEventListener('visibilitychange', onVisible);
+  return { onControllerChange, dispose };
+}
+
 export default function ServiceWorkerRegistration() {
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
@@ -20,15 +62,12 @@ export default function ServiceWorkerRegistration() {
       return;
     }
 
-    let refreshing = false;
-    // Auto-reload ONCE when a new SW takes control, so users silently get the
-    // latest deploy without a blocking confirm() dialog. The guard prevents
-    // reload loops (skipWaiting + clients.claim can fire controllerchange).
-    const onControllerChange = () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    };
+    // Captured BEFORE register(): was this page already under a service worker?
+    const { onControllerChange, dispose } = createControllerChangeHandler({
+      hadController: !!navigator.serviceWorker.controller,
+      reload: () => window.location.reload(),
+      doc: document,
+    });
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
 
     navigator.serviceWorker
@@ -53,6 +92,7 @@ export default function ServiceWorkerRegistration() {
 
     return () => {
       navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      dispose();
     };
   }, []);
 
