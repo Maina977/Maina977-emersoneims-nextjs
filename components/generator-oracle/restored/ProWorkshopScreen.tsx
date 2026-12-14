@@ -58,6 +58,8 @@ const GeneratorSynchronizationGuide = resilient(() => import('@/components/gener
 const SynchronizationVideo = resilient(() => import('@/components/generators/SynchronizationVideo'), { name: 'Synchronisation Animation', variant: 'panel' });
 const CylinderTestRecorder = resilient(() => import('./CylinderTestRecorder'), { name: 'Engine Test Recorder', variant: 'panel' });
 const EngineEcuPanel = resilient(() => import('./EngineEcuPanel'), { name: 'Engine ECU Reader', variant: 'panel' });
+// 2026-12-14 owner directive: two-way reader (stored codes, clear codes, code recognition), shared with Plant and Marine Oracles.
+const MachineDiagnosticReader = resilient(() => import('@/components/diagnostics/MachineDiagnosticReader'), { name: 'Engine ECU Reader (two-way)', variant: 'panel' });
 const LiveControllerPanel = resilient(() => import('./LiveControllerPanel'), { name: 'Live Controller Connection', variant: 'panel' });
 const CommunityFaultCodesPanel = resilient(() => import('../panels/CommunityFaultCodesPanel'), { name: 'Community Fault Notes', variant: 'panel' });
 
@@ -137,6 +139,7 @@ export default function ProWorkshopScreen({
   const items: Record<Group, Item[]> = {
     live: [
       { id: 'liveecu', label: 'Engine ECU (J1939 CAN)', kind: 'live', render: () => <EngineEcuPanel /> },
+      { id: 'ecutwoway', label: 'Engine ECU: read + clear codes', kind: 'live', render: () => <MachineDiagnosticReader context="generator" /> },
       { id: 'livectl', label: 'DSE Controller (RS485 Modbus)', kind: 'live', render: () => <LiveControllerPanel /> },
       { id: 'tests', label: 'Compression, Injector & Pump Tests', kind: 'test', render: () => <CylinderTestRecorder /> },
     ],

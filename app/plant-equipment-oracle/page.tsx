@@ -16,6 +16,7 @@ import { MODEL_ENTRIES } from '@/lib/plant-oracle/three/loaders';
 import Machine3D from '@/components/plant-oracle/Machine3D';
 import WorkshopManual from '@/components/workshop-manual/WorkshopManual';
 import OracleAssistant from '@/components/oracle-assistant/OracleAssistant';
+import MachineDiagnosticReader from '@/components/diagnostics/MachineDiagnosticReader';
 
 /**
  * Plant & Equipment Oracle.
@@ -106,6 +107,12 @@ export default function PlantEquipmentOraclePage() {
             <a href="#oil-analysis" className="text-amber-300 underline">oil cleanliness and oil analysis</a>, <a href="#fluids" className="text-amber-300 underline">fluid grades</a> and an{' '}
             <a href="#undercarriage-wear" className="text-amber-300 underline">undercarriage wear check</a>.
           </p>
+        </div>
+
+        {/* ---------- Machine diagnostic reader (2026-12-14, owner directive): connects to the machine's J1939
+             network with a USB-CAN adapter; live sensors, active + stored codes recognised, clear codes. ---------- */}
+        <div className="mb-16" id="machine-reader">
+          <MachineDiagnosticReader context="plant" />
         </div>
 
         {/* ---------- Ask the Oracle (2026-12-13): one box for fault codes, symptoms, machine plates, parts and repair

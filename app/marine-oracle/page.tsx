@@ -8,6 +8,7 @@ import OracleAssistant from '@/components/oracle-assistant/OracleAssistant';
 import MarineTools from '@/components/marine-oracle/MarineTools';
 import MarineTroubleshooter from '@/components/marine-oracle/MarineTroubleshooter';
 import MarineFaultLookup from '@/components/marine-oracle/MarineFaultLookup';
+import MachineDiagnosticReader from '@/components/diagnostics/MachineDiagnosticReader';
 import { MARINE_ENTRIES } from '@/lib/marine-oracle/three/loaders';
 import { drawingById } from '@/lib/workshop-manual/drawings';
 import {
@@ -103,6 +104,12 @@ export default function MarineOraclePage() {
             <a href="#overhauls" className={A}> service and overhaul procedures</a>; <a href="#faq" className={A}>answers to the most-asked questions</a>; and
             <a href="/marine-oracle/3d-drawings" className={A}> 3D drawings</a> of every boat type and system that turn through 360 degrees with every part named.
           </p>
+        </div>
+
+        {/* ---------- Marine engine diagnostic reader (2026-12-14, owner directive): J1939 engine network or the
+             boat's NMEA 2000 backbone through a USB-CAN adapter; live data, alarms, codes recognised, clear codes. ---------- */}
+        <div className="mb-16" id="engine-reader">
+          <MachineDiagnosticReader context="marine" />
         </div>
 
         {/* ---------- Ask the Oracle (2026-12-13): one box for fault codes, symptoms, machine plates, parts and repair
