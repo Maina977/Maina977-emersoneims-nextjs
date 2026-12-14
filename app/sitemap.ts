@@ -487,6 +487,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/east-africa/uganda`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE_URL}/east-africa/tanzania`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE_URL}/east-africa/rwanda`, changeFrequency: 'weekly', priority: 0.8 },
+    // 2026-12-14: heavy generator overhaul, changeover and synchronising across East Africa (English + French).
+    { url: `${BASE_URL}/east-africa/heavy-generators`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${BASE_URL}/east-africa/groupes-electrogenes`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/fabrication`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE_URL}/guides/emergency-response`, changeFrequency: 'monthly', priority: 0.75 },
     /*

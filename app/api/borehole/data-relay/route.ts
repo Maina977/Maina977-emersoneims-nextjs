@@ -30,6 +30,9 @@ const ALLOWED_HOSTS = new Set([
   'modis.ornl.gov',
   'rest.isric.org', // SoilGrids (2026-10-29 audit: aborted on every run, so soil was always Unknown)
   'ggis.un-igrac.org', // IGRAC GGIS groundwater wells (WFS)
+  // WPDx water-point registry (Socrata API, CC BY 4.0). 2026-12-14: a 12 s direct call timed
+  // out on one Kitale gate run and moved the score 70 -> 78 (r39 gate); relayed for retries and the cache.
+  'data.waterpointdata.org',
 ]);
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_ENTRIES = 500;
@@ -84,7 +87,8 @@ async function fetchWithRetry(url: string): Promise<{ status: number; type: stri
  * at 12 s and retried, which usually connects. Slow-but-working sources (ORNL
  * MODIS, 30-60 s) keep the full budget.
  */
-const ATTEMPT_MS: Record<string, number> = { 'rest.isric.org': 12_000 };
+// WPDx: a hung attempt is cut at 20 s and retried, inside the 55 s budget (2026-12-14).
+const ATTEMPT_MS: Record<string, number> = { 'rest.isric.org': 12_000, 'data.waterpointdata.org': 20_000 };
 
 const hostDownUntil = new Map<string, number>();
 const HOST_DOWN_MS = 2 * 60_000;

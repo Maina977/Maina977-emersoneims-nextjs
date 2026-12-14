@@ -21,9 +21,13 @@
  *   - a source that has failed is skipped for 5 minutes, so one outage costs
  *     one wait, not one per request. Its callers get an error and report the
  *     data as unavailable, as they already do for any failed request.
+ *
+ * 2026-12-14: the WPDx water-point registry (data.waterpointdata.org) added. Called
+ * directly with a 12 s limit, it timed out on one Kitale gate run and moved the
+ * score from 70 to 78 (r39 gate); through the relay it is retried and cached.
  */
 
-const HOSTS = new Set(['archive-api.open-meteo.com', 'api.open-meteo.com', 'flood-api.open-meteo.com', 'power.larc.nasa.gov', 'modis.ornl.gov', 'rest.isric.org', 'ggis.un-igrac.org']);
+const HOSTS = new Set(['archive-api.open-meteo.com', 'api.open-meteo.com', 'flood-api.open-meteo.com', 'power.larc.nasa.gov', 'modis.ornl.gov', 'rest.isric.org', 'ggis.un-igrac.org', 'data.waterpointdata.org']);
 const RELAY = '/api/borehole/data-relay?u=';
 const RELAY_TIMEOUT_MS = 65_000; // the relay function stops at 60 s
 const DIRECT_TIMEOUT_MS = 30_000;

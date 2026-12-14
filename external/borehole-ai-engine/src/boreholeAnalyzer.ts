@@ -565,6 +565,8 @@ export class BoreholeAnalyzer {
     let nearbyWells: any = undefined;
     // OpenStreetMap water-point lookup outcome (2026-12-03): "not queried" until the lookup answers.
     const osmSink: { status: 'found' | 'none' | 'unavailable' | 'not queried'; count: number; radiusKm: number; source?: string } = { status: 'not queried', count: 0, radiusKm: 0 };
+    // WPDx water-point registry outcome (2026-12-14): an outage changed the score with nothing shown.
+    const wpdxSink: { status: 'answered' | 'unavailable' | 'not queried' } = { status: 'not queried' };
     let demHydrology: any = undefined;
     let vegetationGWProxy: any = undefined;
     let satelliteVegetation: any = undefined;
@@ -604,7 +606,7 @@ export class BoreholeAnalyzer {
         timed('gldas', fetchGLDASGroundwaterData(effectiveLat!, effectiveLon!)),
         timed('realTimeWater', fetchRealTimeWaterData(effectiveLat!, effectiveLon!)),
         timed('grace', fetchGRACETWSData(effectiveLat!, effectiveLon!)),
-        timed('nearbyWells', fetchNearbyBoreholeData(effectiveLat!, effectiveLon!, { osmSink })),
+        timed('nearbyWells', fetchNearbyBoreholeData(effectiveLat!, effectiveLon!, { osmSink, wpdxSink })),
         timed('demHydro', computeDEMHydrology(effectiveLat!, effectiveLon!)),
         timed('vegGW', analyzeVegetationGroundwater(effectiveLat!, effectiveLon!)),
         timed('satVeg', fetchSatelliteVegetationIndex(effectiveLat!, effectiveLon!)),
@@ -860,6 +862,13 @@ export class BoreholeAnalyzer {
     // a constant "losing" storage trend subtracted 5 points at every site).
     if (!graceData) {
       fallbacksUsed.push('GRACE-FO water storage: not available (the service did not answer) — left out of the success score and shown as "not available"');
+    }
+
+    // Nearby wells found, but the WPDx registry did not answer (2026-12-14, r39 gate:
+    // Kitale scored 78 instead of 70 on the run where it timed out, and the screen
+    // gave no reason). Said plainly, so the reader knows the evidence is partial.
+    if (nearbyWells && wpdxSink.status !== 'answered') {
+      fallbacksUsed.push('WPDx water-point registry: not available (the service did not answer) — its water points are left out of the nearby-wells evidence, so the score can differ when it answers');
     }
 
     if (!nearbyWells) {

@@ -499,6 +499,8 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
   localOnly?: boolean;
   /** Receives the OpenStreetMap lookup outcome (2026-12-03): unavailable (no source answered), none, or found. */
   osmSink?: { status: 'found' | 'none' | 'unavailable' | 'not queried'; count: number; radiusKm: number; source?: string };
+  /** Receives the WPDx water-point registry outcome (2026-12-14): 'answered' (even with no points) or 'unavailable'. */
+  wpdxSink?: { status: 'answered' | 'unavailable' | 'not queried' };
 }): Promise<NearbyBoreholeData | null> {
   // localOnly (2026-10-19 re-audit): read only the field-record files shipped
   // with the site (/data/...). Used when the full lookup — ~15 external sources
@@ -573,7 +575,13 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
     // Kenya records incl. government/ministry submissions); geo column is
     // `geocoded_column`; place names live in clean_adm2/clean_adm3.
     const wpdxUrl = `https://data.waterpointdata.org/resource/jfkt-jmqa.json?$where=within_circle(geocoded_column,${lat},${lon},${searchRadius * 1000})&$order=${encodeURIComponent(`distance_in_meters(geocoded_column, 'POINT(${lon} ${lat})'),row_id`)}&$limit=250&$select=row_id,lat_deg,lon_deg,water_source,water_tech,status_id,status_clean,water_source_clean,water_source_category,install_year,report_date,clean_adm2,clean_adm3,source`;
-    const resp = await fetch(wpdxUrl, { signal: AbortSignal.timeout(12000) });
+    // 2026-12-14 (r39 gate, Kitale): this call timed out at 12 s on one of the
+    // two runs and the score moved from 70 to 78 with nothing on screen to say why.
+    // It now goes through the site's data relay (reliableFetch: retries with
+    // back-off and a one-day cache, so repeat runs see the same records), and
+    // an outage is reported through wpdxSink instead of passing silently.
+    const resp = await fetch(wpdxUrl, { signal: AbortSignal.timeout(45000) }); // inside the 60 s step limit
+    if (opts?.wpdxSink) opts.wpdxSink.status = resp.ok ? 'answered' : 'unavailable';
     if (resp.ok) {
       const data = await resp.json();
       if (Array.isArray(data) && data.length > 0) {
@@ -618,7 +626,10 @@ export async function fetchNearbyBoreholeData(lat: number, lon: number, opts?: {
         if (data.length > 0) dataSources.push(`WPDx Water Point Data Exchange (${data.length} points)`);
       }
     }
-  } catch { /* OK — WPDx may be unreachable */ }
+  } catch {
+    // WPDx unreachable (or skipped in local-only mode). Reported, never silent.
+    if (opts?.wpdxSink) opts.wpdxSink.status = opts.localOnly ? 'not queried' : 'unavailable';
+  }
   })());
 
   // ────────────────────────────────────────────────────────

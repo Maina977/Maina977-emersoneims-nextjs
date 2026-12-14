@@ -29,6 +29,15 @@ export default function EastAfricaPage() {
         </div>
       </section>
 
+      {/* 2026-12-14: heavy generator services across the region (200 to 3,000 kVA), English and French. */}
+      <section className="py-10 px-4">
+        <div className="max-w-6xl mx-auto rounded-lg border border-cyan-500/40 bg-cyan-900/10 p-6">
+          <h2 className="text-2xl md:text-3xl font-bold mb-3">Mines, quarries and large industry: 200 to 3,000 kVA</h2>
+          <p className="text-gray-300 mb-4">Overhauls, automatic changeover panels and synchronising for generators of all makes, with our engineers travelling from Kenya to Tanzania, Uganda, Rwanda, Burundi, DR Congo, South Sudan, Ethiopia, Somaliland, Djibouti and Eritrea.</p>
+          <p className="flex flex-wrap gap-6"><Link href="/east-africa/heavy-generators" className="text-cyan-300 underline font-semibold">Heavy generator services</Link><Link href="/east-africa/groupes-electrogenes" hrefLang="fr" className="text-cyan-300 underline font-semibold">Version française</Link></p>
+        </div>
+      </section>
+
       {/* Regional Stats */}
       <section className="py-20 px-4 bg-slate-900/30">
         <div className="max-w-6xl mx-auto">
