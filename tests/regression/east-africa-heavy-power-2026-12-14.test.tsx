@@ -92,7 +92,12 @@ describe('rendered pages', () => {
       const m = heavyPowerMetadata(lang);
       expect(m.alternates?.canonical).toBe(`https://www.emersoneims.com${PATHS[lang]}`);
       expect(m.alternates?.languages).toEqual({ en: 'https://www.emersoneims.com/east-africa/heavy-generators', fr: 'https://www.emersoneims.com/east-africa/groupes-electrogenes', 'x-default': 'https://www.emersoneims.com/east-africa/heavy-generators' });
-      expect(String(m.title).length).toBeLessThanOrEqual(50);
+      // The full rendered title (with the brand suffix when the template adds it) fits in 60 characters.
+      const t = m.title as string | { absolute: string };
+      const shown = typeof t === 'string' ? `${t} | EmersonEIMS Kenya` : t.absolute;
+      expect(shown.length, shown).toBeLessThanOrEqual(60);
+      // Sharing keeps the site image (a page-level openGraph replaces the root one).
+      expect((m.openGraph as { images?: unknown })?.images).toBeTruthy();
       expect(String(m.description).length).toBeLessThanOrEqual(320);
     }
   });

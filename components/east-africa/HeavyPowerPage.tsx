@@ -4,6 +4,8 @@
  */
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { seoTitle } from '@/lib/seo/pageTitle';
+import { DEFAULT_OG_IMAGES } from '@/lib/seo/defaultOgImage';
 import { COPY, PATHS, SIZES_KVA, fullLoadAmps, frameFor, type Lang } from '@/lib/east-africa/heavyPower';
 
 const BASE = 'https://www.emersoneims.com';
@@ -13,13 +15,14 @@ const A = 'text-cyan-300 underline';
 export function heavyPowerMetadata(lang: Lang): Metadata {
   const c = COPY[lang];
   return {
-    title: c.metaTitle,
+    // seoTitle: the site template adds " | EmersonEIMS Kenya" only when the result stays within 60 characters.
+    title: seoTitle(c.metaTitle),
     description: c.metaDescription,
     alternates: {
       canonical: `${BASE}${PATHS[lang]}`,
       languages: { en: `${BASE}${PATHS.en}`, fr: `${BASE}${PATHS.fr}`, 'x-default': `${BASE}${PATHS.en}` },
     },
-    openGraph: { title: c.metaTitle, description: c.metaDescription, url: `${BASE}${PATHS[lang]}`, locale: lang === 'fr' ? 'fr_FR' : 'en_GB' },
+    openGraph: { title: c.metaTitle, description: c.metaDescription, url: `${BASE}${PATHS[lang]}`, locale: lang === 'fr' ? 'fr_FR' : 'en_GB', images: DEFAULT_OG_IMAGES },
   };
 }
 
