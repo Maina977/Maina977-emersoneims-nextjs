@@ -145,3 +145,13 @@ describe('r39 sterndrive 3D model', () => {
     expect(spins).toEqual(expect.arrayContaining(['coupler', 'input', 'upper', 'vshaft', 'lower', 'prop']));
   });
 });
+
+describe('Marine Oracle text: no trade names for equipment types (r39 preview, 14 Dec)', () => {
+  it('the variable-speed DC generator is described generically, never by a maker trade name', () => {
+    // The r39 preview check found "genverter" (a maker trade name) on /marine-oracle; it came from
+    // knowledge.ts (live since r29). Owner rule: no third-party names; describe the type generically.
+    for (const f of ['lib/marine-oracle/knowledge.ts', 'lib/marine-oracle/three/models/marine-generator.ts', 'app/marine-oracle/page.tsx']) {
+      expect(fs.readFileSync(path.join(process.cwd(), f), 'utf8'), f).not.toMatch(/genverter|victron|mastervolt|mercruiser|jabsco/i);
+    }
+  });
+});

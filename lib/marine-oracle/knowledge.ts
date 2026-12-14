@@ -174,7 +174,7 @@ export const ELECTRICAL_TOPICS: readonly Topic[] = [
     id: 'generators', title: 'Generators: fixed-speed AC and variable-speed DC',
     body: [
       'A conventional marine generator runs at a fixed speed to hold 50 Hz: 1,500 rpm for a four-pole machine, 3,000 rpm for a two-pole one. Its fuel use does not fall in step with the load: lightly loaded it still burns a large share of its half-load fuel, and a diesel run lightly for long periods glazes its bores and soots up (wet stacking).',
-      'A variable-speed DC generator (a "genverter") runs its engine only as fast as the load needs, makes DC to charge the battery bank, and an inverter supplies the AC. It is lighter, quieter at low load and saves fuel, but depends on the inverter and battery bank.',
+      'A variable-speed DC generator runs its engine only as fast as the load needs, makes DC to charge the battery bank, and an inverter supplies the AC. It is lighter, quieter at low load and saves fuel, but depends on the inverter and battery bank.',
       'Both are diesel engines with the same cooling, exhaust, fuel and oil needs as the main engine: impeller, heat exchanger, mixing elbow, filters and oil changes by the hour meter.',
       'Earth the generator neutral as its manual says, and never run it with the shore supply connected to the same circuits unless a proper transfer switch separates them.',
     ],
@@ -421,7 +421,7 @@ export const FAQ: readonly Qa[] = [
   { q: 'Can I mix old and new batteries, or different types?', a: 'No. In a bank, the weakest battery drags the others down and different types need different charging voltages. Replace a bank all together.' },
   { q: 'Can I fit lithium batteries to my boat?', a: 'Yes, with a battery management system, chargers and alternator regulation set for lithium, a battery-to-battery charger from the alternator, a high-interrupt fuse, and a battery monitor. The engine-start battery normally stays lead-acid.' },
   { q: 'Pure sine or modified sine inverter?', a: 'Pure sine wave. It runs everything a shore supply runs; modified sine can overheat motors and damage some chargers and electronics.' },
-  { q: 'What is a genverter (variable-speed DC generator)?', a: 'A generator whose engine speeds up and slows down with the load and charges the battery bank directly; an inverter makes the AC. It is quieter and uses less fuel at light load than a fixed-speed AC generator.' },
+  { q: 'What is a variable-speed DC generator?', a: 'A generator whose engine speeds up and slows down with the load and charges the battery bank directly; an inverter makes the AC. It is quieter and uses less fuel at light load than a fixed-speed AC generator.' },
   { q: 'What is a PMG?', a: 'A permanent-magnet generator: magnets on the rotor make the field, so it has no brushes or exciter. Its voltage rises with speed, so it always works through a rectifier and regulator or MPPT controller. Wind and water generators use them.' },
   { q: 'How much solar can I fit, and how much will it give?', a: 'Plan about 5 hours of full sun a day in Kenya and allow about a quarter for heat, mounting and shade. A 400 W array gives roughly 1.5 kWh a day: about 125 Ah on 12 V.' },
   { q: 'Why are my anodes disappearing so quickly?', a: 'Usually the shore-power earth (fit a galvanic isolator), a stray current leak from a wet DC connection, or anodes of the wrong alloy. See the anode check list.' },

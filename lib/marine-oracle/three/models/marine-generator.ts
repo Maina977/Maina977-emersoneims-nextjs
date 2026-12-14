@@ -1,5 +1,5 @@
 /**
- * Variable-speed DC marine generator (permanent-magnet alternator, "genverter" type). Our own simplified layout.
+ * Variable-speed DC marine generator (permanent-magnet alternator driving a DC bus and inverter). Our own simplified layout.
  */
 import type { Model3D, Shape } from '@/lib/plant-oracle/three/types';
 import { part } from '@/lib/plant-oracle/three/kit';
