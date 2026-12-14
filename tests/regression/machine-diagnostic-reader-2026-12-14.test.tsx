@@ -159,7 +159,7 @@ describe('the reader on the three Oracles', () => {
   });
   it('defaults to listen-only; two-way only when the user ticks it before connecting', () => {
     const s = src('components/diagnostics/MachineDiagnosticReader.tsx');
-    expect(s).toMatch(/useState\(false\);\n\s+const \[connected/);
+    expect(s).toMatch(/useState\(false\);\r?\n\s+const \[connected/);
     expect(s).toMatch(/twoWay \? twoWayCommands\(bitrate\) : listenOnlyCommands\(bitrate\)/);
   });
   it('simulator: shows the active code with its recognition, clears it only behind the confirmation checklist', async () => {
