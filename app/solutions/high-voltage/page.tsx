@@ -1083,8 +1083,8 @@ const HighVoltagePage = () => {
               </div>
 
               <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
-                High Voltage Infrastructure
-                <span className="block text-yellow-400">& Power Systems</span>
+                Transformers, RMU &amp; High Voltage
+                <span className="block text-yellow-400">Installation &amp; Maintenance in Kenya</span>
               </h1>
 
               <p className="text-xl text-gray-200 mb-8 max-w-2xl leading-relaxed">

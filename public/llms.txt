@@ -50,6 +50,11 @@ Head office: Embakasi, off Airport North Road, Nairobi, Kenya. Workshop hours Mo
 - [Generator spare parts](https://www.emersoneims.com/generators/spare-parts) — filters, batteries, controllers, alternator and engine parts
 - [Automatic transfer switches and changeovers](https://www.emersoneims.com/services/ats-changeover) — supply, installation and repair
 - [Generator synchronisation and paralleling](https://www.emersoneims.com/services/generator-synchronisation) — sync and load-sharing controllers, motorised breakers, protection, commissioning, retrofits and sync fault repair
+- [Generator load bank testing](https://www.emersoneims.com/services/load-bank-testing) — stepped load tests, full-rating proof runs, wet-stacking burn-off, commissioning tests with a written record
+- [Power factor correction](https://www.emersoneims.com/services/power-factor-correction) — measurement, automatic and detuned capacitor banks, repair of failed banks, generator interlocks
+- [Cold room installation and repair](https://www.emersoneims.com/services/cold-rooms) — chill and freezer rooms, refrigeration repair and maintenance, alarms, backup power
+- [Water treatment systems](https://www.emersoneims.com/services/water-treatment) — borehole water testing and treatment: iron, hardness, fluoride, salinity, bacteria; RO, softeners, UV
+- [PLC and VFD repair](https://www.emersoneims.com/repair-centre/industrial-electronics) — variable speed drives, soft starters, PLCs and control panels, 6-month repair warranty
 - [Engine brands serviced](https://www.emersoneims.com/brands) — one page per make
 
 ### Electrical and power

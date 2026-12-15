@@ -522,6 +522,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // ALL_SERVICES). Search Console showed impressions for "generator synchronization panel kenya"
     // with no page that sold the work.
     { url: `${BASE_URL}/services/generator-synchronisation`, changeFrequency: 'monthly', priority: 0.8 },
+    // 2026-12-15: owner-approved service pages for services we offer that had no page (Bing check: not found).
+    { url: `${BASE_URL}/services/load-bank-testing`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${BASE_URL}/services/power-factor-correction`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${BASE_URL}/services/cold-rooms`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${BASE_URL}/services/water-treatment`, changeFrequency: 'monthly', priority: 0.8 },
 
     // The three tool sub-pages that carry their own crawlable article. The
     // other four mount ssr:false components, carry no unique text and are

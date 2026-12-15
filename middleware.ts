@@ -1394,6 +1394,8 @@ export function middleware(request: NextRequest) {
         'security-systems',
         // 2026-12-06 generator synchronisation service page (static folder)
         'generator-synchronisation',
+        // 2026-12-15 owner-approved service pages (static folders)
+        'load-bank-testing','power-factor-correction','cold-rooms','water-treatment',
       ]);
       const OK_BLOG = new Set([
         // dynamic, from BLOG_ARTICLES

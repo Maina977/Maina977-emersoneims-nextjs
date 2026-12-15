@@ -523,6 +523,10 @@ MAINTENANCE CONTRACTS: Prevention is better than cure. Our Annual Maintenance Co
 
     faqs: [
       {
+        question: 'Do you supply generator controllers and spare parts?',
+        answer: 'Yes. We supply and fit generator controllers, including Deep Sea controllers, and spare parts for the engines and alternators we service: filters, injectors, starter motors, alternator and AVR parts, radiators and service kits.'
+      },
+      {
         question: 'How quickly can you respond to emergency generator repairs?',
         answer: 'We maintain 24/7 emergency response capability. In the Nairobi metro we aim to be on site in under 4 hours. Other counties are served by our mobile workshop, so the time depends on distance — call 0768 860 665 and we will tell you how soon we can reach your site.'
       },
@@ -729,6 +733,10 @@ MANUAL CHANGEOVER: Cost-effective solution for applications where brief manual i
     ],
 
     faqs: [
+      {
+        question: 'Which makes of transfer switch and changeover parts do you supply?',
+        answer: 'We supply and fit automatic transfer switches, motorised changeover switches and AMF controllers from established makes, including Socomec and ABB changeover switches and Deep Sea controllers, chosen for the current rating, the number of poles and how the site is supplied.'
+      },
       {
         question: 'What is the difference between manual and automatic changeover?',
         answer: 'Manual changeover requires someone to physically switch between mains and generator power - typically takes 1-5 minutes. Automatic changeover (ATS) does this automatically within 5-10 seconds without any human intervention.'
@@ -1149,6 +1157,10 @@ SITE SURVEY: Our solar experts will analyze your energy consumption, roof space,
     ],
 
     faqs: [
+      {
+        question: 'Which inverter makes do you supply?',
+        answer: 'We supply and install hybrid and off-grid inverters from established makes, including Deye and Victron, with lithium batteries matched to the inverter, and we repair and service most other makes.'
+      },
       {
         question: 'How much can I save with solar in Kenya?',
         answer: 'Most clients save 50-80% on their electricity bills. A typical home system pays for itself in 3-5 years, then provides nearly free electricity for 20+ more years.'
@@ -1812,6 +1824,10 @@ WE PROVIDE:
     ],
 
     faqs: [
+      {
+        question: 'Which UPS makes do you supply and support?',
+        answer: 'We supply, install and maintain UPS systems from established makes, including APC, sized to the load and the backup time you need, and we service most other makes.'
+      },
       {
         question: 'How do I size a UPS for my needs?',
         answer: 'Add up the wattage of all equipment to be protected, then add 20-30% headroom. For example, if your equipment totals 2000W, choose at least a 2500W (3kVA) UPS. We offer free sizing assessments.'

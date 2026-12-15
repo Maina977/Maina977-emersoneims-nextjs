@@ -112,6 +112,45 @@ export const HUB_SERVICE: Record<string, HubService> = {
       'Our repairs carry a 6-month warranty on the work we do.',
     whatsappMessage: 'Hello, I need a UPS repaired.',
   },
+
+  // 2026-12-15 (owner-confirmed service): PLC and VFD repair. The hub's guides cover drives; PLC repair is
+  // added on the owner's confirmation that we do it. Makes are named as equipment we work on, never as
+  // authorisation (owner 2026-12-15: makes of parts we supply may be named).
+  'industrial-electronics': {
+    title: 'PLC & VFD Repair in Nairobi & Kenya | EmersonEIMS',
+    metaDescription:
+      'PLC and VFD repair in Nairobi and across Kenya: variable speed drives, soft starters, PLC power supplies and I/O, HMI and control panels, on site or in our workshop. 6-month repair warranty. Call +254 768 860 665.',
+    serviceName: 'PLC and VFD repair',
+    serviceTypes: ['VFD repair', 'Variable speed drive repair', 'PLC repair', 'Soft starter repair', 'Industrial electronics repair', 'Control panel repair'],
+    heading: 'PLC and VFD repair: we fix it for you',
+    lead:
+      'The guides below explain how drive faults are found. If you need the machine running again, that is our repair service. Our engineers repair variable speed drives (VFDs), soft starters, PLCs and the control panels around them for factories, water and borehole pumping, HVAC plant, flower farms and processing lines, in Nairobi and across Kenya. We work on most makes, including ABB, Siemens, Schneider Electric, Danfoss, Delta and Mitsubishi drives and controllers, and will assess any make.',
+    weRepair: [
+      'Variable speed drives (VFDs), single and three phase: overcurrent, overvoltage, undervoltage, earth fault and overheating trips',
+      'Drive power stages: failed IGBT modules, rectifiers, DC bus capacitors, pre-charge circuits and gate drivers, and the cause that destroyed them',
+      'Cooling faults: blocked heatsinks, failed fans and drives derating in hot panels',
+      'Soft starters: failed thyristors, bypass contactors and starting faults',
+      'PLCs: power supply, input and output module and communication faults, battery and memory problems, and replacement of failed modules',
+      'HMI panels, control wiring and control panels: faults found, rewired, labelled and documented',
+      'Motor cables, screening and earth-leakage problems that keep tripping drives',
+    ],
+    steps: STEPS_COMMON('drive or controller'),
+    tellUs: [
+      'Make and model of the drive, soft starter or PLC (from its label)',
+      'Rating in kW and the supply voltage, and the motor it runs',
+      'The fault code or alarm on the display, exactly as shown',
+      'When it trips: at start, while accelerating, at speed, when stopping',
+      'What the machine does: pump, fan, conveyor, compressor, mixer',
+      'For a PLC: which lights are on, and whether the program is backed up',
+    ],
+    limits:
+      'Some drives and controllers cannot be repaired economically, and parts for older models are no longer made. A PLC that has lost its program can only be restored from a backup. When repair is not the right answer we say so before you pay for it, and we give you the replacement option, matched to the motor and the machine.',
+    safety:
+      'Please do not open a drive yourself. Its DC bus capacitors hold a dangerous charge for several minutes after the supply is switched off, and the motor terminals can be live even when the motor is stopped. Isolate the supply, wait for the discharge time on the drive label, and call us.',
+    warranty:
+      'Our repairs carry a 6-month warranty on the work we do.',
+    whatsappMessage: 'Hello, I need a drive or PLC repaired.',
+  },
 };
 
 export function getHubService(slug: string): HubService | undefined {

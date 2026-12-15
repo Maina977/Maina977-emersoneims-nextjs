@@ -94,7 +94,7 @@ describe('/services/generator-synchronisation', () => {
 });
 
 describe('inverter and UPS repair hubs', () => {
-  for (const slug of ['inverters', 'ups']) {
+  for (const slug of ['inverters', 'ups', 'industrial-electronics']) {
     // 2026-12-08 (r17): the owner asked for these two hubs to become full engineering references (installation,
     // sizing, schematics, cables, materials, illustrations), so the 1,100-word cap set for the r10 repair-service
     // version no longer applies. The reference adds about 2,500-3,000 words and 8-9 figures.
@@ -104,9 +104,12 @@ describe('inverter and UPS repair hubs', () => {
       expect(html.match(/<h1[\s>]/g)?.length).toBe(1);
       expect(html).toContain('id="hub-repair-service"');
       const n = words(text);
-      expect(n, `${slug} words`).toBeGreaterThanOrEqual(3000);
+      // 2026-12-15: industrial-electronics (PLC & VFD repair) carries its hub reference plus the PLC/VFD reference:
+      // 2,000+ words (2,171 measured) and 5+ figures rather than the inverter/UPS reference's 3,000 and 8.
+      const big = slug !== 'industrial-electronics';
+      expect(n, `${slug} words`).toBeGreaterThanOrEqual(big ? 3000 : 2000);
       expect(n, `${slug} words`).toBeLessThanOrEqual(5000);
-      expect((html.match(/<figure/g) ?? []).length, `${slug} figures`).toBeGreaterThanOrEqual(8);
+      expect((html.match(/<figure/g) ?? []).length, `${slug} figures`).toBeGreaterThanOrEqual(big ? 8 : 5);
       expect(text).toContain('+254 768 860 665');
       expect(text).toMatch(/6-month warranty/);
       expect(text).toContain('We confirm the repair cost and turnaround time with you before any work starts');
@@ -124,7 +127,9 @@ describe('inverter and UPS repair hubs', () => {
   it('titles are the requested ones', () => {
     expect(HUB_SERVICE.inverters.title).toBe('Inverter Repair in Nairobi & Kenya | EmersonEIMS');
     expect(HUB_SERVICE.ups.title).toBe('UPS Repair in Nairobi & Kenya | EmersonEIMS');
-    expect(Object.keys(HUB_SERVICE).sort()).toEqual(['inverters', 'ups']);
+    // 2026-12-15: industrial-electronics became the PLC and VFD repair service (owner-confirmed service).
+    expect(HUB_SERVICE['industrial-electronics'].title).toBe('PLC & VFD Repair in Nairobi & Kenya | EmersonEIMS');
+    expect(Object.keys(HUB_SERVICE).sort()).toEqual(['industrial-electronics', 'inverters', 'ups']);
   });
   it('other hubs keep their old title and get no service section', async () => {
     const { REPAIR_HUBS } = await import('@/lib/repair-centre');

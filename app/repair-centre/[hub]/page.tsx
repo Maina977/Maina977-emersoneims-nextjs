@@ -10,6 +10,7 @@ import { getHubService } from '@/lib/repair-centre/hubService';
 import PowerReference, { hasPowerReference } from '@/components/repair-centre/reference/PowerReference';
 import { AtsReference } from '@/components/repair-centre/reference/SwitchingReference';
 import HubReference, { hasHubReference } from '@/components/repair-centre/reference/HubReference';
+import PlcVfdReference from '@/components/repair-centre/PlcVfdReference';
 
 interface Props { params: Promise<{ hub: string }> }
 
@@ -282,6 +283,8 @@ export default async function RepairHubPage({ params }: Props) {
           {hub.slug === 'ats-changeover' && <AtsReference />}
           {/* The other twelve hubs (2026-12-09 batch 2): system diagram, drawings, fault-finding order, checks. */}
           {hasHubReference(hub.slug) && <HubReference hub={hub.slug} />}
+          {/* PLC and VFD repair (2026-12-15, owner): drive and PLC drawings, troubleshooting and FAQ. */}
+          {hub.slug === 'industrial-electronics' && <PlcVfdReference />}
 
           {/* A reader who wants it done rather than explained needs a route out. */}
           {coverage?.servicePath && (

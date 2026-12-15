@@ -193,6 +193,32 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* ── More engineering services (2026-12-15, owner-approved pages) ── */}
+      <section className="px-4 py-12 sm:py-14 border-b border-slate-800/60" aria-labelledby="more-services-heading">
+        <div className="max-w-7xl mx-auto">
+          <h2 id="more-services-heading" className="text-2xl sm:text-3xl font-bold mb-6">More engineering services</h2>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {[
+              ['/services/generator-synchronisation', 'Generator synchronisation & paralleling'],
+              ['/services/load-bank-testing', 'Generator load bank testing'],
+              ['/services/power-factor-correction', 'Power factor correction'],
+              ['/solutions/high-voltage', 'Transformers, RMU & high voltage'],
+              ['/repair-centre/industrial-electronics', 'PLC & VFD repair'],
+              ['/services/cold-rooms', 'Cold room installation & repair'],
+              ['/services/water-treatment', 'Water treatment systems'],
+              ['/repair-centre/inverters', 'Inverter repair'],
+              ['/repair-centre/ups', 'UPS repair'],
+            ].map(([href, name]) => (
+              <li key={href}>
+                <Link href={href} className="block p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 hover:border-cyan-500/50 text-sm font-semibold text-white hover:text-cyan-300 transition-colors">
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* ── How we engage (Problem → Solution → Outcome) ─────────── */}
       <section className="px-4 py-12 sm:py-14 bg-slate-900/30 border-b border-slate-800/60" aria-labelledby="engagement-heading">
         <div className="max-w-7xl mx-auto">
