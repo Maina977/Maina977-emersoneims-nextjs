@@ -59,6 +59,9 @@ describe('content-safety withdrawal 2026-11-25', () => {
       INTENDED_TITLES['/blog/ups-vs-generator-which-is-right'] = ABS('UPS vs Generator: Which Backup Power Is Right for You?');
       INTENDED_TITLES['/blog/solar-generator-hybrid-integration'] = ABS('Solar + Generator Hybrid Integration: Best of Both Worlds');
       INTENDED_TITLES['/blog/incinerator-systems-waste-management'] = ABS('Medical Incinerator Systems: Waste Management Solutions');
+      // 2026-12-15 (owner: services must be found in Kenya searches): the title now names Kenya, as the page does.
+      const DB = 'Distribution Boards & Panel Fabrication Kenya | EmersonEIMS';
+      INTENDED_TITLES['/services/distribution-boards'] = { title: DB, ogTitle: DB, twitterTitle: DB };
       for (const [route, before] of Object.entries(snapshot.routes as Record<string, RouteMeta>)) {
         expect(identityOf(now[route]), route).toEqual({ ...identityOf(before), ...(INTENDED_TITLES[route] ?? {}) });
       }

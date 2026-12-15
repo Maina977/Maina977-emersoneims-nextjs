@@ -816,7 +816,7 @@ SERVICES INCLUDE:
       '/images/panel-fabrication.png'
     ],
 
-    metaTitle: 'Distribution Boards & Panel Fabrication | EmersonEIMS',
+    metaTitle: 'Distribution Boards & Panel Fabrication Kenya | EmersonEIMS',
     metaDescription: 'Distribution board design, fabrication & installation in Kenya. Main DB, sub-boards, motor control centers. KEBS certified. Quality components. Call +254768860665',
     keywords: [
       'distribution board Kenya',
@@ -1461,7 +1461,7 @@ We work with all major brands including Daikin, LG, Samsung, Mitsubishi, Carrier
       '/images/commercial-hvac.png'
     ],
 
-    metaTitle: 'Air Conditioning Installation & Repair | EmersonEIMS',
+    metaTitle: 'AC Installation & Repair Nairobi & Kenya | EmersonEIMS',
     // 2026-10-16: was 164 chars (cut off in results) and omitted what the page
     // offers and people search for — gas refill, VRF, the Nairobi base. 2026-12-06 truth audit:
     // the unsourced 'From KES 3,500' was replaced by the written-quote policy; the Nairobi base (StructuredData addressLocality). 151 chars.
@@ -1896,7 +1896,7 @@ We work with leading pump brands including Grundfos, Pedrollo, DAB, Calpeda, and
       '/images/pump-installation.png'
     ],
 
-    metaTitle: 'Borehole Pump Installation & Repair | EmersonEIMS',
+    metaTitle: 'Borehole Pump Installation & Repair Kenya | EmersonEIMS',
     metaDescription: 'Borehole pump services in Kenya. Submersible pump installation, repair, solar pumps. Grundfos, Pedrollo, DAB. Professional service. Call +254768860665',
     keywords: [
       'borehole pump Kenya',

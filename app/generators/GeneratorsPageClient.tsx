@@ -1556,12 +1556,12 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
           <h1
             className="text-5xl md:text-7xl font-display text-brand-gold drop-shadow-glow mb-6"
           >
-            VOLTKA Cummins Diesel Generators
+            Generators for Sale in Kenya
           </h1>
           <p
             className="mt-4 max-w-3xl text-white/90 text-xl md:text-2xl font-light"
           >
-            10kVA to 3000kVA, sized to your actual load rather than a catalogue guess.
+            New VOLTKA diesel generators on Cummins engines, 10kVA to 3000kVA, sized to your actual load rather than a catalogue guess.
             <br />
             <span className="text-[#fbbf24]">
               2-year warranty on new sets {'\u2022'} free first service {'\u2022'} mobile workshop in all 47 counties
