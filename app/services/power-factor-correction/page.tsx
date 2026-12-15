@@ -19,7 +19,7 @@ function TriangleDrawing() {
   // Hypotenuse angles: atan(176.4/200) = 41.4 deg, atan(65.7/200) = 18.2 deg.
   return (
     <svg viewBox="0 0 560 380" className="h-auto w-full" role="img" aria-labelledby="pf-tri-t pf-tri-d">
-      <title id="pf-tri-t">Power triangle before and after correction</title>
+      <title id="pf-tri-t">{`Power triangle before and after correction`}</title>
       <desc id="pf-tri-d">
         200 kW of real power. At power factor 0.75 the site also draws about 176 kVAr of reactive power and 267 kVA
         in total. A capacitor bank supplying 111 kVAr leaves about 66 kVAr, raising the power factor to 0.95 and
@@ -46,7 +46,7 @@ function PanelDrawing() {
   const steps = [0, 1, 2, 3, 4, 5];
   return (
     <svg viewBox="0 0 620 300" className="h-auto w-full" role="img" aria-labelledby="pf-pan-t pf-pan-d">
-      <title id="pf-pan-t">Automatic power factor correction panel</title>
+      <title id="pf-pan-t">{`Automatic power factor correction panel`}</title>
       <desc id="pf-pan-d">
         A current transformer on the incoming supply feeds a power factor controller. The controller switches capacitor
         steps in and out through capacitor-duty contactors, each step protected by fuses and, where harmonics are

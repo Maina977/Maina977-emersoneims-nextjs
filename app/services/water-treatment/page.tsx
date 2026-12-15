@@ -47,7 +47,7 @@ function TrainDrawing() {
   ];
   return (
     <svg viewBox="0 0 700 230" className="h-auto w-full" role="img" aria-labelledby="wt-train-t wt-train-d">
-      <title id="wt-train-t">A typical borehole water treatment train</title>
+      <title id="wt-train-t">{`A typical borehole water treatment train`}</title>
       <desc id="wt-train-d">
         Water flows from the borehole pump through a sediment filter, iron removal, an activated carbon filter, a
         softener or reverse osmosis unit, and ultraviolet disinfection into a storage tank. Only the stages the water
@@ -74,7 +74,7 @@ function TrainDrawing() {
 function RoDrawing() {
   return (
     <svg viewBox="0 0 600 240" className="h-auto w-full" role="img" aria-labelledby="wt-ro-t wt-ro-d">
-      <title id="wt-ro-t">How reverse osmosis works</title>
+      <title id="wt-ro-t">{`How reverse osmosis works`}</title>
       <desc id="wt-ro-d">
         A high-pressure pump pushes feed water along a membrane. Water passes through the membrane as clean permeate;
         most dissolved salts, fluoride and hardness stay behind and leave as a concentrated reject stream, which must be

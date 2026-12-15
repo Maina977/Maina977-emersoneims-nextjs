@@ -16,7 +16,7 @@ import DetailedServicePage, { SITE, serviceMetadata, type DetailedService } from
 function RigDrawing() {
   return (
     <svg viewBox="0 0 560 300" className="h-auto w-full" role="img" aria-labelledby="lb-rig-t lb-rig-d">
-      <title id="lb-rig-t">Generator connected to a portable load bank</title>
+      <title id="lb-rig-t">{`Generator connected to a portable load bank`}</title>
       <desc id="lb-rig-d">
         A diesel generator feeds a load bank through temporary cables. The load bank turns the electrical power into
         heat in resistor elements, cooled by a fan; meters record voltage, frequency, current and kilowatts.
@@ -58,7 +58,7 @@ function StepTestDrawing() {
   const steps = [25, 50, 75, 100];
   return (
     <svg viewBox="0 0 640 300" className="h-auto w-full" role="img" aria-labelledby="lb-step-t lb-step-d">
-      <title id="lb-step-t">Load applied in steps during a load bank test</title>
+      <title id="lb-step-t">{`Load applied in steps during a load bank test`}</title>
       <desc id="lb-step-d">
         Illustration, not measured data. Load is raised in steps of 25, 50, 75 and 100 per cent of the set&apos;s rating,
         each held until temperatures settle. Below, the frequency dips briefly as each step is applied and then recovers.
@@ -94,7 +94,7 @@ function StepTestDrawing() {
 function WetStackDrawing() {
   return (
     <svg viewBox="0 0 600 220" className="h-auto w-full" role="img" aria-labelledby="lb-ws-t lb-ws-d">
-      <title id="lb-ws-t">Light-load running compared with proper loading</title>
+      <title id="lb-ws-t">{`Light-load running compared with proper loading`}</title>
       <desc id="lb-ws-d">
         Left: an engine run lightly loaded stays cool, so unburnt fuel and soot build up in the exhaust and leak at
         joints as black, oily residue. Right: the same engine properly loaded runs hot enough to burn the fuel cleanly.

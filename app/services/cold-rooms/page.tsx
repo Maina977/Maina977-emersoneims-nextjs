@@ -12,7 +12,7 @@ import DetailedServicePage, { SITE, serviceMetadata, type DetailedService } from
 function CycleDrawing() {
   return (
     <svg viewBox="0 0 600 320" className="h-auto w-full" role="img" aria-labelledby="cr-cyc-t cr-cyc-d">
-      <title id="cr-cyc-t">How a cold room is cooled</title>
+      <title id="cr-cyc-t">{`How a cold room is cooled`}</title>
       <desc id="cr-cyc-d">
         Inside the insulated room an evaporator coil and fan absorb heat as the refrigerant boils. The compressor
         outside raises the vapour&apos;s pressure; the condenser coil and fan reject the heat outdoors; the expansion
@@ -48,7 +48,7 @@ function CycleDrawing() {
 function RoomDrawing() {
   return (
     <svg viewBox="0 0 600 260" className="h-auto w-full" role="img" aria-labelledby="cr-room-t cr-room-d">
-      <title id="cr-room-t">Parts of a freezer room</title>
+      <title id="cr-room-t">{`Parts of a freezer room`}</title>
       <desc id="cr-room-d">
         Insulated sandwich panels on an insulated floor, a door with a heated frame and seal, a pressure-relief port,
         an evaporator with defrost heaters and a heated drain line, a controller with a temperature probe and an

@@ -15,7 +15,7 @@ const p = 'mb-4 leading-relaxed text-slate-300';
 function DrivePowerStage() {
   return (
     <svg viewBox="0 0 700 280" className="h-auto w-full" role="img" aria-labelledby="pv-ps-t pv-ps-d">
-      <title id="pv-ps-t">Power stage of a variable speed drive</title>
+      <title id="pv-ps-t">{`Power stage of a variable speed drive`}</title>
       <desc id="pv-ps-d">
         Three-phase mains enters a diode rectifier, which charges the DC bus capacitors through a pre-charge circuit.
         Six IGBTs switch the DC bus to build a variable-frequency, variable-voltage supply for the motor. A brake
@@ -68,7 +68,7 @@ function PlcScan() {
   const stages: ReadonlyArray<readonly [string, string]> = [['Read inputs', 'switches, sensors, 4-20 mA'], ['Run program', 'ladder, function blocks'], ['Write outputs', 'relays, contactors, valves'], ['Housekeeping', 'comms, diagnostics']];
   return (
     <svg viewBox="0 0 600 300" className="h-auto w-full" role="img" aria-labelledby="pv-scan-t pv-scan-d">
-      <title id="pv-scan-t">The PLC scan cycle</title>
+      <title id="pv-scan-t">{`The PLC scan cycle`}</title>
       <desc id="pv-scan-d">
         A PLC repeats the same cycle many times a second: it reads all of its inputs, runs the program on those
         values, writes the results to its outputs, then handles communication and self-diagnostics.
@@ -98,7 +98,7 @@ function PlcScan() {
 function CableEffects() {
   return (
     <svg viewBox="0 0 640 220" className="h-auto w-full" role="img" aria-labelledby="pv-cab-t pv-cab-d">
-      <title id="pv-cab-t">Motor cable effects that destroy drives and motors</title>
+      <title id="pv-cab-t">{`Motor cable effects that destroy drives and motors`}</title>
       <desc id="pv-cab-d">
         On a long motor cable the fast-switching drive output reflects at the motor terminals and the voltage peaks
         can stress the motor insulation; an output reactor or dv/dt filter limits it. Unscreened cable and poor
