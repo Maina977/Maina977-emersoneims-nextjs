@@ -363,7 +363,7 @@ Why a Cummins engine? Cummins engines are widely used in Kenya, so parts and tra
     name: 'Generator Repairs & Maintenance',
     shortName: 'Generator Repairs',
     tagline: '24/7 Emergency Repairs | All Brands Serviced',
-    description: 'Professional generator repair and maintenance services in Kenya. 24/7 emergency response, scheduled maintenance contracts, and annual servicing packages for all generator brands.',
+    description: 'Generator repair, servicing and maintenance in Nairobi and across Kenya from a generator company based in Nairobi: 24/7 emergency response, scheduled maintenance contracts and annual servicing for all generator brands.',
     longDescription: `Don't let generator problems disrupt your business. EmersonEIMS provides fast, professional generator repair services across Kenya with 24/7 emergency response.
 
 Our technicians service ALL generator brands including Cummins, Perkins, Caterpillar, FG Wilson, SDMO, John Deere, Volvo Penta, and more. From minor adjustments to complete engine overhauls, we have the expertise and genuine parts to get your generator running reliably.
@@ -381,7 +381,7 @@ MAINTENANCE CONTRACTS: Prevention is better than cure. Our Annual Maintenance Co
     ],
 
     // 2026-12-06: Nairobi head office; under 4 h in the Nairobi metro and 24/7 line are owner-confirmed.
-    metaTitle: 'Generator Repair Nairobi & Kenya | 24/7 | EmersonEIMS',
+    metaTitle: 'Generator Repair & Maintenance Nairobi, Kenya | EmersonEIMS',
     metaDescription: 'Generator repair in Nairobi and across Kenya: 24-hour line, under 4 hours in the Nairobi metro, all makes, 6-month repair warranty. Call +254768860665',
     keywords: [
       'generator repair Kenya',
@@ -593,7 +593,7 @@ MAINTENANCE CONTRACTS: Prevention is better than cure. Our Annual Maintenance Co
     name: 'Automatic Transfer Switches & Changeovers',
     shortName: 'ATS & Changeovers',
     tagline: 'Seamless Power Transfer | Zero Downtime',
-    description: 'Professional installation of automatic and manual changeover switches in Kenya. Seamless power transfer between mains and generator. All capacities from 40A to 4000A.',
+    description: 'Automatic transfer switch (ATS) and generator changeover switch installation in Nairobi and across Kenya: automatic and manual changeovers, ATS repair and replacement, for seamless transfer between mains and generator. All capacities from 40A to 4000A.',
     longDescription: `Never manually switch between mains and generator again. Our Automatic Transfer Switch (ATS) systems provide seamless, hands-free power transfer that protects your equipment and ensures uninterrupted power supply.
 
 EmersonEIMS supplies and installs changeover systems for all applications - from small residential units to large industrial complexes. We work with leading brands including ABB, Schneider Electric, Socomec, and trusted local manufacturers.
@@ -804,7 +804,7 @@ MANUAL CHANGEOVER: Cost-effective solution for applications where brief manual i
     name: 'Distribution Boards & Panels',
     shortName: 'Distribution Boards',
     tagline: 'Custom Designed | Professionally Fabricated | KEBS Certified',
-    description: 'Design, fabrication, and installation of electrical distribution boards in Kenya. Main distribution boards, sub-boards, motor control centers, and custom panels.',
+    description: 'Electrical contractors in Nairobi for distribution boards across Kenya: design, fabrication and installation of main distribution boards, sub-boards, motor control centers and custom panels.',
     longDescription: `EmersonEIMS specializes in the design, fabrication, and installation of electrical distribution boards and control panels for commercial and industrial applications across Kenya.
 
 Our in-house fabrication facility produces high-quality panels that meet international standards. From simple residential distribution boards to complex industrial motor control centers, we deliver solutions tailored to your specific requirements.
@@ -1011,7 +1011,7 @@ SERVICES INCLUDE:
     name: 'Solar Energy Solutions',
     shortName: 'Solar Energy',
     tagline: 'Cut Electricity Bills by 80% | Free Written Quotation',
-    description: 'Complete solar energy solutions in Kenya. Residential, commercial, and industrial solar installation. Hybrid systems, battery storage, and net metering. Free written quotation.',
+    description: 'Solar installation in Kenya from a solar company based in Nairobi: residential, commercial and industrial solar, hybrid and off-grid systems, battery storage and net metering. Free written quotation.',
     longDescription: `Harness Kenya's abundant sunshine to power your home or business. EmersonEIMS provides complete solar energy solutions - from small residential systems to large commercial installations.
 
 With Kenya's high electricity costs and unreliable grid, solar power makes excellent economic sense. Our solar systems can reduce your electricity bills by up to 80%, provide energy independence, and contribute to a cleaner environment.
@@ -1230,7 +1230,7 @@ SITE SURVEY: Our solar experts will analyze your energy consumption, roof space,
     name: 'Motor Rewinding & Repair',
     shortName: 'Motor Rewinding',
     tagline: 'All Motor Types | Fast Turnaround | Quality Testing',
-    description: 'Professional electric motor rewinding and repair services in Kenya. All motor sizes from 0.5HP to 500HP. Single-phase, three-phase, and DC motors. Quality testing guaranteed.',
+    description: 'Motor rewinding and electric motor repair in Nairobi and across Kenya: all motor sizes from 0.5HP to 500HP, single-phase, three-phase and DC motors, pump motors and bearing replacement. Every motor tested before return.',
     longDescription: `Don't replace your motor - rewind it! EmersonEIMS provides professional motor rewinding and repair services that restore your motor to original performance at a fraction of replacement cost.
 
 Our motor workshop handles all types of electric motors:
@@ -1452,7 +1452,7 @@ QUALITY ASSURANCE: Every rewound motor undergoes comprehensive testing including
     name: 'AC Installation & Repair',
     shortName: 'AC Services',
     tagline: 'Beat the Heat | Professional HVAC Solutions',
-    description: 'Professional air conditioning installation, repair, and maintenance in Kenya. Split AC, cassette, ducted systems, and VRF. All major brands serviced.',
+    description: 'Air conditioning installation, AC repair and maintenance in Nairobi and across Kenya: split, cassette, ducted and VRF systems for homes, offices and industry. All major brands serviced.',
     longDescription: `Stay cool with professional air conditioning services from EmersonEIMS. We install, repair, and maintain all types of AC systems for homes, offices, and commercial buildings.
 
 OUR AC SERVICES:
@@ -1677,7 +1677,7 @@ We work with all major brands including Daikin, LG, Samsung, Mitsubishi, Carrier
     name: 'UPS Systems',
     shortName: 'UPS Systems',
     tagline: 'Protect Critical Equipment | Zero Downtime',
-    description: 'UPS systems sales, installation, and maintenance in Kenya. Line-interactive, online, and modular UPS. Battery replacement. All capacities from 600VA to 500kVA.',
+    description: 'UPS suppliers in Kenya with UPS installation, repair and maintenance in Nairobi and nationwide: line-interactive, online and modular UPS, battery replacement, all capacities from 600VA to 500kVA.',
     longDescription: `Protect your critical equipment from power problems with Uninterruptible Power Supply (UPS) systems from EmersonEIMS.
 
 Power fluctuations, surges, and outages can damage sensitive equipment and cause data loss. A quality UPS provides:
@@ -1890,7 +1890,7 @@ WE PROVIDE:
     name: 'Borehole Pump Services',
     shortName: 'Borehole Pumps',
     tagline: 'Reliable Water Supply | Solar Pump Options',
-    description: 'Borehole pump installation, repair, and maintenance in Kenya. Submersible pumps, solar-powered pumps. Pump replacement and borehole rehabilitation.',
+    description: 'Borehole pump installation, repair and maintenance in Kenya: submersible pumps, solar borehole pumps, pump replacement and borehole rehabilitation, from our Nairobi workshop to all 47 counties.',
     longDescription: `Ensure reliable water supply with professional borehole pump services from EmersonEIMS. We install, repair, and maintain all types of borehole pumping systems.
 
 OUR BOREHOLE SERVICES:
@@ -2250,7 +2250,7 @@ We work with leading pump brands including Grundfos, Pedrollo, DAB, Calpeda, and
     name: 'Hospital Incinerators',
     shortName: 'Incinerators',
     tagline: 'Safe Medical Waste Disposal | NEMA Licensing Support',
-    description: 'Hospital and medical waste incinerator installation and maintenance in Kenya. Systems designed for NEMA emission limits. Safe disposal of infectious and hazardous waste.',
+    description: 'Hospital and medical waste incinerators in Kenya: incinerator fabrication, installation, repair and maintenance, with systems designed for NEMA emission limits for safe disposal of infectious and hazardous waste.',
     longDescription: `Ensure safe, compliant disposal of medical waste with professional incinerator solutions from EmersonEIMS. We design, install, and maintain incinerator systems that meet Kenya's environmental regulations.
 
 Medical waste requires specialized handling and destruction to prevent disease spread and environmental contamination. Our incinerators provide complete destruction of:
@@ -2462,7 +2462,7 @@ WE PROVIDE:
     name: 'Electric Fence Installation & Repairs',
     shortName: 'Electric Fencing',
     tagline: 'Perimeter protection designed, installed, powered and maintained by electrical engineers',
-    description: 'Electric fence installation, upgrades, repairs and maintenance in Kenya: wall-top and free-standing security fences, solar-powered fences, multi-zone alarm monitoring and farm fencing, with backup power and proper earthing.',
+    description: 'Electric fence installation in Nairobi and across Kenya, with upgrades, repairs and maintenance: wall-top and free-standing security fences, solar-powered fences, multi-zone alarm monitoring and farm fencing, with backup power and proper earthing.',
     longDescription: `An electric fence is an electrical installation first and a fence second. It only deters and detects when the energiser, the earth system, the insulation and the alarm wiring are right, and it only keeps working through a power cut when its supply is planned. EmersonEIMS installs and maintains electric fences the way we install every other electrical system: designed from a site survey, built to the relevant safety standard, tested, documented and serviced.
 
 WHAT WE DO:
@@ -2640,7 +2640,7 @@ Energisers are installed to the manufacturer's instructions and the IEC 60335-2-
     name: 'CCTV Installation & Maintenance',
     shortName: 'CCTV Installation',
     tagline: 'Surveillance that keeps recording: designed coverage, correct storage and the power to run through outages',
-    description: 'CCTV installation, upgrades, repairs and maintenance in Kenya: IP and HD analogue cameras, 4K and night-vision cameras, PTZ, solar CCTV, NVR storage, remote viewing and backup power.',
+    description: 'CCTV installation in Nairobi and across Kenya, with upgrades, repairs and maintenance: IP and HD analogue cameras, 4K and night-vision cameras, PTZ, solar CCTV, NVR storage, remote viewing and backup power.',
     longDescription: `A CCTV system is judged on the day you need the footage. It has to cover the right places at a usable resolution, record for long enough, keep recording through a power cut and be viewable by the right people. EmersonEIMS designs each system from a site survey and builds the power, network and storage behind the cameras as carefully as the cameras themselves.
 
 WHAT WE DO:

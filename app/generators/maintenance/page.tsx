@@ -631,7 +631,7 @@ export default function GeneratorMaintenancePage() {
                 Generator Maintenance
               </span>
               <span className="block bg-gradient-to-r from-white via-white to-gray-300 bg-clip-text text-transparent">
-                & Engine Overhaul
+                in Kenya & Nairobi
               </span>
             </h1>
 

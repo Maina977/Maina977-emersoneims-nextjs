@@ -1,8 +1,9 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Generator Maintenance & Overhaul Kenya',
-  description: 'Generator maintenance, engine overhaul and repair across all 47 counties. Cummins, Caterpillar, Perkins, FG Wilson and more. Call +254 768 860 665.',
+  // 2026-12-16 owner: "generator maintenance in Kenya", Nairobi.
+  title: 'Generator Maintenance in Kenya & Nairobi',
+  description: 'Generator maintenance in Kenya from a Nairobi generator company: servicing, engine overhaul and repair across all 47 counties. Call +254 768 860 665.',
   keywords: [
     'generator maintenance Kenya', 'generator repair Kenya', 'generator servicing Kenya',
     'engine overhaul Kenya', 'generator engine rebuild', 'diesel generator maintenance',
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: 'Generator Maintenance & Engine Overhaul | All 47 Counties',
-    description: 'Kenya\'s leading generator maintenance company. Expert engine overhauls, repairs & servicing for all brands across all 47 counties.',
+    description: 'Generator maintenance company in Nairobi serving all 47 counties: engine overhauls, repairs and servicing for all brands.',
     type: 'website',
     url: 'https://www.emersoneims.com/generators/maintenance',
     siteName: 'EmersonEIMS',

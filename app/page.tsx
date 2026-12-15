@@ -142,8 +142,9 @@ export const metadata: Metadata = {
    * which split the page three ways; in the three months to 3 October,
    * sales-intent generator queries earned 52 impressions in total. 55 characters.
    */
-  title: "Generators for Sale in Kenya | New & Used | EmersonEIMS",
-  description: "New VOLTKA Cummins-powered generators, 10–3000 kVA, open or silent, plus used Cummins, Perkins & CAT sets. Installed and serviced Kenya-wide.",
+  // 2026-12-16 owner: "generators in Nairobi", "generator companies in Nairobi / Kenya". 52 characters.
+  title: "Generators for Sale in Nairobi & Kenya | EmersonEIMS",
+  description: "Generator company in Nairobi: new VOLTKA Cummins-powered generators, 10–3000 kVA, used Cummins, Perkins & CAT sets, installed and serviced across Kenya.",
   openGraph: {
     title: "Generators for Sale in Kenya | New VOLTKA & Used Sets | EmersonEIMS",
     description: "New VOLTKA Cummins-powered generators from 10 to 3000 kVA, open or canopied, plus used Cummins, Perkins and Caterpillar sets. Supplied, installed and serviced in all 47 counties, with solar, UPS and 24/7 emergency repair.",

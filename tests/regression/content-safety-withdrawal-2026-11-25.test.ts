@@ -62,6 +62,10 @@ describe('content-safety withdrawal 2026-11-25', () => {
       // 2026-12-15 (owner: services must be found in Kenya searches): the title now names Kenya, as the page does.
       const DB = 'Distribution Boards & Panel Fabrication Kenya | EmersonEIMS';
       INTENDED_TITLES['/services/distribution-boards'] = { title: DB, ogTitle: DB, twitterTitle: DB };
+      // 2026-12-16 (owner: "generator maintenance in Nairobi / Kenya" searches): repair page names maintenance too.
+      const GR = 'Generator Repair & Maintenance Nairobi, Kenya | EmersonEIMS';
+      INTENDED_TITLES['/services/generator-repairs'] = { title: GR, ogTitle: GR, twitterTitle: GR };
+      INTENDED_TITLES['/generators/maintenance'] = { title: 'Generator Maintenance in Kenya & Nairobi' } as unknown as (typeof INTENDED_TITLES)[string];
       for (const [route, before] of Object.entries(snapshot.routes as Record<string, RouteMeta>)) {
         expect(identityOf(now[route]), route).toEqual({ ...identityOf(before), ...(INTENDED_TITLES[route] ?? {}) });
       }
