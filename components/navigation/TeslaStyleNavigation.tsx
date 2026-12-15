@@ -264,6 +264,18 @@ const MEGA_MENUS = {
           { href: '/calculators', label: 'Power Calculators', icon: '🧮', desc: 'Sizing · ROI · load', badge: 'TOOLS' },
         ],
       },
+      {
+        // 2026-12-16: the r42 service pages (owner 15 Dec) were only linked from /services; now in the menu.
+        title: 'Engineering Services',
+        items: [
+          { href: '/services/load-bank-testing', label: 'Load Bank Testing', icon: '📈', desc: 'Prove a generator at full load', badge: 'NEW' },
+          { href: '/services/power-factor-correction', label: 'Power Factor Correction', icon: '⚙️', desc: 'Capacitor banks · lower kVA' },
+          { href: '/services/cold-rooms', label: 'Cold Rooms', icon: '🧊', desc: 'Install · repair · maintain' },
+          { href: '/services/water-treatment', label: 'Water Treatment', icon: '🚰', desc: 'Filters · softeners · RO · UV' },
+          { href: '/repair-centre/industrial-electronics', label: 'PLC & VFD Repair', icon: '🖥️', desc: 'Drives, PLCs, controls' },
+          { href: '/solutions/high-voltage', label: 'Transformers & RMU', icon: '🏗️', desc: 'Install and maintain' },
+        ],
+      },
     ],
     cta: { href: '/booking', label: 'Book Now', phone: '+254 782 914 717' },
   },

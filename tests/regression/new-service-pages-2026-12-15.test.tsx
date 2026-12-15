@@ -193,3 +193,18 @@ describe('PLC and VFD reference on /repair-centre/industrial-electronics', () =>
     writeFileSync(path.join(dir, 'plc-vfd.html'), `<!doctype html><meta charset="utf-8"><body style="background:#020617;width:900px">${svgs.map((s) => `<div style="margin:12px 0;border:1px solid #334">${s}</div>`).join('')}</body>`);
   });
 });
+
+// 2026-12-16 owner: "CANT SEE ANY IN THE WEBSITE" - the pages were linked only from /services.
+describe('the new pages are in the menu and the footer', () => {
+  const NEW = ['/services/load-bank-testing', '/services/power-factor-correction', '/services/cold-rooms',
+    '/services/water-treatment', '/repair-centre/industrial-electronics', '/solutions/high-voltage'];
+  it('Services menu lists all six', () => {
+    const nav = read('components/navigation/TeslaStyleNavigation.tsx');
+    expect(nav).toContain("title: 'Engineering Services'");
+    for (const h of NEW) expect(nav.includes(`href: '${h}'`), h).toBe(true);
+  });
+  it('footer (server-rendered on every page) links all six', () => {
+    const footer = read('components/layout/PremiumFooter.tsx');
+    for (const h of NEW) expect(footer.includes(`href: '${h}'`), h).toBe(true);
+  });
+});

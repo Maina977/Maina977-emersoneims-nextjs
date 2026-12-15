@@ -78,7 +78,10 @@ const FOOTER_LINKS = {
   servicesElectrical: [
     { label: 'Distribution Boards & Panels', href: '/services/distribution-boards' },
     { label: 'Motor Rewinding', href: '/services/motor-rewinding' },
-    { label: 'High-Voltage Systems', href: '/solutions/high-voltage' },
+    { label: 'Transformers, RMU & High Voltage', href: '/solutions/high-voltage' },
+    // 2026-12-16: r42 service pages (owner 15 Dec), server-rendered links on every page.
+    { label: 'Power Factor Correction', href: '/services/power-factor-correction' },
+    { label: 'PLC & VFD Repair', href: '/repair-centre/industrial-electronics' },
     { label: 'Diesel Automation', href: '/solutions/diesel-automation' },
     { label: 'Industrial Controls', href: '/services/ats-changeover' },
     { label: 'Steel Fabrication', href: '/solutions/fabrication' },
@@ -91,6 +94,9 @@ const FOOTER_LINKS = {
   ],
   servicesSpecialised: [
     { label: 'Hospital Incinerators', href: '/services/hospital-incinerators' },
+    { label: 'Generator Load Bank Testing', href: '/services/load-bank-testing' },
+    { label: 'Cold Rooms', href: '/services/cold-rooms' },
+    { label: 'Water Treatment', href: '/services/water-treatment' },
     { label: 'Incinerator Construction Guide', href: '/solutions/incinerators' },
     { label: 'Building Engineering Suite', href: '/solutions/building' },
     { label: 'EIMS PRO Workspace', href: '/eims-pro' },
