@@ -226,6 +226,8 @@ const MEGA_MENUS = {
           { href: '/services/cummins-generators', label: 'Cummins-Powered Generators', icon: '⚡', desc: 'New VOLTKA · used Cummins · service', badge: '2-YR' },
           { href: '/services/generator-repairs', label: 'Generator Repairs', icon: '🔧', desc: 'Service & overhaul' },
           { href: '/services/ats-changeover', label: 'ATS / Changeover', icon: '🔁', desc: 'Auto transfer switches' },
+          // 2026-12-16: r42 pages placed in the existing columns (a sixth column wrapped below the fold on laptops).
+          { href: '/services/load-bank-testing', label: 'Load Bank Testing', icon: '📈', desc: 'Prove a generator at full load', badge: 'NEW' },
         ],
       },
       {
@@ -244,6 +246,9 @@ const MEGA_MENUS = {
           { href: '/services/ups-systems', label: 'UPS Systems', icon: '🔋', desc: 'Backup power' },
           { href: '/services/distribution-boards', label: 'Distribution Boards', icon: '🔌', desc: 'LV/MV switchgear' },
           { href: '/services/motor-rewinding', label: 'Motor Rewinding', icon: '🔄', desc: 'Motor repair' },
+          { href: '/services/power-factor-correction', label: 'Power Factor Correction', icon: '⚙️', desc: 'Capacitor banks · lower kVA' },
+          { href: '/solutions/high-voltage', label: 'Transformers & RMU', icon: '🏗️', desc: 'Install and maintain' },
+          { href: '/repair-centre/industrial-electronics', label: 'PLC & VFD Repair', icon: '🖥️', desc: 'Drives, PLCs, controls' },
         ],
       },
       {
@@ -259,21 +264,11 @@ const MEGA_MENUS = {
         title: 'HVAC · Water · Waste',
         items: [
           { href: '/services/ac-installation', label: 'AC Installation', icon: '❄️', desc: 'HVAC & refrigeration' },
+          { href: '/services/cold-rooms', label: 'Cold Rooms', icon: '🧊', desc: 'Install · repair · maintain' },
           { href: '/services/borehole-pumps', label: 'Borehole Pumps', icon: '💧', desc: 'Water systems' },
+          { href: '/services/water-treatment', label: 'Water Treatment', icon: '🚰', desc: 'Filters · softeners · RO · UV' },
           { href: '/services/hospital-incinerators', label: 'Hospital Incinerators', icon: '🔥', desc: 'Medical waste' },
           { href: '/calculators', label: 'Power Calculators', icon: '🧮', desc: 'Sizing · ROI · load', badge: 'TOOLS' },
-        ],
-      },
-      {
-        // 2026-12-16: the r42 service pages (owner 15 Dec) were only linked from /services; now in the menu.
-        title: 'Engineering Services',
-        items: [
-          { href: '/services/load-bank-testing', label: 'Load Bank Testing', icon: '📈', desc: 'Prove a generator at full load', badge: 'NEW' },
-          { href: '/services/power-factor-correction', label: 'Power Factor Correction', icon: '⚙️', desc: 'Capacitor banks · lower kVA' },
-          { href: '/services/cold-rooms', label: 'Cold Rooms', icon: '🧊', desc: 'Install · repair · maintain' },
-          { href: '/services/water-treatment', label: 'Water Treatment', icon: '🚰', desc: 'Filters · softeners · RO · UV' },
-          { href: '/repair-centre/industrial-electronics', label: 'PLC & VFD Repair', icon: '🖥️', desc: 'Drives, PLCs, controls' },
-          { href: '/solutions/high-voltage', label: 'Transformers & RMU', icon: '🏗️', desc: 'Install and maintain' },
         ],
       },
     ],

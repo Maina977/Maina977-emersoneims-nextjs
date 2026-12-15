@@ -200,7 +200,8 @@ describe('the new pages are in the menu and the footer', () => {
     '/services/water-treatment', '/repair-centre/industrial-electronics', '/solutions/high-voltage'];
   it('Services menu lists all six', () => {
     const nav = read('components/navigation/TeslaStyleNavigation.tsx');
-    expect(nav).toContain("title: 'Engineering Services'");
+    // In the existing columns, so the menu stays one row (a sixth column wrapped below the fold).
+    expect(nav).not.toContain("title: 'Engineering Services'");
     for (const h of NEW) expect(nav.includes(`href: '${h}'`), h).toBe(true);
   });
   it('footer (server-rendered on every page) links all six', () => {
