@@ -91,7 +91,8 @@ describe('repair-centre hubs render the sheets', () => {
     for (const k of ['ups', 'inverters', 'solar']) expect(HUB_SHEETS[k]?.sheets).toEqual(['bconn']);
     expect(HUB_SHEETS.generators).toBeUndefined();
     const page = readFileSync('app/repair-centre/[hub]/page.tsx', 'utf8');
-    expect(page).toContain('HUB_SHEETS[hub.slug] && <SheetSection id="wiring-drawings"');
+    expect(page).toContain('const hubSheets = HUB_SHEETS[hub.slug];');
+    expect(page).toContain('hubSheets && <SheetSection id="wiring-drawings"');
   });
 });
 

@@ -81,6 +81,7 @@ export default async function RepairHubPage({ params }: Props) {
   // Split the declared scope into what genuinely has a guide behind it and what
   // does not. See lib/repair-centre/hubCoverage.ts for why this exists.
   const coverage = getHubCoverage(hub.slug);
+  const hubSheets = HUB_SHEETS[hub.slug];
   const bySlug = new Map(REPAIR_ARTICLES.map(a => [a.slug, a]));
   const covered = hub.scope
     .map(label => ({
@@ -288,7 +289,7 @@ export default async function RepairHubPage({ params }: Props) {
           {/* PLC and VFD repair (2026-12-15, owner): drive and PLC drawings, troubleshooting and FAQ. */}
           {hub.slug === 'industrial-electronics' && <PlcVfdReference />}
           {/* Wiring drawings with animated current flow (owner 2026-12-16 example drawings). */}
-          {HUB_SHEETS[hub.slug] && <SheetSection id="wiring-drawings" title={HUB_SHEETS[hub.slug].title} intro={HUB_SHEETS[hub.slug].intro} sheets={HUB_SHEETS[hub.slug].sheets} />}
+          {hubSheets && <SheetSection id="wiring-drawings" title={hubSheets.title} intro={hubSheets.intro} sheets={hubSheets.sheets} />}
 
           {/* A reader who wants it done rather than explained needs a route out. */}
           {coverage?.servicePath && (
