@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SheetSection from '@/components/reference/SheetSection';
 
 export const metadata: Metadata = {
   title: "Solar Sizing Calculator Kenya",
@@ -48,6 +49,11 @@ export default function SolarSizingLayout({ children }: { children: React.ReactN
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {children}
+      <div className="bg-black">
+        <SheetSection id="sizing-drawings" title="Sizing drawings: PV plant, combiner box and battery bank"
+          intro="The sizing steps above, drawn: the array and inverter single-line with the DC/AC ratio, the combiner box with its string fuses, and the battery bank with its C-rate. Each drawing comes with the formula and a worked example."
+          sheets={['pvplant', 'combiner', 'battery']} />
+      </div>
     </>
   );
 }

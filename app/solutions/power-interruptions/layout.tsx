@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SheetSection from '@/components/reference/SheetSection';
 
 export const metadata: Metadata = {
   title: "Power Quality Solutions Kenya",
@@ -37,6 +38,11 @@ export default function PowerInterruptionsLayout({ children }: { children: React
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {children}
+      <div className="bg-black">
+        <SheetSection id="backup-drawings" title="Backup drawings: changeover, battery bank and surge protection"
+          intro="Riding through an outage takes three pieces: a transfer switch to bring the generator on, a UPS battery bank to carry the load in the gap, and surge protection for the moment power returns. Each drawing comes with the formula and a worked example."
+          sheets={['ats', 'battery', 'spd']} />
+      </div>
     </>
   );
 }

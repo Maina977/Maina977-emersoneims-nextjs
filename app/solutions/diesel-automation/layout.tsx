@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SheetSection from '@/components/reference/SheetSection';
 
 export const metadata: Metadata = {
   title: "AMF Panel & Generator Automation Kenya",
@@ -37,6 +38,11 @@ export default function DieselAutomationLayout({ children }: { children: React.R
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {children}
+      <div className="bg-black">
+        <SheetSection id="automation-drawings" title="Automation drawings: changeover panel and fuel day tank"
+          intro="An automatic mains failure system is two things done properly: the transfer switch that moves the load, and a fuel supply the controller can watch. Each drawing comes with the formula and a worked example."
+          sheets={['ats', 'daytank']} />
+      </div>
     </>
   );
 }

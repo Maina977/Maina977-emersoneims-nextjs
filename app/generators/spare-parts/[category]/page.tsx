@@ -35,6 +35,9 @@ import PartsDeliveryNationwide from '@/components/parts/PartsDeliveryNationwide'
 import { getCategoryGuide } from '@/lib/parts/categoryGuides';
 import { cleanParts, fitmentLabel } from '@/lib/parts/partsQuality';
 import { TITLE_LIMIT } from '@/lib/seo/pageTitle';
+import SheetSection from '@/components/reference/SheetSection';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
+import { CATEGORY_SHEETS, CATEGORY_VISUALS } from '@/lib/parts/categoryDrawings';
 
 type Part = {
   partNo: string;
@@ -432,6 +435,12 @@ export default async function SparePartsCategoryPage({
           quote. Availability is also confirmed per enquiry — we do not ask for payment on
           a part we have not verified. Bulk rates apply on qualifying order quantities.
         </p>
+
+        {CATEGORY_SHEETS[cat.id] && (
+          <SheetSection id="parts-drawings" title={CATEGORY_SHEETS[cat.id].title}
+            intro={CATEGORY_SHEETS[cat.id].intro} sheets={CATEGORY_SHEETS[cat.id].sheets} />
+        )}
+        {CATEGORY_VISUALS[cat.id] && <PageVisuals topic={CATEGORY_VISUALS[cat.id].topic} sheets={CATEGORY_VISUALS[cat.id].sheets} />}
 
         {/* Sibling categories — internal linking (directive §10) */}
         <h2 className="mt-14 text-2xl font-bold text-white">Other spare-parts categories</h2>

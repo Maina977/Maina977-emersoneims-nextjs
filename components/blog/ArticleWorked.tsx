@@ -483,6 +483,11 @@ export const BLOG_TOPIC: Record<string, VisualTopic> = {
   'generator-procurement-kenya': 'generators',
   'weather-impact-generators-kenya-counties': 'generators',
   'solar-installation-tips-kenya': 'solar',
+  'solar-energy-solutions-kenya': 'solar',
+  'generator-maintenance-tips-kenya': 'maintenance',
+  'generator-cost-saving-strategies': 'maintenance',
+  'generator-safety-tips-kenya': 'safety',
+  'generator-fire-safety-prevention': 'generators',
 };
 
 export default function ArticleWorked({ slug }: { slug: string }) {

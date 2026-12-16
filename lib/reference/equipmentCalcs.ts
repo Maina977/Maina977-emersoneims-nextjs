@@ -135,3 +135,53 @@ export function distanceForLimit(L1: number, r1: number, limit: number): number 
 export function coolingAirM3s(heatKW: number, dT: number, rho = 1.2, cp = 1.005): number {
   return heatKW / (rho * cp * dT);
 }
+
+/* ── Diesel engine: cylinder, lubrication, cooling and air ─────────────────────────────────────── */
+
+/** Swept volume in litres: pi/4 x bore^2 x stroke x cylinders (bore and stroke in mm). */
+export function displacementL(boreMm: number, strokeMm: number, cylinders: number): number {
+  return (Math.PI / 4) * boreMm * boreMm * strokeMm * cylinders / 1e6;
+}
+/** Mean piston speed, m/s: 2 x stroke x rpm / 60. */
+export function meanPistonSpeed(strokeMm: number, rpm: number): number {
+  return (2 * strokeMm / 1000) * rpm / 60;
+}
+/** Compression ratio (swept + clearance) / clearance, one cylinder, same units. */
+export function compressionRatio(sweptL: number, clearanceL: number): number {
+  return (sweptL + clearanceL) / clearanceL;
+}
+/** Brake mean effective pressure of a four-stroke engine, bar: P(kW) x 1200 / (V(L) x rpm). */
+export function bmepBar(kW: number, dispL: number, rpm: number): number {
+  return kW * 1200 / (dispL * rpm);
+}
+/** Belt deflection at mid-span under the test force: 1/64 of the span (1/64 inch per inch of span). */
+export function beltDeflectionMm(spanMm: number): number {
+  return spanMm / 64;
+}
+/** Turbocharger compressor pressure ratio: (boost gauge + local atmosphere) / local atmosphere. */
+export function pressureRatio(boostGaugeKPa: number, atmKPa: number): number {
+  return (boostGaugeKPa + atmKPa) / atmKPa;
+}
+/** Boiling point of plain water at an absolute pressure (kPa), Antoine equation; two coefficient sets
+ *  (1-100 degC and 99-374 degC), pressure in mmHg. */
+export function waterBoilC(absKPa: number): number {
+  const mmHg = absKPa * 760 / 101.325;
+  const [A, B, C] = mmHg <= 760 ? [8.07131, 1730.63, 233.426] : [8.14019, 1810.94, 244.485];
+  return B / (A - Math.log10(mmHg)) - C;
+}
+export const PSI_PER_BAR = 14.5038;
+/** SAE J300 engine-oil viscosity grades. Winter (W) grades: maximum cranking viscosity (mPa.s) at a temperature,
+ *  pumping limit 60,000 mPa.s at 5 degC lower. Hot grades: kinematic viscosity at 100 degC, mm2/s, min to under max. */
+export const SAE_J300_WINTER = [
+  { grade: '0W', cranking: 6200, crankC: -35, pumpC: -40 },
+  { grade: '5W', cranking: 6600, crankC: -30, pumpC: -35 },
+  { grade: '10W', cranking: 7000, crankC: -25, pumpC: -30 },
+  { grade: '15W', cranking: 7000, crankC: -20, pumpC: -25 },
+  { grade: '20W', cranking: 9500, crankC: -15, pumpC: -20 },
+  { grade: '25W', cranking: 13000, crankC: -10, pumpC: -15 },
+] as const;
+export const SAE_J300_HOT = [
+  { grade: '30', min: 9.3, max: 12.5 },
+  { grade: '40', min: 12.5, max: 16.3 },
+  { grade: '50', min: 16.3, max: 21.9 },
+] as const;
