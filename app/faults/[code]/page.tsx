@@ -12,6 +12,8 @@ import {
   faultMetaDescription,
 } from '@/lib/faults/faultPageSchema';
 import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
+import SheetSection from '@/components/reference/SheetSection';
+import { FAULT_SHEETS } from '@/lib/data/faultSheets';
 
 /**
  * Individual Fault Code Page
@@ -401,6 +403,11 @@ export default async function FaultCodePage({ params }: Props) {
           <div className="max-w-7xl mx-auto">
             <PageVisuals panel topic={/^(SPN|CUMMINS|PERKINS)-/i.test(fault.code) ? 'plantcodes' : 'diagnosis'} />
           </div>
+          {FAULT_SHEETS[fault.code] && (
+            <div className="max-w-7xl mx-auto">
+              <SheetSection id="system-drawings" title="The system behind this code" intro={FAULT_SHEETS[fault.code].intro} sheets={FAULT_SHEETS[fault.code].sheets} />
+            </div>
+          )}
         </div>
       </section>
 

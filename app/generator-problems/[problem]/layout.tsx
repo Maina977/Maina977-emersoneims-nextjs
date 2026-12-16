@@ -1,5 +1,7 @@
 import { Metadata } from 'next';
 import { getProblemSeo } from '@/lib/seo/generatorProblems';
+import SheetSection from '@/components/reference/SheetSection';
+import { PROBLEM_SHEETS } from '@/lib/data/faultSheets';
 
 /*
  * The metadata itself lives in lib/seo/generatorProblems.ts — the page needs
@@ -55,10 +57,24 @@ export async function generateMetadata(
   };
 }
 
-export default function ProblemLayout({
+// The problem pages are a client wizard; the system drawing for each problem is server-rendered here (2026-12-16).
+export default async function ProblemLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ problem: string }>;
 }) {
-  return <>{children}</>;
+  const { problem } = await params;
+  const s = PROBLEM_SHEETS[problem];
+  return (
+    <>
+      {children}
+      {s && (
+        <div className="bg-black">
+          <SheetSection id="system-drawings" title="The system behind this problem" intro={s.intro} sheets={s.sheets} />
+        </div>
+      )}
+    </>
+  );
 }
