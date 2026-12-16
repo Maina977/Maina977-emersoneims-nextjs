@@ -13,6 +13,7 @@ import {
   SpecTable,
   Callout,
 } from '@/components/content/EngineeringDeepDive';
+import { DesignStudioWorked, DashboardWorked } from '@/components/solar/SolarWorkedExamples';
 
 type Variant = 'fault-codes' | 'design-studio' | 'solar-dashboard';
 
@@ -97,6 +98,7 @@ export default function SolarGeniusContent({ variant }: { variant: Variant }) {
             ['BOS (cable/protection)', 'Current, volt-drop, safety', 'Losses, compliance'],
           ]}
         />
+        <DesignStudioWorked />
         <Callout title="Design your system with us" accent="emerald">Use the Design Studio above to explore options, then send us the result for an engineered, costed design. Call <strong>+254&nbsp;768&nbsp;860&nbsp;665</strong>.</Callout>
       </DeepDiveSection>
     );
@@ -134,6 +136,7 @@ export default function SolarGeniusContent({ variant }: { variant: Variant }) {
           ['Battery SoC / temp / cycles', 'Storage health', 'Cool siting, watch degradation'],
         ]}
       />
+      <DashboardWorked />
       <Callout title="Want monitoring that actually alerts you?" accent="emerald">We set up monitoring and an O&amp;M plan so your system keeps earning. Use the dashboard above or call <strong>+254&nbsp;768&nbsp;860&nbsp;665</strong>.</Callout>
     </DeepDiveSection>
   );
