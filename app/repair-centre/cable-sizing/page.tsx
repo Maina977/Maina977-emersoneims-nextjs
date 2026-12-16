@@ -9,6 +9,7 @@ import {
   K_COPPER, CABLE_TYPES, RHO1_CU, type Method,
 } from '@/lib/engineering/cables';
 import { AMBIENT_AIR_PVC, GROUPING_AIR } from '@/lib/solar/cableCorrections';
+import CableSheet from '@/components/reference/CableSheet';
 
 export const metadata: Metadata = {
   title: seoTitle(CABLE_SIZING_TITLE),
@@ -160,6 +161,8 @@ export default function CableSizingPage() {
               </article>
             ))}
           </div>
+
+          <CableSheet />
 
           <div className="mt-14 rounded-xl border border-slate-800 p-5 text-slate-300">
             <p>Related: <Link href="/repair-centre/measurements" className="text-cyan-300 hover:underline">measuring correctly with test instruments</Link> (insulation resistance and voltage checks after installation).</p>

@@ -76,3 +76,4 @@ export const CABLE_EXAMPLES: CableExample[] = [
     result: `Minimum ${f1(fault)} mm²: choose 25 mm², or a faster or current-limiting device.`,
   },
 ];
+export const CABLE_WORKED = { inv, gen, fault, CA40 };

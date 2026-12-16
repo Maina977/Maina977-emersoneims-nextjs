@@ -135,3 +135,20 @@ describe('/solutions pages and blog articles', () => {
     }
   });
 });
+
+describe('cable sizing sheet (/repair-centre/cable-sizing)', () => {
+  it('prints the page worked examples: 144.3 A <= 160 A <= 180.1 A (95 mm2, 207 A x 0.87); drops 2.13 % and 0.75 %', async () => {
+    const { default: CableSheet } = await import('@/components/reference/CableSheet');
+    const { CABLE_WORKED } = await import('@/lib/engineering/cableExamples');
+    expect(CABLE_WORKED.gen.pick.mm2).toBe(95);
+    expect(CABLE_WORKED.gen.pick.iz).toBeCloseTo(207 * 0.87, 6);
+    expect(CABLE_WORKED.gen.ib).toBeCloseTo(100000 / (Math.sqrt(3) * 400), 6);
+    expect(CABLE_WORKED.inv.vd.pct).toBeCloseTo(100 * 2 * (0.0225 * 20 / 4) * (5000 / 230) / 230, 6);
+    const h = html(CableSheet);
+    const t = text(h);
+    for (const s of ['144.3 A', '160.0 A', '180.1 A', '207.0 A', '2.13 %', '0.75 %', '87 %', 'Method A1', 'Method E']) expect(t, s).toContain(s);
+    expect(h.match(/<svg/g)?.length).toBe(2);
+    expect(h.match(/<figcaption/g)?.length).toBe(2);
+    expect(readFileSync('app/repair-centre/cable-sizing/page.tsx', 'utf8')).toContain('<CableSheet />');
+  });
+});
