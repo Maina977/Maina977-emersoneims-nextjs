@@ -148,3 +148,8 @@ export function Grid({ children }: { children: ReactNode }) {
 export function f(n: number, d = 1): string {
   return n.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
+
+/** Moving dashes drawn over a pipe or wire to show what flows and which way (needs Drawing anim). */
+export function Flow({ d, c = '#fde047', w = 1.8, reverse = false }: { d: string; c?: string; w?: number; reverse?: boolean }) {
+  return <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinejoin="round" className={reverse ? 'eqa-flow-r' : 'eqa-flow'} />;
+}

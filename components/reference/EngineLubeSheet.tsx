@@ -7,6 +7,7 @@ import { SAE_J300_WINTER, SAE_J300_HOT, PSI_PER_BAR } from '@/lib/reference/equi
 import {
   Sheet, Drawing, Callout, Tx, Card, Formula, Rows, Ticks, Grid, f,
   INK, STEEL, STEEL3, MUTED,
+  Flow,
 } from './SheetParts';
 
 export const OIL_GAUGE_BAR = 3.5;
@@ -27,8 +28,8 @@ function Circuit() {
   const pipe = { stroke: OIL, strokeWidth: 5, fill: 'none', strokeLinejoin: 'round' as const };
   const ret = { stroke: OIL, strokeWidth: 2.4, fill: 'none', strokeDasharray: '7 5' };
   return (
-    <Drawing id={id} w={1000} h={560} title="Diesel engine lubrication circuit"
-      caption="The pump draws oil from the sump through the strainer and pushes it through the oil cooler and the full-flow filter into the main gallery. The relief valve sends excess back to the sump so the pressure cannot rise too high when the oil is cold; the filter bypass valve opens if the filter blocks, so the engine still gets (unfiltered) oil. From the gallery, oil feeds the main bearings and through drillings in the crankshaft the big-end bearings, the camshaft and rocker shaft, the piston cooling jets and the turbocharger bearing; it all drains back to the sump (dashed). The pressure sender reads the gallery pressure that the gauge and the controller show.">
+    <Drawing id={id} w={1000} h={560} anim title="Diesel engine lubrication circuit"
+      caption="The pump draws oil from the sump through the strainer and pushes it through the oil cooler and the full-flow filter into the main gallery. The relief valve sends excess back to the sump so the pressure cannot rise too high when the oil is cold; the filter bypass valve opens if the filter blocks, so the engine still gets (unfiltered) oil. From the gallery, oil feeds the main bearings and through drillings in the crankshaft the big-end bearings, the camshaft and rocker shaft, the piston cooling jets and the turbocharger bearing; it all drains back to the sump (dashed). The pressure sender reads the gallery pressure that the gauge and the controller show. The moving marks show the oil flowing: white under pressure, yellow draining back.">
       {/* sump */}
       <path d="M40,450 L60,520 L940,520 L960,450" fill="#fff" stroke={INK} strokeWidth={2} />
       <path d="M48,478 L952,478 L940,518 L60,518 Z" fill={OIL} opacity={0.3} />
@@ -80,6 +81,9 @@ function Circuit() {
       <circle cx={930} cy={64} r={18} fill={STEEL} stroke={INK} strokeWidth={2} />
       <path d="M948,70 L970,70 L970,476" {...ret} />
       <path d="M830,102 L830,150 L790,150 L790,476" {...ret} />
+      {/* moving oil: pressure side solid, drains dashed */}
+      <Flow c="#fff" d="M120,490 L120,372 M160,344 L240,344 M350,344 L410,344 M490,344 L520,344 L520,220 L930,220 L930,82 M640,220 L640,90 L720,90 M700,220 L700,140 M620,220 L620,300 M740,220 L740,300 M860,220 L860,300" />
+      <Flow c="#fde68a" w={1.4} d="M200,430 L200,476 M664,394 L664,476 M784,394 L784,476 M904,394 L904,476 M620,336 L620,476 M740,336 L740,476 M860,336 L860,476 M948,70 L970,70 L970,476 M830,102 L830,150 L790,150 L790,476" />
       {/* labels */}
       <Callout id={id} x={110} y={488} tx={40} ty={405} t="Strainer" />
       <Callout id={id} x={200} y={415} tx={140} ty={250} t={'Relief\nvalve'} a="end" />

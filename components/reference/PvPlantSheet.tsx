@@ -3,7 +3,7 @@
  * LV board and meter; DC/AC ratio and inverter AC current worked examples from lib/reference/equipmentCalcs.ts.
  */
 import { threePhaseAmps } from '@/lib/reference/equipmentCalcs';
-import { Sheet, Drawing, Tx, Card, Formula, Rows, Ticks, Grid, f, INK, STEEL, MUTED, COPPER } from './SheetParts';
+import { Sheet, Drawing, Tx, Card, Formula, Rows, Ticks, Grid, f, INK, STEEL, MUTED, COPPER, Flow } from './SheetParts';
 
 export const PV_PLANT_EXAMPLE = { inverters: 2, invKW: 50, ratio: 1.25, moduleW: 550, V: 400, pf: 1 } as const;
 const DCC = '#d97706', ACC = '#2563eb';
@@ -11,8 +11,8 @@ const DCC = '#d97706', ACC = '#2563eb';
 function Sld() {
   const id = 'eq-pv-sld';
   return (
-    <Drawing id={id} w={1000} h={330} title="Single-line diagram of a 100 kW rooftop PV plant"
-      caption="Two groups of strings feed two 50 kW inverters through DC combiner boxes (amber = DC). The inverter AC outputs (blue) meet in an AC combiner panel with one breaker per inverter, then connect to the site's LV main board, where the bidirectional meter records import and export. Larger plants add a step-up transformer to medium voltage after the AC combiner.">
+    <Drawing id={id} w={1000} h={330} anim title="Single-line diagram of a 100 kW rooftop PV plant"
+      caption="Two groups of strings feed two 50 kW inverters through DC combiner boxes (amber = DC). The inverter AC outputs (blue) meet in an AC combiner panel with one breaker per inverter, then connect to the site's LV main board, where the bidirectional meter records import and export. Larger plants add a step-up transformer to medium voltage after the AC combiner. The moving marks show power flowing from the arrays (white, DC) through the inverters (yellow, AC), and out to the grid at times when the plant makes more than the site uses.">
       {[50, 200].map((y, i) => (
         <g key={y}>
           <rect x={20} y={y} width={110} height={60} rx={3} fill="#1e3a8a" stroke={INK} />
@@ -47,6 +47,9 @@ function Sld() {
       <line x1={894} y1={155} x2={980} y2={155} stroke={INK} strokeWidth={3} markerEnd={`url(#${id}-ar)`} />
       <Tx x={862} y={200} t="utility transformer" fs={10} c={MUTED} />
       <Tx x={940} y={145} t="grid" fs={12} b />
+      {/* moving current: DC from the arrays, AC to the board and, when the site uses less than the plant makes, out to the grid */}
+      <Flow c="#fff" d="M130,80 L170,80 M240,80 L290,80 M130,230 L170,230 M240,230 L290,230" />
+      <Flow c="#fde047" d="M390,80 L440,80 L440,140 L484,140 M390,230 L440,230 L440,170 L484,170 M580,155 L640,155 M760,155 L830,155 M894,155 L970,155" />
       <Tx x={520} y={240} t="400 V three-phase, 50 Hz" fs={12} c={ACC} b />
       <Tx x={205} y={300} t="DC side: up to the inverter's maximum input voltage" fs={11} c={DCC} b />
     </Drawing>

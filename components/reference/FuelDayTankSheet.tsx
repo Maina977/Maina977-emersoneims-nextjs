@@ -8,6 +8,7 @@ import { bundLitres, nextRating, DAY_TANK_SIZES_L } from '@/lib/reference/equipm
 import {
   Sheet, Drawing, Callout, Tx, Card, Formula, Rows, Ticks, Grid, f,
   INK, STEEL, STEEL3, MUTED,
+  Flow,
 } from './SheetParts';
 
 export const DAY_TANK_EXAMPLE = { kVA: 500, pf: 0.8, load: 0.75, hours: 8 } as const;
@@ -20,8 +21,8 @@ function Valve({ x, y, c = INK }: { x: number; y: number; c?: string }) {
 function Drawing1() {
   const id = 'eq-fuel';
   return (
-    <Drawing id={id} w={1000} h={540} title="Generator fuel day tank: bulk tank, transfer pump, day tank and set"
-      caption="A transfer pump lifts fuel from the bulk tank to the elevated day tank under float-switch control; the day tank feeds the engine by gravity through a fire valve, so the set keeps running if the pump or its supply fails. The vent lets air in and out as the level changes; the overflow returns any excess to the bulk tank; the drain at the lowest point removes water and sludge. Both tanks stand in bunds that hold a spill.">
+    <Drawing id={id} w={1000} h={540} anim title="Generator fuel day tank: bulk tank, transfer pump, day tank and set"
+      caption="A transfer pump lifts fuel from the bulk tank to the elevated day tank under float-switch control; the day tank feeds the engine by gravity through a fire valve, so the set keeps running if the pump or its supply fails. The vent lets air in and out as the level changes; the overflow returns any excess to the bulk tank; the drain at the lowest point removes water and sludge. Both tanks stand in bunds that hold a spill. The moving marks show the fuel filling the day tank, feeding the engine and returning from it.">
       <line x1={10} y1={470} x2={990} y2={470} stroke={INK} strokeWidth={2} />
       {/* bulk tank in bund */}
       <polyline points="30,360 30,470 310,470 310,360" fill="none" stroke={STEEL3} strokeWidth={6} />
@@ -60,6 +61,9 @@ function Drawing1() {
       <Valve x={660} y={214} c="#dc2626" />
       <path d="M700,214 L800,214 L800,330" stroke={FUEL} strokeWidth={4} fill="none" />
       <path d="M860,330 L860,180 L612,180" stroke={FUEL} strokeWidth={2.4} fill="none" strokeDasharray="5 4" />
+      {/* moving fuel: filling, supply to the engine, return from the engine (the overflow only runs if the float switch fails) */}
+      <Flow c="#fff" d="M260,400 L340,400 L340,430 M392,431 L392,120 L400,120 M612,214 L800,214 L800,330" />
+      <Flow c="#fff" w={1.2} d="M860,330 L860,180 L612,180" />
       {/* generating set */}
       <rect x={740} y={330} width={240} height={140} rx={6} fill="#166534" stroke={INK} strokeWidth={1.8} />
       {[0, 1, 2, 3, 4, 5, 6].map((k) => <line key={k} x1={760} y1={350 + k * 14} x2={860} y2={350 + k * 14} stroke="#4ade80" strokeWidth={2} />)}

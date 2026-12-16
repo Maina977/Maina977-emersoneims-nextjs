@@ -9,6 +9,7 @@ import { stdPressureKPa } from '@/lib/blog/workedExamples';
 import {
   Sheet, Drawing, Callout, Tx, Panel, Card, Formula, Rows, Ticks, Grid, f,
   INK, STEEL, STEEL2, STEEL3, MUTED,
+  Flow,
 } from './SheetParts';
 
 export const COOLING_EXAMPLE = { spanMm: 400, boostKPa: 150, capKPa: 100, nairobiM: 1795 } as const;
@@ -43,8 +44,8 @@ function Layout() {
   const id = 'eq-cool';
   const fan: C = [262, 330, 20], wp: C = [400, 372, 16], crank: C = [480, 470, 30], alt: C = [340, 486, 14];
   return (
-    <Drawing id={id} w={1000} h={560} title="Diesel generator engine: cooling circuit, belt drive and turbocharged air path"
-      caption="Coolant (blue cold, red hot) leaves the water pump through the block and head, then the thermostat: shut when cold, so coolant returns through the bypass and the engine warms quickly; open when hot, so it goes through the top hose to the radiator and back through the bottom hose. The expansion tank and pressure cap keep the system full and pressurised. On a generating set the fan usually pushes air out through the radiator. The belt from the crank pulley drives the fan, water pump and alternator. Air goes through the filter to the turbocharger compressor, through the charge-air cooler to the intake manifold; exhaust drives the turbine and leaves through the silencer.">
+    <Drawing id={id} w={1000} h={560} anim title="Diesel generator engine: cooling circuit, belt drive and turbocharged air path"
+      caption="Coolant (blue cold, red hot) leaves the water pump through the block and head, then the thermostat: shut when cold, so coolant returns through the bypass and the engine warms quickly; open when hot, so it goes through the top hose to the radiator and back through the bottom hose. The expansion tank and pressure cap keep the system full and pressurised. On a generating set the fan usually pushes air out through the radiator. The belt from the crank pulley drives the fan, water pump and alternator. Air goes through the filter to the turbocharger compressor, through the charge-air cooler to the intake manifold; exhaust drives the turbine and leaves through the silencer. The moving marks show which way coolant, air and exhaust flow.">
       {/* expansion tank */}
       <rect x={20} y={104} width={80} height={40} rx={6} fill="#dbeafe" stroke={INK} strokeWidth={1.6} />
       <circle cx={60} cy={98} r={8} fill="#facc15" stroke={INK} />
@@ -89,6 +90,10 @@ function Layout() {
       <path d="M820,106 L820,64 L850,64" stroke={EXH} strokeWidth={5} fill="none" />
       <rect x={850} y={46} width={110} height={36} rx={18} fill="#e5e7eb" stroke={INK} strokeWidth={1.6} />
       <line x1={960} y1={64} x2={994} y2={64} stroke={EXH} strokeWidth={3} markerEnd={`url(#${id}-ar)`} />
+      {/* moving coolant, air and exhaust */}
+      <Flow c="#fff" d="M398,210 L170,210 M170,430 L300,430 L300,372 L384,372 M416,372 L440,372" />
+      <Flow c="#fff" d="M700,82 L720,82 L720,130 L736,130 M760,106 L760,40 L150,40 L150,90 M170,180 L456,180 L456,161 L470,161 M112,280 L76,280 M112,340 L76,340 M112,400 L76,400" />
+      <Flow c="#fde047" d="M720,161 L800,161 L806,150 M820,106 L820,64 L850,64 M960,64 L990,64" />
       {/* labels */}
       <Callout id={id} x={60} y={92} tx={20} ty={40} t={'Expansion tank\nand pressure cap'} />
       <Callout id={id} x={145} y={140} tx={250} ty={112} t={'Charge-air\ncooler'} />

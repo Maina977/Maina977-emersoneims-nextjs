@@ -14,6 +14,10 @@ import VfdSheet from '@/components/reference/VfdSheet';
 import TransformerSheet from '@/components/reference/TransformerSheet';
 import PlcStarterSheet from '@/components/reference/PlcStarterSheet';
 import AtsPanelSheet from '@/components/reference/AtsPanelSheet';
+import EngineLubeSheet from '@/components/reference/EngineLubeSheet';
+import EngineCoolingSheet from '@/components/reference/EngineCoolingSheet';
+import FuelDayTankSheet from '@/components/reference/FuelDayTankSheet';
+import PvPlantSheet from '@/components/reference/PvPlantSheet';
 import ElectricalBasicsSheet from '@/components/reference/ElectricalBasicsSheet';
 import { HUB_SHEETS } from '@/lib/repair-centre/hubSheets';
 
@@ -176,5 +180,19 @@ describe('ATS sheet: animated changeover sequence', () => {
     expect(t).toMatch(/can never be closed together/);
     expect(h).toContain('eqa-p1');
     expect(h).toContain('eqa-p2');
+  });
+});
+
+describe('flow animation on the oil, cooling, fuel and PV drawings', () => {
+  it.each([
+    ['oil', EngineLubeSheet, 'oil flowing'],
+    ['cooling', EngineCoolingSheet, 'coolant, air and exhaust flow'],
+    ['fuel', FuelDayTankSheet, 'fuel filling the day tank'],
+    ['pv', PvPlantSheet, 'power flowing from the arrays'],
+  ] as const)('%s: animated flow marks, reduced-motion rule, caption says so', (_n, S, words) => {
+    const h = html(S as () => JSX.Element);
+    expect(h).toContain('class="eqa-flow"');
+    expect(h).toContain('prefers-reduced-motion');
+    expect(text(h)).toContain(words);
   });
 });
