@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getArticleBySlug, getRelatedArticles, BLOG_ARTICLES } from '@/lib/data/blog-articles';
 import { articleServiceLinks } from '@/lib/content/serviceLinks';
+import ArticleWorked from '@/components/blog/ArticleWorked';
 import { buildBlogArticleSchema, buildBlogFaqSchema, buildBlogBreadcrumbSchema } from '@/lib/blog/articleSchema';
 
 interface Props {
@@ -283,6 +284,9 @@ export default async function BlogArticlePage({ params }: Props) {
           {renderContent(article.content)}
         </div>
       </article>
+
+      {/* Worked example and drawing for the engineering articles (2026-12-16 thin-page upgrade) */}
+      <ArticleWorked slug={article.slug} />
 
       {/* FAQ Section */}
       {article.faqs && article.faqs.length > 0 && (
