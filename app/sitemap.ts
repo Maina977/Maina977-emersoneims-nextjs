@@ -532,6 +532,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // other four mount ssr:false components, carry no unique text and are
     // deliberately noindex — they are NOT listed here.
     { url: `${BASE_URL}/solar-genius-pro/fault-codes`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${BASE_URL}/solar-genius-pro/fault-codes/must-inverter`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/solar-genius-pro/design-studio`, changeFrequency: 'weekly', priority: 0.75 },
     { url: `${BASE_URL}/solar-genius-pro/solar-dashboard`, changeFrequency: 'weekly', priority: 0.75 },
 

@@ -7,6 +7,7 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   DeepDiveSection,
   DeepDiveBlock,
@@ -275,6 +276,7 @@ export default function FaultCodeReference() {
           <li><a href="#fc-brands" className="hover:underline">Fault code tables by make</a></li>
           <li><a href="#fc-symptoms" className="hover:underline">Symptom guide</a></li>
           <li><a href="#fc-faq" className="hover:underline">Questions</a></li>
+          <li><Link href="/solar-genius-pro/fault-codes/must-inverter" className="hover:underline">MUST inverters: every code, fixes and simulator</Link></li>
         </ol>
       </nav>
 
@@ -428,6 +430,15 @@ export default function FaultCodeReference() {
             family and confirm in your own manual.
           </p>
         </DeepDiveBlock>
+        <div id="fc-must" className="scroll-mt-24 rounded-2xl border border-amber-500/30 bg-amber-500/[0.06] p-5 md:p-6">
+          <h3 className="text-xl md:text-2xl font-semibold text-amber-200">MUST inverter fault codes</h3>
+          <p className="mt-2 text-white/75 leading-relaxed">
+            MUST has its own full guide: every fault and warning code for the PV18, PV1800, PH1800, PV1900, EP2000, PV3300 and
+            EP3000 series, what each one points at, how to clear it, the settings behind most problems, worked examples,
+            drawings and a simulator that shows which code a given battery, load, solar or mains condition gives.
+          </p>
+          <p className="mt-3"><Link href="/solar-genius-pro/fault-codes/must-inverter" className="inline-block rounded-lg bg-amber-400 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-300">Open the MUST inverter guide</Link></p>
+        </div>
         {BRAND_REFERENCES.map((b) => (
           <section key={b.id} id={`fc-${b.id}`} className="scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6">
             <h3 className="text-xl md:text-2xl font-semibold text-emerald-300">{b.brand} fault codes</h3>
