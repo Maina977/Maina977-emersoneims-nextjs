@@ -156,3 +156,11 @@ describe('electrical basics sheet', () => {
     expect(readFileSync('app/knowledge-base/layout.tsx', 'utf8')).toContain("sheets={['basics']}");
   });
 });
+
+describe('service pages carry the sheets', () => {
+  it('ups-systems gets battery connections, motor-rewinding gets the starter sheet', () => {
+    const page = readFileSync('app/services/[service]/page.tsx', 'utf8');
+    expect(page).toContain("service.slug === 'ups-systems' && <div className=\"max-w-5xl mx-auto px-4\"><BatteryConnectionsSheet />");
+    expect(page).toContain("service.slug === 'motor-rewinding' && <div className=\"max-w-5xl mx-auto px-4\"><MotorStarterSheet />");
+  });
+});

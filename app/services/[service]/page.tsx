@@ -27,6 +27,8 @@ import PageVisuals, { SERVICE_TOPIC } from '@/components/repair-centre/reference
 import AtsPanelSheet from '@/components/reference/AtsPanelSheet';
 import SpdSheet from '@/components/reference/SpdSheet';
 import BatteryBankSheet from '@/components/reference/BatteryBankSheet';
+import BatteryConnectionsSheet from '@/components/reference/BatteryConnectionsSheet';
+import MotorStarterSheet from '@/components/reference/MotorStarterSheet';
 import SecurityCalculators from '@/components/security/SecurityCalculators';
 
 // Import client components
@@ -277,6 +279,8 @@ export default async function ServiceDetailPage({ params }: Props) {
       {service.slug === 'ats-changeover' && <div className="max-w-5xl mx-auto px-4"><AtsPanelSheet /></div>}
       {service.slug === 'distribution-boards' && <div className="max-w-5xl mx-auto px-4"><SpdSheet /></div>}
       {service.slug === 'ups-systems' && <div className="max-w-5xl mx-auto px-4"><BatteryBankSheet /></div>}
+      {service.slug === 'ups-systems' && <div className="max-w-5xl mx-auto px-4"><BatteryConnectionsSheet /></div>}
+      {service.slug === 'motor-rewinding' && <div className="max-w-5xl mx-auto px-4"><MotorStarterSheet /></div>}
       <PageVisuals topic={SERVICE_TOPIC[service.slug]} />
 
       {/* Electronic Security division (2026-12-05): planning calculators and the
