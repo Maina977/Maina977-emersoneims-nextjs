@@ -200,3 +200,36 @@ export function pickupHz(teeth: number, rpm: number): number {
 export function droopPct(noLoadRpm: number, fullLoadRpm: number): number {
   return (noLoadRpm - fullLoadRpm) / fullLoadRpm * 100;
 }
+
+/** Battery bank from identical blocks: series blocks per string x parallel strings. */
+export function bankOf(blockV: number, blockAh: number, series: number, parallel: number) {
+  const v = blockV * series, ah = blockAh * parallel;
+  return { v, ah, wh: v * ah, blocks: series * parallel };
+}
+
+/** Star-delta starting from nameplate full-load current and the locked-rotor ratio (DOL start = ratio x FLC).
+ *  In star each winding sees V/sqrt3 and the line current and torque are one third of DOL; an overload relay in the
+ *  winding (phase) circuit, as drawn on the sheet, is set to FLC/sqrt3. */
+export function starDelta(flcA: number, lockedRatio: number, lineV: number) {
+  const dol = flcA * lockedRatio;
+  return { dol, star: dol / 3, windingV: lineV / Math.sqrt(3), olr: flcA / Math.sqrt(3), torqueShare: 1 / 3 };
+}
+
+/* ── Variable-frequency drives ─────────────────────────────────────────────────────────────────── */
+
+/** Synchronous speed, rpm: 120 f / poles. */
+export function syncRpm(fHz: number, poles: number): number {
+  return 120 * fHz / poles;
+}
+/** Linear V/f: output voltage at f for a motor rated vRated at fRated (below base frequency). */
+export function vfVolts(fHz: number, vRated = 400, fRated = 50): number {
+  return vRated * fHz / fRated;
+}
+/** Analogue speed reference: 0-10 V maps to 0-fMax. */
+export function aiToHz(volts: number, fMax = 50, vMax = 10): number {
+  return fMax * volts / vMax;
+}
+/** Affinity laws for a fan or a pump with no static head: power goes with speed cubed. */
+export function affinityPower(pRated: number, speedRatio: number): number {
+  return pRated * speedRatio ** 3;
+}

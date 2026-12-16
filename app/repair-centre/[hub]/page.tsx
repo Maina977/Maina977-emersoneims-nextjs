@@ -11,6 +11,8 @@ import PowerReference, { hasPowerReference } from '@/components/repair-centre/re
 import { AtsReference } from '@/components/repair-centre/reference/SwitchingReference';
 import HubReference, { hasHubReference } from '@/components/repair-centre/reference/HubReference';
 import PlcVfdReference from '@/components/repair-centre/PlcVfdReference';
+import SheetSection from '@/components/reference/SheetSection';
+import { HUB_SHEETS } from '@/lib/repair-centre/hubSheets';
 
 interface Props { params: Promise<{ hub: string }> }
 
@@ -285,6 +287,8 @@ export default async function RepairHubPage({ params }: Props) {
           {hasHubReference(hub.slug) && <HubReference hub={hub.slug} />}
           {/* PLC and VFD repair (2026-12-15, owner): drive and PLC drawings, troubleshooting and FAQ. */}
           {hub.slug === 'industrial-electronics' && <PlcVfdReference />}
+          {/* Wiring drawings with animated current flow (owner 2026-12-16 example drawings). */}
+          {HUB_SHEETS[hub.slug] && <SheetSection id="wiring-drawings" title={HUB_SHEETS[hub.slug].title} intro={HUB_SHEETS[hub.slug].intro} sheets={HUB_SHEETS[hub.slug].sheets} />}
 
           {/* A reader who wants it done rather than explained needs a route out. */}
           {coverage?.servicePath && (

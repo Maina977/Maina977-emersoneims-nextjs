@@ -1,0 +1,93 @@
+/**
+ * Wiring drawing sheets in the style of the owner's example drawings (2026-12-16): battery connections, motor
+ * starters (star-delta and forward/reverse) and a variable-frequency drive, with animated current flow.
+ * Every printed number is recomputed here by hand; the example drawings' own errors must not appear.
+ */
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+import * as C from '@/lib/reference/equipmentCalcs';
+import BatteryConnectionsSheet from '@/components/reference/BatteryConnectionsSheet';
+import MotorStarterSheet from '@/components/reference/MotorStarterSheet';
+import VfdSheet from '@/components/reference/VfdSheet';
+import { HUB_SHEETS } from '@/lib/repair-centre/hubSheets';
+
+const html = (c: () => JSX.Element) => renderToStaticMarkup(createElement(c));
+const text = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+
+describe('calculations, hand-checked', () => {
+  it('battery banks: 4 x 12 V 100 Ah in series 48 V 100 Ah; in parallel 12 V 400 Ah; 2S2P 24 V 200 Ah; all 4,800 Wh', () => {
+    expect(C.bankOf(12, 100, 4, 1)).toEqual({ v: 48, ah: 100, wh: 4800, blocks: 4 });
+    expect(C.bankOf(12, 100, 1, 4)).toEqual({ v: 12, ah: 400, wh: 4800, blocks: 4 });
+    expect(C.bankOf(12, 100, 2, 2)).toEqual({ v: 24, ah: 200, wh: 4800, blocks: 4 });
+    expect(C.bankOf(12, 100, 10, 1).v).toBe(120); // ten 12 V blocks are 120 V, not 110 V
+  });
+  it('star-delta, 30 kW, FLC 57 A, locked rotor 7x, 400 V: DOL 399 A, star 133 A, 230.9 V per winding, OLR 32.9 A', () => {
+    const s = C.starDelta(57, 7, 400);
+    expect(s.dol).toBe(399);
+    expect(s.star).toBeCloseTo(133, 9);
+    expect(s.windingV).toBeCloseTo(230.94, 2);
+    expect(s.olr).toBeCloseTo(32.909, 3);
+  });
+  it('VFD: 6 V on 0-10 V is 30 Hz; 4-pole at 30 Hz 900 rpm; 240 V at 30 Hz; 7.5 kW x 0.8^3 = 3.84 kW', () => {
+    expect(C.aiToHz(6)).toBe(30);
+    expect(C.syncRpm(30, 4)).toBe(900);
+    expect(C.syncRpm(50, 4)).toBe(1500);
+    expect(C.vfVolts(30)).toBe(240);
+    expect(C.affinityPower(7.5, 0.8)).toBeCloseTo(3.84, 9);
+    expect(C.affinityPower(100, 0.8)).toBeCloseTo(51.2, 9);
+  });
+});
+
+describe('battery connections sheet', () => {
+  const h = html(BatteryConnectionsSheet), t = text(h);
+  it('draws all four arrangements, animated, and corrects the 110 V error', () => {
+    expect(h).toContain('id="battery-connections"');
+    expect(h).toContain('eqa-flow');
+    expect(h).toContain('prefers-reduced-motion');
+    for (const s of ['48 V', '400 Ah', '200 Ah', '4,800 Wh']) expect(t).toContain(s);
+    expect(t).toMatch(/Ten 12 V blocks in series make 120 V ?, not 110 V/);
+    expect(t).not.toMatch(/10 ?x ?12 ?V ?= ?110/);
+  });
+});
+
+describe('motor starter sheet', () => {
+  const h = html(MotorStarterSheet), t = text(h);
+  it('power circuit and both ladders, with the interlocks and the worked currents', () => {
+    expect(h).toContain('id="motor-starters"');
+    expect(h).toContain('eqa-p1');
+    expect(h).toContain('eqa-p2');
+    for (const s of ['KM1', 'KM2', 'KM3', 'KT', 'OLR 95-96', 'OLR 97-98', 'KM2 61-62', 'KM3 61-62', 'KM1 21-22', 'KM2 21-22', 'E-STOP']) expect(t).toContain(s);
+    for (const s of ['399 A', '133 A', '231 V', '32.9 A']) expect(t).toContain(s);
+  });
+});
+
+describe('VFD sheet', () => {
+  const h = html(VfdSheet), t = text(h);
+  it('wiring with generic terminal names, animated flow, charts and worked example', () => {
+    expect(h).toContain('id="vfd-wiring"');
+    expect(h).toContain('eqa-flow');
+    for (const s of ['+24V', 'DI1', 'DI2', 'COM', 'AI1', '+10V', '0V', 'U', 'V', 'W', 'PE']) expect(t).toContain(s);
+    for (const s of ['30 Hz', '900 rpm', '240 V', '3.84 kW', '51 % power']) expect(t).toContain(s);
+  });
+  it('no maker names copied from the example drawings', () => {
+    expect(t).not.toMatch(/\b(LOGO|Siemens|ABB|Schneider|Danfoss|Delta Electronics)\b/);
+  });
+  it('the wiper sits 60 % up the track from the 0 V end', () => {
+    const src = readFileSync('components/reference/VfdSheet.tsx', 'utf8');
+    expect(src).toContain('760 - (VFD_EXAMPLE.ai / 10) * 130');
+    expect(760 - 0.6 * 130).toBe(682);
+  });
+});
+
+describe('repair-centre hubs render the sheets', () => {
+  it('maps hubs to sheets and the hub page renders them', () => {
+    expect(HUB_SHEETS.motors?.sheets).toEqual(['starter']);
+    expect(HUB_SHEETS['industrial-electronics']?.sheets).toEqual(['vfd', 'starter']);
+    for (const k of ['ups', 'inverters', 'solar']) expect(HUB_SHEETS[k]?.sheets).toEqual(['bconn']);
+    expect(HUB_SHEETS.generators).toBeUndefined();
+    const page = readFileSync('app/repair-centre/[hub]/page.tsx', 'utf8');
+    expect(page).toContain('HUB_SHEETS[hub.slug] && <SheetSection id="wiring-drawings"');
+  });
+});

@@ -24,7 +24,12 @@ export function Sheet({ id, title, sub, children }: { id: string; title: string;
   );
 }
 
-export function Drawing({ id, title, caption, w, h, children }: { id: string; title: string; caption: ReactNode; w: number; h: number; children: ReactNode }) {
+/** CSS for animated drawings: current flow along a path (class eqa-flow, eqa-flow-r reversed), blinking lamps
+ *  (eqa-blink) and timed on/off phases of a 10 s cycle (eqa-p1 on 0-5 s, eqa-p2 on 5-10 s). Motion stops for
+ *  visitors who ask the system for reduced motion. */
+const ANIM_CSS = `.eqa-flow{stroke-dasharray:10 8;animation:eqa-f 1.1s linear infinite}.eqa-flow-r{stroke-dasharray:10 8;animation:eqa-f 1.1s linear infinite reverse}@keyframes eqa-f{to{stroke-dashoffset:-18}}.eqa-blink{animation:eqa-b 1.2s steps(2,start) infinite}@keyframes eqa-b{to{opacity:.25}}.eqa-p1{animation:eqa-1 10s steps(1,end) infinite}.eqa-p2{animation:eqa-2 10s steps(1,end) infinite}@keyframes eqa-1{0%{opacity:1}50%{opacity:.12}}@keyframes eqa-2{0%{opacity:.12}50%{opacity:1}}@media (prefers-reduced-motion:reduce){.eqa-flow,.eqa-flow-r,.eqa-blink,.eqa-p1,.eqa-p2{animation:none}}`;
+
+export function Drawing({ id, title, caption, w, h, children, anim = false }: { id: string; title: string; caption: ReactNode; w: number; h: number; children: ReactNode; anim?: boolean }) {
   return (
     <figure className="rounded-xl border border-slate-200 bg-white p-2" id={id}>
       <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full" role="img" aria-labelledby={`${id}-t`} fontFamily={FONT}>
@@ -37,6 +42,7 @@ export function Drawing({ id, title, caption, w, h, children }: { id: string; ti
             <circle cx="5" cy="5" r="4" fill={LBL} />
           </marker>
         </defs>
+        {anim && <style>{ANIM_CSS}</style>}
         <rect x={0} y={0} width={w} height={h} fill={PAPER} />
         {children}
       </svg>
