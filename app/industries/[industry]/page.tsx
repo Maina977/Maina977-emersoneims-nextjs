@@ -403,7 +403,7 @@ export default async function IndustryPage({ params }: Props) {
       )}
 
       {INDUSTRY_SHEETS[industry.slug] && (
-        <SheetSection id="industry-engineering" title={`Engineering drawings for ${industry.name}`}
+        <SheetSection id="industry-drawings" title={`Engineering drawings for ${industry.name}`}
           intro={INDUSTRY_SHEETS[industry.slug].intro} sheets={INDUSTRY_SHEETS[industry.slug].sheets} />
       )}
 
