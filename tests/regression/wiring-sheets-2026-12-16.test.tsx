@@ -12,6 +12,7 @@ import BatteryConnectionsSheet from '@/components/reference/BatteryConnectionsSh
 import MotorStarterSheet from '@/components/reference/MotorStarterSheet';
 import VfdSheet from '@/components/reference/VfdSheet';
 import TransformerSheet from '@/components/reference/TransformerSheet';
+import PlcStarterSheet from '@/components/reference/PlcStarterSheet';
 import { HUB_SHEETS } from '@/lib/repair-centre/hubSheets';
 
 const html = (c: () => JSX.Element) => renderToStaticMarkup(createElement(c));
@@ -85,7 +86,7 @@ describe('VFD sheet', () => {
 describe('repair-centre hubs render the sheets', () => {
   it('maps hubs to sheets and the hub page renders them', () => {
     expect(HUB_SHEETS.motors?.sheets).toEqual(['starter']);
-    expect(HUB_SHEETS['industrial-electronics']?.sheets).toEqual(['vfd', 'starter']);
+    expect(HUB_SHEETS['industrial-electronics']?.sheets).toEqual(['vfd', 'plc', 'starter']);
     for (const k of ['ups', 'inverters', 'solar']) expect(HUB_SHEETS[k]?.sheets).toEqual(['bconn']);
     expect(HUB_SHEETS.generators).toBeUndefined();
     const page = readFileSync('app/repair-centre/[hub]/page.tsx', 'utf8');
@@ -115,5 +116,19 @@ describe('distribution transformer sheet', () => {
     for (const s of ['Front elevation', 'Side elevation', 'Silica-gel', 'Arcing horn gap', 'Off-circuit tap switch', 'Gasket', 'Dyn11', '30°',
       '5.25 A', '133.3 A', '44.0', '3.33 kA', '452.7 V', '431.1 V', '412.4 V', '455.8 V']) expect(t).toContain(s);
     expect(readFileSync('app/solutions/high-voltage/layout.tsx', 'utf8')).toContain("sheets={['transformer', 'bil', 'spd']}");
+  });
+});
+
+describe('small PLC reversing starter sheet', () => {
+  const h = html(PlcStarterSheet), t = text(h);
+  it('I/O wiring, power reversal, interlocks twice, ladder program; forward then reverse animation', () => {
+    expect(h).toContain('id="plc-reversing-starter"');
+    expect(h).toContain('eqa-p1');
+    expect(h).toContain('eqa-p2');
+    for (const s of ['I1', 'I2', 'I3', 'I4', 'Q1', 'Q2', 'KM2 21-22', 'KM1 21-22', 'seal-in', 'interlock', 'L3 L2 L1', 'STOP wire breaks']) expect(t).toContain(s);
+    expect(t).toMatch(/emergency stop must cut the contactor coils/);
+  });
+  it('generic: no PLC maker or product names from the example drawing', () => {
+    expect(t).not.toMatch(/\b(LOGO|Siemens|Allen|Mitsubishi|Omron|Schneider|Delta)\b/);
   });
 });

@@ -19,9 +19,9 @@ export const HUB_SHEETS: Record<string, HubSheets | undefined> = {
     sheets: ['starter'],
   },
   'industrial-electronics': {
-    title: 'Drive and starter wiring',
-    intro: 'How a variable-frequency drive is wired for power, run and reverse and a speed potentiometer, what it does to voltage, speed and pump power, and the contactor starters that drives often replace.',
-    sheets: ['vfd', 'starter'],
+    title: 'Drive, PLC and starter wiring',
+    intro: 'How a variable-frequency drive is wired for power, run and reverse and a speed potentiometer, and what it does to voltage, speed and pump power; how a small PLC runs a reversing starter, with its wiring and program; and the contactor starters that drives often replace.',
+    sheets: ['vfd', 'plc', 'starter'],
   },
   ups: BATTERY,
   inverters: BATTERY,
