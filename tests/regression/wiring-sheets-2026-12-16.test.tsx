@@ -215,3 +215,13 @@ describe('inverter fault light', () => {
     expect(text(h)).toContain('the FAULT light flashes');
   });
 });
+
+describe('four-stroke cycle steps through the strokes', () => {
+  it('one highlight per stroke, phased q1..q4, all off under reduced motion', async () => {
+    const { default: EngineCoreSheet } = await import('@/components/reference/EngineCoreSheet');
+    const h = html(EngineCoreSheet);
+    for (const q of ['eqa-q1', 'eqa-q2', 'eqa-q3', 'eqa-q4']) expect(h.split(`class="${q}"`).length - 1).toBe(1);
+    expect(h).toMatch(/prefers-reduced-motion:reduce\)\{[^}]*\.eqa-q4\{animation:none\}/);
+    expect(text(h)).toContain('steps through the four strokes');
+  });
+});

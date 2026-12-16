@@ -130,12 +130,13 @@ function Cycle() {
     { n: '4 Exhaust', deg: '540–720°', piston: 80, dir: 'up', inOpen: false, exOpen: true, gas: '#e5e7eb', note: 'gas pushed out' },
   ];
   return (
-    <Drawing id={id} w={1000} h={300} title="The four-stroke diesel cycle"
-      caption="One cycle takes two turns of the crankshaft (720°). Only the power stroke does work; the flywheel carries the engine through the other three. Diesel engines draw in air only and ignite the fuel by the heat of compression, which is why low compression (worn rings, liners or valves) shows first as hard starting and white smoke when cold.">
+    <Drawing id={id} w={1000} h={300} anim title="The four-stroke diesel cycle"
+      caption="One cycle takes two turns of the crankshaft (720°). Only the power stroke does work; the flywheel carries the engine through the other three. Diesel engines draw in air only and ignite the fuel by the heat of compression, which is why low compression (worn rings, liners or valves) shows first as hard starting and white smoke when cold. The highlight steps through the four strokes in order, two seconds each.">
       {strokes.map((s, i) => {
         const x = 40 + i * 245;
         return (
           <g key={s.n}>
+            <rect x={x - 14} y={24} width={224} height={266} rx={10} fill="#fef3c7" stroke="#f59e0b" strokeWidth={3} className={`eqa-q${i + 1}`} />
             <rect x={x} y={40} width={150} height={20} fill={STEEL2} stroke={INK} />
             <rect x={x} y={60} width={10} height={140} fill={STEEL3} stroke={INK} />
             <rect x={x + 140} y={60} width={10} height={140} fill={STEEL3} stroke={INK} />
