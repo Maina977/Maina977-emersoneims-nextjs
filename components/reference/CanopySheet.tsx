@@ -7,6 +7,7 @@ import { KENYA_NOISE_LIMITS_DBA, splAtDistance, distanceForLimit, coolingAirM3s 
 import {
   Sheet, Drawing, Callout, Tx, Dim, Panel, Card, Formula, Rows, Ticks, Grid, f,
   INK, STEEL2, STEEL3, MUTED,
+  Flow,
 } from './SheetParts';
 
 export const CANOPY_EXAMPLE = { L7: 75, r1: 7, heatKW: 60, dT: 10 } as const;
@@ -15,8 +16,8 @@ const CAN = '#d1d5db', AIR = '#0284c7';
 function Cutaway() {
   const id = 'eq-canopy';
   return (
-    <Drawing id={id} w={1000} h={520} title="Generator acoustic canopy, cut away"
-      caption="Cooling air enters through acoustic louvres at the alternator end, passes over the alternator and engine and leaves through the radiator and a discharge attenuator at the other end. Panels are lined with acoustic foam; the exhaust silencer sits on the roof with a rain cap. The base frame is usually the fuel tank, with its fill point and level gauge outside. Lifting eyes, lockable doors, a control-panel window and an outside emergency stop complete the canopy.">
+    <Drawing id={id} w={1000} h={520} anim title="Generator acoustic canopy, cut away"
+      caption="Cooling air enters through acoustic louvres at the alternator end, passes over the alternator and engine and leaves through the radiator and a discharge attenuator at the other end. Panels are lined with acoustic foam; the exhaust silencer sits on the roof with a rain cap. The base frame is usually the fuel tank, with its fill point and level gauge outside. Lifting eyes, lockable doors, a control-panel window and an outside emergency stop complete the canopy. The moving marks show the cooling air coming in, crossing the set and leaving hot.">
       <defs>
         <pattern id={`${id}-foam`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="8" height="8" fill="#fde68a" />
@@ -68,6 +69,7 @@ function Cutaway() {
       {[200, 260, 320].map((y) => <line key={y} x1={880} y1={y} x2={800} y2={y} stroke={AIR} strokeWidth={3} markerEnd={`url(#${id}-ar)`} />)}
       <path d="M660,300 C560,370 400,370 300,300" stroke={AIR} strokeWidth={3} fill="none" strokeDasharray="8 6" markerEnd={`url(#${id}-ar)`} />
       {[200, 260, 320].map((y) => <line key={y} x1={148} y1={y} x2={60} y2={y} stroke="#dc2626" strokeWidth={3} markerEnd={`url(#${id}-ar)`} />)}
+      <Flow c="#fff" w={1.4} d="M880,200 L806,200 M880,260 L806,260 M880,320 L806,320 M660,300 C560,370 400,370 306,304 M148,200 L66,200 M148,260 L66,260 M148,320 L66,320" />
       <Tx x={840} y={186} t="cool air in" fs={12} c={AIR} b />
       <Tx x={96} y={186} t="warm air out" fs={12} c="#dc2626" b />
       <Callout id={id} x={485} y={80} tx={330} ty={40} t="Exhaust silencer" a="end" />
