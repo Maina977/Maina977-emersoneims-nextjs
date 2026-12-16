@@ -14,6 +14,7 @@ import Link from 'next/link';
 import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
 import ServiceCTASection from '@/components/cta/ServiceCTASection';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // SERVICE CATEGORIES
@@ -634,6 +635,9 @@ export default function UniversalCommandBridge() {
           </p>
         </motion.div>
       </div>
+
+      {/* Working safely on any maintenance job (2026-12-16 thin-page upgrade) */}
+      <PageVisuals topic="safety" />
 
       {/* Maintenance CTA */}
       <ServiceCTASection

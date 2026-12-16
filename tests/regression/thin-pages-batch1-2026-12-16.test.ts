@@ -33,3 +33,10 @@ describe('generator brand and engine-parts pages carry drawings (thin-page upgra
     expect(readFileSync('app/generators/spare-parts/engine/[engine]/page.tsx', 'utf8')).toContain('<PageVisuals topic="maintenance" panel />');
   });
 });
+
+describe('maintenance pages carry drawings (thin-page upgrade 2026-12-16)', () => {
+  it('maintenance companion and maintenance hub', () => {
+    expect(readFileSync('app/generators/maintenance-companion/page.tsx', 'utf8')).toContain('<PageVisuals topic="maintenance" />');
+    expect(readFileSync('app/maintenance-hub/page.tsx', 'utf8')).toContain('<PageVisuals topic="safety" />');
+  });
+});

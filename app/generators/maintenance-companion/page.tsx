@@ -10,6 +10,7 @@
  */
 import Link from 'next/link';
 import MainCompanionModule from '@/components/maintenance-companion/MainCompanionModule';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import { CardGrid, FaqBlock, SalesCta, SalesSection, type Faq } from '@/components/generators/sales/SalesShared';
 
 const MODULES = [
@@ -102,6 +103,9 @@ export default function MaintenanceCompanionPage() {
           cols={4}
         />
       </SalesSection>
+
+      {/* What a service checks (2026-12-16 thin-page upgrade) */}
+      <PageVisuals topic="maintenance" />
 
       <FaqBlock id="faq" title="Questions about the Maintenance Companion" faqs={FAQS} withSchema />
 
