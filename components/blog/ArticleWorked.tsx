@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import { Fig, T, AC, DC, PE, TXT, SUB, EDGE, WARN, BYP } from '@/components/repair-centre/reference/Figures';
 import * as W from '@/lib/blog/workedExamples';
+import PageVisuals, { type VisualTopic } from '@/components/repair-centre/reference/PageVisuals';
 
 const f0 = (n: number) => Math.round(n).toLocaleString('en-GB');
 const f1 = (n: number) => n.toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -362,7 +363,107 @@ function Cooling() {
   );
 }
 
+/* ---------- 9. Diesel fuel per kWh against load ---------- */
+function FuelCurveChart({ wetZone = false }: { wetZone?: boolean }) {
+  const id = wetZone ? 'fig-fuel-curve-load' : 'fig-fuel-curve-cost';
+  const X = (x: number) => 90 + ((x - 0.1) / 0.9) * 740, Y = (l: number) => 250 - ((l - 0.25) / 0.35) * 210;
+  const pts = Array.from({ length: 91 }, (_, i) => 0.1 + i * 0.01).map((x) => `${X(x)},${Y(W.fuelLPerKWh(x, 80))}`).join(' ');
+  const marks: number[] = [0.25, 0.75, 1];
+  return (
+    <Fig id={id} w={900} h={300} title="Litres of diesel per kWh against the load on the set"
+      caption="From the linear fuel curve the article uses: litres per hour = 0.273 × kW out + 0.033 × kW rated, so litres per kWh = 0.273 + 0.033 ÷ load fraction. The fixed part (the engine turning over at no load) is shared over fewer kWh as the load falls. Shape only: use the data-sheet consumption of your own set.">
+      {wetZone && <rect x={X(0.1)} y={40} width={X(0.3) - X(0.1)} height={210} fill={WARN} opacity={0.12} />}
+      {wetZone && <T x={X(0.2)} y={232} t="wet stacking zone" c={WARN} fs={12} a="middle" b />}
+      <line x1={90} y1={250} x2={840} y2={250} stroke={EDGE} /><line x1={90} y1={40} x2={90} y2={250} stroke={EDGE} />
+      {[0.1, 0.25, 0.5, 0.75, 1].map((x) => <T key={x} x={X(x)} y={268} t={`${Math.round(x * 100)} %`} fs={11} a="middle" />)}
+      {[0.3, 0.4, 0.5, 0.6].map((l) => <T key={l} x={82} y={Y(l) + 4} t={l.toFixed(1)} fs={11} a="end" />)}
+      <T x={20} y={34} t="L/kWh" fs={11} />
+      <T x={830} y={290} t="load as a share of rating" fs={11} a="end" />
+      <polyline points={pts} fill="none" stroke={DC} strokeWidth={2.6} />
+      {marks.map((x) => (
+        <g key={x}>
+          <circle cx={X(x)} cy={Y(W.fuelLPerKWh(x, 80))} r={5} fill={DC} />
+          <T x={X(x)} y={Y(W.fuelLPerKWh(x, 80)) - 12} t={`${f2(W.fuelLPerKWh(x, 80))} L/kWh`} c={TXT} fs={12} a={x === 1 ? 'end' : 'middle'} b />
+        </g>
+      ))}
+    </Fig>
+  );
+}
+
+function TrueCost() {
+  const lph = W.fuelLph(60, 80);
+  return (
+    <Block id="worked-example" title="Worked example: what each kWh from a 100 kVA set costs in fuel, at three loads">
+      <FuelCurveChart />
+      <Steps rows={[
+        ['Set', '100 kVA = 80 kW at power factor 0.8'],
+        ...([0.25, 0.75, 1] as const).map((x): [string, string] => [
+          `At ${Math.round(x * 100)} % (${f0(80 * x)} kW)`,
+          `${f1(W.fuelLph(80 * x, 80))} L/h, ${f2(W.fuelLPerKWh(x, 80))} L/kWh, about KES ${f0(W.fuelLPerKWh(x, 80) * W.DIESEL_KES_PER_L)} per kWh in fuel at KES ${W.DIESEL_KES_PER_L}/L`,
+        ]),
+        ['Article example (60 kW)', `0.273 × 60 + 0.033 × 80 = ${f2(lph)} L/h; × ${W.DIESEL_KES_PER_L} ÷ 60 = KES ${f0((lph * W.DIESEL_KES_PER_L) / 60)} per kWh`],
+        ['Against the grid', `KES 29.73 per kWh all-in (the article’s small-commercial figure): fuel alone at 75 % load costs ${f1(((lph * W.DIESEL_KES_PER_L) / 60) / 29.73)} times as much`],
+      ]} />
+      <p className="text-sm text-gray-400">The pump price is EPRA’s Nairobi maximum for 15 Nov to 14 Dec 2026; it changes monthly. Oil, filters, servicing and the overhaul come on top of fuel.</p>
+    </Block>
+  );
+}
+
+function BestPractices() {
+  return (
+    <Block id="worked-example" title="Why light load wastes fuel: the numbers behind load management">
+      <FuelCurveChart wetZone />
+      <Steps rows={[
+        ['80 kW set at 20 % (16 kW)', `${f1(W.fuelLph(16, 80))} L/h for 16 kWh: ${f2(W.fuelLPerKWh(0.2, 80))} L per kWh`],
+        ['Same set at 75 % (60 kW)', `${f1(W.fuelLph(60, 80))} L/h for 60 kWh: ${f2(W.fuelLPerKWh(0.75, 80))} L per kWh`],
+        ['Difference', `each kWh costs ${f0((W.fuelLPerKWh(0.2, 80) / W.fuelLPerKWh(0.75, 80) - 1) * 100)} % more fuel at 20 % load, and the cylinders run too cool to burn it cleanly`],
+        ['What to do', 'size the set to the real load; on a large set with long light-load hours, consider two smaller sets or a load bank run as part of the monthly exercise'],
+      ]} />
+    </Block>
+  );
+}
+
+/* ---------- 10. Generator ROI: outage cost against fuel cost ---------- */
+function BreakEvenChart() {
+  const id = 'fig-roi-breakeven';
+  const fuelPerH = W.fuelLph(12, 16) * W.DIESEL_KES_PER_L;
+  const X = (h: number) => 90 + (h / 300) * 740, Y = (k: number) => 250 - (k / 900000) * 210;
+  return (
+    <Fig id={id} w={900} h={300} title="Outage cost avoided against fuel burned, by outage hours a year"
+      caption={`The article’s restaurant: KES 3,000 of margin lost per outage hour, covered by a 20 kVA set carrying 12 kW at about KES ${f0(fuelPerH)} of fuel per hour. The gap between the lines is what pays for the set, its maintenance and its installation.`}>
+      <line x1={90} y1={250} x2={840} y2={250} stroke={EDGE} /><line x1={90} y1={40} x2={90} y2={250} stroke={EDGE} />
+      {[0, 100, 200, 300].map((h) => <T key={h} x={X(h)} y={268} t={`${h} h`} fs={11} a="middle" />)}
+      {[0, 300000, 600000, 900000].map((k) => <T key={k} x={82} y={Y(k) + 4} t={`${k / 1000}k`} fs={11} a="end" />)}
+      <T x={20} y={34} t="KES a year" fs={11} />
+      <line x1={X(0)} y1={Y(0)} x2={X(300)} y2={Y(3000 * 300)} stroke={PE} strokeWidth={2.6} />
+      <line x1={X(0)} y1={Y(0)} x2={X(300)} y2={Y(fuelPerH * 300)} stroke={WARN} strokeWidth={2.6} />
+      <T x={X(180)} y={Y(3000 * 180) - 14} t="outage cost avoided" c={PE} fs={12} a="end" b />
+      <T x={X(300) - 6} y={Y(fuelPerH * 300) - 8} t="fuel" c={WARN} fs={12} a="end" b />
+      <line x1={X(100)} y1={Y(fuelPerH * 100)} x2={X(100)} y2={Y(300000)} stroke={TXT} strokeDasharray="4 3" />
+      <T x={X(100) + 8} y={Y(200000)} t={`at 100 h: ${f0(300000 - fuelPerH * 100)} KES a year before maintenance`} c={TXT} fs={12} />
+    </Fig>
+  );
+}
+
+function Roi() {
+  const fuelPerH = W.fuelLph(12, 16) * W.DIESEL_KES_PER_L;
+  return (
+    <Block id="worked-example" title="Worked example: what each outage hour is worth to the restaurant">
+      <BreakEvenChart />
+      <Steps rows={[
+        ['Fuel per outage hour', `${f2(W.fuelLph(12, 16))} L/h × KES ${W.DIESEL_KES_PER_L} = KES ${f0(fuelPerH)}`],
+        ['Saved per outage hour', `3,000 − ${f0(fuelPerH)} = KES ${f0(3000 - fuelPerH)} before maintenance`],
+        ['At 100 hours a year', `KES ${f0(300000 - fuelPerH * 100)} a year, less the maintenance quotation (M)`],
+        ['Payback', 'quoted one-off cost ÷ (that figure − M). The more outage hours, the faster it pays: both lines grow with hours, but the gap grows too'],
+      ]} />
+    </Block>
+  );
+}
+
 const BY_SLUG: Record<string, () => ReactNode> = {
+  'true-cost-per-kwh-kenya': TrueCost,
+  'diesel-generator-best-practices': BestPractices,
+  'generator-roi-analysis-kenya': Roi,
   'generator-altitude-derating-kenya': Altitude,
   'ups-sizing-runtime-kenya': Ups,
   'power-factor-correction-kenya': Pfc,
@@ -375,7 +476,17 @@ const BY_SLUG: Record<string, () => ReactNode> = {
 
 export const WORKED_SLUGS = Object.keys(BY_SLUG);
 
+/** Articles without a worked example of their own get the matching reference drawings. */
+export const BLOG_TOPIC: Record<string, VisualTopic> = {
+  'diy-generator-maintenance-home': 'maintenance',
+  'generator-servicing-cost-kenya': 'maintenance',
+  'generator-procurement-kenya': 'generators',
+  'weather-impact-generators-kenya-counties': 'generators',
+  'solar-installation-tips-kenya': 'solar',
+};
+
 export default function ArticleWorked({ slug }: { slug: string }) {
   const C = BY_SLUG[slug];
-  return C ? <>{C()}</> : null;
+  if (C) return <>{C()}</>;
+  return BLOG_TOPIC[slug] ? <PageVisuals topic={BLOG_TOPIC[slug]} /> : null;
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import { seoTitle } from '@/lib/seo/pageTitle';
 
 // Site truth audit 2026-12-06 (batch 10): rewritten. Removed: invented equipment and fuel costs and the 5-year
@@ -137,6 +138,8 @@ export default function SolarGeneratorBlogPage() {
         </div>
         <ArticleServiceLinks keys={['solar-installation', 'solar-inverters', 'generators']} />
     </article>
+    {/* Drawings (2026-12-16 thin-page upgrade) */}
+    <PageVisuals topic="solar" />
     </div>
   );
 }

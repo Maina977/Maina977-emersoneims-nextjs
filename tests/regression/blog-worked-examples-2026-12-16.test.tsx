@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as W from '@/lib/blog/workedExamples';
-import ArticleWorked, { WORKED_SLUGS } from '@/components/blog/ArticleWorked';
+import ArticleWorked, { WORKED_SLUGS, BLOG_TOPIC } from '@/components/blog/ArticleWorked';
 import { BLOG_ARTICLES } from '@/lib/data/blog-articles';
 
 const close = (a: number, b: number, tol: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(tol);
@@ -53,6 +53,17 @@ describe('blog worked examples: hand-checked numbers', () => {
     close(W.transformerAt(1000, 0.5, 0.9, 0.693, 7.6).eff, 450 / 452.593, 1e-12);
   });
 
+  it('diesel fuel curve: matches the cost-per-kWh article table and examples', () => {
+    close(W.fuelLPerKWh(1, 80), 0.306, 0.0005); // article table 0.31
+    close(W.fuelLPerKWh(0.8, 80), 0.31425, 0.0005); // 0.31
+    close(W.fuelLPerKWh(0.25, 80), 0.405, 0.0005); // 0.41
+    close(W.fuelLph(60, 80), 19.02, 1e-9); // article: 19.0 L/h
+    close((W.fuelLph(60, 80) * W.DIESEL_KES_PER_L) / 60, 72.2, 0.05); // article: about KES 72 per kWh
+    close(W.fuelLph(12, 16), 3.804, 1e-9); // ROI article: 3.8 L/h
+    close(W.fuelLph(12, 16) * 100 * W.DIESEL_KES_PER_L, 86640, 1); // ROI article: about KES 86,600 a year
+    close(W.fuelLPerKWh(0.2, 80) / W.fuelLPerKWh(0.75, 80), 1.381, 0.001);
+  });
+
   it('batteries, earthing, cooling', () => {
     expect(W.lifetimeKWh(10, 0.5, 900)).toBe(4500);
     expect(W.lifetimeKWh(10, 0.9, 4000)).toBe(36000);
@@ -66,7 +77,7 @@ describe('blog worked examples: hand-checked numbers', () => {
 
 describe('blog worked examples: pages', () => {
   it('each worked slug is a real article and renders a drawing and its steps', () => {
-    expect(WORKED_SLUGS).toHaveLength(8);
+    expect(WORKED_SLUGS).toHaveLength(11);
     for (const s of WORKED_SLUGS) {
       expect(BLOG_ARTICLES.some((a) => a.slug === s), s).toBe(true);
       const html = renderToStaticMarkup(<ArticleWorked slug={s} />);
@@ -75,6 +86,14 @@ describe('blog worked examples: pages', () => {
       expect(html, s).toMatch(/<th scope="row"/);
     }
     expect(renderToStaticMarkup(<ArticleWorked slug="not-an-article" />)).toBe('');
+    for (const s of Object.keys(BLOG_TOPIC)) {
+      expect(BLOG_ARTICLES.some((a) => a.slug === s), s).toBe(true);
+      expect(WORKED_SLUGS).not.toContain(s);
+      expect((renderToStaticMarkup(<ArticleWorked slug={s} />).match(/role="img"/g) ?? []).length, s).toBeGreaterThanOrEqual(1);
+    }
+    for (const [slug, topic] of [['generator-wont-start-5-fixes', 'diagnosis'], ['incinerator-systems-waste-management', 'incinerators'], ['solar-generator-hybrid-integration', 'solar'], ['borehole-drilling-avoid-dry-holes', 'borehole']]) {
+      expect(readFileSync(`app/blog/${slug}/page.tsx`, 'utf8')).toContain(`<PageVisuals topic="${topic}" />`);
+    }
   });
 
   it('the blog template renders it after the article', () => {
@@ -92,5 +111,10 @@ describe('blog worked examples: pages', () => {
     const alt = renderToStaticMarkup(<ArticleWorked slug="generator-altitude-derating-kenya" />);
     expect(alt).toContain('12.8 %');
     expect(alt).toContain('81.5 kPa');
+    const roi = renderToStaticMarkup(<ArticleWorked slug="generator-roi-analysis-kenya" />);
+    expect(roi).toContain('KES 2,134');
+    expect(roi).toContain('KES 213,360');
+    const cost = renderToStaticMarkup(<ArticleWorked slug="true-cost-per-kwh-kenya" />);
+    expect(cost).toContain('KES 72 per kWh');
   });
 });

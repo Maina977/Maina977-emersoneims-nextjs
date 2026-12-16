@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 // Site truth audit 2026-12-06: this article was rewritten. The earlier text stated success rates by county
 // (85-95%, 60-80%, 40-60%), "1 in 5 boreholes fail", "a survey prevents dry holes 95% of the time",
@@ -173,6 +174,8 @@ export default function BoreholeDrillingBlogPage() {
         </div>
         <ArticleServiceLinks keys={['borehole-drilling', 'borehole-pumps']} />
     </article>
+    {/* Drawings (2026-12-16 thin-page upgrade) */}
+    <PageVisuals topic="borehole" />
     </div>
   );
 }

@@ -88,3 +88,16 @@ export function ttMaxEarthOhms(IdN: number): number {
 /** 1 TR = 3.517 kW = 12,000 BTU/h. */
 export const KW_PER_TR = 3.517;
 export const BTUH_PER_KW = 12000 / 3.517;
+
+/** Linear fuel curve the cost-per-kWh and ROI articles use: L/h = 0.273 x output kW + 0.033 x rated kW. */
+export function fuelLph(outKW: number, ratedKW: number): number {
+  return 0.273 * outKW + 0.033 * ratedKW;
+}
+
+/** Litres per kWh at a load fraction x of the rated kW. */
+export function fuelLPerKWh(x: number, ratedKW: number): number {
+  return fuelLph(x * ratedKW, ratedKW) / (x * ratedKW);
+}
+
+/** EPRA maximum pump price the articles quote: Nairobi diesel, 15 Nov to 14 Dec 2026, KES per litre. */
+export const DIESEL_KES_PER_L = 227.76;

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import { seoTitle } from '@/lib/seo/pageTitle';
 
 // Site truth audit 2026-12-06 (batch 9): rewritten. The earlier text gave unsourced capacity/price/power bands
@@ -133,6 +134,8 @@ export default function IncineratorBlogPage() {
         </div>
         <ArticleServiceLinks keys={['incinerators']} />
     </article>
+    {/* Drawings (2026-12-16 thin-page upgrade) */}
+    <PageVisuals topic="incinerators" />
     </div>
   );
 }

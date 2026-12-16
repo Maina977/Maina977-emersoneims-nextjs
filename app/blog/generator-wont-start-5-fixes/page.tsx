@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import ArticleServiceLinks from '@/components/blog/ArticleServiceLinks';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import SafetyChecksWithdrawnNotice from '@/components/safety/SafetyChecksWithdrawnNotice';
 import { seoTitle } from '@/lib/seo/pageTitle';
 
@@ -203,6 +204,8 @@ export default function GeneratorWontStartBlogPage() {
         </div>
         <ArticleServiceLinks keys={['generator-repairs', 'spare-parts']} />
     </article>
+    {/* Drawings (2026-12-16 thin-page upgrade) */}
+    <PageVisuals topic="diagnosis" />
     </div>
   );
 }
