@@ -252,3 +252,15 @@ export function tapLvV(lvRatedV: number, supplyHvV: number, hvRatedV: number, ta
 export function lvFaultCurrentA(kVA: number, lvLineV: number, zPct: number): number {
   return lineCurrentA(kVA, lvLineV) / (zPct / 100);
 }
+
+/* ── Electrical basics ─────────────────────────────────────────────────────────────────────────── */
+
+/** Three-phase real power in watts from line voltage, line current and power factor. */
+export function threePhaseW(lineV: number, lineA: number, pf: number): number {
+  return Math.sqrt(3) * lineV * lineA * pf;
+}
+/** Power triangle from real power and power factor: apparent and reactive power in the same unit prefix. */
+export function powerTriangle(kW: number, pf: number) {
+  const kVA = kW / pf;
+  return { kVA, kVAr: Math.sqrt(kVA * kVA - kW * kW), angleDeg: (Math.acos(pf) * 180) / Math.PI };
+}

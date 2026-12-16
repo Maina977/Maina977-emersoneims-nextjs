@@ -19,12 +19,13 @@ import MotorStarterSheet from './MotorStarterSheet';
 import VfdSheet from './VfdSheet';
 import TransformerSheet from './TransformerSheet';
 import PlcStarterSheet from './PlcStarterSheet';
+import ElectricalBasicsSheet from './ElectricalBasicsSheet';
 
 const SHEETS = {
   combiner: CombinerBoxSheet, pvplant: PvPlantSheet, battery: BatteryBankSheet, ats: AtsPanelSheet,
   spd: SpdSheet, bil: BilSheet, daytank: FuelDayTankSheet, canopy: CanopySheet,
   engine: EngineCoreSheet, lube: EngineLubeSheet, cooling: EngineCoolingSheet, governor: GovernorAvrSheet,
-  bconn: BatteryConnectionsSheet, starter: MotorStarterSheet, vfd: VfdSheet, transformer: TransformerSheet, plc: PlcStarterSheet,
+  bconn: BatteryConnectionsSheet, starter: MotorStarterSheet, vfd: VfdSheet, transformer: TransformerSheet, plc: PlcStarterSheet, basics: ElectricalBasicsSheet,
 } as const;
 export type SheetKey = keyof typeof SHEETS;
 

@@ -13,6 +13,7 @@ import MotorStarterSheet from '@/components/reference/MotorStarterSheet';
 import VfdSheet from '@/components/reference/VfdSheet';
 import TransformerSheet from '@/components/reference/TransformerSheet';
 import PlcStarterSheet from '@/components/reference/PlcStarterSheet';
+import ElectricalBasicsSheet from '@/components/reference/ElectricalBasicsSheet';
 import { HUB_SHEETS } from '@/lib/repair-centre/hubSheets';
 
 const html = (c: () => JSX.Element) => renderToStaticMarkup(createElement(c));
@@ -130,5 +131,28 @@ describe('small PLC reversing starter sheet', () => {
   });
   it('generic: no PLC maker or product names from the example drawing', () => {
     expect(t).not.toMatch(/\b(LOGO|Siemens|Allen|Mitsubishi|Omron|Schneider|Delta)\b/);
+  });
+});
+
+describe('electrical basics sheet', () => {
+  it('hand-checked: 12 V / 6 ohm = 2 A, 24 W; 2 kW kettle 8.70 A, 26.45 ohm; 400 V 50 A PF 0.85 = 29.44 kW, 34.64 kVA; 80 kW PF 0.8 = 100 kVA, 60 kVAr', () => {
+    expect(12 / 6).toBe(2);
+    expect(C.threePhaseW(400, 50, 0.85)).toBeCloseTo(1.7320508 * 400 * 50 * 0.85, 1); // 29,444.9 W
+    expect(C.threePhaseW(400, 50, 1)).toBeCloseTo(34641.0, 1);
+    const t = C.powerTriangle(80, 0.8);
+    expect(t.kVA).toBeCloseTo(100, 9);
+    expect(t.kVAr).toBeCloseTo(60, 9);
+    expect(t.angleDeg).toBeCloseTo(36.87, 2);
+    expect(2000 / 230).toBeCloseTo(8.6957, 4);
+    expect(230 * 230 / 2000).toBeCloseTo(26.45, 9);
+  });
+  it('renders the numbers and the corrections; on /knowledge-base', () => {
+    const h = html(ElectricalBasicsSheet), t = text(h);
+    expect(h).toContain('id="electrical-basics"');
+    expect(h).toContain('eqa-flow');
+    for (const s of ['2 A', '24 W', '8.70 A', '26.45 Ω', '29.44 kW', '34.64 kVA', '100 kVA', '60 kVAr', '36.9°', '1 kWh', '3.6 MJ',
+      'kW = kVA × PF, not kVA ÷ PF', '100 Ah at 12 V is 1.2 kWh']) expect(t).toContain(s);
+    for (const f of ['I × R', 'P ÷ I', '√(P × R)', 'V ÷ R', 'P ÷ V', '√(P ÷ R)', 'V ÷ I', 'V² ÷ P', 'P ÷ I²', 'V × I', 'I² × R', 'V² ÷ R']) expect(t).toContain(f);
+    expect(readFileSync('app/knowledge-base/layout.tsx', 'utf8')).toContain("sheets={['basics']}");
   });
 });
