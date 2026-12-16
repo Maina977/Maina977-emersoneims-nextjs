@@ -488,6 +488,7 @@ export const BLOG_TOPIC: Record<string, VisualTopic> = {
   'generator-cost-saving-strategies': 'maintenance',
   'generator-safety-tips-kenya': 'safety',
   'generator-fire-safety-prevention': 'generators',
+  'generator-buying-guide-kenya': 'generators',
 };
 
 export default function ArticleWorked({ slug }: { slug: string }) {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 export const metadata: Metadata = {
   title: "Incinerator Solutions Kenya",
@@ -39,6 +40,9 @@ export default function IncineratorsLayout({ children }: { children: React.React
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {children}
+      <div className="bg-black">
+        <PageVisuals topic="incinerators" />
+      </div>
     </>
   );
 }

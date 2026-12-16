@@ -115,8 +115,21 @@ describe('/solutions pages and blog articles', () => {
       expect(src).toContain(`sheets={${sheets}}`);
     }
   });
-  it('five more articles get the matching drawings', () => {
-    for (const [s, t] of [['solar-energy-solutions-kenya', 'solar'], ['generator-maintenance-tips-kenya', 'maintenance'], ['generator-cost-saving-strategies', 'maintenance'], ['generator-safety-tips-kenya', 'safety'], ['generator-fire-safety-prevention', 'generators']]) {
+  it('high-voltage, incinerators, design studio, Solar & UPS hub and heavy generators carry their drawings', () => {
+    const has = (f: string, ...xs: string[]) => { const src = readFileSync(f, 'utf8'); for (const x of xs) expect(src, f).toContain(x); };
+    has('app/solutions/high-voltage/layout.tsx', 'id="hv-drawings"', "sheets={['bil', 'spd']}");
+    has('app/solutions/incinerators/layout.tsx', '<PageVisuals topic="incinerators" />');
+    has('app/solar-design-studio/layout.tsx', '<PageVisuals topic="solar" />');
+    has('app/hub/solar-ups/page.tsx', '<PageVisuals topic="ups" panel />');
+    has('app/east-africa/heavy-generators/page.tsx', 'id="overhaul-drawings"', "sheets={['engine', 'cooling']}");
+    expect(readFileSync('app/east-africa/groupes-electrogenes/page.tsx', 'utf8')).not.toContain('SheetSection');
+  });
+  it('the overhaul sheets for East Africa state no supply voltage', () => {
+    const h = text(renderToStaticMarkup(createElement(SheetSection, { id: 'o', title: 'T', intro: 'I', sheets: ['engine', 'cooling'] })));
+    expect(h).not.toMatch(/\b\d+ ?(V|kV)\b/);
+  });
+  it('six more articles get the matching drawings', () => {
+    for (const [s, t] of [['generator-buying-guide-kenya', 'generators'], ['solar-energy-solutions-kenya', 'solar'], ['generator-maintenance-tips-kenya', 'maintenance'], ['generator-cost-saving-strategies', 'maintenance'], ['generator-safety-tips-kenya', 'safety'], ['generator-fire-safety-prevention', 'generators']]) {
       expect(BLOG_TOPIC[s], s).toBe(t);
       expect(renderToStaticMarkup(createElement(ArticleWorked, { slug: s })), s).toContain(`id="visuals-${t}"`);
     }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import FlagshipProductSchema from '@/components/seo/FlagshipProductSchema';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.emersoneims.com';
 const URL = `${SITE}/solar-design-studio`;
@@ -54,6 +55,9 @@ export default function SolarDesignStudioLayout({ children }: { children: ReactN
         priceKes="Free"
       />
       {children}
+      <div className="bg-black">
+        <PageVisuals topic="solar" />
+      </div>
     </>
   );
 }

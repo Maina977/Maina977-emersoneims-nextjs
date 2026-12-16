@@ -2,6 +2,7 @@ import * as React from 'react';
 import { HubShell } from '@/components/hub/HubShell';
 import SolarUpsClient from '@/components/hub/SolarUpsClient';
 import { SolarUpsGuide } from '@/components/tools/guides/HubGuides';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 export const metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -32,6 +33,7 @@ export default function SolarUpsPage() {
       <SolarUpsClient />
       {/* Server-rendered guide (2026-12-06): every value above is a sample site; this explains them. */}
       <SolarUpsGuide />
+      <PageVisuals topic="ups" panel />
     </HubShell>
   );
 }

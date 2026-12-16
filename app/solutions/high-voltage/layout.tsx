@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import SheetSection from '@/components/reference/SheetSection';
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.emersoneims.com';
 
@@ -21,5 +22,14 @@ export const metadata: Metadata = {
 };
 
 export default function HighVoltageLayout({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <div className="bg-black">
+        <SheetSection id="hv-drawings" title="High-voltage drawings: insulation coordination and surge protection"
+          intro="How a transformer's insulation level (BIL) is protected by surge arresters, and how surge protection is graded from the intake to the equipment. Each drawing comes with the formula and a worked example."
+          sheets={['bil', 'spd']} />
+      </div>
+    </>
+  );
 }
