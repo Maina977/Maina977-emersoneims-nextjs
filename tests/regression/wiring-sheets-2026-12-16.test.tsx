@@ -13,6 +13,7 @@ import MotorStarterSheet from '@/components/reference/MotorStarterSheet';
 import VfdSheet from '@/components/reference/VfdSheet';
 import TransformerSheet from '@/components/reference/TransformerSheet';
 import PlcStarterSheet from '@/components/reference/PlcStarterSheet';
+import AtsPanelSheet from '@/components/reference/AtsPanelSheet';
 import ElectricalBasicsSheet from '@/components/reference/ElectricalBasicsSheet';
 import { HUB_SHEETS } from '@/lib/repair-centre/hubSheets';
 
@@ -163,5 +164,17 @@ describe('service pages carry the sheets', () => {
     const page = readFileSync('app/services/[service]/page.tsx', 'utf8');
     expect(page).toContain("service.slug === 'ups-systems' && <div className=\"max-w-5xl mx-auto px-4\"><BatteryConnectionsSheet />");
     expect(page).toContain("service.slug === 'motor-rewinding' && <div className=\"max-w-5xl mx-auto px-4\"><MotorStarterSheet />");
+  });
+});
+
+describe('ATS sheet: animated changeover sequence', () => {
+  it('mains phase then generator phase, contactors interlocked, breakers always closed', () => {
+    const h = html(AtsPanelSheet), t = text(h);
+    expect(h).toContain('id="eq-ats-seq"');
+    expect(h.split('id="eq-ats-seq"').length - 1).toBe(1);
+    for (const s of ['KM-M', 'KM-G', 'interlock', 'MAINS OK', 'MAINS FAILED', 'RUNNING', 'Utility transformer', 'Generator set', 'Lighting', 'UPS / servers']) expect(t).toContain(s);
+    expect(t).toMatch(/can never be closed together/);
+    expect(h).toContain('eqa-p1');
+    expect(h).toContain('eqa-p2');
   });
 });

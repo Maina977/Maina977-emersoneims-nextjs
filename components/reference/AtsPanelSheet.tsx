@@ -8,6 +8,7 @@ import {
   Sheet, Drawing, Callout, Tx, Dim, Panel, PeWire, Card, Formula, Rows, Ticks, Grid, f,
   INK, STEEL, STEEL2, STEEL3, COPPER, SPDRED, MUTED, L1, L2, L3, NEU,
 } from './SheetParts';
+import AtsSequence from './AtsSequence';
 
 export const ATS_EXAMPLE = { kVA: 100, V: 400 } as const;
 const PH = [L1, L2, L3, NEU];
@@ -153,6 +154,7 @@ export default function AtsPanelSheet() {
     <Sheet id="ats-panel" title="Automatic transfer switch panel: parts, wiring and sizing" sub="What is inside a changeover panel and how it is sized">
       <Pictorial />
       <Schematic />
+      <AtsSequence />
       <Grid>
         <Card title="Sizing formula" tone="blue">
           <p>The switch must carry the larger of the generator&apos;s full-load current and the site&apos;s maximum demand on mains:</p>
