@@ -2,6 +2,7 @@ import * as React from 'react';
 import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import AuthenticityClient from '@/components/hub/AuthenticityClient';
+import LabelCheckSheet from '@/components/reference/LabelCheckSheet';
 
 export const metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -29,6 +30,7 @@ export default function AuthenticityPage() {
     >
       <AuthenticityClient />
       <HubMethodNotes tool="authenticity" />
+      <LabelCheckSheet />
     </HubShell>
   );
 }

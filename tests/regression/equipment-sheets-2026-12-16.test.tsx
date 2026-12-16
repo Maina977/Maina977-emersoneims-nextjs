@@ -19,6 +19,7 @@ import CanopySheet from '@/components/reference/CanopySheet';
 import SheetSection from '@/components/reference/SheetSection';
 import InverterSheet, { inverterLossW } from '@/components/reference/InverterSheet';
 import FaultCodeReference from '@/components/solar/FaultCodeReference';
+import LabelCheckSheet, { fillFactor, leadAcidKgRange } from '@/components/reference/LabelCheckSheet';
 import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 const html = (c: () => JSX.Element) => renderToStaticMarkup(createElement(c));
@@ -136,7 +137,7 @@ describe('canopy: noise against the Kenya limits and cooling air', () => {
 });
 
 describe('drawings are accessible and original', () => {
-  const all = [CombinerBoxSheet, AtsPanelSheet, BatteryBankSheet, SpdSheet, BilSheet, FuelDayTankSheet, PvPlantSheet, CanopySheet, InverterSheet];
+  const all = [CombinerBoxSheet, AtsPanelSheet, BatteryBankSheet, SpdSheet, BilSheet, FuelDayTankSheet, PvPlantSheet, CanopySheet, InverterSheet, LabelCheckSheet];
   it('every svg has a title and a figcaption; no outside images or watermarks', () => {
     for (const c of all) {
       const h = html(c);
@@ -168,5 +169,18 @@ describe('solar fault-codes page carries the inverter, combiner and battery shee
   it('each sheet appears once on the page', () => {
     const h = html(FaultCodeReference);
     for (const id of ['inverter-anatomy', 'combiner-box', 'battery-bank']) expect(h.split(`id="${id}"`).length - 1).toBe(1);
+  });
+});
+
+describe('nameplate checks (/hub/authenticity)', () => {
+  it('550 W label: 41.96 x 13.11 = 550.1 W, FF 0.798; 12 V 200 Ah lead-acid at 30-45 Wh/kg weighs 53-80 kg; 35 kg holds at most 1,575 Wh (131 Ah)', () => {
+    expect(41.96 * 13.11).toBeCloseTo(550.1, 1);
+    expect(fillFactor(550, 49.6, 13.9)).toBeCloseTo(550 / 689.44, 6);
+    expect(fillFactor(550, 49.6, 13.9)).toBeCloseTo(0.798, 3);
+    const [lo, hi] = leadAcidKgRange(12, 200, 30, 45);
+    expect(lo).toBeCloseTo(2400 / 45, 6);
+    expect(hi).toBeCloseTo(80, 6);
+    const t = text(html(LabelCheckSheet));
+    for (const s of ['550.1 W', '0.798', '53–80 kg', '1,575 Wh', '131 Ah', 'IEC 61215']) expect(t).toContain(s);
   });
 });
