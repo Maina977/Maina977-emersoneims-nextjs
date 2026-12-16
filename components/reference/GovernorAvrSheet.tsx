@@ -7,6 +7,7 @@ import { syncFrequencyHz, pickupHz, droopPct } from '@/lib/reference/equipmentCa
 import {
   Sheet, Drawing, Callout, Tx, Card, Formula, Rows, Ticks, Grid, f,
   INK, STEEL, STEEL2, STEEL3, MUTED, COPPER,
+  Flow,
 } from './SheetParts';
 
 export const GOV_EXAMPLE = { poles: 4, rpm: 1500, teeth: 120, noLoadRpm: 1560 } as const;
@@ -15,8 +16,8 @@ const SIG = '#7c3aed', DC = '#dc2626', AC = '#2563eb';
 function Loops() {
   const id = 'eq-gov';
   return (
-    <Drawing id={id} w={1000} h={500} title="Speed and voltage control of a generating set"
-      caption="Speed loop (top, purple): the magnetic pickup counts the flywheel ring-gear teeth; the governor compares that speed with the set speed and drives the actuator on the fuel system. Frequency follows speed, so speed faults show as frequency faults. Voltage loop (bottom): the AVR senses the output voltage and feeds DC to the exciter field; the exciter armature's AC is rectified by the rotating diodes and fed to the main rotor, whose field makes the output voltage. On a PMG machine a permanent-magnet generator on the shaft powers the AVR, so excitation holds up when the output is loaded or shorted.">
+    <Drawing id={id} w={1000} h={500} anim title="Speed and voltage control of a generating set"
+      caption="Speed loop (top, purple): the magnetic pickup counts the flywheel ring-gear teeth; the governor compares that speed with the set speed and drives the actuator on the fuel system. Frequency follows speed, so speed faults show as frequency faults. Voltage loop (bottom): the AVR senses the output voltage and feeds DC to the exciter field; the exciter armature's AC is rectified by the rotating diodes and fed to the main rotor, whose field makes the output voltage. On a PMG machine a permanent-magnet generator on the shaft powers the AVR, so excitation holds up when the output is loaded or shorted. The moving marks follow the signals round both loops.">
       {/* engine */}
       <rect x={40} y={60} width={250} height={150} rx={10} fill={STEEL2} stroke={INK} strokeWidth={1.8} />
       <Tx x={200} y={150} t="Diesel engine" fs={15} b />
@@ -63,6 +64,9 @@ function Loops() {
       <path d="M600,330 L600,184" stroke={DC} strokeWidth={3} fill="none" markerEnd={`url(#${id}-ar)`} />
       <path d="M515,184 L515,380 L560,380" stroke="#7c3aed" strokeWidth={2.4} fill="none" markerEnd={`url(#${id}-ar)`} />
       <path d="M710,135 L744,135" stroke={DC} strokeWidth={3} />
+      {/* moving signals round both loops */}
+      <Flow c="#fff" w={1.4} d="M340,42 L340,26 L470,26 L470,268 L450,268 M300,268 L105,268 L105,104 M910,135 L910,360 L724,360 M515,184 L515,380 L556,380" />
+      <Flow c="#fde047" w={1.4} d="M600,330 L600,188 M710,135 L744,135" />
       {/* legend */}
       <g transform="translate(40,430)">
         <line x1={0} y1={0} x2={34} y2={0} stroke={SIG} strokeWidth={2.4} strokeDasharray="6 4" /><Tx x={42} y={5} t="speed signal" fs={12} a="start" />

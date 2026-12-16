@@ -21,6 +21,7 @@ import PvPlantSheet from '@/components/reference/PvPlantSheet';
 import BatteryBankSheet from '@/components/reference/BatteryBankSheet';
 import CombinerBoxSheet from '@/components/reference/CombinerBoxSheet';
 import InverterSheet from '@/components/reference/InverterSheet';
+import GovernorAvrSheet from '@/components/reference/GovernorAvrSheet';
 import ElectricalBasicsSheet from '@/components/reference/ElectricalBasicsSheet';
 import { HUB_SHEETS } from '@/lib/repair-centre/hubSheets';
 
@@ -194,6 +195,7 @@ describe('flow animation on the oil, cooling, fuel and PV drawings', () => {
     ['pv', PvPlantSheet, 'power flowing from the arrays'],
     ['battery bank', BatteryBankSheet, 'discharge current'],
     ['combiner', CombinerBoxSheet, 'current in daylight'],
+    ['governor and AVR', GovernorAvrSheet, 'signals round both loops'],
   ] as const)('%s: animated flow marks, reduced-motion rule, caption says so', (_n, S, words) => {
     const h = html(S as () => JSX.Element);
     expect(h).toContain('class="eqa-flow"');
