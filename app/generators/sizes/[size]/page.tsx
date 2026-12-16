@@ -19,6 +19,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import GeneratorQuoteForm from '@/components/forms/GeneratorQuoteForm';
+import SizeEngineering from '@/components/generators/SizeEngineering';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import {
   GENERATOR_SIZES,
   getGeneratorSize,
@@ -322,6 +324,11 @@ export default async function GeneratorSizePage({ params }: Props) {
             </p>
           </section>
         </div>
+
+        {/* 2026-12-16 (owner: thin pages): worked figures, a size-specific drawing, questions, and the
+            generator / changeover / UPS drawings shared with the service pages. */}
+        <SizeEngineering g={g} />
+        <PageVisuals topic="backup" panel />
 
         {/* Honesty about what we have not published */}
         <section className="eims-card mt-8 p-7">
