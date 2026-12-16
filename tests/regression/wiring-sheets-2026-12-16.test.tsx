@@ -24,6 +24,7 @@ import InverterSheet from '@/components/reference/InverterSheet';
 import GovernorAvrSheet from '@/components/reference/GovernorAvrSheet';
 import SpdSheet from '@/components/reference/SpdSheet';
 import CanopySheet from '@/components/reference/CanopySheet';
+import BilSheet from '@/components/reference/BilSheet';
 import ElectricalBasicsSheet from '@/components/reference/ElectricalBasicsSheet';
 import { HUB_SHEETS } from '@/lib/repair-centre/hubSheets';
 
@@ -200,6 +201,7 @@ describe('flow animation on the oil, cooling, fuel and PV drawings', () => {
     ['governor and AVR', GovernorAvrSheet, 'signals round both loops'],
     ['surge protection', SpdSheet, 'diverted to the earthing terminal'],
     ['canopy airflow', CanopySheet, 'cooling air coming in'],
+    ['arrester surge path', BilSheet, 'arrester sending it through the tank earth'],
   ] as const)('%s: animated flow marks, reduced-motion rule, caption says so', (_n, S, words) => {
     const h = html(S as () => JSX.Element);
     expect(h).toContain('class="eqa-flow"');

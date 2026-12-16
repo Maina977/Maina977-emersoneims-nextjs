@@ -7,6 +7,7 @@ import { impulse, IEC60071_LEVELS, protectiveRatio } from '@/lib/reference/equip
 import {
   Sheet, Drawing, Callout, Tx, Panel, PeWire, Card, Formula, Rows, Ticks, Grid, f,
   INK, STEEL, STEEL2, STEEL3, COPPER, SPDRED, MUTED,
+  Flow,
 } from './SheetParts';
 
 export const BIL_EXAMPLE = { system: 33, bil: 170, upl: 108 } as const;
@@ -25,8 +26,8 @@ function Drawing1() {
   const e = BIL_EXAMPLE;
   const kv = (v: number) => 400 - v * 1.4;
   return (
-    <Drawing id={id} w={1000} h={470} title="The standard lightning impulse and how an arrester protects transformer insulation"
-      caption="Left: the standard 1.2/50 µs lightning impulse: it rises to its crest in about 1.2 µs (front time, measured from 30 % and 90 % points) and falls to half its crest at 50 µs. The inset enlarges the first 5 µs. Middle: the arrester limits the surge to its protection level; the insulation's BIL must sit above that by a safety margin. Right: arresters on a pole-mounted transformer, connected with short leads straight to the HV terminals and to the tank earth.">
+    <Drawing id={id} w={1000} h={470} anim title="The standard lightning impulse and how an arrester protects transformer insulation"
+      caption="Left: the standard 1.2/50 µs lightning impulse: it rises to its crest in about 1.2 µs (front time, measured from 30 % and 90 % points) and falls to half its crest at 50 µs. The inset enlarges the first 5 µs. Middle: the arrester limits the surge to its protection level; the insulation's BIL must sit above that by a safety margin. Right: arresters on a pole-mounted transformer, connected with short leads straight to the HV terminals and to the tank earth. The moving marks show a surge arriving on the line and the arrester sending it through the tank earth to ground, instead of through the winding insulation.">
       <Panel x={20} y={24} w={420} h={430} t="Standard impulse 1.2/50 µs" />
       <line x1={60} y1={400} x2={425} y2={400} stroke={INK} markerEnd={`url(#${id}-ar)`} />
       <line x1={60} y1={400} x2={60} y2={110} stroke={INK} markerEnd={`url(#${id}-ar)`} />
@@ -78,6 +79,8 @@ function Drawing1() {
         </g>
       ))}
       <PeWire d="M926,320 C960,330 960,420 960,450" w={4} />
+      {[800, 853, 906].map((x, i) => <Flow key={`f${x}`} c={SPDRED} w={2} d={`M${[780, 853, 926][i]},64 L${[780, 853, 926][i]},80 C${[780, 853, 926][i]},140 ${x},160 ${x},206 M${x + 2},206 L${x + 19},170 L${x + 19},250`} />)}
+      <Flow c={SPDRED} w={2} d="M926,320 C960,330 960,420 960,450" />
       <Callout id={id} x={812} y={190} tx={760} ty={150} t={'Arrester'} a="end" />
       <Callout id={id} x={800} y={222} tx={760} ty={210} t={'HV bushing'} a="end" />
       <Callout id={id} x={780} y={320} tx={760} ty={300} t={'Tank'} a="end" />
