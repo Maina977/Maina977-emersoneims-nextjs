@@ -9,6 +9,7 @@ import { getEngineIndex } from '@/lib/parts/engineIndex';
 import { publishableStock, USED_WARRANTY_TERM } from '@/lib/inventory/usedGeneratorStock';
 import type { UsedBrandPage as Data } from '@/lib/generators/usedBrandPages';
 import { CardGrid, FaqBlock, SalesCta, SalesSection } from './SalesShared';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 export default function UsedBrandPage({ data }: { data: Data }) {
   const engines = data.engineMake
@@ -169,6 +170,9 @@ export default function UsedBrandPage({ data }: { data: Data }) {
           </div>
         </section>
       ) : null}
+
+      {/* How the set works, for judging a used one (2026-12-16 thin-page upgrade) */}
+      <PageVisuals topic="generators" />
 
       <FaqBlock id="faq" title={`${data.name} questions, answered`} faqs={data.faqs} withSchema />
 

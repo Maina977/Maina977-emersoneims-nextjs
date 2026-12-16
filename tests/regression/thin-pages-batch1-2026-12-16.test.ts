@@ -26,3 +26,10 @@ describe('generator size engineering numbers', () => {
     expect(readFileSync('components/generators/SizeEngineering.tsx', 'utf8')).toMatch(/role="img"/);
   });
 });
+
+describe('generator brand and engine-parts pages carry drawings (thin-page upgrade 2026-12-16)', () => {
+  it('used-brand template and engine-parts template render the reference drawings', () => {
+    expect(readFileSync('components/generators/sales/UsedBrandPage.tsx', 'utf8')).toContain('<PageVisuals topic="generators" />');
+    expect(readFileSync('app/generators/spare-parts/engine/[engine]/page.tsx', 'utf8')).toContain('<PageVisuals topic="maintenance" panel />');
+  });
+});

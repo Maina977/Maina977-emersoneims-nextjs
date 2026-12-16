@@ -22,6 +22,7 @@ import { notFound } from 'next/navigation';
 import { getEngineIndex, getEngineBySlug } from '@/lib/parts/engineIndex';
 import { fitmentLabel } from '@/lib/parts/partsQuality';
 import PartsDeliveryNationwide from '@/components/parts/PartsDeliveryNationwide';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 const BASE = 'https://www.emersoneims.com';
 
@@ -222,6 +223,9 @@ export default async function EnginePartsPage({
           Availability and current price are confirmed per enquiry — we do not ask for
           payment on a part we have not verified against your serial number.
         </p>
+
+        {/* Where these parts sit on the set (2026-12-16 thin-page upgrade) */}
+        <PageVisuals topic="maintenance" panel />
 
         <h2 className="mt-14 text-2xl font-bold text-white">Other engines we stock parts for</h2>
         <div className="mt-5 flex flex-wrap gap-3">
