@@ -21,6 +21,8 @@ import {
   TOTAL_REFERENCE_CODES,
   type Clears,
 } from '@/lib/solar/faultCodeReference';
+import CombinerBoxSheet from '@/components/reference/CombinerBoxSheet';
+import BatteryBankSheet from '@/components/reference/BatteryBankSheet';
 
 const ANIM = `
 @keyframes fcr-blink { 0%, 49% { opacity: 1 } 50%, 100% { opacity: .15 } }
@@ -350,6 +352,9 @@ export default function FaultCodeReference() {
         <Figure caption="Figure 4 — Hybrid system schematic. Moving dashes show normal power flow (PV → inverter → loads and grid; battery charge/discharge). The red points are where each fault family starts.">
           <SystemSchematic />
         </Figure>
+        {/* Equipment drawing sheets (owner 2026-12-16): where PV-side and battery-side codes start. */}
+        <CombinerBoxSheet />
+        <BatteryBankSheet />
       </div>
 
       <div id="fc-families" className="scroll-mt-24 space-y-6">

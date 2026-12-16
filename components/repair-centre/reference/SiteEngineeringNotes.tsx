@@ -32,7 +32,7 @@ export default function SiteEngineeringNotes({ region }: { region: 'kenya' | 'ea
         <Link href="/blog/emergency-response-plan" className="text-cyan-400 hover:text-cyan-300 underline">outage plan guide</Link>{' '}
         show the calculations.
       </p>
-      <PageVisuals topic="backup" />
+      <PageVisuals topic="backup" sheets={region !== 'eastafrica'} />
     </section>
   );
 }

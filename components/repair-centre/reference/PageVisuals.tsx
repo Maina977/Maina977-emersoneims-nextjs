@@ -10,9 +10,28 @@ import * as S from './ServiceFigures';
 import * as W from './SwitchingFigures';
 import * as U from './Figures';
 import * as A from './ArticleFigures';
+import CombinerBoxSheet from '@/components/reference/CombinerBoxSheet';
+import PvPlantSheet from '@/components/reference/PvPlantSheet';
+import BatteryBankSheet from '@/components/reference/BatteryBankSheet';
+import AtsPanelSheet from '@/components/reference/AtsPanelSheet';
+import SpdSheet from '@/components/reference/SpdSheet';
+import BilSheet from '@/components/reference/BilSheet';
+import FuelDayTankSheet from '@/components/reference/FuelDayTankSheet';
 
 export type VisualTopic = 'generators' | 'motors' | 'solar' | 'borehole' | 'pumps' | 'aircon' | 'incinerators' | 'plumbing' | 'cctv' | 'fencing' | 'electrical' | 'ups' | 'safety'
   | 'threephase' | 'backup' | 'hv' | 'loadmgmt' | 'outage' | 'diagnosis' | 'plantcodes' | 'maintenance';
+
+/* Equipment drawing sheets (owner 2026-12-16: labelled equipment drawings with elevations, formulas and worked examples). */
+const SHEETS: Partial<Record<VisualTopic, ReactNode[]>> = {
+  solar: [<CombinerBoxSheet key="cb" />, <PvPlantSheet key="pv" />],
+  ups: [<BatteryBankSheet key="bat" />],
+  backup: [<AtsPanelSheet key="ats" />],
+  outage: [<AtsPanelSheet key="ats" />],
+  electrical: [<SpdSheet key="spd" />],
+  hv: [<BilSheet key="bil" />],
+  generators: [<FuelDayTankSheet key="fuel" />],
+  maintenance: [<FuelDayTankSheet key="fuel" />],
+};
 
 const TOPICS: Record<VisualTopic, { heading: string; figs: ReactNode[]; ref?: [string, string] }> = {
   generators: { heading: 'How a generating set works', figs: [<H.GensetAnatomy key="a" />, <H.ControllerIO key="b" />], ref: ['/repair-centre/generators', 'generator repair reference'] },
@@ -54,14 +73,16 @@ export const MAINTENANCE_TOPIC: Record<string, VisualTopic> = {
   plumbing: 'plumbing', electrical: 'electrical', general: 'safety', welding: 'safety', fabrication: 'safety',
 };
 
-/** panel: draw on its own dark panel, for light-themed pages such as the Hub. */
-export default function PageVisuals({ topic, panel = false }: { topic?: VisualTopic; panel?: boolean }) {
+/** panel: draw on its own dark panel, for light-themed pages such as the Hub. sheets: false leaves out the equipment
+ *  drawing sheets, whose worked examples use a 400 V supply (pages about other countries state no voltages). */
+export default function PageVisuals({ topic, panel = false, sheets = true }: { topic?: VisualTopic; panel?: boolean; sheets?: boolean }) {
   if (!topic) return null;
   const t = TOPICS[topic];
   return (
     <section className={panel ? 'mt-6 rounded-xl bg-slate-950 px-4 py-6' : 'max-w-5xl mx-auto px-4 py-10'} aria-labelledby={`visuals-${topic}`}>
       <h2 id={`visuals-${topic}`} className="text-2xl font-bold text-white">{t.heading}</h2>
       {t.figs}
+      {sheets && SHEETS[topic]}
       {t.ref && <p className="mt-2 text-slate-300">Step-by-step fault-finding, checks and standards are in the <Link href={t.ref[0]} className="text-cyan-400 hover:text-cyan-300 underline">{t.ref[1]}</Link>.</p>}
     </section>
   );

@@ -24,6 +24,9 @@ import ServiceDeepDive from '@/components/services/ServiceDeepDive';
 import UPSVisualPack from '@/components/services/UPSVisualPack';
 import { AtsServiceVisuals, DbReference } from '@/components/repair-centre/reference/SwitchingReference';
 import PageVisuals, { SERVICE_TOPIC } from '@/components/repair-centre/reference/PageVisuals';
+import AtsPanelSheet from '@/components/reference/AtsPanelSheet';
+import SpdSheet from '@/components/reference/SpdSheet';
+import BatteryBankSheet from '@/components/reference/BatteryBankSheet';
 import SecurityCalculators from '@/components/security/SecurityCalculators';
 
 // Import client components
@@ -270,6 +273,10 @@ export default async function ServiceDetailPage({ params }: Props) {
       {/* Illustrated engineering sections (2026-12-09, owner: every page modern with drawings and guidance). */}
       {service.slug === 'ats-changeover' && <AtsServiceVisuals />}
       {service.slug === 'distribution-boards' && <DbReference />}
+      {/* Equipment drawing sheets (owner 2026-12-16). */}
+      {service.slug === 'ats-changeover' && <div className="max-w-5xl mx-auto px-4"><AtsPanelSheet /></div>}
+      {service.slug === 'distribution-boards' && <div className="max-w-5xl mx-auto px-4"><SpdSheet /></div>}
+      {service.slug === 'ups-systems' && <div className="max-w-5xl mx-auto px-4"><BatteryBankSheet /></div>}
       <PageVisuals topic={SERVICE_TOPIC[service.slug]} />
 
       {/* Electronic Security division (2026-12-05): planning calculators and the

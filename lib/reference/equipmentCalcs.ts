@@ -1,0 +1,111 @@
+/**
+ * Numbers behind the equipment drawing sheets (components/reference/EquipmentSheets.tsx, owner 2026-12-16:
+ * "the kind of illustrations that we want" - labelled equipment drawings with elevations, exploded views, formulas and
+ * worked examples). Every figure printed on a sheet is computed here and hand-checked in
+ * tests/regression/equipment-sheets-2026-12-16.test.tsx.
+ */
+
+export const SQRT3 = Math.sqrt(3);
+
+/** Line current of a balanced three-phase load: I = P / (sqrt3 x V_LL x pf). P in W, V in V. */
+export function threePhaseAmps(P_W: number, V_LL: number, pf = 1): number {
+  return P_W / (SQRT3 * V_LL * pf);
+}
+
+/** Next standard rating at or above the value. */
+export function nextRating(value: number, ratings: readonly number[]): number | undefined {
+  return ratings.find((r) => r >= value);
+}
+
+/* ── PV string fuses (IEC 62548 / IEC 60364-7-712) ─────────────────────────────────────────────── */
+
+/** Common gPV fuse ratings, A. */
+export const GPV_FUSE_RATINGS_A = [10, 12, 15, 16, 20, 25, 30, 32, 40] as const;
+
+/** String overcurrent protection is needed when the other strings can feed more reverse current into a faulted string
+ *  than the module's maximum series fuse rating: (Ns - 1) x Isc_mod > I_mod_max_ocpr. */
+export function stringFusesNeeded(strings: number, iscMod: number, maxSeriesFuse: number): boolean {
+  return (strings - 1) * iscMod > maxSeriesFuse;
+}
+
+/** Fuse rating window: above 1.5 x Isc_mod, below 2.4 x Isc_mod, and not above the module's maximum series fuse. */
+export function stringFuseWindow(iscMod: number, maxSeriesFuse: number) {
+  const min = 1.5 * iscMod;
+  const max = Math.min(2.4 * iscMod, maxSeriesFuse);
+  const pick = GPV_FUSE_RATINGS_A.find((r) => r >= min && r <= max);
+  return { min, max, pick };
+}
+
+/** Cold open-circuit voltage of a string: n x Voc_stc x (1 + beta x (Tmin - 25)), beta in /°C (negative). */
+export function coldStringVoc(n: number, vocStc: number, betaPerC: number, tMinC: number): number {
+  return n * vocStc * (1 + betaPerC * (tMinC - 25));
+}
+
+/* ── Changeover / ATS ──────────────────────────────────────────────────────────────────────────── */
+
+/** Common ATS / changeover switch frame ratings, A. */
+export const ATS_FRAMES_A = [63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200] as const;
+
+/** Full-load current of a generating set from its kVA rating: I = S / (sqrt3 x V). */
+export function gensetAmps(kVA: number, V_LL = 400): number {
+  return (kVA * 1000) / (SQRT3 * V_LL);
+}
+
+/* ── Battery bank ──────────────────────────────────────────────────────────────────────────────── */
+
+/** Capacity needed: Ah = P x t / (V x eta x DoD). */
+export function batteryBankAh(P_W: number, hours: number, V_dc: number, eta: number, dod: number): number {
+  return (P_W * hours) / (V_dc * eta * dod);
+}
+/** Battery discharge current while the inverter supplies P: I = P / (V x eta). */
+export function batteryDischargeAmps(P_W: number, V_dc: number, eta: number): number {
+  return P_W / (V_dc * eta);
+}
+/** C-rate = current / capacity (per hour). */
+export function cRate(I: number, Ah: number): number {
+  return I / Ah;
+}
+
+/* ── Surge protection (IEC 60364-4-44 / 60364-5-534 / 61643-11) ─────────────────────────────────── */
+
+/** Rated impulse withstand voltage of equipment in a 230/400 V installation, kV (IEC 60364-4-44 Table 443.2). */
+export const IMPULSE_WITHSTAND_KV = { IV: 6, III: 4, II: 2.5, I: 1.5 } as const;
+
+/** Voltage the protected equipment sees: SPD protection level plus the inductive drop on its connecting leads. */
+export function effectiveUpKV(UpKV: number, leadMetres: number, kVPerMetre = 1): number {
+  return UpKV + leadMetres * kVPerMetre;
+}
+
+/* ── Insulation coordination (IEC 60071-1, IEEE C62.22) ─────────────────────────────────────────── */
+
+/** Standard insulation levels, IEC 60071-1 range I: highest voltage for equipment Um (kV rms), short-duration
+ *  power-frequency withstand (kV rms) and lightning impulse withstand levels, list 1 / list 2 (kV peak). */
+export const IEC60071_LEVELS = [
+  { system: 11, um: 12, pfw: 28, liwl: [60, 75] },
+  { system: 22, um: 24, pfw: 50, liwl: [95, 125] },
+  { system: 33, um: 36, pfw: 70, liwl: [145, 170] },
+] as const;
+
+/** Standard lightning impulse 1.2/50 µs as a double exponential v(t) = k (e^-at - e^-bt), peak 1.0.
+ *  a = 1/68.22 µs^-1, b = 1/0.405 µs^-1 (the usual fit). t in µs. */
+export const IMPULSE_A = 1 / 68.22;
+export const IMPULSE_B = 1 / 0.405;
+const tPeak = Math.log(IMPULSE_B / IMPULSE_A) / (IMPULSE_B - IMPULSE_A);
+const kNorm = 1 / (Math.exp(-IMPULSE_A * tPeak) - Math.exp(-IMPULSE_B * tPeak));
+export function impulse(tUs: number): number {
+  return tUs <= 0 ? 0 : kNorm * (Math.exp(-IMPULSE_A * tUs) - Math.exp(-IMPULSE_B * tUs));
+}
+
+/** Protective ratio of insulation over the arrester: BIL / protective level (IEEE C62.22 asks at least 1.20). */
+export function protectiveRatio(bilKV: number, protectiveLevelKV: number): number {
+  return bilKV / protectiveLevelKV;
+}
+
+/* ── Generator day tank ────────────────────────────────────────────────────────────────────────── */
+
+/** Bund (spill containment) volume commonly required: 110 % of the tank. */
+export function bundLitres(tankLitres: number): number {
+  return 1.1 * tankLitres;
+}
+/** Common day-tank sizes, litres. */
+export const DAY_TANK_SIZES_L = [200, 300, 500, 750, 1000, 1500, 2000, 3000] as const;
