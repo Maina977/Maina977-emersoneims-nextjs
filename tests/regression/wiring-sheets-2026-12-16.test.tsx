@@ -18,6 +18,9 @@ import EngineLubeSheet from '@/components/reference/EngineLubeSheet';
 import EngineCoolingSheet from '@/components/reference/EngineCoolingSheet';
 import FuelDayTankSheet from '@/components/reference/FuelDayTankSheet';
 import PvPlantSheet from '@/components/reference/PvPlantSheet';
+import BatteryBankSheet from '@/components/reference/BatteryBankSheet';
+import CombinerBoxSheet from '@/components/reference/CombinerBoxSheet';
+import InverterSheet from '@/components/reference/InverterSheet';
 import ElectricalBasicsSheet from '@/components/reference/ElectricalBasicsSheet';
 import { HUB_SHEETS } from '@/lib/repair-centre/hubSheets';
 
@@ -189,10 +192,20 @@ describe('flow animation on the oil, cooling, fuel and PV drawings', () => {
     ['cooling', EngineCoolingSheet, 'coolant, air and exhaust flow'],
     ['fuel', FuelDayTankSheet, 'fuel filling the day tank'],
     ['pv', PvPlantSheet, 'power flowing from the arrays'],
+    ['battery bank', BatteryBankSheet, 'discharge current'],
+    ['combiner', CombinerBoxSheet, 'current in daylight'],
   ] as const)('%s: animated flow marks, reduced-motion rule, caption says so', (_n, S, words) => {
     const h = html(S as () => JSX.Element);
     expect(h).toContain('class="eqa-flow"');
     expect(h).toContain('prefers-reduced-motion');
     expect(text(h)).toContain(words);
+  });
+});
+
+describe('inverter fault light', () => {
+  it('flashes with the F24 code shown', () => {
+    const h = html(InverterSheet);
+    expect(h).toContain('class="eqa-blink"');
+    expect(text(h)).toContain('the FAULT light flashes');
   });
 });

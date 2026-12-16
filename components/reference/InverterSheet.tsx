@@ -19,8 +19,8 @@ const TERMS: { x: number; t: string; c: string }[] = [
 function Pictorial() {
   const id = 'eq-inv';
   return (
-    <Drawing id={id} w={1000} h={560} title="Hybrid inverter: display, controls and terminals"
-      caption="The front shows the code (on the display), the state (LEDs: green normal, red fault or warning) and the buttons to page through the menu and the fault history. The DC switch on the side isolates the PV input. Every cable enters underneath: PV strings, battery, grid, backed-up loads, generator, and the communication ports for the battery management system (BMS), the CT or meter and Wi-Fi. A code tells you which of these to look at first.">
+    <Drawing id={id} w={1000} h={560} anim title="Hybrid inverter: display, controls and terminals"
+      caption="The front shows the code (on the display), the state (LEDs: green normal, red fault or warning) and the buttons to page through the menu and the fault history. The DC switch on the side isolates the PV input. Every cable enters underneath: PV strings, battery, grid, backed-up loads, generator, and the communication ports for the battery management system (BMS), the CT or meter and Wi-Fi. A code tells you which of these to look at first. Here the display shows F24 and the FAULT light flashes.">
       {/* wall */}
       <rect x={250} y={20} width={500} height={420} fill="#f1f5f9" />
       {/* body */}
@@ -38,6 +38,7 @@ function Pictorial() {
       {[['#22c55e', 'RUN'], ['#f59e0b', 'COM'], ['#dc2626', 'FAULT']].map(([c, t], k) => (
         <g key={t}><circle cx={415 + k * 75} cy={236} r={8} fill={c} stroke={INK} /><Tx x={415 + k * 75} y={258} t={t} fs={10} c={MUTED} /></g>
       ))}
+      <circle cx={565} cy={236} r={13} fill="none" stroke="#dc2626" strokeWidth={3} className="eqa-blink" />
       {/* buttons */}
       {['ESC', '▲', '▼', 'ENTER'].map((t, k) => <g key={t}><rect x={390 + k * 52} y={276} width={44} height={24} rx={5} fill={STEEL} stroke={INK} /><Tx x={412 + k * 52} y={292} t={t} fs={10} b /></g>)}
       {/* DC switch */}

@@ -6,6 +6,7 @@ import { batteryBankAh, batteryDischargeAmps, cRate } from '@/lib/reference/equi
 import {
   Sheet, Drawing, Callout, Tx, Panel, Card, Formula, Rows, Ticks, Grid, f,
   INK, STEEL, STEEL2, STEEL3, COPPER, MUTED,
+  Flow,
 } from './SheetParts';
 
 export const BATTERY_EXAMPLE = { P: 1500, hours: 4, V: 48, eta: 0.9, dod: 0.5, blockV: 12, blockAh: 150 } as const;
@@ -30,8 +31,8 @@ function Drawing1() {
   const xs = [60, 165, 270, 375];
   const shelves = [100, 270];
   return (
-    <Drawing id={id} w={1000} h={540} title="48 V battery bank: two strings of four 12 V blocks"
-      caption="Each shelf is one string: four 12 V, 150 Ah blocks in series (+ of one block to − of the next) make 48 V, 150 Ah. The two strings are joined in parallel through their own DC breakers, giving 48 V, 300 Ah. Series adds voltage at the same Ah; parallel adds Ah at the same voltage. Strings in parallel should be identical in make, age and cable length so they share current equally.">
+    <Drawing id={id} w={1000} h={540} anim title="48 V battery bank: two strings of four 12 V blocks"
+      caption="Each shelf is one string: four 12 V, 150 Ah blocks in series (+ of one block to − of the next) make 48 V, 150 Ah. The two strings are joined in parallel through their own DC breakers, giving 48 V, 300 Ah. Series adds voltage at the same Ah; parallel adds Ah at the same voltage. Strings in parallel should be identical in make, age and cable length so they share current equally. The moving marks show discharge current: out of each string's positive to the inverter and back into its negative.">
       {/* cabinet */}
       <rect x={30} y={40} width={480} height={400} rx={6} fill={STEEL} stroke={INK} strokeWidth={2} />
       <rect x={42} y={52} width={456} height={376} fill="#fff" stroke={STEEL3} />
@@ -42,6 +43,8 @@ function Drawing1() {
           {xs.slice(0, 3).map((x, i) => <path key={x} d={`M${x + 77},${y - 6} C${x + 90},${y - 26} ${xs[i + 1] + 5},${y - 26} ${xs[i + 1] + 18},${y - 6}`} stroke={COPPER} strokeWidth={5} fill="none" />)}
           <path d={`M${xs[3] + 77},${y - 6} C${xs[3] + 80},${y - 40} 470,${y - 44} 520,${y - 44 + s * 6} L560,${y - 44 + s * 6}`} stroke="#dc2626" strokeWidth={4} fill="none" />
           <path d={`M${xs[0] + 18},${y - 6} C${xs[0] + 10},${y - 54} 470,${y - 56} 520,${y - 56 + s * 6} L560,${y - 56 + s * 6}`} stroke="#111827" strokeWidth={4} fill="none" />
+          <Flow c="#fde047" d={`M${xs[3] + 77},${y - 6} C${xs[3] + 80},${y - 40} 470,${y - 44} 520,${y - 44 + s * 6} L560,${y - 44 + s * 6}`} />
+          <Flow c="#fde047" reverse d={`M${xs[0] + 18},${y - 6} C${xs[0] + 10},${y - 54} 470,${y - 56} 520,${y - 56 + s * 6} L560,${y - 56 + s * 6}`} />
           <Tx x={270} y={y + 118} t={`String ${s === 0 ? 'A' : 'B'}: 4 × 12 V in series = 48 V, 150 Ah`} fs={13} b />
         </g>
       ))}
@@ -54,6 +57,7 @@ function Drawing1() {
       <Tx x={605} y={232} t="+ / − bus" fs={10} c={MUTED} />
       <line x1={650} y1={250} x2={700} y2={250} stroke="#dc2626" strokeWidth={4} />
       <line x1={650} y1={266} x2={700} y2={266} stroke="#111827" strokeWidth={4} />
+      <Flow c="#fde047" d="M650,250 L700,250" /><Flow c="#fde047" d="M700,266 L650,266" />
       <Tx x={706} y={262} t="to inverter, 48 V" fs={12} a="start" b />
       <Callout id={id} x={30} y={300} tx={20} ty={480} t="Battery cabinet / rack" a="start" />
 

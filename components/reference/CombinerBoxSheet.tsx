@@ -7,6 +7,7 @@ import { stringFuseWindow, stringFusesNeeded, coldStringVoc } from '@/lib/refere
 import {
   Sheet, Drawing, Callout, Tx, Dim, Panel, PeWire, Card, Formula, Rows, Ticks, Grid, f,
   INK, STEEL, STEEL2, STEEL3, COPPER, SPDRED, MUTED,
+  Flow,
 } from './SheetParts';
 
 /** Worked example used on the sheet and in the test. */
@@ -80,8 +81,8 @@ function Pictorial() {
   const id = 'eq-cb-pic';
   const xs = [362, 387, 412, 437, 462, 487];
   return (
-    <Drawing id={id} w={1000} h={560} title="PV DC combiner box, door open"
-      caption="A three-string-ready, one-output DC combiner box. Each string's positive and negative pass through a gPV fuse, the strings join on internal links, a PV surge protective device clamps surges to earth, and a DC load-break isolator switches the output to the inverter. String cables enter through PV connectors and cable glands underneath; the earth cable bonds the SPD and the metal parts.">
+    <Drawing id={id} w={1000} h={560} anim title="PV DC combiner box, door open"
+      caption="A three-string-ready, one-output DC combiner box. Each string's positive and negative pass through a gPV fuse, the strings join on internal links, a PV surge protective device clamps surges to earth, and a DC load-break isolator switches the output to the inverter. String cables enter through PV connectors and cable glands underneath; the earth cable bonds the SPD and the metal parts. The moving marks show the current in daylight: up from each string positive, out to the inverter, and back down to the string negatives.">
       {/* top and side faces */}
       <polygon points="330,70 352,54 732,54 710,70" fill="#f1f5f9" stroke={INK} strokeWidth={1.5} />
       <polygon points="710,70 732,54 732,374 710,390" fill={STEEL2} stroke={INK} strokeWidth={1.5} />
@@ -118,6 +119,9 @@ function Pictorial() {
       <path d="M620,412 C620,460 610,480 600,505" stroke="#111827" strokeWidth={7} fill="none" />
       <PeWire d="M680,412 C690,470 740,470 780,470" />
       <circle cx={792} cy={470} r={10} fill="none" stroke={COPPER} strokeWidth={4} />
+      {/* moving current: in on the string positives, out on the output positive, and back on the negatives */}
+      <Flow c="#fde047" d="M372,390 L374,293 M436,390 L424,293 M500,390 L474,293 M627,293 L580,390 M580,412 C580,460 560,470 540,500" />
+      <Flow c="#fde047" d="M600,505 C610,480 620,460 620,412 M620,390 L657,293 M399,293 L404,390 M449,293 L468,390 M499,293 L532,390" />
       {/* door, open to the left */}
       <polygon points="330,74 170,118 170,420 330,386" fill="#bae6fd" fillOpacity={0.35} stroke={INK} strokeWidth={2} />
       <polygon points="316,92 184,130 184,404 316,370" fill="#e0f2fe" fillOpacity={0.5} stroke={STEEL3} />
