@@ -13,11 +13,12 @@ import CanopySheet from './CanopySheet';
 import EngineCoreSheet from './EngineCoreSheet';
 import EngineLubeSheet from './EngineLubeSheet';
 import EngineCoolingSheet from './EngineCoolingSheet';
+import GovernorAvrSheet from './GovernorAvrSheet';
 
 const SHEETS = {
   combiner: CombinerBoxSheet, pvplant: PvPlantSheet, battery: BatteryBankSheet, ats: AtsPanelSheet,
   spd: SpdSheet, bil: BilSheet, daytank: FuelDayTankSheet, canopy: CanopySheet,
-  engine: EngineCoreSheet, lube: EngineLubeSheet, cooling: EngineCoolingSheet,
+  engine: EngineCoreSheet, lube: EngineLubeSheet, cooling: EngineCoolingSheet, governor: GovernorAvrSheet,
 } as const;
 export type SheetKey = keyof typeof SHEETS;
 

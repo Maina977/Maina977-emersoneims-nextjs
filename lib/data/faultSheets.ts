@@ -2,12 +2,22 @@ import type { SheetKey } from '@/components/reference/SheetSection';
 
 /**
  * The system drawing behind each fault (owner 2026-12-16: fault pages must teach the system, not only the code).
- * Only codes whose cause sits in a drawn system get a sheet; electrical protection alarms (over/under voltage,
- * reverse power, earth fault), speed signals and data-link codes have no matching sheet and get none.
+ * Only codes whose cause sits in a drawn system get a sheet; reverse power, earth fault, e-stop, battery, ECM and
+ * data-link codes have no matching sheet and get none.
  */
+const GOV: SheetKey[] = ['governor'];
 const LUBE: SheetKey[] = ['lube'], COOL: SheetKey[] = ['cooling'], FUEL: SheetKey[] = ['daytank'], CORE: SheetKey[] = ['engine'];
 
 export const FAULT_SHEETS: Record<string, { intro: string; sheets: SheetKey[] }> = {
+  'SPN-190': { intro: 'The speed signal comes from a magnetic pickup on the flywheel ring gear; the governor drives the fuel actuator. The drawing shows the speed loop, why frequency follows speed, and how droop works.', sheets: GOV },
+  'PERKINS-190': { intro: 'The speed signal comes from a magnetic pickup on the flywheel ring gear; the governor drives the fuel actuator. The drawing shows the speed loop, why frequency follows speed, and how droop works.', sheets: GOV },
+  'CUMMINS-115': { intro: 'The speed signal comes from a magnetic pickup on the flywheel ring gear; the governor drives the fuel actuator. The drawing shows the speed loop, why frequency follows speed, and how droop works.', sheets: GOV },
+  'COMAP-SPEED-SIGNAL-LOST': { intro: 'The speed signal comes from a magnetic pickup on the flywheel ring gear; the governor drives the fuel actuator. The drawing shows the speed loop, why frequency follows speed, and how droop works.', sheets: GOV },
+  'COMAP-OVERSPEED': { intro: 'The speed signal comes from a magnetic pickup on the flywheel ring gear; the governor drives the fuel actuator. The drawing shows the speed loop, why frequency follows speed, and how droop works.', sheets: GOV },
+  'DSE-UNDERSPEED': { intro: 'The speed signal comes from a magnetic pickup on the flywheel ring gear; the governor drives the fuel actuator. The drawing shows the speed loop, why frequency follows speed, and how droop works.', sheets: GOV },
+  'COMAP-GENERATOR-OVER-FREQUENCY': { intro: 'The speed signal comes from a magnetic pickup on the flywheel ring gear; the governor drives the fuel actuator. The drawing shows the speed loop, why frequency follows speed, and how droop works.', sheets: GOV },
+  'DSE-GENERATOR-OVER-VOLTAGE': { intro: 'Output voltage is made by the main rotor field, fed by the exciter and rotating diodes under AVR control. The drawing shows that voltage loop and the speed loop beside it.', sheets: GOV },
+  'DSE-GENERATOR-UNDER-VOLTAGE': { intro: 'Output voltage is made by the main rotor field, fed by the exciter and rotating diodes under AVR control. The drawing shows that voltage loop and the speed loop beside it.', sheets: GOV },
   'SPN-100': { intro: 'Oil pressure is read in the main gallery. The drawing shows where the oil comes from and every part that can lower its pressure.', sheets: LUBE },
   'PERKINS-100': { intro: 'Oil pressure is read in the main gallery. The drawing shows where the oil comes from and every part that can lower its pressure.', sheets: LUBE },
   'DSE-LOW-OIL-PRESSURE': { intro: 'The controller shuts the engine down on the oil pressure sender in the main gallery. The drawing shows the oil circuit behind that reading.', sheets: LUBE },
@@ -28,6 +38,7 @@ export const FAULT_SHEETS: Record<string, { intro: string; sheets: SheetKey[] }>
 export const PROBLEM_SHEETS: Record<string, { intro: string; sheets: SheetKey[] }> = {
   'wont-start': { intro: 'A diesel fires on the heat of compression. The drawing shows the cylinder, the four-stroke cycle and the parts that hold compression.', sheets: CORE },
   overheating: { intro: 'Overheating is heat not carried away: the cooling circuit, the belt drive, the radiator airflow and the canopy all play a part.', sheets: ['cooling', 'canopy'] },
+  'voltage-frequency-unstable': { intro: 'Frequency follows engine speed, set by the governor; voltage is set by the AVR through the exciter and rotating diodes. The drawing shows both loops and the droop line.', sheets: GOV },
   'low-oil-pressure': { intro: 'The drawing shows the oil circuit from the sump to every bearing, how to read the gauge, and what the oil itself tells you.', sheets: LUBE },
   'exhaust-smoke': { intro: 'Smoke colour points to the cause: blue to oil past rings, liners or seals, black to too little air, white to low compression or cold running. The drawings show the cylinder and the air path.', sheets: ['engine', 'cooling'] },
 };

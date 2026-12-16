@@ -185,3 +185,18 @@ export const SAE_J300_HOT = [
   { grade: '40', min: 12.5, max: 16.3 },
   { grade: '50', min: 16.3, max: 21.9 },
 ] as const;
+
+/* ── Speed and voltage control ─────────────────────────────────────────────────────────────────── */
+
+/** Synchronous frequency, Hz: poles x rpm / 120. */
+export function syncFrequencyHz(poles: number, rpm: number): number {
+  return poles * rpm / 120;
+}
+/** Magnetic pickup signal frequency, Hz: ring-gear teeth x rpm / 60. */
+export function pickupHz(teeth: number, rpm: number): number {
+  return teeth * rpm / 60;
+}
+/** Speed droop, %: (no-load rpm - full-load rpm) / full-load rpm x 100. */
+export function droopPct(noLoadRpm: number, fullLoadRpm: number): number {
+  return (noLoadRpm - fullLoadRpm) / fullLoadRpm * 100;
+}
