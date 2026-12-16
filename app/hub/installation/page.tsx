@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import InstallationClient from '@/components/hub/InstallationClient';
 
@@ -27,6 +28,7 @@ export default function InstallationPage() {
       caption="Pick an example architecture, see its single-line diagram, and calculate the battery cable and fuse for it. Examples, not a design: confirm against the site survey."
     >
       <InstallationClient />
+      <HubMethodNotes tool="installation" />
     </HubShell>
   );
 }

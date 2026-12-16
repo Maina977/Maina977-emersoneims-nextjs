@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import PageVisuals, { type VisualTopic } from '@/components/repair-centre/reference/PageVisuals';
 
-export type HubMethodKey = 'quote-audit' | 'authenticity' | 'maintenance' | 'safety' | 'abuse' | 'power-quality' | 'lifecycle' | 'learn' | 'diagnostics';
+export type HubMethodKey = 'quote-audit' | 'verifier' | 'installation' | 'authenticity' | 'maintenance' | 'safety' | 'abuse' | 'power-quality' | 'lifecycle' | 'learn' | 'diagnostics';
 
 const NOTES: Record<HubMethodKey, { points: ReactNode[]; limits: string; topic?: VisualTopic }> = {
   'quote-audit': {
@@ -18,6 +18,29 @@ const NOTES: Record<HubMethodKey, { points: ReactNode[]; limits: string; topic?:
       'Prices are compared only with sourced, dated, indicative market rows; where no row exists, no price judgement is made.',
     ],
     limits: 'It checks the quotation as written; it does not inspect the site or the equipment. A flag is a question to put to the supplier, not proof of fault.',
+    topic: 'electrical',
+  },
+  verifier: {
+    points: [
+      <>Inverter capacity is the sum of the quoted ratings as AC output: kW ratings as they are, kVA ratings × the power factor you set. A 5 kVA inverter at power factor 0.8 counts as 4.0 kW continuous; no efficiency is taken off again, because the rating is already the output.</>,
+      'The running load is the sum of your appliances that run together; the starting load adds each motor’s starting multiple. The inverter fails the check if its continuous kW is below the running load, and is flagged if its surge rating (entered from the data sheet) is below the starting load.',
+      <>Battery energy is unit volts × Ah ÷ 1000 × quantity. Usable energy takes the depth of discharge for the chemistry (assumed, and shown as such: LiFePO₄ 90 %, NMC 85 %, AGM and gel 50 %, flooded 40 %), then 90 % for the discharge path. It is compared with the energy you use after dark: daily kWh × the night-time share you set.</>,
+      'Battery voltage must make whole series strings at the inverter’s DC voltage: 4 × 12 V on a 48 V inverter passes; 3 × 12 V fails. A lithium battery without a battery management system is a fail; one whose BMS is not stated is a question for the supplier.',
+      <>Solar output is kWp × peak sun hours × 0.78 performance ratio (wiring, inverter, temperature and soiling losses). Worked example: 10 kWh a day with half used after dark needs about 10 ÷ (5 × 0.78) = 2.56 kWp at 5 sun hours, and 5 ÷ (0.9 × 0.9) = 6.2 kWh of LiFePO₄ nameplate.</>,
+      'Prices are compared only with sourced, dated, indicative market rows; battery replacements over the analysis period are priced at your own quoted battery cost, never at a catalogue price.',
+    ],
+    limits: 'The verdict follows what you enter and the stated assumptions; replace each assumption with the data-sheet value. It checks a quotation, not an installation.',
+    topic: 'solar',
+  },
+  installation: {
+    points: [
+      'Each example architecture (residential, SME, small data room) drives the single-line diagram and pre-fills the battery cable calculation below it. They are examples, not designs.',
+      <>Design current per inverter: I<sub>B</sub> = inverter kW × 1000 ÷ (battery volts × inverter efficiency). The battery voltage is the low-voltage cut-off, not the nominal, because current is highest when the battery is nearly empty: LiFePO₄ 2.75 V × 16 cells = 44 V; lead-acid 1.75 V × 24 cells = 42 V (assumptions; use your inverter’s setting).</>,
+      <>Fuse or breaker: the next standard rating at or above 1.25 × I<sub>B</sub>. Cable: the smallest copper size whose rating (IEC 60364-5-52 method C, PVC, corrected for ambient temperature and for cable pairs grouped together) carries that device rating, with voltage drop 2 × L × I × 0.0225 ÷ (S × V) within your limit.</>,
+      <>Worked example, one 5 kW inverter on LiFePO₄, 2 m one way, 30 °C, 1 % drop: I<sub>B</sub> = 5,000 ÷ (44 × 0.9) = 126.3 A; device ≥ 157.8 A, so 160 A; 50 mm² carries 168 A; drop = 2 × 2 × 160 × 0.0225 ÷ (50 × 44) = 0.65 %. Three such inverters with their cables bunched together take a grouping factor of 0.70: each then needs 95 mm²: 258 × 0.70 = 180.6 A, where 50 mm² would carry only 168 × 0.70 = 117.6 A and 70 mm² only 213 × 0.70 = 149.1 A.</>,
+      'Above 240 mm² on one run the current is split over two to four equal parallel runs. The battery’s prospective short-circuit current, from its data sheet, sets the breaking capacity the fuse or breaker needs.',
+    ],
+    limits: 'An example and a calculator: the installer’s design for the site, the inverter and battery manuals, and inspection decide the final installation.',
     topic: 'electrical',
   },
   authenticity: {

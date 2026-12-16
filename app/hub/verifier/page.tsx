@@ -1,4 +1,5 @@
 import * as React from 'react';
+import HubMethodNotes from '@/components/hub/HubMethodNotes';
 import { HubShell } from '@/components/hub/HubShell';
 import VerifierClient from '@/components/hub/VerifierClient';
 
@@ -27,6 +28,7 @@ export default function VerifierPage() {
       caption="Enter your appliances and the quote you received. Get a verdict with the reasons, the sizes your loads need, and the cost over time from your own prices."
     >
       <VerifierClient />
+      <HubMethodNotes tool="verifier" />
     </HubShell>
   );
 }
