@@ -1161,7 +1161,8 @@ export const OEM_FAULT_CODES: readonly OemFaultCode[] = [
   { brand: "Bobcat", family: "Loaders & excavators", code: "C3803", description: "LLMC External Watchdog Default" },
   { brand: "Bobcat", family: "Loaders & excavators", code: "C3804", description: "LLMC Wrong RAM Test" },
   { brand: "Bobcat", family: "Loaders & excavators", code: "C3805", description: "LLMC Wrong Program Checksum" },
-  { brand: "Bobcat", family: "Loaders & excavators", code: "CP706", description: "TestCP706" },
+  // 2026-12-16: CP706 "TestCP706" removed. It was a placeholder test record, not a fault code (its description is
+  // only the word "Test" and its own code), and it showed as a row on /faults/plant/bobcat-loaders-excavators.
   { brand: "Bobcat", family: "Loaders & excavators", code: "D0217", description: "Hydraulic filter plugged" },
   { brand: "Bobcat", family: "Loaders & excavators", code: "D0321", description: "Battery Voltage out of range High" },
   { brand: "Bobcat", family: "Loaders & excavators", code: "D0322", description: "Battery Voltage out of range Low" },

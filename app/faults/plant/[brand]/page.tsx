@@ -28,6 +28,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import QuickInquiryForm from '@/components/forms/QuickInquiryForm';
+import PlantCodeGuide from '@/components/plant/PlantCodeGuide';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import {
   BRAND_GROUPS,
   getBrandGroup,
@@ -151,6 +153,12 @@ export default async function PlantFaultCodesPage({ params }: Props) {
           subsystem so you can work from a symptom as well as from a code.
         </p>
 
+        <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-2 text-xs">
+          {[['#read-code', 'Read a code'], ['#read-clear', 'Read and clear'], ['#troubleshoot', 'Troubleshoot'], ['#questions', 'Questions'], ['#codes', `All ${g.codes.length} codes`]].map(([h, t]) => (
+            <a key={h} href={h} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-white/70 hover:border-amber-400/40 hover:text-white">{t}</a>
+          ))}
+        </nav>
+
         {/* What a code can and cannot tell you — the honest framing */}
         <section className="eims-card mt-10 p-7">
           <h2 className="text-lg font-semibold text-white">Read this before you act on a code</h2>
@@ -176,8 +184,12 @@ export default async function PlantFaultCodesPage({ params }: Props) {
           </div>
         </section>
 
+        {/* Reading, clearing and troubleshooting (2026-12-16 thin-page upgrade) */}
+        <PlantCodeGuide g={g} />
+        <PageVisuals topic="plantcodes" />
+
         {/* The codes, by subsystem */}
-        <section className="mt-12">
+        <section id="codes" className="mt-12">
           <h2 className="text-xl font-semibold text-white">
             All {g.codes.length} codes, by subsystem
           </h2>
