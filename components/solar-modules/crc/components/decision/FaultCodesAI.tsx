@@ -1,16 +1,29 @@
 // MODULE 13: FAULT CODES AI
-// Inverter error codes with keyword search (2026-12-06: the comment claimed
-// 1,200+ codes; the file holds 79). Deye codes are copied from Deye's manual
-// and marked verified; every other brand is marked NOT yet verified (see the
-// _provenance block of data/fault-codes.json).
+// Inverter error codes with keyword search. Data: lib/solar/faultCodeReference.ts
+// (2026-12-16; nine makes, each checked against the manual named in `source`).
 
 import React, { useState, useCallback, useMemo } from 'react';
-import faultCodesData from '../../data/fault-codes.json';
+import { BRAND_REFERENCES } from '@/lib/solar/faultCodeReference';
 
-// Unwrap {faults:[...]} JSON shape — some catalogues use the wrapper, some are bare arrays.
-const FAULT_CODES: FaultCode[] = Array.isArray(faultCodesData)
-  ? (faultCodesData as unknown as FaultCode[])
-  : (((faultCodesData as any)?.faults) as FaultCode[]) || [];
+// 2026-12-16: the search uses the same verified reference as the page below it (every make checked
+// against its own manual, named in `source`). The older JSON catalogue (data/fault-codes.json) had
+// unverified entries for seven makes; it stays on disk for /api/faults but is no longer searched here.
+const SEVERITY_BY_CLEARS = { auto: 'info', restart: 'warning', fix: 'critical' } as const;
+const FAULT_CODES: FaultCode[] = BRAND_REFERENCES.flatMap((b) =>
+  b.codes.map((c) => ({
+    code: c.code,
+    brand: b.brand,
+    title: c.name,
+    description: c.meaning,
+    severity: SEVERITY_BY_CLEARS[c.clears],
+    cause: [c.meaning],
+    solution: [c.action],
+    relatedCodes: [],
+    tags: [c.family],
+    verified: true,
+    source: b.manual,
+  }))
+);
 
 export interface FaultCode {
   code: string;
@@ -241,7 +254,7 @@ export const FaultCodesAI: React.FC = () => {
     <div className="fault-codes-container">
       <div className="fault-header">
         <h2>🔧 Inverter Fault Codes</h2>
-        <p>Search inverter error codes. Deye codes are copied from Deye&apos;s own manual; other makes are marked &quot;not yet verified&quot;: confirm them in your inverter&apos;s manual.</p>
+        <p>Search inverter error codes from nine makes. Every code is checked against the maker&apos;s own manual, named with each result. Codes differ between models and firmware: confirm with your inverter&apos;s manual.</p>
       </div>
 
       <div className="search-section">
