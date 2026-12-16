@@ -14,6 +14,7 @@
  */
 import Image from 'next/image';
 import Link from 'next/link';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import SparePartsCatalogClient from '@/components/generators/spare-parts/SparePartsCatalogClient';
 import { totalCataloguedParts, totalPartCategories } from '@/components/parts/PartsCategoryLinks';
 import { getEngineIndex } from '@/lib/parts/engineIndex';
@@ -166,6 +167,8 @@ export default function SparePartsPage() {
       <section id="catalogue" aria-labelledby="catalogue-h" className="scroll-mt-20">
         <SparePartsCatalogClient />
       </section>
+
+      <PageVisuals topic="maintenance" />
 
       <FaqBlock id="faq" title="Questions about generator spare parts" faqs={FAQS} withSchema />
 

@@ -24,6 +24,20 @@ import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
 import IndustryDeepDive from '@/components/industries/IndustryDeepDive';
 import PropertyEngineeringMatrix from '@/components/industries/PropertyEngineeringMatrix';
+import SheetSection, { type SheetKey } from '@/components/reference/SheetSection';
+
+/* Equipment drawing sheets by industry (owner 2026-12-16: every page with labelled drawings, formulas and worked examples). */
+const INDUSTRY_SHEETS: Record<string, { intro: string; sheets: SheetKey[] }> = {
+  'hotels-hospitality': { intro: 'A hotel needs changeover that guests do not notice, a generator quiet enough for rooms at night, and a fuel supply that lasts a long outage. Each drawing comes with the formula and a worked example.', sheets: ['ats', 'canopy', 'daytank'] },
+  'hospitals-healthcare': { intro: 'A hospital supply has three layers: the generator and automatic transfer switch, a UPS and battery bank for equipment that cannot lose power for a second, and surge protection for medical electronics. Each drawing comes with the formula and a worked example.', sheets: ['ats', 'battery', 'spd'] },
+  'schools-universities': { intro: 'Schools and campuses combine solar on large roofs, changeover to a standby generator, and surge protection for laboratories and computer rooms. Each drawing comes with the formula and a worked example.', sheets: ['pvplant', 'ats', 'spd'] },
+  'banks-financial': { intro: 'Banks run data rooms and ATMs that must not stop: a UPS battery bank carries them through the changeover, surge protection guards the electronics, and the transfer switch brings the generator on. Each drawing comes with the formula and a worked example.', sheets: ['battery', 'spd', 'ats'] },
+  'manufacturing-industries': { intro: 'Larger factories take supply at 11 kV or 33 kV through their own transformer, so lightning protection of the transformer, surge protection in the boards, changeover and the generator fuel supply all matter. Each drawing comes with the formula and a worked example.', sheets: ['bil', 'spd', 'ats', 'daytank'] },
+  'flower-farms': { intro: 'Farms run irrigation pumps and cold stores far from town, often on solar with a generator behind it and a fuel tank that has to last between deliveries. Each drawing comes with the formula and a worked example.', sheets: ['pvplant', 'combiner', 'daytank'] },
+  'real-estate-construction': { intro: 'Property developments need the changeover panel, surge protection in each board, and a generator canopy quiet enough for neighbours. Each drawing comes with the formula and a worked example.', sheets: ['ats', 'spd', 'canopy'] },
+  'churches-religious': { intro: 'Places of worship fall in the strictest noise zone (40 dB(A) by day), so the generator canopy and its position matter as much as the changeover. Each drawing comes with the formula and a worked example.', sheets: ['canopy', 'ats', 'battery'] },
+  'government-ngos': { intro: 'Offices, clinics and field stations rely on solar with battery storage, changeover to a generator and a fuel supply that lasts. Each drawing comes with the formula and a worked example.', sheets: ['pvplant', 'battery', 'ats'] },
+};
 
 interface Props {
   params: Promise<{ industry: string }>;
@@ -386,6 +400,11 @@ export default async function IndustryPage({ params }: Props) {
             </div>
           </div>
         </section>
+      )}
+
+      {INDUSTRY_SHEETS[industry.slug] && (
+        <SheetSection id="industry-engineering" title={`Engineering drawings for ${industry.name}`}
+          intro={INDUSTRY_SHEETS[industry.slug].intro} sheets={INDUSTRY_SHEETS[industry.slug].sheets} />
       )}
 
       {/* Final CTA Section */}

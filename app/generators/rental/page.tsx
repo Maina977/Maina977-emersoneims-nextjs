@@ -11,6 +11,7 @@
  */
 import Image from 'next/image';
 import Link from 'next/link';
+import SheetSection from '@/components/reference/SheetSection';
 import { RENTAL_DELIVERY } from '@/lib/business/deliveryTime';
 import { CardGrid, FaqBlock, SalesCta, SalesSection, type Faq } from '@/components/generators/sales/SalesShared';
 import { RentalFlowDiagram, RentLeaseBuyDiagram } from '@/components/generators/guides/GuideDiagrams';
@@ -149,6 +150,12 @@ export default function GeneratorRentalPage() {
           <Link href="/generators/used" className="text-amber-300 underline">used generators</Link>, both with a two-year warranty.
         </p>
       </SalesSection>
+
+      <div className="mx-auto max-w-5xl">
+        <SheetSection id="rental-engineering" title="Rental sets on site: noise, fuel and changeover"
+          intro="A rental set has to be quiet enough for the neighbours at the hours it runs, carry enough fuel between deliveries, and connect safely through a changeover panel. The drawings below show how each is checked, with worked examples."
+          sheets={['canopy', 'daytank', 'ats']} />
+      </div>
 
       <FaqBlock id="faq" title="Questions about generator rental" faqs={FAQS} withSchema />
 

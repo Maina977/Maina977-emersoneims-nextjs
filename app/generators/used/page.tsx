@@ -12,6 +12,7 @@
  * an hour figure or a test result for any unit; those come only from the stock list.
  */
 import Link from 'next/link';
+import SheetSection from '@/components/reference/SheetSection';
 import UsedGeneratorsClient from '@/components/generators/used/UsedGeneratorsClient';
 import { publishableStock, USED_WARRANTY_TERM } from '@/lib/inventory/usedGeneratorStock';
 import { confirmedSpan, kesMillions } from '@/lib/pricing/voltkaConfirmedPrices';
@@ -174,6 +175,10 @@ export default function UsedGeneratorsPage() {
             Full terms: <Link href="/warranty" className="text-amber-400 underline">warranty</Link>.
           </p>
         </SalesSection>
+
+        <SheetSection id="used-installation" title="What goes around a used set when it is installed"
+          intro="A used generator is only as reliable as its installation: a canopy that keeps it cool and within the noise limits, a changeover panel that brings it on when the mains fails, and a fuel day tank that keeps it running. Each drawing comes with the formula and a worked example."
+          sheets={['canopy', 'ats', 'daytank']} />
 
         <FaqBlock id="faq" title="Used generator questions, answered" faqs={FAQS} withSchema />
 
