@@ -32,6 +32,7 @@ import {
 } from '@/lib/workshop/workshopServices';
 import ServiceEducation from '@/components/workshop/ServiceEducation';
 import ServiceCTASection from '@/components/cta/ServiceCTASection';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 const BASE = 'https://www.emersoneims.com';
 const PATH = '/generators/workshop-services';
@@ -572,6 +573,9 @@ export default function WorkshopServicesPage() {
       </section>
 
       {/* Quick Workshop Repair CTA */}
+      {/* Fault-finding, controller and isolation drawings (2026-12-16 thin-page upgrade). */}
+      <PageVisuals topic="diagnosis" />
+
       <ServiceCTASection
         title="Ready for a Workshop Repair or Fabrication?"
         subtitle="From radiator repairs to engine overhauls to custom steel fabrication — our Embakasi workshop is equipped for generators across all brands and sizes."

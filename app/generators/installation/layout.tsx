@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import SheetSection from '@/components/reference/SheetSection';
 
 export const metadata: Metadata = {
   title: 'Generator Installation Services Kenya',
@@ -156,6 +157,11 @@ export default function InstallationLayout({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       {children}
+      <div className="bg-black">
+        <SheetSection id="installation-drawings" title="Installation drawings: canopy, fuel, changeover and surge protection"
+          intro="The four things every generator installation has to get right, drawn and sized: the canopy's air and noise, the fuel day tank and its bund, the changeover panel, and surge protection with earthing. Each drawing comes with the formula and a worked example."
+          sheets={['canopy', 'daytank', 'ats', 'spd']} />
+      </div>
     </>
   );
 }
