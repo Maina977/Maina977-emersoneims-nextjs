@@ -21,6 +21,7 @@ import {
   TOTAL_REFERENCE_CODES,
   type Clears,
 } from '@/lib/solar/faultCodeReference';
+import InverterSheet from '@/components/reference/InverterSheet';
 import CombinerBoxSheet from '@/components/reference/CombinerBoxSheet';
 import BatteryBankSheet from '@/components/reference/BatteryBankSheet';
 
@@ -353,6 +354,7 @@ export default function FaultCodeReference() {
           <SystemSchematic />
         </Figure>
         {/* Equipment drawing sheets (owner 2026-12-16): where PV-side and battery-side codes start. */}
+        <InverterSheet />
         <CombinerBoxSheet />
         <BatteryBankSheet />
       </div>

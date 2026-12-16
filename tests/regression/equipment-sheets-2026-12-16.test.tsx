@@ -17,6 +17,8 @@ import FuelDayTankSheet from '@/components/reference/FuelDayTankSheet';
 import PvPlantSheet from '@/components/reference/PvPlantSheet';
 import CanopySheet from '@/components/reference/CanopySheet';
 import SheetSection from '@/components/reference/SheetSection';
+import InverterSheet, { inverterLossW } from '@/components/reference/InverterSheet';
+import FaultCodeReference from '@/components/solar/FaultCodeReference';
 import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 const html = (c: () => JSX.Element) => renderToStaticMarkup(createElement(c));
@@ -134,7 +136,7 @@ describe('canopy: noise against the Kenya limits and cooling air', () => {
 });
 
 describe('drawings are accessible and original', () => {
-  const all = [CombinerBoxSheet, AtsPanelSheet, BatteryBankSheet, SpdSheet, BilSheet, FuelDayTankSheet, PvPlantSheet, CanopySheet];
+  const all = [CombinerBoxSheet, AtsPanelSheet, BatteryBankSheet, SpdSheet, BilSheet, FuelDayTankSheet, PvPlantSheet, CanopySheet, InverterSheet];
   it('every svg has a title and a figcaption; no outside images or watermarks', () => {
     for (const c of all) {
       const h = html(c);
@@ -153,5 +155,18 @@ describe('drawings are accessible and original', () => {
     expect(html(() => createElement(PageVisuals, { topic: 'electrical' }))).toContain('id="spd-types"');
     expect(html(() => createElement(PageVisuals, { topic: 'hv' }))).toContain('id="bil-coordination"');
     expect(html(() => createElement(PageVisuals, { topic: 'generators' }))).toContain('id="fuel-day-tank"');
+  });
+});
+
+describe('solar fault-codes page carries the inverter, combiner and battery sheets', () => {
+  it('5 kW at 96 % dissipates 208.3 W', () => {
+    expect(inverterLossW(5000, 0.96)).toBeCloseTo(5000 / 0.96 - 5000, 6);
+    expect(inverterLossW(5000, 0.96)).toBeCloseTo(208.33, 2);
+    const t = text(html(InverterSheet));
+    for (const s of ['208.3 W', 'F24', 'BMS communication lost', 'Over-temperature']) expect(t).toContain(s);
+  });
+  it('each sheet appears once on the page', () => {
+    const h = html(FaultCodeReference);
+    for (const id of ['inverter-anatomy', 'combiner-box', 'battery-bank']) expect(h.split(`id="${id}"`).length - 1).toBe(1);
   });
 });
