@@ -26,9 +26,9 @@ export default function HighVoltageLayout({ children }: { children: ReactNode })
     <>
       {children}
       <div className="bg-black">
-        <SheetSection id="hv-drawings" title="High-voltage drawings: insulation coordination and surge protection"
-          intro="How a transformer's insulation level (BIL) is protected by surge arresters, and how surge protection is graded from the intake to the equipment. Each drawing comes with the formula and a worked example."
-          sheets={['bil', 'spd']} />
+        <SheetSection id="hv-drawings" title="High-voltage drawings: transformers, insulation coordination and surge protection"
+          intro="How a pole-mounted distribution transformer is built, connected (Dyn11) and tapped; how its insulation level (BIL) is protected by surge arresters; and how surge protection is graded from the intake to the equipment. Each drawing comes with the formula and a worked example."
+          sheets={['transformer', 'bil', 'spd']} />
       </div>
     </>
   );

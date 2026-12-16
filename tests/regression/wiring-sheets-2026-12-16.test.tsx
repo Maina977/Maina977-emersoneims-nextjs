@@ -11,6 +11,7 @@ import * as C from '@/lib/reference/equipmentCalcs';
 import BatteryConnectionsSheet from '@/components/reference/BatteryConnectionsSheet';
 import MotorStarterSheet from '@/components/reference/MotorStarterSheet';
 import VfdSheet from '@/components/reference/VfdSheet';
+import TransformerSheet from '@/components/reference/TransformerSheet';
 import { HUB_SHEETS } from '@/lib/repair-centre/hubSheets';
 
 const html = (c: () => JSX.Element) => renderToStaticMarkup(createElement(c));
@@ -89,5 +90,30 @@ describe('repair-centre hubs render the sheets', () => {
     expect(HUB_SHEETS.generators).toBeUndefined();
     const page = readFileSync('app/repair-centre/[hub]/page.tsx', 'utf8');
     expect(page).toContain('HUB_SHEETS[hub.slug] && <SheetSection id="wiring-drawings"');
+  });
+});
+
+describe('distribution transformer sheet', () => {
+  it('100 kVA 11 kV / 433 V Dyn11: 5.25 A HV, 133.3 A LV, ratio 44.0, 3.33 kA at z 4 %', () => {
+    expect(C.lineCurrentA(100, 11000)).toBeCloseTo(100000 / (Math.sqrt(3) * 11000), 9); // 5.2486
+    expect(C.lineCurrentA(100, 11000)).toBeCloseTo(5.2486, 4);
+    expect(C.lineCurrentA(100, 433)).toBeCloseTo(133.337, 3);
+    expect(C.dynTurnsRatio(11000, 433)).toBeCloseTo(44.001, 3);
+    expect(C.lvFaultCurrentA(100, 433, 4)).toBeCloseTo(3333.43, 1);
+  });
+  it('taps: +5 % at 11 kV gives 412.4 V; at 11.5 kV principal 452.7 V and +5 % 431.1 V', () => {
+    expect(C.tapLvV(433, 11000, 11000, 5)).toBeCloseTo(433 / 1.05, 9);
+    expect(C.tapLvV(433, 11500, 11000, 0)).toBeCloseTo(452.682, 3);
+    expect(C.tapLvV(433, 11500, 11000, 5)).toBeCloseTo(433 * 11500 / 11550, 9); // 431.13
+    expect(C.tapLvV(433, 11000, 11000, -5)).toBeCloseTo(455.789, 3);
+  });
+  it('renders the drawings, animated flux, and the worked numbers; shown on /solutions/high-voltage', () => {
+    const t = text(html(TransformerSheet));
+    const h = html(TransformerSheet);
+    expect(h).toContain('id="distribution-transformer"');
+    expect(h).toContain('eqa-flow');
+    for (const s of ['Front elevation', 'Side elevation', 'Silica-gel', 'Arcing horn gap', 'Off-circuit tap switch', 'Gasket', 'Dyn11', '30°',
+      '5.25 A', '133.3 A', '44.0', '3.33 kA', '452.7 V', '431.1 V', '412.4 V', '455.8 V']) expect(t).toContain(s);
+    expect(readFileSync('app/solutions/high-voltage/layout.tsx', 'utf8')).toContain("sheets={['transformer', 'bil', 'spd']}");
   });
 });

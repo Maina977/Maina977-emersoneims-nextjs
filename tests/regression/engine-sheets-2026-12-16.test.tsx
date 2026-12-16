@@ -117,7 +117,7 @@ describe('/solutions pages and blog articles', () => {
   });
   it('high-voltage, incinerators, design studio, Solar & UPS hub and heavy generators carry their drawings', () => {
     const has = (f: string, ...xs: string[]) => { const src = readFileSync(f, 'utf8'); for (const x of xs) expect(src, f).toContain(x); };
-    has('app/solutions/high-voltage/layout.tsx', 'id="hv-drawings"', "sheets={['bil', 'spd']}");
+    has('app/solutions/high-voltage/layout.tsx', 'id="hv-drawings"', "sheets={['transformer', 'bil', 'spd']}");
     has('app/solutions/incinerators/layout.tsx', '<PageVisuals topic="incinerators" />');
     has('app/solar-design-studio/layout.tsx', '<PageVisuals topic="solar" />');
     has('app/hub/solar-ups/page.tsx', '<PageVisuals topic="ups" panel />');

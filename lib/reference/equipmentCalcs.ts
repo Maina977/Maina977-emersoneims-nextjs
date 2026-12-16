@@ -233,3 +233,22 @@ export function aiToHz(volts: number, fMax = 50, vMax = 10): number {
 export function affinityPower(pRated: number, speedRatio: number): number {
   return pRated * speedRatio ** 3;
 }
+
+/* ── Distribution transformers ─────────────────────────────────────────────────────────────────── */
+
+/** Line current of a three-phase winding: I = S / (sqrt3 x V). kVA and volts line-to-line. */
+export function lineCurrentA(kVA: number, lineV: number): number {
+  return (kVA * 1000) / (Math.sqrt(3) * lineV);
+}
+/** Turns ratio of a Dyn transformer: HV delta winding sees the line voltage, LV star winding sees V/sqrt3. */
+export function dynTurnsRatio(hvLineV: number, lvLineV: number): number {
+  return hvLineV / (lvLineV / Math.sqrt(3));
+}
+/** No-load LV voltage on an off-circuit HV tap: tap +x % adds HV turns, so the LV falls for the same supply. */
+export function tapLvV(lvRatedV: number, supplyHvV: number, hvRatedV: number, tapPct: number): number {
+  return lvRatedV * supplyHvV / (hvRatedV * (1 + tapPct / 100));
+}
+/** Three-phase fault current at the LV terminals from the transformer impedance alone (infinite source). */
+export function lvFaultCurrentA(kVA: number, lvLineV: number, zPct: number): number {
+  return lineCurrentA(kVA, lvLineV) / (zPct / 100);
+}
