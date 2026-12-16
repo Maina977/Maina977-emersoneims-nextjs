@@ -7,6 +7,7 @@ import { IMPULSE_WITHSTAND_KV, effectiveUpKV } from '@/lib/reference/equipmentCa
 import {
   Sheet, Drawing, Callout, Tx, Panel, PeWire, Card, Formula, Rows, Ticks, Grid, f,
   INK, STEEL, STEEL2, STEEL3, COPPER, SPDRED, MUTED,
+  Flow,
 } from './SheetParts';
 
 export const SPD_EXAMPLE = { up12: 1.5, shortLead: 0.5, longLead: 1.5, up3: 1.0 } as const;
@@ -18,8 +19,8 @@ function Building() {
   ];
   const kvY = (kv: number) => 440 - kv * 50;
   return (
-    <Drawing id={id} w={1000} h={540} title="Where Type 1, Type 2 and Type 3 SPDs go"
-      caption="Type 1 at the origin of the installation takes the partial lightning current that comes in on the supply lines or through the building's lightning protection; Type 2 in each distribution board limits switching and induced surges; Type 3 next to sensitive equipment limits what is left. The chart shows the impulse voltage each category of equipment must withstand in a 230/400 V installation (IEC 60364-4-44): every SPD's protection level, plus its lead voltage, must stay below the withstand of the equipment it protects.">
+    <Drawing id={id} w={1000} h={540} anim title="Where Type 1, Type 2 and Type 3 SPDs go"
+      caption="Type 1 at the origin of the installation takes the partial lightning current that comes in on the supply lines or through the building's lightning protection; Type 2 in each distribution board limits switching and induced surges; Type 3 next to sensitive equipment limits what is left. The chart shows the impulse voltage each category of equipment must withstand in a 230/400 V installation (IEC 60364-4-44): every SPD's protection level, plus its lead voltage, must stay below the withstand of the equipment it protects. The flashing bolt and moving marks show a strike: its current runs down the down conductor to earth, and the surge that arrives on the supply is diverted to the earthing terminal by the Type 1+2 SPD.">
       {/* building */}
       <line x1={10} y1={470} x2={600} y2={470} stroke={INK} strokeWidth={2} />
       <polygon points="120,150 320,70 520,150" fill={STEEL2} stroke={INK} strokeWidth={1.5} />
@@ -29,7 +30,7 @@ function Building() {
       <line x1={320} y1={70} x2={320} y2={36} stroke={COPPER} strokeWidth={4} />
       <polyline points="320,70 540,150 540,470 540,505" fill="none" stroke={COPPER} strokeWidth={4} />
       <line x1={540} y1={470} x2={540} y2={510} stroke={COPPER} strokeWidth={6} />
-      <polygon points="372,4 344,30 358,30 334,58 376,22 360,22 384,4" fill="#facc15" stroke="#a16207" />
+      <polygon points="372,4 344,30 358,30 334,58 376,22 360,22 384,4" fill="#facc15" stroke="#a16207" className="eqa-blink" />
       {/* supply */}
       <path d="M10,440 L150,440" stroke={INK} strokeWidth={5} />
       <Tx x={20} y={432} t="incoming supply" fs={11} c={MUTED} a="start" />
@@ -58,6 +59,9 @@ function Building() {
       <rect x={448} y={196} width={56} height={80} rx={4} fill="#1f2937" />
       {[0, 1, 2, 3].map((k) => <rect key={k} x={454} y={206 + k * 16} width={44} height={10} fill="#374151" />)}
       <Tx x={476} y={292} t="server" fs={11} c={MUTED} />
+      {/* surge paths: strike current down the down conductor; supply surge through the T1+T2 SPD to the earthing terminal */}
+      <Flow c="#fde047" w={2} d="M320,36 L320,70 L540,150 L540,505" />
+      <Flow c="#fde047" w={2} d="M10,440 L150,440 M188,436 L188,455 M260,460 L540,460 L540,505" />
       <Callout id={id} x={320} y={44} tx={140} ty={40} t="Air terminal" a="end" />
       <Callout id={id} x={540} y={300} tx={556} ty={250} t={'Down\nconductor'} />
       <Callout id={id} x={540} y={505} tx={556} ty={532} t="Earth electrode" />
