@@ -1,3 +1,4 @@
+import SheetSection from '@/components/reference/SheetSection';
 import Link from 'next/link';
 import { Metadata } from 'next';
 
@@ -186,6 +187,10 @@ export default function ManufacturingIndustriesPage() {
           </p>
         </div>
       </section>
+
+      <SheetSection id="manufacturing-engineering" title="Engineering drawings for factory power"
+        intro="Larger factories take supply at 11 kV or 33 kV through their own transformer, so lightning protection of the transformer, surge protection in the boards, changeover to standby generation and the generator's fuel supply all matter. Each drawing comes with the formula and a worked example."
+        sheets={['bil', 'spd', 'ats', 'daytank']} />
 
       {/* CTA */}
       <section className="py-20 px-4 bg-slate-900/30">

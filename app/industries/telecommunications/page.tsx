@@ -1,3 +1,4 @@
+import SheetSection from '@/components/reference/SheetSection';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import SiteEngineeringNotes from '@/components/repair-centre/reference/SiteEngineeringNotes';
@@ -193,6 +194,10 @@ export default function TelecomIndustriesPage() {
           </p>
         </div>
       </section>
+
+      <SheetSection id="telecom-engineering" title="Engineering drawings for telecom sites"
+        intro="Telecom sites run on 48 V DC batteries, sit on hilltops where lightning is frequent, and often rely on a generator with its own fuel supply. The drawings below show how the battery bank is sized, where surge protection goes and how the day tank keeps the set running between fuel deliveries."
+        sheets={['battery', 'spd', 'daytank']} />
 
       {/* CTA */}
       <section className="py-20 px-4 bg-slate-900/30">

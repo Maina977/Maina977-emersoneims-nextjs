@@ -15,6 +15,8 @@ import SpdSheet from '@/components/reference/SpdSheet';
 import BilSheet from '@/components/reference/BilSheet';
 import FuelDayTankSheet from '@/components/reference/FuelDayTankSheet';
 import PvPlantSheet from '@/components/reference/PvPlantSheet';
+import CanopySheet from '@/components/reference/CanopySheet';
+import SheetSection from '@/components/reference/SheetSection';
 import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 
 const html = (c: () => JSX.Element) => renderToStaticMarkup(createElement(c));
@@ -112,8 +114,27 @@ describe('sheets print the hand-checked numbers', () => {
   });
 });
 
+describe('canopy: noise against the Kenya limits and cooling air', () => {
+  it('limits are the First Schedule of L.N. 61 of 2009', () => {
+    expect(C.KENYA_NOISE_LIMITS_DBA.map((l) => [l.day, l.night])).toEqual([[40, 35], [40, 35], [45, 35], [50, 35], [55, 35], [60, 35]]);
+  });
+  it('75 dB(A) at 7 m: 39.4 m to 60, 124.5 m to 50, 700 m to 35; 63.0 dB(A) at 28 m; 60 kW at 10 K needs 4.98 m3/s', () => {
+    expect(C.distanceForLimit(75, 7, 60)).toBeCloseTo(7 * 5.6234, 2);
+    expect(C.distanceForLimit(75, 7, 50)).toBeCloseTo(7 * 17.7828, 2);
+    expect(C.distanceForLimit(75, 7, 35)).toBeCloseTo(700, 6);
+    expect(C.splAtDistance(75, 7, 28)).toBeCloseTo(75 - 12.041, 3);
+    expect(C.coolingAirM3s(60, 10)).toBeCloseTo(60 / 12.06, 4);
+    const t = text(html(CanopySheet));
+    for (const s of ['39.4 m', '124.5 m', '700 m', '63.0 dB(A)', '4.98 m³/s', 'Noise and Excessive Vibration Pollution']) expect(t).toContain(s);
+  });
+  it('sheet sections render the chosen sheets once each', () => {
+    const h = html(() => createElement(SheetSection, { id: 'x', title: 'T', intro: 'I', sheets: ['canopy', 'daytank', 'ats'] }));
+    for (const id of ['generator-canopy', 'fuel-day-tank', 'ats-panel']) expect(h.split(`id="${id}"`).length - 1).toBe(1);
+  });
+});
+
 describe('drawings are accessible and original', () => {
-  const all = [CombinerBoxSheet, AtsPanelSheet, BatteryBankSheet, SpdSheet, BilSheet, FuelDayTankSheet, PvPlantSheet];
+  const all = [CombinerBoxSheet, AtsPanelSheet, BatteryBankSheet, SpdSheet, BilSheet, FuelDayTankSheet, PvPlantSheet, CanopySheet];
   it('every svg has a title and a figcaption; no outside images or watermarks', () => {
     for (const c of all) {
       const h = html(c);

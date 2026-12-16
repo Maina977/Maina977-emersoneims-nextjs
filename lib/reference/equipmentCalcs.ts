@@ -1,5 +1,5 @@
 /**
- * Numbers behind the equipment drawing sheets (components/reference/EquipmentSheets.tsx, owner 2026-12-16:
+ * Numbers behind the equipment drawing sheets (components/reference/*Sheet.tsx, owner 2026-12-16:
  * "the kind of illustrations that we want" - labelled equipment drawings with elevations, exploded views, formulas and
  * worked examples). Every figure printed on a sheet is computed here and hand-checked in
  * tests/regression/equipment-sheets-2026-12-16.test.tsx.
@@ -109,3 +109,29 @@ export function bundLitres(tankLitres: number): number {
 }
 /** Common day-tank sizes, litres. */
 export const DAY_TANK_SIZES_L = [200, 300, 500, 750, 1000, 1500, 2000, 3000] as const;
+
+/* ── Generator canopy: noise and cooling air ───────────────────────────────────────────────────── */
+
+/** Kenya noise limits, dB(A): First Schedule of the Environmental Management and Co-ordination (Noise and Excessive
+ *  Vibration Pollution) (Control) Regulations, 2009 (L.N. 61). Day 6.01 a.m. - 8.00 p.m., night 8.01 p.m. - 6.00 a.m. */
+export const KENYA_NOISE_LIMITS_DBA = [
+  { zone: 'Silent zone (health, education, research)', day: 40, night: 35 },
+  { zone: 'Places of worship', day: 40, night: 35 },
+  { zone: 'Residential, indoor', day: 45, night: 35 },
+  { zone: 'Residential, outdoor', day: 50, night: 35 },
+  { zone: 'Mixed residential (some commercial and entertainment)', day: 55, night: 35 },
+  { zone: 'Commercial', day: 60, night: 35 },
+] as const;
+
+/** Sound pressure level from a small source in free field: falls 20 log10(r2/r1) dB, about 6 dB per doubling. */
+export function splAtDistance(L1: number, r1: number, r2: number): number {
+  return L1 - 20 * Math.log10(r2 / r1);
+}
+/** Distance at which the level falls to the limit, same free-field rule. */
+export function distanceForLimit(L1: number, r1: number, limit: number): number {
+  return r1 * Math.pow(10, (L1 - limit) / 20);
+}
+/** Cooling air volume to carry away heat with a temperature rise dT: Q = P / (rho x cp x dT), m3/s for kW. */
+export function coolingAirM3s(heatKW: number, dT: number, rho = 1.2, cp = 1.005): number {
+  return heatKW / (rho * cp * dT);
+}

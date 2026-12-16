@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ToolSeoContent from '@/components/seo/ToolSeoContent';
+import SheetSection from '@/components/reference/SheetSection';
 
 export const metadata: Metadata = {
   // Self-referential canonical. Declared here so this route does not depend
@@ -17,5 +18,10 @@ export default function FabricationLayout({
   children: React.ReactNode;
 }) {
   return <>{children}
+      <div className="bg-black">
+        <SheetSection id="fabrication-drawings" title="What we fabricate, drawn and sized"
+          intro="Engineering drawings of three things our workshop builds for generator installations: the acoustic canopy, the fuel day tank with its bund, and the changeover control panel. Each comes with the sizing formula and a worked example."
+          sheets={['canopy', 'daytank', 'ats']} />
+      </div>
       <ToolSeoContent tool="fabrication" /></>;
 }

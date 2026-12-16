@@ -1,3 +1,4 @@
+import SheetSection from '@/components/reference/SheetSection';
 import Link from 'next/link';
 import { Metadata } from 'next';
 
@@ -261,6 +262,10 @@ export default function HealthcareIndustriesPage() {
           </div>
         </div>
       </section>
+
+      <SheetSection id="healthcare-engineering" title="Engineering drawings for hospital power"
+        intro="A hospital's supply has three layers: the generator and automatic transfer switch for the whole building, a UPS and battery bank for equipment that cannot lose power for even a second, and surge protection so lightning and switching surges do not reach medical electronics. Each drawing comes with the formula and a worked example."
+        sheets={['ats', 'battery', 'spd']} />
 
       {/* Final CTA */}
       <section className="py-20 px-4 bg-black">

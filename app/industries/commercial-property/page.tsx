@@ -1,3 +1,4 @@
+import SheetSection from '@/components/reference/SheetSection';
 import Link from 'next/link';
 import { Metadata } from 'next';
 
@@ -90,7 +91,8 @@ export default function CommercialPropertyIndustriesPage() {
       savings: 'Saving modelled for your site before you commit',
     },
   ];
-
+
+
   // Site truth audit 2026-12-06: unevidenced caseStudies array removed (see the note in the page body).
 
   const benefits = [
@@ -321,6 +323,10 @@ export default function CommercialPropertyIndustriesPage() {
           </div>
         </div>
       </section>
+
+      <SheetSection id="property-engineering" title="Engineering drawings for property power"
+        intro="What sits behind reliable power in an office block, mall or apartment tower: the changeover panel that brings the generator on, surge protection in the boards, the day tank that keeps the set running, and the canopy that keeps it within the noise limits for neighbours. Each drawing comes with the formula and a worked example."
+        sheets={['ats', 'spd', 'daytank', 'canopy']} />
 
       {/* CTA */}
       <section className="py-20 px-4 bg-slate-900/30">

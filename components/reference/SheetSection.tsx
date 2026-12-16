@@ -1,0 +1,31 @@
+/**
+ * A titled group of equipment drawing sheets for pages that need several (owner 2026-12-16: upgrade thin pages with
+ * labelled drawings, formulas and worked examples). Server component.
+ */
+import CombinerBoxSheet from './CombinerBoxSheet';
+import PvPlantSheet from './PvPlantSheet';
+import BatteryBankSheet from './BatteryBankSheet';
+import AtsPanelSheet from './AtsPanelSheet';
+import SpdSheet from './SpdSheet';
+import BilSheet from './BilSheet';
+import FuelDayTankSheet from './FuelDayTankSheet';
+import CanopySheet from './CanopySheet';
+
+const SHEETS = {
+  combiner: CombinerBoxSheet, pvplant: PvPlantSheet, battery: BatteryBankSheet, ats: AtsPanelSheet,
+  spd: SpdSheet, bil: BilSheet, daytank: FuelDayTankSheet, canopy: CanopySheet,
+} as const;
+export type SheetKey = keyof typeof SHEETS;
+
+export default function SheetSection({ id, title, intro, sheets }: { id: string; title: string; intro: string; sheets: SheetKey[] }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="mx-auto max-w-5xl px-4 py-14 scroll-mt-24">
+      <h2 id={`${id}-h`} className="text-3xl font-bold text-white">{title}</h2>
+      <p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-300">{intro}</p>
+      {sheets.map((k) => {
+        const S = SHEETS[k];
+        return <S key={k} />;
+      })}
+    </section>
+  );
+}
