@@ -9,6 +9,7 @@ import { ToolAppShell } from '@/components/tools/ToolAppShell';
 import B2BCommercialBand from '@/components/b2b/B2BCommercialBand';
 import { B2B_PROFILES } from '@/lib/b2b/pageProfiles';
 import ToolSeoContent from '@/components/seo/ToolSeoContent';
+import PageVisuals from '@/components/repair-centre/reference/PageVisuals';
 import AquaScanProV2 from './AquaScanProTool';
 // Engine stylesheet imported HERE (statically) instead of inside the
 // dynamically-imported engine: this ships it in the initial page <head>,
@@ -32,6 +33,8 @@ export default function AquaScanProV3Page() {
       <AquaScanProV2 />
       {/* B2B band below the tool (2026-10-19 re-audit): above it, it pushed the upload form further down on phones. */}
       <B2BCommercialBand profile={B2B_PROFILES.aquascanPro} />
+      {/* Borehole section and pump curve drawings (2026-12-16 thin-page upgrade). */}
+      <PageVisuals topic="borehole" />
       <ToolSeoContent tool="aquascan-pro-v3" headingLevel="h2" />
     </ToolAppShell>
   );
