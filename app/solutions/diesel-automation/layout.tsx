@@ -39,9 +39,9 @@ export default function DieselAutomationLayout({ children }: { children: React.R
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {children}
       <div className="bg-black">
-        <SheetSection id="automation-drawings" title="Automation drawings: changeover panel and fuel day tank"
-          intro="An automatic mains failure system is two things done properly: the transfer switch that moves the load, and a fuel supply the controller can watch. Each drawing comes with the formula and a worked example."
-          sheets={['ats', 'daytank']} />
+        <SheetSection id="automation-drawings" title="Automation drawings: changeover panel, fuel day tank and automatic fuel transfer"
+          intro="An automatic mains failure system is two things done properly: the transfer switch that moves the load, and a fuel supply the controller can watch. Each drawing comes with the formula and a worked example. The last sheet shows an automatic fuel transfer system from a reserve tank to the generator base tank, function by function, with animated drawings of how each part works."
+          sheets={['ats', 'daytank', 'fueltransfer']} />
       </div>
     </>
   );

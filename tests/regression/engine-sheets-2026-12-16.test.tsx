@@ -109,7 +109,7 @@ describe('spare-parts category pages get their own drawing', () => {
 
 describe('/solutions pages and blog articles', () => {
   it('each /solutions layout carries its drawing section', () => {
-    for (const [p, id, sheets] of [['diesel-automation', 'automation-drawings', "['ats', 'daytank']"], ['solar-sizing', 'sizing-drawings', "['pvplant', 'combiner', 'battery']"], ['power-interruptions', 'backup-drawings', "['ats', 'battery', 'spd']"]]) {
+    for (const [p, id, sheets] of [['diesel-automation', 'automation-drawings', "['ats', 'daytank', 'fueltransfer']"], ['solar-sizing', 'sizing-drawings', "['pvplant', 'combiner', 'battery']"], ['power-interruptions', 'backup-drawings', "['ats', 'battery', 'spd']"]]) {
       const src = readFileSync(`app/solutions/${p}/layout.tsx`, 'utf8');
       expect(src).toContain(`id="${id}"`);
       expect(src).toContain(`sheets={${sheets}}`);
