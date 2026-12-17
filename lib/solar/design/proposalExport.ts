@@ -148,7 +148,15 @@ export function proposalToPdf(p: Proposal): Uint8Array {
   drawSldPage(doc, p);
   doc.setFontSize(7);
   const pages = doc.getNumberOfPages();
-  for (let k = 1; k <= pages; k++) { doc.setPage(k); if (k > 1) mark(); doc.setFontSize(7); doc.text(pdfSafe(`${p.versions.join(' · ')}`) + ` · revision ${p.revisionHash.slice(0, 16)} · page ${k} of ${pages}`, 14, doc.internal.pageSize.getHeight() - 7); }
+  // 2026-12-17 (owner): the one-line footer ran past the right edge of portrait pages and was cut off.
+  // It now wraps to the page width (14 mm margins) and grows upwards from the bottom line, staying
+  // inside autoTable's default ~14 mm bottom margin.
+  for (let k = 1; k <= pages; k++) {
+    doc.setPage(k); if (k > 1) mark(); doc.setFontSize(7);
+    const lines: string[] = doc.splitTextToSize(pdfSafe(`${p.versions.join(' · ')}`) + ` · revision ${p.revisionHash.slice(0, 16)} · page ${k} of ${pages}`, doc.internal.pageSize.getWidth() - 28);
+    const y = doc.internal.pageSize.getHeight() - 7;
+    lines.forEach((l, i) => doc.text(l, 14, y - (lines.length - 1 - i) * 3));
+  }
   return new Uint8Array(doc.output('arraybuffer'));
 }
 
