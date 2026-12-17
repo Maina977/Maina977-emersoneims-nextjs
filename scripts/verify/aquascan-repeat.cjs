@@ -74,10 +74,19 @@ async function analyse(browser, site) {
     // the tool then says so ("did not answer") and some secondary figures move.
     // That is the tool being honest, not a repeatability fault, so the run that
     // saw the outage is repeated (up to twice) before comparing (2026-11-05).
-    const outage = (t) => (t.match(/[^\n]*did not answer[^\n]*/g) || []).join('|');
+    // 2026-12-17 (r46 gate): the tool discloses an outage in three wordings, not
+    // only "did not answer": "Not available right now — try again later" (BGS
+    // groundwater map card) and "not checked (source unavailable)" (OpenStreetMap
+    // water points). Only the first was recognised, so a one-run outage counted as
+    // a repeatability fault. The data relay also marks a failed host down for
+    // HOST_DOWN_MS = 2 min (app/api/borehole/data-relay/route.ts), so an immediate
+    // repeat met the same cached outage; wait that window out before repeating.
+    const outageLines = (t) => t.match(/[^\n]*(did not answer|Not available right now|source unavailable)[^\n]*/g) || [];
+    const outage = (t) => outageLines(t).join('|');
     for (let k = 0; k < 2 && outage(a.text) !== outage(b.text); k++) {
-      console.log(`note ${site.name}: a public source did not answer in one run; repeating that run`);
-      if (outage(a.text)) a = await analyse(browser, site); else b = await analyse(browser, site);
+      console.log(`note ${site.name}: a public source did not answer in one run; waiting out the relay's 2-minute down window, then repeating that run`);
+      await new Promise((r) => setTimeout(r, 130_000));
+      if (outageLines(a.text).length >= outageLines(b.text).length) a = await analyse(browser, site); else b = await analyse(browser, site);
     }
     const outageDiffers = outage(a.text) !== outage(b.text);
     console.log(`info ${site.name}: relay calls ${a.relay} and ${b.relay}; refused by the relay's own limit ${a.relay429 + b.relay429}; refused upstream ${[...a.upstream429, ...b.upstream429].join(', ') || 'none'}`);
