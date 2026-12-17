@@ -70,6 +70,8 @@ const FOOTER_LINKS = {
     { label: 'Commercial / Industrial Solar', href: '/solar' },
     { label: 'Solar System Sizing', href: '/solutions/solar-sizing' },
     { label: 'Solar Genius Pro™', href: '/solar-genius-pro' },
+    { label: 'Inverter & Battery Fault Codes', href: '/solar-genius-pro/fault-codes' },
+    { label: 'MUST Inverter Fault Codes', href: '/solar-genius-pro/fault-codes/must-inverter' },
     { label: 'UPS Systems', href: '/services/ups-systems' },
     { label: 'UPS Lab', href: '/hub/ups-lab' },
     { label: 'Solar / UPS Hub', href: '/hub' },
