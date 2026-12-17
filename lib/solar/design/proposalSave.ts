@@ -43,7 +43,7 @@ const FORM_KEY = /^[a-z]{1,6}[2-9]?(\.[A-Za-z][A-Za-z0-9]{0,39})?$/;
 const BOM_KEYS: ReadonlyArray<keyof BomRow> = ['item', 'model', 'quantity', 'unit', 'rate', 'rateSource', 'rateDate'];
 const ENVELOPE_KEYS = ['format', 'schemaVersion', 'savedAt', 'form', 'bom', 'production', 'revisionHash'];
 
-export const SAVED_HERE_ONLY_NOTE = 'Saved in this browser only — accounts and shared storage are not available yet.';
+export const SAVED_HERE_ONLY_NOTE = 'Saved in this browser as you type; save a project file to keep a copy. Signed in, you can also save the proposal to your EmersonEIMS account (below).';
 export const STORAGE_BLOCKED_MESSAGE = 'Autosave is off: this browser is blocking site storage (for example a private window or a privacy setting), so your work is not kept here. Use "Save project file (.json)" to keep it.';
 export const STORAGE_FULL_MESSAGE = 'Autosave failed: this browser\'s storage for the site is full, so your latest changes are not kept here. Use "Save project file (.json)" to keep them, or free some browser storage.';
 export const SIGN_OFFS_NOT_RESTORED = 'Datasheet sign-offs and approvals are never restored from saved data: the second person must verify each datasheet again, and the proposal is DRAFT.';

@@ -5,7 +5,7 @@
  * use the in-memory mailer. Wiring a real sender is a business decision
  * (docs/accounts/architecture.md, "Blocked").
  */
-export interface AccountMail { to: string; subject: string; text: string; kind: 'verify_email' | 'reset_password' | 'invite' }
+export interface AccountMail { to: string; subject: string; text: string; kind: 'verify_email' | 'reset_password' | 'invite' | 'submission' | 'decision' }
 export interface AccountMailer { send(m: AccountMail): Promise<void> }
 
 export const nullMailer: AccountMailer = {

@@ -5,12 +5,20 @@
  * unless the variable is exactly "true". With it off every accounts route
  * answers 404 and no account UI is rendered.
  *
- * PRODUCTION HARD-OFF (management, 2026-11-22): accounts run only in the
- * isolated preview for controlled internal testing. When VERCEL_ENV is
- * "production" the feature is off even if someone sets the flag.
+ * PRODUCTION (owner, 2026-12-17: "SWITCH IT ON"). The 2026-11-22 production
+ * hard-off is lifted. Production still needs, besides the flag, its own
+ * accounts database marked 'production' (lib/accounts/identity.ts), the
+ * server secret and a configured sender; without them accounts answer 503,
+ * never fall back to anything else. A preview runs only against a database
+ * marked 'preview'.
  */
 export function accountsEnabled(env: Record<string, string | undefined> = process.env): boolean {
-  return env.ACCOUNTS_ENABLED === 'true' && env.VERCEL_ENV !== 'production';
+  return env.ACCOUNTS_ENABLED === 'true';
+}
+
+/** Which accounts database role this deployment requires: production deployments 'production', everything else 'preview'. */
+export function requiredDatabaseRole(env: Record<string, string | undefined> = process.env): 'production' | 'preview' {
+  return env.VERCEL_ENV === 'production' ? 'production' : 'preview';
 }
 
 /**
@@ -58,7 +66,18 @@ export const APPROVABLE: Record<Tool, readonly string[]> = {
  * accepted for which documents. Listing a body here verifies nothing: only a
  * registry admin's documented check does.
  */
-export const PROFESSIONAL_BODIES = ['EBK', 'EPRA', 'BORAQS', 'WRA', 'NCA'] as const;
+export const PROFESSIONAL_BODIES = ['EBK', 'EPRA', 'BORAQS', 'WRA', 'NCA', 'EMERSONEIMS'] as const;
+
+/**
+ * EmersonEIMS COMPANY APPROVAL (owner, 2026-12-17: "WE AS EMERSONEIMS APPROVE
+ * EVERYTHING"; registered engineers will approve later). A reviewer profile
+ * whose body is EMERSONEIMS is a company approver: once a registry
+ * administrator has verified it, it may approve documents a client organisation
+ * has SUBMITTED to EmersonEIMS. Its approval is printed as an EmersonEIMS
+ * company approval, never as a professional registration or certification.
+ */
+export const COMPANY_BODY = 'EMERSONEIMS';
+export const COMPANY_APPROVAL = 'EmersonEIMS company approval';
 
 export const SESSION_ABSOLUTE_MS = 12 * 3600e3;
 export const SESSION_IDLE_MS = 2 * 3600e3;

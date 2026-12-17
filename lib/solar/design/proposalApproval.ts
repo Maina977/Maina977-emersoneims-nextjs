@@ -29,10 +29,11 @@
  */
 import { sha256Hex, hmacSha256Hex, constantTimeEqual } from './sha256';
 
+// r48 (2026-12-17): approvals are made through EmersonEIMS accounts (company approvers or verified reviewers).
 export const APPROVAL_UNAVAILABLE_REASON =
-  'Engineer approval requires an authenticated, authorised reviewer; this is not available yet, so the proposal remains DRAFT';
+  'No approval of these exact inputs is recorded: approval is given through an EmersonEIMS account, by EmersonEIMS or a verified reviewer, so the proposal remains DRAFT';
 export const APPROVAL_LOCKED_NOTICE =
-  'Approval: not available yet — requires an authenticated, authorised reviewer. All proposals remain DRAFT.';
+  'Approval: none for these exact inputs. Sign in to your EmersonEIMS account, save the proposal and submit it to EmersonEIMS; it remains DRAFT until this exact revision is approved.';
 export const TYPED_APPROVAL_IGNORED_REASON =
   'A typed engineer name, registration or date is not an approval and was ignored';
 export const CLIENT_APPROVAL_REJECTED = `A client-supplied approval is not accepted. ${APPROVAL_UNAVAILABLE_REASON}`;

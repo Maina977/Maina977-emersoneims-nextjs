@@ -15,7 +15,7 @@ import {
 import { verifyAuditLog } from '@/lib/accounts/audit';
 import { canonicalJson, proposalRevisionHash } from '@/lib/solar/design/proposalApproval';
 import { contentSha256 } from '@/lib/accounts/context';
-import { GENERIC_LOGIN_ERROR, accountsEnabled, accountsDatabaseUrl } from '@/lib/accounts/config';
+import { GENERIC_LOGIN_ERROR, accountsEnabled, accountsDatabaseUrl, requiredDatabaseRole } from '@/lib/accounts/config';
 
 // Real scrypt (N = 2^15) for every test user: slow by design. A longer per-test timeout keeps
 // these reliable on a busy machine; it changes no assertion.
@@ -33,12 +33,16 @@ async function rejects(p: Promise<unknown>, status: number, msg?: string | RegEx
 }
 
 describe('flag and database isolation', () => {
-  it('ACCOUNTS_ENABLED must be exactly "true", and production is hard-off', () => {
+  it('ACCOUNTS_ENABLED must be exactly "true" (production too since r48), and production requires the production database role', () => {
     expect(accountsEnabled({})).toBe(false);
     expect(accountsEnabled({ ACCOUNTS_ENABLED: '1' })).toBe(false);
     expect(accountsEnabled({ ACCOUNTS_ENABLED: 'true' })).toBe(true);
     expect(accountsEnabled({ ACCOUNTS_ENABLED: 'true', VERCEL_ENV: 'preview' })).toBe(true);
-    expect(accountsEnabled({ ACCOUNTS_ENABLED: 'true', VERCEL_ENV: 'production' })).toBe(false);
+    expect(accountsEnabled({ ACCOUNTS_ENABLED: 'true', VERCEL_ENV: 'production' })).toBe(true);
+    expect(accountsEnabled({ ACCOUNTS_ENABLED: 'false', VERCEL_ENV: 'production' })).toBe(false);
+    expect(requiredDatabaseRole({ VERCEL_ENV: 'production' })).toBe('production');
+    expect(requiredDatabaseRole({ VERCEL_ENV: 'preview' })).toBe('preview');
+    expect(requiredDatabaseRole({})).toBe('preview');
   });
   it('uses only ACCOUNTS_DATABASE_URL, never DATABASE_URL', () => {
     expect(accountsDatabaseUrl({ DATABASE_URL: 'postgres://prod/db', POSTGRES_URL: 'postgres://prod/db' })).toBeNull();

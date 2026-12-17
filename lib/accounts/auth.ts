@@ -16,7 +16,7 @@ import {
 } from './crypto';
 import { randomUUID } from 'node:crypto';
 import { issueRecoveryCodes, useRecoveryCode } from './recovery';
-import { assertTestRecipient, isTestAddress, mailMode } from './testMail';
+import { assertTestRecipient, isTestAddress, liveMail, mailMode } from './testMail';
 
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,63}$/;
 export function normaliseEmail(e: unknown): string {
@@ -102,12 +102,16 @@ export async function verifyEmail(ctx: Ctx, token: unknown): Promise<void> {
  * validation), instead of a manual SQL grant. Only when ALL hold:
  * ACCOUNTS_BOOTSTRAP_REGISTRY_ADMIN names exactly this (just verified) address;
  * test-email mode is on and the address is an allow-listed TEST address; and no
- * registry administrator exists yet (one time only). Audited. Accounts are off
- * in production, so this never runs there. Remove the setting after use.
+ * registry administrator exists yet (one time only). Audited. Remove the
+ * setting after use.
+ * PRODUCTION (r48): with the company sender live (liveMail), the named address
+ * may be a real EmersonEIMS address, since it has just proved it receives that
+ * mail; still one time only, and only while no registry administrator exists.
  */
 async function bootstrapRegistryAdmin(q: Queryable, ctx: Ctx, userId: string): Promise<void> {
   const want = (ctx.env.ACCOUNTS_BOOTSTRAP_REGISTRY_ADMIN ?? '').trim().toLowerCase();
-  if (!want || mailMode(ctx.env) === 'none' || !isTestAddress(want, ctx.env)) return;
+  if (!want) return;
+  if (!liveMail(ctx.env) && (mailMode(ctx.env) === 'none' || !isTestAddress(want, ctx.env))) return;
   const u = (await q.query<{ email: string }>('SELECT email FROM acct_users WHERE id = $1', [userId])).rows[0];
   if (!u || u.email !== want) return;
   const any = (await q.query('SELECT 1 FROM acct_users WHERE is_registry_admin = TRUE LIMIT 1')).rows;

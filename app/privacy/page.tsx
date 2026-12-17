@@ -94,6 +94,38 @@ export default function PrivacyPage() {
             </p>
           </section>
 
+          {/* r48 (owner, 2026-12-17: client accounts switched on). Describes lib/accounts/* as built:
+              cookies (config.ts), scrypt password hashes and encrypted authenticator secrets (crypto.ts),
+              rate counters keyed by IP (auth.ts rateHit), organisation-scoped projects (projects.ts),
+              submissions to EmersonEIMS (reviewers.ts), 30-day restore window (purge-deleted.cjs). */}
+          <section id="accounts">
+            <h2 className="text-xl font-semibold text-white">EmersonEIMS accounts and the engineering tools</h2>
+            <p className="mt-3">
+              You can use the engineering tools without an account. If you create one, we keep your email address, the name
+              you give, your password (stored only as a one-way scrypt hash, never in readable form), your authenticator-app
+              key (encrypted) and your recovery codes (stored only as hashes), and the organisations you create or join.
+            </p>
+            <p className="mt-3">
+              Projects you save to your account are stored with every version you save, the time and who saved it, and any
+              files you attach. Only members of your organisation can see them, at the role the organisation&rsquo;s owner
+              gives them. EmersonEIMS staff see a project only when you submit it to EmersonEIMS for approval, and then only
+              the version you submitted and the email address of the person who submitted it. Approvals, decisions and the
+              main account actions are recorded in an audit log that cannot be edited.
+            </p>
+            <p className="mt-3">
+              Signing in sets two essential cookies on this site: a session cookie and a security (CSRF) cookie. They end when
+              you sign out, after 2 hours without activity, or after 12 hours at most. To limit repeated sign-in and sign-up
+              attempts we keep a counter linked to your IP address. Account emails (verification, password reset, invitations
+              and approval notices) are sent from noreply@emersoneims.com through our own mail server. The account data are
+              held in a dedicated database run by Neon, a database service, separate from the rest of this website.
+            </p>
+            <p className="mt-3">
+              A deleted project can be restored for 30 days; after that it may be removed permanently. To close your account
+              and have your data deleted, or to get a copy of it, email info@emersoneims.com; you can also export any project
+              yourself from your account page.
+            </p>
+          </section>
+
           <section>
             <h2 className="text-xl font-semibold text-white">Data retention</h2>
             <p className="mt-3">

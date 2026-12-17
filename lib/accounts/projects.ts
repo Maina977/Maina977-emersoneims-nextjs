@@ -29,6 +29,21 @@ function checkContent(content: unknown): { json: string; hash: string } {
   if (json.length > MAX_PROJECT_CONTENT_BYTES) throw new AcctError(413, 'The project is too large to store (3.5 MB limit); keep large drawings as attachments');
   return { json, hash: contentSha256(content) };
 }
+/**
+ * EDITOR SNAPSHOT (r48): the tool's own form state, so a saved project reopens in the tool.
+ * It is stored beside the content but is NOT part of the content hash, so it is never what is
+ * approved: the tool recomputes its inputs from it, and an approval applies only if the
+ * recomputed inputs hash to the approved revision. Optional; no approval keys; size-capped.
+ */
+export const MAX_EDITOR_BYTES = 1_000_000;
+function checkEditor(editor: unknown, contentJson: string): string | null {
+  if (editor === undefined || editor === null) return null;
+  if (typeof editor !== 'object' || Array.isArray(editor)) throw badRequest('The editor snapshot must be a JSON object');
+  if (APPROVAL_KEYS.some((k) => k in (editor as Record<string, unknown>))) throw badRequest(CONTENT_APPROVAL_REFUSED);
+  const json = JSON.stringify(editor);
+  if (json.length > MAX_EDITOR_BYTES || json.length + contentJson.length > MAX_PROJECT_CONTENT_BYTES) throw new AcctError(413, 'The project is too large to store (3.5 MB limit, editor snapshot 1 MB)');
+  return json;
+}
 const asTool = (t: unknown): Tool => {
   if (typeof t !== 'string' || !(TOOLS as readonly string[]).includes(t)) throw badRequest('Unknown tool');
   return t as Tool;
@@ -43,11 +58,11 @@ const meta = (r: Record<string, unknown>): ProjectMeta => ({
   id: String(r.id), tool: r.tool as Tool, name: String(r.name), source: String(r.source), currentVersion: Number(r.current_version),
   currentRevisionId: (r.current_revision_id as string | null) ?? null, updatedAt: toIso(r.updated_at), deletedAt: toIso(r.deleted_at),
 });
-export interface RevisionOut { id: string; version: number; parentRevisionId: string | null; contentSha256: string; restoredFrom: string | null; note: string; createdBy: string; createdAt: string | null; content?: unknown }
+export interface RevisionOut { id: string; version: number; parentRevisionId: string | null; contentSha256: string; restoredFrom: string | null; note: string; createdBy: string; createdAt: string | null; content?: unknown; editor?: unknown }
 const rev = (r: Record<string, unknown>, withContent: boolean): RevisionOut => ({
   id: String(r.id), version: Number(r.version), parentRevisionId: (r.parent_revision_id as string | null) ?? null, contentSha256: String(r.content_sha256),
   restoredFrom: (r.restored_from as string | null) ?? null, note: String(r.note ?? ''), createdBy: String(r.created_by), createdAt: toIso(r.created_at),
-  ...(withContent ? { content: typeof r.content === 'string' ? JSON.parse(r.content) : r.content } : {}),
+  ...(withContent ? { content: typeof r.content === 'string' ? JSON.parse(r.content) : r.content, editor: r.editor == null ? null : typeof r.editor === 'string' ? JSON.parse(r.editor) : r.editor } : {}),
 });
 
 /** The project row locked FOR UPDATE, scoped by org; deleted projects only when allowDeleted. */
@@ -58,22 +73,23 @@ async function lockProject(q: Queryable, orgId: string, projectIdIn: unknown, al
   return p;
 }
 
-async function insertRevision(q: Queryable, ctx: Ctx, a: { orgId: string; projectId: string; version: number; parent: string | null; json: string; hash: string; by: string; note: string; restoredFrom?: string | null }) {
+async function insertRevision(q: Queryable, ctx: Ctx, a: { orgId: string; projectId: string; version: number; parent: string | null; json: string; hash: string; by: string; note: string; restoredFrom?: string | null; editor?: string | null }) {
   const id = randomUUID();
   await q.query(
-    `INSERT INTO acct_revisions (id, org_id, project_id, version, parent_revision_id, content, content_sha256, restored_from, note, created_by, created_at)
-     VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10, $11)`,
-    [id, a.orgId, a.projectId, a.version, a.parent, a.json, a.hash, a.restoredFrom ?? null, a.note.slice(0, 500), a.by, ctx.now().toISOString()],
+    `INSERT INTO acct_revisions (id, org_id, project_id, version, parent_revision_id, content, content_sha256, restored_from, note, created_by, created_at, editor)
+     VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10, $11, $12::jsonb)`,
+    [id, a.orgId, a.projectId, a.version, a.parent, a.json, a.hash, a.restoredFrom ?? null, a.note.slice(0, 500), a.by, ctx.now().toISOString(), a.editor ?? null],
   );
   return id;
 }
 
-export async function createProject(ctx: Ctx, actor: Actor, orgIdIn: unknown, body: { tool?: unknown; name?: unknown; content?: unknown; source?: unknown }) {
+export async function createProject(ctx: Ctx, actor: Actor, orgIdIn: unknown, body: { tool?: unknown; name?: unknown; content?: unknown; source?: unknown; editor?: unknown }) {
   const tool = asTool(body.tool);
   if (typeof body.name !== 'string' || !body.name.trim() || body.name.length > 200) throw badRequest('The project name must be 1 to 200 characters');
   const name = body.name.trim();
   const source = body.source === 'browser-upload' ? 'browser-upload' : 'account';
   const { json, hash } = checkContent(body.content);
+  const editor = checkEditor(body.editor, json);
   return ctx.db.tx(async (q) => {
     const { orgId } = await requireMember(q, actor, orgIdIn, 'engineer');
     const id = randomUUID();
@@ -83,7 +99,7 @@ export async function createProject(ctx: Ctx, actor: Actor, orgIdIn: unknown, bo
        VALUES ($1, $2, $3, $4, $5, 1, $6, $7, $7)`,
       [id, orgId, tool, name, source, actor.userId, now],
     );
-    const revisionId = await insertRevision(q, ctx, { orgId, projectId: id, version: 1, parent: null, json, hash, by: actor.userId, note: source === 'browser-upload' ? 'Uploaded from this browser by the user' : 'Created' });
+    const revisionId = await insertRevision(q, ctx, { orgId, projectId: id, version: 1, parent: null, json, hash, by: actor.userId, note: source === 'browser-upload' ? 'Uploaded from this browser by the user' : 'Created', editor });
     await q.query('UPDATE acct_projects SET current_revision_id = $3 WHERE org_id = $1 AND id = $2', [orgId, id, revisionId]);
     await appendAudit(q, ctx.secret, { actorUserId: actor.userId, orgId, action: source === 'browser-upload' ? 'project.uploaded_from_browser' : 'project.created', objectType: 'project', objectId: id, detail: { tool, revisionId, contentSha256: hash } }, ctx.now());
     return { id, version: 1, revisionId, contentSha256: hash };
@@ -111,18 +127,20 @@ export async function getProject(ctx: Ctx, actor: Actor, orgIdIn: unknown, proje
 }
 
 /** Autosave: a new immutable revision, only if baseVersion is still current (else 409 with the current version). */
-export async function autosave(ctx: Ctx, actor: Actor, orgIdIn: unknown, projectIdIn: unknown, body: { baseVersion?: unknown; content?: unknown; note?: unknown }) {
+export async function autosave(ctx: Ctx, actor: Actor, orgIdIn: unknown, projectIdIn: unknown, body: { baseVersion?: unknown; content?: unknown; note?: unknown; editor?: unknown }) {
   const base = asVersion(body.baseVersion);
   const { json, hash } = checkContent(body.content);
+  const editor = checkEditor(body.editor, json);
   return ctx.db.tx(async (q) => {
     const { orgId } = await requireMember(q, actor, orgIdIn, 'engineer');
     const p = await lockProject(q, orgId, projectIdIn);
     const cur = Number(p.current_version);
     if (cur !== base) throw new AcctError(409, 'This project was changed elsewhere since you loaded it. Reload it, then save again.', { currentVersion: cur });
-    const curRev = (await q.query<{ content_sha256: string }>('SELECT content_sha256 FROM acct_revisions WHERE org_id = $1 AND id = $2', [orgId, p.current_revision_id])).rows[0];
-    if (curRev?.content_sha256 === hash) return { id: String(p.id), version: cur, revisionId: String(p.current_revision_id), contentSha256: hash, unchanged: true };
+    const curRev = (await q.query<{ content_sha256: string; editor: unknown }>('SELECT content_sha256, editor FROM acct_revisions WHERE org_id = $1 AND id = $2', [orgId, p.current_revision_id])).rows[0];
+    const sameEditor = (x: unknown) => (x == null ? null : contentSha256(typeof x === 'string' ? JSON.parse(x) : x)) === (editor === null ? null : contentSha256(JSON.parse(editor)));
+    if (curRev?.content_sha256 === hash && sameEditor(curRev.editor)) return { id: String(p.id), version: cur, revisionId: String(p.current_revision_id), contentSha256: hash, unchanged: true };
     const version = cur + 1;
-    const revisionId = await insertRevision(q, ctx, { orgId, projectId: String(p.id), version, parent: (p.current_revision_id as string | null) ?? null, json, hash, by: actor.userId, note: typeof body.note === 'string' ? body.note : 'Autosave' });
+    const revisionId = await insertRevision(q, ctx, { orgId, projectId: String(p.id), version, parent: (p.current_revision_id as string | null) ?? null, json, hash, by: actor.userId, note: typeof body.note === 'string' ? body.note : 'Autosave', editor });
     await q.query('UPDATE acct_projects SET current_version = $3, current_revision_id = $4, updated_at = $5 WHERE org_id = $1 AND id = $2', [orgId, p.id, version, revisionId, ctx.now().toISOString()]);
     await appendAudit(q, ctx.secret, { actorUserId: actor.userId, orgId, action: 'revision.created', objectType: 'project', objectId: String(p.id), detail: { revisionId, version, contentSha256: hash } }, ctx.now());
     return { id: String(p.id), version, revisionId, contentSha256: hash, unchanged: false };
@@ -169,7 +187,7 @@ export async function restoreRevision(ctx: Ctx, actor: Actor, orgIdIn: unknown, 
     const hash = contentSha256(content);
     if (hash !== old.content_sha256) throw new AcctError(500, 'The stored revision does not match its hash; it was not restored.');
     const version = cur + 1;
-    const newId = await insertRevision(q, ctx, { orgId, projectId: String(p.id), version, parent: (p.current_revision_id as string | null) ?? null, json: JSON.stringify(content), hash, by: actor.userId, note: `Restored from version ${old.version}`, restoredFrom: revisionId });
+    const newId = await insertRevision(q, ctx, { orgId, projectId: String(p.id), version, parent: (p.current_revision_id as string | null) ?? null, json: JSON.stringify(content), hash, by: actor.userId, note: `Restored from version ${old.version}`, restoredFrom: revisionId, editor: old.editor == null ? null : typeof old.editor === 'string' ? old.editor : JSON.stringify(old.editor) });
     await q.query('UPDATE acct_projects SET current_version = $3, current_revision_id = $4, updated_at = $5 WHERE org_id = $1 AND id = $2', [orgId, p.id, version, newId, ctx.now().toISOString()]);
     await appendAudit(q, ctx.secret, { actorUserId: actor.userId, orgId, action: 'revision.restored', objectType: 'project', objectId: String(p.id), detail: { revisionId: newId, restoredFrom: revisionId, version, contentSha256: hash } }, ctx.now());
     return { id: String(p.id), version, revisionId: newId, contentSha256: hash };

@@ -1,7 +1,8 @@
 /**
  * Report B database setup approval: safeguards 2, 3, 4, 5 and 8.
- *  - Accounts run only on the owner-marked 'preview' database, never on the
- *    production DATABASE_URL / POSTGRES_URL (guard and Solar lookup).
+ *  - Accounts run only on the owner-marked database for the deployment
+ *    ('production' on production, 'preview' elsewhere; r48), never on the
+ *    website's DATABASE_URL / POSTGRES_URL (guard and Solar lookup).
  *  - The recovery drill checks BOTH database identities before restoring.
  *  - The recovery database URL is read in exactly one place (drill.ts).
  *  - The bootstrapped test administrator needs a second-factor session, and
@@ -14,7 +15,7 @@ import { PGlite } from '@electric-sql/pglite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fromPglite, setAccountsDbForTests } from '@/lib/accounts/db';
-import { databaseRole, previewDatabaseConfirmed } from '@/lib/accounts/identity';
+import { accountsDatabaseConfirmed, databaseRole, previewDatabaseConfirmed } from '@/lib/accounts/identity';
 import { handle } from '@/lib/accounts/http';
 import { disasterRecoveryDrill, isolationReport, relinquishRegistryAdmin, setDrillClientsForTests } from '@/lib/accounts/drill';
 import { createOrg } from '@/lib/accounts/orgs';
@@ -36,7 +37,7 @@ async function rejects(p: Promise<unknown>, status: number, msg?: RegExp) {
   throw new Error(`expected a ${status} rejection`);
 }
 
-async function migrated(role: 'preview' | 'dr-test' | null) {
+async function migrated(role: 'preview' | 'dr-test' | 'production' | null) {
   const pg = new PGlite();
   await lib.applyMigrations(pg);
   if (role) await pg.query('INSERT INTO acct_database_identity (role) VALUES ($1)', [role]);
@@ -56,6 +57,7 @@ describe('the guard runs accounts only on the owner-marked preview database', ()
       [await migrated('preview'), 200],
       [await migrated(null), 503],
       [await migrated('dr-test'), 503],
+      [await migrated('production'), 503], // a preview deployment never runs on the production accounts database
     ];
     const bare = new PGlite(); // a database without the accounts schema at all (as production would be)
     cases.push([bare, 503]);
@@ -64,9 +66,26 @@ describe('the guard runs accounts only on the owner-marked preview database', ()
       const res = await handle(ping(), spec, {}, ENV);
       expect(res.status).toBe(status);
       const body = await res.json();
-      if (status === 503) expect(body.error).toMatch(/not marked as the preview database/);
+      if (status === 503) expect(body.error).toMatch(/not marked as the preview accounts database/);
       else expect(body.reached).toBe(true);
     }
+  });
+
+  it('production deployment: served only on a database marked production; preview, dr-test, unmarked → 503', async () => {
+    const PROD = { ...ENV, VERCEL_ENV: 'production' };
+    for (const [role, status] of [['production', 200], ['preview', 503], ['dr-test', 503], [null, 503]] as const) {
+      setAccountsDbForTests(fromPglite(await migrated(role)));
+      const res = await handle(ping(), spec, {}, PROD);
+      expect(res.status, String(role)).toBe(status);
+      const body = await res.json();
+      if (status === 503) expect(body.error).toMatch(/not marked as the production accounts database/);
+      else expect(body.reached).toBe(true);
+    }
+    // and never on the website's own database, even when marked production
+    setAccountsDbForTests(fromPglite(await migrated('production')));
+    const res = await handle(ping(), spec, {}, { ...PROD, DATABASE_URL: ENV.ACCOUNTS_DATABASE_URL });
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toMatch(/is the website database/);
   });
 
   it('refuses when ACCOUNTS_DATABASE_URL equals the production DATABASE_URL or POSTGRES_URL, even on a marked database', async () => {
@@ -74,7 +93,7 @@ describe('the guard runs accounts only on the owner-marked preview database', ()
     for (const extra of [{ DATABASE_URL: ENV.ACCOUNTS_DATABASE_URL }, { POSTGRES_URL: ENV.ACCOUNTS_DATABASE_URL }]) {
       const res = await handle(ping(), spec, {}, { ...ENV, ...extra });
       expect(res.status).toBe(503);
-      expect((await res.json()).error).toMatch(/is the production database/);
+      expect((await res.json()).error).toMatch(/is the website database/);
     }
   });
 
@@ -84,10 +103,16 @@ describe('the guard runs accounts only on the owner-marked preview database', ()
     expect((await previewDatabaseConfirmed(db, ENV)).ok).toBe(false);
     await pg.query("INSERT INTO acct_database_identity (role) VALUES ('preview')");
     expect((await previewDatabaseConfirmed(db, ENV)).ok).toBe(true);
-    // Only one row, and only the two roles, can ever exist.
+    expect(previewDatabaseConfirmed).toBe(accountsDatabaseConfirmed);
+    // Only one row and only the three roles can ever exist, and the marker cannot be UPDATEd
+    // (a preview database can never quietly become 'production').
     await expect(pg.query("INSERT INTO acct_database_identity (role) VALUES ('dr-test')")).rejects.toThrow();
-    await expect(pg.query("UPDATE acct_database_identity SET role = 'production'")).rejects.toThrow();
+    await expect(pg.query("UPDATE acct_database_identity SET role = 'production'")).rejects.toThrow(/not allowed/);
     expect(await databaseRole(pg)).toBe('preview');
+    const other = await migrated(null);
+    await expect(other.query("INSERT INTO acct_database_identity (role) VALUES ('anything')")).rejects.toThrow();
+    await other.query("INSERT INTO acct_database_identity (role) VALUES ('production')");
+    expect(await databaseRole(other)).toBe('production');
   });
 
   it('the Solar approval lookup stays DRAFT on an unmarked database', async () => {

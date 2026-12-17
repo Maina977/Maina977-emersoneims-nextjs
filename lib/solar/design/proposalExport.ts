@@ -53,8 +53,13 @@ const safeRows = (rows: unknown[][]) => rows.map((r) => r.map((c) => pdfSafe(Str
 const kes = (x: number | null) => (x === null ? REQUEST_QUOTATION : `KES ${Math.round(x).toLocaleString('en-KE')}`);
 /** FOR ISSUE only with a verified approval; a FOR ISSUE status without one is shown as DRAFT. */
 const issued = (p: Proposal) => p.status === 'FOR ISSUE' && p.approval !== null;
-const banner = (p: Proposal) => (issued(p) ? 'FOR ISSUE' : `${p.status === 'FOR ISSUE' ? 'DRAFT' : p.status}: NOT FOR ISSUE`);
-const approvalText = (p: Proposal) => (issued(p) && p.approval ? `Approved by ${p.approval.reviewerName} (${p.approval.registration}, reviewer ${p.approval.reviewerId}) on ${p.approval.approvedAt} for this revision` : APPROVAL_LOCKED_NOTICE);
+/** EmersonEIMS company approval (r48): printed as the company's approval for issue, never as a professional certification. */
+const COMPANY_APPROVAL = 'EmersonEIMS company approval';
+const byCompany = (p: Proposal) => issued(p) && p.approval?.registration === COMPANY_APPROVAL;
+const banner = (p: Proposal) => (byCompany(p) ? 'APPROVED FOR ISSUE BY EMERSONEIMS' : issued(p) ? 'FOR ISSUE' : `${p.status === 'FOR ISSUE' ? 'DRAFT' : p.status}: NOT FOR ISSUE`);
+const approvalText = (p: Proposal) => (byCompany(p) && p.approval
+  ? `Approved for issue by EmersonEIMS: approved by ${p.approval.reviewerName} on ${p.approval.approvedAt.slice(0, 10)} for this revision (EmersonEIMS company approval, reviewer ${p.approval.reviewerId}; not a registered engineer's certification)`
+  : issued(p) && p.approval ? `Approved by ${p.approval.reviewerName} (${p.approval.registration}, reviewer ${p.approval.reviewerId}) on ${p.approval.approvedAt} for this revision` : APPROVAL_LOCKED_NOTICE);
 
 export async function proposalToXlsx(p: Proposal): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();

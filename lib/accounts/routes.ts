@@ -45,7 +45,7 @@ export const ROUTES: Entry[] = [
   ['GET', 'test-outbox', pub((c) => testMail.readTestOutbox(c.ctx, c.query.get('email')))],
 
   // ---- session ---------------------------------------------------------------
-  ['GET', 'me', ses(async (c) => { const a = me(c); return { user: { id: a.userId, email: a.email, mfa: a.mfa, totpEnabled: a.totpEnabled, isRegistryAdmin: a.isRegistryAdmin } }; })],
+  ['GET', 'me', ses(async (c) => { const a = me(c); return { user: { id: a.userId, email: a.email, mfa: a.mfa, totpEnabled: a.totpEnabled, isRegistryAdmin: a.isRegistryAdmin, isCompanyApprover: await reviewers.isCompanyApprover(c.ctx, a) } }; })],
   ['POST', 'logout', ses(async (c) => { await auth.logout(c.ctx, me(c)); return clearSessionCookies(json({ success: true })); })],
   ['POST', 'totp/setup', ses((c) => auth.totpSetup(c.ctx, me(c)))],
   // Returns the first recovery codes, shown once.
@@ -107,6 +107,14 @@ export const ROUTES: Entry[] = [
   ['POST', 'orgs/:org/projects/:project/revisions/:revision/approve', ses((c) => reviewers.approveRevision(c.ctx, me(c), p(c, 'org'), p(c, 'project'), p(c, 'revision'), c.body))],
   ['GET', 'orgs/:org/projects/:project/revisions/:revision/approval', ses(async (c) => ({ status: await reviewers.approvalStatus(c.ctx, me(c), p(c, 'org'), p(c, 'project'), p(c, 'revision'), c.query.get('documentType')) }))],
   ['POST', 'orgs/:org/projects/:project/revisions/:revision/reject', ses((c) => reviewers.rejectRevision(c.ctx, me(c), p(c, 'org'), p(c, 'project'), p(c, 'revision'), c.body))],
+  // ---- EmersonEIMS company approval (r48): client submits, company approver decides
+  ['POST', 'orgs/:org/projects/:project/revisions/:revision/submit', ses((c) => reviewers.submitForApproval(c.ctx, me(c), p(c, 'org'), p(c, 'project'), p(c, 'revision'), c.body))],
+  ['GET', 'orgs/:org/revisions/:revision/submission', ses(async (c) => ({ submission: await reviewers.submissionFor(c.ctx, me(c), p(c, 'org'), p(c, 'revision'), c.query.get('documentType')) }))],
+  ['POST', 'orgs/:org/submissions/:submission/withdraw', ses(async (c) => { await reviewers.withdrawSubmission(c.ctx, me(c), p(c, 'org'), p(c, 'submission')); return { withdrawn: true }; })],
+  ['GET', 'company/queue', ses(async (c) => ({ queue: await reviewers.companyQueue(c.ctx, me(c)) }))],
+  ['GET', 'company/submissions/:submission', ses((c) => reviewers.companyReadSubmission(c.ctx, me(c), p(c, 'submission')))],
+  ['POST', 'company/submissions/:submission/decide', ses((c) => reviewers.companyDecide(c.ctx, me(c), p(c, 'submission'), c.body))],
+  ['POST', 'company/approvals/:approval/revoke', ses(async (c) => { await reviewers.companyRevoke(c.ctx, me(c), p(c, 'approval'), c.body); return { revoked: true }; })],
   ['POST', 'orgs/:org/approvals/:approval/revoke', ses(async (c) => { await reviewers.revokeApproval(c.ctx, me(c), p(c, 'org'), p(c, 'approval'), c.body); return { revoked: true }; })],
 ];
 

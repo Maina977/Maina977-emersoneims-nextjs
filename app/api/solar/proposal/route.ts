@@ -16,8 +16,8 @@ const AUTHORISED_REVIEWER_REGISTRY: readonly AuthorisedReviewer[] | null = null;
  * Any `approval` or `verifiedApproval` in the input → 400: approvals are never
  * taken from the client. A proposal is FOR ISSUE only when the SERVER finds an
  * approval of this exact input by a verified, in-date, in-scope reviewer of an
- * organisation the signed-in user belongs to (accounts; never in production
- * while accounts are hard-off). Otherwise DRAFT (or REFUSED).
+ * organisation the signed-in user belongs to (accounts, lib/accounts/solarApproval.ts;
+ * EmersonEIMS company approvals print APPROVED FOR ISSUE BY EMERSONEIMS). Otherwise DRAFT (or REFUSED).
  */
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;

@@ -66,12 +66,14 @@ beforeEach(() => {
 const type = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 describe('account screens', () => {
-  it('the page is not found unless accounts are enabled, and never in production', async () => {
+  it('the page is not found unless accounts are enabled (production included, r48)', async () => {
     const { default: Page } = await import('@/app/accounts/page');
     vi.stubEnv('ACCOUNTS_ENABLED', 'false');
     expect(() => Page()).toThrow('NEXT_NOT_FOUND');
-    vi.stubEnv('ACCOUNTS_ENABLED', 'true'); vi.stubEnv('VERCEL_ENV', 'production');
+    vi.stubEnv('VERCEL_ENV', 'production');
     expect(() => Page()).toThrow('NEXT_NOT_FOUND');
+    vi.stubEnv('ACCOUNTS_ENABLED', 'true');
+    expect(() => Page()).not.toThrow();
     vi.stubEnv('VERCEL_ENV', 'preview');
     expect(() => Page()).not.toThrow();
   });

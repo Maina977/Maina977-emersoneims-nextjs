@@ -518,7 +518,7 @@ export function middleware(request: NextRequest) {
   }
 
   // 0-ACCOUNTS. /accounts (Report B) exists only where accounts are enabled
-  //     (never production: lib/accounts/config.ts). The page calls notFound(),
+  //     (ACCOUNTS_ENABLED, production too since r48: lib/accounts/config.ts). The page calls notFound(),
   //     but under app/loading.tsx that streams a 200 (preview check 2026-11-24:
   //     HTTP 200 with the not-found body), so answer a hard 404 here.
   if (/^\/accounts(\/|$)/.test(pathname) && !accountsEnabled()) {

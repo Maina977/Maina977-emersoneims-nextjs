@@ -1,34 +1,20 @@
 'use client';
 /**
- * Accounts and organisation management (Report B, preview only).
+ * Accounts and organisation management (Report B; production since r48,
+ * owner 2026-12-17). Clients sign in, keep their tool projects, submit
+ * documents to EmersonEIMS for approval, and download approved documents.
+ * EmersonEIMS company approvers see the approval queue.
  *
  * Every action calls /api/accounts/* (lib/accounts/http.ts guard). Changes
  * send the session's CSRF token (the readable __Host-eims_csrf cookie) in
  * x-csrf-token. The page shows what the server decides; it never decides
- * access itself. Professional approvals appear only for reviewers a registry
- * administrator has verified; none are verified in this preview.
+ * access itself. Approvals appear only for reviewers (professional, or
+ * EmersonEIMS company approvers) a registry administrator has verified.
  */
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
 // ------------------------------------------------------------------ API client
-type Json = Record<string, unknown>;
-function csrfToken(): string {
-  const m = typeof document === 'undefined' ? null : document.cookie.match(/(?:^|;\s*)__Host-eims_csrf=([^;]+)/);
-  return m ? decodeURIComponent(m[1]) : '';
-}
-async function api(method: string, path: string, body?: Json): Promise<Json & { ok: boolean; httpStatus: number }> {
-  const headers: Record<string, string> = {};
-  if (body !== undefined) headers['content-type'] = 'application/json';
-  if (method !== 'GET') headers['x-csrf-token'] = csrfToken();
-  try {
-    const r = await fetch(`/api/accounts/${path}`, { method, headers, credentials: 'same-origin', body: body === undefined ? undefined : JSON.stringify(body) });
-    const j = (await r.json().catch(() => ({}))) as Json;
-    return { ...j, ok: r.ok && j.success !== false, httpStatus: r.status }; // not 'status': replies carry their own 'status' field (approval status)
-  } catch {
-    return { ok: false, httpStatus: 0, error: 'The connection failed. Check your network and try again.' };
-  }
-}
-const errorOf = (r: Json) => String(r.error ?? 'Something went wrong.');
+import { api, errorOf, safeNext, COMPANY_APPROVAL, type Json, type Me } from './accountsClient';
 
 // ------------------------------------------------------------------ small UI parts
 const input = 'w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-white focus:border-amber-500 focus:outline-none';
@@ -60,7 +46,6 @@ function useAction() {
 }
 
 // ------------------------------------------------------------------ signed out
-interface Me { id: string; email: string; mfa: boolean; totpEnabled: boolean; isRegistryAdmin: boolean }
 
 function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
   const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [code, setCode] = useState('');
@@ -241,7 +226,8 @@ interface Revision { id: string; version: number; contentSha256: string; note: s
 interface Reviewer { id: string; userId: string; legalName: string; professionalBody: string; registrationNumber: string; scope: { tool: string; documentType: string }[]; state: string; effectiveState: string; validFrom: string | null; validUntil: string | null }
 const ROLES = ['viewer', 'engineer', 'admin', 'owner'];
 const APPROVABLE: Record<string, string> = { solar: 'proposal', oracle: 'service-signoff', building: 'boq-certification' };
-const BODIES = ['EBK', 'EPRA', 'BORAQS', 'WRA', 'NCA'];
+const BODIES: Array<[string, string]> = [['EBK', 'EBK'], ['EPRA', 'EPRA'], ['BORAQS', 'BORAQS'], ['WRA', 'WRA'], ['NCA', 'NCA'], ['EMERSONEIMS', 'EmersonEIMS staff (company approval)']];
+const bodyText = (body: string, reg: string) => (body === 'EMERSONEIMS' ? 'EmersonEIMS company approver' : `${body} ${reg}`);
 
 function Members({ org, me }: { org: Org; me: Me }) {
   const [members, setMembers] = useState<Member[]>([]);
@@ -273,6 +259,7 @@ function ProjectRow({ org, p, onChanged, isReviewer }: { org: Org; p: Project; o
   const [code, setCode] = useState('');
   const [decision, setDecision] = useState<'approve' | 'reject'>('approve');
   const [rejectReason, setRejectReason] = useState('');
+  const [submission, setSubmission] = useState<{ id: string; submittedAt: string | null } | null>(null);
   const a = useAction();
   const docType = APPROVABLE[p.tool];
   const load = useCallback(async () => {
@@ -281,8 +268,11 @@ function ProjectRow({ org, p, onChanged, isReviewer }: { org: Org; p: Project; o
     if (docType && p.currentRevisionId) {
       const s = await api('GET', `orgs/${org.id}/projects/${p.id}/revisions/${p.currentRevisionId}/approval?documentType=${docType}`);
       if (s.ok) setStatus(s.status as never);
+      const sub = await api('GET', `orgs/${org.id}/revisions/${p.currentRevisionId}/submission?documentType=${docType}`);
+      if (sub.ok) setSubmission((sub.submission as never) ?? null);
     }
   }, [org.id, p.id, p.currentRevisionId, docType]);
+  const canSubmit = org.role !== 'viewer';
   const current = revs.find((r) => r.id === p.currentRevisionId);
   const download = async () => {
     const r = await api('GET', `orgs/${org.id}/projects/${p.id}/export`);
@@ -304,9 +294,18 @@ function ProjectRow({ org, p, onChanged, isReviewer }: { org: Org; p: Project; o
     </div>
     {open && <div className="mt-3 space-y-3">
       {docType && status && <p className="text-sm text-slate-200">Status of the current revision: <strong className={status.reviewer ? 'text-emerald-300' : 'text-amber-300'}>{status.label}</strong>
-        {status.reviewer ? <span className="block text-xs text-slate-400">Approved by {status.reviewer.name} ({status.reviewer.registration}), {status.reviewer.approvedAt}</span>
-          : status.rejection ? <span className="block text-xs text-red-300">Rejected by {status.rejection.name} ({status.rejection.registration}), {status.rejection.rejectedAt}: {status.rejection.reason}</span>
+        {status.reviewer ? <span className="block text-xs text-slate-400">{status.reviewer.registration === COMPANY_APPROVAL ? `Approved for issue by EmersonEIMS: ${status.reviewer.name}, ${status.reviewer.approvedAt.slice(0, 10)}` : `Approved by ${status.reviewer.name} (${status.reviewer.registration}), ${status.reviewer.approvedAt}`}</span>
+          : status.rejection ? <span className="block text-xs text-red-300">Not approved by {status.rejection.name} ({status.rejection.registration}), {status.rejection.rejectedAt.slice(0, 10)}: {status.rejection.reason}</span>
+          : submission ? <span className="block text-xs text-sky-300">Submitted to EmersonEIMS on {submission.submittedAt?.slice(0, 16).replace('T', ' ')}: awaiting approval.</span>
           : <span className="block text-xs text-slate-400">{status.reason}</span>}</p>}
+      {docType && canSubmit && current && status && !status.reviewer && !p.deletedAt && (!submission || status.rejection) && <div className="flex flex-wrap items-center gap-2">
+        <button className={btn} disabled={a.busy} onClick={async () => {
+          const r = await a.run(() => api('POST', `orgs/${org.id}/projects/${p.id}/revisions/${current.id}/submit`, { documentType: docType, revisionHash: current.contentSha256 }), 'Submitted to EmersonEIMS: you will be emailed when it is decided.');
+          if (r.ok) void load();
+        }}>Submit version {current.version} to EmersonEIMS for approval</button>
+        <span className="text-xs text-slate-400">Only this exact version is submitted; any later change needs a new submission.</span>
+      </div>}
+      {submission && !status?.reviewer && !status?.rejection && canSubmit && <button className={btn2} disabled={a.busy} onClick={async () => { const r = await a.run(() => api('POST', `orgs/${org.id}/submissions/${submission.id}/withdraw`, {}), 'Submission withdrawn.'); if (r.ok) void load(); }}>Withdraw the submission</button>}
       {/* Only once the status is known: never offer a review of a revision that is already approved. */}
       {docType && isReviewer && current && status && !status.reviewer && !p.deletedAt && <form className="flex flex-wrap items-end gap-2" aria-label="Review decision" onSubmit={async (e) => {
         e.preventDefault();
@@ -370,14 +369,14 @@ function Reviewers({ org, me, onMine }: { org: Org; me: Me; onMine: (verified: b
   return <Card title="Professional reviewers">
     <p className="mb-3 text-sm text-slate-400">A reviewer can approve documents only after a registry administrator has checked their identity and registration. Registering here verifies nothing.</p>
     {list.length === 0 ? <p className="text-sm text-slate-400">No reviewer profiles in this organisation.</p> : <ul className="space-y-1 text-sm">
-      {list.map((r) => <li key={r.id} className="text-slate-200">{r.legalName} · {r.professionalBody} {r.registrationNumber} · <strong className={r.effectiveState === 'verified' ? 'text-emerald-300' : 'text-amber-300'}>{r.effectiveState}</strong>{r.validUntil ? <span className="text-xs text-slate-400"> · valid to {r.validUntil}</span> : null}</li>)}
+      {list.map((r) => <li key={r.id} className="text-slate-200">{r.legalName} · {bodyText(r.professionalBody, r.registrationNumber)} · <strong className={r.effectiveState === 'verified' ? 'text-emerald-300' : 'text-amber-300'}>{r.effectiveState}</strong>{r.validUntil ? <span className="text-xs text-slate-400"> · valid to {r.validUntil}</span> : null}</li>)}
     </ul>}
     {!mine && <form className="mt-4 space-y-3" onSubmit={async (e) => { e.preventDefault(); const sc = Object.entries(scope).filter(([, v]) => v).map(([t]) => ({ tool: t, documentType: APPROVABLE[t] })); const r = await a.run(() => api('POST', `orgs/${org.id}/reviewers`, { legalName, professionalBody: body, registrationNumber: reg, scope: sc }), 'Profile registered: pending verification.'); if (r.ok) void load(); }}>
       <h3 className="font-medium text-white">Register as a reviewer</h3>
       {!me.mfa && <p className="text-sm text-amber-300">You need the second factor, used in this session, to register.</p>}
       <Field label="Legal name (as on your registration)"><input className={input} required value={legalName} onChange={(e) => setLegalName(e.target.value)} /></Field>
-      <div className="flex flex-wrap gap-2"><Field label="Professional body"><select className={input} value={body} onChange={(e) => setBody(e.target.value)}>{BODIES.map((b) => <option key={b}>{b}</option>)}</select></Field>
-        <div className="flex-1"><Field label="Registration number"><input className={input} required value={reg} onChange={(e) => setReg(e.target.value)} /></Field></div></div>
+      <div className="flex flex-wrap gap-2"><Field label="Professional body"><select className={input} value={body} onChange={(e) => setBody(e.target.value)}>{BODIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
+        <div className="flex-1"><Field label={body === 'EMERSONEIMS' ? 'Staff number (kept on record, never printed)' : 'Registration number'}><input className={input} required value={reg} onChange={(e) => setReg(e.target.value)} /></Field></div></div>
       <fieldset className="text-sm text-slate-300"><legend className="mb-1">Documents you are qualified to approve</legend>
         {Object.entries({ solar: 'Solar proposals', oracle: 'Generator service sign-offs', building: 'Bills of quantities' }).map(([t, l]) => <label key={t} className="mr-4 inline-flex items-center gap-1"><input type="checkbox" checked={!!scope[t]} onChange={(e) => setScope({ ...scope, [t]: e.target.checked })} /> {l}</label>)}
       </fieldset>
@@ -425,9 +424,9 @@ function Registry() {
   return <Card title="Reviewer registry (registry administrators)">
     <p className="mb-3 text-sm text-slate-400">Verify only after checking the identity document and the registration with the professional body. Record where that evidence is kept.</p>
     {list.length === 0 ? <p className="text-sm text-slate-400">No reviewer profiles.</p> : <ul className="space-y-4">{list.map((r) => <li key={r.id} className="border-t border-slate-800 pt-3 text-sm">
-      <p className="text-slate-100">{r.legalName} · {r.professionalBody} {r.registrationNumber} · <strong>{r.effectiveState}</strong></p>
+      <p className="text-slate-100">{r.legalName} · {r.professionalBody === 'EMERSONEIMS' ? `EmersonEIMS company approver (staff ${r.registrationNumber})` : `${r.professionalBody} ${r.registrationNumber}`} · <strong>{r.effectiveState}</strong></p>
       {r.state !== 'verified' ? <form className="mt-2 grid gap-2 sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); const x = f(r.id); const res = await a.run(() => api('POST', `registry/reviewers/${r.id}/verify`, { identityCheckStatus: x.checked ? 'checked' : 'not_checked', evidenceRef: x.evidence, validFrom: x.from, validUntil: x.until, totp: x.code }), 'Reviewer verified.'); if (res.ok) void load(); }}>
-        <label className="flex items-center gap-2 text-slate-300 sm:col-span-2"><input type="checkbox" checked={f(r.id).checked} onChange={(e) => set(r.id, 'checked', e.target.checked)} /> I have checked the identity document and the registration</label>
+        <label className="flex items-center gap-2 text-slate-300 sm:col-span-2"><input type="checkbox" checked={f(r.id).checked} onChange={(e) => set(r.id, 'checked', e.target.checked)} /> {r.professionalBody === 'EMERSONEIMS' ? 'I have checked the identity document and that this person is EmersonEIMS staff authorised to approve' : 'I have checked the identity document and the registration'}</label>
         <Field label="Evidence reference"><input className={input} required value={f(r.id).evidence} onChange={(e) => set(r.id, 'evidence', e.target.value)} /></Field>
         <Field label="Fresh authenticator code"><input className={input} inputMode="numeric" pattern="[0-9]{6}" required value={f(r.id).code} onChange={(e) => set(r.id, 'code', e.target.value)} /></Field>
         <Field label="Registration valid from"><input className={input} type="date" required value={f(r.id).from} onChange={(e) => set(r.id, 'from', e.target.value)} /></Field>
@@ -439,6 +438,70 @@ function Registry() {
       </form>}
     </li>)}</ul>}
     <Notice msg={a.msg} />
+  </Card>;
+}
+
+// ------------------------------------------------------------------ EmersonEIMS approval queue
+interface QueueItem { id: string; orgName: string; projectName: string; tool: string; documentType: string; revisionHash: string; submittedAt: string | null; submittedBy: string; state: 'awaiting' | 'approved' | 'rejected'; reason: string }
+const TOOL_NAME: Record<string, string> = { solar: 'Solar Genius Pro', oracle: 'Generator Oracle', building: 'Building Suite Pro', aquascan: 'AquaScan Pro' };
+
+function SubmissionReview({ id, onDone }: { id: string; onDone: () => void }) {
+  const [doc, setDoc] = useState<(Json & { content: unknown; tool: string; documentType: string; revisionHash: string; version: number; intact: boolean; current: boolean; projectName: string; orgName: string }) | null>(null);
+  const [decision, setDecision] = useState<'approve' | 'reject'>('approve');
+  const [reason, setReason] = useState(''); const [code, setCode] = useState('');
+  const a = useAction();
+  const { setMsg } = a;
+  useEffect(() => { void api('GET', `company/submissions/${id}`).then((r) => { if (r.ok) setDoc(r as never); else setMsg({ kind: 'err', text: errorOf(r) }); }); }, [id, setMsg]);
+  const reviewPdf = async () => {
+    if (!doc) return;
+    const r = await fetch('/api/solar/proposal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ input: doc.content, format: 'pdf' }) });
+    if (!r.ok) { setMsg({ kind: 'err', text: `The PDF could not be built (HTTP ${r.status}).` }); return; }
+    const url = URL.createObjectURL(await r.blob());
+    const l = document.createElement('a'); l.href = url; l.download = `review-${doc.projectName.replace(/[^\w.-]+/g, '_')}-v${doc.version}.pdf`; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  if (!doc) return <Notice msg={a.msg} />;
+  return <div className="mt-3 space-y-3 rounded-lg border border-slate-700 bg-slate-950/60 p-4 text-sm">
+    <p className="text-slate-200">{doc.orgName} · {doc.projectName} · {TOOL_NAME[doc.tool] ?? doc.tool} · version {doc.version}</p>
+    <p className="break-all text-xs text-slate-400">Revision SHA-256 {doc.revisionHash} · {doc.intact ? 'content matches its hash' : 'CONTENT DOES NOT MATCH ITS HASH'} · {doc.current ? 'current version' : 'NO LONGER CURRENT'}</p>
+    {doc.tool === 'solar' && <button className={btn2} onClick={reviewPdf}>Download this proposal as a review PDF (DRAFT)</button>}
+    <details><summary className="cursor-pointer text-amber-300">Show the submitted inputs</summary><pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all text-xs text-slate-300">{JSON.stringify(doc.content, null, 2)}</pre></details>
+    <form className="flex flex-wrap items-end gap-2" aria-label="EmersonEIMS decision" onSubmit={async (e) => {
+      e.preventDefault();
+      const r = await a.run(() => api('POST', `company/submissions/${id}/decide`, { decision, revisionHash: doc.revisionHash, totp: code, ...(decision === 'reject' ? { reason } : {}) }), decision === 'approve' ? 'Approved for issue by EmersonEIMS: this exact version only. The client has been emailed.' : 'Not approved: the reason has been sent to the client.');
+      if (r.ok) { setCode(''); setReason(''); onDone(); }
+    }}>
+      <fieldset className="flex w-full gap-4 text-slate-300"><legend className="sr-only">Decision</legend>
+        <label className="inline-flex items-center gap-1"><input type="radio" name={`company-${id}`} checked={decision === 'approve'} onChange={() => setDecision('approve')} /> Approve for issue</label>
+        <label className="inline-flex items-center gap-1"><input type="radio" name={`company-${id}`} checked={decision === 'reject'} onChange={() => setDecision('reject')} /> Do not approve</label>
+      </fieldset>
+      {decision === 'reject' && <div className="w-full"><Field label="Reason (sent to the client)"><input className={input} required maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} /></Field></div>}
+      <Field label="Fresh authenticator code"><input className={input} inputMode="numeric" pattern="[0-9]{6}" required value={code} onChange={(e) => setCode(e.target.value)} /></Field>
+      <button className={btn} disabled={a.busy || !doc.intact || !doc.current}>{decision === 'approve' ? 'Approve this version' : 'Record: not approved'}</button>
+    </form>
+    <Notice msg={a.msg} />
+  </div>;
+}
+
+function CompanyQueue() {
+  const [queue, setQueue] = useState<QueueItem[] | null>(null);
+  const [open, setOpen] = useState('');
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => { const r = await api('GET', 'company/queue'); if (r.ok) setQueue(r.queue as QueueItem[]); else setErr(errorOf(r)); }, []);
+  useEffect(() => { void load(); }, [load]);
+  const waiting = queue?.filter((q) => q.state === 'awaiting') ?? [];
+  return <Card title={`EmersonEIMS approvals${queue ? ` (${waiting.length} awaiting)` : ''}`}>
+    <p className="mb-3 text-sm text-slate-400">Documents clients have submitted to EmersonEIMS. Check the inputs and the review PDF, then approve or record why not. An approval is for that exact version only and prints as &quot;APPROVED FOR ISSUE BY EMERSONEIMS&quot; with your name and the date. It is not a registered engineer&apos;s certification.</p>
+    {err && <p role="alert" className="text-sm text-red-300">{err}</p>}
+    {queue && queue.length === 0 && <p className="text-sm text-slate-400">Nothing submitted.</p>}
+    {queue && queue.length > 0 && <ul className="space-y-2">{queue.map((q) => <li key={q.id} className="border-t border-slate-800 pt-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-slate-100">{q.projectName} <span className="text-xs text-slate-400">· {q.orgName} · {TOOL_NAME[q.tool] ?? q.tool} · submitted {q.submittedAt?.slice(0, 16).replace('T', ' ')} by {q.submittedBy}</span></span>
+        <span className={q.state === 'approved' ? 'text-emerald-300' : q.state === 'rejected' ? 'text-red-300' : 'text-amber-300'}>{q.state === 'approved' ? 'approved' : q.state === 'rejected' ? 'not approved' : 'awaiting'}</span>
+        {q.state === 'awaiting' && <button className={btn2} aria-expanded={open === q.id} onClick={() => setOpen(open === q.id ? '' : q.id)}>{open === q.id ? 'Close' : 'Review'}</button>}
+      </div>
+      {open === q.id && <SubmissionReview id={q.id} onDone={() => { setOpen(''); void load(); }} />}
+    </li>)}</ul>}
   </Card>;
 }
 
@@ -477,18 +540,24 @@ export default function AccountsApp() {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [tab, setTab] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [link, setLink] = useState<{ view: string; token: string } | null>(null);
+  const [live, setLive] = useState<boolean | null>(null);
+  const [next, setNext] = useState<string | null>(null);
   const refresh = useCallback(async () => { const r = await api('GET', 'me'); setMe(r.ok ? (r.user as Me) : null); }, []);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const view = q.get('view'); const token = q.get('token');
     if (view && token) setLink({ view, token });
+    setNext(safeNext(q.get('next')));
+    void api('GET', 'mail-mode').then((r) => setLive(r.ok ? r.live === true : false));
     void refresh();
   }, [refresh]);
   const clearLink = () => { setLink(null); window.history.replaceState(null, '', '/accounts'); void refresh(); };
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-4 py-10 text-slate-100">
       <h1 className="mb-1 text-3xl font-bold text-white">EmersonEIMS accounts</h1>
-      <p className="mb-6 text-sm text-amber-300">Preview for internal testing. Not available on the public site. Professional approvals are inactive until reviewers are verified.</p>
+      {live === false ? <p className="mb-6 text-sm text-amber-300">Preview for internal testing. Only test email addresses can be used here.</p>
+        : <p className="mb-6 text-sm text-slate-300">Sign in to keep your engineering-tool projects, submit documents to EmersonEIMS for approval, and download approved documents. Your projects are private to your organisation; EmersonEIMS sees only the documents you submit.</p>}
+      {next && me && <p className="mb-6"><a className="text-amber-300 underline" href={next}>Return to the tool you came from</a></p>}
       {link && <div className="mb-6"><TokenView view={link.view} token={link.token} me={me ?? null} onDone={clearLink} /></div>}
       {me === undefined ? <p className="text-slate-400" role="status">Loading…</p> : !me ? (
         <Card title={tab === 'signin' ? 'Sign in' : tab === 'signup' ? 'Create an account' : 'Forgotten password'}>
@@ -502,6 +571,7 @@ export default function AccountsApp() {
           <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-slate-300">Signed in as <strong className="text-white">{me.email}</strong>{me.mfa ? ' · second factor used' : ''}</p>
             <button className={btn2} onClick={async () => { await api('POST', 'logout', {}); setMe(null); }}>Sign out</button></div>
           <SecondFactor me={me} onChange={refresh} />
+          {me.isCompanyApprover && (me.mfa ? <CompanyQueue /> : <p className="text-amber-300">EmersonEIMS approval needs the second factor in this session: sign out and sign in with a code.</p>)}
           <Organisations me={me} />
           {me.isRegistryAdmin && (me.mfa ? <><Registry /><RegistryReset /></> : <p className="text-amber-300">Registry administration needs the second factor in this session.</p>)}
         </div>

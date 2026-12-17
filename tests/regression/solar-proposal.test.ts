@@ -32,7 +32,7 @@ describe('proposal exports', () => {
     const sum = wb.getWorksheet('Summary')!;
     expect(String(sum.getCell('A2').value)).toMatch(/DRAFT: NOT FOR ISSUE/);
     expect(sum.getCell('B3').value).toBe(p.revisionHash);
-    expect(String(sum.getCell('B4').value)).toMatch(/not available yet .* All proposals remain DRAFT/);
+    expect(String(sum.getCell('B4').value)).toMatch(/Approval: none for these exact inputs\..* it remains DRAFT until this exact revision is approved\./);
     const cells: string[] = [];
     sum.eachRow((row) => row.eachCell((c) => { cells.push(String(c.value)); }));
     expect(cells.filter((c) => /FOR ISSUE/.test(c) && !/NOT FOR ISSUE/.test(c))).toEqual([]);

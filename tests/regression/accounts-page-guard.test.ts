@@ -24,10 +24,14 @@ describe('/accounts hard 404 unless accounts are enabled', () => {
       expect(res.headers.get('X-Accounts-Guard')).toBe('404-disabled');
     }
   });
-  it('production: 404 even with the flag set', async () => {
+  it('production: 404 without the flag; with the flag (r48, owner 2026-12-17) the guard steps aside', async () => {
     vi.stubEnv('VERCEL_ENV', 'production');
+    vi.stubEnv('ACCOUNTS_ENABLED', '');
+    const off = await get('https://www.emersoneims.com/accounts');
+    expect(off.status).toBe(404);
+    expect(off.headers.get('X-Accounts-Guard')).toBe('404-disabled');
     vi.stubEnv('ACCOUNTS_ENABLED', 'true');
-    expect((await get('https://www.emersoneims.com/accounts')).status).toBe(404);
+    expect((await get('https://www.emersoneims.com/accounts')).headers.get('X-Accounts-Guard')).toBeNull();
   });
   it('enabled preview: the guard steps aside (the page renders)', async () => {
     vi.stubEnv('VERCEL_ENV', 'preview');

@@ -74,15 +74,17 @@ async function enrolTotp(jar: Jar): Promise<string> {
   return setup.secret;
 }
 
-describe('the feature is off unless explicitly enabled, and always off in production', () => {
+describe('the feature is off unless explicitly enabled; production needs its own production-marked database', () => {
   it('flag missing or not exactly "true" → 404 on every route', async () => {
     vi.stubEnv('ACCOUNTS_ENABLED', '1');
     expect((await call('POST', 'login', { body: {} })).status).toBe(404);
     expect((await call('GET', 'me')).status).toBe(404);
   });
-  it('production → 404 even with the flag set', async () => {
+  it('production with the flag but without a production-marked database → 503, nothing runs (r48)', async () => {
     vi.stubEnv('VERCEL_ENV', 'production');
-    expect((await call('POST', 'signup', { body: { email: 'x@test.example', password: TEST_PASSWORD } })).status).toBe(404);
+    const r = await call('POST', 'signup', { body: { email: 'x@test.example', password: TEST_PASSWORD } });
+    expect(r.status).toBe(503);
+    expect((await r.json()).error).toMatch(/not marked as the production accounts database/);
   });
   it('no secret key → 503; unknown route → 404', async () => {
     vi.stubEnv('ACCOUNTS_SECRET_KEY', 'short');

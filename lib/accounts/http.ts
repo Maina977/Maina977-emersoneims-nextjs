@@ -28,7 +28,7 @@ import {
 import { AcctError, type Actor, type Ctx } from './context';
 import { getAccountsDb } from './db';
 import { resolveMailer } from './testMail';
-import { previewDatabaseConfirmed } from './identity';
+import { accountsDatabaseConfirmed } from './identity';
 import { sessionActor } from './auth';
 import { safeEqualStr, sha256HexNode } from './crypto';
 
@@ -105,7 +105,7 @@ export async function handle(request: NextRequest, spec: RouteSpec | null, param
   const secret = accountsSecret(env);
   if (!secret) return fail(503, 'Accounts are not available: ACCOUNTS_SECRET_KEY is not configured.');
   // 2b. Identity: only the owner-marked preview database, never the production URL.
-  const identity = await previewDatabaseConfirmed(db, env);
+  const identity = await accountsDatabaseConfirmed(db, env);
   if (!identity.ok) return fail(503, identity.reason);
   // 3. Cross-site.
   if (crossSiteRefused(request, env)) return fail(403, 'Request refused: it did not come from this site.');

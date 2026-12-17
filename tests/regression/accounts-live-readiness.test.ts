@@ -216,8 +216,8 @@ describe('read-only schema check (owner runs it before switching accounts on)', 
     const good = await lib.checkSchema(pg);
     expect(good.ok).toBe(true);
     expect(good.organisations).toBe(0);
-    expect(good.lines.filter((l: string) => l.startsWith('OK')).length).toBe(5 + 21 + 3);
-    expect(good.lines).toContain('INFO    database identity: NOT SET (owner marks it: preview or dr-test)');
+    expect(good.lines.filter((l: string) => l.startsWith('OK')).length).toBe(6 + 22 + 4);
+    expect(good.lines).toContain('INFO    database identity: NOT SET (owner marks it: production, preview or dr-test)');
     await pg.query("INSERT INTO acct_database_identity (role) VALUES ('dr-test')");
     expect((await lib.checkSchema(pg)).lines).toContain('INFO    database identity: dr-test');
     await pg.query("DELETE FROM acct_schema_migrations WHERE name = 'accounts-004-review-decisions.sql'");

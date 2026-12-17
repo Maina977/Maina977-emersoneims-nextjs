@@ -20,7 +20,12 @@
  *     customer address can be registered or emailed;
  *   - the mailer refuses (never stores, never sends) any other recipient, as
  *     a second line of defence.
- * Accounts are off in production, so none of this runs there.
+ *
+ * PRODUCTION (r48, owner instruction 2026-12-17): on a production deployment
+ * (VERCEL_ENV=production) only mode "smtp" sends, through the company sender
+ * (noreply@emersoneims.com via ACCOUNTS_SMTP_URL), to any address, with no
+ * [TEST] prefix and no test-domain allow-list. The outbox never runs in
+ * production (it would expose messages), so "outbox" there withholds mail.
  */
 import 'server-only';
 import { randomUUID } from 'node:crypto';
@@ -36,6 +41,10 @@ export function mailMode(env: Record<string, string | undefined> = process.env):
 export function testDomains(env: Record<string, string | undefined> = process.env): string[] {
   return (env.ACCOUNTS_TEST_EMAIL_DOMAINS ?? '').split(',').map((d) => d.trim().toLowerCase()).filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d));
 }
+/** Production deployment sending real mail through the company sender. */
+export function liveMail(env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV === 'production' && mailMode(env) === 'smtp';
+}
 export function isTestAddress(email: string, env: Record<string, string | undefined> = process.env): boolean {
   const domain = email.toLowerCase().split('@')[1] ?? '';
   return testDomains(env).includes(domain);
@@ -44,7 +53,7 @@ export function isTestAddress(email: string, env: Record<string, string | undefi
 /** In outbox/smtp mode only allow-listed test addresses may sign up or be invited. */
 export function assertTestRecipient(ctx: Ctx, email: string): void {
   const mode = mailMode(ctx.env);
-  if (mode === 'none') return;
+  if (mode === 'none' || liveMail(ctx.env)) return;
   const domains = testDomains(ctx.env);
   if (!domains.length) throw new AcctError(503, 'The preview test email is not configured (ACCOUNTS_TEST_EMAIL_DOMAINS).');
   if (!isTestAddress(email, ctx.env)) throw new AcctError(400, `In this preview only test addresses can be used (@${domains.join(', @')}).`);
@@ -60,18 +69,20 @@ function outboxMailer(db: AccountsDb, env: Record<string, string | undefined>): 
 }
 
 function smtpMailer(env: Record<string, string | undefined>): AccountMailer {
+  const live = liveMail(env);
   const url = (env.ACCOUNTS_SMTP_URL ?? '').trim();
   const from = (env.ACCOUNTS_MAIL_FROM ?? '').trim();
   if (!/^smtps?:\/\//.test(url) || !from) return nullMailer;
   let transport: { sendMail: (o: Record<string, unknown>) => Promise<unknown> } | null = null;
   return {
     async send(m: AccountMail) {
-      if (!isTestAddress(m.to, env)) { console.warn(`[accounts] test sender refused a non-test recipient (${m.kind})`); return; }
+      if (!live && !isTestAddress(m.to, env)) { console.warn(`[accounts] test sender refused a non-test recipient (${m.kind})`); return; }
       if (!transport) {
         const nodemailer = (await import('nodemailer')) as unknown as { createTransport: (u: string) => typeof transport };
         transport = nodemailer.createTransport(url);
       }
-      await transport!.sendMail({ from, to: m.to, subject: `[TEST] ${m.subject}`, text: `${m.text}\n\nThis is a test message from the EmersonEIMS preview.` });
+      if (live) await transport!.sendMail({ from, to: m.to, subject: m.subject, text: `${m.text}\n\nEmersonEIMS · this mailbox does not receive replies; write to info@emersoneims.com.` });
+      else await transport!.sendMail({ from, to: m.to, subject: `[TEST] ${m.subject}`, text: `${m.text}\n\nThis is a test message from the EmersonEIMS preview.` });
     },
   };
 }
@@ -80,6 +91,8 @@ function smtpMailer(env: Record<string, string | undefined>): AccountMailer {
 export function resolveMailer(env: Record<string, string | undefined>, db: AccountsDb): AccountMailer {
   if (mailerOverriddenForTests()) return getMailer();
   const mode = mailMode(env);
+  if (liveMail(env)) return smtpMailer(env);
+  if (env.VERCEL_ENV === 'production') return nullMailer; // never the outbox in production
   if (mode !== 'none' && !testDomains(env).length) return nullMailer;
   if (mode === 'outbox') return outboxMailer(db, env);
   if (mode === 'smtp') return smtpMailer(env);
@@ -88,7 +101,7 @@ export function resolveMailer(env: Record<string, string | undefined>, db: Accou
 
 /** The test outbox for one test address (outbox mode only), newest first. */
 export async function readTestOutbox(ctx: Ctx, emailIn: unknown): Promise<{ messages: { kind: string; subject: string; text: string; createdAt: string }[] }> {
-  if (mailMode(ctx.env) !== 'outbox') throw new AcctError(404, 'Not found');
+  if (mailMode(ctx.env) !== 'outbox' || ctx.env.VERCEL_ENV === 'production') throw new AcctError(404, 'Not found');
   const email = typeof emailIn === 'string' ? emailIn.trim().toLowerCase() : '';
   if (!isTestAddress(email, ctx.env)) throw new AcctError(400, 'Only test addresses have an outbox.');
   const r = await ctx.db.query<{ kind: string; subject: string; body: string; created_at: unknown }>(
@@ -97,7 +110,8 @@ export async function readTestOutbox(ctx: Ctx, emailIn: unknown): Promise<{ mess
 }
 
 /** Public, non-secret: which mode the preview is in (the screens show the outbox link only in outbox mode). */
-export function mailInfo(env: Record<string, string | undefined>): { mode: MailMode; testDomains: string[] } {
-  const mode = mailMode(env);
-  return { mode, testDomains: mode === 'none' ? [] : testDomains(env) };
+export function mailInfo(env: Record<string, string | undefined>): { mode: MailMode; testDomains: string[]; live: boolean } {
+  if (liveMail(env)) return { mode: 'smtp', testDomains: [], live: true };
+  const mode = env.VERCEL_ENV === 'production' ? 'none' : mailMode(env);
+  return { mode, testDomains: mode === 'none' ? [] : testDomains(env), live: false };
 }

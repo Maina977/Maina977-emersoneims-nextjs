@@ -1,6 +1,6 @@
 /**
  * Accounts API entry point (Report B). Off unless ACCOUNTS_ENABLED is exactly
- * "true", and always off in production (lib/accounts/config.ts). All checks
+ * "true" (production too since r48, with its own production-marked database: lib/accounts/config.ts, identity.ts). All checks
  * are in lib/accounts/http.ts; the route table is lib/accounts/routes.ts.
  */
 import type { NextRequest } from 'next/server';

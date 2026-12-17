@@ -112,7 +112,7 @@ describe('autosave in this browser', () => {
   });
 
   it('the UI note says the save is local only', () => {
-    expect(SAVED_HERE_ONLY_NOTE).toBe('Saved in this browser only — accounts and shared storage are not available yet.');
+    expect(SAVED_HERE_ONLY_NOTE).toBe('Saved in this browser as you type; save a project file to keep a copy. Signed in, you can also save the proposal to your EmersonEIMS account (below).');
   });
 });
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AccountLink from '@/components/accounts/AccountLink';
 // HashRouter used instead of BrowserRouter so the Solar SPA can mount inside Next.js
 // without conflicting with the host app's URL/routing. All internal nav uses #/...
 import { HashRouter as Router, Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
@@ -601,6 +602,7 @@ const App: React.FC = () => {
             {/* A "Search anything… Ctrl K" bar that only alerted "coming soon", a
                 "NOMINAL" status and a notification bell with an unread dot that
                 did nothing were removed 2026-10-19. */}
+            <AccountLink />
             <IconBtn title="Account" onClick={() => navigate('/settings')}>
               <FiUser size={16} />
             </IconBtn>

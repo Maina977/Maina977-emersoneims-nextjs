@@ -9,6 +9,7 @@ import { horizonElevationDeg, shadingRows, SHADING_HEAD, type HorizonProfile, ty
 import { onBeforeRecoveryReload } from '@/lib/loading/resilientImport';
 import { applySiteHandoff, browserStore, prefillSource, replaceWithHandoff, takeSiteHandoff, type Prefill } from '@/lib/solar/design/siteHandoff';
 import { proposalRevisionHash, APPROVAL_LOCKED_NOTICE } from '@/lib/solar/design/proposalApproval';
+import ToolAccountPanel from '@/components/accounts/ToolAccountPanel';
 import { MOUNTINGS, MOUNTING_INFO, DC_CABLE_ROUTES, DC_CABLE_ROUTE_LABEL, designTemperatures, dcCableAmbient, weatherTemperatureDefaults, MODULE_TEMPERATURE_BASIS } from '@/lib/solar/design/moduleTemperature';
 import {
   applyWeatherTemperatureDefaults, temperatureModelled, thermalFromForm, buildHourlyInput, buildHybridInput, formToProposalInput, horizonFromForm, hybridRequested, lastFullYear, parseLoadCsv, sldPreviewFromForm,
@@ -27,9 +28,11 @@ import {
  * hybrid balance → priced bill of materials → sourced finance inputs → the
  * proposal from /api/solar/proposal (engine: lib/solar/design/proposal.ts),
  * with Excel and PDF downloads. Every field starts empty; nothing is assumed.
- * There are no approval inputs: approval needs an authenticated, authorised
- * reviewer (lib/solar/design/proposalApproval.ts), which does not exist yet,
- * so every proposal is DRAFT. The revision hash of the inputs is shown.
+ * There are no approval inputs: approval is given through an EmersonEIMS
+ * account (r48, components/accounts/ToolAccountPanel.tsx): the signed-in
+ * client saves these exact inputs and submits them; EmersonEIMS (or a
+ * verified reviewer) approves that revision, and the server then builds the
+ * proposal FOR ISSUE for that revision only. The revision hash is shown.
  * Saved projects (2026-11-21, lib/solar/design/proposalSave.ts): the draft is
  * autosaved in this browser and can be saved to / opened from a .json file.
  * Saved data never restores a datasheet sign-off or an approval; everything
@@ -271,6 +274,15 @@ export default function ProposalPage() {
   };
   const when = (iso: string) => new Date(iso).toLocaleString('en-KE');
 
+  /** Reopen a project saved to the EmersonEIMS account: the same strict check as a project file. */
+  const openFromAccount = (editor: unknown) => {
+    setOpenError('');
+    const r = readProject(serializeProject(editor as SavedProject, null), 'file');
+    if (!r.ok) { setOpenError(r.message.replace('Project file not opened', 'Saved account version not opened')); return; }
+    applyProject(r.project); setRestored(null); setDraftError(''); setAutosavePaused(false);
+    setOpened({ name: 'your EmersonEIMS account', savedAt: new Date().toISOString(), fileRevision: null, production: r.project.production, stripped: r.stripped });
+  };
+
   const fetchWeather = async () => {
     const lat = Number(f['c.lat']), lon = Number(f['c.lon']);
     if (!(f['c.lat'] ?? '').trim() || !(f['c.lon'] ?? '').trim() || !Number.isFinite(lat) || !Number.isFinite(lon)) { setWeatherMsg('Enter the site latitude and longitude first.'); return; }
@@ -337,7 +349,7 @@ export default function ProposalPage() {
     <div style={{ padding: 16, color: '#e2e8f0', maxWidth: 1200, margin: '0 auto' }}>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Proposal</h1>
       <p style={{ fontSize: 13, color: '#94a3b8', marginBottom: 12 }}>
-        From datasheets to a technical and commercial proposal: design checks, hourly production on a past weather year, optional hybrid balance, priced bill of materials and the customer&apos;s own tariff. Any REFUSE blocks the proposal; an unpriced item leaves it without a total; approval needs an authenticated, authorised reviewer, which is not available yet, so every proposal is DRAFT.
+        From datasheets to a technical and commercial proposal: design checks, hourly production on a past weather year, optional hybrid balance, priced bill of materials and the customer&apos;s own tariff. Any REFUSE blocks the proposal; an unpriced item leaves it without a total; a proposal stays DRAFT until EmersonEIMS approves its exact inputs through your EmersonEIMS account (sign in below).
       </p>
       <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
         <button type="button" onClick={loadExample} style={btn}>Load worked example (test values, not a recommendation)</button>
@@ -509,8 +521,13 @@ export default function ProposalPage() {
         </section>
 
         <Fieldset g={FINANCE} f={f} set={set} />
+        <ToolAccountPanel
+          tool="solar" documentType="proposal" content={mapped.input ?? null} revision={revision} editor={current}
+          defaultName={(f.ref ?? '').trim() || (f['c.name'] ?? '').trim() || 'Solar proposal'} onOpen={openFromAccount}
+          returnPath={typeof window === 'undefined' ? '/solar-genius-pro' : `${window.location.pathname}${window.location.hash}`}
+        />
         <section style={{ ...box, borderColor: '#f59e0b' }} aria-label="Engineer approval">
-          <h2 style={{ fontSize: 16, fontWeight: 600, color: '#fbbf24', margin: '0 0 8px' }}>Engineer approval</h2>
+          <h2 style={{ fontSize: 16, fontWeight: 600, color: '#fbbf24', margin: '0 0 8px' }}>Approval</h2>
           <p role="note" style={{ fontSize: 13, color: '#fde68a', margin: 0 }}>{APPROVAL_LOCKED_NOTICE}</p>
           <p style={{ fontSize: 12, color: '#94a3b8', margin: '6px 0 0' }}>An approval will be locked to this revision of the inputs; any later edit returns the proposal to DRAFT.</p>
           <p style={{ fontSize: 12, color: '#cbd5e1', margin: '6px 0 0', wordBreak: 'break-all' }}>Revision (SHA-256 of the inputs): {revision ? <code>{revision}</code> : 'available once the inputs are complete'}</p>
@@ -567,7 +584,7 @@ function ProposalView({ p, stale }: { p: Proposal; stale: boolean }) {
         <div style={{ fontSize: 18, fontWeight: 700, color: statusColour[shown] }}>{shown === 'FOR ISSUE' ? 'FOR ISSUE' : `${shown}: NOT FOR ISSUE`} · {p.reference}</div>
         <div style={{ fontSize: 12, color: '#cbd5e1' }}>{p.client.name} · {p.client.siteAddress} ({p.client.lat}, {p.client.lon}){p.site ? ` · ${[p.site.mounting ? `${p.site.mounting}-mounted` : null, p.site.elevationM !== undefined ? `${p.site.elevationM} m elevation` : null, p.site.usableAreaM2 !== undefined ? `${p.site.usableAreaM2} m² usable` : null].filter(Boolean).join(', ')}` : ''} · {p.system.dcKwp} kWp DC / {p.system.acKw} kW AC · {p.system.modules} modules in {p.system.strings} strings{p.system.batteryKwh !== null ? ` · battery ${p.system.batteryKwh} kWh nominal` : ''}</div>
         <div style={{ fontSize: 12, color: '#cbd5e1', wordBreak: 'break-all' }}>Revision (SHA-256 of the inputs): <code>{p.revisionHash}</code></div>
-        <div style={{ fontSize: 12, color: '#fde68a' }}>{p.approval ? `Approved by ${p.approval.reviewerName} (${p.approval.registration}) on ${p.approval.approvedAt} for this revision` : APPROVAL_LOCKED_NOTICE}</div>
+        <div style={{ fontSize: 12, color: '#fde68a' }}>{p.approval ? (p.approval.registration === 'EmersonEIMS company approval' ? `APPROVED FOR ISSUE BY EMERSONEIMS: approved by ${p.approval.reviewerName} on ${p.approval.approvedAt.slice(0, 10)} for this revision` : `Approved by ${p.approval.reviewerName} (${p.approval.registration}) on ${p.approval.approvedAt} for this revision`) : APPROVAL_LOCKED_NOTICE}</div>
         {p.statusReasons.length ? <ul style={{ fontSize: 12, paddingLeft: 16, margin: '6px 0 0' }}>{p.statusReasons.map((r) => <li key={r}>{r}</li>)}</ul> : null}
       </div>
 

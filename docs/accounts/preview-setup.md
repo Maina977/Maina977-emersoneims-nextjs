@@ -58,7 +58,7 @@ ACCOUNTS_DATABASE_URL="<connection string>" node scripts/db/check-schema.cjs --y
 **Do not continue until both databases show `SCHEMA OK` and the right `identity` (preview / dr-test).**
 
 ### 4. Add the settings in Vercel
-Go to Project → Settings → Environment Variables. For every setting below, tick **Preview only**: untick Production and Development. Vercel gives a Preview-only setting to preview deployments only; production deployments never receive it. Independently of that, the code keeps accounts off in production (`VERCEL_ENV=production`) whatever is set.
+Go to Project → Settings → Environment Variables. For every setting below, tick **Preview only**: untick Production and Development. Vercel gives a Preview-only setting to preview deployments only; production deployments never receive it. Independently of that, since r48 a production deployment (`VERCEL_ENV=production`) runs accounts only against a database marked `production` (see production-setup.md), so a preview database can never serve production.
 
 **The four required settings.** Values are never written here.
 

@@ -25,7 +25,7 @@ import {
 } from '@/lib/solar/design/proposalApproval';
 import { appendAudit } from './audit';
 import { useTotp } from './auth';
-import { APPROVABLE, PROFESSIONAL_BODIES, TOOLS, type Tool } from './config';
+import { APPROVABLE, COMPANY_APPROVAL, COMPANY_BODY, PROFESSIONAL_BODIES, TOOLS, type Tool } from './config';
 import { AcctError, assertUuid, badRequest, contentSha256, forbidden, notFound, type Actor, type Ctx, type Queryable } from './context';
 import type { AccountsDb } from './db';
 import { toIso } from './db';
@@ -78,7 +78,9 @@ function reviewerOut(r: Record<string, unknown>, day: string): ReviewerOut {
     verifiedBy: (r.verified_by as string | null) ?? null, verifiedAt: toIso(r.verified_at),
   };
 }
-const registration = (r: ReviewerOut) => `${r.professionalBody} ${r.registrationNumber}`;
+/** What an approval prints: the professional registration, or for an EmersonEIMS company approver the company approval (never a staff number). */
+export const registrationText = (body: string, number: string) => (body === COMPANY_BODY ? COMPANY_APPROVAL : `${body} ${number}`);
+const registration = (r: ReviewerOut) => registrationText(r.professionalBody, r.registrationNumber);
 const inScope = (r: ReviewerOut, tool: Tool, documentType: string) => r.scope.some((s) => s.tool === tool && s.documentType === documentType);
 
 // ------------------------------------------------------------------ profiles
@@ -168,7 +170,9 @@ export const bindingOf = (tool: string, documentType: string, orgId: string, pro
 
 /** Currently valid reviewers of one organisation for a tool and document type, as the ApprovalVerifier registry. */
 export async function orgRegistry(q: Queryable, orgId: string, tool: Tool, documentType: string, day: string): Promise<AuthorisedReviewer[]> {
-  const r = await q.query<Record<string, unknown>>(`SELECT ${REVIEWER_COLS} FROM acct_reviewers WHERE org_id = $1 AND state = 'verified'`, [orgId]);
+  // The organisation's own reviewers, plus EmersonEIMS company approvers (r48), whose approvals
+  // can only be made through a submission (companyDecide) but are re-checked here like any other.
+  const r = await q.query<Record<string, unknown>>(`SELECT ${REVIEWER_COLS} FROM acct_reviewers WHERE state = 'verified' AND (org_id = $1 OR professional_body = $2)`, [orgId, COMPANY_BODY]);
   return r.rows.map((x) => reviewerOut(x, day)).filter((x) => x.effectiveState === 'verified' && inScope(x, tool, documentType))
     .map((x) => ({ reviewerId: x.id, name: x.legalName, registration: registration(x) }));
 }
@@ -253,7 +257,7 @@ export async function revokeApproval(ctx: Ctx, actor: Actor, orgIdIn: unknown, a
     if (!a || String(a.reviewer_user) !== actor.userId) throw notFound();
     await q.query('UPDATE acct_approvals SET revoked_at = $3 WHERE org_id = $1 AND id = $2', [orgId, approvalId, ctx.now().toISOString()]);
     await appendAudit(q, ctx.secret, { actorUserId: actor.userId, orgId, action: 'approval.revoked', objectType: 'revision', objectId: String(a.revision_id), detail: { approvalId } }, ctx.now());
-    await appendApprovalChain(q, { action: 'REVOKED', proposalReference: `${a.tool}:${a.project_id}`, revisionHash: String(a.revision_hash), reviewerId: String(a.reviewer_id), reviewerName: String(a.legal_name), registration: `${a.professional_body} ${a.registration_number}`, at: ctx.now().toISOString() });
+    await appendApprovalChain(q, { action: 'REVOKED', proposalReference: `${a.tool}:${a.project_id}`, revisionHash: String(a.revision_hash), reviewerId: String(a.reviewer_id), reviewerName: String(a.legal_name), registration: registrationText(String(a.professional_body), String(a.registration_number)), at: ctx.now().toISOString() });
   });
 }
 
@@ -321,7 +325,7 @@ async function checkApprovalsDetailed(ctx: Ctx, q: Queryable, orgId: string, pro
     [orgId, String(revisionIdIn), documentType],
   )).rows[0];
   if (!rej) return r;
-  const rejection = { name: String(rej.legal_name), registration: `${rej.professional_body} ${rej.registration_number}`, rejectedAt: toIso(rej.created_at) ?? '', reason: String(rej.reason) };
+  const rejection = { name: String(rej.legal_name), registration: registrationText(String(rej.professional_body), String(rej.registration_number)), rejectedAt: toIso(rej.created_at) ?? '', reason: String(rej.reason) };
   return { ...r, status: { ...r.status, rejection, reason: `Rejected by ${rejection.name} (${rejection.registration}): ${rejection.reason}` } };
 }
 
@@ -345,7 +349,7 @@ async function checkApprovalsCore(ctx: Ctx, q: Queryable, orgId: string, project
     const c = verifyApproval(a, rev.recomputed, verifier);
     if (!c.ok) { reason = c.reason; continue; }
     return {
-      status: { approved: true, label: documentLabel(rev.tool, documentType, true), reason: '', reviewer: { name: c.reviewer.name, registration: c.reviewer.registration, approvedAt: c.approval.approvedAt } },
+      status: { approved: true, label: documentLabel(rev.tool, documentType, true, c.reviewer.registration === COMPANY_APPROVAL), reason: '', reviewer: { name: c.reviewer.name, registration: c.reviewer.registration, approvedAt: c.approval.approvedAt } },
       verified: a, registry,
     };
   }
@@ -388,4 +392,229 @@ export async function solarProposalApproval(ctx: Ctx, actor: Actor | null, revis
     return { verifier: { signingKey: key, registry: d.registry, now: ctx.now().getTime() }, verifiedApproval: d.verified };
   }
   return noApproval;
+}
+
+// ================================================================== EmersonEIMS company approval (r48)
+/**
+ * SUBMISSION → COMPANY APPROVAL (owner, 2026-12-17). A member (engineer or
+ * above) of the client organisation submits the EXACT current revision of a
+ * document to EmersonEIMS. A company approver (a reviewer profile with body
+ * EMERSONEIMS, verified by a registry administrator who is not the applicant)
+ * then approves or rejects it, under the same conditions as any approval:
+ * signing key, second-factor session and a fresh code, in scope, current
+ * revision, stored content matching its hash, the hash given being that hash.
+ * The approver may not decide a submission they made themselves. Any later
+ * change is a new revision, which is neither submitted nor approved.
+ */
+const SUBMISSION_COLS = 's.id, s.org_id, s.project_id, s.revision_id, s.revision_hash, s.tool, s.document_type, s.submitted_by, s.submitted_at, s.withdrawn_at';
+
+async function companyProfiles(q: Queryable, userId: string, day: string): Promise<ReviewerOut[]> {
+  const r = await q.query<Record<string, unknown>>(`SELECT ${REVIEWER_COLS} FROM acct_reviewers WHERE user_id = $1 AND professional_body = $2 AND state = 'verified'`, [userId, COMPANY_BODY]);
+  return r.rows.map((x) => reviewerOut(x, day)).filter((x) => x.effectiveState === 'verified');
+}
+
+/** Is the signed-in user a verified, in-date EmersonEIMS company approver (any scope)? */
+export async function isCompanyApprover(ctx: Ctx, actor: Actor): Promise<boolean> {
+  return (await companyProfiles(ctx.db, actor.userId, today(ctx))).length > 0;
+}
+
+async function requireCompanyApprover(q: Queryable, ctx: Ctx, actor: Actor): Promise<ReviewerOut[]> {
+  const profiles = await companyProfiles(q, actor.userId, today(ctx));
+  if (!profiles.length) throw notFound();
+  if (!actor.mfa) throw new AcctError(403, 'EmersonEIMS approval needs the second factor in this session.', { needMfa: true });
+  return profiles;
+}
+
+async function companyApproverEmails(q: Queryable, tool: Tool, documentType: string, day: string): Promise<string[]> {
+  const r = await q.query<Record<string, unknown>>(
+    `SELECT r.*, u.email AS approver_email
+     FROM (SELECT ${REVIEWER_COLS} FROM acct_reviewers WHERE professional_body = $1 AND state = 'verified') r JOIN acct_users u ON u.id = r.user_id`, [COMPANY_BODY]);
+  const out = new Set<string>();
+  for (const x of r.rows) {
+    const rv = reviewerOut(x, day);
+    if (rv.effectiveState === 'verified' && inScope(rv, tool, documentType)) out.add(String(x.approver_email));
+  }
+  return [...out];
+}
+
+export async function submitForApproval(ctx: Ctx, actor: Actor, orgIdIn: unknown, projectIdIn: unknown, revisionIdIn: unknown, body: Record<string, unknown>) {
+  const documentType = typeof body.documentType === 'string' ? body.documentType : '';
+  const revisionHash = typeof body.revisionHash === 'string' ? body.revisionHash : '';
+  const res = await ctx.db.tx(async (q) => {
+    const { orgId } = await requireMember(q, actor, orgIdIn, 'engineer');
+    const rev = await loadRevision(q, orgId, projectIdIn, revisionIdIn, true);
+    if (!APPROVABLE[rev.tool].includes(documentType)) throw badRequest('This document type cannot be submitted for approval');
+    if (rev.recomputed !== rev.stored) throw new AcctError(409, 'The stored document does not match its hash; it cannot be submitted');
+    if (revisionHash !== rev.stored) throw new AcctError(409, 'The revision hash you submitted is not the hash of this revision');
+    if (String(rev.p.current_revision_id) !== rev.revisionId) throw new AcctError(409, 'Only the current revision can be submitted; reload the project');
+    const now = ctx.now().toISOString();
+    const r = await q.query<{ id: string }>(
+      `INSERT INTO acct_submissions (id, org_id, project_id, revision_id, revision_hash, tool, document_type, submitted_by, submitted_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       ON CONFLICT (revision_id, document_type) DO UPDATE SET withdrawn_at = NULL, submitted_by = EXCLUDED.submitted_by, submitted_at = EXCLUDED.submitted_at
+       RETURNING id`,
+      [randomUUID(), orgId, rev.projectId, rev.revisionId, rev.stored, rev.tool, documentType, actor.userId, now],
+    );
+    const id = r.rows[0].id;
+    await appendAudit(q, ctx.secret, { actorUserId: actor.userId, orgId, action: 'submission.created', objectType: 'revision', objectId: rev.revisionId, detail: { submissionId: id, projectId: rev.projectId, tool: rev.tool, documentType, revisionHash: rev.stored } }, ctx.now());
+    return { id, tool: rev.tool, submittedAt: now, emails: await companyApproverEmails(q, rev.tool, documentType, today(ctx)) };
+  });
+  for (const to of res.emails) {
+    try {
+      await ctx.mailer.send({ to, kind: 'submission', subject: 'A document is awaiting EmersonEIMS approval', text: `A client has submitted a ${res.tool} ${documentType} for EmersonEIMS approval. Review it at ${ctx.origin}/accounts?view=approvals (sign in with your authenticator).` });
+    } catch (e) { console.warn('[accounts] approver notification not sent', (e as Error).message); }
+  }
+  return { id: res.id, submittedAt: res.submittedAt, approversNotified: res.emails.length };
+}
+
+export async function withdrawSubmission(ctx: Ctx, actor: Actor, orgIdIn: unknown, submissionIdIn: unknown) {
+  const id = assertUuid(submissionIdIn);
+  await ctx.db.tx(async (q) => {
+    const { orgId } = await requireMember(q, actor, orgIdIn, 'engineer');
+    const r = await q.query<{ revision_id: string }>('UPDATE acct_submissions SET withdrawn_at = $3 WHERE org_id = $1 AND id = $2 AND withdrawn_at IS NULL RETURNING revision_id', [orgId, id, ctx.now().toISOString()]);
+    if (!r.rows.length) throw notFound();
+    await appendAudit(q, ctx.secret, { actorUserId: actor.userId, orgId, action: 'submission.withdrawn', objectType: 'revision', objectId: r.rows[0].revision_id, detail: { submissionId: id } }, ctx.now());
+  });
+}
+
+/** The open submission of this exact revision, for the client's screens (null = not submitted). */
+export async function submissionFor(ctx: Ctx, actor: Actor, orgIdIn: unknown, revisionIdIn: unknown, documentType: unknown) {
+  const { orgId } = await requireMember(ctx.db, actor, orgIdIn, 'viewer');
+  const revisionId = assertUuid(revisionIdIn);
+  const r = (await ctx.db.query<Record<string, unknown>>(
+    'SELECT id, submitted_at FROM acct_submissions WHERE org_id = $1 AND revision_id = $2 AND document_type = $3 AND withdrawn_at IS NULL', [orgId, revisionId, String(documentType ?? '')],
+  )).rows[0];
+  return r ? { id: String(r.id), submittedAt: toIso(r.submitted_at) } : null;
+}
+
+export interface QueueItem {
+  id: string; orgName: string; projectId: string; projectName: string; tool: Tool; documentType: string; revisionId: string; revisionHash: string;
+  submittedAt: string | null; submittedBy: string; state: 'awaiting' | 'approved' | 'rejected'; reason: string;
+}
+
+/** Company approvers: open submissions of current revisions, oldest first, with their present state. */
+export async function companyQueue(ctx: Ctx, actor: Actor): Promise<QueueItem[]> {
+  await requireCompanyApprover(ctx.db, ctx, actor);
+  const r = await ctx.db.query<Record<string, unknown>>(
+    `SELECT ${SUBMISSION_COLS}, o.name AS org_name, p.name AS project_name, u.email AS submitter
+     FROM acct_submissions s JOIN acct_projects p ON p.id = s.project_id AND p.org_id = s.org_id JOIN acct_orgs o ON o.id = s.org_id JOIN acct_users u ON u.id = s.submitted_by
+     WHERE s.withdrawn_at IS NULL AND p.deleted_at IS NULL AND p.current_revision_id = s.revision_id
+     ORDER BY s.submitted_at LIMIT 200`);
+  const out: QueueItem[] = [];
+  for (const x of r.rows) {
+    const d = await checkApprovalsDetailed(ctx, ctx.db, String(x.org_id), x.project_id, x.revision_id, String(x.document_type));
+    out.push({
+      id: String(x.id), orgName: String(x.org_name), projectId: String(x.project_id), projectName: String(x.project_name), tool: x.tool as Tool, documentType: String(x.document_type),
+      revisionId: String(x.revision_id), revisionHash: String(x.revision_hash), submittedAt: toIso(x.submitted_at), submittedBy: String(x.submitter),
+      state: d.status.approved ? 'approved' : d.status.rejection && (d.status.rejection.rejectedAt >= (toIso(x.submitted_at) ?? '')) ? 'rejected' : 'awaiting',
+      reason: d.status.approved ? '' : d.status.reason,
+    });
+  }
+  return out;
+}
+
+async function loadSubmission(q: Queryable, idIn: unknown, lock = false) {
+  const id = assertUuid(idIn);
+  const s = (await q.query<Record<string, unknown>>(`SELECT ${SUBMISSION_COLS} FROM acct_submissions s WHERE s.id = $1${lock ? ' FOR UPDATE' : ''}`, [id])).rows[0];
+  if (!s || s.withdrawn_at) throw notFound();
+  return s;
+}
+
+/** Company approvers: the submitted document itself (content of the exact revision), to review before deciding. */
+export async function companyReadSubmission(ctx: Ctx, actor: Actor, idIn: unknown) {
+  await requireCompanyApprover(ctx.db, ctx, actor);
+  const s = await loadSubmission(ctx.db, idIn);
+  const rev = await loadRevision(ctx.db, String(s.org_id), s.project_id, s.revision_id);
+  const content = typeof rev.r.content === 'string' ? JSON.parse(rev.r.content) : rev.r.content;
+  const org = (await ctx.db.query<{ name: string }>('SELECT name FROM acct_orgs WHERE id = $1', [s.org_id])).rows[0];
+  const status = await checkApprovals(ctx, ctx.db, String(s.org_id), s.project_id, s.revision_id, String(s.document_type));
+  return {
+    id: String(s.id), orgName: org?.name ?? '', projectName: String(rev.p.name), tool: rev.tool, documentType: String(s.document_type), version: Number(rev.r.version),
+    revisionId: rev.revisionId, revisionHash: rev.stored, intact: rev.recomputed === rev.stored, current: String(rev.p.current_revision_id) === rev.revisionId,
+    submittedAt: toIso(s.submitted_at), content, status,
+  };
+}
+
+/** Company approver decision on a submission: 'approve' (signed approval) or 'reject' (with a reason). */
+export async function companyDecide(ctx: Ctx, actor: Actor, idIn: unknown, body: Record<string, unknown>) {
+  const decision = body.decision === 'approve' ? 'approve' : body.decision === 'reject' ? 'reject' : null;
+  if (!decision) throw badRequest('decision must be "approve" or "reject"');
+  const key = signingKey(ctx);
+  if (decision === 'approve' && !key) throw new AcctError(503, APPROVALS_UNAVAILABLE);
+  const revisionHash = typeof body.revisionHash === 'string' ? body.revisionHash : '';
+  const reason = decision === 'reject' ? str(body.reason, 'A reason for the rejection', 1000) : '';
+  if (!actor.mfa) throw new AcctError(403, 'EmersonEIMS approval needs a second-factor session.', { needMfa: true });
+  const res = await ctx.db.tx(async (q) => {
+    const profiles = await requireCompanyApprover(q, ctx, actor);
+    if (!(await useTotp(q, ctx, actor.userId, body.totp))) throw new AcctError(403, `A fresh authenticator code is required to ${decision}.`);
+    const s = await loadSubmission(q, idIn, true);
+    if (String(s.submitted_by) === actor.userId) throw forbidden('You submitted this document: another EmersonEIMS approver must decide it');
+    const orgId = String(s.org_id);
+    const documentType = String(s.document_type);
+    const rev = await loadRevision(q, orgId, s.project_id, s.revision_id, true);
+    const reviewer = profiles.find((x) => inScope(x, rev.tool, documentType));
+    if (!reviewer) throw forbidden('This document is outside your scope of authority');
+    if (rev.recomputed !== rev.stored) throw new AcctError(409, 'The stored document does not match its hash; it cannot be decided');
+    if (revisionHash !== rev.stored) throw new AcctError(409, 'The revision hash you reviewed is not the hash of this revision');
+    if (String(rev.p.current_revision_id) !== rev.revisionId) throw new AcctError(409, 'The client has changed this document since it was submitted; it is no longer current');
+    const at = ctx.now().toISOString();
+    const submitter = (await q.query<{ email: string }>('SELECT email FROM acct_users WHERE id = $1', [s.submitted_by])).rows[0]?.email ?? null;
+    const id = randomUUID();
+    if (decision === 'approve') {
+      const approval: VerifiedApproval = signApproval({
+        reviewerId: reviewer.id, reviewerName: reviewer.legalName, registration: registration(reviewer),
+        approvedAt: at, revisionHash: rev.stored, binding: bindingOf(rev.tool, documentType, orgId, rev.projectId, rev.revisionId),
+      }, key!);
+      const ins = await q.query(
+        `INSERT INTO acct_approvals (id, org_id, project_id, revision_id, revision_hash, tool, document_type, reviewer_id, approval, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10) ON CONFLICT (revision_id, reviewer_id, document_type) DO NOTHING RETURNING id`,
+        [id, orgId, rev.projectId, rev.revisionId, rev.stored, rev.tool, documentType, reviewer.id, JSON.stringify(approval), at],
+      );
+      if (!ins.rows.length) throw new AcctError(409, 'You have already approved this revision');
+      await appendAudit(q, ctx.secret, { actorUserId: actor.userId, orgId, action: 'approval.granted', objectType: 'revision', objectId: rev.revisionId, detail: { approvalId: id, submissionId: String(s.id), company: true, projectId: rev.projectId, tool: rev.tool, documentType, revisionHash: rev.stored, reviewerId: reviewer.id, signature: approval.signature } }, ctx.now());
+      await appendApprovalChain(q, { action: 'APPROVED', proposalReference: `${rev.tool}:${rev.projectId}`, revisionHash: rev.stored, reviewerId: reviewer.id, reviewerName: reviewer.legalName, registration: registration(reviewer), at });
+      return { out: { id, decision: 'approved' as const, approval }, submitter, project: String(rev.p.name) };
+    }
+    const active = await q.query('SELECT 1 FROM acct_approvals WHERE revision_id = $1 AND reviewer_id = $2 AND document_type = $3 AND revoked_at IS NULL', [rev.revisionId, reviewer.id, documentType]);
+    if (active.rows.length) throw new AcctError(409, 'You have approved this revision: revoke that approval before rejecting it');
+    await q.query(
+      `INSERT INTO acct_review_decisions (id, org_id, project_id, revision_id, revision_hash, tool, document_type, reviewer_id, decision, reason, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'rejected', $9, $10)`,
+      [id, orgId, rev.projectId, rev.revisionId, rev.stored, rev.tool, documentType, reviewer.id, reason, at],
+    );
+    await appendAudit(q, ctx.secret, { actorUserId: actor.userId, orgId, action: 'approval.rejected', objectType: 'revision', objectId: rev.revisionId, detail: { decisionId: id, submissionId: String(s.id), company: true, projectId: rev.projectId, tool: rev.tool, documentType, revisionHash: rev.stored, reviewerId: reviewer.id, reason } }, ctx.now());
+    await appendApprovalChain(q, { action: 'REJECTED', proposalReference: `${rev.tool}:${rev.projectId}`, revisionHash: rev.stored, reviewerId: reviewer.id, reviewerName: reviewer.legalName, registration: registration(reviewer), at });
+    return { out: { id, decision: 'rejected' as const }, submitter, project: String(rev.p.name) };
+  });
+  if (res.submitter) {
+    const ok = res.out.decision === 'approved';
+    try {
+      await ctx.mailer.send({
+        to: res.submitter, kind: 'decision',
+        subject: ok ? `Approved for issue by EmersonEIMS: ${res.project}` : `Not approved by EmersonEIMS: ${res.project}`,
+        text: ok
+          ? `Your document "${res.project}" has been approved for issue by EmersonEIMS for this exact revision. Open ${ctx.origin}/accounts to download it. Any later change makes a new revision, which needs approval again.`
+          : `Your document "${res.project}" was not approved by EmersonEIMS. Reason: ${reason}\nOpen ${ctx.origin}/accounts to revise and submit it again.`,
+      });
+    } catch (e) { console.warn('[accounts] decision notification not sent', (e as Error).message); }
+  }
+  return res.out;
+}
+
+/** A company approver revokes their own approval (second factor + fresh code). */
+export async function companyRevoke(ctx: Ctx, actor: Actor, approvalIdIn: unknown, body: Record<string, unknown>) {
+  const approvalId = assertUuid(approvalIdIn);
+  if (!actor.mfa) throw new AcctError(403, 'Revoking needs a second-factor session.', { needMfa: true });
+  await ctx.db.tx(async (q) => {
+    await requireCompanyApprover(q, ctx, actor);
+    if (!(await useTotp(q, ctx, actor.userId, body.totp))) throw new AcctError(403, 'A fresh authenticator code is required to revoke.');
+    const a = (await q.query<Record<string, unknown>>(
+      `SELECT a.*, r.user_id AS reviewer_user, r.legal_name, r.professional_body, r.registration_number FROM acct_approvals a JOIN acct_reviewers r ON r.id = a.reviewer_id
+       WHERE a.id = $1 AND a.revoked_at IS NULL AND r.professional_body = $2 FOR UPDATE OF a`, [approvalId, COMPANY_BODY],
+    )).rows[0];
+    if (!a || String(a.reviewer_user) !== actor.userId) throw notFound();
+    await q.query('UPDATE acct_approvals SET revoked_at = $2 WHERE id = $1', [approvalId, ctx.now().toISOString()]);
+    await appendAudit(q, ctx.secret, { actorUserId: actor.userId, orgId: String(a.org_id), action: 'approval.revoked', objectType: 'revision', objectId: String(a.revision_id), detail: { approvalId, company: true } }, ctx.now());
+    await appendApprovalChain(q, { action: 'REVOKED', proposalReference: `${a.tool}:${a.project_id}`, revisionHash: String(a.revision_hash), reviewerId: String(a.reviewer_id), reviewerName: String(a.legal_name), registration: COMPANY_APPROVAL, at: ctx.now().toISOString() });
+  });
 }
