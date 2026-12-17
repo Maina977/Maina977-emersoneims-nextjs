@@ -23,7 +23,8 @@
  *
  * PRODUCTION (r48, owner instruction 2026-12-17): on a production deployment
  * (VERCEL_ENV=production) only mode "smtp" sends, through the company sender
- * (noreply@emersoneims.com via ACCOUNTS_SMTP_URL), to any address, with no
+ * (shown as noreply@emersoneims.com; carried by ACCOUNTS_SMTP_URL if set, else by the
+ * company mail server settings SMTP_HOST/SMTP_USER/SMTP_PASSWORD), to any address, with no
  * [TEST] prefix and no test-domain allow-list. The outbox never runs in
  * production (it would expose messages), so "outbox" there withholds mail.
  */
@@ -68,21 +69,58 @@ function outboxMailer(db: AccountsDb, env: Record<string, string | undefined>): 
   };
 }
 
+type SmtpTransport = { sendMail: (o: Record<string, unknown>) => Promise<unknown> };
+type SmtpOptions = string | { host: string; port: number; secure: boolean; auth: { user: string; pass: string } };
+
+/**
+ * Where a live (production) message is sent from. ACCOUNTS_SMTP_URL wins when set. Otherwise
+ * (owner decision 2026-12-17) the company's own mail server settings that the contact form
+ * already uses (SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD, the info@ mailbox) carry
+ * the message, still shown as from ACCOUNTS_MAIL_FROM (noreply@emersoneims.com). Previews never
+ * use the site's mail settings: their sender is the dedicated test sender only.
+ */
+export function smtpSettings(env: Record<string, string | undefined>, live: boolean): { options: SmtpOptions; authUser: string | null; source: 'accounts' | 'site' } | null {
+  const url = (env.ACCOUNTS_SMTP_URL ?? '').trim();
+  if (/^smtps?:\/\//.test(url)) return { options: url, authUser: null, source: 'accounts' };
+  if (!live) return null;
+  const host = (env.SMTP_HOST ?? '').trim(), user = (env.SMTP_USER ?? '').trim(), pass = env.SMTP_PASSWORD ?? '';
+  if (!host || !user || !pass) return null;
+  const port = Number.parseInt((env.SMTP_PORT ?? '').trim() || '465', 10) || 465;
+  return { options: { host, port, secure: port === 465, auth: { user, pass } }, authUser: user, source: 'site' };
+}
+
+/** A 5xx refusal of the sender address (the server will not let this login send as From). */
+function senderRefused(e: unknown): boolean {
+  const x = e as { responseCode?: number; response?: string; message?: string } | null;
+  const code = typeof x?.responseCode === 'number' ? x.responseCode : 0;
+  const text = `${x?.response ?? ''} ${x?.message ?? ''}`.toLowerCase();
+  return code >= 500 && code < 600 && /sender|from|not owned|not permitted|not allowed|relay|spoof/.test(text);
+}
+
 function smtpMailer(env: Record<string, string | undefined>): AccountMailer {
   const live = liveMail(env);
-  const url = (env.ACCOUNTS_SMTP_URL ?? '').trim();
   const from = (env.ACCOUNTS_MAIL_FROM ?? '').trim();
-  if (!/^smtps?:\/\//.test(url) || !from) return nullMailer;
-  let transport: { sendMail: (o: Record<string, unknown>) => Promise<unknown> } | null = null;
+  const settings = smtpSettings(env, live);
+  if (!settings || !from) return nullMailer;
+  let transport: SmtpTransport | null = null;
   return {
     async send(m: AccountMail) {
       if (!live && !isTestAddress(m.to, env)) { console.warn(`[accounts] test sender refused a non-test recipient (${m.kind})`); return; }
       if (!transport) {
-        const nodemailer = (await import('nodemailer')) as unknown as { createTransport: (u: string) => typeof transport };
-        transport = nodemailer.createTransport(url);
+        const nodemailer = (await import('nodemailer')) as unknown as { createTransport: (o: SmtpOptions) => SmtpTransport };
+        transport = nodemailer.createTransport(settings.options);
       }
-      if (live) await transport!.sendMail({ from, to: m.to, subject: m.subject, text: `${m.text}\n\nEmersonEIMS · this mailbox does not receive replies; write to info@emersoneims.com.` });
-      else await transport!.sendMail({ from, to: m.to, subject: `[TEST] ${m.subject}`, text: `${m.text}\n\nThis is a test message from the EmersonEIMS preview.` });
+      if (!live) { await transport.sendMail({ from, to: m.to, subject: `[TEST] ${m.subject}`, text: `${m.text}\n\nThis is a test message from the EmersonEIMS preview.` }); return; }
+      const text = `${m.text}\n\nEmersonEIMS · this mailbox does not receive replies; write to info@emersoneims.com.`;
+      const base = { to: m.to, subject: m.subject, text, replyTo: 'info@emersoneims.com', ...(settings.authUser ? { envelope: { from: settings.authUser, to: m.to } } : {}) };
+      try {
+        await transport.sendMail({ ...base, from });
+      } catch (e) {
+        if (!settings.authUser || !senderRefused(e)) throw e;
+        // The mail server will not let the info@ login send as noreply@: send once from the login's own address.
+        console.warn(`[accounts] sender ${from.replace(/^.*</, '<')} refused by the mail server; sent from the mailbox address instead (${m.kind})`);
+        await transport.sendMail({ ...base, from: `EmersonEIMS <${settings.authUser}>` });
+      }
     },
   };
 }

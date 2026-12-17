@@ -35,7 +35,7 @@ In Vercel → project **my-app** → Settings → Environment Variables → Add.
 | Name | Value |
 |---|---|
 | `ACCOUNTS_DATABASE_URL` | from Neon → eims-accounts-production → **Connect**: the connection string (it starts `postgresql://` and ends `sslmode=require`) |
-| `ACCOUNTS_SMTP_URL` | `smtps://noreply%40emersoneims.com:PASSWORD@mail.emersoneims.com:465`, with the real mailbox password in place of PASSWORD |
+| `ACCOUNTS_SMTP_URL` | **optional** (owner decision 2026-12-17: not set). Without it, account mail goes through the company mail server settings the contact form already uses (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`: the info@ mailbox), still shown as from `ACCOUNTS_MAIL_FROM`; if the server refuses that sender, the message is sent once from the mailbox address. To use the noreply mailbox's own login instead: `smtps://noreply%40emersoneims.com:PASSWORD@mail.emersoneims.com:465`, with the real mailbox password in place of PASSWORD |
 | `ACCOUNTS_MAIL_FROM` | `EmersonEIMS <noreply@emersoneims.com>` (not secret; Sensitive may stay off) |
 
 In the password, replace these characters wherever they appear:
