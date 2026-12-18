@@ -103,6 +103,7 @@ export default function SolarGeniusGuide() {
             { href: '/solutions/solar-sizing', label: 'Solar sizing guide', text: 'The same sizing steps explained with worked examples.' },
             { href: '/solar-genius-pro/fault-codes', label: 'Inverter and battery fault codes', text: 'What the codes on your inverter mean, how to read and clear them and what to fix; each make is checked against its own manual.' },
             { href: '/solar-genius-pro/fault-codes/must-inverter', label: 'MUST inverter fault codes', text: 'Every MUST code with its meaning, how to clear it, settings, worked examples and a simulator.' },
+            { href: '/solar-genius-pro/fault-codes/shaoan-pump-inverter', label: 'SHAOAN solar pump inverter fault codes', text: 'Every SHAOAN pump alarm and fault code, how to erase it on the keypad, the settings behind it, IGBT replacement and a simulator.' },
           ]}
         />
       </GuideSection>

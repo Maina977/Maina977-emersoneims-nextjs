@@ -36,6 +36,7 @@ export default function SolarGeniusGlobalBand() {
           <NavChip href="/solar-genius-pro/design-studio" label="Design studio" />
           <NavChip href="/solar-genius-pro/fault-codes" label="Fault codes" />
           <NavChip href="/solar-genius-pro/fault-codes/must-inverter" label="MUST inverter codes" />
+          <NavChip href="/solar-genius-pro/fault-codes/shaoan-pump-inverter" label="SHAOAN pump inverter codes" />
           <NavChip href="/solar-genius-pro/solar-dashboard" label="Dashboard" />
           <NavChip href="/hub/simulator" label="Hub simulator" external />
         </nav>

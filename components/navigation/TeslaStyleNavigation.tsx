@@ -192,6 +192,7 @@ const MEGA_MENUS = {
           { href: '/solar-genius-pro/calculator-advanced', label: 'Solar System Calculator', icon: '🧮', desc: 'Size panels and batteries' },
           { href: '/solar-genius-pro/fault-codes', label: 'Inverter Fault Codes', icon: '⚠️', desc: 'Look up an inverter alarm' },
           { href: '/solar-genius-pro/fault-codes/must-inverter', label: 'MUST Inverter Codes', icon: '🔧', desc: 'Every MUST code, fixes and simulator' },
+          { href: '/solar-genius-pro/fault-codes/shaoan-pump-inverter', label: 'SHAOAN Pump Inverter Codes', icon: '💧', desc: 'Solar pump codes, erase simulator, IGBT' },
           { href: '/solutions/solar-sizing', label: 'System Sizing', icon: '📐', desc: 'How sizing works' },
         ],
       },

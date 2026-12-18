@@ -277,6 +277,7 @@ export default function FaultCodeReference() {
           <li><a href="#fc-symptoms" className="hover:underline">Symptom guide</a></li>
           <li><a href="#fc-faq" className="hover:underline">Questions</a></li>
           <li><Link href="/solar-genius-pro/fault-codes/must-inverter" className="hover:underline">MUST inverters: every code, fixes and simulator</Link></li>
+          <li><Link href="/solar-genius-pro/fault-codes/shaoan-pump-inverter" className="hover:underline">SHAOAN solar pump inverters: every code, erasing them, IGBT replacement</Link></li>
         </ol>
       </nav>
 
@@ -438,6 +439,15 @@ export default function FaultCodeReference() {
             drawings and a simulator that shows which code a given battery, load, solar or mains condition gives.
           </p>
           <p className="mt-3"><Link href="/solar-genius-pro/fault-codes/must-inverter" className="inline-block rounded-lg bg-amber-400 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-300">Open the MUST inverter guide</Link></p>
+        </div>
+        <div id="fc-shaoan" className="scroll-mt-24 rounded-2xl border border-amber-500/30 bg-amber-500/[0.06] p-5 md:p-6">
+          <h3 className="text-xl md:text-2xl font-semibold text-amber-200">SHAOAN solar pump inverter fault codes</h3>
+          <p className="mt-2 text-white/75 leading-relaxed">
+            SHAOAN solar pump inverters (borehole and irrigation pumps) have their own guide: every pump alarm (A.SLP, A.LLd, A.FuL and the
+            others) and fault code Err01 to Err42 from the maker&apos;s manual, how to erase each one on the keypad, the settings behind
+            them, how a workshop replaces the IGBT module, worked examples, drawings and a keypad simulator.
+          </p>
+          <p className="mt-3"><Link href="/solar-genius-pro/fault-codes/shaoan-pump-inverter" className="inline-block rounded-lg bg-amber-400 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-300">Open the SHAOAN pump inverter guide</Link></p>
         </div>
         {BRAND_REFERENCES.map((b) => (
           <section key={b.id} id={`fc-${b.id}`} className="scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6">

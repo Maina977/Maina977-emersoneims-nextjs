@@ -49,7 +49,7 @@ export default function SolarInvertersPage() {
             Engineering guide covering MPPT, efficiency, grid-tie vs hybrid systems, common fault categories, troubleshooting and maintenance. Fault codes differ between manufacturers: always check the code in your inverter&apos;s own manual.
           </p>
           <p className="mt-4 text-lg text-gray-300 max-w-3xl">
-            Reading a code now? See the <Link href="/solar-genius-pro/fault-codes" className="text-amber-400 underline">inverter and battery fault codes guide</Link> or the <Link href="/solar-genius-pro/fault-codes/must-inverter" className="text-amber-400 underline">MUST inverter fault codes</Link>.
+            Reading a code now? See the <Link href="/solar-genius-pro/fault-codes" className="text-amber-400 underline">inverter and battery fault codes guide</Link> or the <Link href="/solar-genius-pro/fault-codes/must-inverter" className="text-amber-400 underline">MUST inverter fault codes</Link>. Solar borehole pump on a SHAOAN drive? See the <Link href="/solar-genius-pro/fault-codes/shaoan-pump-inverter" className="text-amber-400 underline">SHAOAN solar pump inverter fault codes</Link>.
           </p>
         </div>
       </section>
