@@ -56,16 +56,17 @@ export function CodeExplainer({ spn, fmi, title, words, machine, makerRows = [],
         <div className="text-sm">
           <p className="font-semibold text-slate-200">Find the cause: {checks.title}</p>
           <ol className="list-decimal ml-5 text-slate-300 space-y-1">{checks.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
+          {kind === 'ntc' && <p className="text-slate-300 mt-1"><strong>On a 2-wire temperature sensor</strong> there is no separate supply pin: the ECM feeds 5 V through a resistor (pull-up) onto the signal wire. With the sensor unplugged and the key on, the harness signal pin reads about 5 V; with it plugged in, the voltage falls as the engine warms. Unplugged and key off, the sensor&apos;s own resistance falls as it gets hotter: compare it with the manual&apos;s table.</p>}
         </div>
       )}
       <div className="text-sm">
         <p className="font-semibold text-slate-200">How to erase it on the machine</p>
         <ol className="list-decimal ml-5 text-slate-300 space-y-1">{CLEAR_RULES.slice(0, 4).map((s, i) => <li key={i}>{s}</li>)}</ol>
       </div>
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid gap-3 lg:grid-cols-2">
         <CircuitDrawing kind={kind} />
         <MachineEffectDrawing system={system} machine={machine} effect={effectLine(spn, fmi, machine)} />
-        <ClearFlowDrawing />
+        <div className="lg:col-span-2 mx-auto w-full max-w-3xl"><ClearFlowDrawing /></div>
       </div>
       {sims.length > 0 && onLoad && (
         <div className="flex flex-wrap gap-2">

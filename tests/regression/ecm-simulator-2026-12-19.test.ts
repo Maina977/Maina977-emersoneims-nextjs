@@ -186,6 +186,9 @@ describe('ECM simulator: multimeter physics', () => {
     for (let i = 0; i < 200; i++) st = step(st, 0.25);
     expect(measure(st, 'batt', 'dcv', 'bat+', 'bat-').value!).toBeGreaterThan(27.5);
     expect(drive('alternator').battV).toBeLessThan(24);
+    expect(measure(st, 'batt', 'dcv', 'bat+', 'bat-').note).toMatch(/Charging normally/);
+    const alt = drive('alternator');
+    expect(measure(alt, 'batt', 'dcv', 'bat+', 'bat-').note).toMatch(/Not charging/);
   });
   it('every circuit has test points', () => { for (const s of SENSORS) expect(probePoints(s.circuit).length).toBeGreaterThanOrEqual(2); });
 });

@@ -624,7 +624,11 @@ export function measure(st: SimState, sensorId: string, mode: MeterMode, red: st
 function dcNote(st: SimState, s: SimSensor, red: string, black: string, v: number): string {
   if (st.key === 'off' && s.circuit !== 'battery') return 'Key OFF: the ECM is not supplying the circuit. Turn the key ON to measure volts.';
   if (s.circuit === 'battery') {
-    if (st.key === 'running') return v >= 27 ? 'Charging normally (24 V system: about 27.5 to 28.5 V running).' : 'Not charging: running voltage should be well above the battery resting voltage.';
+    if (st.key === 'running') {
+      if (v >= 27.5) return 'Charging normally (24 V system: about 27.5 to 28.5 V running).';
+      if (v >= 25.8 && !has(st, 'alternator')) return 'Charging: the voltage is still rising towards the regulated value (24 V system: about 27.5 to 28.5 V running).';
+      return 'Not charging: running voltage should be well above the battery resting voltage (about 25 V).';
+    }
     return 'Battery resting voltage (24 V system, about 25 V when charged).';
   }
   if (s.circuit === 'can') return 'With traffic, CAN-High sits a little above 2.5 V and CAN-Low a little below. Both at the same voltage: the pair is shorted together.';
