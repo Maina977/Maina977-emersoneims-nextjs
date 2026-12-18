@@ -429,6 +429,18 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Client accounts (r48): never cached anywhere. The '/(.*)' rule above gives every path
+      // s-maxage=600; `next start` lets that config header win over the route's own no-store
+      // (r47 gate R47LOCAL, 2026-12-18). A later rule with the same key wins, and the CDN
+      // headers stop Vercel's edge storing a signed-in answer whatever Cache-Control says.
+      ...['/api/accounts', '/api/accounts/:path*', '/accounts', '/accounts/:path*'].map((source) => ({
+        source,
+        headers: [
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'CDN-Cache-Control', value: 'no-store' },
+          { key: 'Vercel-CDN-Cache-Control', value: 'no-store' },
+        ],
+      })),
       // Embed pages: relax cross-origin isolation so a cross-port Flask iframe can load.
       {
         source: '/pro-building-suite',

@@ -37,11 +37,22 @@ function facts(html) {
     ldErrors,
   };
 }
-const get = async (url) => {
-  const r = await fetch(url, { headers: { 'user-agent': UA }, redirect: 'manual' });
-  return { status: r.status, html: r.status === 200 ? await r.text() : '' };
-};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// A network failure (connect timeout, DNS, reset) is retried, at most twice and 15 s apart, one
+// request at a time; an HTTP answer of any status is never retried (r47 gate 2026-12-18 failed on
+// one UND_ERR_CONNECT_TIMEOUT to the live site, nothing to do with the build).
+const get = async (url) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const r = await fetch(url, { headers: { 'user-agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(30000) });
+      return { status: r.status, html: r.status === 200 ? await r.text() : '' };
+    } catch (e) {
+      if (attempt >= 3) throw e;
+      console.log(`network error on ${url} (${(e && e.cause && e.cause.code) || (e && e.name) || e}); retry ${attempt} of 2 in 15 s`);
+      await sleep(15000);
+    }
+  }
+};
 
 (async () => {
   let bad = 0;
