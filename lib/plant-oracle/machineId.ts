@@ -83,6 +83,19 @@ export const MACHINE_MAKES: readonly { brand: string; words: RegExp }[] = [
   { brand: 'TCM', words: /\bTCM\b/ },
   { brand: 'Heli', words: /\bHELI\b/ },
   { brand: 'Hangcha', words: /\bHANGCHA\b/ },
+  // Makes from the owner's list of 40 (2026-12-18) not yet read from plates. Hino stays off: it is an engine maker here.
+  { brand: 'XGMA', words: /\bXGMA\b/ },
+  { brand: 'Sunward', words: /\bSUNWARD\b/ },
+  { brand: 'LOVOL', words: /\bLOVOL\b/ },
+  { brand: 'Foton', words: /\bFOTON\b/ },
+  { brand: 'YTO', words: /\bYTO\b/ },
+  { brand: 'Liebherr', words: /\bLIEBHERR\b/ },
+  { brand: 'Terex', words: /\bTEREX\b/ },
+  { brand: 'Manitou', words: /\bMANITOU\b/ },
+  { brand: 'Fendt', words: /\bFENDT\b/ },
+  { brand: 'Valtra', words: /\bVALTRA\b/ },
+  { brand: 'Wirtgen', words: /\bWIRTGEN\b/ },
+  { brand: 'Bell Equipment', words: /BELL\s+EQUIPMENT|^BELL\b/m },
 ];
 
 export const ENGINE_MAKES_ON_PLATES: readonly { brand: string; words: RegExp }[] = [

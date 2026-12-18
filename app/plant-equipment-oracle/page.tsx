@@ -8,6 +8,7 @@ import MachineIdentifier from '@/components/plant-oracle/MachineIdentifier';
 import WorkshopTools from '@/components/plant-oracle/WorkshopTools';
 import CommonProblems from '@/components/plant-oracle/CommonProblems';
 import FleetMakes from '@/components/plant-oracle/FleetMakes';
+import MachineFamilies from '@/components/plant-oracle/MachineFamilies';
 import { TESTS, TREES } from '@/lib/plant-oracle/diagnostics';
 import { getCoverage, getStats, DECLARED_GAPS } from '@/lib/plant-oracle/coverage';
 import { getJ1939Stats } from '@/lib/plant-oracle/j1939';
@@ -135,7 +136,7 @@ export default function PlantEquipmentOraclePage() {
             any part to see what it does.
           </p>
           <nav aria-label="Jump to" className="mb-4 flex flex-wrap gap-2 text-sm">
-            {[['#workshop-manual', 'Workshop manual: overhauls, transmissions, clutches, wiring, sensors'], ['#fleet', 'Forklifts, tractors and combines'], ['#engineering-drawings', 'Animated engine and hydraulic drawings'], ['#hydraulic-simulator', 'Hydraulic simulator'], ['#illustrations', 'Hydraulic illustrations'], ['#diagnostic-console', 'Diagnostic console'], ['#plate-reader', 'Plate reader']].map(([h, t]) => (
+            {[['#workshop-manual', 'Workshop manual: overhauls, transmissions, clutches, wiring, sensors'], ['#fleet', 'Forklifts, tractors and combines'], ['#machine-families', 'Machine families, control units, ECM diagnostics, MID/PID/SID decoder'], ['#engineering-drawings', 'Animated engine and hydraulic drawings'], ['#hydraulic-simulator', 'Hydraulic simulator'], ['#illustrations', 'Hydraulic illustrations'], ['#diagnostic-console', 'Diagnostic console'], ['#plate-reader', 'Plate reader']].map(([h, t]) => (
               <a key={h} href={h} className="rounded-full border border-amber-400/40 px-3 py-1 text-amber-200 hover:bg-amber-400/10">{t}</a>
             ))}
           </nav>
@@ -178,6 +179,10 @@ export default function PlantEquipmentOraclePage() {
 
         <div className="mb-16" id="fleet">
           <FleetMakes />
+        </div>
+
+        <div className="mb-16" id="machine-families">
+          <MachineFamilies />
         </div>
 
         <div className="mb-16" id="engineering-library">
