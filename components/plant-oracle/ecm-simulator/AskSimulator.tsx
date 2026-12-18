@@ -13,7 +13,7 @@ import { FMI_TABLE } from '@/lib/plant-oracle/j1939';
 import { COMMON_PROBLEMS } from '@/lib/plant-oracle/commonProblems';
 import { DRAWINGS, drawingSrc } from '@/lib/plant-oracle/drawings';
 import { DIAG_SOFTWARE, DIAG_SOFTWARE_NOTE } from '@/lib/plant-oracle/machineFamilies';
-import { matchFaults, intentOf, tokens, CLEAR_RULES, CLEAR_METHODS, SENSOR_BY_ID, type MachineType } from '@/lib/plant-oracle/ecmSim';
+import { matchFaults, intentOf, tokens, CLEAR_RULES, CLEAR_METHODS, SENSOR_BY_ID, FAULT_BY_ID, type MachineType } from '@/lib/plant-oracle/ecmSim';
 import { CodeExplainer, type MakerRow } from './CodeExplainer';
 import { CircuitDrawing, ClearFlowDrawing } from './SimDrawings';
 
@@ -104,7 +104,7 @@ export default function AskSimulator({ machine, onLoad }: { machine: MachineType
         {ans?.kind === 'clear' && <ClearGuide />}
         {ans?.kind === 'meter' && <MeterGuide />}
         {ans?.kind === 'text' && <>
-          {ans.faults.map((id) => { const f = matchFaults(q).find((x) => x.id === id)!; const e = f.expect[0]; return <CodeExplainer key={id} spn={e.spn} fmi={e.fmi} machine={machine} title={`${f.title} (${f.expect.map((c) => `SPN ${c.spn} FMI ${c.fmi}`).join(', ')})`} words={SENSOR_BY_ID[f.sensor].name} onLoad={onLoad} />; })}
+          {ans.faults.map((id) => { const f = FAULT_BY_ID[id]; if (!f) return null; const e = f.expect[0]; return <CodeExplainer key={id} spn={e.spn} fmi={e.fmi} machine={machine} title={`${f.title} (${f.expect.map((c) => `SPN ${c.spn} FMI ${c.fmi}`).join(', ')})`} words={SENSOR_BY_ID[f.sensor].name} onLoad={onLoad} />; })}
           {ans.problems.map((id) => { const p = COMMON_PROBLEMS.find((x) => x.id === id)!; return (
             <article key={id} className="rounded-lg border border-white/10 bg-slate-900/60 p-4 space-y-2" data-problem-answer>
               <h4 className="text-lg font-bold text-amber-200">{p.q}</h4>

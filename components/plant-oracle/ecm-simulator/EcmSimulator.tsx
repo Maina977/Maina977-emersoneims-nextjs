@@ -71,7 +71,8 @@ export default function EcmSimulator() {
   function pickMeter(id: string) {
     setMeterSensor(id);
     const p = probePoints(SENSOR_BY_ID[id].circuit);
-    setRed(p[0].id); setBlack(p[p.length - 1].id);
+    // Black probe on the circuit's ground reference (chassis or battery negative), red on the first test point.
+    setRed(p[0].id); setBlack((p.find((x) => x.id === 'chassis' || x.id === 'bat-') ?? p[p.length - 1]).id);
   }
   function show(spn: number, fmi: number) { setSelected({ spn, fmi }); setTimeout(() => explainRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
   function load(faultId: string) {
