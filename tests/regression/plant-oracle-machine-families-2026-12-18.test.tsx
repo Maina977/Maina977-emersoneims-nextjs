@@ -135,7 +135,7 @@ describe('section renders, decoder works, no outside names', () => {
   it('names no outside tool, company, website or source', () => {
     const html = renderToStaticMarkup(<MachineFamilies />);
     const src = fs.readFileSync(path.join(process.cwd(), 'lib/plant-oracle/machineFamilies.ts'), 'utf8').replace(/^\s*(\*|\/\/|\/\*\*).*$/gm, '');
-    const banned = /Jaltest|TEXA|Service\s*ADVISOR|INSITE|CAT\s*ET\b|Electronic Technician|Tech\s*Tool|VCADS|PROSIS|MATRIS|VODIA|CareTrack|ActiveCare|ServiceMaster|SERDIA|SMARTASSIST|rehlko|deere\.com|volvoce|https?:\/\/|\bSAE\b|\bISO\b|Source:/i;
+    const banned = /Jaltest|TEXA|Service\s*ADVISOR|INSITE|CAT\s*ET\b|Electronic Technician|Tech\s*Tool|VCADS|PROSIS|MATRIS|VODIA|CareTrack|ActiveCare|ServiceMaster|SERDIA|SMARTASSIST|rehlko|deere\.com|volvoce|https?:\/\/|\bSAE\b|\bISO\b|AdBlue|\bDIN\b|\bACEA\b|\bAPI \(|\bAEM\b|Source:/i;
     expect(html).not.toMatch(banned);
     expect(src).not.toMatch(banned);
   });

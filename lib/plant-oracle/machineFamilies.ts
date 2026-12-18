@@ -40,7 +40,7 @@ export const ECM_FAULT_AREAS: readonly EcmFault[] = [
   { area: 'Water in fuel', causes: 'Contaminated fuel, separator not drained or not working', symptoms: 'Rough running, injector and pump damage' },
   { area: 'EGR system (where fitted)', causes: 'Carbon build-up, stuck valve, failed actuator or cooler', symptoms: 'Low power, smoke' },
   { area: 'DPF (where fitted)', causes: 'Soot overload, regeneration interrupted or not possible', symptoms: 'Derate, regeneration warnings' },
-  { area: 'DEF / AdBlue, SCR (where fitted)', causes: 'Contaminated or frozen fluid, failed dosing pump, NOx or quality sensor', symptoms: 'Emission warning, then power restriction' },
+  { area: 'DEF (diesel exhaust fluid) and SCR (where fitted)', causes: 'Contaminated or frozen fluid, failed dosing pump, NOx or quality sensor', symptoms: 'Emission warning, then power restriction' },
   { area: 'ECM internal fault', causes: 'Water or heat damage, voltage spike, wrong or corrupted software', symptoms: 'No communication with a scanner, erratic operation' },
 ];
 
@@ -340,7 +340,7 @@ export const SHARED_FAULTS: readonly { fault: string; where: string }[] = [
   { fault: 'Joystick faults and calibration', where: 'Electronic joysticks' },
   { fault: 'Derate', where: 'Engines with electronic protection' },
   { fault: 'DPF regeneration', where: 'DPF-equipped engines' },
-  { fault: 'DEF / AdBlue', where: 'SCR-equipped engines' },
+  { fault: 'DEF (diesel exhaust fluid) dosing', where: 'SCR-equipped engines' },
   { fault: 'Controller software', where: 'Programmable controllers' },
 ];
 
