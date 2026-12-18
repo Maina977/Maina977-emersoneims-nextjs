@@ -110,6 +110,17 @@ export default function PlantEquipmentOraclePage() {
           </p>
         </div>
 
+        {/* ---------- ECM fault simulator (2026-12-19, owner brief): its own page. ---------- */}
+        <section className="mb-16 rounded-lg border border-amber-400/40 bg-amber-400/5 p-4 md:p-6" id="ecm-simulator" aria-labelledby="ecm-sim-heading">
+          <h2 id="ecm-sim-heading" className="text-2xl md:text-3xl font-bold mb-3">ECM fault simulator: live engine, codes, clearing and multimeter</h2>
+          <p className="text-gray-300 max-w-3xl mb-3">
+            Introduce a fault into a live simulated engine and watch the gauges, check-engine lamps, derate and shutdown. Find it with the
+            multimeter and sensor reader, repair it, and clear the active and stored codes from the display keypad or a service tool. Type any
+            fault code or question for an answer with drawings: the circuit, what it means for the whole machine and how to erase it.
+          </p>
+          <a href="/plant-equipment-oracle/ecm-simulator" className="inline-block rounded bg-amber-500 px-4 py-2 font-semibold text-slate-900 hover:bg-amber-400">Open the ECM fault simulator</a>
+        </section>
+
         {/* ---------- Machine diagnostic reader (2026-12-14, owner directive): connects to the machine's J1939
              network with a USB-CAN adapter; live sensors, active + stored codes recognised, clear codes. ---------- */}
         <div className="mb-16" id="machine-reader">
