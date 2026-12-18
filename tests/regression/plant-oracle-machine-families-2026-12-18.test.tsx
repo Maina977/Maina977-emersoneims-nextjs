@@ -13,6 +13,8 @@ import MachineFamilies from '@/components/plant-oracle/MachineFamilies';
 import {
   decodeJ1587, J1587_FMIS, J1587_MIDS, J1587_PIDS, J1587_COMMON_SIDS, JOHN_DEERE_ENGINES, JD_EXAMPLE,
   JOHN_DEERE_RANGES, VOLVO_RANGES, MAKE_ENGINE_MAKES, ECM_PROCEDURE, MACHINE_KINDS,
+  JD_KEY_SPNS, MORE_MAKE_ENGINE_MAKES, ENGINE_MAKE_COVERAGE, ORACLE_FEATURES, VOLVO_COMMON_FAULTS, VOLVO_OTHER_RANGES,
+  EIMS_ECM_SERVICES, CAPABILITY, ECM_ARCH,
 } from '@/lib/plant-oracle/machineFamilies';
 import { readPlate } from '@/lib/plant-oracle/machineId';
 
@@ -113,6 +115,65 @@ describe('makes and plate reader', () => {
     for (const w of ['Asphalt pavers', 'Forage harvesters', 'Self-propelled sprayers', 'Sugarcane harvesters', 'Cotton pickers']) expect(k).toContain(w);
     expect(ECM_PROCEDURE).toHaveLength(12);
     expect(ECM_PROCEDURE[3]).toMatch(/before clearing/);
+  });
+});
+
+describe('owner brief completed (second pass, 18 Dec): nothing left out', () => {
+  it('all 26 key John Deere SPNs of the brief are in the John Deere engine codes', () => {
+    const spns = new Set(jd.map((r) => r.s));
+    const listed = JD_KEY_SPNS.flatMap((k) => {
+      const m = k.spn.match(/^(\d+) to (\d+)$/);
+      return m ? Array.from({ length: Number(m[2]) - Number(m[1]) + 1 }, (_, i) => Number(m[1]) + i) : [Number(k.spn)];
+    });
+    expect(listed).toHaveLength(26);
+    for (const s of listed) expect(spns.has(s), `SPN ${s}`).toBe(true);
+  });
+  it('all 40 machine makes of the brief are listed once', () => {
+    const brief = ['Volvo', 'Caterpillar', 'John Deere', 'Komatsu', 'JCB', 'New Holland', 'CASE', 'Hitachi', 'Kobelco', 'Kubota', 'Yanmar', 'Hyundai', 'SANY', 'XCMG', 'LiuGong', 'SDLG', 'Shantui', 'Zoomlion', 'LOVOL', 'Lonking', 'XGMA', 'Sunward', 'Foton', 'YTO', 'Develon', 'Liebherr', 'Terex', 'Bobcat', 'Manitou', 'Hino', 'Massey Ferguson', 'Fendt', 'Claas', 'Valtra', 'Mahindra', 'SAME', 'BOMAG', 'Dynapac', 'Wirtgen', 'Bell'];
+    const all = [...MAKE_ENGINE_MAKES, ...MORE_MAKE_ENGINE_MAKES].map((m) => m.make);
+    expect(all).toHaveLength(40);
+    expect(new Set(all).size).toBe(40);
+    for (const b of brief) expect(all.some((a) => a.startsWith(b) || a.includes(`(${b})`) || a.startsWith(b.split(' ')[0])), b).toBe(true);
+  });
+  it('engine-make coverage claims match the engine codes', () => {
+    expect(ENGINE_MAKE_COVERAGE).toHaveLength(16);
+    const makes = new Set(codes.records.map((r) => r.m));
+    for (const e of ENGINE_MAKE_COVERAGE) {
+      const key = e.engine.replace(' PowerTech', '');
+      expect(makes.has(key), e.engine).toBe(e.heldInEngineCodes);
+    }
+    expect(makes.has('Hino')).toBe(true);
+  });
+  it('22 features, each pointing to an anchor that exists on the page', () => {
+    expect(ORACLE_FEATURES).toHaveLength(22);
+    const dirs = ['components/plant-oracle', 'components/workshop-manual'];
+    const src = ['app/plant-equipment-oracle/page.tsx', ...dirs.flatMap((d) => fs.readdirSync(path.join(process.cwd(), d)).map((f) => `${d}/${f}`))]
+      .filter((f) => fs.statSync(path.join(process.cwd(), f)).isFile())
+      .map((f) => fs.readFileSync(path.join(process.cwd(), f), 'utf8')).join('\n');
+    for (const f of ORACLE_FEATURES.filter((x) => x.anchor && x.anchor !== '#contact-section')) {
+      const id = f.anchor!.slice(1);
+      const literal = src.includes(`id="${id}"`) || src.includes(`id: '${id}'`) || src.includes(`'${id}'`) || src.includes(`"${id}"`);
+      const drawing = id.startsWith('drawing-') && src.includes('id={`drawing-');
+      expect(literal || drawing, f.anchor).toBe(true);
+    }
+  });
+  it('Volvo: 16 faults, trucks and Volvo Penta; 10 services; 12 capability rows', () => {
+    expect(VOLVO_COMMON_FAULTS).toHaveLength(16);
+    const vo = VOLVO_OTHER_RANGES.flatMap((r) => r.models).join(' ');
+    for (const m of ['FM', 'FMX', 'FH', 'FH16', 'Volvo Penta']) expect(vo).toContain(m);
+    expect(EIMS_ECM_SERVICES).toHaveLength(10);
+    expect(CAPABILITY).toHaveLength(12);
+  });
+  it('ECM drawing renders with every label; all four parts open', () => {
+    const html = renderToStaticMarkup(<MachineFamilies />);
+    expect(html).toContain('data-ecm-architecture');
+    const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    for (const l of [...ECM_ARCH.power, ...ECM_ARCH.inputs, ...ECM_ARCH.outputs, ...ECM_ARCH.network]) {
+      const words = l.split(' ');
+      expect(text.includes(l) || text.includes(`${words.slice(0, -1).join(' ')} ${words.at(-1)}`), l).toBe(true);
+    }
+    for (const id of ['ecm-diagnostics', 'family-john-deere', 'family-volvo', 'family-makes']) expect(html).toMatch(new RegExp(`<details id="${id}"[^>]* open`));
+    expect(Buffer.byteLength(html)).toBeLessThan(110000);
   });
 });
 

@@ -380,13 +380,181 @@ export const DIAG_TOOL_TYPES: readonly { tool: string; use: string }[] = [
   { tool: 'Digital multimeter and oscilloscope', use: 'Supply, ground, sensor signal and network wiring checks: what proves the fault.' },
 ];
 
-/** What can be built without paid subscriptions, and what cannot. */
+/** What can be built without paid subscriptions, and what cannot (all 12 rows of the owner brief). */
 export const CAPABILITY: readonly { item: string; status: string }[] = [
   { item: 'Fault-code meaning (SPN/FMI, maker codes, MID/PID/SID)', status: 'In the Oracle now' },
   { item: 'Guided symptom troubleshooting and tests', status: 'In the Oracle now' },
-  { item: 'Diagnostic reports, job records, service plans', status: 'In the Oracle now' },
-  { item: 'Offline code reference', status: 'In the Oracle now' },
+  { item: 'Fault-code search', status: 'In the Oracle now' },
+  { item: 'Diagnostic reports', status: 'In the Oracle now (job records)' },
+  { item: 'Maintenance planning', status: 'In the Oracle now (service hours: what is due next)' },
+  { item: 'Offline code reference', status: 'In the Oracle now (keep the code pack on the phone)' },
   { item: 'Live J1939 engine data', status: 'Possible with a compatible adapter (machine diagnostic reader on this page)' },
-  { item: 'Maker-specific controller tests, calibration and software loading', status: 'Need the maker\'s tool, software and authorisation' },
-  { item: 'ECM pin-outs and wiring diagrams', status: 'Only from verified maker documents; not published here without one' },
+  { item: 'Recording CAN bus data automatically', status: 'Possible with a compatible adapter and logger' },
+  { item: 'Maker-specific controller diagnostics', status: 'Needs the maker\'s protocol and checking on a real machine' },
+  { item: 'ECM pin-outs', status: 'Only from verified maker documents; not published here without one' },
+  { item: 'Component activation and calibration', status: 'Model by model, with the maker\'s access, and proved on the machine' },
+  { item: 'ECM flashing (software loading)', status: 'Needs the maker\'s software, the right file for the machine and the maker\'s authorisation' },
 ];
+
+// ---------------------------------------------------------------- owner brief, completed 2026-12-18 (second pass)
+
+/**
+ * Key John Deere SPNs from the brief. Every SPN here is also in the engine codes
+ * (lib/plant-oracle/data/engine-codes.json, make "John Deere"); the test checks it.
+ * The full meaning depends on the FMI and the engine family: search the code.
+ */
+export const JD_KEY_SPNS: readonly { spn: string; area: string; check: string }[] = [
+  { spn: '000094', area: 'Fuel delivery (low-pressure) pressure', check: 'Fuel filters, lift and supply pump, suction-side air leaks' },
+  { spn: '000097', area: 'Water in fuel', check: 'Drain the water separator; check the fuel for contamination; check the sensor' },
+  { spn: '000100', area: 'Engine oil pressure', check: 'Oil level and grade, then a mechanical gauge, then the sender' },
+  { spn: '000105', area: 'Intake manifold air temperature', check: 'Charge-air cooler (clean and leak-free), intake sensor' },
+  { spn: '000107', area: 'Air filter restriction', check: 'Air cleaner elements and the intake pipework' },
+  { spn: '000110', area: 'Engine coolant temperature', check: 'Cooling system; the sensor and its wiring (FMI 3/4 = circuit, FMI 0/15/16 = real heat)' },
+  { spn: '000111', area: 'Coolant level', check: 'Leaks, then the level sensor' },
+  { spn: '000157', area: 'Fuel rail pressure', check: 'High-pressure pump, rail pressure sensor, pressure relief and injector leak-off' },
+  { spn: '000158', area: 'ECU power-down / keyswitch circuit', check: 'Keyswitch, main relay, ECU supply and grounds' },
+  { spn: '000174', area: 'Fuel temperature', check: 'Fuel return path, low tank level, fuel cooler, sensor' },
+  { spn: '000189', area: 'Engine speed derate', check: 'Not a fault on its own: find the code that caused the derate' },
+  { spn: '000412', area: 'EGR temperature', check: 'EGR cooler and valve, the temperature sensor' },
+  { spn: '000611', area: 'Injector wiring', check: 'Injector harness: shorts to power or to ground' },
+  { spn: '000620', area: 'Sensor supply voltage (5 V)', check: 'The 5 V supply circuit: unplug sensors one at a time to find a shorted one' },
+  { spn: '000629', area: 'ECU internal or programming error', check: 'ECU supply and grounds first; then the software' },
+  { spn: '000636', area: 'Engine position (camshaft) signal', check: 'Cam sensor, its air gap and wiring' },
+  { spn: '000637', area: 'Engine timing (crankshaft) signal', check: 'Crank sensor, timing ring, wiring; crank and cam in step' },
+  { spn: '000639', area: 'CAN bus communication', check: 'Network wiring, the two termination resistors (about 60 ohms across the pair with power off), each controller' },
+  { spn: '000651 to 000656', area: 'Injector, cylinder 1 to 6', check: 'That cylinder\'s injector coil resistance, wiring and connector' },
+  { spn: '001079', area: 'Sensor supply voltage 1', check: 'Sensor reference circuit; a shorted sensor on that supply' },
+  { spn: '001569', area: 'Engine derate (protection)', check: 'Find the initiating fault in the other active codes' },
+];
+
+/** The two John Deere divisions in the brief. */
+export const JD_DIVISIONS: readonly { division: string; machines: string[] }[] = [
+  { division: 'Construction and heavy plant', machines: ['Motor graders', 'Backhoe loaders', 'Excavators', 'Wheel loaders', 'Bulldozers', 'Articulated dump trucks', 'Skid steer loaders'] },
+  { division: 'Agricultural machinery', machines: ['Tractors', 'Combine harvesters', 'Forage harvesters', 'Self-propelled sprayers', 'Sugarcane harvesters', 'Cotton pickers'] },
+];
+
+export const JD_SCOPE_NOTE =
+  'The engine codes are engine-level. Each machine category also needs its own controller codes, wiring diagrams, ECM pin-outs, sensor values, hydraulic and transmission checks and step-by-step procedures, built only from verified maker manuals: those are added category by category as the manuals are verified.';
+
+/** Volvo ranges beyond construction equipment (brief: industrial generators and heavy trucks). */
+export const VOLVO_OTHER_RANGES: readonly MachineRange[] = [
+  { kind: 'Generator sets and industrial engines (Volvo Penta)', models: ['Volvo Penta industrial diesel engines (TAD series)'], systems: ['Engine controller', 'Speed governing', 'Engine protection', 'Communication with the genset controller'] },
+  { kind: 'Heavy trucks (Volvo Trucks)', models: ['FM', 'FMX', 'FH', 'FH16'], systems: ['Engine', 'Automated gearbox', 'Electronic brakes', 'Aftertreatment (DPF, SCR)', 'Instrument cluster'] },
+];
+
+export const VOLVO_COVERAGE_NOTE = 'Coverage includes older and discontinued Volvo models that are still working, not only current ones.';
+
+/** Common Volvo machine faults (all 16 from the brief). */
+export const VOLVO_COMMON_FAULTS: readonly string[] = [
+  'Engine cranks but will not start.',
+  'Fuel rail pressure too low or unstable.',
+  'Injector electrical and mechanical faults.',
+  'ECM communication failure.',
+  'Hydraulic pump pressure out of range.',
+  'Slow excavator movements.',
+  'Swing motor and travel control faults.',
+  'Transmission slipping or not engaging.',
+  'Engine derate and loss of power.',
+  'Joystick calibration faults.',
+  'Engine overheating.',
+  'Turbo boost pressure faults.',
+  'Wiring harness and sensor faults.',
+  'DPF, SCR and DEF (diesel exhaust fluid) faults.',
+  'Electronic brake faults.',
+  'Instrument cluster communication failure.',
+];
+
+/** The other 18 of the 40 machine makes in the brief (the first 22 are in MAKE_ENGINE_MAKES). */
+export const MORE_MAKE_ENGINE_MAKES: readonly MakeEngines[] = [
+  { make: 'Kubota', origin: 'Japan', engines: 'Kubota' },
+  { make: 'Yanmar', origin: 'Japan', engines: 'Yanmar' },
+  { make: 'Hino', origin: 'Japan', engines: 'Hino' },
+  { make: 'YTO', origin: 'China', engines: 'YTO\'s own engines on many models; Cummins, Weichai and others on some' },
+  { make: 'Liebherr', origin: 'Germany / Switzerland', engines: 'Liebherr\'s own diesel engines on many machines; other makes on some' },
+  { make: 'Terex', origin: 'USA / UK', engines: 'By product line: Caterpillar, Scania or Deutz on mobile crushers and screens' },
+  { make: 'Bobcat', origin: 'USA', engines: 'Bobcat (Doosan-built) on newer loaders; Kubota on older loaders and some small machines' },
+  { make: 'Manitou', origin: 'France', engines: 'Deutz or Perkins, by model' },
+  { make: 'Massey Ferguson', origin: 'UK / USA', engines: 'AGCO Power on larger tractors; Perkins on older tractors' },
+  { make: 'Fendt', origin: 'Germany', engines: 'AGCO Power; MAN on the 1000 Vario; Deutz on older 700 Vario' },
+  { make: 'Valtra', origin: 'Finland', engines: 'AGCO Power' },
+  { make: 'Claas', origin: 'Germany', engines: 'Combines: Mercedes-Benz / MTU or MAN (Caterpillar on older North American combines); tractors: FPT, John Deere on older' },
+  { make: 'Mahindra', origin: 'India', engines: 'Mahindra\'s own engines on most tractors' },
+  { make: 'SAME', origin: 'Italy', engines: 'The maker group\'s own engines' },
+  { make: 'BOMAG', origin: 'Germany', engines: 'Deutz or Cummins, by model' },
+  { make: 'Dynapac', origin: 'Sweden', engines: 'Cummins on many rollers' },
+  { make: 'Wirtgen', origin: 'Germany', engines: 'John Deere on many milling machines; read the plate on others' },
+  { make: 'Bell', origin: 'South Africa', engines: 'Mercedes-Benz / MTU on articulated dump trucks' },
+];
+
+/** The 16 engine makes in the brief, and what this tool holds for each. */
+export const ENGINE_MAKE_COVERAGE: readonly { engine: string; status: string; heldInEngineCodes: boolean }[] = [
+  { engine: 'Cummins', status: 'Maker codes held (search above)', heldInEngineCodes: true },
+  { engine: 'Deutz', status: 'Maker codes held (search above)', heldInEngineCodes: true },
+  { engine: 'John Deere PowerTech', status: 'Maker codes held (search above)', heldInEngineCodes: true },
+  { engine: 'Isuzu', status: 'Maker codes held (search above)', heldInEngineCodes: true },
+  { engine: 'Yanmar', status: 'Maker codes held (search above)', heldInEngineCodes: true },
+  { engine: 'Kubota', status: 'Maker codes held (search above)', heldInEngineCodes: true },
+  { engine: 'Mitsubishi', status: 'Maker codes held (search above)', heldInEngineCodes: true },
+  { engine: 'Volvo Penta', status: 'Display alarms in the Marine Oracle; SPN/FMI decoded here', heldInEngineCodes: false },
+  { engine: 'Perkins', status: 'SPN/FMI decoded here; the maker\'s own list is not held yet', heldInEngineCodes: false },
+  { engine: 'Caterpillar', status: 'SPN/FMI decoded here; the maker\'s own list is not held yet', heldInEngineCodes: false },
+  { engine: 'FPT', status: 'SPN/FMI decoded here; the maker\'s own list is not held yet', heldInEngineCodes: false },
+  { engine: 'Weichai', status: 'SPN/FMI decoded here; the maker\'s own list is not held yet', heldInEngineCodes: false },
+  { engine: 'Yuchai', status: 'SPN/FMI decoded here; the maker\'s own list is not held yet', heldInEngineCodes: false },
+  { engine: 'Shangchai', status: 'SPN/FMI decoded here; the maker\'s own list is not held yet', heldInEngineCodes: false },
+  { engine: 'Scania', status: 'SPN/FMI decoded here; the maker\'s own list is not held yet', heldInEngineCodes: false },
+  { engine: 'MAN', status: 'SPN/FMI decoded here; the maker\'s own list is not held yet', heldInEngineCodes: false },
+];
+
+/** Engine makes in the engine codes beyond the brief's 16. */
+export const ENGINE_MAKES_ALSO_HELD = ['Hino', 'Mercedes-Benz / MTU'];
+
+/** The 22 Heavy Plant Oracle features in the brief, and where each one is on this page. */
+export const ORACLE_FEATURES: readonly { feature: string; where: string; anchor?: string }[] = [
+  { feature: 'Machine make and model identification', where: 'Plate reader', anchor: '#plate-reader' },
+  { feature: 'Engine make identification', where: 'Plate reader and "Start at the engine plate"', anchor: '#plate-reader' },
+  { feature: 'ECM and ECU fault-code databases', where: 'Engine fault codes by make', anchor: '#engine-makes' },
+  { feature: 'SPN/FMI and maker code interpretation', where: 'Common engine codes: SPN and FMI', anchor: '#common-codes' },
+  { feature: 'Fault-code cross-referencing', where: 'Code search', anchor: '#code-search' },
+  { feature: 'Guided symptom troubleshooting', where: 'Most-asked machine problems; What is the machine doing?', anchor: '#common-problems' },
+  { feature: 'ECM pin-out diagrams', where: 'Not published: only from verified maker documents' },
+  { feature: 'Wiring schematics', where: 'Machine electrical drawings', anchor: '#machine-electrical-drawings' },
+  { feature: 'Hydraulic schematics', where: 'Hydraulic illustrations and simulator', anchor: '#illustrations' },
+  { feature: 'CAN bus diagnostics', where: 'Machine diagnostic reader', anchor: '#machine-reader' },
+  { feature: 'Injector and fuel system diagnostics', where: 'Common-rail fuel drawing', anchor: '#drawing-common-rail-fuel' },
+  { feature: 'Sensor checks (voltage and resistance)', where: 'Sensor circuits drawing', anchor: '#drawing-sensor-circuits' },
+  { feature: 'Transmission and solenoid diagnostics', where: 'Workshop manual; loader transmission pressure test', anchor: '#workshop-manual' },
+  { feature: 'Mechanical troubleshooting', where: 'Workshop manual', anchor: '#workshop-manual' },
+  { feature: 'Component location illustrations', where: '3D drawings', anchor: '#drawings-3d' },
+  { feature: 'Spare parts identification', where: 'Parts and part numbers; parts register', anchor: '#parts' },
+  { feature: 'Preventive maintenance schedules', where: 'Service hours: what is due next', anchor: '#service-log' },
+  { feature: 'Repair quotations and costing', where: 'Request a quotation (cost and turnaround confirmed before work starts)', anchor: '#contact-section' },
+  { feature: 'Digital job cards', where: 'Job records', anchor: '#job-records' },
+  { feature: 'Technical inspection reports', where: 'Job records', anchor: '#job-records' },
+  { feature: 'Machine service history', where: 'Job records and service hours', anchor: '#job-records' },
+  { feature: 'Offline diagnostic reference', where: 'Code search: keep the code pack on the phone', anchor: '#code-search' },
+];
+
+/** EmersonEIMS heavy plant and ECM diagnostic services (owner brief 2026-12-18). */
+export const EIMS_ECM_SERVICES: readonly string[] = [
+  'ECM and ECU diagnostics',
+  'CAN bus troubleshooting',
+  'Engine wiring harness repairs',
+  'Fuel injection system diagnostics',
+  'Hydraulic electronic diagnostics',
+  'Transmission electronic diagnostics',
+  'Sensor testing and replacement',
+  'Engine derate investigation',
+  'ECM programming and calibration, using the maker\'s authorised tools and procedures',
+  'Preventive maintenance and machine health assessments',
+];
+
+export const EIMS_ECM_SERVICE_MAKES = ['John Deere', 'Caterpillar', 'Komatsu', 'JCB', 'Volvo', 'Cummins', 'Perkins', 'SANY', 'XCMG', 'LiuGong'];
+
+/** Labels of the ECM architecture drawing (kept here so the test can check them). */
+export const ECM_ARCH = {
+  power: ['Batteries', 'Main relay and fuse', 'Ground'],
+  inputs: ['Crankshaft speed sensor', 'Camshaft position sensor', 'Coolant temperature', 'Oil pressure', 'Fuel rail pressure', 'Boost pressure and intake temperature', 'Throttle position', 'Water-in-fuel sensor'],
+  outputs: ['Injectors (one per cylinder)', 'Fuel pump metering valve', 'Turbo actuator', 'EGR valve (where fitted)', 'DEF dosing (where fitted)', 'Warning lamps'],
+  network: ['Transmission controller', 'Hydraulic controller', 'Instrument cluster', 'Machine controller', 'Aftertreatment controller', 'Diagnostic connector'],
+};
