@@ -380,6 +380,39 @@ export const DIAG_TOOL_TYPES: readonly { tool: string; use: string }[] = [
   { tool: 'Digital multimeter and oscilloscope', use: 'Supply, ground, sensor signal and network wiring checks: what proves the fault.' },
 ];
 
+/**
+ * Maker and multi-brand diagnostic software by name (owner 2026-12-18 23:10: "yes", show the product names; this
+ * lifts the no-outside-names rule for this table only). Names checked 18 Dec against the makers' own pages:
+ * Perkins EST, Deutz SerDia (serdia.deutz.com), CNH EST (caseih.com / newholland.com self-repair), Isuzu IDSS,
+ * Yanmar SMARTASSIST-Direct (diagnosis) vs SMARTASSIST-Remote (telematics), JCB ServiceMaster with the DLA interface,
+ * Volvo Penta VODIA, Volvo CE Contronic (operator display), CareTrack and ActiveCare Direct (volvoce.com),
+ * Jaltest OHW / AGV (jaltest.com). Komatsu: no product name confirmed (KOMTRAX is remote monitoring), so none given.
+ */
+export const DIAG_SOFTWARE: readonly { maker: string; software: string; use: string }[] = [
+  { maker: 'John Deere', software: 'Service ADVISOR', use: 'Maker diagnostics: every controller, fault history, live data, tests' },
+  { maker: 'New Holland / CASE / Case IH', software: 'CNH Electronic Service Tool (EST)', use: 'Maker diagnostics over the machine CAN network, with a protocol adapter' },
+  { maker: 'Caterpillar', software: 'Cat Electronic Technician (Cat ET)', use: 'Maker diagnostics for Cat engines and machines' },
+  { maker: 'Komatsu', software: 'Komatsu dealer service tools', use: 'Maker diagnostics (KOMTRAX is remote monitoring, not a diagnostic tool)' },
+  { maker: 'JCB', software: 'JCB ServiceMaster (with the JCB DLA interface)', use: 'Reads and changes data in the machine controllers' },
+  { maker: 'Volvo CE', software: 'Tech Tool; VCADS Pro on older models', use: 'Diagnostics, adjustments and supported software loading' },
+  { maker: 'Volvo CE', software: 'PROSIS', use: 'Service information and parts' },
+  { maker: 'Volvo CE', software: 'MATRIS', use: 'Machine operating history and use analysis' },
+  { maker: 'Volvo CE', software: 'Contronic', use: 'The on-board monitoring display and warnings' },
+  { maker: 'Volvo CE', software: 'CareTrack; ActiveCare Direct', use: 'Telematics; remote fault analysis and machine health service' },
+  { maker: 'Volvo Penta', software: 'VODIA', use: 'Volvo Penta engine diagnostics' },
+  { maker: 'Cummins', software: 'INSITE', use: 'Cummins electronic engines in any machine' },
+  { maker: 'Perkins', software: 'Perkins EST (Electronic Service Tool)', use: 'Engine codes and live data through the J1939 connector' },
+  { maker: 'Deutz', software: 'SerDia', use: 'Commissioning, diagnosis and maintenance of Deutz engines' },
+  { maker: 'Yanmar', software: 'SMARTASSIST-Direct', use: 'On-site diagnosis and engine software updates (SMARTASSIST-Remote is telematics)' },
+  { maker: 'Isuzu', software: 'Isuzu IDSS', use: 'Isuzu engine diagnostics, DPF regeneration, injector coding' },
+  { maker: 'FPT', software: 'FPT diagnostic tools', use: 'FPT engine diagnostics' },
+  { maker: 'Many construction and off-highway makes', software: 'Jaltest OHW', use: 'Multi-brand: coverage by make, model and year' },
+  { maker: 'Many agricultural makes', software: 'Jaltest AGV', use: 'Multi-brand agricultural: coverage by make, model and year' },
+  { maker: 'Many off-highway makes', software: 'TEXA Off-Highway (OHW)', use: 'Multi-brand: coverage by make, model and year' },
+];
+
+export const DIAG_SOFTWARE_NOTE = 'Software coverage, licensing, regional availability and the connection adapter must be confirmed for each machine.';
+
 /** What can be built without paid subscriptions, and what cannot (all 12 rows of the owner brief). */
 export const CAPABILITY: readonly { item: string; status: string }[] = [
   { item: 'Fault-code meaning (SPN/FMI, maker codes, MID/PID/SID)', status: 'In the Oracle now' },

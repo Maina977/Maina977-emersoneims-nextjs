@@ -15,7 +15,7 @@ import {
   MACHINE_KINDS, DIAG_TOOL_TYPES, CAPABILITY, type MachineRange,
   JD_KEY_SPNS, JD_DIVISIONS, JD_SCOPE_NOTE, VOLVO_OTHER_RANGES, VOLVO_COVERAGE_NOTE, VOLVO_COMMON_FAULTS,
   MORE_MAKE_ENGINE_MAKES, ENGINE_MAKE_COVERAGE, ENGINE_MAKES_ALSO_HELD, ORACLE_FEATURES, EIMS_ECM_SERVICES,
-  EIMS_ECM_SERVICE_MAKES, ECM_ARCH,
+  EIMS_ECM_SERVICE_MAKES, ECM_ARCH, DIAG_SOFTWARE, DIAG_SOFTWARE_NOTE,
 } from '@/lib/plant-oracle/machineFamilies';
 
 const th = 'border-b border-white/20 px-2 py-1 text-left font-semibold text-white';
@@ -276,6 +276,14 @@ export default function MachineFamilies() {
         <ul className="mt-1 grid list-disc gap-x-6 pl-5 text-sm text-gray-300 md:grid-cols-2">{MACHINE_KINDS.map((k) => <li key={k.kind}><strong className="text-white">{k.kind}:</strong> {k.special}</li>)}</ul>
         <h3 className="mt-5 font-semibold text-white">Diagnostic tools, by type</h3>
         <ul className="mt-1 list-disc pl-5 text-sm text-gray-300">{DIAG_TOOL_TYPES.map((t) => <li key={t.tool}><strong className="text-white">{t.tool}:</strong> {t.use}</li>)}</ul>
+        <h3 className="mt-5 font-semibold text-white">Diagnostic software, by maker</h3>
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full text-sm text-gray-300" data-diag-software>
+            <thead><tr><th className={th}>Maker</th><th className={th}>Software</th><th className={th}>What it does</th></tr></thead>
+            <tbody>{DIAG_SOFTWARE.map((d) => <tr key={d.software}><td className={td}>{d.maker}</td><td className={td}>{d.software}</td><td className={td}>{d.use}</td></tr>)}</tbody>
+          </table>
+          <p className="mt-1 text-xs text-gray-400">{DIAG_SOFTWARE_NOTE}</p>
+        </div>
         <h3 className="mt-5 font-semibold text-white">Heavy Plant Oracle: every feature and where it is</h3>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-sm text-gray-300" data-oracle-features>

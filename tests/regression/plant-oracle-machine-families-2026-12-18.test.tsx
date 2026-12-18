@@ -193,10 +193,18 @@ describe('section renders, decoder works, no outside names', () => {
     expect(out).toContain('PID 100: Engine oil pressure');
     expect(out).toContain('FMI 1: Data valid but below normal operational range');
   });
-  it('names no outside tool, company, website or source', () => {
+  it('diagnostic software table: the owner-approved names, corrected where the brief was wrong', () => {
+    const html = renderToStaticMarkup(<MachineFamilies />);
+    for (const n of ['Service ADVISOR', 'CNH Electronic Service Tool (EST)', 'Cat Electronic Technician (Cat ET)', 'JCB ServiceMaster', 'VCADS Pro', 'PROSIS', 'MATRIS', 'Contronic', 'VODIA', 'INSITE', 'Perkins EST', 'SerDia', 'SMARTASSIST-Direct', 'Isuzu IDSS', 'Jaltest OHW', 'Jaltest AGV', 'TEXA Off-Highway']) expect(html, n).toContain(n);
+    expect(html).toContain('SMARTASSIST-Remote is telematics');
+    expect(html).toContain('KOMTRAX is remote monitoring');
+  });
+  it('names no outside website, source or standards body', () => {
     const html = renderToStaticMarkup(<MachineFamilies />);
     const src = fs.readFileSync(path.join(process.cwd(), 'lib/plant-oracle/machineFamilies.ts'), 'utf8').replace(/^\s*(\*|\/\/|\/\*\*).*$/gm, '');
-    const banned = /Jaltest|TEXA|Service\s*ADVISOR|INSITE|CAT\s*ET\b|Electronic Technician|Tech\s*Tool|VCADS|PROSIS|MATRIS|VODIA|CareTrack|ActiveCare|ServiceMaster|SERDIA|SMARTASSIST|rehlko|deere\.com|volvoce|https?:\/\/|\bSAE\b|\bISO\b|AdBlue|\bDIN\b|\bACEA\b|\bAPI \(|\bAEM\b|Source:/i;
+    // Owner 2026-12-18 23:10 approved showing diagnostic software names (DIAG_SOFTWARE table); sources, websites and
+    // standards bodies stay out.
+    const banned = /rehlko|deere\.com|volvoce|doosanportablepower|cummins\.com|https?:\/\/|\bSAE\b|\bISO\b|AdBlue|\bDIN\b|\bACEA\b|\bAPI \(|\bAEM\b|Source:/i;
     expect(html).not.toMatch(banned);
     expect(src).not.toMatch(banned);
   });
