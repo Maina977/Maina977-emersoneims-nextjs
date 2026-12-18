@@ -30,7 +30,7 @@ beforeAll(async () => {
 describe('Plant Oracle routes through the middleware', () => {
   for (const [who, ua] of Object.entries(UAS)) {
     it(`serves the Oracle and its 3D drawings page to ${who}`, () => {
-      for (const p of ['/plant-equipment-oracle', '/plant-equipment-oracle/3d-drawings']) {
+      for (const p of ['/plant-equipment-oracle', '/plant-equipment-oracle/3d-drawings', '/plant-equipment-oracle/ecm-simulator']) {
         const r = call(p, ua);
         expect(r.status, `${who} ${p}`).toBe(200);
         expect(r.headers.get('x-middleware-next'), `${who} ${p}`).toBe('1');
