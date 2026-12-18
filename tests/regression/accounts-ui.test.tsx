@@ -271,7 +271,7 @@ describe('professional approval screens (each step by the right person, in their
     });
     await signIn('owner', 0);
     fireEvent.click(within(await rowOf('TEST rejected proposal')).getByRole('button', { name: 'Revisions' }));
-    await screen.findByText(/Rejected by TEST Approving Engineer \(EBK TEST-UI-77\), .*: TEST: cable sizing not shown/);
+    await screen.findByText(/Not approved by TEST Approving Engineer \(EBK TEST-UI-77\), \d{4}-\d{2}-\d{2}: TEST: cable sizing not shown/);
     // The approved project offers no review form at any moment (it waits for the status first).
     fireEvent.click(within(await rowOf('TEST approval proposal')).getByRole('button', { name: 'Revisions' }));
     expect(within(await rowOf('TEST approval proposal')).queryByRole('form', { name: 'Review decision' })).toBeNull();
