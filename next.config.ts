@@ -218,13 +218,19 @@ const nextConfig: NextConfig = {
     // Google Ads (developers.google.com/tag-platform/security/guides/csp). The
     // tag itself still loads only after cookie consent (GoogleTags.tsx).
     const GOOGLE_TAG_HOSTS = 'https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://*.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.co.ke';
+    // Google tag fix 2026-12-19: the r52 production check (R12PAGES, 19 pages) caught the tag sending to
+    // https://analytics.google.com/g/collect (bare host: *.analytics.google.com does not match it) and
+    // https://ad.doubleclick.net/ccm/s/collect, both refused by the connect list; r51's check at 01:52 had none.
+    // Google's CSP guide lists https://*.google.com and https://*.google.<TLD> under GA4 connect and
+    // https://ad.doubleclick.net under Google Ads connect. connect list only: script-src stays as it was.
+    const GOOGLE_CONNECT_EXTRA = 'https://*.google.com https://*.google.co.ke https://ad.doubleclick.net';
     const ContentSecurityPolicy = `
       default-src 'self';
       script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com ${GOOGLE_TAG_HOSTS} https://vercel.live https://*.vercel.app https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com;
       style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net;
       img-src 'self' blob: data: https: http:;
       font-src 'self' data: https://cdnjs.cloudflare.com;
-      connect-src 'self' https://www.google-analytics.com ${GOOGLE_TAG_HOSTS} https://vitals.vercel-insights.com https://*.vercel.app wss://*.vercel.app https://image.pollinations.ai https://tfhub.dev https://www.kaggle.com https://storage.googleapis.com https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems https://api.bigdatacloud.net https://api.open-meteo.com https://archive-api.open-meteo.com https://climate-api.open-meteo.com https://flood-api.open-meteo.com https://power.larc.nasa.gov https://rest.isric.org https://graphql.isric.org https://maps.isric.org https://modis.ornl.gov https://waterservices.usgs.gov https://data.waterpointdata.org https://api.mwater.co https://macrostrat.org https://gibs.earthdata.nasa.gov https://tile.openstreetmap.org https://tile.opentopomap.org https://global-surface-water.appspot.com https://ggis.un-igrac.org https://gws-access.jasmin.ac.uk https://api.daac.asf.alaska.edu https://mrdata.usgs.gov https://map.bgs.ac.uk https://ogc.bgs.ac.uk https://gemstat.bafg.de https://egms.land.copernicus.eu https://onegeology-geonetwork.brgm.fr https://www.dws.gov.za;
+      connect-src 'self' https://www.google-analytics.com ${GOOGLE_TAG_HOSTS} ${GOOGLE_CONNECT_EXTRA} https://vitals.vercel-insights.com https://*.vercel.app wss://*.vercel.app https://image.pollinations.ai https://tfhub.dev https://www.kaggle.com https://storage.googleapis.com https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee https://overpass.kumi.systems https://api.bigdatacloud.net https://api.open-meteo.com https://archive-api.open-meteo.com https://climate-api.open-meteo.com https://flood-api.open-meteo.com https://power.larc.nasa.gov https://rest.isric.org https://graphql.isric.org https://maps.isric.org https://modis.ornl.gov https://waterservices.usgs.gov https://data.waterpointdata.org https://api.mwater.co https://macrostrat.org https://gibs.earthdata.nasa.gov https://tile.openstreetmap.org https://tile.opentopomap.org https://global-surface-water.appspot.com https://ggis.un-igrac.org https://gws-access.jasmin.ac.uk https://api.daac.asf.alaska.edu https://mrdata.usgs.gov https://map.bgs.ac.uk https://ogc.bgs.ac.uk https://gemstat.bafg.de https://egms.land.copernicus.eu https://onegeology-geonetwork.brgm.fr https://www.dws.gov.za;
       media-src 'self' blob: https:;
       object-src 'none';
       base-uri 'self';

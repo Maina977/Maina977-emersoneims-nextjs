@@ -12,6 +12,11 @@ describe('CSP allows the Google tag (GA4 + Google Ads conversion)', () => {
       expect(dir('script-src')).toContain(host);
       expect(dir('connect-src')).toContain(host);
     }
+    // 2026-12-19: GA4 collect on the bare analytics.google.com and Google Ads /ccm/ on ad.doubleclick.net
+    for (const host of ['https://*.google.com', 'https://*.google.co.ke', 'https://ad.doubleclick.net']) {
+      expect(dir('connect-src')).toContain(host);
+      expect(dir('script-src')).not.toContain(host);
+    }
     expect(dir('frame-src')).toContain('https://td.doubleclick.net');
     expect(dir('frame-src')).toContain('https://www.googletagmanager.com');
     // the rest of the policy is unchanged
