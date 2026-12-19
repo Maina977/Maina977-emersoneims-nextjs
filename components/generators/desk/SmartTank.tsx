@@ -60,12 +60,13 @@ export default function SmartTank() {
             className={`rounded-lg border px-3 py-2 text-sm font-semibold ${k === c ? 'border-amber-400 bg-amber-500 text-black' : 'border-white/20 text-white hover:border-amber-400'}`}>{TANK_CASES[c].name}</button>
         ))}
       </div>
+      <p className="mb-2 text-xs text-white/60 sm:hidden">Swipe the drawing sideways to see all of it.</p>
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Smart tank drawing">
         <svg viewBox="0 0 900 440" className="h-auto w-full min-w-[640px]" role="img" aria-labelledby="smart-tank-t">
           <title id="smart-tank-t">{`Smart reserve tank: ${s.name}. ${s.does.join(' ')}`}</title>
           {/* sensing wires to PLC */}
           <g fill="none" stroke="#22d3ee" strokeWidth="2" strokeDasharray="4 5">
-            <path d="M198 152 V52 H360" /><path d="M396 226 V110" /><path d="M600 226 V130 H520 V110" /><path d="M834 176 V52 H540" /><path d="M500 226 V110" />
+            <path d="M198 152 V52 H360" /><path d="M396 226 V110" /><path d="M600 226 V136 H515 V110" /><path d="M834 176 V120 H530 V110" /><path d="M500 226 V110" />
           </g>
           {tank(22, 176, 210, 190, s.reserveLevel, 'Reserve tank')}
           {pump(206, s.pump1, 1)}
@@ -76,9 +77,9 @@ export default function SmartTank() {
           {/* valve */}
           <path d="M484 236 L516 264 V236 L484 264 Z" fill={s.valveOpen ? '#22c55e' : '#ef4444'} stroke="#e2e8f0" />
           <rect x="490" y="214" width="20" height="14" fill="#94a3b8" />
-          {txt(500, 296, s.valveOpen ? 'Valve open' : 'Valve shut', s.valveOpen ? '#86efac' : '#fca5a5', 13)}
+          {txt(492, 296, s.valveOpen ? 'Valve open' : 'Valve shut', s.valveOpen ? '#86efac' : '#fca5a5', 13)}
           {meter(600, s.flowIn, 2)}
-          {k === 'leak' && <g><path d="M550 256 q-9 16 0 24 q9 -8 0 -24 M540 284 q-7 13 0 19 q7 -6 0 -19 M560 288 q-7 13 0 19 q7 -6 0 -19" fill="#fbbf24" /><rect x="520" y="318" width="62" height="14" rx="3" fill="#f59e0b" opacity="0.85" />{txt(551, 352, 'Leak', '#fca5a5', 14, 'middle', true)}</g>}
+          {k === 'leak' && <g><path d="M550 258 q-9 16 0 24 q9 -8 0 -24 M550 286 q-7 13 0 19 q7 -6 0 -19" fill="#fbbf24" /><rect x="520" y="318" width="62" height="14" rx="3" fill="#f59e0b" opacity="0.85" />{txt(551, 352, 'Leak', '#fca5a5', 14, 'middle', true)}</g>}
           {/* base tank and generator */}
           {tank(690, 200, 178, 110, s.baseLevel, 'Base tank')}
           <rect x="702" y="318" width="154" height="74" rx="6" fill="#b45309" stroke="#fbbf24" strokeWidth="2" />

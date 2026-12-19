@@ -224,7 +224,7 @@ export const GeneratorLeasingSection = () => {
         </div>
 
         <div className="text-center mt-8">
-          <a href="/contact?subject=leasing" className="cta-button-primary">
+          <a href="/contact?subject=leasing" className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-amber-500 px-7 py-3 text-base font-bold text-black hover:bg-amber-400">
             Get Leasing Quote →
           </a>
         </div>

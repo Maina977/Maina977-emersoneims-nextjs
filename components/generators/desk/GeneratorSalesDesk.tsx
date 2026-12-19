@@ -206,7 +206,7 @@ function SetSide({ x, y, w, h }: { x: number; y: number; w: number; h: number })
 
 function PlinthDrawing() {
   return (
-    <svg viewBox="0 0 860 430" className="h-auto w-full" role="img" aria-labelledby="plinth-draw-t">
+    <svg viewBox="0 0 860 430" className="h-auto w-full min-w-[600px] sm:min-w-0" role="img" aria-labelledby="plinth-draw-t">
       <title id="plinth-draw-t">Section through a generator plinth: reinforced concrete raised above the ground on compacted hardcore, with rubber mounts, a cable duct and drainage</title>
       <rect width="860" height="430" fill="#fff" />
       <rect y="262" width="860" height="168" fill="#e7d8bd" />
@@ -220,28 +220,28 @@ function PlinthDrawing() {
       <path d="M560 226 V350 H856" fill="none" stroke="#64748b" strokeWidth="22" strokeLinejoin="round" />
       <path d="M560 214 V350 H856" fill="none" stroke="#f97316" strokeWidth="8" strokeLinejoin="round" />
       <path d="M664 268 l64 10" stroke="#0284c7" strokeWidth="5" /><path d="M728 278 l-14 -8 m14 8 l-15 4" stroke="#0284c7" strokeWidth="4" />
-      <Lead x={430} y={130} tx={430} ty={54} t="Generator, bolted down" a="middle" />
+      <Lead x={430} y={96} tx={452} ty={44} t="Generator, bolted down" a="start" />
       <Lead x={287} y={227} tx={170} ty={196} t="Rubber mounts" a="end" />
       <Lead x={208} y={252} tx={170} ty={236} t="Steel mesh, two layers" a="end" />
       <Lead x={204} y={314} tx={160} ty={312} t="Concrete" a="end" />
       <Lead x={192} y={346} tx={160} ty={360} t="Compacted hardcore" a="end" />
-      <Lead x={628} y={234} tx={690} ty={206} t="Raised above flood water" a="start" />
+      <Lead x={648} y={234} tx={690} ty={196} t="Raised above" a="start" /><T x={694} y={216} t="flood water" a="start" />
       <T x={742} y={302} t="Rain drains away" c="#0369a1" b />
-      <T x={716} y={392} t="Cable duct cast in" c="#c2410c" b />
+      <T x={762} y={384} t="Cable duct cast in" c="#c2410c" b />
       <g stroke="#475569" strokeWidth="1.5"><line x1="246" y1="72" x2="246" y2="84" /><line x1="196" y1="72" x2="196" y2="232" strokeDasharray="4 4" /><line x1="196" y1="78" x2="246" y2="78" /></g>
       <T x={190} y={84} t="300 mm all round" c="#475569" s={14} a="end" b />
-      <T x={430} y={412} t="The concrete weighs at least as much as the generator with a full tank." s={16} b />
+      <T x={430} y={418} t="The concrete weighs at least as much as the generator with a full tank." s={16} b />
     </svg>
   );
 }
 
 function ShadeDrawing() {
   return (
-    <svg viewBox="0 0 860 430" className="h-auto w-full" role="img" aria-labelledby="shade-draw-t">
+    <svg viewBox="0 0 860 430" className="h-auto w-full min-w-[600px] sm:min-w-0" role="img" aria-labelledby="shade-draw-t">
       <title id="shade-draw-t">Generator under an open-sided shade: sloping roof, cool air in at one end, hot air and exhaust out at the other, walking space and a lockable gate</title>
       <rect width="860" height="430" fill="#f0f9ff" />
       <rect y="352" width="860" height="78" fill="#e7d8bd" /><line x1="0" y1="352" x2="860" y2="352" stroke="#8a6d3b" strokeWidth="3" />
-      <circle cx="90" cy="66" r="28" fill="#facc15" />
+      <circle cx="52" cy="120" r="28" fill="#facc15" />
       <path d="M150 128 L724 80 L724 94 L150 142 Z" fill="#475569" stroke="#1e293b" strokeWidth="2" />
       {[176, 694].map((x) => <rect key={x} x={x} y={x < 400 ? 138 : 96} width="12" height={x < 400 ? 214 : 256} fill="#64748b" />)}
       <g stroke="#94a3b8" strokeWidth="1.5">{Array.from({ length: 8 }, (_, k) => <line key={k} x1={196 + k * 9} y1="236" x2={196 + k * 9} y2="352" />)}<line x1="188" y1="240" x2="266" y2="240" /><line x1="188" y1="344" x2="266" y2="344" /></g>
@@ -273,7 +273,8 @@ function PlinthAndShade() {
       <div className="mt-8 grid gap-10 lg:grid-cols-2">
         <div>
           <h3 className="mb-3 text-2xl font-bold text-white">The plinth</h3>
-          <div className="overflow-hidden rounded-xl"><PlinthDrawing /></div>
+          <p className="mb-2 text-xs text-white/60 sm:hidden">Swipe the drawing sideways to see all of it.</p>
+          <div className="overflow-x-auto rounded-xl" tabIndex={0} role="region" aria-label="Plinth drawing"><PlinthDrawing /></div>
           {list([
             ['It stays level', 'A set that sinks on one corner strains the engine mounts, the coupling and the fuel pipes.'],
             ['It stops the shaking', 'Heavy concrete soaks up vibration, so cables, pipes and nearby walls do not shake loose or crack.'],
@@ -284,7 +285,8 @@ function PlinthAndShade() {
         </div>
         <div>
           <h3 className="mb-3 text-2xl font-bold text-white">The shade</h3>
-          <div className="overflow-hidden rounded-xl"><ShadeDrawing /></div>
+          <p className="mb-2 text-xs text-white/60 sm:hidden">Swipe the drawing sideways to see all of it.</p>
+          <div className="overflow-x-auto rounded-xl" tabIndex={0} role="region" aria-label="Shade drawing"><ShadeDrawing /></div>
           {list([
             ['A cooler engine', 'Out of direct sun, the set pulls in cooler air and has more in hand on a hot afternoon.'],
             ['Longer life outside', 'Paint, rubber seals, door locks, wiring and the control screen last longer out of sun and rain.'],

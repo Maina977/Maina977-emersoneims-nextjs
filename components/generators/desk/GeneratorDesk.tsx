@@ -132,7 +132,8 @@ function InstallStep({ kva, setKva, alone = false }: { kva: number; setKva: (v: 
         {!i && <p role="alert" className="mt-5 rounded-lg border border-red-400/40 bg-red-500/10 p-4 text-red-200">Enter a distance between 1 and {MAX_DISTANCE_M.toLocaleString('en-GB')} metres.</p>}
         {i && (
           <>
-            <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Installation drawing"><InstallationPicture i={i} /></div>
+            <p className="mt-6 text-xs text-white/60 sm:hidden">Swipe the drawing sideways to see all of it.</p>
+            <div className="mt-2 overflow-x-auto sm:mt-6" tabIndex={0} role="region" aria-label="Installation drawing"><InstallationPicture i={i} /></div>
             <dl className="mt-6 grid gap-x-8 md:grid-cols-2">
               {rows.map(([k, v, h]) => (
                 <div key={k} className="border-t border-white/10 py-3">

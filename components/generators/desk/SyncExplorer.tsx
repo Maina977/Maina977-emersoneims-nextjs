@@ -61,6 +61,7 @@ export function SyncAnimation() {
   );
   return (
     <div ref={box} className="rounded-2xl border border-white/10 bg-[#0b1220] p-3 md:p-5">
+      <p className="mb-2 text-xs text-white/60 sm:hidden">Swipe the drawing sideways to see all of it.</p>
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Synchronising animation">
         <svg viewBox="0 0 900 400" className="h-auto w-full min-w-[620px]" role="img" aria-labelledby="sync-anim-t">
           <title id="sync-anim-t">{`Two generators being synchronised. ${SYNC_STAGES[s.stage][0]}: ${SYNC_STAGES[s.stage][1]}`}</title>
@@ -71,7 +72,7 @@ export function SyncAnimation() {
           <text x="230" y="214" fill="#f0abfc" fontSize="13" textAnchor="middle">Common busbar, 415 V</text>
           <line x1="230" y1="232" x2="230" y2="266" stroke="#e879f9" strokeWidth="5" />
           <rect x="150" y="266" width="160" height="110" fill="#1e293b" stroke="#64748b" strokeWidth="2" />
-          <path d="M140 266 L230 240 L320 266 Z" fill="#334155" opacity="0.55" />
+          <path d="M140 270 H320 V262 H140 Z" fill="#334155" />
           {[0, 1, 2, 3, 4, 5].map((k) => <rect key={k} x={168 + (k % 3) * 46} y={280 + Math.floor(k / 3) * 34} width="30" height="22" fill="#fde047" />)}
           <text x="230" y="366" fill="#e2e8f0" fontSize="13" textAnchor="middle">Your building stays on</text>
           {/* synchroscope */}
@@ -91,11 +92,11 @@ export function SyncAnimation() {
             <g key={k}><circle cx="698" cy={84 + n * 26} r="8" fill={ok ? '#22c55e' : '#3f1d1d'} stroke={ok ? '#86efac' : '#7f1d1d'} strokeWidth="2" /><text x="716" y={89 + n * 26} fill={ok ? '#bbf7d0' : '#94a3b8'} fontSize="14">{k}</text></g>
           ))}
           {/* waves */}
-          <rect x="462" y="250" width="410" height="126" rx="8" fill="#020617" stroke="#334155" />
-          <line x1="472" y1="313" x2="862" y2="313" stroke="#334155" />
-          <path d={wave(472, 390, 313, 46, 2.5, 0)} fill="none" stroke="#f59e0b" strokeWidth="4" />
-          <path d={wave(472, 390, 313, (46 * s.volts) / 415, 2.5 * (s.closed || s.hz > 49.9 ? 1 : Math.max(0.2, s.hz / 50)), s.phaseDeg)} fill="none" stroke="#38bdf8" strokeWidth="3" strokeDasharray={s.closed ? '10 8' : undefined} />
-          <text x="476" y="268" fill="#fbbf24" fontSize="13">Busbar</text><text x="530" y="268" fill="#7dd3fc" fontSize="13">Generator 2</text>
+          <rect x="462" y="242" width="410" height="140" rx="8" fill="#020617" stroke="#334155" />
+          <line x1="472" y1="322" x2="862" y2="322" stroke="#334155" />
+          <path d={wave(472, 390, 322, 46, 2.5, 0)} fill="none" stroke="#f59e0b" strokeWidth="4" />
+          <path d={wave(472, 390, 322, (46 * s.volts) / 415, 2.5 * (s.closed || s.hz > 49.9 ? 1 : Math.max(0.2, s.hz / 50)), s.phaseDeg)} fill="none" stroke="#38bdf8" strokeWidth="3" strokeDasharray={s.closed ? '10 8' : undefined} />
+          <text x="476" y="259" fill="#fbbf24" fontSize="13">Busbar</text><text x="530" y="259" fill="#7dd3fc" fontSize="13">Generator 2</text>
         </svg>
       </div>
       <p className="mt-3 min-h-[4.5rem] text-white/85 sm:min-h-[3rem]"><strong className="text-sky-300">{s.stage + 1}. {SYNC_STAGES[s.stage][0]}.</strong> {SYNC_STAGES[s.stage][1]}</p>

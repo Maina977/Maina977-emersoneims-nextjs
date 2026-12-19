@@ -273,3 +273,10 @@ describe('audit of the page: wrong figures and contradictions stay out', () => {
     expect(top + guide).not.toMatch(/authori[sz]ed dealer|same[- ]day|guaranteed|within \d+ (hours|minutes)|lifetime|cheapest|best price/i);
   });
 });
+
+describe('audit: the call-to-action buttons look like buttons', () => {
+  it('uses real styles, not class names with no CSS behind them', () => {
+    for (const f of ['app/generators/GeneratorsPageClient.tsx', 'app/generators/GeneratorsStaticSections.tsx'])
+      expect(readFileSync(join(process.cwd(), f), 'utf8')).not.toMatch(/cta-button-(primary|secondary)/);
+  });
+});

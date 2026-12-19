@@ -1579,9 +1579,9 @@ export default function GeneratorPage({ staticSections, deskTop, deskGuide }: { 
           <div
             className="mt-10 flex flex-col sm:flex-row gap-4 sm:gap-6"
           >
-            <a href="#find-my-size" className="cta-button-primary">Find my size {'\u2192'}</a>
-            <a href="#quote" className="cta-button-secondary">Get a Quote {'\u2192'}</a>
-            <a href="#prices" className="cta-button-secondary">See Prices {'\u2192'}</a>
+            <a href="#find-my-size" className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-amber-500 px-7 py-3 text-base font-bold text-black hover:bg-amber-400">Find my size {'\u2192'}</a>
+            <a href="#quote" className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/60 bg-black/50 px-7 py-3 text-base font-bold text-white hover:border-amber-400 hover:text-amber-300">Get a Quote {'\u2192'}</a>
+            <a href="#prices" className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/60 bg-black/50 px-7 py-3 text-base font-bold text-white hover:border-amber-400 hover:text-amber-300">See Prices {'\u2192'}</a>
           </div>
         </div>
 
@@ -2153,8 +2153,8 @@ export default function GeneratorPage({ staticSections, deskTop, deskGuide }: { 
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-              <a href="#quote" className="cta-button-primary whitespace-nowrap">Get a Quote {'→'}</a>
-              <a href="tel:+254768860665" className="cta-button-secondary whitespace-nowrap">Call an Engineer</a>
+              <a href="#quote" className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-amber-500 px-7 py-3 text-base font-bold text-black hover:bg-amber-400 whitespace-nowrap">Get a Quote {'→'}</a>
+              <a href="tel:+254768860665" className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/60 bg-black/50 px-7 py-3 text-base font-bold text-white hover:border-amber-400 hover:text-amber-300 whitespace-nowrap">Call an Engineer</a>
             </div>
           </div>
         </div>
@@ -2234,7 +2234,7 @@ export default function GeneratorPage({ staticSections, deskTop, deskGuide }: { 
           </div>
           
           <div className="text-center mt-12">
-            <a href="/services" className="cta-button-primary" aria-label="View all generator services">
+            <a href="/services" className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-amber-500 px-7 py-3 text-base font-bold text-black hover:bg-amber-400" aria-label="View all generator services">
               <span>View All Services {'\u2192'}</span>
             </a>
           </div>
