@@ -14,9 +14,13 @@ import {
   GuaranteeSection,
 } from './GeneratorsStaticSections';
 
+import { DeskGuide, DeskTop } from '@/components/generators/desk/GeneratorSalesDesk';
+
 export default function GeneratorsRoute() {
   return (
     <GeneratorPage
+      deskTop={<DeskTop />}
+      deskGuide={<DeskGuide />}
       staticSections={{
         GeneratorBibleHub: <GeneratorBibleHub />,
         UrgencySection: <UrgencySection />,

@@ -27,7 +27,7 @@ const GENERATOR_HUB_SECTIONS = [
     icon: '⚡',
     href: '#new-generators',
     color: 'amber',
-    description: 'Cummins & Voltka - 10kVA to 3000kVA',
+    description: 'VOLTKA on Cummins engines, 10 to 3,000 kVA',
     badge: 'HOT'
   },
   {
@@ -52,7 +52,7 @@ const GENERATOR_HUB_SECTIONS = [
     icon: '🔧',
     href: '/generators/spare-parts',
     color: 'orange',
-    description: '2000+ OEM & aftermarket parts'
+    description: 'OEM and aftermarket parts'
   },
   {
     id: 'maintenance',

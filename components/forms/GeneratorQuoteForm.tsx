@@ -14,7 +14,7 @@
  * (service, source, page path only) when /api/contact accepts the POST.
  */
 
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { referenceFromResponse } from '@/lib/leads/reference';
 import { CALLBACK_PROMISE } from '@/lib/business/responseTime';
 
@@ -68,6 +68,18 @@ export default function GeneratorQuoteForm({ defaultKva, source }: GeneratorQuot
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [ref, setRef] = useState<string | null>(null);
   const [problem, setProblem] = useState('');
+
+  // The sales desk on /generators fills in the size and the installation list (components/generators/desk/GeneratorDesk).
+  useEffect(() => {
+    const onChoice = (e: Event) => {
+      const d = (e as CustomEvent<{ kva?: number; notes?: string }>).detail;
+      if (!d || typeof d.kva !== 'number') return;
+      setF((p) => ({ ...p, kva: String(d.kva), notes: (d.notes ?? p.notes).slice(0, 1500) }));
+      setState((s) => (s === 'sent' ? 'idle' : s));
+    };
+    window.addEventListener('eims:generator-choice', onChoice);
+    return () => window.removeEventListener('eims:generator-choice', onChoice);
+  }, []);
 
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
 

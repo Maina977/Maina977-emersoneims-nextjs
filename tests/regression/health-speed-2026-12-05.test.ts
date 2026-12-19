@@ -184,16 +184,14 @@ describe('/generators', () => {
     for (const [name, path] of [
       ['MTBFChart', '@/components/generators/MTBFChart'],
       ['ErrorFrequencyChart', '@/components/generators/ErrorFrequencyChart'],
-      ['GeneratorSizingCalculator', '@/components/calculators/GeneratorSizingCalculator'],
       // GeneratorSalesBooster is no longer mounted (site truth audit 2026-12-06, batch 11: invented deals).
-      ['SizingCalculatorNew', '@/components/generators/GeneratorSizingCalculator'],
+      // The two older sizing widgets were replaced by the size finder in components/generators/desk (2026-12-19).
       ['GeneratorEducationPanel', '@/components/generators/GeneratorEducationPanel'],
     ]) {
       expect(g, name).toContain(`const ${name} = dynamic(() => import('${path}')`);
     }
     expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<div className="space-y-8">\s*<MTBFChart \/>\s*<ErrorFrequencyChart \/>/);
-    expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<GeneratorSizingCalculator \/>/);
-    expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<div className="max-w-3xl mx-auto">\s*<SizingCalculatorNew \/>/);
+    expect(g).not.toMatch(/GeneratorSizingCalculator'\)|<SizingCalculatorNew/);
     expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<GeneratorEducationPanel \/>/);
     expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<Suspense fallback=\{null\}>\s*<ErrorBoundary fallback=\{null\}>\s*<InteractiveBlobs/);
     expect(g).toMatch(/<LazyOnVisible[^>]*>\s*<Suspense fallback=\{null\}>\s*<ErrorBoundary fallback=\{null\}>\s*<AbstractFloatingShapes/);

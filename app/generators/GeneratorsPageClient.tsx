@@ -1,6 +1,8 @@
 'use client'
 
-import { useState, useRef, useEffect, Suspense, lazy } from 'react';
+import { useState, useRef, useEffect, Suspense, lazy, type ReactNode } from 'react';
+import { priceLine } from '@/lib/generators/desk/choices';
+import { fuelTable } from '@/lib/generators/desk/setData';
 import RepairCentreCallout from '@/components/repair-centre/RepairCentreCallout';
 import { GENERATOR_SIZES } from '@/lib/products/generatorSizes';
 import { generatorsJsonLd } from './generatorsJsonLd';
@@ -80,7 +82,6 @@ const HolographicLaser = dynamic(() => import('@/components/effects/HolographicL
 const OptimizedVideo = dynamic(() => import('@/components/media/OptimizedVideo'), { ssr: false });
 const CinematicVideo = dynamic(() => import('@/components/media/CinematicVideo'), { ssr: false });
 const OptimizedImage = dynamic(() => import('@/components/media/OptimizedImage'), { ssr: false });
-const GeneratorSizingCalculator = dynamic(() => import('@/components/calculators/GeneratorSizingCalculator'), { ssr: false });
 
 // SALES BOOSTING COMPONENTS - MAXIMIZE CONVERSIONS
 // GeneratorSalesBooster is no longer mounted (site truth audit 2026-12-06, batch 11; see the sizing section).
@@ -103,7 +104,6 @@ const GeneratorSizingCalculator = dynamic(() => import('@/components/calculators
  * changes only whether the markup is in the HTML.
  */
 const GeneratorPriceList = dynamic(() => import('@/components/generators/GeneratorPriceList'));
-const SizingCalculatorNew = dynamic(() => import('@/components/generators/GeneratorSizingCalculator'), { ssr: false });
 
 // EDUCATIONAL CONTENT - KNOWLEDGE CENTER
 const GeneratorEducationPanel = dynamic(() => import('@/components/generators/GeneratorEducationPanel'), { ssr: false });
@@ -950,7 +950,7 @@ const FAQSection = () => {
     },
     {
       question: 'What brands do you carry?',
-      answer: 'We specialise in Cummins and VOLTKA generators, with servicing and genuine parts for Perkins, Caterpillar, FG Wilson, SDMO and 20+ other brands. Being independent, we are free to recommend the set that fits your load rather than the one we are obliged to sell.'
+      answer: 'We sell new VOLTKA generators on Cummins engines and used sets of other makes, with servicing and genuine parts for Perkins, Caterpillar, FG Wilson, SDMO and 20+ other brands. Being independent, we are free to recommend the set that fits your load rather than the one we are obliged to sell.'
     },
     {
       question: 'How quickly can you deliver and install?',
@@ -1280,7 +1280,7 @@ const GeneratorSpecCard = ({ generator }: { generator: typeof cumminsGenerators[
       <div className="relative h-64 overflow-hidden rounded-xl border border-gray-800 bg-black/40">
         <Image
           src={photo}
-          alt={`${generator.model} - ${generator.kva} kVA diesel generator`}
+          alt={`Diesel generator, shown for the ${generator.kva} kVA size`}
           fill
           sizes="(max-width: 768px) 100vw, 33vw"
           className="object-cover"
@@ -1334,8 +1334,8 @@ const GeneratorComparison = () => {
                     : 'border-gray-700 hover:border-gray-600'
                 }`}
               >
-                <div className="text-white font-semibold">{gen.model}</div>
-                <div className="text-gray-400 text-sm">{gen.kva} kVA</div>
+                <div className="text-white font-semibold">{gen.kva} kVA</div>
+                <div className="text-gray-400 text-sm">VOLTKA, new</div>
               </button>
             ))}
           </div>
@@ -1348,7 +1348,7 @@ const GeneratorComparison = () => {
                     <th className="text-left p-3">Specification</th>
                     {selectedGenerators.map((model) => {
                       const gen = cumminsGenerators.find(g => g.model === model);
-                      return <th key={model} className="text-left p-3">{gen?.model}</th>;
+                      return <th key={model} className="text-left p-3">VOLTKA {gen?.kva} kVA</th>;
                     })}
                   </tr>
                 </thead>
@@ -1368,10 +1368,17 @@ const GeneratorComparison = () => {
                     })}
                   </tr>
                   <tr className="border-b border-gray-800">
-                    <td className="p-3 text-gray-400">Engine</td>
+                    <td className="p-3 text-gray-400">Fuel at 75% load</td>
                     {selectedGenerators.map((model) => {
                       const gen = cumminsGenerators.find(g => g.model === model);
-                      return <td key={model} className="p-3">{gen?.engine}</td>;
+                      return <td key={model} className="p-3">{gen ? `${fuelTable(gen.kva)[1].toFixed(1)} litres an hour` : ''}</td>;
+                    })}
+                  </tr>
+                  <tr className="border-b border-gray-800">
+                    <td className="p-3 text-gray-400">Price, ex-warehouse, excl. VAT</td>
+                    {selectedGenerators.map((model) => {
+                      const gen = cumminsGenerators.find(g => g.model === model);
+                      return <td key={model} className="p-3">{gen ? priceLine(gen.kva) : ''}</td>;
                     })}
                   </tr>
                 </tbody>
@@ -1429,7 +1436,7 @@ const GeneratorHeroSlides = () => {
   );
 };
 
-export default function GeneratorPage({ staticSections }: { staticSections: GeneratorStaticSections }) {
+export default function GeneratorPage({ staticSections, deskTop, deskGuide }: { staticSections: GeneratorStaticSections; deskTop: ReactNode; deskGuide: ReactNode }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { isLite } = usePerformanceTier();
 
@@ -1453,6 +1460,8 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
       if (!sections) return;
 
       sections.forEach((section) => {
+        // The sales desk is never faded: calculators must be readable the moment a link jumps to them.
+        if (section.closest('[data-sales-desk]')) return;
         gsap.fromTo(
           section,
           { opacity: 0, y: 50 },
@@ -1570,9 +1579,9 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
           <div
             className="mt-10 flex flex-col sm:flex-row gap-4 sm:gap-6"
           >
-            <a href="#quote" className="cta-button-primary">Get a Quote {'\u2192'}</a>
-            <a href="#new-generators" className="cta-button-secondary">See the Range {'\u2192'}</a>
-            <a href="#comparison" className="cta-button-secondary">Compare Sets {'\u2192'}</a>
+            <a href="#find-my-size" className="cta-button-primary">Find my size {'\u2192'}</a>
+            <a href="#quote" className="cta-button-secondary">Get a Quote {'\u2192'}</a>
+            <a href="#prices" className="cta-button-secondary">See Prices {'\u2192'}</a>
           </div>
         </div>
 
@@ -1584,6 +1593,9 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
           </div>
         </div>
       </section>
+
+      {/* Sales desk, part 1 (owner brief 2026-12-19): size finder and installation calculator. */}
+      {deskTop}
 
       {/* ═══════════════════════════════════════════════════════════════════
           QUOTE CAPTURE — the page's only form.
@@ -1655,6 +1667,9 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
           </div>
         </div>
       </section>
+
+      {/* Sales desk, part 2: outputs and fuel, synchronising, solar, plinth and shade, smart tank, customer care. */}
+      {deskGuide}
 
       {/* ═══════════════════════════════════════════════════════════════════
           CUMMINS SALES & SERVICE - MAIN BRAND SHOWCASE
@@ -1740,7 +1755,7 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
               Warranties, In Writing
             </h2>
             <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-              Every Cummins generator backed by comprehensive coverage and lifetime support
+              2 years on every generator we sell, new or used. 6 months on repairs and services.
             </p>
           </div>
 
@@ -1821,10 +1836,10 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
               </div>
               <ul className="space-y-3">
                 {[
-                  'Free preventive maintenance visits',
-                  'Oil and filter changes included',
-                  'Performance optimization checks',
-                  'Load bank testing'
+                  'One free service on every new set',
+                  'Engine oil and filters changed',
+                  'Belts, coolant, battery and connections checked',
+                  'Further services are priced before any work starts'
                 ].map((item, i) => (
                   <li
                     key={i}
@@ -1942,8 +1957,8 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
       <section id="3d-viewer" className="py-20 bg-gradient-to-b from-black to-gray-900">
         <div className="eims-shell py-0">
           <SectionLead
-            title="Cummins generator specifications"
-            subtitle="Engine, alternator and rating for the sets we supply"
+            title="VOLTKA generators at a glance"
+            subtitle="Power, fuel and price for popular sizes"
             centered
           />
           <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -1955,29 +1970,16 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
                 
                 className="bg-gradient-to-br from-gray-900 to-black rounded-xl border border-gray-800 p-6"
               >
-                <h3 className="text-2xl font-bold text-[#fbbf24] mb-4 font-display">{gen.model}</h3>
+                <h3 className="text-2xl font-bold text-[#fbbf24] mb-4 font-display">VOLTKA {gen.kva} kVA</h3>
                 <GeneratorSpecCard generator={gen} />
-                {/*
-                  ENGINE IS RENDERED ONLY WHERE THE SPEC IS VERIFIED.
-                  See the provenance note in app/lib/data/cumminsgenerators.ts:
-                  from 300 kVA upward the engine column claims 36-56 kW per
-                  litre, roughly double what any diesel achieves, and one
-                  alternator frame is repeated from 100 kVA to 2000 kVA. Model,
-                  kVA and phase are fine and still shown.
-                */}
+                {/* New sets are VOLTKA (Cummins engines). The engine and alternator models in cumminsgenerators.ts are
+                    Cummins' own model line and are wrong from 300 kVA up, so they are not shown (2026-12-19). */}
                 <div className="mt-4 space-y-2">
                   <p className="text-white"><span className="text-gray-400">Power:</span> {gen.kva} kVA</p>
                   <p className="text-white"><span className="text-gray-400">Phase:</span> {gen.phase}</p>
-                  {gen.specsVerified ? (
-                    <>
-                      <p className="text-white"><span className="text-gray-400">Engine:</span> {gen.engine}</p>
-                      <p className="text-white"><span className="text-gray-400">Alternator:</span> {gen.alternator}</p>
-                    </>
-                  ) : (
-                    <p className="text-gray-400">
-                      <span className="text-gray-400">Engine &amp; alternator:</span> confirmed on quotation
-                    </p>
-                  )}
+                  <p className="text-white"><span className="text-gray-400">Engine:</span> Cummins, model confirmed on quotation</p>
+                  <p className="text-white"><span className="text-gray-400">Fuel at 75% load:</span> about {fuelTable(gen.kva)[1].toFixed(1)} litres an hour</p>
+                  <p className="text-white"><span className="text-gray-400">Price:</span> {priceLine(gen.kva)}</p>
                 </div>
               </div>
             ))}
@@ -2001,8 +2003,8 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
       <section className="py-16 bg-gradient-to-b from-black to-gray-900">
         <div className="eims-shell py-0">
           <SectionLead
-            title="Generator ROI Analysis"
-            subtitle="Calculate your costs and compare reliability metrics"
+            title="What will the fuel cost?"
+            subtitle="Litres and shillings for your load, and how servicing affects reliability"
             centered
           />
           
@@ -2035,8 +2037,8 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
       <section id="models" className="py-16 bg-black scroll-mt-28">
         <div className="eims-shell py-0">
           <SectionLead
-            title="New Generators — Cummins & VOLTKA"
-            subtitle="From compact 20kVA to industrial 3000kVA, supplied with a 2-year warranty on new sets"
+            title="New VOLTKA generators on Cummins engines"
+            subtitle="From 10 kVA to 3,000 kVA, open or silent, with a 2-year warranty and a free first service"
             centered
           />
           
@@ -2068,7 +2070,7 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
                             ? '/images/voltka/voltka-vks44-hero-profile.webp'
                             : '/images/voltka/cat-canopy-studio.webp'
                     }
-                    alt={`${gen.model} \u2014 ${gen.kva} kVA diesel generator`}
+                    alt={`Diesel generator, shown for the ${gen.kva} kVA size`}
                     fill
                     sizes="(max-width: 768px) 100vw, 25vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -2077,11 +2079,10 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
                     {gen.kva} kVA
                   </div>
                 </div>
-                <h3 className="text-xl font-bold text-brand-gold mb-2">{gen.model}</h3>
+                <h3 className="text-xl font-bold text-brand-gold mb-2">VOLTKA {gen.kva} kVA</h3>
                 <p className="text-white/80 text-sm mb-1">{gen.phase} Phase</p>
-                {/* Engine only where verified \u2014 see cumminsgenerators.ts provenance note. */}
                 <p className="text-white/60 text-xs mb-4">
-                  {gen.specsVerified ? gen.engine : 'Engine confirmed on quotation'}
+                  Cummins engine. {priceLine(gen.kva)}
                 </p>
                 {/*
                   VIEW DETAILS WAS A 404 ON EVERY CARD (fixed 2026-08-26).
@@ -2353,46 +2354,23 @@ export default function GeneratorPage({ staticSections }: { staticSections: Gene
         </div>
       </section>
 
-      {/* Generator Sizing Calculator - Scientific Tool */}
-      <section className="py-20 bg-gradient-to-br from-black via-orange-900/10 to-black">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-orange-400 via-red-400 to-orange-400 bg-clip-text text-transparent">
-              Generator Sizing Calculator
-            </h2>
-            <p className="text-xl text-white/70">
-              Calculate your perfect generator solution with our scientific calculator
-            </p>
-          </div>
-          <LazyOnVisible minHeight="min-h-[600px]" rootMargin="800px">
-            <GeneratorSizingCalculator />
-          </LazyOnVisible>
-        </div>
-      </section>
-
       {/* Site truth audit 2026-12-06 (batch 11): the "Hot Generator Deals" widget (GeneratorSalesBooster) is no
           longer mounted. Every element of it was invented: "sale" prices for new Cummins, Perkins and FG Wilson sets
           (we sell VOLTKA new), "only N units left" stock counts, a countdown that reset every 24 hours, pop-ups saying
           named hotels, a mall and a university had "just purchased" a generator, free delivery and installation, and
           "30% deposit, 12 months, 0% interest" financing. The component file is kept, unused. The sizing calculator
           that shared the section stays. */}
-      <section id="deals" className="py-20 bg-gradient-to-br from-black via-red-900/10 to-black">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-red-400 via-amber-400 to-red-400 bg-clip-text text-transparent">
-              Size Your Generator
-            </h2>
-            <p className="text-xl text-white/70">
-              Sized to your measured load, with a 2-year warranty on every set we sell, new or used
-            </p>
-          </div>
-          <LazyOnVisible minHeight="min-h-[600px]" rootMargin="800px">
-            <div className="max-w-3xl mx-auto">
-              <SizingCalculatorNew />
-            </div>
-          </LazyOnVisible>
+      {/* 2026-12-19: two older sizing widgets stood here. One (components/calculators/GeneratorSizingCalculator) priced
+          new Perkins, Cummins, FG Wilson, Aksa and Caterpillar sets as "In Stock" from a product file the owner never
+          confirmed, with diesel at KES 180; the other stopped at 500 kVA. Both are replaced by the size finder at the
+          top of the page. The files are kept; the #deals anchor still works. */}
+      <div id="deals" className="scroll-mt-28 bg-black py-14">
+        <div className="mx-auto max-w-5xl px-6 text-center">
+          <h2 className="text-3xl font-bold text-white md:text-4xl">Not sure which size to buy?</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-lg text-white/70">Tick what you run and the size finder does the arithmetic, with your altitude and motor starting included.</p>
+          <a href="#find-my-size" className="mt-6 inline-block rounded-xl bg-amber-500 px-8 py-4 font-bold text-black hover:bg-amber-400">Find my size</a>
         </div>
-      </section>
+      </div>
 
       {/*
         Generator price list.

@@ -52,12 +52,12 @@ describe('O5/O9 generator sizing (lib/calculators/generatorSizing.ts)', () => {
     expect(r.warnings.join(' ')).toMatch(/wet stacking/);
     expect(r.warnings.join(' ')).toMatch(/set by motor starting/); // a motor step exists (3,000 W)
     // Fuel at the ACTUAL load: 20 % is below the 25 % data-sheet point → 2.5 L/h / 4 kW = 0.625 L/kWh (flagged as low):
-    // 1.6 kW × 0.625 = 1.0 L/h; × 8 h = 8 L/day; × 30 = 240 L/month; × KES 227.76 = KES 54,662.40
+    // 1.6 kW × 0.625 = 1.0 L/h; × 8 h = 8 L/day; × 30 = 240 L/month; × KES 224.76 = KES 53,942.40
     expect(r.fuelLPerKWh).toBeCloseTo(0.625, 10);
     expect(r.fuelLPerHour).toBeCloseTo(1.0, 10);
     expect(r.fuelLPerDay).toBeCloseTo(8, 10);
     expect(r.fuelLPerMonth).toBeCloseTo(240, 10);
-    expect(r.costKesPerMonth).toBeCloseTo(54662.4, 6);
+    expect(r.costKesPerMonth).toBeCloseTo(53942.4, 6);
     expect(r.notes.join(' ')).toMatch(/Below 25% load/);
     allFinite(r);
   });
@@ -127,18 +127,18 @@ describe('O5/O9 generator sizing (lib/calculators/generatorSizing.ts)', () => {
     expect(own.notes.join(' ')).toMatch(/0\.27 L\/kWh from your figure/);
   });
 
-  it('the A19 diesel price shows its validity, and after 14 Dec 2026 is labelled the last published price', () => {
-    // valid to the end of 14 Dec 2026 in Nairobi (UTC+3) = 14 Dec 21:00 UTC
-    expect(dieselPriceExpired(new Date('2026-12-14T20:59:59Z'))).toBe(false);
-    expect(dieselPriceExpired(new Date('2026-12-14T21:00:00Z'))).toBe(true);
-    expect(dieselPriceBasis(new Date('2026-12-06T12:00:00Z'))).toMatch(/^Valid 15 Nov to 14 Dec 2026\./);
-    expect(dieselPriceBasis(new Date('2026-12-20T12:00:00Z'))).toMatch(/^Last published EPRA price we hold .*check the current EPRA price/);
+  it('the diesel price shows its validity, and after 14 Jan 2027 is labelled the last published price', () => {
+    // valid to the end of 14 Jan 2027 in Nairobi (UTC+3) = 14 Jan 21:00 UTC
+    expect(dieselPriceExpired(new Date('2027-01-14T20:59:59Z'))).toBe(false);
+    expect(dieselPriceExpired(new Date('2027-01-14T21:00:00Z'))).toBe(true);
+    expect(dieselPriceBasis(new Date('2026-12-20T12:00:00Z'))).toMatch(/^Valid 15 Dec 2026 to 14 Jan 2027\./);
+    expect(dieselPriceBasis(new Date('2027-01-20T12:00:00Z'))).toMatch(/^Last published EPRA price we hold .*check the current EPRA price/);
     const load = [{ watts: 1500, quantity: 10, startingMultiplier: 1 }];
-    const later = sizeGenerator(load, { ...SET, now: new Date('2026-12-20T12:00:00Z') }) as SizingResult;
+    const later = sizeGenerator(load, { ...SET, now: new Date('2027-01-20T12:00:00Z') }) as SizingResult;
     expect(later.notes.join(' ')).toMatch(/last published EPRA price we hold/);
-    const now = sizeGenerator(load, { ...SET, now: new Date('2026-12-06T12:00:00Z') }) as SizingResult;
+    const now = sizeGenerator(load, { ...SET, now: new Date('2026-12-20T12:00:00Z') }) as SizingResult;
     expect(now.notes.join(' ')).not.toMatch(/last published/);
-    const own = sizeGenerator(load, { ...SET, dieselPriceKesPerL: 240, now: new Date('2026-12-20T12:00:00Z') }) as SizingResult;
+    const own = sizeGenerator(load, { ...SET, dieselPriceKesPerL: 240, now: new Date('2027-01-20T12:00:00Z') }) as SizingResult;
     expect(own.notes.join(' ')).not.toMatch(/last published/); // the user's own price is not flagged
   });
 
@@ -178,10 +178,10 @@ describe('O5/O9 generator sizing (lib/calculators/generatorSizing.ts)', () => {
     expect(free.costKesPerMonth).toBeNull();
   });
 
-  it('the diesel price is the market-reference row A19, verbatim', () => {
-    const row = marketRow('A19');
-    expect(DIESEL_PRICE_SOURCE.kesPerL).toBe(row.typicalKes);
-    expect(DIESEL_PRICE_SOURCE.label).toBe(row.label);
+  it('the diesel price is the EPRA Nairobi maximum for 15 Dec 2026 to 14 Jan 2027; row A19 keeps the dated November one', () => {
+    expect(DIESEL_PRICE_SOURCE.kesPerL).toBe(224.76);
+    expect(DIESEL_PRICE_SOURCE.label).toBe('Diesel, EPRA maximum pump price, Nairobi, 15 Dec 2026 to 14 Jan 2027');
+    expect(marketRow('A19').typicalKes).toBe(227.76);
   });
 });
 

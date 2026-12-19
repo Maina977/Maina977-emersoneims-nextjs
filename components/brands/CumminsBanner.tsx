@@ -123,7 +123,7 @@ function CumminsBannerInner({
                       style={{ boxShadow: '0 0 25px rgba(245, 158, 11, 0.2)' }}
                     >
                       <p className="text-3xl md:text-4xl font-black bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">
-                        10KVA - 2000KVA
+                        10 - 3,000 kVA
                       </p>
                     </div>
 
@@ -193,7 +193,7 @@ function CumminsBannerInner({
                       { icon: <Shield className="w-8 h-8" />, title: '2 Years Warranty', desc: 'Comprehensive coverage', color: 'green', glow: 'rgba(34, 197, 94, 0.3)' },
                       { icon: <Wrench className="w-8 h-8" />, title: 'Free First Service', desc: 'First scheduled service free on new sets', color: 'blue', glow: 'rgba(59, 130, 246, 0.3)' },
                       { icon: <Award className="w-8 h-8" />, title: 'Sales & Service', desc: 'Cummins generator sales and service', color: 'amber', glow: 'rgba(245, 158, 11, 0.3)' },
-                      { icon: <Zap className="w-8 h-8" />, title: '10-2000KVA', desc: 'All power needs', color: 'cyan', glow: 'rgba(0, 255, 255, 0.3)' },
+                      { icon: <Zap className="w-8 h-8" />, title: '10-3,000 kVA', desc: 'All power needs', color: 'cyan', glow: 'rgba(0, 255, 255, 0.3)' },
                     ].map((item, i) => (
                       <div
                         key={i}
@@ -305,7 +305,7 @@ function CumminsBannerInner({
             </div>
             <div>
               <h3 className="text-xl font-bold text-white">CUMMINS by VOLTKA</h3>
-              <p className="text-gray-400">Sales & Service | 10-2000KVA</p>
+              <p className="text-gray-400">Sales & Service | 10-3,000 kVA</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
@@ -372,7 +372,7 @@ function CumminsBannerInner({
               { text: 'Sales & Service', icon: <CheckCircle className="w-4 h-4" /> },
               { text: '2 Years Warranty', icon: <CheckCircle className="w-4 h-4" /> },
               { text: 'Free First Service', icon: <CheckCircle className="w-4 h-4" /> },
-              { text: '10-2000KVA Range', icon: <CheckCircle className="w-4 h-4" /> },
+              { text: '10-3,000 kVA range', icon: <CheckCircle className="w-4 h-4" /> },
             ].map((item, i) => (
               <div
                 key={i}

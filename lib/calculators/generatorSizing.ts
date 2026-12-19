@@ -10,8 +10,8 @@
  *    at 0.8 PF, so sizing uses min(PF, 0.8) and the engine load is kW against 0.8 × kVA.
  *  - O9: the derating table is not from a cited standard: it is kept as a labelled planning assumption and
  *    interpolated (it used to jump to the next row, so Nairobi at ~1,660 m got the 2,000 m figure). Fuel is estimated
- *    at the ACTUAL load on the recommended set, not a user-picked load. The diesel price is the dated EPRA row of the
- *    market reference (data/pricing/market-reference-2026-11.json, A19), labelled; other fuels have no sourced price
+ *    at the ACTUAL load on the recommended set, not a user-picked load. The diesel price is the dated EPRA Nairobi
+ *    maximum (updated 2026-12-19 to the 15 Dec 2026 review), labelled; other fuels have no sourced price
  *    and no unit-consistent consumption figure, so they are not offered.
  * Every output is finite: invalid input is replaced by its default or clamped, and that is reported in `notes`.
  */
@@ -85,28 +85,29 @@ export const DIESEL_L_PER_KWH: ReadonlyArray<{ x: number; f: number }> = [
 export const FUEL_SOURCE = 'Cummins C22 D5 (20 kVA prime) data sheet DS340-CPGK (8/18)';
 export const FUEL_ASSUMPTION_LABEL = `Fuel per kWh at this load is taken from a published small-set data sheet (${FUEL_SOURCE}): small sets burn more per kWh at part load, larger sets less. The chosen set’s own data sheet governs.`;
 
-/** The A19 row is valid to the end of this date (Africa/Nairobi): after it, the price is labelled as the last one we hold. */
-export const DIESEL_PRICE_VALID_TO = '2026-12-14';
-/** True when the A19 price period has ended at `now` (end of 14 Dec 2026, Nairobi, UTC+3 = 14 Dec 21:00 UTC). */
+/** The published price is valid to the end of this date (Africa/Nairobi): after it, the price is labelled as the last one we hold. */
+export const DIESEL_PRICE_VALID_TO = '2027-01-14';
+/** True when the price period has ended at `now` (end of 14 Jan 2027, Nairobi, UTC+3 = 14 Jan 21:00 UTC). */
 export function dieselPriceExpired(now: Date = new Date()): boolean {
   return now.getTime() >= Date.parse(`${DIESEL_PRICE_VALID_TO}T21:00:00Z`);
 }
-const DIESEL_BASIS = 'EPRA monthly pump price review, 14 Nov 2026 (reported), VAT inclusive. Prices outside Nairobi are higher.';
+const DIESEL_BASIS = 'EPRA monthly pump price review, 14 Dec 2026 (reported), VAT inclusive. Prices outside Nairobi are higher.';
 /** The basis text for the date it is shown on (the label already carries the validity period). */
 export function dieselPriceBasis(now: Date = new Date()): string {
   return dieselPriceExpired(now)
-    ? `Last published EPRA price we hold (valid 15 Nov to 14 Dec 2026): check the current EPRA price. ${DIESEL_BASIS}`
-    : `Valid 15 Nov to 14 Dec 2026. ${DIESEL_BASIS}`;
+    ? `Last published EPRA price we hold (valid 15 Dec 2026 to 14 Jan 2027): check the current EPRA price. ${DIESEL_BASIS}`
+    : `Valid 15 Dec 2026 to 14 Jan 2027. ${DIESEL_BASIS}`;
 }
 
 /**
- * Copied verbatim from market-reference row A19 (the test checks it against the JSON). `basis` is read when it is
- * rendered, so after 14 Dec 2026 the screen says it is the last published price and to check the current one.
+ * EPRA maximum pump price, Nairobi, from four news reports of the 14 Dec 2026 review (e.g. kenyans.co.ke/news/130269),
+ * read 2026-12-19. The November figure (KES 227.76) stays in the market reference as its dated row A19. `basis` is read when it is
+ * rendered, so after 14 Jan 2027 the screen says it is the last published price and to check the current one.
  */
 export const DIESEL_PRICE_SOURCE = {
-  id: 'A19',
-  kesPerL: 227.76,
-  label: 'Diesel, EPRA maximum pump price, Nairobi, 15 Nov to 14 Dec 2026',
+  id: 'EPRA-2026-12',
+  kesPerL: 224.76,
+  label: 'Diesel, EPRA maximum pump price, Nairobi, 15 Dec 2026 to 14 Jan 2027',
   get basis(): string { return dieselPriceBasis(); },
 } as const;
 
@@ -232,7 +233,7 @@ export function sizeGenerator(loads: ReadonlyArray<LoadItem>, s: SizingSettings)
     }
   }
   if (price != null && priceIn === DIESEL_PRICE_SOURCE.kesPerL && dieselPriceExpired(s?.now ?? new Date())) {
-    notes.push(`The diesel price KES ${DIESEL_PRICE_SOURCE.kesPerL} is the last published EPRA price we hold (valid 15 Nov to 14 Dec 2026): check the current EPRA price and enter it.`);
+    notes.push(`The diesel price KES ${DIESEL_PRICE_SOURCE.kesPerL} is the last published EPRA price we hold (valid 15 Dec 2026 to 14 Jan 2027): check the current EPRA price and enter it.`);
   }
   const fuelLPerHour = fuelLPerKWh != null ? runningKW * fuelLPerKWh : null;
   const fuelLPerDay = fuelLPerHour != null ? fuelLPerHour * hours : null;
