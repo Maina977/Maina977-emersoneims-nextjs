@@ -66,7 +66,7 @@ export default function SmartTank() {
           <title id="smart-tank-t">{`Smart reserve tank: ${s.name}. ${s.does.join(' ')}`}</title>
           {/* sensing wires to PLC */}
           <g fill="none" stroke="#22d3ee" strokeWidth="2" strokeDasharray="4 5">
-            <path d="M198 152 V52 H360" /><path d="M396 226 V110" /><path d="M600 226 V136 H515 V110" /><path d="M834 176 V120 H530 V110" /><path d="M500 226 V110" />
+            <path d="M198 152 V52 H360" /><path d="M396 226 V110" /><path d="M600 226 V136 H515 V110" /><path d="M854 183 H884 V97 H540" /><path d="M500 226 V110" />
           </g>
           {tank(22, 176, 210, 190, s.reserveLevel, 'Reserve tank')}
           {pump(206, s.pump1, 1)}
@@ -82,9 +82,9 @@ export default function SmartTank() {
           {k === 'leak' && <g><path d="M550 258 q-9 16 0 24 q9 -8 0 -24 M550 286 q-7 13 0 19 q7 -6 0 -19" fill="#fbbf24" /><rect x="520" y="318" width="62" height="14" rx="3" fill="#f59e0b" opacity="0.85" />{txt(551, 352, 'Leak', '#fca5a5', 14, 'middle', true)}</g>}
           {/* base tank and generator */}
           {tank(690, 200, 178, 110, s.baseLevel, 'Base tank')}
-          <rect x="702" y="318" width="154" height="74" rx="6" fill="#b45309" stroke="#fbbf24" strokeWidth="2" />
-          {txt(779, 352, 'Generator', '#fff', 15, 'middle', true)}{txt(779, 372, 'running', '#bbf7d0', 13)}
-          <path d="M779 310 V318" stroke="#fbbf24" strokeWidth="5" />
+          <rect x="690" y="106" width="178" height="66" rx="6" fill="#b45309" stroke="#fbbf24" strokeWidth="2" />
+          {txt(779, 136, 'Generator', '#fff', 15, 'middle', true)}{txt(779, 156, 'running', '#bbf7d0', 13)}
+          <path d="M740 172 V200" stroke="#fbbf24" strokeWidth="5" />
           {/* PLC */}
           <rect x="360" y="14" width="180" height="96" rx="6" fill="#334155" stroke="#94a3b8" strokeWidth="2" />
           <rect x="370" y="36" width="160" height="32" rx="3" fill={s.alarm ? '#450a0a' : '#052e16'} />
@@ -92,7 +92,7 @@ export default function SmartTank() {
           {txt(450, 57, s.message, s.alarm ? '#fca5a5' : '#86efac', 13, 'middle', true)}
           {[['Power', '#22c55e'], ['Transfer', s.pump1 === 'on' || s.pump2 === 'on' ? '#22c55e' : '#475569'], ['Alarm', s.alarm ? '#ef4444' : '#475569']].map(([n, c], i) => <g key={n}><circle cx={386 + i * 56} cy="82" r="6" fill={c} />{txt(386 + i * 56, 102, n, '#cbd5e1', 11)}</g>)}
           {/* siren and strobe */}
-          <path d="M540 44 H590" stroke="#f87171" strokeWidth="3" />
+          <path d="M540 44 H590 M624 55 H650 V48 H664" stroke="#f87171" strokeWidth="3" fill="none" />
           <rect x="590" y="50" width="34" height="10" fill="#475569" />
           <path d="M594 50 V32 a13 13 0 0 1 26 0 V50 Z" className={s.alarm ? 'st-strobe' : undefined} fill={s.alarm ? '#ef4444' : '#7f1d1d'} />
           {s.alarm && <g className="st-strobe" stroke="#fca5a5" strokeWidth="4" strokeLinecap="round"><path d="M582 22 L572 14 M607 10 V0 M632 22 L642 14" /></g>}

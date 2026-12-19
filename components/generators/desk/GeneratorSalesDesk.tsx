@@ -225,7 +225,7 @@ function PlinthDrawing() {
       <Lead x={208} y={252} tx={170} ty={236} t="Steel mesh, two layers" a="end" />
       <Lead x={204} y={314} tx={160} ty={312} t="Concrete" a="end" />
       <Lead x={192} y={346} tx={160} ty={360} t="Compacted hardcore" a="end" />
-      <Lead x={648} y={234} tx={690} ty={196} t="Raised above" a="start" /><T x={694} y={216} t="flood water" a="start" />
+      <Lead x={648} y={234} tx={690} ty={196} t="Raised above" a="start" /><T x={694} y={216} t="flood water" c="#1d4ed8" a="start" b />
       <T x={742} y={302} t="Rain drains away" c="#0369a1" b />
       <T x={762} y={384} t="Cable duct cast in" c="#c2410c" b />
       <g stroke="#475569" strokeWidth="1.5"><line x1="246" y1="72" x2="246" y2="84" /><line x1="196" y1="72" x2="196" y2="232" strokeDasharray="4 4" /><line x1="196" y1="78" x2="246" y2="78" /></g>
@@ -271,7 +271,7 @@ function PlinthAndShade() {
       <h2 className={h2}>Why your generator needs a plinth and a shade</h2>
       <p className={lead}>They are a small part of the price and they protect everything else you paid for.</p>
       <div className="mt-8 grid gap-10 lg:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <h3 className="mb-3 text-2xl font-bold text-white">The plinth</h3>
           <p className="mb-2 text-xs text-white/60 sm:hidden">Swipe the drawing sideways to see all of it.</p>
           <div className="overflow-x-auto rounded-xl" tabIndex={0} role="region" aria-label="Plinth drawing"><PlinthDrawing /></div>
@@ -283,7 +283,7 @@ function PlinthAndShade() {
             ['It makes servicing clean', 'Oil and fuel drips show up at once and are easy to wipe up.'],
           ])}
         </div>
-        <div>
+        <div className="min-w-0">
           <h3 className="mb-3 text-2xl font-bold text-white">The shade</h3>
           <p className="mb-2 text-xs text-white/60 sm:hidden">Swipe the drawing sideways to see all of it.</p>
           <div className="overflow-x-auto rounded-xl" tabIndex={0} role="region" aria-label="Shade drawing"><ShadeDrawing /></div>
